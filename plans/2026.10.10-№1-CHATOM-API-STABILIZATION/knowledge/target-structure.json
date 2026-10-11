@@ -35,7 +35,6 @@
     }
   ],
   "applies_to": [
-    "P1",
     "P2",
     "P3",
     "P4"
@@ -43,6 +42,6 @@
   "provenance": {
     "path": "@plan/artifacts/inventory/target-map.json",
     "note": "Сгенерировано target_map.py из baseline 1f3dd861 (Claude Code ревью, 2026-10-10). Нормативный эталон; отклонение — поправка плана.",
-    "sha256": "b36987ed06019ead9762a372d22c2aa1f39e656affdf1fe71bbdfc8914a53c85"
+    "sha256": "bba5d617b6a719c53c4029f1595831ecfc56d69165db48ffef3b91655e57d6da"
   }
 }

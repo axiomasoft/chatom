@@ -1,0 +1,34 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\ThreadSemanticsTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a parent with threads_disabled when the space has no thr[39m[90m…[39m [90m0.25s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a send stage that rebuilds a reply without its thread ro[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit derives the root through a reply stored before roots were writte[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a parent with threads_disabled when the channel type has[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a missing or foreign parent with parent_invalid[39m[90m          [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit ignores a thread root a caller puts on the command[39m[90m               [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses an edit stage that moves a message to another thread[39m[90m     [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps parent and root when a reply is edited[39m[90m                     [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers threads_disabled before it looks the parent up[39m[90m           [39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit roots a reply at its top-level parent and a nested reply at the[39m[90m… [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps reply_to independent of threads[39m[90m                            [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps the root of a thread whose ancestors are soft-deleted[39m[90m      [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit stores no thread root on a top-level message[39m[90m                     [39m [90m0.14s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Repair\ThreadRootRebuilderTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit continues a chain deeper than the walk budget from the stored ro[39m[90m…[39m [90m1.51s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit dry-runs the legacy replies of a thread without writing[39m[90m          [39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lists an underivable chain as unresolved and stops apply at it w[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lists an underivable chain as unresolved and stops apply at it w[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lists an underivable chain as unresolved and stops apply at it w[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit runs through chatom:repair PRJ-THREAD-ROOT[39m[90m                       [39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit corrects a stored root that is not the derived one and never tou[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit follows soft-deleted ancestors[39m[90m                                   [39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a cycle that closes right after the walk budget even whe[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses apply without the dry-run digest and writes nothing[39m[90m      [39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses an unknown message id on apply[39m[90m                           [39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit applies the derived root to replies only, after the digest of th[39m[90m…[39m [90m0.14s[39m  
+
+  [90mTests:[39m    [32;1m25 passed[39;22m[90m (166 assertions)[39m
+  [90mDuration:[39m [39m5.19s[39m
+  [90mRandom Order Seed:[39m [39m1791718496[39m
+

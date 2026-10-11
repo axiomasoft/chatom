@@ -165,6 +165,7 @@ NEW = {
     "Chatom\\Outbox\\Internal\\Console\\RelayCommand": ("internal", "P2", "core chatom:relay --limit (identity kept, owner core)"),
     "Chatom\\Storage\\Internal\\MediaProbes": ("internal", "P2", "unique per-kind probe registry"),
     "Chatom\\Attachments\\Internal\\Plugin\\AttachmentFileSource": ("internal", "P2", "implements MessageFileSource"),
+    "Chatom\\Repair\\Internal\\Services\\ThreadRootRebuilder": ("internal", "P1", "chatom:repair thread-root: bounded backfill of messages.thread_root_id (D16, F33)"),
 }
 
 

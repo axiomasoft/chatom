@@ -5177,7 +5177,8 @@
                 "MemberCount": "PRJ-MEMBER-COUNT",
                 "Activity": "PRJ-ACTIVITY",
                 "Receipt": "PRJ-RECEIPT",
-                "Attempt": "PRJ-ATTEMPT"
+                "Attempt": "PRJ-ATTEMPT",
+                "ThreadRoot": "PRJ-THREAD-ROOT"
             }
         },
         "Chatom\\Telemetry\\Enums\\SignalName": {

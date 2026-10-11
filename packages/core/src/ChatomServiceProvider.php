@@ -126,6 +126,7 @@ use Chatom\Repair\Internal\Services\MemberCountRebuilder;
 use Chatom\Repair\Internal\Services\ProjectionRepairRegistry;
 use Chatom\Repair\Internal\Services\PublicReadRebuilder;
 use Chatom\Repair\Internal\Services\ReactionRebuilder;
+use Chatom\Repair\Internal\Services\ThreadRootRebuilder;
 use Chatom\Repair\Internal\Services\VerifyOnlyRebuilder;
 use Chatom\Schema\Contracts\SchemaSpaceResolver;
 use Chatom\Schema\Internal\Console\MigrationJournal;
@@ -450,6 +451,7 @@ final class ChatomServiceProvider extends ServiceProvider
             ActivityRebuilder::class,
             ReactionRebuilder::class,
             PublicReadRebuilder::class,
+            ThreadRootRebuilder::class,
         ], 'chatom.repair.rebuilders');
 
         foreach ([

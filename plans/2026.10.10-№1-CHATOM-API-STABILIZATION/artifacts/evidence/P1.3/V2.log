@@ -1,0 +1,49 @@
+Own network ID: fb03ba52a378679939a65e8259b01da87610996247c50f6651db994675a770a1; own container IDs: 18546cc5dbfb668634a129849794f8bb7ee00fd6a26434d750b153b87260a5b3
+engine=pgsql workers=0 output=var/quality/test-db/pgsql-output.log
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791718501_2787670_7187_test","actual_database":"chatom_1791718501_2787670_7187_test","configured_user":"chatom","select1":true}
+
+   PASS  Tests\Integration\ThreadSemanticsTest
+  ✓ it keeps the root of a thread whose ancestors are soft-deleted       0.42s  
+  ✓ it rejects a parent with threads_disabled when the channel type has… 0.04s  
+  ✓ it ignores a thread root a caller puts on the command                0.07s  
+  ✓ it keeps parent and root when a reply is edited                      0.06s  
+  ✓ it refuses an edit stage that moves a message to another thread      0.05s  
+  ✓ it answers threads_disabled before it looks the parent up            0.04s  
+  ✓ it refuses a send stage that rebuilds a reply without its thread ro… 0.07s  
+  ✓ it rejects a missing or foreign parent with parent_invalid           0.04s  
+  ✓ it roots a reply at its top-level parent and a nested reply at the…  0.05s  
+  ✓ it rejects a parent with threads_disabled when the space has no thr… 0.04s  
+  ✓ it derives the root through a reply stored before roots were writte… 0.08s  
+  ✓ it keeps reply_to independent of threads                             0.08s  
+  ✓ it stores no thread root on a top-level message                      0.04s  
+
+   PASS  Tests\Integration\Repair\ThreadRootRebuilderTest
+  ✓ it refuses an unknown message id on apply                            0.05s  
+  ✓ it continues a chain deeper than the walk budget from the stored ro… 3.46s  
+  ✓ it applies the derived root to replies only, after the digest of th… 0.06s  
+  ✓ it refuses a cycle that closes right after the walk budget even whe… 0.10s  
+  ✓ it refuses apply without the dry-run digest and writes nothing       0.04s  
+  ✓ it lists an underivable chain as unresolved and stops apply at it w… 0.06s  
+  ✓ it lists an underivable chain as unresolved and stops apply at it w… 0.07s  
+  ✓ it lists an underivable chain as unresolved and stops apply at it w… 0.04s  
+  ✓ it corrects a stored root that is not the derived one and never tou… 0.03s  
+  ✓ it runs through chatom:repair PRJ-THREAD-ROOT                        0.03s  
+  ✓ it follows soft-deleted ancestors                                    0.03s  
+  ✓ it dry-runs the legacy replies of a thread without writing           0.03s  
+
+  Tests:    25 passed (166 assertions)
+  Duration: 5.15s
+  Random Order Seed: 1791718504
+
+engine=pgsql exit=0 seconds=7
+slowest test files (seconds, summed over their tests):
+     3.5  tests/Integration/Repair/ThreadRootRebuilderTest.php::it continues a chain deeper than the walk budget from the stored root of the last ancestor it reaches
+     0.4  tests/Integration/ThreadSemanticsTest.php::it keeps the root of a thread whose ancestors are soft-deleted
+     0.1  tests/Integration/Repair/ThreadRootRebuilderTest.php::it refuses a cycle that closes right after the walk budget even when the last ancestor stores a root
+     0.1  tests/Integration/ThreadSemanticsTest.php::it derives the root through a reply stored before roots were written
+     0.1  tests/Integration/ThreadSemanticsTest.php::it keeps reply_to independent of threads
+     0.1  tests/Integration/ThreadSemanticsTest.php::it refuses a send stage that rebuilds a reply without its thread root
+     0.1  tests/Integration/Repair/ThreadRootRebuilderTest.php::it lists an underivable chain as unresolved and stops apply at it with data set "('purged')"
+     0.1  tests/Integration/ThreadSemanticsTest.php::it ignores a thread root a caller puts on the command
+     0.1  tests/Integration/Repair/ThreadRootRebuilderTest.php::it lists an underivable chain as unresolved and stops apply at it with data set "('foreign')"
+     0.1  tests/Integration/Repair/ThreadRootRebuilderTest.php::it applies the derived root to replies only, after the digest of the dry run

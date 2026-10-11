@@ -43,6 +43,14 @@ interface MessageRepository
     public function findWithTrashed(string $id, ?string $space = null): ?Message;
 
     /**
+     * The top-level message of a reply's thread, derived from the parent chain (stored thread roots are not trusted
+     * within the walk budget; past it, the stored root of the last ancestor counts when it names a top-level message
+     * of the same channel). Soft-deleted ancestors are followed. Null when the reply has no parent or the chain cannot
+     * be derived: a purged or foreign-channel ancestor, a cycle, or a chain past the budget without such a root.
+     */
+    public function threadRootOf(Message $reply, ?string $space = null): ?string;
+
+    /**
      * The message for a channel and client key, optionally limited to one sender.
      * A null sender keeps the previous channel-wide lookup.
      */

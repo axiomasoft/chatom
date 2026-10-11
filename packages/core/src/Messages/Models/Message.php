@@ -44,6 +44,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  * @property int|string|null $reply_to_id
  * @property int|string|null $parent_id
+ * @property int|string|null $thread_root_id
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */

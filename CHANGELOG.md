@@ -40,6 +40,13 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
 - **testkit:** `PackageTestCase`, test actors, isolated spaces and contract tests for plugin authors.
 - **js:** `@axiomasoft/chatom` client and companion npm packages with unknown-event tolerance and gap recovery.
 
+### Changed
+
+- **core:** **Breaking behavior:** a thread parent (`parent_id`) is accepted only when both the channel type and the
+  space enable `threads`; otherwise the send fails with `422 message_rejected`, reason `threads_disabled`. A reply now
+  stores `thread_root_id`, the top-level message of its thread; `chatom:repair PRJ-THREAD-ROOT` fills it for replies
+  stored before. `reply_to_id` does not depend on threads.
+
 ### Security
 
 - Lookups by channel, message, forum flag, forum category and tag, and webhook endpoint id accept only the canonical

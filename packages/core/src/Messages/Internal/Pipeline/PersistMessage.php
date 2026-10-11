@@ -12,6 +12,7 @@ use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\Pipeline\SentMessage;
+use Chatom\Operations\Exceptions\PipelineViolationException;
 use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
 use Chatom\Operations\Internal\Pipeline\Facts\PendingEvents;
 use Chatom\Operations\Pipeline\OperationContext;
@@ -32,6 +33,13 @@ final readonly class PersistMessage implements Stage
     {
         $data = $context->command();
         assert($data instanceof SendMessageInput);
+
+        // ValidateReferences derives the root of every reply; a stage that rebuilt the command without it would store a
+        // reply outside its thread.
+        if ($data->parentId !== null && $data->threadRootId === null) {
+            throw PipelineViolationException::because($context->operation(), 'core.persist-message', 'lost the thread root of a reply; rebuild the command with SendMessageInput::with()');
+        }
+
         $message = $this->store(data: $data);
         $context->put(new SentMessage($message));
         $eventId = 'message.created:'.Values::string($message->getKey());
@@ -70,6 +78,7 @@ final readonly class PersistMessage implements Stage
                 'status' => MessageStatus::Sent,
                 'reply_to_id' => $data->replyToId,
                 'parent_id' => $data->parentId,
+                'thread_root_id' => $data->parentId === null ? null : $data->threadRootId,
                 'client_message_id' => $data->clientMessageId,
                 'silent' => $data->silent,
                 'extra_data' => $data->extraData === [] ? null : $data->extraData,

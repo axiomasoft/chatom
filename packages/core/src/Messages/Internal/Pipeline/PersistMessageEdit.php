@@ -11,6 +11,7 @@ use Chatom\Messages\Internal\Enums\MessageTransitionCode;
 use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\Pipeline\MessageMutation;
+use Chatom\Operations\Exceptions\PipelineViolationException;
 use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
 use Chatom\Operations\Internal\Pipeline\Facts\PendingEvents;
 use Chatom\Operations\Internal\Pipeline\Facts\PendingProjections;
@@ -28,6 +29,12 @@ final readonly class PersistMessageEdit implements Stage
     {
         $input = $context->command();
         assert($input instanceof EditMessageInput && $input->expectedRevision !== null);
+
+        // The thread of a message is fixed when it is sent: no edit stage may carry it into the update.
+        if (array_intersect_key($input->attributes, ['parent_id' => true, 'thread_root_id' => true]) !== []) {
+            throw PipelineViolationException::because($context->operation(), 'core.persist-edit', 'changed the thread of the message; parent_id and thread_root_id are immutable');
+        }
+
         $result = $this->messages->transitionMessageUpdate(context: $context->get(LockedMessage::class)->context, attributes: $input->attributes, expectedRevision: $input->expectedRevision);
         $context->put(new TransitionOutcome($result));
 

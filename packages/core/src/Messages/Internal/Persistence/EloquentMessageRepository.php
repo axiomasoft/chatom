@@ -38,6 +38,9 @@ final readonly class EloquentMessageRepository implements MessageRepository
      */
     private const int HISTORY_WINDOW_FACTOR = 4;
 
+    /** Ancestors followed through parent_id before the walk falls back to a stored thread root; bounds the walk. */
+    private const int MAX_THREAD_DEPTH = 64;
+
     public function __construct(
         private SpaceTransactions $transactions,
         private PaginationLimits $pagination,
@@ -92,6 +95,56 @@ final readonly class EloquentMessageRepository implements MessageRepository
         }
 
         return $this->query(space: $space)->newQuery()->withTrashed()->find($id);
+    }
+
+    public function threadRootOf(Message $reply, ?string $space = null): ?string
+    {
+        $channelId = Values::string($reply->channel_id);
+        $seen = [Values::string($reply->getKey()) => true];
+        $parentId = $reply->parent_id;
+        $ancestor = null;
+
+        for ($depth = 0; $parentId !== null && $depth < self::MAX_THREAD_DEPTH; $depth++) {
+            $id = Values::string($parentId);
+
+            if (isset($seen[$id])) {
+                return null;
+            }
+
+            $seen[$id] = true;
+            $ancestor = $this->findWithTrashed(id: $id, space: $space);
+
+            if (! $ancestor instanceof Message || Values::string($ancestor->channel_id) !== $channelId) {
+                return null;
+            }
+
+            if ($ancestor->parent_id === null) {
+                return $id;
+            }
+
+            $parentId = $ancestor->parent_id;
+        }
+
+        if (! $ancestor instanceof Message || isset($seen[Values::string($parentId)])) {
+            return null;
+        }
+
+        // Past the walk budget the send path has carried the root down as a stored value: take the last ancestor's,
+        // when it names a top-level message of the same channel, so a deep healthy thread stays derivable.
+        return $this->storedRoot(ancestor: $ancestor, channelId: $channelId, space: $space);
+    }
+
+    private function storedRoot(Message $ancestor, string $channelId, ?string $space): ?string
+    {
+        if ($ancestor->thread_root_id === null) {
+            return null;
+        }
+
+        $root = $this->findWithTrashed(id: Values::string($ancestor->thread_root_id), space: $space);
+
+        return $root instanceof Message && $root->parent_id === null && Values::string($root->channel_id) === $channelId
+            ? Values::string($root->getKey())
+            : null;
     }
 
     public function findByClientMessageId(

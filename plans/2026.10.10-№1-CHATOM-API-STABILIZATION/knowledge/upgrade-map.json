@@ -47,6 +47,6 @@
   "provenance": {
     "path": "@plan/artifacts/inventory/target-map.json",
     "note": "types — генерируется из target-map; остальные разделы — решения D1–D14.",
-    "sha256": "b36987ed06019ead9762a372d22c2aa1f39e656affdf1fe71bbdfc8914a53c85"
+    "sha256": "bba5d617b6a719c53c4029f1595831ecfc56d69165db48ffef3b91655e57d6da"
   }
 }

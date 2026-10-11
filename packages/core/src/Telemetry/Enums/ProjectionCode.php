@@ -23,4 +23,5 @@ enum ProjectionCode: string implements Projection
     case Activity = 'PRJ-ACTIVITY';
     case Receipt = 'PRJ-RECEIPT';
     case Attempt = 'PRJ-ATTEMPT';
+    case ThreadRoot = 'PRJ-THREAD-ROOT';
 }

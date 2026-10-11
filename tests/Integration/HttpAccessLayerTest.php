@@ -17,6 +17,7 @@ use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
 use Chatom\Reactions\Models\Reaction;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
+use Chatom\Tests\Fixtures\Spaces\ThreadedDefaultSpace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -297,8 +298,9 @@ it('422s a message-document that fails the write-boundary node allowlist', funct
 });
 
 it('threads a reply onto a message of the same channel', function (): void {
+    ChatomConfig::set('chatom.default_space', ThreadedDefaultSpace::class);
     $actor = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
-    $channel = channelWithMember($actor);
+    $channel = channelWithMember($actor, 'team');
     $headers = actingHeaders($actor);
     $url = chatomUrl('messages.store', ['channel' => $channel->getKey()]);
     $root = $this->postJson($url, ['body' => 'root'], $headers)->assertCreated()->json('data.id');
@@ -309,10 +311,27 @@ it('threads a reply onto a message of the same channel', function (): void {
         ->assertJsonPath('data.parent_id', $root);
 });
 
-it('422s a reply or parent that is not a message of the channel', function (string $field, string $reason, string $target): void {
+it('422s a parent with threads_disabled when the channel type has no threads', function (): void {
+    ChatomConfig::set('chatom.default_space', ThreadedDefaultSpace::class);
     $actor = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
     $channel = channelWithMember($actor);
-    $other = channelWithMember($actor);
+    $headers = actingHeaders($actor);
+    $url = chatomUrl('messages.store', ['channel' => $channel->getKey()]);
+    $root = $this->postJson($url, ['body' => 'root'], $headers)->assertCreated()->json('data.id');
+
+    $this->postJson($url, ['body' => 'reply', 'parent_id' => $root], $headers)
+        ->assertStatus(422)
+        ->assertJson(['code' => 'message_rejected'])
+        ->assertJsonPath('reason', 'threads_disabled');
+
+    expect(Message::query()->count())->toBe(1);
+});
+
+it('422s a reply or parent that is not a message of the channel', function (string $field, string $reason, string $target): void {
+    ChatomConfig::set('chatom.default_space', ThreadedDefaultSpace::class);
+    $actor = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = channelWithMember($actor, 'team');
+    $other = channelWithMember($actor, 'team');
     $headers = actingHeaders($actor);
     $foreign = $this->postJson(chatomUrl('messages.store', ['channel' => $other->getKey()]), ['body' => 'elsewhere'], $headers)
         ->assertCreated()->json('data.id');

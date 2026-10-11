@@ -30,6 +30,7 @@ final readonly class SendMessageInput implements MessagePipeData, OperationComma
      * @param  array<string, list<object>>  $contributions
      * @param  array<string, mixed>  $extraData
      * @param  list<ActorRef>  $mentions  filled by ParseMentions from the document's mention nodes; callers pass none
+     * @param  string|null  $threadRootId  filled by ValidateReferences from the validated parent; callers pass none
      */
     public function __construct(
         public string $channelId,
@@ -45,6 +46,7 @@ final readonly class SendMessageInput implements MessagePipeData, OperationComma
         public ?string $clientMessageId = null,
         public array $mentions = [],
         public bool $silent = false,
+        public ?string $threadRootId = null,
     ) {}
 
     public function hasContributions(): bool
@@ -120,6 +122,28 @@ final readonly class SendMessageInput implements MessagePipeData, OperationComma
             clientMessageId: $this->clientMessageId,
             mentions: $mentions ?? $this->mentions,
             silent: $this->silent,
+            threadRootId: $this->threadRootId,
+        );
+    }
+
+    /** An immutable copy carrying the thread root derived from the validated parent (null for a top-level message). */
+    public function withThreadRoot(?string $threadRootId): self
+    {
+        return new self(
+            channelId: $this->channelId,
+            sender: $this->sender,
+            body: $this->body,
+            content: $this->content,
+            type: $this->type,
+            space: $this->space,
+            replyToId: $this->replyToId,
+            parentId: $this->parentId,
+            contributions: $this->contributions,
+            extraData: $this->extraData,
+            clientMessageId: $this->clientMessageId,
+            mentions: $this->mentions,
+            silent: $this->silent,
+            threadRootId: $threadRootId,
         );
     }
 }

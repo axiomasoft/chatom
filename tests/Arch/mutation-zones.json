@@ -2089,7 +2089,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "3ed2967a8d81ac2f7c8ec233bf13def2865c86fc49a19cf665e2826a44c9437e"
+            "sha256": "de5c5bf677e9cd436099941035136c50028e234bbd3cf3600eb56d43e53be099"
         },
         {
             "path": "packages/core/src/Messages/Internal/Contracts/RecoveryReader.php",
@@ -3420,6 +3420,11 @@
             "zone": "consistency"
         },
         {
+            "path": "packages/core/src/Repair/Internal/Services/ThreadRootRebuilder.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
             "path": "packages/core/src/Retention/Contracts/RetentionPruner.php",
             "package": "core",
             "zone": "general",
@@ -3962,7 +3967,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "67fc4ca4d27741c7f480edaf36b9a44aed80fb70f164504395f54dc37b091ddb"
+            "sha256": "a72d16162c9112ef1eb2c036ee3ae2996bda97b04c92b57469bc2a1811341442"
         },
         {
             "path": "packages/core/src/Telemetry/Enums/SignalName.php",

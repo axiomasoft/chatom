@@ -35,11 +35,18 @@ php artisan chatom:repair PRJ-MEMBER-COUNT --space=default --id=<channel-id> --a
 | `--from` | Resume after this id. |
 | `--actor` | Operator name recorded in the audit log (default `operator`). |
 
-Rebuildable codes: `PRJ-MEMBER-COUNT`, `PRJ-ACTIVITY`, `PRJ-REACTION`, `PRJ-UNREAD`, `PRJ-PUBLIC-READ`, and the
-package codes `PRJ-POLL-TALLY`, `PRJ-FORUM-VOTE`, `PRJ-FORUM-RANK`, `PRJ-FORUM-SEARCH`. `PRJ-POSITION`,
-`PRJ-REVISION`, `PRJ-RECEIPT` and `PRJ-ATTEMPT` are verify-only: they report drift but `--apply` refuses them,
-because they cannot be derived from other rows. A repair reads the live source under a row lock, so writes that
-happen during the repair are included.
+Rebuildable codes: `PRJ-MEMBER-COUNT`, `PRJ-ACTIVITY`, `PRJ-REACTION`, `PRJ-UNREAD`, `PRJ-PUBLIC-READ`,
+`PRJ-THREAD-ROOT`, and the package codes `PRJ-POLL-TALLY`, `PRJ-FORUM-VOTE`, `PRJ-FORUM-RANK`, `PRJ-FORUM-SEARCH`.
+`PRJ-POSITION`, `PRJ-REVISION`, `PRJ-RECEIPT` and `PRJ-ATTEMPT` are verify-only: they report drift but `--apply`
+refuses them, because they cannot be derived from other rows. A repair reads the live source under a row lock, so
+writes that happen during the repair are included.
+
+`PRJ-THREAD-ROOT` takes message ids and fills the thread root of replies stored before chatom wrote it: the root is
+the top-level message reached through the parent chain, soft-deleted messages included. Top-level messages are
+never written. Past 64 levels the stored root of the 64th ancestor is used when it names a top-level message of the
+channel, so repair shallower replies first. A reply whose chain cannot be followed (a purged or foreign-channel
+ancestor, a loop, a deeper chain without such a root) is listed under `extra.unresolved` with reason
+`thread_unresolved`, and `--apply` stops at it; leave its id out to repair the rest.
 
 ## Redrive dead webhook deliveries
 

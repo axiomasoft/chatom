@@ -4359,6 +4359,7 @@ Enum cases:
 - `Activity = 'PRJ-ACTIVITY'`
 - `Receipt = 'PRJ-RECEIPT'`
 - `Attempt = 'PRJ-ATTEMPT'`
+- `ThreadRoot = 'PRJ-THREAD-ROOT'`
 
 ### `Chatom\Telemetry\Enums\SignalName` <Badge text="since 1.0" />
 

@@ -1,0 +1,44 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D16",
+  "title": "Тип thread-root rebuilder (поправка type-map)",
+  "date": "2026-10-10",
+  "status": "accepted",
+  "question": "P1 T02 требует bounded `thread-root` ProjectionRebuilder (F33, upgrade-map#schema-data), но в type-map/target-map нет соответствующего типа. Где он живёт?",
+  "options": [
+    {
+      "id": "A",
+      "text": "Новый internal тип `Chatom\\Repair\\Internal\\Services\\ThreadRootRebuilder` (core, new P1) рядом с остальными core rebuilders; регистрируется в списке ChatomServiceProvider; projection name `thread-root`."
+    },
+    {
+      "id": "B",
+      "text": "Добавить логику backfill в существующий rebuilder (например MemberCountRebuilder) без нового типа."
+    }
+  ],
+  "context": "Найдено при детализации P1 (Claude Code). knowledge/type-map#rules: новый тип вне карты — поправка плана через target_map.py NEW до кода. Agent decision по делегированию владельца (brief M3).",
+  "decision": "A — Новый internal тип `Chatom\\Repair\\Internal\\Services\\ThreadRootRebuilder` (core, new P1) рядом с остальными core rebuilders; регистрируется в списке ChatomServiceProvider; projection name `thread-root`.",
+  "rationale": "Отдельный internal rebuilder на проекцию, как у существующих rebuilders; поправка карты до кода.",
+  "consequences": [
+    "P1.3 создаёт packages/core/src/Repair/Internal/Services/ThreadRootRebuilder.php; другие новые production типы в P1 по-прежнему требуют поправки.",
+    "Код проекции — `PRJ-THREAD-ROOT` (новый case SpiC enum ProjectionCode, `chatom:repair PRJ-THREAD-ROOT`); сигнатура команды не меняется."
+  ],
+  "applies_to": [
+    "P1.3"
+  ],
+  "evidence": [
+    {
+      "kind": "repo",
+      "ref": "knowledge/type-map#rules"
+    },
+    {
+      "kind": "repo",
+      "ref": "knowledge/upgrade-map#schema-data"
+    }
+  ],
+  "actor": {
+    "provider": "claude-code",
+    "model": "claude-opus-5-5",
+    "effort": "high"
+  },
+  "answered_by": "agent"
+}
