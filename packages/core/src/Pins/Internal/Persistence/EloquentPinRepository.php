@@ -8,6 +8,7 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Models\Message;
 use Chatom\Pins\Internal\Contracts\PinRepository;
 use Chatom\Pins\Internal\Data\PinTransitionContext;
@@ -135,9 +136,16 @@ final readonly class EloquentPinRepository implements PinRepository
         $limit = min($limit, $this->pagination->maxLimit);
 
         $model = $this->query(space: $space);
+        /** @var class-string<Message> $messageClass */
+        $messageClass = $this->spaces->get($space ?? 'default')->model('message');
+        $message = new $messageClass;
 
         return $model->newQuery()
             ->where('channel_id', $channelId)
+            // A pin of a deleted, pending or hidden message is absent, as the message is from history.
+            ->whereIn('message_id', $message->newQuery()->select($message->getKeyName())
+                ->where('channel_id', $channelId)
+                ->whereNotIn('status', [MessageStatus::Pending->value, MessageStatus::Hidden->value]))
             ->with('message')
             ->latest('pinned_at')
             ->orderByDesc($model->getKeyName())

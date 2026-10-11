@@ -10,6 +10,7 @@ use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Mentions\Internal\Contracts\MentionRepository;
 use Chatom\Mentions\Models\Mention;
+use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
@@ -79,8 +80,8 @@ final readonly class EloquentMentionRepository implements MentionRepository
      */
     /**
      * The messages of the channels the actor may view — $channelIds, else the channels where it holds an active seat
-     * and that are not deleted — as a subquery, so the inbox is bounded in SQL and its cursor stays exact. A deleted
-     * message stays in, as before: its mention renders without the body.
+     * and that are not deleted — as a subquery, so the inbox is bounded in SQL and its cursor stays exact. Deleted,
+     * pending and hidden messages are absent, as in history.
      *
      * @param  Builder<ChannelMember>|list<string>|null  $channelIds
      * @return Builder<Message>
@@ -98,13 +99,15 @@ final readonly class EloquentMentionRepository implements MentionRepository
         $message = new $messageClass;
         $channel = new $channelClass;
 
-        return $message->newQuery()->withTrashed()->select($message->getKeyName())->whereIn(
-            'channel_id',
-            $channelIds ?? (new $memberClass)->newQuery()->select('channel_id')
-                ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
-                ->whereNull('left_at')
-                ->whereIn('channel_id', $channel->newQuery()->select($channel->getKeyName())),
-        );
+        return $message->newQuery()->select($message->getKeyName())
+            ->whereNotIn('status', [MessageStatus::Pending->value, MessageStatus::Hidden->value])
+            ->whereIn(
+                'channel_id',
+                $channelIds ?? (new $memberClass)->newQuery()->select('channel_id')
+                    ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
+                    ->whereNull('left_at')
+                    ->whereIn('channel_id', $channel->newQuery()->select($channel->getKeyName())),
+            );
     }
 
     private function query(?string $space): Mention

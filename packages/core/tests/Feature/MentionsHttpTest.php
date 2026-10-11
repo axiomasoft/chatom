@@ -220,6 +220,27 @@ it('lists no mention of a message in a channel the actor may not view', function
     expect($ids())->toBe([]);
 });
 
+it('lists no mention of a hidden, pending or deleted message, and stays readable', function (): void {
+    $actor = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = mentionsChannel();
+    $shown = mentionRow(mentionsMessage($channel, 'shown @you'), $actor);
+    $hidden = mentionsMessage($channel, 'hidden @you');
+    $pending = mentionsMessage($channel, 'pending @you');
+    $deleted = mentionsMessage($channel, 'deleted @you');
+
+    foreach ([$hidden, $pending, $deleted] as $message) {
+        mentionRow($message, $actor);
+    }
+
+    $hidden->forceFill(['status' => MessageStatus::Hidden])->save();
+    $pending->forceFill(['status' => MessageStatus::Pending])->save();
+    $deleted->delete();
+
+    $response = $this->getJson(mentionsUrl('mentions.index'), mentionsHeaders($actor))->assertOk();
+
+    expect(collect($response->json('data'))->pluck('id')->all())->toBe([(string) $shown->getKey()]);
+});
+
 // ===========================================================================
 // 8. no actor — 401
 // ===========================================================================

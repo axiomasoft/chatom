@@ -361,6 +361,28 @@ it('403s action_not_allowed when a member without the grant unpins', function ()
 // 9. list happy — a member lists channel pins -> 200, newest-first, message included
 // ===========================================================================
 
+it('lists no pin of a hidden, pending or deleted message, as history shows none of them', function (): void {
+    $channel = pinChannelWithMember('25f2b827-1f7f-fa7e-5a33-96421f54155f', type: 'messaging', role: MemberRole::Owner);
+    pinSeat($channel, '16f527f2-2123-88d1-43c3-d92dbc38ddc2', MemberRole::Member);
+    $shown = pinMessage($channel, body: 'shown');
+    $hidden = pinMessage($channel, body: 'hidden by a moderator');
+    $pending = pinMessage($channel, body: 'held for approval');
+    $deleted = pinMessage($channel, body: 'deleted');
+
+    foreach ([$shown, $hidden, $pending, $deleted] as $message) {
+        Pin::query()->create(['channel_id' => $channel->getKey(), 'message_id' => $message->getKey(), 'pinned_by_type' => 'user', 'pinned_by_id' => '25f2b827-1f7f-fa7e-5a33-96421f54155f', 'pinned_at' => now()]);
+    }
+
+    $hidden->forceFill(['status' => MessageStatus::Hidden])->save();
+    $pending->forceFill(['status' => MessageStatus::Pending])->save();
+    $deleted->delete();
+
+    $response = $this->getJson(pinUrl('channels.pins', ['channel' => $channel->getKey()]), pinHeaders('16f527f2-2123-88d1-43c3-d92dbc38ddc2'))->assertOk();
+
+    expect(collect($response->json('data'))->pluck('message.id')->all())->toBe([(string) $shown->getKey()])
+        ->and((string) $response->getContent())->not->toContain('hidden by a moderator')->not->toContain('held for approval');
+});
+
 it('lists a channel pins for a member: 200, pinned_at desc, with the message and a cursor form', function (): void {
     $channel = pinChannelWithMember('25f2b827-1f7f-fa7e-5a33-96421f54155f', type: 'messaging', role: MemberRole::Owner);
     pinSeat($channel, '16f527f2-2123-88d1-43c3-d92dbc38ddc2', MemberRole::Member);

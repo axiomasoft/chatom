@@ -54,7 +54,8 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   Recovery keeps its `200` `clear` answer; its `reason` is `not_found` for a channel the caller may not view, as for a
   missing one (a former member of a private channel gets `not_found` instead of `not_member`). Listings follow the same
   rule: `GET channels`, `GET mentions`, the forum topic feed and `GET forum/search` list only channels the caller may
-  view (an active seat in a channel that is not deleted, narrowed further by a space policy that overrides `view`).
+  view (an active seat in a channel that is not deleted, narrowed further by a space policy that overrides `view`);
+  `GET mentions` and a channel's pins omit deleted, pending and hidden messages, as history does.
   Channel search in a non-default space answers only from that space (the database driver searches the default
   space). Accepting a post of another topic as an answer now answers `404 message_not_found` like an unknown id (was
   `422`).
