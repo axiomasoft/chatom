@@ -173,6 +173,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         ?string $cursor = null,
         int $limit = 50,
         ?string $space = null,
+        Builder|array|null $channelIds = null,
     ): CursorPaginator {
         $limit = min($limit, $this->pagination->maxLimit);
 
@@ -181,6 +182,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         $query = $channel->newQuery();
         $this->restrictToMemberChannels(query: $query, userId: $userId, space: $space);
         $query
+            ->when($channelIds !== null, fn (Builder $q) => $q->whereIn($channel->getQualifiedKeyName(), $channelIds))
             ->when($type !== null, fn (Builder $q) => $q->where('type', $type))
             ->unless($includeArchived, fn (Builder $q) => $q->whereNull('archived_at'))
             ->latest('last_message_at')

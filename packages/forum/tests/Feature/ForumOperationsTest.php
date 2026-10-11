@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Authorization\Contracts\ChannelPolicies;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
+use Chatom\Authorization\Policies\ChannelPolicy;
 use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Channels\Exceptions\ChannelArchivedException;
 use Chatom\Channels\Models\Channel;
@@ -510,6 +512,22 @@ it('refuses a topic whose resolved taxonomy a stage alters in place after Reauth
         ->and(forumOpsRows())->toBe($before);
 })->with(['push', 'retarget']);
 
+it('refuses a topic subscription a channel policy hides from the member, like one to a missing topic', function (): void {
+    ['channel' => $channel, 'member' => $member] = forumOpsFixture();
+    app()->instance(ChannelPolicies::class, new class implements ChannelPolicies
+    {
+        public function forChannel(Channel $channel): ChannelPolicy
+        {
+            return app()->make(ForumDenyViewChannelPolicy::class);
+        }
+    });
+    $before = forumOpsRows();
+
+    expect(fn () => forumOps()->run(ForumPlugin::SET_SUBSCRIPTION, $member, new SetSubscriptionCommand($member, ForumSubscriptionTarget::Topic, (string) $channel->getKey(), ForumSubscriptionLevel::Watching)))
+        ->toThrow(ValidationException::class, 'The subscription target does not exist.')
+        ->and(forumOpsRows())->toBe($before);
+});
+
 it('refuses a forum command replaced by a stage of another plugin', function (): void {
     ['channel' => $channel, 'message' => $message, 'member' => $member] = forumOpsFixture();
     PipelineTesting::stage(app(), StageDefinition::make('test.foreign-rewrite')->for(ForumPlugin::CAST_VOTE)->in(Phase::Validate)->handledBy(ForumForeignRewriteStage::class));
@@ -531,5 +549,14 @@ final class ForumContextHook implements Stage
         if (self::$work instanceof Closure) {
             (self::$work)($context);
         }
+    }
+}
+
+/** A space channel policy that hides every channel, members included. */
+final readonly class ForumDenyViewChannelPolicy extends ChannelPolicy
+{
+    public function view(Actor $actor, Channel $channel): bool
+    {
+        return false;
     }
 }

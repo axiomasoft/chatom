@@ -188,7 +188,7 @@ it('404s a member viewing a channel on a space whose ChannelPolicy denies view',
         ->assertJson(['code' => 'channel_not_found']);
 });
 
-it('hides a channel from its member through recovery and the mentions inbox on a space whose ChannelPolicy denies view', function (): void {
+it('hides a channel from its member through recovery, the channel list and the mentions inbox on a space whose ChannelPolicy denies view', function (): void {
     registerOverrideSpaces(
         (new Space)->id('locked')->tablePrefix('chatom')->channelType('messaging')
             ->models(['channel' => OverrideLockedChannel::class, 'message' => OverrideLockedMessage::class])
@@ -207,6 +207,8 @@ it('hides a channel from its member through recovery and the mentions inbox on a
         ->assertOk()->assertJsonPath('disposition', 'clear')->assertJsonPath('reason', 'not_found')->assertJsonPath('messages', []);
     $this->getJson(overrideUrl('mentions.index', ['space' => 'locked']), overrideHeaders($member))
         ->assertOk()->assertJsonPath('data', []);
+    $this->getJson(overrideUrl('channels.index', ['space' => 'locked']), overrideHeaders($member))
+        ->assertOk()->assertJsonPath('data', [])->assertDontSee((string) $channel->getKey());
 });
 
 it('lets the same member view an equivalent channel on the default space (parity)', function (): void {

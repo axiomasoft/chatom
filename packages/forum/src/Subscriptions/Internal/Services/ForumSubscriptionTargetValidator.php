@@ -7,6 +7,7 @@ namespace Chatom\Forum\Subscriptions\Internal\Services;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Contracts\Authorizer;
+use Chatom\Authorization\Contracts\ChannelPolicies;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
 use Chatom\Forum\Internal\Models\ForumChannel;
@@ -45,6 +46,7 @@ final readonly class ForumSubscriptionTargetValidator
         private Authorizer $authorization,
         private ActorDirectory $actors,
         private ForumActorGuard $guard,
+        private ChannelPolicies $policies,
     ) {}
 
     /**
@@ -80,9 +82,9 @@ final readonly class ForumSubscriptionTargetValidator
     }
 
     /**
-     * A topic target must resolve to an existing topic AND the subscriber must be a
-     * member of its channel — you cannot watch a topic you may not participate in. Both
-     * failures answer with the same 422, so the response does not tell a private topic exists.
+     * A topic target must resolve to an existing topic whose channel the subscriber may view: a member of a channel
+     * that is not deleted, which the space's channel policy shows it — you cannot watch a topic you may not open. Every
+     * failure answers with the same 422, so the response does not tell a private topic exists.
      *
      * @throws ValidationException
      */
@@ -92,16 +94,18 @@ final readonly class ForumSubscriptionTargetValidator
 
         $this->assertExists(exists: $topic instanceof ForumTopic);
 
-        $channel = $locked ? ForumChannel::query()->whereKey($channelId)->first() : null;
-        $member = (! $locked || ($channel instanceof Channel && $this->guard->lockedAllows(channel: $channel, actor: $subscriber, action: null, write: false)))
+        $channel = ForumChannel::query()->whereKey($channelId)->first();
+        $visible = $channel instanceof Channel
+            && (! $locked || $this->guard->lockedAllows(channel: $channel, actor: $subscriber, action: null, write: false))
             && $this->authorization->memberOf(
                 ChannelId::from($channelId),
                 $this->actors->refOf($subscriber),
                 SpaceId::from($space ?? throw new TypeError('A topic subscription requires an explicit space.')),
-            ) instanceof MemberView;
+            ) instanceof MemberView
+            && $this->policies->forChannel($channel)->view($subscriber, $channel);
 
         // A topic the subscriber cannot see answers like a missing one: the same 422 body, no existence oracle.
-        $this->assertExists(exists: $member);
+        $this->assertExists(exists: $visible);
     }
 
     /**

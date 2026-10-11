@@ -53,10 +53,11 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   lacks still answers `403`. Clients that branched on `403 not_a_member` for a channel they are not in now get `404`.
   Recovery keeps its `200` `clear` answer; its `reason` is `not_found` for a channel the caller may not view, as for a
   missing one (a former member of a private channel gets `not_found` instead of `not_member`). Listings follow the same
-  rule: `GET mentions`, the forum topic feed and `GET forum/search` list only channels the caller may view (an active
-  seat in a channel that is not deleted, narrowed further by a space policy that overrides `view`). Channel search in
-  a non-default space answers only from that space (the database driver searches the default space). Accepting a
-  post of another topic as an answer now answers `404 message_not_found` like an unknown id (was `422`).
+  rule: `GET channels`, `GET mentions`, the forum topic feed and `GET forum/search` list only channels the caller may
+  view (an active seat in a channel that is not deleted, narrowed further by a space policy that overrides `view`).
+  Channel search in a non-default space answers only from that space (the database driver searches the default
+  space). Accepting a post of another topic as an answer now answers `404 message_not_found` like an unknown id (was
+  `422`).
 
 ### Security
 

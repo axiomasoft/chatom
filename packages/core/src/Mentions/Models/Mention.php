@@ -58,7 +58,7 @@ abstract class Mention extends Model
     public function message(): BelongsTo
     {
         /** @var class-string<Message> $related */
-        $related = static::chatomSettings(StorageSettings::class)->model('message');
+        $related = $this->chatomRelatedModel('message');
 
         return $this->belongsTo(related: $related, foreignKey: 'message_id');
     }

@@ -1,0 +1,918 @@
+commit 2290c281fd4b34e2e1b8a112cc4d11fbe101d8de
+Author: Dmitry Vostrikov <vostrikovdv@yandex.ru>
+Date:   Sun Oct 11 19:31:40 2026 +0300
+
+    fix(chatom-api-stabilization): Visibility P1.5: recovery и listings по policy, удалённые каналы, search в своей space, accept 404 (review r1) (PLAN4.P1.5)
+    
+    Plan: 2026.10.10-№1-CHATOM-API-STABILIZATION
+    Plan-Ref: P1.5
+    Plan-Role: fix
+    Plan-Actor: claude-code/claude-opus-5-5/xhigh
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 83f27671..522022b8 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -53,8 +53,10 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
+   lacks still answers `403`. Clients that branched on `403 not_a_member` for a channel they are not in now get `404`.
+   Recovery keeps its `200` `clear` answer; its `reason` is `not_found` for a channel the caller may not view, as for a
+   missing one (a former member of a private channel gets `not_found` instead of `not_member`). Listings follow the same
+-  rule: `GET mentions` lists no mention in a channel where the caller holds no active seat, and the forum topic feed
+-  and `GET forum/search` return only topics the caller may open (an active seat on the topic channel).
++  rule: `GET mentions`, the forum topic feed and `GET forum/search` list only channels the caller may view (an active
++  seat in a channel that is not deleted, narrowed further by a space policy that overrides `view`). Channel search in
++  a non-default space answers only from that space (the database driver searches the default space). Accepting a
++  post of another topic as an answer now answers `404 message_not_found` like an unknown id (was `422`).
+ 
+ ### Security
+ 
+diff --git a/docs/packages/forum/index.md b/docs/packages/forum/index.md
+index ca8fde61..70eefb5d 100644
+--- a/docs/packages/forum/index.md
++++ b/docs/packages/forum/index.md
+@@ -212,7 +212,7 @@ Marks a single post as the topic's answer. Authorized by the member+grant path (
+ 
+ The `forum.accept-answer` operation runs a **belonging guard + pointer stamp + rerank flag** in one space transaction:
+ 
+-- **Belonging guard** — the post must belong to the topic's own channel (the topic and channel share a key). A foreign message is `422` (`message_id`: "The post does not belong to this topic.") — you cannot stamp an unrelated message as this topic's answer.
++- **Belonging guard** — the post must belong to the topic's own channel (the topic and channel share a key). A message of another topic answers `404 message_not_found`, exactly like an unknown id — you cannot stamp an unrelated message as this topic's answer, nor probe posts of topics you cannot see.
+ - **Single pointer** — a topic has at most one accepted answer, stamped with `accepted_at` / `accepted_by_member_id`, and `needs_rerank` is flipped.
+ 
+ ::: tip Idempotent by construction
+diff --git a/docs/reference/public-api.md b/docs/reference/public-api.md
+index 2854148a..5ec436ac 100644
+--- a/docs/reference/public-api.md
++++ b/docs/reference/public-api.md
+@@ -2382,9 +2382,10 @@ Methods:
+ - `protected mayView(\Illuminate\Http\Request $request, \Chatom\Channels\Models\Channel $channel): bool`
+ - `protected paginationLimit(\Illuminate\Http\Request $request): ?int`
+ - `protected space(\Illuminate\Http\Request $request): ?string`
++- `protected viewableChannelIds(\Illuminate\Http\Request $request): \Illuminate\Database\Eloquent\Builder|array`
+ - `protected visibleChannelOrFail(\Illuminate\Http\Request $request, ?\Chatom\Channels\Models\Channel $channel, string $id): \Chatom\Channels\Models\Channel`
+ - `protected visibleMessageOrFail(\Illuminate\Http\Request $request, ?\Chatom\Messages\Models\Message $message, string $id): \Chatom\Messages\Models\Message`
+-- `protected visibleOrFail(\Illuminate\Http\Request $request, \Chatom\Channels\Models\Channel $channel, \Chatom\Errors\Exceptions\ChatomException $missing): \Chatom\Channels\Models\Channel`
++- `protected visibleOrFail(\Illuminate\Http\Request $request, ?\Chatom\Channels\Models\Channel $channel, \Chatom\Errors\Exceptions\ChatomException $missing): \Chatom\Channels\Models\Channel`
+ 
+ ### `Chatom\Http\Requests\ChatomFormRequest` <Badge text="since 1.0" />
+ 
+diff --git a/packages/core/resources/contracts/php-api.json b/packages/core/resources/contracts/php-api.json
+index 6900414e..2c6e21e5 100644
+--- a/packages/core/resources/contracts/php-api.json
++++ b/packages/core/resources/contracts/php-api.json
+@@ -1974,9 +1974,10 @@
+                 "mayView": "protected mayView(\\Illuminate\\Http\\Request $request, \\Chatom\\Channels\\Models\\Channel $channel): bool",
+                 "paginationLimit": "protected paginationLimit(\\Illuminate\\Http\\Request $request): ?int",
+                 "space": "protected space(\\Illuminate\\Http\\Request $request): ?string",
++                "viewableChannelIds": "protected viewableChannelIds(\\Illuminate\\Http\\Request $request): \\Illuminate\\Database\\Eloquent\\Builder|array",
+                 "visibleChannelOrFail": "protected visibleChannelOrFail(\\Illuminate\\Http\\Request $request, ?\\Chatom\\Channels\\Models\\Channel $channel, string $id): \\Chatom\\Channels\\Models\\Channel",
+                 "visibleMessageOrFail": "protected visibleMessageOrFail(\\Illuminate\\Http\\Request $request, ?\\Chatom\\Messages\\Models\\Message $message, string $id): \\Chatom\\Messages\\Models\\Message",
+-                "visibleOrFail": "protected visibleOrFail(\\Illuminate\\Http\\Request $request, \\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Errors\\Exceptions\\ChatomException $missing): \\Chatom\\Channels\\Models\\Channel"
++                "visibleOrFail": "protected visibleOrFail(\\Illuminate\\Http\\Request $request, ?\\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Errors\\Exceptions\\ChatomException $missing): \\Chatom\\Channels\\Models\\Channel"
+             }
+         },
+         "Chatom\\Http\\Requests\\ChatomFormRequest": {
+diff --git a/packages/core/src/Http/Concerns/ResolvesChatomHttp.php b/packages/core/src/Http/Concerns/ResolvesChatomHttp.php
+index 3deae1dd..9f682dc8 100644
+--- a/packages/core/src/Http/Concerns/ResolvesChatomHttp.php
++++ b/packages/core/src/Http/Concerns/ResolvesChatomHttp.php
+@@ -5,22 +5,29 @@ declare(strict_types=1);
+ namespace Chatom\Http\Concerns;
+ 
+ use Chatom\Actors\Contracts\Actor;
++use Chatom\Actors\Contracts\ActorDirectory;
+ use Chatom\Actors\Internal\Http\Middleware\ResolveChatomUser;
+ use Chatom\Attributes\Spi;
+ use Chatom\Authorization\Contracts\ChannelPolicies;
+ use Chatom\Authorization\Exceptions\ActionNotAllowedException;
++use Chatom\Authorization\Policies\ChannelPolicy;
+ use Chatom\Channels\Contracts\ChannelLookup;
+ use Chatom\Channels\Exceptions\ChannelNotFoundException;
+ use Chatom\Channels\Models\Channel;
+ use Chatom\Errors\Exceptions\ChatomException;
+ use Chatom\Http\Internal\Contract\PaginationQuery;
+ use Chatom\Members\Exceptions\NotAMemberException;
++use Chatom\Members\Models\ChannelMember;
+ use Chatom\Messages\Exceptions\MessageNotFoundException;
+ use Chatom\Messages\Models\Message;
++use Chatom\Spaces\Contracts\SpaceDefinitions;
++use Chatom\Spaces\Data\SpaceId;
+ use Chatom\Spaces\Exceptions\UnknownSpaceException;
+ use Chatom\Spaces\Internal\ScopeResolver;
+ use Chatom\Support\Internal\Values;
++use Illuminate\Database\Eloquent\Builder;
+ use Illuminate\Http\Request;
++use ReflectionMethod;
+ 
+ /**
+  * Request plumbing shared by HTTP controllers: the authenticated actor, the
+@@ -111,19 +118,59 @@ trait ResolvesChatomHttp
+ 
+     /**
+      * The visibility gate for a resource addressed by its own key (a forum topic slug, a flag id) that lives in
+-     * $channel: $missing is the exception the endpoint throws when that key does not exist.
++     * $channel: $missing is the exception the endpoint throws when that key does not exist. A parent channel that is
++     * gone (null) answers the same.
+      *
+      * @throws ChatomException
+      */
+-    protected function visibleOrFail(Request $request, Channel $channel, ChatomException $missing): Channel
++    protected function visibleOrFail(Request $request, ?Channel $channel, ChatomException $missing): Channel
+     {
+-        if (! $this->mayView($request, $channel)) {
++        if (! $channel instanceof Channel || ! $this->mayView($request, $channel)) {
+             throw $missing;
+         }
+ 
+         return $channel;
+     }
+ 
++    /**
++     * The channels of the request's space the actor may view, bounding a listing (mentions, a topic feed, a search)
++     * as visibleChannelOrFail() bounds a single read. The default ChannelPolicy::view() is an active seat, so the set
++     * is a subquery of the actor's active seats in channels that are not deleted — exact for cursor paging; a space
++     * whose policy overrides view() decides each of those channels with that policy. A listing never reaches beyond
++     * the actor's seats.
++     *
++     * @return Builder<ChannelMember>|list<string> a channel id set whereIn() accepts
++     */
++    protected function viewableChannelIds(Request $request): Builder|array
++    {
++        $space = resolve(SpaceDefinitions::class)->get(SpaceId::from($this->space($request) ?? 'default'));
++        /** @var class-string<Channel> $channelClass */
++        $channelClass = $space->model('channel');
++        /** @var class-string<ChannelMember> $memberClass */
++        $memberClass = $space->model('member');
++        $channel = new $channelClass;
++        $ref = resolve(ActorDirectory::class)->refOf($this->actor($request));
++        $seated = (new $memberClass)->newQuery()->select('channel_id')
++            ->where('actor_type', $ref->type)->where('actor_id', $ref->id)
++            ->whereNull('left_at')
++            ->whereIn('channel_id', $channel->newQuery()->select($channel->getKeyName()));
++        $policy = $space->policyFor('channel') ?? ChannelPolicy::class;
++
++        if ((new ReflectionMethod($policy, 'view'))->class === ChannelPolicy::class) {
++            return $seated;
++        }
++
++        $viewable = [];
++
++        foreach ($channel->newQuery()->whereIn($channel->getKeyName(), $seated)->get() as $seat) {
++            if ($this->mayView($request, $seat)) {
++                $viewable[] = Values::string($seat->getKey());
++            }
++        }
++
++        return $viewable;
++    }
++
+     /** The one visibility decision of the HTTP layer: the channel policy of the channel's space. */
+     protected function mayView(Request $request, Channel $channel): bool
+     {
+diff --git a/packages/core/src/Mentions/Internal/Contracts/MentionRepository.php b/packages/core/src/Mentions/Internal/Contracts/MentionRepository.php
+index aaa4424a..f6b3d83c 100644
+--- a/packages/core/src/Mentions/Internal/Contracts/MentionRepository.php
++++ b/packages/core/src/Mentions/Internal/Contracts/MentionRepository.php
+@@ -5,8 +5,11 @@ declare(strict_types=1);
+ namespace Chatom\Mentions\Internal\Contracts;
+ 
+ use Chatom\Actors\Data\ActorRef;
++use Chatom\Members\Models\ChannelMember;
+ use Chatom\Mentions\Models\Mention;
+ use Illuminate\Contracts\Pagination\CursorPaginator;
++use Illuminate\Database\Eloquent\Builder;
++use Illuminate\Database\Eloquent\Model;
+ 
+ /**
+  * Read/store access to an actor's mentions (mentions inbox), resolved
+@@ -20,9 +23,11 @@ interface MentionRepository
+     /**
+      * Cursor-paginated mentions of an actor, newest first, each with its message
+      * eager-loaded (no N+1). Scoped to actor_id = the actor, so a reader only ever
+-     * sees their own inbox, and to channels where it holds an active seat, so a mention
+-     * never shows a message of a channel it may not view.
++     * sees their own inbox, and to the channels it may view: $channelIds when given (the
++     * HTTP layer's viewable set), else the channels where it holds an active seat and that
++     * are not deleted, so a mention never shows a message of a channel it may not view.
+      *
++     * @param  Builder<ChannelMember>|list<string>|null  $channelIds
+      * @return CursorPaginator<int, Mention>
+      */
+     public function forUser(
+@@ -30,6 +35,7 @@ interface MentionRepository
+         ?string $cursor = null,
+         int $limit = 50,
+         ?string $space = null,
++        Builder|array|null $channelIds = null,
+     ): CursorPaginator;
+ 
+     /**
+diff --git a/packages/core/src/Mentions/Internal/Http/Controllers/MentionController.php b/packages/core/src/Mentions/Internal/Http/Controllers/MentionController.php
+index fbf57cf5..47b1f9ee 100644
+--- a/packages/core/src/Mentions/Internal/Http/Controllers/MentionController.php
++++ b/packages/core/src/Mentions/Internal/Http/Controllers/MentionController.php
+@@ -37,6 +37,7 @@ final class MentionController extends Controller
+             cursor: $this->cursor($request, $this->listScope($request, 'mentions', (string) $this->actor($request)->getChatomId())),
+             limit: $this->paginationLimit($request),
+             space: $this->space($request),
++            channelIds: $this->viewableChannelIds($request),
+         );
+ 
+         /** @var CursorPaginator<int, Mention> $mentions */
+diff --git a/packages/core/src/Mentions/Internal/Persistence/EloquentMentionRepository.php b/packages/core/src/Mentions/Internal/Persistence/EloquentMentionRepository.php
+index 81a4cad5..604571e9 100644
+--- a/packages/core/src/Mentions/Internal/Persistence/EloquentMentionRepository.php
++++ b/packages/core/src/Mentions/Internal/Persistence/EloquentMentionRepository.php
+@@ -5,6 +5,7 @@ declare(strict_types=1);
+ namespace Chatom\Mentions\Internal\Persistence;
+ 
+ use Chatom\Actors\Data\ActorRef;
++use Chatom\Channels\Models\Channel;
+ use Chatom\Configuration\Data\PaginationLimits;
+ use Chatom\Members\Models\ChannelMember;
+ use Chatom\Mentions\Internal\Contracts\MentionRepository;
+@@ -14,6 +15,7 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
+ use Chatom\Spaces\Internal\SpaceRegistry;
+ use Illuminate\Contracts\Pagination\CursorPaginator;
+ use Illuminate\Database\Eloquent\Builder;
++use Illuminate\Database\Eloquent\Model;
+ use Illuminate\Pagination\Cursor;
+ 
+ /**
+@@ -52,6 +54,7 @@ final readonly class EloquentMentionRepository implements MentionRepository
+         ?string $cursor = null,
+         int $limit = 50,
+         ?string $space = null,
++        Builder|array|null $channelIds = null,
+     ): CursorPaginator {
+         $limit = min($limit, $this->pagination->maxLimit);
+ 
+@@ -59,7 +62,7 @@ final readonly class EloquentMentionRepository implements MentionRepository
+ 
+         return $model->newQuery()
+             ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
+-            ->whereIn('message_id', $this->visibleMessageIds(userId: $userId, space: $space))
++            ->whereIn('message_id', $this->visibleMessageIds(userId: $userId, space: $space, channelIds: $channelIds))
+             ->with('message')
+             ->latest('created_at')
+             ->orderByDesc($model->getKeyName())
+@@ -75,13 +78,14 @@ final readonly class EloquentMentionRepository implements MentionRepository
+      * every operation honour the per-space table/model map.
+      */
+     /**
+-     * The messages of the channels where the actor holds an active seat — the channels the channel policy lets it
+-     * view — as a subquery, so the inbox is bounded in SQL and its cursor stays exact. A deleted message stays in, as
+-     * before: its mention renders without the body.
++     * The messages of the channels the actor may view — $channelIds, else the channels where it holds an active seat
++     * and that are not deleted — as a subquery, so the inbox is bounded in SQL and its cursor stays exact. A deleted
++     * message stays in, as before: its mention renders without the body.
+      *
++     * @param  Builder<ChannelMember>|list<string>|null  $channelIds
+      * @return Builder<Message>
+      */
+-    private function visibleMessageIds(ActorRef $userId, ?string $space): Builder
++    private function visibleMessageIds(ActorRef $userId, ?string $space, Builder|array|null $channelIds): Builder
+     {
+         $resolved = $this->spaces->get($space ?? 'default');
+ 
+@@ -89,13 +93,17 @@ final readonly class EloquentMentionRepository implements MentionRepository
+         $messageClass = $resolved->model('message');
+         /** @var class-string<ChannelMember> $memberClass */
+         $memberClass = $resolved->model('member');
++        /** @var class-string<Channel> $channelClass */
++        $channelClass = $resolved->model('channel');
+         $message = new $messageClass;
++        $channel = new $channelClass;
+ 
+         return $message->newQuery()->withTrashed()->select($message->getKeyName())->whereIn(
+             'channel_id',
+-            (new $memberClass)->newQuery()->select('channel_id')
++            $channelIds ?? (new $memberClass)->newQuery()->select('channel_id')
+                 ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
+-                ->whereNull('left_at'),
++                ->whereNull('left_at')
++                ->whereIn('channel_id', $channel->newQuery()->select($channel->getKeyName())),
+         );
+     }
+ 
+diff --git a/packages/core/src/Mentions/Internal/Services/MentionService.php b/packages/core/src/Mentions/Internal/Services/MentionService.php
+index a49dbcac..c093ac45 100644
+--- a/packages/core/src/Mentions/Internal/Services/MentionService.php
++++ b/packages/core/src/Mentions/Internal/Services/MentionService.php
+@@ -7,9 +7,11 @@ namespace Chatom\Mentions\Internal\Services;
+ use Chatom\Actors\Contracts\Actor;
+ use Chatom\Actors\Contracts\ActorDirectory;
+ use Chatom\Configuration\Data\PaginationLimits;
++use Chatom\Members\Models\ChannelMember;
+ use Chatom\Mentions\Internal\Contracts\MentionRepository;
+ use Chatom\Mentions\Models\Mention;
+ use Illuminate\Contracts\Pagination\CursorPaginator;
++use Illuminate\Database\Eloquent\Builder;
+ 
+ /**
+  * The mentions-inbox read: an actor's own mentions, newest first. A thin
+@@ -30,6 +32,7 @@ final readonly class MentionService
+      * its message eager-loaded. The limit is clamped to the configured maximum by
+      * the repository.
+      *
++     * @param  Builder<ChannelMember>|list<string>|null  $channelIds  the channels the reader may view (see MentionRepository)
+      * @return CursorPaginator<int, Mention>
+      */
+     public function forActor(
+@@ -37,12 +40,14 @@ final readonly class MentionService
+         ?string $cursor = null,
+         ?int $limit = null,
+         ?string $space = null,
++        Builder|array|null $channelIds = null,
+     ): CursorPaginator {
+         return $this->mentions->forUser(
+             userId: resolve(ActorDirectory::class)->refOf($actor),
+             cursor: $cursor,
+             limit: $limit ?? $this->pagination->defaultLimit,
+             space: $space,
++            channelIds: $channelIds,
+         );
+     }
+ }
+diff --git a/packages/core/src/Messages/Internal/Http/Controllers/RecoveryController.php b/packages/core/src/Messages/Internal/Http/Controllers/RecoveryController.php
+index b8fd44cd..56cf35e2 100644
+--- a/packages/core/src/Messages/Internal/Http/Controllers/RecoveryController.php
++++ b/packages/core/src/Messages/Internal/Http/Controllers/RecoveryController.php
+@@ -47,14 +47,12 @@ final class RecoveryController extends Controller
+                 messageLimit: $this->paginationLimit($request) ?? 50,
+                 presentedCheckpoint: $checkpoint,
+             ),
++            // Recovery answers a missing channel with a 200 `clear`, reason not_found; one the caller may not view
++            // answers the same, also for a member a space policy hides it from. A viewable channel without a seat
++            // keeps not_member.
++            viewable: $this->viewable($request, $channel),
+         );
+ 
+-        // Recovery answers a missing channel with a 200 `clear`, reason not_found: one the caller may not view answers
+-        // the same, so the reason is no existence oracle. A visible channel without a seat keeps not_member.
+-        if ($snapshot['reason'] === 'not_member' && ! $this->viewable($request, $channel)) {
+-            $snapshot['reason'] = 'not_found';
+-        }
+-
+         $messages = $snapshot['messages'];
+         $oldest = is_array($messages) ? end($messages) : false;
+         $snapshot['history_cursor'] = $snapshot['history_continuation'] !== null && is_array($oldest)
+diff --git a/packages/core/src/Messages/Internal/Services/RecoveryService.php b/packages/core/src/Messages/Internal/Services/RecoveryService.php
+index 5f219d89..50ecd1cd 100644
+--- a/packages/core/src/Messages/Internal/Services/RecoveryService.php
++++ b/packages/core/src/Messages/Internal/Services/RecoveryService.php
+@@ -41,7 +41,7 @@ final readonly class RecoveryService
+     /**
+      * @return array<string, mixed>
+      */
+-    public function snapshot(OperationSnapshot $context, RecoveryRequest $request): array
++    public function snapshot(OperationSnapshot $context, RecoveryRequest $request, bool $viewable = true): array
+     {
+         if ($context->channelId !== $request->channelId) {
+             return $this->clear($context, $request, 'scope_mismatch');
+@@ -51,6 +51,11 @@ final readonly class RecoveryService
+             return $this->clear($context, $request, 'connection_mismatch');
+         }
+ 
++        // A channel the reader may not view answers exactly like a missing one, whatever its seat says.
++        if (! $viewable) {
++            return $this->clear($context, $request, 'not_found');
++        }
++
+         $read = $this->reader->read(
+             spaceId: $context->spaceId,
+             channelId: $request->channelId,
+diff --git a/packages/core/tests/Feature/SpacePolicyOverrideTest.php b/packages/core/tests/Feature/SpacePolicyOverrideTest.php
+index 52ecfdb4..1bc5f7e2 100644
+--- a/packages/core/tests/Feature/SpacePolicyOverrideTest.php
++++ b/packages/core/tests/Feature/SpacePolicyOverrideTest.php
+@@ -10,6 +10,7 @@ use Chatom\Channels\Models\Channel;
+ use Chatom\Configuration\Testing\ChatomConfig;
+ use Chatom\Members\Enums\MemberRole;
+ use Chatom\Members\Models\ChannelMember;
++use Chatom\Mentions\Models\Mention;
+ use Chatom\Messages\Enums\MessageStatus;
+ use Chatom\Messages\Enums\MessageType;
+ use Chatom\Messages\Models\Message;
+@@ -187,6 +188,27 @@ it('404s a member viewing a channel on a space whose ChannelPolicy denies view',
+         ->assertJson(['code' => 'channel_not_found']);
+ });
+ 
++it('hides a channel from its member through recovery and the mentions inbox on a space whose ChannelPolicy denies view', function (): void {
++    registerOverrideSpaces(
++        (new Space)->id('locked')->tablePrefix('chatom')->channelType('messaging')
++            ->models(['channel' => OverrideLockedChannel::class, 'message' => OverrideLockedMessage::class])
++            ->policies(['channel' => AlwaysDenyChannelPolicy::class]),
++    );
++    $member = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
++    $channel = channelOnSpaceWithMember($member, space: 'locked');
++    $message = OverrideLockedMessage::query()->create([
++        'channel_id' => $channel->getKey(), 'sender_type' => 'user', 'sender_id' => $member,
++        'type' => MessageType::Regular, 'status' => MessageStatus::Sent, 'body' => 'hidden by policy',
++    ]);
++    Mention::query()->create(['message_id' => $message->getKey(), 'actor_type' => 'user', 'actor_id' => $member, 'created_at' => now()]);
++
++    // The seat would admit a replace; the space policy hides the channel, so recovery answers as for a missing one.
++    $this->getJson(overrideUrl('channels.recovery', ['channel' => $channel->getKey(), 'space' => 'locked']), overrideHeaders($member))
++        ->assertOk()->assertJsonPath('disposition', 'clear')->assertJsonPath('reason', 'not_found')->assertJsonPath('messages', []);
++    $this->getJson(overrideUrl('mentions.index', ['space' => 'locked']), overrideHeaders($member))
++        ->assertOk()->assertJsonPath('data', []);
++});
++
+ it('lets the same member view an equivalent channel on the default space (parity)', function (): void {
+     // Same actor, same role, same type — but no override space, so the default
+     // ChannelPolicy passes the member: a clean 200 proving the flip is the override.
+diff --git a/packages/forum/docs/index.md b/packages/forum/docs/index.md
+index a51c6a3b..a751a605 100644
+--- a/packages/forum/docs/index.md
++++ b/packages/forum/docs/index.md
+@@ -211,7 +211,7 @@ Marks a single post as the topic's answer. Authorized by the member+grant path (
+ 
+ The `forum.accept-answer` operation runs a **belonging guard + pointer stamp + rerank flag** in one space transaction:
+ 
+-- **Belonging guard** — the post must belong to the topic's own channel (the topic and channel share a key). A foreign message is `422` (`message_id`: "The post does not belong to this topic.") — you cannot stamp an unrelated message as this topic's answer.
++- **Belonging guard** — the post must belong to the topic's own channel (the topic and channel share a key). A message of another topic answers `404 message_not_found`, exactly like an unknown id — you cannot stamp an unrelated message as this topic's answer, nor probe posts of topics you cannot see.
+ - **Single pointer** — a topic has at most one accepted answer, stamped with `accepted_at` / `accepted_by_member_id`, and `needs_rerank` is flipped.
+ 
+ ::: tip Idempotent by construction
+diff --git a/packages/forum/src/Internal/Models/ForumMember.php b/packages/forum/src/Internal/Models/ForumMember.php
+index 297d6053..26f9cef5 100644
+--- a/packages/forum/src/Internal/Models/ForumMember.php
++++ b/packages/forum/src/Internal/Models/ForumMember.php
+@@ -4,11 +4,9 @@ declare(strict_types=1);
+ 
+ namespace Chatom\Forum\Internal\Models;
+ 
+-use Chatom\Actors\Data\ActorRef;
+ use Chatom\Forum\Internal\Settings\ForumSettings;
+ use Chatom\Members\Models\ChannelMember;
+ use Chatom\Spaces\Models\Concerns\HasChatomSpace;
+-use Illuminate\Database\Eloquent\Builder;
+ 
+ /**
+  * Per-space member model for the forum space.
+@@ -33,17 +31,4 @@ final class ForumMember extends ChannelMember
+     {
+         return resolve(ForumSettings::class)->space;
+     }
+-
+-    /**
+-     * The topic channels where the actor holds an active seat — the ones the channel policy lets it view — as a
+-     * subquery, so a listing is bounded in SQL and its cursor stays exact.
+-     *
+-     * @return Builder<self>
+-     */
+-    public static function seatedChannelIds(ActorRef $actor): Builder
+-    {
+-        return self::query()->select('channel_id')
+-            ->where('actor_type', $actor->type)->where('actor_id', $actor->id)
+-            ->whereNull('left_at');
+-    }
+ }
+diff --git a/packages/forum/src/Moderation/Internal/Http/Controllers/ForumModerationController.php b/packages/forum/src/Moderation/Internal/Http/Controllers/ForumModerationController.php
+index 191be24c..4f8d5b53 100644
+--- a/packages/forum/src/Moderation/Internal/Http/Controllers/ForumModerationController.php
++++ b/packages/forum/src/Moderation/Internal/Http/Controllers/ForumModerationController.php
+@@ -148,7 +148,7 @@ final class ForumModerationController extends HttpController
+     public function queue(Request $request, string $slug): JsonResponse
+     {
+         $topic = $this->resolveTopic($slug);
+-        $channel = $this->visibleOrFail($request, $this->resolveChannel($request, (string) $topic->channel_id), ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
++        $channel = $this->visibleOrFail($request, $this->channels->find(id: (string) $topic->channel_id, space: $this->space($request)), ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
+ 
+         $actor = $this->actor($request);
+ 
+@@ -178,7 +178,7 @@ final class ForumModerationController extends HttpController
+         // A flag of a post the caller cannot see answers like a missing flag, never naming its post or channel.
+         $missing = MessageNotFoundException::forMessage("Unknown forum flag [{$id}].");
+         $message = $this->messages->find(id: StoredValue::string($flag->getAttribute('message_id')), space: $this->space($request)) ?? throw $missing;
+-        $channel = $this->visibleOrFail($request, $this->resolveChannel($request, StoredValue::string($message->getAttribute('channel_id'))), $missing);
++        $channel = $this->visibleOrFail($request, $this->channels->find(id: StoredValue::string($message->getAttribute('channel_id')), space: $this->space($request)), $missing);
+ 
+         $actor = $this->actor($request);
+ 
+diff --git a/packages/forum/src/ReadState/Internal/Http/Controllers/ForumReadStateController.php b/packages/forum/src/ReadState/Internal/Http/Controllers/ForumReadStateController.php
+index 1d5cee0d..f9f4934d 100644
+--- a/packages/forum/src/ReadState/Internal/Http/Controllers/ForumReadStateController.php
++++ b/packages/forum/src/ReadState/Internal/Http/Controllers/ForumReadStateController.php
+@@ -50,7 +50,7 @@ final class ForumReadStateController extends HttpController
+     public function store(MarkTopicReadRequest $request, string $slug): JsonResponse
+     {
+         $topic = $this->resolveTopic($slug);
+-        $channel = $this->visibleOrFail($request, $this->resolveChannel($request, (string) $topic->channel_id), ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
++        $channel = $this->visibleOrFail($request, $this->channels->find(id: (string) $topic->channel_id, space: $this->space($request)), ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
+ 
+         $reader = $this->actor($request);
+ 
+@@ -78,19 +78,4 @@ final class ForumReadStateController extends HttpController
+ 
+         return $topic;
+     }
+-
+-    /**
+-     * Resolve the topic's channel through the channel service (space-aware read), 404
+-     * on absence.
+-     */
+-    private function resolveChannel(MarkTopicReadRequest $request, string $id): Channel
+-    {
+-        $channel = $this->channels->find(id: $id, space: $this->space($request));
+-
+-        if (! $channel instanceof Channel) {
+-            throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");
+-        }
+-
+-        return $channel;
+-    }
+ }
+diff --git a/packages/forum/src/Search/Internal/Data/ForumSearchQuery.php b/packages/forum/src/Search/Internal/Data/ForumSearchQuery.php
+index 3b1f1ecd..115f917f 100644
+--- a/packages/forum/src/Search/Internal/Data/ForumSearchQuery.php
++++ b/packages/forum/src/Search/Internal/Data/ForumSearchQuery.php
+@@ -6,6 +6,8 @@ namespace Chatom\Forum\Search\Internal\Data;
+ 
+ use Chatom\Actors\Data\ActorRef;
+ use Chatom\Forum\Search\Internal\Enums\ForumSearchSort;
++use Chatom\Members\Models\ChannelMember;
++use Illuminate\Database\Eloquent\Builder;
+ 
+ /**
+  * The resolved forum-search criteria the read repository executes — the facets already
+@@ -22,11 +24,11 @@ use Chatom\Forum\Search\Internal\Enums\ForumSearchSort;
+ final readonly class ForumSearchQuery
+ {
+     /**
+-     * @param  list<string>|null  $channelIds  the forum channels the viewer may see —
+-     *                                         null when unrestricted, an empty list when the viewer may see none (→ empty
+-     *                                         page). Never widens visibility; it only narrows scope.
+-     * @param  ActorRef|null  $viewer  the reader whose active seats bound the searched channels, as the channel policy's
+-     *                                 view does for a topic page; null leaves the scan unbounded (internal callers).
++     * @param  Builder<ChannelMember>|list<string>|null  $channelIds  the forum channels the viewer may see (the HTTP
++     *                                                                layer's viewable set) — null when unrestricted
++     *                                                                (internal callers), an empty list when the viewer
++     *                                                                may see none (→ empty page). Never widens
++     *                                                                visibility; it only narrows scope.
+      */
+     public function __construct(
+         public string $term,
+@@ -36,8 +38,7 @@ final readonly class ForumSearchQuery
+         public ?bool $solved,
+         public ForumSearchSort $sort,
+         public bool $includeHidden,
+-        public ?array $channelIds,
+-        public ?ActorRef $viewer = null,
++        public Builder|array|null $channelIds,
+     ) {}
+ 
+     /**
+diff --git a/packages/forum/src/Search/Internal/Http/Controllers/ForumSearchController.php b/packages/forum/src/Search/Internal/Http/Controllers/ForumSearchController.php
+index 45feec21..8dd0056e 100644
+--- a/packages/forum/src/Search/Internal/Http/Controllers/ForumSearchController.php
++++ b/packages/forum/src/Search/Internal/Http/Controllers/ForumSearchController.php
+@@ -4,7 +4,6 @@ declare(strict_types=1);
+ 
+ namespace Chatom\Forum\Search\Internal\Http\Controllers;
+ 
+-use Chatom\Actors\Contracts\ActorDirectory;
+ use Chatom\Actors\Data\ActorRef;
+ use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
+ use Chatom\Forum\Search\Internal\Data\ForumSearchQuery;
+@@ -65,10 +64,9 @@ final class ForumSearchController extends HttpController
+             // moderator set across every forum channel is not the cheap path this slice
+             // takes, so the safe, non-mod-consistent behaviour ships.
+             includeHidden: false,
+-            // Hits come only from topic channels the viewer may view (an active seat, like a
+-            // topic page), so a search never reveals a topic it could not open.
+-            channelIds: null,
+-            viewer: resolve(ActorDirectory::class)->refOf($this->actor($request)),
++            // Hits come only from topic channels the viewer may view, the boundary of a topic
++            // page, so a search never reveals a topic it could not open.
++            channelIds: $this->viewableChannelIds($request),
+         );
+ 
+         $results = $this->search->search(
+diff --git a/packages/forum/src/Search/Internal/Persistence/ForumSearchReadRepository.php b/packages/forum/src/Search/Internal/Persistence/ForumSearchReadRepository.php
+index 4fc7fa8b..82e4e3bb 100644
+--- a/packages/forum/src/Search/Internal/Persistence/ForumSearchReadRepository.php
++++ b/packages/forum/src/Search/Internal/Persistence/ForumSearchReadRepository.php
+@@ -5,7 +5,6 @@ declare(strict_types=1);
+ namespace Chatom\Forum\Search\Internal\Persistence;
+ 
+ use Chatom\Actors\Data\ActorRef;
+-use Chatom\Forum\Internal\Models\ForumMember;
+ use Chatom\Forum\Internal\Settings\ForumSettings;
+ use Chatom\Forum\Search\Internal\Data\ForumSearchQuery;
+ use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
+@@ -174,17 +173,11 @@ final readonly class ForumSearchReadRepository
+      */
+     private function applyScope(Builder $builder, ForumSearchQuery $query): void
+     {
+-        $column = (new ForumSearchDocument)->getTable().'.channel_id';
+-
+-        if ($query->viewer instanceof ActorRef) {
+-            $builder->whereIn($column, ForumMember::seatedChannelIds($query->viewer));
+-        }
+-
+         if ($query->channelIds === null) {
+             return;
+         }
+ 
+-        $builder->whereIn($column, $query->channelIds);
++        $builder->whereIn((new ForumSearchDocument)->getTable().'.channel_id', $query->channelIds);
+     }
+ 
+     /**
+diff --git a/packages/forum/src/Topics/Internal/Http/Controllers/ForumTopicController.php b/packages/forum/src/Topics/Internal/Http/Controllers/ForumTopicController.php
+index 8845c373..c90b812c 100644
+--- a/packages/forum/src/Topics/Internal/Http/Controllers/ForumTopicController.php
++++ b/packages/forum/src/Topics/Internal/Http/Controllers/ForumTopicController.php
+@@ -91,7 +91,7 @@ final class ForumTopicController extends HttpController
+             sort: $this->sortFromQuery($request),
+             cursor: $this->cursor($request, $this->listScope($request, 'forum-topics', 'index')),
+             limit: $this->paginationLimit($request),
+-            viewer: resolve(ActorDirectory::class)->refOf($this->actor($request)),
++            channelIds: $this->viewableChannelIds($request),
+         );
+ 
+         // Per-viewer UNREAD indicator, BATCHED across the whole page: one query for the
+@@ -166,7 +166,7 @@ final class ForumTopicController extends HttpController
+     public function accept(AcceptAnswerRequest $request, string $slug): JsonResponse
+     {
+         $topic = $this->resolveTopic($slug);
+-        $channel = $this->visibleOrFail($request, $this->resolveChannel($request, (string) $topic->channel_id), ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
++        $channel = $this->visibleOrFail($request, $this->channels->find(id: (string) $topic->channel_id, space: $this->space($request)), ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
+ 
+         $actor = $this->actor($request);
+ 
+@@ -188,7 +188,7 @@ final class ForumTopicController extends HttpController
+     public function show(Request $request, string $slug): JsonResponse
+     {
+         $topic = $this->resolveTopic($slug);
+-        $channel = $this->visibleOrFail($request, $this->resolveChannel($request, (string) $topic->channel_id), ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
++        $channel = $this->visibleOrFail($request, $this->channels->find(id: (string) $topic->channel_id, space: $this->space($request)), ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
+ 
+         $actor = $this->actor($request);
+ 
+@@ -381,21 +381,6 @@ final class ForumTopicController extends HttpController
+         return $state;
+     }
+ 
+-    /**
+-     * Resolve the topic's channel through the channel service (space-aware read),
+-     * 404 on absence.
+-     */
+-    private function resolveChannel(Request $request, string $id): Channel
+-    {
+-        $channel = $this->channels->find(id: $id, space: $this->space($request));
+-
+-        if (! $channel instanceof Channel) {
+-            throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");
+-        }
+-
+-        return $channel;
+-    }
+-
+     /**
+      * Resolve the ?sort= feed order (hot|top|latest|new), or null when absent/unknown
+      * so the list keeps its unchanged default order. A plain enum map — no Eloquent.
+diff --git a/packages/forum/src/Topics/Internal/Persistence/ForumTopicReadRepository.php b/packages/forum/src/Topics/Internal/Persistence/ForumTopicReadRepository.php
+index e50fc810..97c04a1a 100644
+--- a/packages/forum/src/Topics/Internal/Persistence/ForumTopicReadRepository.php
++++ b/packages/forum/src/Topics/Internal/Persistence/ForumTopicReadRepository.php
+@@ -4,10 +4,9 @@ declare(strict_types=1);
+ 
+ namespace Chatom\Forum\Topics\Internal\Persistence;
+ 
+-use Chatom\Actors\Data\ActorRef;
+-use Chatom\Forum\Internal\Models\ForumMember;
+ use Chatom\Forum\Ranking\Internal\Enums\ForumFeedSort;
+ use Chatom\Forum\Topics\Internal\Models\ForumTopic;
++use Chatom\Members\Models\ChannelMember;
+ use Illuminate\Database\Eloquent\Builder;
+ use Illuminate\Pagination\CursorPaginator;
+ 
+@@ -79,6 +78,7 @@ final readonly class ForumTopicReadRepository
+      * skips or duplicates a row across pages. NEVER an orderByRaw or a SELECT alias as
+      * the cursor key.
+      *
++     * @param  Builder<ChannelMember>|list<string>|null  $channelIds
+      * @return CursorPaginator<int, ForumTopic>
+      */
+     public function list(
+@@ -87,13 +87,14 @@ final readonly class ForumTopicReadRepository
+         ?ForumFeedSort $sort = null,
+         ?string $cursor = null,
+         ?int $limit = null,
+-        ?ActorRef $viewer = null,
++        Builder|array|null $channelIds = null,
+     ): CursorPaginator {
+         $query = ForumTopic::query()->with('tags');
+ 
+-        // A topic page is visible to an active seat only, so the feed lists no topic its viewer could not open.
+-        if ($viewer instanceof ActorRef) {
+-            $query->whereIn($query->qualifyColumn('channel_id'), ForumMember::seatedChannelIds($viewer));
++        // The topic channels the viewer may view (the HTTP layer's viewable set): the feed lists no topic its viewer
++        // could not open. Null leaves it unbounded for internal callers.
++        if ($channelIds !== null) {
++            $query->whereIn($query->qualifyColumn('channel_id'), $channelIds);
+         }
+ 
+         if ($categoryId === self::NO_MATCH) {
+diff --git a/packages/forum/src/Topics/Internal/Pipeline/PersistAcceptAnswer.php b/packages/forum/src/Topics/Internal/Pipeline/PersistAcceptAnswer.php
+index 9502812a..bd744491 100644
+--- a/packages/forum/src/Topics/Internal/Pipeline/PersistAcceptAnswer.php
++++ b/packages/forum/src/Topics/Internal/Pipeline/PersistAcceptAnswer.php
+@@ -72,7 +72,7 @@ final readonly class PersistAcceptAnswer implements Stage
+ 
+         $acceptor = $this->actors->refOf($command->acceptor);
+ 
+-        $this->assertBelongsToTopic(topic: $topic, message: $message);
++        $this->assertBelongsToTopic(topic: $topic, message: $message, requested: $command->messageId);
+         $this->assertActorKey($topic, $acceptor);
+ 
+         $context->put($this->store->acceptAnswer(
+@@ -93,21 +93,15 @@ final readonly class PersistAcceptAnswer implements Stage
+     }
+ 
+     /**
+-     * The post must belong to the topic's own channel — the topic and the channel share the same key (channel_id is
+-     * the topic's primary key). A message from any other channel is a 422: you cannot accept a foreign message as
+-     * this topic's answer.
++     * The post must live in this topic's channel. One in another topic answers exactly like an unknown id: the 404 of
++     * a missing message keyed by the requested id, so accepting is no probe for posts of topics the caller cannot see.
+      *
+-     * @throws ValidationException
++     * @throws MessageNotFoundException
+      */
+-    private function assertBelongsToTopic(ForumTopic $topic, Message $message): void
++    private function assertBelongsToTopic(ForumTopic $topic, Message $message, string $requested): void
+     {
+-        $topicChannelId = StoredValue::string($topic->getKey());
+-        $messageChannelId = StoredValue::string($message->getAttribute('channel_id'));
+-
+-        if ($messageChannelId !== $topicChannelId) {
+-            throw ValidationException::withMessages([
+-                'message_id' => ['The post does not belong to this topic.'],
+-            ]);
++        if (StoredValue::string($message->getAttribute('channel_id')) !== StoredValue::string($topic->getKey())) {
++            throw MessageNotFoundException::forMessage("Unknown chatom message [{$requested}].");
+         }
+     }
+ 
+diff --git a/packages/forum/tests/Feature/ForumAcceptAnswerTest.php b/packages/forum/tests/Feature/ForumAcceptAnswerTest.php
+index e2ec1244..78af0f81 100644
+--- a/packages/forum/tests/Feature/ForumAcceptAnswerTest.php
++++ b/packages/forum/tests/Feature/ForumAcceptAnswerTest.php
+@@ -21,7 +21,7 @@ use Illuminate\Testing\TestResponse;
+  *
+  * Drives the full vertical: ForumTopicAuthorization::canAcceptAnswer (member + the
+  * AcceptAnswer grant of the forum_topic matrix), AcceptAnswerAction's belonging guard
+- * (a post must live in the topic's own channel — a foreign one is a 422), the single
++ * (a post must live in the topic's own channel — a foreign one is a 404, like an unknown id), the single
+  * accepted-answer pointer stamped by ForumTopicStoreRepository::acceptAnswer
+  * (accepted_message_id + accepted_at + accepted_by_member_id + needs_rerank), and the
+  * show() merge that flags the accepted post with extra.is_accepted WITHOUT clobbering
+@@ -283,26 +283,30 @@ it('401s the accept route when no actor can be resolved', function (): void {
+ });
+ 
+ // ===========================================================================
+-// AC3 — ownership guard: foreign message 422, unknown message 404
++// AC3 — ownership guard: a foreign message answers like an unknown one (404)
+ // ===========================================================================
+ 
+-it('422s accepting a message that belongs to another topics channel', function (): void {
++it('404s accepting a message of another topic exactly like an unknown message id', function (): void {
+     [, , $slugA] = openAnswerTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Topic A');
+ 
+     // A message that resolves fine but lives in a DIFFERENT channel.
+     [$channelB, $firstB] = openAnswerTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Topic B');
+     $foreign = postAnswerReply($channelB, 'foreign post', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
+ 
+-    acceptAnswer($slugA, $foreign, '25f2b827-1f7f-fa7e-5a33-96421f54155f')
+-        ->assertStatus(422)
+-        ->assertJsonFragment(['pointer' => '#/message_id']);
++    $response = acceptAnswer($slugA, $foreign, '25f2b827-1f7f-fa7e-5a33-96421f54155f')
++        ->assertStatus(404)
++        ->assertJsonPath('code', 'message_not_found');
++    $unknown = '0192f3a4-5b6c-7d8e-9f01-23456789abcd';
++    $absent = acceptAnswer($slugA, $unknown, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertStatus(404);
++    $shape = static fn (TestResponse $r, string $id): array => array_diff_key(json_decode(str_replace($id, '<id>', (string) $r->getContent()), true), ['request_id' => 0, 'trace_id' => 0]);
++    expect($shape($response, $foreign))->toBe($shape($absent, $unknown));
+ 
+     // Topic A's pointer stays clear — the foreign message never got stamped.
+     $topicA = ForumTopic::query()->where('slug', $slugA)->firstOrFail();
+     expect($topicA->accepted_message_id)->toBeNull();
+ 
+-    // Sanity: the foreign message was a real, resolvable message (the 422 is the
+-    // belonging guard, not a 404).
++    // Sanity: the foreign message was a real, resolvable message (the 404 is the
++    // belonging guard answering like a missing id).
+     expect($foreign)->not->toBe($firstB);
+ });
+ 
+diff --git a/packages/search/src/Internal/Services/SearchService.php b/packages/search/src/Internal/Services/SearchService.php
+index 279ebba6..56520c1f 100644
+--- a/packages/search/src/Internal/Services/SearchService.php
++++ b/packages/search/src/Internal/Services/SearchService.php
+@@ -55,7 +55,12 @@ final readonly class SearchService
+             limit: $this->limit($limit),
+         );
+ 
+-        return $this->hydrate(results: $results, space: $space);
++        // A driver matches by ids (the database driver scans the default space's table): keep only messages of this
++        // channel in its own space, so the same ids in another space yield no hit and reveal nothing.
++        return $this->hydrate(results: $results, space: $space)
++            ->filter(static fn (Message $message): bool => $message->chatomSpaceId() === $channel->chatomSpaceId()
++                && self::sameKey($message->getAttribute('channel_id'), $channelId))
++            ->values();
+     }
+ 
+     /**
+@@ -98,6 +103,11 @@ final readonly class SearchService
+      * The space a channel lives on, read from its discriminator attribute (null
+      * for the default space).
+      */
++    private static function sameKey(mixed $stored, int|string $key): bool
++    {
++        return (is_int($stored) || is_string($stored)) && (string) $stored === (string) $key;
++    }
++
+     private function spaceOf(Channel $channel): string
+     {
+         return $channel->chatomSpaceId();
+diff --git a/tests/Arch/mutation-zones.json b/tests/Arch/mutation-zones.json
+index 03f155ae..558ebd6b 100644
+--- a/tests/Arch/mutation-zones.json
++++ b/tests/Arch/mutation-zones.json
+@@ -1887,7 +1887,7 @@
+             "package": "core",
+             "zone": "general",
+             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+-            "sha256": "4b941d997693355b1e4ead59d2c5fed13505565ca60117ff6a79e92c22a133c8"
++            "sha256": "b18a2355e0a40636ebcff71e6d2983468d37c07f6c10c8f2b1672103ea31d24b"
+         },
+         {
+             "path": "packages/core/src/Mentions/Internal/Http/Controllers/MentionController.php",
+diff --git a/tests/Integration/Security/VisibilityOracleTest.php b/tests/Integration/Security/VisibilityOracleTest.php
+index a6303830..990297c2 100644
+--- a/tests/Integration/Security/VisibilityOracleTest.php
++++ b/tests/Integration/Security/VisibilityOracleTest.php
+@@ -14,6 +14,7 @@ use Chatom\Forum\Ranking\Internal\Services\ForumRankKey;
+ use Chatom\Forum\Topics\Internal\Models\ForumTopic;
+ use Chatom\Members\Enums\MemberRole;
+ use Chatom\Members\Models\ChannelMember;
++use Chatom\Mentions\Models\Mention;
+ use Chatom\Messages\Enums\MessageStatus;
+ use Chatom\Messages\Enums\MessageType;
+ use Chatom\Messages\Models\Message;
+@@ -289,3 +290,51 @@ it('lists no forum topic its viewer may not open', function (): void {
+     expect($feed(ORACLE_ALICE))->toBe([$slug])
+         ->and($feed(ORACLE_MALLORY))->toBe([]);
+ });
++
++it('searches a channel of another space in that space only, never in a private channel with the same ids', function (): void {
++    ['channel' => $channel, 'message' => $message] = oracleWorld();
++    // Mallory's forum twin holds a post with the private message's id as well.
++    ForumMessage::query()->create([
++        'id' => $message->getKey(), 'channel_id' => $channel->getKey(), 'sender_type' => 'user', 'sender_id' => ORACLE_MALLORY,
++        'type' => MessageType::Regular, 'status' => MessageStatus::Sent, 'body' => 'public',
++    ]);
++    $search = static fn (string $term): array => test()->getJson(
++        route('chatom.channels.search', ['channel' => $channel->getKey(), 'space' => 'forum', 'q' => $term]),
++        ['X-Chatom-Actor' => ORACLE_MALLORY],
++    )->assertOk()->json('data');
++
++    expect($search('private'))->toBe([]);
++});
++
++it('answers a forum topic or flag whose channel is deleted exactly like a missing one', function (string $method, string $route, string $key, array $body): void {
++    $world = oracleForum();
++    ForumChannel::query()->whereKey(ForumTopic::query()->where('slug', $world['slug'])->value('channel_id'))->delete();
++    $absent = $key === 'slug' ? 'no-such-topic' : ORACLE_MISSING;
++    $call = static fn (string $value): TestResponse => test()->json($method, route('chatom.'.$route, [$key === 'slug' ? 'slug' : 'id' => $value, 'space' => 'forum']), $body, ['X-Chatom-Actor' => ORACLE_ALICE]);
++
++    $deleted = oracleShape($call($world[$key]), $world[$key]);
++
++    expect($deleted['status'])->toBe(404)
++        ->and($deleted)->toBe(oracleShape($call($absent), $absent));
++})->with([
++    'topic show' => ['GET', 'forum.topics.show', 'slug', []],
++    'accept answer' => ['POST', 'forum.topics.accept', 'slug', ['message_id' => ORACLE_MISSING]],
++    'mark read' => ['POST', 'forum.topics.read', 'slug', ['post_number' => 1]],
++    'flag queue' => ['GET', 'forum.topics.flags', 'slug', []],
++    'resolve flag' => ['POST', 'forum.flags.resolve', 'flag', []],
++]);
++
++it('lists no forum topic and no mention of a deleted channel', function (): void {
++    ['slug' => $slug] = oracleForum();
++    ['channel' => $channel, 'message' => $message] = oracleWorld();
++    Mention::query()->create(['message_id' => $message->getKey(), 'actor_type' => 'user', 'actor_id' => ORACLE_ALICE, 'created_at' => now()]);
++    $feed = static fn (): array => array_column(test()->getJson(route('chatom.forum.topics.index', ['space' => 'forum']), ['X-Chatom-Actor' => ORACLE_ALICE])->assertOk()->json('data'), 'slug');
++    $inbox = static fn (): array => test()->getJson(route('chatom.mentions.index'), ['X-Chatom-Actor' => ORACLE_ALICE])->assertOk()->json('data');
++
++    expect($feed())->toBe([$slug])->and($inbox())->toHaveCount(1);
++
++    ForumChannel::query()->whereKey(ForumTopic::query()->where('slug', $slug)->value('channel_id'))->delete();
++    $channel->delete();
++
++    expect($feed())->toBe([])->and($inbox())->toBe([]);
++});

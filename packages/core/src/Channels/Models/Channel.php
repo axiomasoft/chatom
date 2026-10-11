@@ -78,7 +78,7 @@ abstract class Channel extends Model
     public function members(): HasMany
     {
         /** @var class-string<ChannelMember> $related */
-        $related = static::chatomSettings(StorageSettings::class)->model('member');
+        $related = $this->chatomRelatedModel('member');
 
         return $this->hasMany(related: $related, foreignKey: 'channel_id');
     }
@@ -89,7 +89,7 @@ abstract class Channel extends Model
     public function messages(): HasMany
     {
         /** @var class-string<Message> $related */
-        $related = static::chatomSettings(StorageSettings::class)->model('message');
+        $related = $this->chatomRelatedModel('message');
 
         return $this->hasMany(related: $related, foreignKey: 'channel_id');
     }
@@ -100,7 +100,7 @@ abstract class Channel extends Model
     public function pins(): HasMany
     {
         /** @var class-string<Pin> $related */
-        $related = static::chatomSettings(StorageSettings::class)->model('pin');
+        $related = $this->chatomRelatedModel('pin');
 
         return $this->hasMany(related: $related, foreignKey: 'channel_id');
     }

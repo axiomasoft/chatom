@@ -71,6 +71,7 @@ final class ChannelController extends Controller
                 includeArchived: $request->boolean('include_archived'),
                 cursor: $this->cursor($request, $this->listScope($request, 'channels', (string) $this->actor($request)->getChatomId())),
                 limit: $this->paginationLimit($request) ?? $this->pagination->defaultLimit,
+                channelIds: $this->viewableChannelIds($request),
             ),
         );
 

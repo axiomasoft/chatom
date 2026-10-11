@@ -62,7 +62,7 @@ abstract class Pin extends Model
     public function channel(): BelongsTo
     {
         /** @var class-string<Channel> $related */
-        $related = static::chatomSettings(StorageSettings::class)->model('channel');
+        $related = $this->chatomRelatedModel('channel');
 
         return $this->belongsTo(related: $related, foreignKey: 'channel_id');
     }
@@ -73,7 +73,7 @@ abstract class Pin extends Model
     public function message(): BelongsTo
     {
         /** @var class-string<Message> $related */
-        $related = static::chatomSettings(StorageSettings::class)->model('message');
+        $related = $this->chatomRelatedModel('message');
 
         return $this->belongsTo(related: $related, foreignKey: 'message_id');
     }

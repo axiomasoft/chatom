@@ -14,6 +14,7 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\ReadState\Internal\Data\ReadWatermarkAdvanceResult;
 use DateTimeInterface;
 use Illuminate\Contracts\Pagination\CursorPaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
@@ -73,8 +74,10 @@ interface ChannelRepository
 
     /**
      * Cursor-paginated active channels an actor belongs to, newest-activity
-     * first. Archived channels are excluded unless $includeArchived is set.
+     * first. Archived channels are excluded unless $includeArchived is set;
+     * $channelIds narrows the page to the channels the reader may view.
      *
+     * @param  Builder<ChannelMember>|list<string>|null  $channelIds
      * @return CursorPaginator<int, Channel>
      */
     public function paginateForUser(
@@ -84,6 +87,7 @@ interface ChannelRepository
         ?string $cursor = null,
         int $limit = 50,
         ?string $space = null,
+        Builder|array|null $channelIds = null,
     ): CursorPaginator;
 
     /**

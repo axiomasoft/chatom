@@ -148,6 +148,7 @@ final readonly class ChannelService
             cursor: $criteria->cursor,
             limit: $criteria->limit,
             space: $criteria->space,
+            channelIds: $criteria->channelIds,
         );
     }
 

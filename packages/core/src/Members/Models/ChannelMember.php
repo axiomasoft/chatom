@@ -69,7 +69,7 @@ abstract class ChannelMember extends Model
     public function channel(): BelongsTo
     {
         /** @var class-string<Channel> $related */
-        $related = static::chatomSettings(StorageSettings::class)->model('channel');
+        $related = $this->chatomRelatedModel('channel');
 
         return $this->belongsTo(related: $related, foreignKey: 'channel_id');
     }

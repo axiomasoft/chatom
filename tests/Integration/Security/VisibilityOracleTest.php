@@ -8,6 +8,7 @@ use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Internal\Models\ForumMember;
+use Chatom\Forum\Internal\Models\ForumMention;
 use Chatom\Forum\Internal\Models\ForumMessage;
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
 use Chatom\Forum\Ranking\Internal\Services\ForumRankKey;
@@ -337,4 +338,36 @@ it('lists no forum topic and no mention of a deleted channel', function (): void
     $channel->delete();
 
     expect($feed())->toBe([])->and($inbox())->toBe([]);
+});
+
+it('renders a mention with the message of its own space, never a private message with the same id', function (): void {
+    ['channel' => $channel, 'message' => $message] = oracleWorld();
+    // Mallory's forum twin holds a post with the private message's id, and Mallory is mentioned in it.
+    ForumMessage::query()->create([
+        'id' => $message->getKey(), 'channel_id' => $channel->getKey(), 'sender_type' => 'user', 'sender_id' => ORACLE_MALLORY,
+        'type' => MessageType::Regular, 'status' => MessageStatus::Sent, 'body' => 'public',
+    ]);
+    ForumMention::query()->create(['message_id' => $message->getKey(), 'actor_type' => 'user', 'actor_id' => ORACLE_MALLORY, 'created_at' => now()]);
+
+    $inbox = test()->getJson(route('chatom.mentions.index', ['space' => 'forum']), ['X-Chatom-Actor' => ORACLE_MALLORY])->assertOk();
+
+    expect($inbox->json('data'))->toHaveCount(1)
+        ->and((string) $inbox->getContent())->not->toContain('"private"')
+        ->and($inbox->json('data.0.message.body'))->toBe('public');
+});
+
+it('answers a subscription to a topic whose channel is deleted like one to a missing topic', function (): void {
+    ['slug' => $slug] = oracleForum();
+    $channelId = (string) ForumTopic::query()->where('slug', $slug)->value('channel_id');
+    ForumChannel::query()->whereKey($channelId)->delete();
+    $subscribe = static fn (string $target): TestResponse => test()->postJson(
+        route('chatom.forum.subscriptions.store', ['space' => 'forum']),
+        ['target_type' => 'topic', 'target_id' => $target, 'level' => 'watching'],
+        ['X-Chatom-Actor' => ORACLE_ALICE],
+    );
+
+    $deleted = oracleShape($subscribe($channelId), $channelId);
+
+    expect($deleted['status'])->toBe(422)
+        ->and($deleted)->toBe(oracleShape($subscribe(ORACLE_MISSING), ORACLE_MISSING));
 });
