@@ -89,7 +89,7 @@ it('rechecks membership after the channel lock before persisting a send', functi
     )))->toThrow(NotAMemberException::class);
 
     expect(Message::query()->count())->toBe(0)
-        ->and(IdempotencyReceipt::query()->value('state'))->toBe('rolled_back');
+        ->and(IdempotencyReceipt::query()->count())->toBe(0);
 });
 
 function atomicitySender(string $id): Actor

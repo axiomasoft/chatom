@@ -28,7 +28,7 @@ final readonly class AuthorizeAcceptAnswer implements Stage
         assert($command instanceof AcceptAnswerCommand);
 
         $this->guard->assertActsAs($context, $command->acceptor);
-        $this->guard->assertInChannel($command->topic, 'channel_id', $command->channel);
+        $this->guard->assertInChannel($context, $command->topic, 'channel_id', $command->channel);
         $this->guard->assertAllowed($this->authorization->canAcceptAnswer(channel: $command->channel, actor: $command->acceptor, locked: $this->guard->locked($context)));
     }
 }

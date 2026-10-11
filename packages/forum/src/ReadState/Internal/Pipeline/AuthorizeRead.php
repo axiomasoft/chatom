@@ -27,6 +27,7 @@ final readonly class AuthorizeRead implements Stage
         assert($command instanceof MarkTopicReadCommand);
 
         $this->guard->assertActsAs($context, $command->reader);
+        $this->guard->assertInSpace($context, $command->channel);
         $this->guard->assertAllowed($this->authorization->canRead(channel: $command->channel, actor: $command->reader, locked: $this->guard->locked($context)));
     }
 }

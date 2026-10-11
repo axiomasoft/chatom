@@ -18,7 +18,7 @@ it('prints the approved send graph with all companion contributions', function (
     expect($ids)->toBe([
         'core.resolve-document', 'core.authorize-sender', 'core.validate-content', 'core.validate-length',
         'core.validate-references', 'core.parse-mentions', 'attachments.validate', 'core.content-filters', 'forum.content-limits',
-        'core.validate-final-content', 'core.validate-final-length', 'core.validate-final-references', 'core.rate-limit', 'core.lock-channel', 'core.reauthorize-sender', 'core.persist-message',
+        'core.validate-final-content', 'core.validate-final-length', 'core.validate-final-references', 'core.validate-final-mentions', 'core.rate-limit', 'core.lock-channel', 'core.reauthorize-sender', 'core.persist-message',
         'core.persist-mentions', 'attachments.persist', 'core.attach-nodes', 'core.record-outbox',
         'broadcasting.publish-message-created', 'core.notify-offline', 'forum.mark-rerank',
         'forum.project-search', 'core.dispatch-events', 'agents.trigger',

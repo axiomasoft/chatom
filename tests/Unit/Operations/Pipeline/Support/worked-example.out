@@ -160,6 +160,7 @@ InvalidPipelineException (invalid_pipeline, 19 problems):
   validate: voice-message--probe (tx level 0, action pass)
   validate: core--rate-limit (tx level 0, action pass)
   lock: core--lock-channel (tx level 1, action pass)
+  reauthorize: core--reauthorize-sender (tx level 1, action pass)
     receipt k-7: replayed
     db: commit
   completed message.send op-8b changed=yes

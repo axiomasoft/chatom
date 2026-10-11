@@ -55,8 +55,10 @@ final readonly class OperationRunner
             $operation->connection(),
             function () use ($pipeline, $operation, $policy): ReceiptOutcome {
                 $this->runPhase($pipeline, Phase::Lock, $operation);
+                // Before the receipt claim: a refusal rolls back the whole transaction and leaves no receipt row, as an
+                // Authorize refusal does. A replay is admitted against the current state either way.
+                $this->runPhase($pipeline, Phase::Reauthorize, $operation);
                 $work = function () use ($pipeline, $operation): void {
-                    $this->runPhase($pipeline, Phase::Reauthorize, $operation);
                     $this->runPhase($pipeline, Phase::Persist, $operation);
 
                     if ($operation->changed()) {

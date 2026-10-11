@@ -8,6 +8,7 @@ use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
+use Chatom\Mentions\Models\Mention;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Messages\Internal\Data\SendMessageInput;
@@ -219,6 +220,37 @@ it('rejects a normalization that injects an invalid node after the early content
     expect(barrierWrites())->toBe(['messages' => 0, 'outbox' => 0]);
 });
 
+/** A one-paragraph document whose mention node names the given actor type and id. */
+function barrierMentionDocument(string $type, string $id): MessageDocument
+{
+    return MessageDocument::fromArray(['type' => 'doc', 'content' => [
+        ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'hi '], ['type' => 'mention', 'attrs' => ['userId' => $id, 'actorType' => $type]]]],
+    ]]);
+}
+
+it('rejects a normalization that introduces a mention of an unregistered actor type after the mention parse', function (): void {
+    $channel = barrierChannel(barrierAlice());
+    barrierRewrite(static fn (SendMessageInput $in): SendMessageInput => $in->with(content: barrierMentionDocument('ghost', barrierMallory()->getChatomId())), after: 'core.parse-mentions');
+
+    try {
+        barrierSend($channel, 'clean');
+        test()->fail('The unregistered mention was persisted.');
+    } catch (MessageRejectedException $exception) {
+        expect($exception->reason())->toBe('content_invalid:mention_unknown_actor_type');
+    }
+
+    expect(barrierWrites())->toBe(['messages' => 0, 'outbox' => 0]);
+});
+
+it('stores the mentions of the final document, not the list parsed before a normalization', function (): void {
+    $channel = barrierChannel(barrierAlice(), barrierMallory());
+    barrierRewrite(static fn (SendMessageInput $in): SendMessageInput => $in->with(content: barrierMentionDocument('user', barrierMallory()->getChatomId())), after: 'core.parse-mentions');
+
+    $message = barrierSend($channel, 'no mention here');
+
+    expect(Mention::query()->where('message_id', $message->getKey())->pluck('actor_id')->all())->toBe([barrierMallory()->getChatomId()]);
+});
+
 it('derives the thread root again after a stage plants a decoy root', function (): void {
     $channel = barrierChannel(barrierAlice());
     $root = barrierSend($channel, 'root');
@@ -268,7 +300,7 @@ it('orders an unanchored or rate-limit-anchored stage before every final check',
         (new PipelineCompiler)->compile(CoreOperations::definitions(), $stages, [])->get('message.send')->phase(Phase::Validate),
     );
 
-    expect(array_slice($ids, -4))->toBe(['core.validate-final-content', 'core.validate-final-length', 'core.validate-final-references', 'core.rate-limit'])
+    expect(array_slice($ids, -5))->toBe(['core.validate-final-content', 'core.validate-final-length', 'core.validate-final-references', 'core.validate-final-mentions', 'core.rate-limit'])
         ->and(array_search('x.free', $ids, true))->toBeLessThan(array_search('core.validate-final-content', $ids, true))
         ->and(array_search('x.before-limit', $ids, true))->toBeLessThan(array_search('core.validate-final-content', $ids, true));
 });

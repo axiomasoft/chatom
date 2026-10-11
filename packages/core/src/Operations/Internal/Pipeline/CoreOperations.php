@@ -85,6 +85,8 @@ final class CoreOperations
                     StageDefinition::make('core.validate-final-content')->in(Phase::Validate)->effects(Effects::None)->handledBy(ValidateContent::class),
                     StageDefinition::make('core.validate-final-length')->in(Phase::Validate)->effects(Effects::None)->handledBy(ValidateLength::class),
                     StageDefinition::make('core.validate-final-references')->in(Phase::Validate)->effects(Effects::None)->handledBy(ValidateReferences::class),
+                    // Re-derives the mention list PersistMentions stores from the final document and rejects unknown actor types in it.
+                    StageDefinition::make('core.validate-final-mentions')->in(Phase::Validate)->effects(Effects::None)->handledBy(ParseMentions::class),
                     StageDefinition::make('core.rate-limit')->in(Phase::Validate)->effects(Effects::External)->handledBy(EnforceRateLimit::class),
                     StageDefinition::make('core.lock-channel')->in(Phase::Lock)->effects(Effects::Db)->handledBy(LockChannel::class),
                     StageDefinition::make('core.reauthorize-sender')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeSender::class),
@@ -96,7 +98,7 @@ final class CoreOperations
                     StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
                 ],
                 receipts: SendMessageReceipts::class,
-                terminal: ['core.validate-final-content', 'core.validate-final-length', 'core.validate-final-references', 'core.rate-limit'],
+                terminal: ['core.validate-final-content', 'core.validate-final-length', 'core.validate-final-references', 'core.validate-final-mentions', 'core.rate-limit'],
             ),
             new OperationChain(id: 'message.edit', stages: [
                 StageDefinition::make('core.resolve-document')->in(Phase::Prepare)->effects(Effects::None)->handledBy(ResolveEditDocument::class),

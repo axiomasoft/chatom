@@ -269,7 +269,7 @@ it('makes a revoke wait for an operation that holds the lock, which then commits
         ->and(ForumMember::query()->where('actor_id', $fixture['member']->getChatomId())->whereNotNull('left_at')->count())->toBe(1);
 });
 
-it('refuses a topic whose tag became restricted after Authorize, leaving nothing', function (): void {
+it('refuses a topic whose tag became restricted after Authorize, leaving nothing — not even a receipt', function (?string $clientKey): void {
     $author = new TestActor('44444444-4444-4444-8444-444444444444');
     $tag = ForumTag::query()->create(['slug' => 'open', 'title' => 'Open', 'type' => 'facet', 'is_restricted' => false]);
     raceForumHook(ForumPlugin::CREATE_TOPIC, Phase::Validate, static fn () => raceForumCompetitor()->table($tag->getTable())
@@ -277,10 +277,10 @@ it('refuses a topic whose tag became restricted after Authorize, leaving nothing
     $before = raceForumRows();
 
     expect(fn () => app(ForumOperations::class)->run(ForumPlugin::CREATE_TOPIC, $author, new CreateTopicCommand(
-        title: 'Tagged', author: $author, body: 'post', tagSlugs: ['open'],
+        title: 'Tagged', author: $author, body: 'post', tagSlugs: ['open'], clientKey: $clientKey,
     )))->toThrow(HttpException::class, 'manage-tags grant')
         ->and(raceForumRows())->toBe($before);
-});
+})->with(['without a client key' => [null], 'with a client key' => ['race-topic-key']]);
 
 it('refuses a vote whose topic is archived after Authorize, leaving nothing', function (): void {
     $fixture = raceForumTopic();

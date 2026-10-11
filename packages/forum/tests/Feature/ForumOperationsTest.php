@@ -35,6 +35,7 @@ use Chatom\Forum\Votes\Internal\Data\CastVoteCommand;
 use Chatom\Forum\Votes\Internal\Data\ForumVoteProjection;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
 use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Contracts\MessageLookup;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Models\Message;
@@ -376,6 +377,36 @@ it('refuses an accepted answer whose topic is not the topic of the authorized ch
 
     expect(fn () => forumOps()->run(ForumPlugin::ACCEPT_ANSWER, $member, new AcceptAnswerCommand($other, $channel, (string) $message->getKey(), $member)))
         ->toThrow(ActionNotAllowedException::class)
+        ->and(forumOpsRows())->toBe($before);
+});
+
+it('refuses to resolve a flag of another channel under the rights of the authorized channel', function (): void {
+    ['channel' => $channel, 'owner' => $owner, 'member' => $member] = forumOpsFixture();
+    // The member opens topic B and flags its post there; the owner moderates only the fixture channel.
+    $other = forumOps()->runFor(ForumTopic::class, ForumPlugin::CREATE_TOPIC, $member, new CreateTopicCommand(title: 'Other topic', author: $member, body: 'elsewhere'));
+    $otherChannel = app(ChannelLookup::class)->find((string) $other->channel_id, 'forum');
+    $otherPost = app(MessageLookup::class)->find((string) $other->first_message_id, 'forum');
+    assert($otherChannel instanceof Channel && $otherPost instanceof Message);
+    $flag = forumOps()->runFor(ForumFlag::class, ForumPlugin::FLAG_POST, $member, new FlagPostCommand($otherPost, $otherChannel, $member, 'spam'));
+    $before = forumOpsRows();
+
+    expect(fn () => forumOps()->run(ForumPlugin::RESOLVE_FLAG, $owner, new ResolveFlagCommand($flag, $channel, $owner)))->toThrow(ActionNotAllowedException::class)
+        ->and(ForumFlag::query()->findOrFail($flag->getKey())->getAttribute('resolved_at'))->toBeNull()
+        ->and(forumOpsRows())->toBe($before);
+});
+
+it('refuses a forum command whose channel carries the same id in another space', function (): void {
+    ['channel' => $channel, 'message' => $message, 'member' => $member] = forumOpsFixture();
+    $channel->forceFill(['archived_at' => now()])->save();
+    // An active default-space channel with the archived forum channel's id, where the member holds a seat too.
+    $twin = Channel::query()->forceCreate(['id' => $channel->getKey(), 'type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => $member->getChatomId()]);
+    assert($twin instanceof Channel);
+    ChannelMember::query()->create(['channel_id' => $twin->getKey(), 'actor_type' => 'user', 'actor_id' => $member->getChatomId(), 'channel_role' => MemberRole::Member, 'joined_at' => now()]);
+    expect($twin->chatomSpaceId())->not->toBe($channel->chatomSpaceId());
+    $before = forumOpsRows();
+
+    expect(fn () => forumOps()->run(ForumPlugin::CAST_VOTE, $member, new CastVoteCommand($message, $twin, $member, 1)))->toThrow(ActionNotAllowedException::class)
+        ->and(fn () => forumOps()->run(ForumPlugin::MARK_READ, $member, new MarkTopicReadCommand($twin, $member)))->toThrow(ActionNotAllowedException::class)
         ->and(forumOpsRows())->toBe($before);
 });
 

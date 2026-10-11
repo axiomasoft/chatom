@@ -16,6 +16,8 @@ use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
@@ -32,6 +34,7 @@ final readonly class ForumActorGuard
     public function __construct(
         private ActorDirectory $actors,
         private ChannelTypeRegistry $types,
+        private SpaceDefinitions $spaces,
     ) {}
 
     /** @throws ActionNotAllowedException */
@@ -51,13 +54,29 @@ final readonly class ForumActorGuard
     }
 
     /**
-     * Operations::run() takes the target row and its channel separately: a post, topic or flag of another channel
-     * would be authorized against one channel and written to another.
+     * Operations::run() takes the command's rows as models: a channel, post, topic or flag of another space (ids
+     * repeat across spaces) would be authorized and locked there while the operation writes in its own space.
      *
      * @throws ActionNotAllowedException
      */
-    public function assertInChannel(Model $row, string $column, Channel $channel): void
+    public function assertInSpace(OperationContext $context, Model ...$rows): void
     {
+        $space = $this->storageSpace($context->space()->value);
+
+        foreach ($rows as $row) {
+            $this->assertAllowed(method_exists($row, 'chatomSpaceId') && $this->storageSpace(StoredValue::string($row->chatomSpaceId())) === $space);
+        }
+    }
+
+    /**
+     * Operations::run() takes the target row and its channel separately: a post, topic or flag of another channel —
+     * or of the same channel id in another space — would be authorized against one channel and written to another.
+     *
+     * @throws ActionNotAllowedException
+     */
+    public function assertInChannel(OperationContext $context, Model $row, string $column, Channel $channel): void
+    {
+        $this->assertInSpace($context, $channel, $row);
         $this->assertAllowed(StoredValue::string($row->getAttribute($column)) === StoredValue::string($channel->getKey()));
     }
 
@@ -118,5 +137,13 @@ final readonly class ForumActorGuard
 
         return ! ($mutedUntil instanceof Carbon && $mutedUntil->isFuture())
             && $this->types->get(StoredValue::string($locked->getAttribute('type')))->allows(role: $seat->channel_role, action: $action);
+    }
+
+    /** The space whose rows an id stands for: an alias shares its target's storage, as chatomSpaceId() resolves it. */
+    private function storageSpace(string $id): string
+    {
+        $space = SpaceId::from($id);
+
+        return $this->spaces->has($space) ? ($this->spaces->get($space)->aliasOfId() ?? $id) : $id;
     }
 }

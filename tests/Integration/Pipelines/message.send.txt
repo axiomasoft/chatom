@@ -10,6 +10,7 @@ message.send  validate  forum.content-limits  Chatom\Forum\Internal\Pipeline\Con
 message.send  validate  core.validate-final-content  Chatom\Messages\Internal\Pipeline\ValidateContent
 message.send  validate  core.validate-final-length  Chatom\Messages\Internal\Pipeline\ValidateLength
 message.send  validate  core.validate-final-references  Chatom\Messages\Internal\Pipeline\ValidateReferences
+message.send  validate  core.validate-final-mentions  Chatom\Messages\Internal\Pipeline\ParseMentions
 message.send  validate  core.rate-limit  Chatom\Messages\Internal\Pipeline\EnforceRateLimit
 message.send  lock  core.lock-channel  Chatom\Messages\Internal\Pipeline\LockChannel
 message.send  reauthorize  core.reauthorize-sender  Chatom\Messages\Internal\Pipeline\AuthorizeSender
