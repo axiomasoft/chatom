@@ -1,0 +1,443 @@
+commit af04ce266f83bc3cba3552a7a5775eb2f65f31b0
+Author: Dmitry Vostrikov <vostrikovdv@yandex.ru>
+Date:   Sun Oct 11 18:31:27 2026 +0300
+
+    fix(chatom-api-stabilization): Барьер P1.4: resolve-flag по каналу поста, space identity forum-команд, final mentions, Reauthorize до receipt claim (review r2) (PLAN4.P1.4)
+    
+    Plan: 2026.10.10-№1-CHATOM-API-STABILIZATION
+    Plan-Ref: P1.4
+    Plan-Role: fix
+    Plan-Actor: claude-code/claude-opus-5-5/xhigh
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/docs/advanced/pipelines.md b/docs/advanced/pipelines.md
+index 8ff439d3..e4f4c042 100644
+--- a/docs/advanced/pipelines.md
++++ b/docs/advanced/pipelines.md
+@@ -118,6 +118,7 @@ message.send  validate  core.content-filters  Chatom\Messages\Internal\Pipeline\
+ message.send  validate  core.validate-final-content  Chatom\Messages\Internal\Pipeline\ValidateContent
+ message.send  validate  core.validate-final-length  Chatom\Messages\Internal\Pipeline\ValidateLength
+ message.send  validate  core.validate-final-references  Chatom\Messages\Internal\Pipeline\ValidateReferences
++message.send  validate  core.validate-final-mentions  Chatom\Messages\Internal\Pipeline\ParseMentions
+ message.send  validate  core.rate-limit  Chatom\Messages\Internal\Pipeline\EnforceRateLimit
+ message.send  lock  core.lock-channel  Chatom\Messages\Internal\Pipeline\LockChannel
+ message.send  reauthorize  core.reauthorize-sender  Chatom\Messages\Internal\Pipeline\AuthorizeSender
+@@ -201,7 +202,7 @@ $registrar->stage(StageDefinition::make('app.reject-spam')
+     ->handledBy(RejectSpam::class));
+ ```
+ 
+-Without an anchor, a stage runs after the last core stage in its phase. Use `before()` and `after()` for explicit ordering; the compiler rejects cycles and cross-phase dependencies. `core.validate-final-content`, `core.validate-final-length`, `core.validate-final-references` and `core.rate-limit` close send validation (`core.validate-final-edit` closes edit validation): they check the final payload after every contributed normalization, so no stage may run between or after them. `onlyFor(space: '…')` scopes a stage to a space, while `requires('capability')` limits it to operations with that capability. The declared `effects()` must match the phase; the compiler rejects network effects inside the transaction.
++Without an anchor, a stage runs after the last core stage in its phase. Use `before()` and `after()` for explicit ordering; the compiler rejects cycles and cross-phase dependencies. `core.validate-final-content`, `core.validate-final-length`, `core.validate-final-references`, `core.validate-final-mentions` and `core.rate-limit` close send validation (`core.validate-final-edit` closes edit validation): they check the final payload after every contributed normalization, so no stage may run between or after them. `onlyFor(space: '…')` scopes a stage to a space, while `requires('capability')` limits it to operations with that capability. The declared `effects()` must match the phase; the compiler rejects network effects inside the transaction.
+ 
+ For a space-specific contribution, call `$space->stage($definition)` while defining the space. Space definitions are compiled before operations run, not mutated per request.
+ 
+diff --git a/packages/core/src/Operations/Internal/Pipeline/CoreOperations.php b/packages/core/src/Operations/Internal/Pipeline/CoreOperations.php
+index fafc4703..3d83418d 100644
+--- a/packages/core/src/Operations/Internal/Pipeline/CoreOperations.php
++++ b/packages/core/src/Operations/Internal/Pipeline/CoreOperations.php
+@@ -85,6 +85,8 @@ final class CoreOperations
+                     StageDefinition::make('core.validate-final-content')->in(Phase::Validate)->effects(Effects::None)->handledBy(ValidateContent::class),
+                     StageDefinition::make('core.validate-final-length')->in(Phase::Validate)->effects(Effects::None)->handledBy(ValidateLength::class),
+                     StageDefinition::make('core.validate-final-references')->in(Phase::Validate)->effects(Effects::None)->handledBy(ValidateReferences::class),
++                    // Re-derives the mention list PersistMentions stores from the final document and rejects unknown actor types in it.
++                    StageDefinition::make('core.validate-final-mentions')->in(Phase::Validate)->effects(Effects::None)->handledBy(ParseMentions::class),
+                     StageDefinition::make('core.rate-limit')->in(Phase::Validate)->effects(Effects::External)->handledBy(EnforceRateLimit::class),
+                     StageDefinition::make('core.lock-channel')->in(Phase::Lock)->effects(Effects::Db)->handledBy(LockChannel::class),
+                     StageDefinition::make('core.reauthorize-sender')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeSender::class),
+@@ -96,7 +98,7 @@ final class CoreOperations
+                     StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+                 ],
+                 receipts: SendMessageReceipts::class,
+-                terminal: ['core.validate-final-content', 'core.validate-final-length', 'core.validate-final-references', 'core.rate-limit'],
++                terminal: ['core.validate-final-content', 'core.validate-final-length', 'core.validate-final-references', 'core.validate-final-mentions', 'core.rate-limit'],
+             ),
+             new OperationChain(id: 'message.edit', stages: [
+                 StageDefinition::make('core.resolve-document')->in(Phase::Prepare)->effects(Effects::None)->handledBy(ResolveEditDocument::class),
+diff --git a/packages/core/src/Operations/Internal/Pipeline/OperationRunner.php b/packages/core/src/Operations/Internal/Pipeline/OperationRunner.php
+index 2f704514..f61940fe 100644
+--- a/packages/core/src/Operations/Internal/Pipeline/OperationRunner.php
++++ b/packages/core/src/Operations/Internal/Pipeline/OperationRunner.php
+@@ -55,8 +55,10 @@ final readonly class OperationRunner
+             $operation->connection(),
+             function () use ($pipeline, $operation, $policy): ReceiptOutcome {
+                 $this->runPhase($pipeline, Phase::Lock, $operation);
++                // Before the receipt claim: a refusal rolls back the whole transaction and leaves no receipt row, as an
++                // Authorize refusal does. A replay is admitted against the current state either way.
++                $this->runPhase($pipeline, Phase::Reauthorize, $operation);
+                 $work = function () use ($pipeline, $operation): void {
+-                    $this->runPhase($pipeline, Phase::Reauthorize, $operation);
+                     $this->runPhase($pipeline, Phase::Persist, $operation);
+ 
+                     if ($operation->changed()) {
+diff --git a/packages/core/tests/Feature/MessagePipelineAtomicityTest.php b/packages/core/tests/Feature/MessagePipelineAtomicityTest.php
+index 79eadbe5..04bb856a 100644
+--- a/packages/core/tests/Feature/MessagePipelineAtomicityTest.php
++++ b/packages/core/tests/Feature/MessagePipelineAtomicityTest.php
+@@ -89,7 +89,7 @@ it('rechecks membership after the channel lock before persisting a send', functi
+     )))->toThrow(NotAMemberException::class);
+ 
+     expect(Message::query()->count())->toBe(0)
+-        ->and(IdempotencyReceipt::query()->value('state'))->toBe('rolled_back');
++        ->and(IdempotencyReceipt::query()->count())->toBe(0);
+ });
+ 
+ function atomicitySender(string $id): Actor
+diff --git a/packages/forum/src/Internal/Services/ForumActorGuard.php b/packages/forum/src/Internal/Services/ForumActorGuard.php
+index 82fcd45a..d2925c9d 100644
+--- a/packages/forum/src/Internal/Services/ForumActorGuard.php
++++ b/packages/forum/src/Internal/Services/ForumActorGuard.php
+@@ -16,6 +16,8 @@ use Chatom\Forum\Internal\Support\StoredValue;
+ use Chatom\Members\Models\ChannelMember;
+ use Chatom\Operations\Pipeline\OperationContext;
+ use Chatom\Operations\Pipeline\Phase;
++use Chatom\Spaces\Contracts\SpaceDefinitions;
++use Chatom\Spaces\Data\SpaceId;
+ use Illuminate\Database\Eloquent\Model;
+ use Illuminate\Support\Carbon;
+ 
+@@ -32,6 +34,7 @@ final readonly class ForumActorGuard
+     public function __construct(
+         private ActorDirectory $actors,
+         private ChannelTypeRegistry $types,
++        private SpaceDefinitions $spaces,
+     ) {}
+ 
+     /** @throws ActionNotAllowedException */
+@@ -51,13 +54,29 @@ final readonly class ForumActorGuard
+     }
+ 
+     /**
+-     * Operations::run() takes the target row and its channel separately: a post, topic or flag of another channel
+-     * would be authorized against one channel and written to another.
++     * Operations::run() takes the command's rows as models: a channel, post, topic or flag of another space (ids
++     * repeat across spaces) would be authorized and locked there while the operation writes in its own space.
+      *
+      * @throws ActionNotAllowedException
+      */
+-    public function assertInChannel(Model $row, string $column, Channel $channel): void
++    public function assertInSpace(OperationContext $context, Model ...$rows): void
+     {
++        $space = $this->storageSpace($context->space()->value);
++
++        foreach ($rows as $row) {
++            $this->assertAllowed(method_exists($row, 'chatomSpaceId') && $this->storageSpace(StoredValue::string($row->chatomSpaceId())) === $space);
++        }
++    }
++
++    /**
++     * Operations::run() takes the target row and its channel separately: a post, topic or flag of another channel —
++     * or of the same channel id in another space — would be authorized against one channel and written to another.
++     *
++     * @throws ActionNotAllowedException
++     */
++    public function assertInChannel(OperationContext $context, Model $row, string $column, Channel $channel): void
++    {
++        $this->assertInSpace($context, $channel, $row);
+         $this->assertAllowed(StoredValue::string($row->getAttribute($column)) === StoredValue::string($channel->getKey()));
+     }
+ 
+@@ -119,4 +138,12 @@ final readonly class ForumActorGuard
+         return ! ($mutedUntil instanceof Carbon && $mutedUntil->isFuture())
+             && $this->types->get(StoredValue::string($locked->getAttribute('type')))->allows(role: $seat->channel_role, action: $action);
+     }
++
++    /** The space whose rows an id stands for: an alias shares its target's storage, as chatomSpaceId() resolves it. */
++    private function storageSpace(string $id): string
++    {
++        $space = SpaceId::from($id);
++
++        return $this->spaces->has($space) ? ($this->spaces->get($space)->aliasOfId() ?? $id) : $id;
++    }
+ }
+diff --git a/packages/forum/src/Moderation/Internal/Pipeline/AuthorizeModeration.php b/packages/forum/src/Moderation/Internal/Pipeline/AuthorizeModeration.php
+index abf16507..08d010d8 100644
+--- a/packages/forum/src/Moderation/Internal/Pipeline/AuthorizeModeration.php
++++ b/packages/forum/src/Moderation/Internal/Pipeline/AuthorizeModeration.php
+@@ -7,11 +7,13 @@ namespace Chatom\Forum\Moderation\Internal\Pipeline;
+ use Chatom\Actors\Contracts\Actor;
+ use Chatom\Channels\Models\Channel;
+ use Chatom\Forum\Internal\Services\ForumActorGuard;
++use Chatom\Forum\Internal\Support\StoredValue;
+ use Chatom\Forum\Moderation\Internal\Data\FlagPostCommand;
+ use Chatom\Forum\Moderation\Internal\Data\HidePostCommand;
+ use Chatom\Forum\Moderation\Internal\Data\ResolveFlagCommand;
+ use Chatom\Forum\Moderation\Internal\Data\RestorePostCommand;
+ use Chatom\Forum\Moderation\Internal\Services\ForumModerationAuthorization;
++use Chatom\Messages\Contracts\MessageLookup;
+ use Chatom\Messages\Models\Message;
+ use Chatom\Operations\Pipeline\OperationContext;
+ use Chatom\Operations\Pipeline\Stage;
+@@ -27,6 +29,7 @@ final readonly class AuthorizeModeration implements Stage
+     public function __construct(
+         private ForumActorGuard $guard,
+         private ForumModerationAuthorization $authorization,
++        private MessageLookup $messages,
+     ) {}
+ 
+     public function handle(OperationContext $context): void
+@@ -37,7 +40,7 @@ final readonly class AuthorizeModeration implements Stage
+             $command instanceof FlagPostCommand => $this->flag($context, $command),
+             $command instanceof HidePostCommand => $this->moderate($context, $command->actor, $command->channel, $command->message),
+             $command instanceof RestorePostCommand => $this->moderate($context, $command->actor, $command->channel, $command->message),
+-            $command instanceof ResolveFlagCommand => $this->moderate($context, $command->resolver, $command->channel),
++            $command instanceof ResolveFlagCommand => $this->moderate($context, $command->resolver, $command->channel, $this->flaggedPost($context, $command)),
+             default => throw new InvalidArgumentException('Unexpected moderation command '.$command::class.'.'),
+         };
+     }
+@@ -45,7 +48,7 @@ final readonly class AuthorizeModeration implements Stage
+     private function flag(OperationContext $context, FlagPostCommand $command): void
+     {
+         $this->guard->assertActsAs($context, $command->flagger);
+-        $this->guard->assertInChannel($command->message, 'channel_id', $command->channel);
++        $this->guard->assertInChannel($context, $command->message, 'channel_id', $command->channel);
+         $this->guard->assertAllowed($this->authorization->canFlag(channel: $command->channel, actor: $command->flagger, locked: $this->guard->locked($context)));
+     }
+ 
+@@ -54,8 +57,25 @@ final readonly class AuthorizeModeration implements Stage
+         $this->guard->assertActsAs($context, $actor);
+ 
+         if ($message instanceof Message) {
+-            $this->guard->assertInChannel($message, 'channel_id', $channel);
++            $this->guard->assertInChannel($context, $message, 'channel_id', $channel);
++        } else {
++            $this->guard->assertInSpace($context, $channel);
+         }
+         $this->guard->assertAllowed($this->authorization->canModerate(channel: $channel, actor: $actor, locked: $this->guard->locked($context)));
+     }
++
++    /**
++     * The post a flag reports, so a flag of another channel or space cannot be resolved under this channel's rights; a
++     * flag whose post is gone matches no channel. Neither the flag's post nor a post's channel ever changes, so the
++     * plain read stays valid in Reauthorize, where moderate() then locks the channel and the seat.
++     */
++    private function flaggedPost(OperationContext $context, ResolveFlagCommand $command): Message
++    {
++        $this->guard->assertInSpace($context, $command->flag);
++        $post = $this->messages->find(id: StoredValue::string($command->flag->getAttribute('message_id')), space: $context->space()->value);
++        $this->guard->assertAllowed($post instanceof Message);
++        assert($post instanceof Message);
++
++        return $post;
++    }
+ }
+diff --git a/packages/forum/src/ReadState/Internal/Pipeline/AuthorizeRead.php b/packages/forum/src/ReadState/Internal/Pipeline/AuthorizeRead.php
+index 84249aef..0441543b 100644
+--- a/packages/forum/src/ReadState/Internal/Pipeline/AuthorizeRead.php
++++ b/packages/forum/src/ReadState/Internal/Pipeline/AuthorizeRead.php
+@@ -27,6 +27,7 @@ final readonly class AuthorizeRead implements Stage
+         assert($command instanceof MarkTopicReadCommand);
+ 
+         $this->guard->assertActsAs($context, $command->reader);
++        $this->guard->assertInSpace($context, $command->channel);
+         $this->guard->assertAllowed($this->authorization->canRead(channel: $command->channel, actor: $command->reader, locked: $this->guard->locked($context)));
+     }
+ }
+diff --git a/packages/forum/src/Topics/Internal/Pipeline/AuthorizeAcceptAnswer.php b/packages/forum/src/Topics/Internal/Pipeline/AuthorizeAcceptAnswer.php
+index cbcc100b..a8bb17fc 100644
+--- a/packages/forum/src/Topics/Internal/Pipeline/AuthorizeAcceptAnswer.php
++++ b/packages/forum/src/Topics/Internal/Pipeline/AuthorizeAcceptAnswer.php
+@@ -28,7 +28,7 @@ final readonly class AuthorizeAcceptAnswer implements Stage
+         assert($command instanceof AcceptAnswerCommand);
+ 
+         $this->guard->assertActsAs($context, $command->acceptor);
+-        $this->guard->assertInChannel($command->topic, 'channel_id', $command->channel);
++        $this->guard->assertInChannel($context, $command->topic, 'channel_id', $command->channel);
+         $this->guard->assertAllowed($this->authorization->canAcceptAnswer(channel: $command->channel, actor: $command->acceptor, locked: $this->guard->locked($context)));
+     }
+ }
+diff --git a/packages/forum/src/Votes/Internal/Pipeline/AuthorizeVote.php b/packages/forum/src/Votes/Internal/Pipeline/AuthorizeVote.php
+index a88a5aed..3de06dc2 100644
+--- a/packages/forum/src/Votes/Internal/Pipeline/AuthorizeVote.php
++++ b/packages/forum/src/Votes/Internal/Pipeline/AuthorizeVote.php
+@@ -28,7 +28,7 @@ final readonly class AuthorizeVote implements Stage
+         assert($command instanceof CastVoteCommand);
+ 
+         $this->guard->assertActsAs($context, $command->voter);
+-        $this->guard->assertInChannel($command->message, 'channel_id', $command->channel);
++        $this->guard->assertInChannel($context, $command->message, 'channel_id', $command->channel);
+         $this->guard->assertAllowed($this->authorization->canVote(channel: $command->channel, actor: $command->voter, locked: $this->guard->locked($context)));
+     }
+ }
+diff --git a/packages/forum/tests/Feature/ForumOperationsTest.php b/packages/forum/tests/Feature/ForumOperationsTest.php
+index 50619151..c35e0c7f 100644
+--- a/packages/forum/tests/Feature/ForumOperationsTest.php
++++ b/packages/forum/tests/Feature/ForumOperationsTest.php
+@@ -35,6 +35,7 @@ use Chatom\Forum\Votes\Internal\Data\CastVoteCommand;
+ use Chatom\Forum\Votes\Internal\Data\ForumVoteProjection;
+ use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
+ use Chatom\Members\Enums\MemberRole;
++use Chatom\Members\Models\ChannelMember;
+ use Chatom\Messages\Contracts\MessageLookup;
+ use Chatom\Messages\Enums\MessageStatus;
+ use Chatom\Messages\Models\Message;
+@@ -379,6 +380,36 @@ it('refuses an accepted answer whose topic is not the topic of the authorized ch
+         ->and(forumOpsRows())->toBe($before);
+ });
+ 
++it('refuses to resolve a flag of another channel under the rights of the authorized channel', function (): void {
++    ['channel' => $channel, 'owner' => $owner, 'member' => $member] = forumOpsFixture();
++    // The member opens topic B and flags its post there; the owner moderates only the fixture channel.
++    $other = forumOps()->runFor(ForumTopic::class, ForumPlugin::CREATE_TOPIC, $member, new CreateTopicCommand(title: 'Other topic', author: $member, body: 'elsewhere'));
++    $otherChannel = app(ChannelLookup::class)->find((string) $other->channel_id, 'forum');
++    $otherPost = app(MessageLookup::class)->find((string) $other->first_message_id, 'forum');
++    assert($otherChannel instanceof Channel && $otherPost instanceof Message);
++    $flag = forumOps()->runFor(ForumFlag::class, ForumPlugin::FLAG_POST, $member, new FlagPostCommand($otherPost, $otherChannel, $member, 'spam'));
++    $before = forumOpsRows();
++
++    expect(fn () => forumOps()->run(ForumPlugin::RESOLVE_FLAG, $owner, new ResolveFlagCommand($flag, $channel, $owner)))->toThrow(ActionNotAllowedException::class)
++        ->and(ForumFlag::query()->findOrFail($flag->getKey())->getAttribute('resolved_at'))->toBeNull()
++        ->and(forumOpsRows())->toBe($before);
++});
++
++it('refuses a forum command whose channel carries the same id in another space', function (): void {
++    ['channel' => $channel, 'message' => $message, 'member' => $member] = forumOpsFixture();
++    $channel->forceFill(['archived_at' => now()])->save();
++    // An active default-space channel with the archived forum channel's id, where the member holds a seat too.
++    $twin = Channel::query()->forceCreate(['id' => $channel->getKey(), 'type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => $member->getChatomId()]);
++    assert($twin instanceof Channel);
++    ChannelMember::query()->create(['channel_id' => $twin->getKey(), 'actor_type' => 'user', 'actor_id' => $member->getChatomId(), 'channel_role' => MemberRole::Member, 'joined_at' => now()]);
++    expect($twin->chatomSpaceId())->not->toBe($channel->chatomSpaceId());
++    $before = forumOpsRows();
++
++    expect(fn () => forumOps()->run(ForumPlugin::CAST_VOTE, $member, new CastVoteCommand($message, $twin, $member, 1)))->toThrow(ActionNotAllowedException::class)
++        ->and(fn () => forumOps()->run(ForumPlugin::MARK_READ, $member, new MarkTopicReadCommand($twin, $member)))->toThrow(ActionNotAllowedException::class)
++        ->and(forumOpsRows())->toBe($before);
++});
++
+ it('refuses votes and accepted answers in an archived topic but still takes a flag', function (): void {
+     ['topic' => $topic, 'channel' => $channel, 'message' => $message, 'member' => $member] = forumOpsFixture();
+     $channel->forceFill(['archived_at' => now()])->save();
+diff --git a/packages/forum/tests/Feature/ForumReauthorizeRaceTest.php b/packages/forum/tests/Feature/ForumReauthorizeRaceTest.php
+index 14d20d1d..ec4379a8 100644
+--- a/packages/forum/tests/Feature/ForumReauthorizeRaceTest.php
++++ b/packages/forum/tests/Feature/ForumReauthorizeRaceTest.php
+@@ -269,7 +269,7 @@ it('makes a revoke wait for an operation that holds the lock, which then commits
+         ->and(ForumMember::query()->where('actor_id', $fixture['member']->getChatomId())->whereNotNull('left_at')->count())->toBe(1);
+ });
+ 
+-it('refuses a topic whose tag became restricted after Authorize, leaving nothing', function (): void {
++it('refuses a topic whose tag became restricted after Authorize, leaving nothing — not even a receipt', function (?string $clientKey): void {
+     $author = new TestActor('44444444-4444-4444-8444-444444444444');
+     $tag = ForumTag::query()->create(['slug' => 'open', 'title' => 'Open', 'type' => 'facet', 'is_restricted' => false]);
+     raceForumHook(ForumPlugin::CREATE_TOPIC, Phase::Validate, static fn () => raceForumCompetitor()->table($tag->getTable())
+@@ -277,10 +277,10 @@ it('refuses a topic whose tag became restricted after Authorize, leaving nothing
+     $before = raceForumRows();
+ 
+     expect(fn () => app(ForumOperations::class)->run(ForumPlugin::CREATE_TOPIC, $author, new CreateTopicCommand(
+-        title: 'Tagged', author: $author, body: 'post', tagSlugs: ['open'],
++        title: 'Tagged', author: $author, body: 'post', tagSlugs: ['open'], clientKey: $clientKey,
+     )))->toThrow(HttpException::class, 'manage-tags grant')
+         ->and(raceForumRows())->toBe($before);
+-});
++})->with(['without a client key' => [null], 'with a client key' => ['race-topic-key']]);
+ 
+ it('refuses a vote whose topic is archived after Authorize, leaving nothing', function (): void {
+     $fixture = raceForumTopic();
+diff --git a/tests/Integration/Pipelines/NormalizationBarrierTest.php b/tests/Integration/Pipelines/NormalizationBarrierTest.php
+index 1b014ae4..a9d5e20d 100644
+--- a/tests/Integration/Pipelines/NormalizationBarrierTest.php
++++ b/tests/Integration/Pipelines/NormalizationBarrierTest.php
+@@ -8,6 +8,7 @@ use Chatom\Configuration\Testing\ChatomConfig;
+ use Chatom\Documents\Data\MessageDocument;
+ use Chatom\Members\Enums\MemberRole;
+ use Chatom\Members\Models\ChannelMember;
++use Chatom\Mentions\Models\Mention;
+ use Chatom\Messages\Exceptions\MessageRejectedException;
+ use Chatom\Messages\Internal\Data\EditMessageInput;
+ use Chatom\Messages\Internal\Data\SendMessageInput;
+@@ -219,6 +220,37 @@ it('rejects a normalization that injects an invalid node after the early content
+     expect(barrierWrites())->toBe(['messages' => 0, 'outbox' => 0]);
+ });
+ 
++/** A one-paragraph document whose mention node names the given actor type and id. */
++function barrierMentionDocument(string $type, string $id): MessageDocument
++{
++    return MessageDocument::fromArray(['type' => 'doc', 'content' => [
++        ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'hi '], ['type' => 'mention', 'attrs' => ['userId' => $id, 'actorType' => $type]]]],
++    ]]);
++}
++
++it('rejects a normalization that introduces a mention of an unregistered actor type after the mention parse', function (): void {
++    $channel = barrierChannel(barrierAlice());
++    barrierRewrite(static fn (SendMessageInput $in): SendMessageInput => $in->with(content: barrierMentionDocument('ghost', barrierMallory()->getChatomId())), after: 'core.parse-mentions');
++
++    try {
++        barrierSend($channel, 'clean');
++        test()->fail('The unregistered mention was persisted.');
++    } catch (MessageRejectedException $exception) {
++        expect($exception->reason())->toBe('content_invalid:mention_unknown_actor_type');
++    }
++
++    expect(barrierWrites())->toBe(['messages' => 0, 'outbox' => 0]);
++});
++
++it('stores the mentions of the final document, not the list parsed before a normalization', function (): void {
++    $channel = barrierChannel(barrierAlice(), barrierMallory());
++    barrierRewrite(static fn (SendMessageInput $in): SendMessageInput => $in->with(content: barrierMentionDocument('user', barrierMallory()->getChatomId())), after: 'core.parse-mentions');
++
++    $message = barrierSend($channel, 'no mention here');
++
++    expect(Mention::query()->where('message_id', $message->getKey())->pluck('actor_id')->all())->toBe([barrierMallory()->getChatomId()]);
++});
++
+ it('derives the thread root again after a stage plants a decoy root', function (): void {
+     $channel = barrierChannel(barrierAlice());
+     $root = barrierSend($channel, 'root');
+@@ -268,7 +300,7 @@ it('orders an unanchored or rate-limit-anchored stage before every final check',
+         (new PipelineCompiler)->compile(CoreOperations::definitions(), $stages, [])->get('message.send')->phase(Phase::Validate),
+     );
+ 
+-    expect(array_slice($ids, -4))->toBe(['core.validate-final-content', 'core.validate-final-length', 'core.validate-final-references', 'core.rate-limit'])
++    expect(array_slice($ids, -5))->toBe(['core.validate-final-content', 'core.validate-final-length', 'core.validate-final-references', 'core.validate-final-mentions', 'core.rate-limit'])
+         ->and(array_search('x.free', $ids, true))->toBeLessThan(array_search('core.validate-final-content', $ids, true))
+         ->and(array_search('x.before-limit', $ids, true))->toBeLessThan(array_search('core.validate-final-content', $ids, true));
+ });
+diff --git a/tests/Integration/Pipelines/SendPipelineGraphTest.php b/tests/Integration/Pipelines/SendPipelineGraphTest.php
+index c2479476..41089f9b 100644
+--- a/tests/Integration/Pipelines/SendPipelineGraphTest.php
++++ b/tests/Integration/Pipelines/SendPipelineGraphTest.php
+@@ -18,7 +18,7 @@ it('prints the approved send graph with all companion contributions', function (
+     expect($ids)->toBe([
+         'core.resolve-document', 'core.authorize-sender', 'core.validate-content', 'core.validate-length',
+         'core.validate-references', 'core.parse-mentions', 'attachments.validate', 'core.content-filters', 'forum.content-limits',
+-        'core.validate-final-content', 'core.validate-final-length', 'core.validate-final-references', 'core.rate-limit', 'core.lock-channel', 'core.reauthorize-sender', 'core.persist-message',
++        'core.validate-final-content', 'core.validate-final-length', 'core.validate-final-references', 'core.validate-final-mentions', 'core.rate-limit', 'core.lock-channel', 'core.reauthorize-sender', 'core.persist-message',
+         'core.persist-mentions', 'attachments.persist', 'core.attach-nodes', 'core.record-outbox',
+         'broadcasting.publish-message-created', 'core.notify-offline', 'forum.mark-rerank',
+         'forum.project-search', 'core.dispatch-events', 'agents.trigger',
+diff --git a/tests/Integration/Pipelines/all.txt b/tests/Integration/Pipelines/all.txt
+index 1ad8992d..0f7d8f60 100644
+--- a/tests/Integration/Pipelines/all.txt
++++ b/tests/Integration/Pipelines/all.txt
+@@ -151,6 +151,7 @@ message.send  validate  forum.content-limits  Chatom\Forum\Internal\Pipeline\Con
+ message.send  validate  core.validate-final-content  Chatom\Messages\Internal\Pipeline\ValidateContent
+ message.send  validate  core.validate-final-length  Chatom\Messages\Internal\Pipeline\ValidateLength
+ message.send  validate  core.validate-final-references  Chatom\Messages\Internal\Pipeline\ValidateReferences
++message.send  validate  core.validate-final-mentions  Chatom\Messages\Internal\Pipeline\ParseMentions
+ message.send  validate  core.rate-limit  Chatom\Messages\Internal\Pipeline\EnforceRateLimit
+ message.send  lock  core.lock-channel  Chatom\Messages\Internal\Pipeline\LockChannel
+ message.send  reauthorize  core.reauthorize-sender  Chatom\Messages\Internal\Pipeline\AuthorizeSender
+diff --git a/tests/Integration/Pipelines/message.send.txt b/tests/Integration/Pipelines/message.send.txt
+index 2adaf2e6..44fe22c9 100644
+--- a/tests/Integration/Pipelines/message.send.txt
++++ b/tests/Integration/Pipelines/message.send.txt
+@@ -10,6 +10,7 @@ message.send  validate  forum.content-limits  Chatom\Forum\Internal\Pipeline\Con
+ message.send  validate  core.validate-final-content  Chatom\Messages\Internal\Pipeline\ValidateContent
+ message.send  validate  core.validate-final-length  Chatom\Messages\Internal\Pipeline\ValidateLength
+ message.send  validate  core.validate-final-references  Chatom\Messages\Internal\Pipeline\ValidateReferences
++message.send  validate  core.validate-final-mentions  Chatom\Messages\Internal\Pipeline\ParseMentions
+ message.send  validate  core.rate-limit  Chatom\Messages\Internal\Pipeline\EnforceRateLimit
+ message.send  lock  core.lock-channel  Chatom\Messages\Internal\Pipeline\LockChannel
+ message.send  reauthorize  core.reauthorize-sender  Chatom\Messages\Internal\Pipeline\AuthorizeSender
+diff --git a/tests/Unit/Operations/Pipeline/Support/worked-example.out b/tests/Unit/Operations/Pipeline/Support/worked-example.out
+index be04352d..038830c0 100644
+--- a/tests/Unit/Operations/Pipeline/Support/worked-example.out
++++ b/tests/Unit/Operations/Pipeline/Support/worked-example.out
+@@ -160,6 +160,7 @@ InvalidPipelineException (invalid_pipeline, 19 problems):
+   validate: voice-message--probe (tx level 0, action pass)
+   validate: core--rate-limit (tx level 0, action pass)
+   lock: core--lock-channel (tx level 1, action pass)
++  reauthorize: core--reauthorize-sender (tx level 1, action pass)
+     receipt k-7: replayed
+     db: commit
+   completed message.send op-8b changed=yes

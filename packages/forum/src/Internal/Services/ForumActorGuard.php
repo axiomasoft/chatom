@@ -22,8 +22,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 /**
- * Operations::run() is public, so the principal named inside a command must be the actor the operation runs as.
- * Every forum Authorize stage starts here, which keeps the grant checks below it about one and the same person.
+ * Operations::run() is public: it takes the space and the principal from the caller. Every forum Authorize stage
+ * starts at assertOperation(), so the operation runs on the forum's storage space and as the principal named inside
+ * the command, which keeps the grant checks below it about one and the same person and the same rows.
  *
  * The same stages run again in Reauthorize, inside the space transaction, where this guard locks the channel row and
  * then the actor's seat and decides on those rows (lockedAllows), so a revoke, mute, role change, archive or delete
@@ -35,11 +36,19 @@ final readonly class ForumActorGuard
         private ActorDirectory $actors,
         private ChannelTypeRegistry $types,
         private SpaceDefinitions $spaces,
+        private ForumCompanionContext $forum,
     ) {}
 
-    /** @throws ActionNotAllowedException */
-    public function assertActsAs(OperationContext $context, Actor $principal): void
+    /**
+     * Forum stages lock and write forum-bound rows, so an operation started on another space (ids repeat across
+     * spaces) would be authorized against that space's channel and written to the forum's.
+     *
+     * @throws ActionNotAllowedException
+     */
+    public function assertOperation(OperationContext $context, Actor $principal): void
     {
+        $this->assertAllowed($this->storageSpace($context->space()->value) === $this->storageSpace($this->forum->space()->getId()));
+
         if (! $this->actors->refOf($principal)->equals($context->actor())) {
             throw ActionNotAllowedException::forMessage('The command actor is not the operation actor.');
         }

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Channels\Exceptions\ChannelArchivedException;
@@ -39,10 +40,12 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Contracts\MessageLookup;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Models\Message;
+use Chatom\Operations\Contracts\Operations;
 use Chatom\Operations\Exceptions\PipelineViolationException;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Testkit\Internal\Actors\TestActor;
 use Chatom\Testkit\PipelineTesting;
@@ -407,6 +410,20 @@ it('refuses a forum command whose channel carries the same id in another space',
 
     expect(fn () => forumOps()->run(ForumPlugin::CAST_VOTE, $member, new CastVoteCommand($message, $twin, $member, 1)))->toThrow(ActionNotAllowedException::class)
         ->and(fn () => forumOps()->run(ForumPlugin::MARK_READ, $member, new MarkTopicReadCommand($twin, $member)))->toThrow(ActionNotAllowedException::class)
+        ->and(forumOpsRows())->toBe($before);
+});
+
+it('refuses a forum operation started on another space than the forum space', function (): void {
+    ['channel' => $channel, 'message' => $message, 'owner' => $owner, 'member' => $member] = forumOpsFixture();
+    $before = forumOpsRows();
+    // Operations::run() is public and takes the space from its caller.
+    $run = static fn (string $operation, Actor $actor, object $command): mixed => app(Operations::class)
+        ->run($operation, SpaceId::from('default'), app(ActorDirectory::class)->refOf($actor), $command);
+
+    expect(fn () => $run(ForumPlugin::CAST_VOTE, $member, new CastVoteCommand($message, $channel, $member, 1)))->toThrow(ActionNotAllowedException::class)
+        ->and(fn () => $run(ForumPlugin::CREATE_TOPIC, $owner, new CreateTopicCommand(title: 'Elsewhere', author: $owner, body: 'post')))->toThrow(ActionNotAllowedException::class)
+        ->and(fn () => $run(ForumPlugin::SET_SUBSCRIPTION, $member, new SetSubscriptionCommand($member, ForumSubscriptionTarget::Topic, (string) $channel->getKey(), ForumSubscriptionLevel::Watching)))->toThrow(ActionNotAllowedException::class)
+        ->and(fn () => $run(ForumPlugin::DELETE_SUBSCRIPTION, $member, new DeleteSubscriptionCommand($member, ForumSubscriptionTarget::Topic, (string) $channel->getKey())))->toThrow(ActionNotAllowedException::class)
         ->and(forumOpsRows())->toBe($before);
 });
 

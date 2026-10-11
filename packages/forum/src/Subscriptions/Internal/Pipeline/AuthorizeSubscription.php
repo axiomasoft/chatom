@@ -31,14 +31,14 @@ final readonly class AuthorizeSubscription implements Stage
 
         match (true) {
             $command instanceof SetSubscriptionCommand => $this->set($context, $command),
-            $command instanceof DeleteSubscriptionCommand => $this->guard->assertActsAs($context, $command->subscriber),
+            $command instanceof DeleteSubscriptionCommand => $this->guard->assertOperation($context, $command->subscriber),
             default => throw new InvalidArgumentException('Unexpected subscription command '.$command::class.'.'),
         };
     }
 
     private function set(OperationContext $context, SetSubscriptionCommand $command): void
     {
-        $this->guard->assertActsAs($context, $command->subscriber);
+        $this->guard->assertOperation($context, $command->subscriber);
         $this->validator->assertValid(
             subscriber: $command->subscriber,
             targetType: $command->targetType,

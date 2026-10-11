@@ -47,14 +47,14 @@ final readonly class AuthorizeModeration implements Stage
 
     private function flag(OperationContext $context, FlagPostCommand $command): void
     {
-        $this->guard->assertActsAs($context, $command->flagger);
+        $this->guard->assertOperation($context, $command->flagger);
         $this->guard->assertInChannel($context, $command->message, 'channel_id', $command->channel);
         $this->guard->assertAllowed($this->authorization->canFlag(channel: $command->channel, actor: $command->flagger, locked: $this->guard->locked($context)));
     }
 
     private function moderate(OperationContext $context, Actor $actor, Channel $channel, ?Message $message = null): void
     {
-        $this->guard->assertActsAs($context, $actor);
+        $this->guard->assertOperation($context, $actor);
 
         if ($message instanceof Message) {
             $this->guard->assertInChannel($context, $message, 'channel_id', $channel);

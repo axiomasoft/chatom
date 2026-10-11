@@ -41,7 +41,7 @@ final readonly class AuthorizeCreateTopic implements Stage
         $command = $context->command();
         assert($command instanceof CreateTopicCommand);
 
-        $this->guard->assertActsAs($context, $command->author);
+        $this->guard->assertOperation($context, $command->author);
         $this->guard->assertAllowed($this->authorization->canCreateTopic());
 
         if ($this->guard->locked($context)) {

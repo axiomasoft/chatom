@@ -27,7 +27,7 @@ final readonly class AuthorizeVote implements Stage
         $command = $context->command();
         assert($command instanceof CastVoteCommand);
 
-        $this->guard->assertActsAs($context, $command->voter);
+        $this->guard->assertOperation($context, $command->voter);
         $this->guard->assertInChannel($context, $command->message, 'channel_id', $command->channel);
         $this->guard->assertAllowed($this->authorization->canVote(channel: $command->channel, actor: $command->voter, locked: $this->guard->locked($context)));
     }
