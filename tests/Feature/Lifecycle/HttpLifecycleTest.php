@@ -70,7 +70,7 @@ it('isolates actors spaces and the public realtime state across two request scop
 
     $this->getJson(route('chatom.channels.index', ['space' => 'support']), ['X-Chatom-Actor' => $actorB])
         ->assertOk()->assertJsonPath('data', [])->assertDontSee('A private channel')->assertDontSee('A secret message');
-    $this->getJson(route('chatom.messages.index', ['channel' => $channel]), ['X-Chatom-Actor' => $actorB])->assertForbidden();
+    $this->getJson(route('chatom.messages.index', ['channel' => $channel]), ['X-Chatom-Actor' => $actorB])->assertNotFound();
     expect(app(RuntimeDefinitions::class) === $definitions)->toBeTrue()
         ->and(app(ChatManager::class) !== $manager)->toBeTrue()
         ->and(ChatomFacade::realtime()->isOnline(new PresenceOf(ActorRef::of('user', $actorA))))->toBeFalse();

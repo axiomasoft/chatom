@@ -14,7 +14,6 @@ use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
-use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Http\Concerns\ResolvesChatomHttp;
 use Chatom\Spaces\Contracts\Spaces;
@@ -90,12 +89,6 @@ final class AttachmentController extends HttpController
      */
     private function resolveChannel(Request $request, string $id): Channel
     {
-        $channel = $this->channels->find(id: $id, space: $this->space($request));
-
-        if (! $channel instanceof Channel) {
-            throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");
-        }
-
-        return $channel;
+        return $this->visibleChannelOrFail($request, $this->channels->find(id: $id, space: $this->space($request)), $id);
     }
 }

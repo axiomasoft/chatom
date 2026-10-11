@@ -76,4 +76,29 @@ $rows[] = $row('worker.scope', $policy($active, 'not_a_member'), 'Worker restore
 $rows[] = $row('worker.agent', $send, 'Queued agent reply checks current SendMessage membership/grant at execution; handler is a trusted host callback.', extra: ['kind' => 'extra', 'entries' => ['job']]);
 $rows[] = $row('webhooks.assign-egress-profile', $policy(['owner'], 'authorization_denied'), 'Channel role grants no operator ability; test Gate explicitly grants only designated owner identity.', extra: ['kind' => 'extra']);
 
+// Visibility before ability (O1.6): over HTTP an actor who may not see the target channel — no seat, a left seat, or a
+// seat only in another space — gets the 404 of a missing resource; a visible channel whose action it lacks keeps 403.
+// The PHP entry points keep their domain exceptions. Routes without a channel target keep their own expectations.
+$messageAddressed = ['messages.update', 'messages.destroy', 'messages.show', 'reactions.store', 'reactions.destroy', 'pins.store', 'pins.destroy', 'nodes.actions',
+    'forum.messages.vote', 'forum.messages.flag', 'forum.messages.hide', 'forum.messages.restore', 'forum.flags.resolve'];
+$untargeted = ['channels.store', 'forum.topics.store', 'presence.heartbeat', 'forum.subscriptions.store', 'forum.subscriptions.update', 'forum.subscriptions.destroy'];
+
+foreach ($rows as $index => $current) {
+    $routes = array_values(array_diff($current['routes'], $untargeted));
+
+    if ($routes === [] || ! in_array('http', $current['entries'], true) || in_array($current['scenario'] ?? null, ['creator-denied'], true)) {
+        continue;
+    }
+
+    $code = in_array($routes[0], $messageAddressed, true) ? 'message_not_found' : 'channel_not_found';
+
+    foreach (['outsider', 'removed', 'other_space'] as $role) {
+        $value = $current['expect'][$role];
+        $rows[$index]['expect'][$role] = [
+            'php' => is_array($value) ? $value['php'] : $value,
+            'http' => 'deny:'.$code,
+        ];
+    }
+}
+
 return $rows;

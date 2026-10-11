@@ -145,14 +145,18 @@ function fsearchUrl(string $name, array $parameters = []): string
  *
  * @param  array<string, mixed>  $params
  */
-function fsearchRun(array $params = [], string|int $actorId = '16f527f2-2123-88d1-43c3-d92dbc38ddc2'): TestResponse
+function fsearchRun(array $params = [], string|int $actorId = FSEARCH_READER): TestResponse
 {
     return test()->getJson(fsearchUrl('search').'?'.http_build_query($params), fsearchHeaders($actorId));
 }
 
+/** The default searcher: seated as a plain member on every topic openSearchTopic() opens, so it may view them. */
+const FSEARCH_READER = '16f527f2-2123-88d1-43c3-d92dbc38ddc2';
+
 /**
  * Open a topic over HTTP and return [channelId, firstMessageId, slug]. The author is
- * seated as Owner by the store path, so it holds DeleteAnyMessage (the hide capability).
+ * seated as Owner by the store path, so it holds DeleteAnyMessage (the hide capability);
+ * the default searcher is seated as a member, since search only returns visible topics.
  *
  * @param  array<string, mixed>  $extra  extra store payload (category, tags[])
  * @return array{0: string, 1: string, 2: string}
@@ -164,6 +168,7 @@ function openSearchTopic(string|int $authorId = '25f2b827-1f7f-fa7e-5a33-96421f5
         array_merge(['title' => $title, 'body' => $body], $extra),
         fsearchHeaders($authorId),
     )->assertCreated();
+    seatSearchMember((string) $created->json('data.channel_id'), FSEARCH_READER);
 
     return [
         (string) $created->json('data.channel_id'),
@@ -583,6 +588,19 @@ it('computes the accepted badge from the CURRENT accepted answer and flips it wh
 // ===========================================================================
 // AC5 — VISIBILITY (hidden posts excluded from a normal viewer)
 // ===========================================================================
+
+it('returns no hit from a topic the searcher may not view, and stops once its seat is gone', function (): void {
+    [$channelId, $firstId] = openSearchTopic(body: 'the seat-bound needle');
+    $outsider = '5a5b5c5d-1e2f-4a3b-8c4d-5e6f7a8b9c0d';
+
+    expect(fsearchResultIds(fsearchRun(['q' => 'needle'])->assertOk()))->toContain($firstId)
+        ->and(fsearchResultIds(fsearchRun(['q' => 'needle'], $outsider)->assertOk()))->toBe([])
+        ->and(fsearchResultIds(fsearchRun([], $outsider)->assertOk()))->toBe([]);
+
+    ForumMember::query()->where('channel_id', $channelId)->where('actor_id', FSEARCH_READER)->update(['left_at' => now()]);
+
+    expect(fsearchResultIds(fsearchRun(['q' => 'needle'])->assertOk()))->toBe([]);
+});
 
 it('excludes a moderator-hidden post from search results for a normal viewer', function (): void {
     [$channelId] = openSearchTopic(body: 'visible parent post');

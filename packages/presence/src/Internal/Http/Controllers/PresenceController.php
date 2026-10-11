@@ -6,10 +6,8 @@ namespace Chatom\Presence\Internal\Http\Controllers;
 
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Authorization\Contracts\ChannelPolicies;
 use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Channels\Data\ChannelId;
-use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Http\Concerns\ResolvesChatomHttp;
 use Chatom\Presence\Internal\Http\Requests\PresenceWriteRequest;
@@ -35,7 +33,6 @@ final class PresenceController extends HttpController
         private readonly ChannelLookup $channels,
         private readonly Realtime $realtime,
         private readonly ActorDirectory $actors,
-        private readonly ChannelPolicies $policies,
     ) {}
 
     /**
@@ -58,8 +55,6 @@ final class PresenceController extends HttpController
         $channelId = $model->getKey();
         $space = $this->space($request);
 
-        $this->authorizeOrFail($this->policies->forChannel($model)->view($this->actor($request), $model));
-
         return new JsonResponse([
             'channel_id' => (string) $channelId,
             'online' => array_map(
@@ -74,12 +69,6 @@ final class PresenceController extends HttpController
 
     private function resolveChannel(Request $request, string $id): Channel
     {
-        $channel = $this->channels->find(id: $id, space: $this->space($request));
-
-        if (! $channel instanceof Channel) {
-            throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");
-        }
-
-        return $channel;
+        return $this->visibleChannelOrFail($request, $this->channels->find(id: $id, space: $this->space($request)), $id);
     }
 }

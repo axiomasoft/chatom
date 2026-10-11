@@ -166,7 +166,7 @@ it('preserves the REST contract', function (array $case): void {
     if ($case['case'] === 'success') {
         $response->assertSuccessful();
     } else {
-        expect($response->status())->toBeIn([401, 403, 422]);
+        expect($response->status())->toBeIn([401, 403, 404, 422]);
     }
     GoldenFiles::assert('rest/'.$name.'.'.$case['case'].'.json', [
         'request' => ['method' => $route->methods()[0], 'uri_template' => $route->uri(), 'body' => $body],

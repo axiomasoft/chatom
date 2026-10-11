@@ -5,7 +5,9 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
+use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Channels\Data\ChannelId;
+use Chatom\Channels\Exceptions\ChannelArchivedException;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
@@ -19,6 +21,7 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\SendMessage;
 use Chatom\Messages\Enums\DeleteScope;
+use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
@@ -39,6 +42,7 @@ use Chatom\Operations\Pipeline\Stage;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Internal\Models\OutboxMessage;
 use Chatom\Pins\Internal\Services\PinService;
+use Chatom\Reactions\Exceptions\ReactionNotAllowedException;
 use Chatom\Reactions\Internal\Services\ReactionService;
 use Chatom\ReadState\Internal\Services\ReadReceiptService;
 use Chatom\Realtime\Contracts\BroadcastDriver;
@@ -391,6 +395,68 @@ it('M14 rolls each real operation back when its Project stage refuses', function
     Event::assertNothingDispatched();
 })->with(array_combine(array_map(static fn (OperationChain $operation): string => $operation->id, CoreOperations::definitions()), CoreOperations::definitions()));
 
+it('M15 reauthorizes every channel operation on the locked rows after a late revoke, archive, mute or demotion', function (string $operation, string $change, string $refusal): void {
+    $invoke = matrixOperationFixture($operation);
+    $actor = (string) matrixActor()->getChatomId();
+    PipelineTesting::stage(app(), StageDefinition::make('test.late-change')->for($operation)->in(Phase::Validate)->handledBy(MatrixLateChangeStage::class));
+    ChatomConfig::override([]);
+
+    if ($operation === 'node.act') {
+        CounterExtensionFixture::register();
+    }
+
+    // Applied after Authorize admitted the operation, before its Lock: only Reauthorize can still refuse it.
+    MatrixLateChangeStage::$after = [];
+    MatrixLateChangeStage::$change = match ($change) {
+        'removed' => static fn () => DB::table('chatom_members')->where('actor_id', $actor)->update(['left_at' => now()]),
+        'archived' => static fn () => DB::table('chatom_channels')->update(['archived_at' => now()]),
+        'muted' => static fn () => DB::table('chatom_members')->where('actor_id', $actor)->update(['muted_until' => now()->addHour()]),
+        'demoted' => static fn () => DB::table('chatom_members')->where('actor_id', $actor)->update(['channel_role' => MemberRole::Member->value]),
+    };
+
+    expect($invoke)->toThrow($refusal);
+    expect(MatrixLateChangeStage::$after)->not->toBe([])
+        ->and(matrixSnapshot())->toBe(MatrixLateChangeStage::$after);
+})->with(matrixLateChanges());
+
+/**
+ * Every refusal Reauthorize owes after a change that commits between Authorize and Lock: [operation, change, refusal].
+ * Allowed by policy and therefore absent: message deletion and node actions in an archived channel, management
+ * operations in an archived channel, read marks.
+ *
+ * @return array<string, array{0: string, 1: string, 2: class-string<Throwable>}>
+ */
+function matrixLateChanges(): array
+{
+    $management = ['channel.update', 'channel.archive', 'channel.unarchive', 'channel.delete', 'member.add', 'member.remove', 'member.change-role', 'member.mute', 'member.unmute'];
+    $denied = static fn (array $operations): array => array_fill_keys($operations, ActionNotAllowedException::class);
+    $matrix = [
+        'removed' => [
+            ...$denied([...$management, 'message.edit', 'message.delete', 'node.act']),
+            'message.send' => NotAMemberException::class,
+            'pin.add' => NotAMemberException::class, 'pin.remove' => NotAMemberException::class,
+            'reaction.add' => ReactionNotAllowedException::class, 'reaction.remove' => ReactionNotAllowedException::class,
+        ],
+        'archived' => array_fill_keys(['message.send', 'message.edit', 'reaction.add', 'reaction.remove', 'pin.add', 'pin.remove'], ChannelArchivedException::class),
+        'muted' => [
+            ...$denied([...$management, 'message.edit', 'message.delete', 'node.act', 'pin.add', 'pin.remove']),
+            'message.send' => MessageRejectedException::class,
+            'reaction.add' => ReactionNotAllowedException::class, 'reaction.remove' => ReactionNotAllowedException::class,
+        ],
+        // The owner of the fixture channel loses its rank: no management, no pins.
+        'demoted' => $denied([...$management, 'pin.add', 'pin.remove']),
+    ];
+    $rows = [];
+
+    foreach ($matrix as $change => $operations) {
+        foreach ($operations as $operation => $refusal) {
+            $rows["{$operation} {$change}"] = [$operation, $change, $refusal];
+        }
+    }
+
+    return $rows;
+}
+
 function matrixOperationFixture(string $operation): Closure
 {
     $actor = matrixActor();
@@ -614,4 +680,22 @@ function matrixTransportSpy(?int $baseline = null): stdClass
     });
 
     return $spy;
+}
+
+/** Applies a state change once, between Authorize and Lock, and records the rows right after it. */
+final class MatrixLateChangeStage implements Stage
+{
+    public static ?Closure $change = null;
+
+    /** @var array<string, list<array<string, mixed>>> */
+    public static array $after = [];
+
+    public function handle(OperationContext $context): void
+    {
+        if (self::$change instanceof Closure) {
+            (self::$change)();
+            self::$change = null;
+            self::$after = matrixSnapshot();
+        }
+    }
 }

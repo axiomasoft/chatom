@@ -7,7 +7,6 @@ namespace Chatom\Documents\Internal\Http\Controllers;
 use Chatom\Documents\Internal\Http\Requests\ExtensionActionRequest;
 use Chatom\Documents\Internal\Services\ExtensionActionService;
 use Chatom\Http\Internal\Controllers\Controller;
-use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Models\Message;
 use Illuminate\Http\JsonResponse;
@@ -58,12 +57,6 @@ final class ExtensionActionController extends Controller
 
     private function resolveMessage(Request $request, string $id): Message
     {
-        $message = $this->messages->find(id: $id, space: $this->space($request));
-
-        if (! $message instanceof Message) {
-            throw MessageNotFoundException::forMessage("Unknown chatom message [{$id}].");
-        }
-
-        return $message;
+        return $this->visibleMessageOrFail($request, $this->messages->find(id: $id, space: $this->space($request)), $id);
     }
 }

@@ -50,7 +50,7 @@ final class ForumReadStateController extends HttpController
     public function store(MarkTopicReadRequest $request, string $slug): JsonResponse
     {
         $topic = $this->resolveTopic($slug);
-        $channel = $this->resolveChannel($request, (string) $topic->channel_id);
+        $channel = $this->visibleOrFail($request, $this->resolveChannel($request, (string) $topic->channel_id), ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
 
         $reader = $this->actor($request);
 

@@ -7,6 +7,8 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
 use Chatom\Mentions\Models\Mention;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
@@ -126,6 +128,12 @@ function mentionsMessage(Channel $channel, string $body = 'hey @you'): Message
  */
 function mentionRow(Message $message, string|int $userId, ?CarbonInterface $at = null): Mention
 {
+    // The inbox lists mentions in channels where the actor holds an active seat only.
+    ChannelMember::query()->firstOrCreate(
+        ['channel_id' => $message->getAttribute('channel_id'), 'actor_type' => 'user', 'actor_id' => (string) $userId],
+        ['channel_role' => MemberRole::Member, 'joined_at' => now()],
+    );
+
     return Mention::query()->create([
         'message_id' => $message->getKey(),
         'actor_type' => 'user', 'actor_id' => $userId,
@@ -193,6 +201,23 @@ it('does not surface another user mentions in the actor inbox', function (): voi
     expect($ids)->toContain((string) $mine->getKey())
         ->and($ids)->not->toContain((string) $theirs->getKey())
         ->and($ids)->toHaveCount(1);
+});
+
+it('lists no mention of a message in a channel the actor may not view', function (): void {
+    $actor = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $outsiderChannel = mentionsChannel();
+    $leftChannel = mentionsChannel();
+    // Mentioned where it never held a seat: the row exists, the channel is invisible to it.
+    $neverSeated = Mention::query()->create(['message_id' => mentionsMessage($outsiderChannel, 'private @you')->getKey(), 'actor_type' => 'user', 'actor_id' => $actor, 'created_at' => now()]);
+    $afterLeaving = mentionRow(mentionsMessage($leftChannel, 'once visible @you'), $actor);
+    $ids = fn (): array => collect($this->getJson(mentionsUrl('mentions.index'), mentionsHeaders($actor))->assertOk()->json('data'))->pluck('id')->all();
+
+    expect($ids())->toBe([(string) $afterLeaving->getKey()])
+        ->and($ids())->not->toContain((string) $neverSeated->getKey());
+
+    ChannelMember::query()->where('channel_id', $leftChannel->getKey())->where('actor_id', $actor)->update(['left_at' => now()]);
+
+    expect($ids())->toBe([]);
 });
 
 // ===========================================================================

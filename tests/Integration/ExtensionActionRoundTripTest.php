@@ -271,10 +271,10 @@ it('advances the child row and returns the actor projection on a real action', f
 });
 
 // ===========================================================================
-// 2. authz deny — non-member / member-without-grant / muted member all 403, no change
+// 2. authz deny — non-member 404 (the message is invisible) / member-without-grant / muted member 403, no change
 // ===========================================================================
 
-it('denies the action with 403 and changes nothing for an unauthorized actor', function (string $actorId, callable $arrange): void {
+it('denies the action and changes nothing for an unauthorized actor', function (string $actorId, int $status, callable $arrange): void {
     $sender = actionActor('72122ce9-6bfe-c66e-2396-d2e25225d70a');
     $channel = actionChannel(['72122ce9-6bfe-c66e-2396-d2e25225d70a']);
     $message = sendCounterMessage($channel, $sender);
@@ -284,7 +284,7 @@ it('denies the action with 403 and changes nothing for an unauthorized actor', f
     $spy = registerActionBroadcastSpy();
 
     postAction($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k1'], $actorId)
-        ->assertForbidden();
+        ->assertStatus($status);
 
     // No state change: the child row stays at the sent snapshot.
     expect(CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data'))
@@ -293,10 +293,10 @@ it('denies the action with 403 and changes nothing for an unauthorized actor', f
         ->and(actionCallsFor($spy, 'extension.updated'))->toBe([]);
 })->with([
     // a non-member: never joined the channel
-    'non-member' => ['bed945e0-718a-8762-91b2-2dd13f70586a', function (Channel $channel, string $actorId): void {}],
+    'non-member' => ['bed945e0-718a-8762-91b2-2dd13f70586a', 404, function (Channel $channel, string $actorId): void {}],
     // a member WITHOUT the InteractWithExtension grant: a custom type that grants
     // the member role nothing (no interaction grant) — membership alone is not enough
-    'member without grant' => ['95cf9869-b2e0-edff-f0ba-fb4ffea27a70', function (Channel $channel, string $actorId): void {
+    'member without grant' => ['95cf9869-b2e0-edff-f0ba-fb4ffea27a70', 403, function (Channel $channel, string $actorId): void {
         ungrantedChannelType();
         $channel->forceFill(['type' => 'no-interact'])->save();
         ChannelMember::query()->create([
@@ -308,7 +308,7 @@ it('denies the action with 403 and changes nothing for an unauthorized actor', f
         ]);
     }],
     // a muted member: holds the grant but muted_until is in the future
-    'muted member' => ['fc9314d4-d3b1-08a4-012b-70b19f965d6a', function (Channel $channel, string $actorId): void {
+    'muted member' => ['fc9314d4-d3b1-08a4-012b-70b19f965d6a', 403, function (Channel $channel, string $actorId): void {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
             'actor_type' => 'user', 'actor_id' => $actorId,

@@ -46,6 +46,15 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   space enable `threads`; otherwise the send fails with `422 message_rejected`, reason `threads_disabled`. A reply now
   stores `thread_root_id`, the top-level message of its thread; `chatom:repair PRJ-THREAD-ROOT` fills it for replies
   stored before. `reply_to_id` does not depend on threads.
+- **core, forum, presence, search, attachments:** **Breaking REST behavior:** a channel the caller may not view — and
+  every message, pin, reaction, node action, read state, presence, search, attachment, forum topic, post or flag in
+  it — now answers `404` with the same Problem Details body as a resource that does not exist (`channel_not_found`,
+  `message_not_found`), also when the id names a channel of another space. A visible channel whose action the caller
+  lacks still answers `403`. Clients that branched on `403 not_a_member` for a channel they are not in now get `404`.
+  Recovery keeps its `200` `clear` answer; its `reason` is `not_found` for a channel the caller may not view, as for a
+  missing one (a former member of a private channel gets `not_found` instead of `not_member`). Listings follow the same
+  rule: `GET mentions` lists no mention in a channel where the caller holds no active seat, and the forum topic feed
+  and `GET forum/search` return only topics the caller may open (an active seat on the topic channel).
 
 ### Security
 

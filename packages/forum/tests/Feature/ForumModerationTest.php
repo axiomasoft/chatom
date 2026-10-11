@@ -260,10 +260,10 @@ it('records a forum_flags row when a seated member flags a post', function (): v
         ->and($flag->resolved_at)->toBeNull();
 });
 
-it('403s a flag from a non-member of the topic channel', function (): void {
+it('404s a flag from a non-member of the topic channel, like an unknown post', function (): void {
     [, $firstMessageId] = openModTopic();
 
-    flagPost($firstMessageId, 'spam', 'bed945e0-718a-8762-91b2-2dd13f70586a')->assertStatus(403);
+    flagPost($firstMessageId, 'spam', 'bed945e0-718a-8762-91b2-2dd13f70586a')->assertStatus(404)->assertJsonPath('code', 'message_not_found');
 
     expect(ForumFlag::query()->count())->toBe(0);
 });
@@ -427,10 +427,10 @@ it('403s a hide from a member without the DeleteAnyMessage grant', function (): 
         ->and(ForumModerationAction::query()->count())->toBe(0);
 });
 
-it('403s a hide from a non-member', function (): void {
+it('404s a hide from a non-member, like an unknown post', function (): void {
     [, $firstMessageId] = openModTopic();
 
-    hidePost($firstMessageId, 'bed945e0-718a-8762-91b2-2dd13f70586a')->assertStatus(403);
+    hidePost($firstMessageId, 'bed945e0-718a-8762-91b2-2dd13f70586a')->assertStatus(404)->assertJsonPath('code', 'message_not_found');
 
     expect(ForumMessage::query()->findOrFail($firstMessageId)->status)->toBe(MessageStatus::Sent);
 });
@@ -641,10 +641,10 @@ it('403s the flag queue for a non-moderator member', function (): void {
     flagQueue($slug, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertStatus(403);
 });
 
-it('403s the flag queue for a non-member', function (): void {
+it('404s the flag queue for a non-member, like an unknown topic', function (): void {
     [, , $slug] = openModTopic();
 
-    flagQueue($slug, 'bed945e0-718a-8762-91b2-2dd13f70586a')->assertStatus(403);
+    flagQueue($slug, 'bed945e0-718a-8762-91b2-2dd13f70586a')->assertStatus(404)->assertJsonPath('code', 'channel_not_found');
 });
 
 it('resolves a single open flag as a moderator', function (): void {

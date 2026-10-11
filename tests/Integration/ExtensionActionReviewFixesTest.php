@@ -279,12 +279,12 @@ function fixUngrantedChannelType(): void
 //
 // A non-member must NOT be able to distinguish instance state from the response:
 // whether the instanceId is unknown, render-only, or a real interactive instance,
-// they get the SAME 403 (action_not_allowed) — never 404/422 (which would reveal
-// existence / interactivity). The same uniform 403 holds for a member WITHOUT the
-// grant and for a muted member.
+// they get the SAME 404 (message_not_found: the message is invisible to them) — never
+// a 422 or a state-dependent answer (which would reveal existence / interactivity). A
+// uniform 403 holds for a member WITHOUT the grant and for a muted member.
 // ===========================================================================
 
-it('returns a uniform 403 for a NON-MEMBER regardless of the instance state', function (string $variant, string $targetInstanceId): void {
+it('returns a uniform 404 for a NON-MEMBER regardless of the instance state', function (string $variant, string $targetInstanceId): void {
     // '72122ce9-6bfe-c66e-2396-d2e25225d70a' is the only member; 'bed945e0-718a-8762-91b2-2dd13f70586a' never joined the channel.
     $sender = fixActor('72122ce9-6bfe-c66e-2396-d2e25225d70a');
     $channel = fixChannel(['72122ce9-6bfe-c66e-2396-d2e25225d70a']);
@@ -298,11 +298,11 @@ it('returns a uniform 403 for a NON-MEMBER regardless of the instance state', fu
     $spy = fixBroadcastSpy();
 
     // Whatever the targeted instance is (unknown / render-only / real interactive),
-    // a non-member sees the SAME 403 with the SAME error code — existence and
+    // a non-member sees the SAME 404 with the SAME error code — existence and
     // interactivity are NOT leaked. A member would see 404 / 422 / 200 respectively.
     fixPost($message, $targetInstanceId, ['action_id' => 'increment', 'idempotency_key' => 'k1'], 'bed945e0-718a-8762-91b2-2dd13f70586a')
-        ->assertForbidden()
-        ->assertJsonPath('code', 'action_not_allowed');
+        ->assertNotFound()
+        ->assertJsonPath('code', 'message_not_found');
 
     // Nothing was broadcast.
     expect(fixCallsFor($spy, 'extension.updated'))->toBe([]);

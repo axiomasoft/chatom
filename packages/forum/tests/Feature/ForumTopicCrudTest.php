@@ -41,7 +41,7 @@ use Illuminate\Testing\TestResponse;
  * the core MessageService::send pipeline (asserted via the staged Outbox row, not a
  * raw insert), then GET /forum/topics/{slug} returning the topic plus its flat,
  * cursor-paginated post list. The forum_topic typed grant matrix gates create (403
- * without CreateTopic), channel visibility gates reads (403 for a non-member), and
+ * without CreateTopic), channel visibility gates reads (404 for a non-member), and
  * the FormRequest rejects an empty payload (422).
  *
  * Actor wiring mirrors HttpAccessLayerTest: a header-driven ActorProvider bound via
@@ -456,13 +456,13 @@ it('confirms the default creator role IS granted CreateTopic on forum_topic', fu
         ->and($definition->allows(MemberRole::Guest, ForumAction::CreateTopic))->toBeFalse();
 });
 
-it('403s a read for a non-member of the topic channel (visibility)', function (): void {
+it('404s a read for a non-member of the topic channel (visibility), like an unknown slug', function (): void {
     $created = openTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Private Reading')->assertCreated();
     $slug = $created->json('data.slug');
 
     // A different actor who is not seated on the topic's channel is rejected.
     $this->getJson(forumUrl('topics.show', ['slug' => $slug]), forumHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'))
-        ->assertStatus(403);
+        ->assertStatus(404)->assertJsonPath('code', 'channel_not_found');
 });
 
 it('404s a read for an unknown slug', function (): void {

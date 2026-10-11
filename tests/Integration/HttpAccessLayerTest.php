@@ -356,14 +356,14 @@ it('422s a reply or parent that is not a message of the channel', function (stri
     'parent malformed' => ['parent_id', 'parent_invalid', 'malformed'],
 ]);
 
-it('403s a non-member posting to a channel', function (): void {
+it('404s a non-member posting to a private channel, like a missing one', function (): void {
     $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $this->postJson(
         chatomUrl('messages.store', ['channel' => $channel->getKey()]),
         ['body' => 'let me in'],
         actingHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
-    )->assertStatus(403);
+    )->assertStatus(404)->assertJson(['code' => 'channel_not_found']);
 
     expect(Message::query()->count())->toBe(0);
 });
@@ -479,11 +479,11 @@ it('shows a single channel for a member: 200', function (): void {
         ->assertJsonPath('data.name', 'channel');
 });
 
-it('403s show for a non-member', function (): void {
+it('404s show for a non-member, like a missing channel', function (): void {
     $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $this->getJson(chatomUrl('channels.show', ['channel' => $channel->getKey()]), actingHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'))
-        ->assertStatus(403);
+        ->assertStatus(404)->assertJson(['code' => 'channel_not_found']);
 });
 
 it('updates a channel for a privileged actor: 200', function (): void {
@@ -785,15 +785,15 @@ it('404s a message route against an unknown message', function (): void {
         ->assertJson(['code' => 'message_not_found']);
 });
 
-it('403s (NotAMember) marking read in a channel the actor is not in', function (): void {
+it('404s marking read in a private channel the actor is not in', function (): void {
     $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148', type: 'messaging');
 
     $this->postJson(
         chatomUrl('reads.store', ['channel' => $channel->getKey()]),
         [],
         actingHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
-    )->assertStatus(403)
-        ->assertJson(['code' => 'not_a_member']);
+    )->assertStatus(404)
+        ->assertJson(['code' => 'channel_not_found']);
 });
 
 // ===========================================================================

@@ -1,0 +1,291 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
+use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Forum\Internal\Models\ForumChannel;
+use Chatom\Forum\Internal\Models\ForumMember;
+use Chatom\Forum\Internal\Models\ForumMessage;
+use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
+use Chatom\Forum\Ranking\Internal\Services\ForumRankKey;
+use Chatom\Forum\Topics\Internal\Models\ForumTopic;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Models\Message;
+use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Testing\TestResponse;
+
+/**
+ * Visibility before ability (O1.6, D7): a private channel — and every message, pin, reaction, node, read state,
+ * presence and search result inside it — answers an actor who may not see it exactly like a resource that does not
+ * exist: the same 404 and the same Problem Details body (the requested id aside), also when the same id names a
+ * channel of another space the actor does see. A visible channel whose action the actor lacks stays 403.
+ */
+uses(RefreshDatabase::class);
+
+const ORACLE_ALICE = '0b8c4f2e-6a1d-7c35-9e47-1f2a3b4c5d6e';
+const ORACLE_MALLORY = 'e6d5c4b3-a2f1-7e90-8d7c-6b5a4f3e2d1c';
+const ORACLE_MISSING = '0192f3a4-5b6c-7d8e-9f01-23456789abcd';
+
+beforeEach(function (): void {
+    $provider = new class implements ActorProvider
+    {
+        use ProvidesTestActorType;
+
+        public function fromRequest(Request $request): ?Actor
+        {
+            $id = $request->header('X-Chatom-Actor');
+
+            return $id === null || $id === '' ? null : oracleActor($id);
+        }
+
+        public function resolveById(string|int $id): ?Actor
+        {
+            return oracleActor((string) $id);
+        }
+    };
+
+    ChatomConfig::set('chatom.actors.providers', [$provider::class]);
+    app()->instance($provider::class, $provider);
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
+});
+
+function oracleActor(string $id): Actor
+{
+    return new class($id) implements Actor
+    {
+        public function __construct(private readonly string $id) {}
+
+        public function getChatomId(): string
+        {
+            return $this->id;
+        }
+
+        public function getChatomName(): string
+        {
+            return 'Oracle '.$this->id;
+        }
+
+        public function getChatomAvatar(): ?string
+        {
+            return null;
+        }
+    };
+}
+
+function oracleSeat(Channel $channel, string $actor, MemberRole $role, string $class = ChannelMember::class): void
+{
+    $class::query()->create([
+        'channel_id' => $channel->getKey(),
+        'actor_type' => 'user', 'actor_id' => $actor,
+        'channel_role' => $role,
+        'joined_at' => now(),
+        'notifications' => true,
+    ]);
+}
+
+/**
+ * Alice's private messaging channel with one message; Mallory holds no seat in it, but owns a forum-space channel
+ * with the same id, so a space selector or a cross-space id lookup must not reveal Alice's channel either.
+ *
+ * @return array{channel: Channel, message: Message}
+ */
+function oracleWorld(): array
+{
+    $channel = Channel::query()->create(['type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => ORACLE_ALICE]);
+    oracleSeat($channel, ORACLE_ALICE, MemberRole::Owner);
+    $message = Message::query()->create([
+        'channel_id' => $channel->getKey(),
+        'sender_type' => 'user', 'sender_id' => ORACLE_ALICE,
+        'type' => MessageType::Regular, 'status' => MessageStatus::Sent,
+        'body' => 'private', 'silent' => false, 'position' => 1, 'position_source' => 'commit',
+    ]);
+    $twin = ForumChannel::query()->create(['id' => $channel->getKey(), 'type' => 'forum_topic', 'created_by_type' => 'user', 'created_by_id' => ORACLE_MALLORY]);
+    oracleSeat($twin, ORACLE_MALLORY, MemberRole::Owner, ForumMember::class);
+
+    return compact('channel', 'message');
+}
+
+/**
+ * Every channel- or message-addressed endpoint: [method, route, the route parameter key, body].
+ *
+ * @return array<string, array{0: string, 1: string, 2: string, 3: array<string, mixed>}>
+ */
+function oracleEndpoints(): array
+{
+    return [
+        'channel show' => ['GET', 'channels.show', 'channel', []],
+        'channel update' => ['PATCH', 'channels.update', 'channel', ['name' => 'x', 'revision' => 1]],
+        'channel delete' => ['DELETE', 'channels.destroy', 'channel', ['revision' => 1]],
+        'channel archive' => ['POST', 'channels.archive', 'channel', ['revision' => 1]],
+        'channel unarchive' => ['POST', 'channels.unarchive', 'channel', ['revision' => 1]],
+        'member add' => ['POST', 'channels.members.store', 'channel', ['user_id' => ORACLE_MALLORY]],
+        'member remove' => ['DELETE', 'channels.members.destroy', 'channel', []],
+        'history' => ['GET', 'messages.index', 'channel', []],
+        'send' => ['POST', 'messages.store', 'channel', ['body' => 'hello']],
+        'recovery' => ['GET', 'channels.recovery', 'channel', []],
+        'pins of channel' => ['GET', 'channels.pins', 'channel', []],
+        'mark read' => ['POST', 'reads.store', 'channel', []],
+        'unread' => ['GET', 'reads.unread', 'channel', []],
+        'typing start' => ['POST', 'typing.start', 'channel', []],
+        'typing stop' => ['POST', 'typing.stop', 'channel', []],
+        'online' => ['GET', 'presence.online', 'channel', []],
+        'search' => ['GET', 'channels.search', 'channel', ['q' => 'private']],
+        'message show' => ['GET', 'messages.show', 'message', []],
+        'message edit' => ['PATCH', 'messages.update', 'message', ['body' => 'edited', 'revision' => 1]],
+        'message delete' => ['DELETE', 'messages.destroy', 'message', ['revision' => 1, 'scope' => 'everyone']],
+        'reaction add' => ['POST', 'reactions.store', 'message', ['emoji' => '👍']],
+        'reaction remove' => ['DELETE', 'reactions.destroy', 'message', ['emoji' => '👍']],
+        'pin' => ['POST', 'pins.store', 'message', []],
+        'unpin' => ['DELETE', 'pins.destroy', 'message', []],
+        'node action' => ['POST', 'nodes.actions', 'message', ['action_id' => 'vote', 'idempotency_key' => 'k-1']],
+    ];
+}
+
+function oracleCall(string $method, string $route, string $key, string $id, array $body, array $query = []): TestResponse
+{
+    $parameters = [$key => $id, ...$query];
+
+    if ($route === 'channels.members.destroy') {
+        $parameters['member'] = ORACLE_ALICE;
+    }
+
+    if ($route === 'nodes.actions') {
+        $parameters['instance'] = 'poll-1';
+    }
+
+    return test()->json($method, route('chatom.'.$route, $parameters), $body, ['X-Chatom-Actor' => ORACLE_MALLORY]);
+}
+
+/** A missing channel answers 404, except recovery: its protocol answers 200 `clear`, reason not_found. */
+function oracleMissingStatus(string $route): int
+{
+    return $route === 'channels.recovery' ? 200 : 404;
+}
+
+/** The response with the requested id masked, so two answers about different ids compare byte for byte. */
+function oracleShape(TestResponse $response, string $id): array
+{
+    $json = json_decode(str_replace($id, '<id>', (string) $response->getContent()), true, 512, JSON_THROW_ON_ERROR);
+    unset($json['request_id'], $json['trace_id']);
+
+    return ['status' => $response->getStatusCode(), 'body' => $json];
+}
+
+it('answers an invisible resource exactly like a missing one', function (string $method, string $route, string $key, array $body): void {
+    $world = oracleWorld();
+    $id = (string) $world[$key]->getKey();
+
+    $invisible = oracleShape(oracleCall($method, $route, $key, $id, $body), $id);
+    $missing = oracleShape(oracleCall($method, $route, $key, ORACLE_MISSING, $body), ORACLE_MISSING);
+
+    expect($invisible['status'])->toBe(oracleMissingStatus($route))
+        ->and($invisible)->toBe($missing);
+})->with(oracleEndpoints());
+
+it('does not reveal a private channel through a channel of the same id in another space', function (string $method, string $route, string $key, array $body): void {
+    $world = oracleWorld();
+    $id = (string) $world[$key]->getKey();
+
+    $invisible = oracleShape(oracleCall($method, $route, $key, $id, $body), $id);
+    $selected = oracleShape(oracleCall($method, $route, $key, $id, $body, ['space' => 'default']), $id);
+    $missing = oracleShape(oracleCall($method, $route, $key, ORACLE_MISSING, $body, ['space' => 'default']), ORACLE_MISSING);
+
+    expect($invisible['status'])->toBe(oracleMissingStatus($route))
+        ->and($selected)->toBe($missing)
+        ->and($invisible['body']['code'] ?? $invisible['body']['reason'])->toBe($missing['body']['code'] ?? $missing['body']['reason']);
+})->with(array_filter(oracleEndpoints(), static fn (array $endpoint): bool => $endpoint[2] === 'channel'));
+
+it('answers an upload to an invisible channel exactly like one to a missing channel, storing nothing', function (): void {
+    Storage::fake('local');
+    $world = oracleWorld();
+    $id = (string) $world['channel']->getKey();
+    $upload = static fn (string $channel, array $query = []): TestResponse => test()->post(
+        route('chatom.channels.attachments', ['channel' => $channel, ...$query]),
+        ['file' => UploadedFile::fake()->create('secret.txt', 1, 'text/plain')],
+        ['X-Chatom-Actor' => ORACLE_MALLORY, 'Accept' => 'application/json'],
+    );
+
+    $invisible = oracleShape($upload($id), $id);
+
+    expect($invisible['status'])->toBe(404)
+        ->and($invisible)->toBe(oracleShape($upload(ORACLE_MISSING), ORACLE_MISSING))
+        ->and(oracleShape($upload($id, ['space' => 'default']), $id))->toBe(oracleShape($upload(ORACLE_MISSING, ['space' => 'default']), ORACLE_MISSING))
+        ->and(Storage::disk('local')->allFiles())->toBe([]);
+});
+
+it('keeps 403 for a visible channel whose action the actor lacks', function (string $method, string $route, array $body): void {
+    $world = oracleWorld();
+    oracleSeat($world['channel'], ORACLE_MALLORY, MemberRole::Member);
+
+    expect(oracleCall($method, $route, 'channel', (string) $world['channel']->getKey(), $body)->getStatusCode())->toBe(403);
+})->with([
+    'update' => ['PATCH', 'channels.update', ['name' => 'x', 'revision' => 1]],
+    'archive' => ['POST', 'channels.archive', ['revision' => 1]],
+    'delete' => ['DELETE', 'channels.destroy', ['revision' => 1]],
+]);
+
+/**
+ * Alice's forum topic with one post and one open flag; Mallory holds no seat.
+ *
+ * @return array{slug: string, id: string, flag: string}
+ */
+function oracleForum(): array
+{
+    $channel = ForumChannel::query()->create(['type' => 'forum_topic', 'created_by_type' => 'user', 'created_by_id' => ORACLE_ALICE]);
+    oracleSeat($channel, ORACLE_ALICE, MemberRole::Owner, ForumMember::class);
+    $post = ForumMessage::query()->create([
+        'channel_id' => $channel->getKey(), 'sender_type' => 'user', 'sender_id' => ORACLE_ALICE,
+        'type' => MessageType::Regular, 'status' => MessageStatus::Sent, 'body' => 'private post',
+    ]);
+    ForumTopic::query()->create([
+        'channel_id' => $channel->getKey(), 'slug' => 'private-topic', 'first_message_id' => $post->getKey(), 'forum_mode' => 'flat',
+        'hot_score' => 0, 'top_score' => 0, 'hot_rank_key' => ForumRankKey::zero(), 'top_rank_key' => ForumRankKey::zero(),
+    ]);
+    $flag = ForumFlag::query()->create(['message_id' => $post->getKey(), 'flagger_member_type' => 'user', 'flagger_member_id' => ORACLE_ALICE, 'reason' => 'Fixture']);
+
+    return ['slug' => 'private-topic', 'id' => (string) $post->getKey(), 'flag' => (string) $flag->getKey()];
+}
+
+it('answers an invisible forum topic, post or flag exactly like a missing one', function (string $method, string $route, string $key, array $body): void {
+    $world = oracleForum();
+    $existing = $world[$key];
+    $absent = $key === 'slug' ? 'no-such-topic' : ORACLE_MISSING;
+    $call = static fn (string $value): TestResponse => test()->json($method, route('chatom.'.$route, [$key === 'slug' ? 'slug' : 'id' => $value, 'space' => 'forum']), $body, ['X-Chatom-Actor' => ORACLE_MALLORY]);
+
+    $invisible = oracleShape($call($existing), $existing);
+    $missing = oracleShape($call($absent), $absent);
+
+    expect($invisible['status'])->toBe(404)
+        ->and($invisible)->toBe($missing);
+})->with([
+    'topic show' => ['GET', 'forum.topics.show', 'slug', []],
+    'accept answer' => ['POST', 'forum.topics.accept', 'slug', ['message_id' => ORACLE_MISSING]],
+    'mark read' => ['POST', 'forum.topics.read', 'slug', ['post_number' => 1]],
+    'flag queue' => ['GET', 'forum.topics.flags', 'slug', []],
+    'vote' => ['POST', 'forum.messages.vote', 'id', ['value' => 1]],
+    'flag' => ['POST', 'forum.messages.flag', 'id', ['reason' => 'Report']],
+    'hide' => ['POST', 'forum.messages.hide', 'id', ['revision' => 1]],
+    'restore' => ['POST', 'forum.messages.restore', 'id', ['revision' => 1]],
+    'resolve flag' => ['POST', 'forum.flags.resolve', 'flag', []],
+]);
+
+it('lists no forum topic its viewer may not open', function (): void {
+    ['slug' => $slug] = oracleForum();
+    $feed = static fn (string $actor): array => array_column(
+        test()->getJson(route('chatom.forum.topics.index', ['space' => 'forum']), ['X-Chatom-Actor' => $actor])->assertOk()->json('data'),
+        'slug',
+    );
+
+    expect($feed(ORACLE_ALICE))->toBe([$slug])
+        ->and($feed(ORACLE_MALLORY))->toBe([]);
+});

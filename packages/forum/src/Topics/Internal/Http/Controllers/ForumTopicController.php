@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Chatom\Forum\Topics\Internal\Http\Controllers;
 
 use Chatom\Actors\Contracts\ActorDirectory;
-use Chatom\Authorization\Contracts\ChannelPolicies;
 use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
@@ -68,7 +67,6 @@ final class ForumTopicController extends HttpController
         private readonly ForumCategoryReadRepository $categories,
         private readonly ForumTagReadRepository $tags,
         private readonly ForumTopicAuthorization $authorization,
-        private readonly ChannelPolicies $policies,
         private readonly ViewerProjection $viewerProjection,
         private readonly ForumVoteReadRepository $votes,
         private readonly ForumReadStateReadRepository $readState,
@@ -93,6 +91,7 @@ final class ForumTopicController extends HttpController
             sort: $this->sortFromQuery($request),
             cursor: $this->cursor($request, $this->listScope($request, 'forum-topics', 'index')),
             limit: $this->paginationLimit($request),
+            viewer: resolve(ActorDirectory::class)->refOf($this->actor($request)),
         );
 
         // Per-viewer UNREAD indicator, BATCHED across the whole page: one query for the
@@ -167,7 +166,7 @@ final class ForumTopicController extends HttpController
     public function accept(AcceptAnswerRequest $request, string $slug): JsonResponse
     {
         $topic = $this->resolveTopic($slug);
-        $channel = $this->resolveChannel($request, (string) $topic->channel_id);
+        $channel = $this->visibleOrFail($request, $this->resolveChannel($request, (string) $topic->channel_id), ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
 
         $actor = $this->actor($request);
 
@@ -189,11 +188,9 @@ final class ForumTopicController extends HttpController
     public function show(Request $request, string $slug): JsonResponse
     {
         $topic = $this->resolveTopic($slug);
-        $channel = $this->resolveChannel($request, (string) $topic->channel_id);
+        $channel = $this->visibleOrFail($request, $this->resolveChannel($request, (string) $topic->channel_id), ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
 
         $actor = $this->actor($request);
-
-        $this->authorizeOrFail($this->policies->forChannel($channel)->view($actor, $channel));
 
         // A moderator (DeleteAnyMessage on the topic channel) sees hidden posts (flagged
         // for review); a non-moderator's page excludes them. This is a ROW filter over the

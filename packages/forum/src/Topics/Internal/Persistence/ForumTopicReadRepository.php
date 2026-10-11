@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Topics\Internal\Persistence;
 
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Ranking\Internal\Enums\ForumFeedSort;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Illuminate\Database\Eloquent\Builder;
@@ -85,8 +87,14 @@ final readonly class ForumTopicReadRepository
         ?ForumFeedSort $sort = null,
         ?string $cursor = null,
         ?int $limit = null,
+        ?ActorRef $viewer = null,
     ): CursorPaginator {
         $query = ForumTopic::query()->with('tags');
+
+        // A topic page is visible to an active seat only, so the feed lists no topic its viewer could not open.
+        if ($viewer instanceof ActorRef) {
+            $query->whereIn($query->qualifyColumn('channel_id'), ForumMember::seatedChannelIds($viewer));
+        }
 
         if ($categoryId === self::NO_MATCH) {
             $query->whereRaw('1 = 0');

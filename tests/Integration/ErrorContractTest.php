@@ -34,11 +34,11 @@ use Illuminate\Support\Facades\Route;
  *    absent message id on the PATCH/DELETE message routes, mirroring the
  *    channel_not_found / 404 already proven for channels — NOT a bare Laravel 404.
  *
- *  - action_not_allowed vs not_a_member (both 403, distinct codes): a SEATED member
- *    who lacks the management grant is refused a grant action with
- *    action_not_allowed, while an OUTSIDER on a read/membership path keeps
- *    not_a_member. The two codes are the whole point of the split, so the tests
- *    assert they differ; the privileged actor performing the same grant action
+ *  - action_not_allowed (403) vs channel_not_found (404): a SEATED member who
+ *    lacks the management grant is refused a grant action with 403
+ *    action_not_allowed, while an OUTSIDER of a private channel gets the 404 a
+ *    missing channel gets, so the answer reveals nothing about the channel. The
+ *    tests assert the split; the privileged actor performing the same grant action
  *    succeeds, proving the 403 is about the missing grant and not a blanket denial.
  *
  * Actor wiring mirrors HttpAccessLayerTest: a header-driven ActorProvider bound via
@@ -261,7 +261,7 @@ it('serves a domain JSON 404, not the default Laravel ModelNotFound 404', functi
 });
 
 // ===========================================================================
-// B. action_not_allowed vs not_a_member — both 403, distinct codes
+// B. action_not_allowed (403, visible channel) vs channel_not_found (404, invisible channel)
 // ===========================================================================
 
 // --- B1. Grant denials on the CHANNEL routes -> action_not_allowed ----------
@@ -372,56 +372,56 @@ it('403s action_not_allowed editing another member message (not the owner)', fun
     expect($message->fresh()->body)->toBe('not yours to edit');
 });
 
-// --- B3. Membership / view denials on the READ paths -> not_a_member --------
+// --- B3. A private channel the outsider may not view -> 404 channel_not_found, like a missing one
 
-it('403s not_a_member showing a channel as an outsider', function (): void {
+it('404s channel_not_found showing a channel as an outsider', function (): void {
     $channel = errorContractChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148', type: 'messaging');
 
     $this->getJson(
         errorContractUrl('channels.show', ['channel' => $channel->getKey()]),
         errorContractHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
-    )->assertStatus(403)
-        ->assertJson(['code' => 'not_a_member']);
+    )->assertStatus(404)
+        ->assertJson(['code' => 'channel_not_found']);
 });
 
-it('403s not_a_member on the message index as an outsider', function (): void {
+it('404s channel_not_found on the message index as an outsider', function (): void {
     $channel = errorContractChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148', type: 'messaging');
 
     $this->getJson(
         errorContractUrl('messages.index', ['channel' => $channel->getKey()]),
         errorContractHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
-    )->assertStatus(403)
-        ->assertJson(['code' => 'not_a_member']);
+    )->assertStatus(404)
+        ->assertJson(['code' => 'channel_not_found']);
 });
 
-it('403s not_a_member starting typing as an outsider', function (): void {
+it('404s channel_not_found starting typing as an outsider', function (): void {
     $channel = errorContractChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148', type: 'messaging');
 
     $this->postJson(
         errorContractUrl('typing.start', ['channel' => $channel->getKey()]),
         [],
         errorContractHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
-    )->assertStatus(403)
-        ->assertJson(['code' => 'not_a_member']);
+    )->assertStatus(404)
+        ->assertJson(['code' => 'channel_not_found']);
 });
 
-it('403s not_a_member marking a channel read as an outsider', function (): void {
+it('404s channel_not_found marking a channel read as an outsider', function (): void {
     $channel = errorContractChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148', type: 'messaging');
 
     $this->postJson(
         errorContractUrl('reads.store', ['channel' => $channel->getKey()]),
         [],
         errorContractHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
-    )->assertStatus(403)
-        ->assertJson(['code' => 'not_a_member']);
+    )->assertStatus(404)
+        ->assertJson(['code' => 'channel_not_found']);
 });
 
-// --- B4. The codes DIFFER for the two distinct 403 causes -------------------
+// --- B4. A grant denial on a visible channel (403) differs from an invisible channel (404)
 
-it('uses DISTINCT 403 codes for a grant denial vs a membership denial (the split)', function (): void {
+it('answers a grant denial with 403 and an invisible channel with 404 (the split)', function (): void {
     $channel = errorContractChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148', type: 'messaging', role: MemberRole::Member);
 
-    // Same 403 status, different machine-readable cause.
+    // A member lacking the grant learns the channel exists (403); an outsider does not (404).
     $grantDenied = $this->patchJson(
         errorContractUrl('channels.update', ['channel' => $channel->getKey()]),
         ['name' => 'Nope', 'revision' => (int) $channel->fresh()->revision],
@@ -433,11 +433,10 @@ it('uses DISTINCT 403 codes for a grant denial vs a membership denial (the split
     );
 
     $grantDenied->assertStatus(403);
-    $membershipDenied->assertStatus(403);
+    $membershipDenied->assertStatus(404);
 
     expect($grantDenied->json('code'))->toBe('action_not_allowed')
-        ->and($membershipDenied->json('code'))->toBe('not_a_member')
-        ->and($grantDenied->json('code'))->not->toBe($membershipDenied->json('code'));
+        ->and($membershipDenied->json('code'))->toBe('channel_not_found');
 });
 
 // --- B5. Control: the privileged actor succeeds at the same grant actions ----

@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
+use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Internal\Data\RecoveryRequest;
 use Chatom\Messages\Internal\Services\RecoveryService;
 use Chatom\Operations\Pipeline\OperationSnapshot;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
@@ -49,8 +52,10 @@ it('reads a registered non-default space on its own connection and clears after 
     ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 
+    // A space on its own connection declares its models, so the HTTP visibility gate can load its channel.
     $space = (new Space)->id('audit')->connection('a05_recovery')->tablePrefix('audit_chat')
-        ->features(['reactions' => false, 'pins' => false]);
+        ->features(['reactions' => false, 'pins' => false])
+        ->models(['channel' => AuditRecoveryChannel::class, 'member' => AuditRecoveryMember::class]);
     $registry = new SpaceRegistry;
     $registry = spaceRegistryFixture($registry, (new Space)->id('default'));
     $registry = spaceRegistryFixture($registry, $space);
@@ -117,6 +122,26 @@ it('reads a registered non-default space on its own connection and clears after 
     expect($revoked['disposition'])->toBe('clear')
         ->and($revoked['reason'])->toBe('not_member')
         ->and($revoked['messages'])->toBe([]);
+    // The former member may no longer view the private channel: the reason is the one a missing channel gets.
     $this->getJson($url, ['X-Chatom-Actor' => $actorId])->assertOk()
-        ->assertJsonPath('disposition', 'clear');
+        ->assertJsonPath('disposition', 'clear')
+        ->assertJsonPath('reason', 'not_found');
 });
+
+class AuditRecoveryChannel extends Channel
+{
+    use HasChatomSpace;
+
+    protected string $chatomSpace = 'audit';
+
+    protected string $chatomEntity = 'channels';
+}
+
+class AuditRecoveryMember extends ChannelMember
+{
+    use HasChatomSpace;
+
+    protected string $chatomSpace = 'audit';
+
+    protected string $chatomEntity = 'members';
+}

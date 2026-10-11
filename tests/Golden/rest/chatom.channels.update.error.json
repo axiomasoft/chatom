@@ -1,11 +1,11 @@
 {
     "body": {
-        "code": "action_not_allowed",
-        "detail": "This action is unauthorized.",
+        "code": "channel_not_found",
+        "detail": "Unknown chatom channel [<id:1>].",
         "instance": "/api/v1/chatom/channels/<id:1>",
-        "status": 403,
-        "title": "Forbidden",
-        "type": "urn:chatom:problem:action_not_allowed"
+        "status": 404,
+        "title": "Not Found",
+        "type": "urn:chatom:problem:channel_not_found"
     },
     "headers": {
         "content-type": "application/problem+json"
@@ -18,5 +18,5 @@
         "method": "PATCH",
         "uri_template": "api/v1/chatom/channels/{channel}"
     },
-    "status": 403
+    "status": 404
 }

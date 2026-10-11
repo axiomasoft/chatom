@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Chatom\Reactions\Internal\Http\Controllers;
 
 use Chatom\Http\Internal\Controllers\Controller;
-use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Models\Message;
 use Chatom\Reactions\Internal\Http\Requests\AddReactionRequest;
@@ -68,12 +67,6 @@ final class ReactionController extends Controller
 
     private function resolveMessage(Request $request, string $id): Message
     {
-        $message = $this->messages->find(id: $id, space: $this->space($request));
-
-        if (! $message instanceof Message) {
-            throw MessageNotFoundException::forMessage("Unknown chatom message [{$id}].");
-        }
-
-        return $message;
+        return $this->visibleMessageOrFail($request, $this->messages->find(id: $id, space: $this->space($request)), $id);
     }
 }

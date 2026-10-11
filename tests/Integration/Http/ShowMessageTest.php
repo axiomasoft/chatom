@@ -92,13 +92,13 @@ it('shows a message to a member with the same resource and viewer_state as histo
         ->and($shown->headers->get('ETag'))->not->toBeNull();
 });
 
-it('answers a non-member with a problem+json denial', function (): void {
+it('answers a non-member with the problem+json of a missing message', function (): void {
     [, $message] = showFixture($this);
 
-    $response = showMessage($this, $message, SHOW_OUTSIDER)->assertStatus(403);
+    $response = showMessage($this, $message, SHOW_OUTSIDER)->assertStatus(404);
 
     expect($response->headers->get('Content-Type'))->toContain('application/problem+json')
-        ->and($response->json('code'))->toBe('not_a_member');
+        ->and($response->json('code'))->toBe('message_not_found');
 });
 
 it('answers an unknown message with a 404 problem+json', function (): void {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Search\Internal\Http\Controllers;
 
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
 use Chatom\Forum\Search\Internal\Data\ForumSearchQuery;
@@ -64,10 +65,10 @@ final class ForumSearchController extends HttpController
             // moderator set across every forum channel is not the cheap path this slice
             // takes, so the safe, non-mod-consistent behaviour ships.
             includeHidden: false,
-            // Channel-scope visibility (category-first ACL) is not narrowed here: the
-            // enforced visibility gate in this slice is the hidden/pending status filter.
-            // Per-category ACL scoping of the searchable channel set is deferred (noted).
+            // Hits come only from topic channels the viewer may view (an active seat, like a
+            // topic page), so a search never reveals a topic it could not open.
             channelIds: null,
+            viewer: resolve(ActorDirectory::class)->refOf($this->actor($request)),
         );
 
         $results = $this->search->search(

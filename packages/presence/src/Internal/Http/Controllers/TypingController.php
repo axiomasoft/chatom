@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Presence\Internal\Http\Controllers;
 
 use Chatom\Actors\Contracts\ActorDirectory;
-use Chatom\Authorization\Contracts\ChannelPolicies;
 use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Channels\Data\ChannelId;
-use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Http\Concerns\ResolvesChatomHttp;
 use Chatom\Presence\Internal\Http\Requests\PresenceWriteRequest;
@@ -34,7 +32,6 @@ final class TypingController extends HttpController
         private readonly ChannelLookup $channels,
         private readonly Realtime $realtime,
         private readonly ActorDirectory $actors,
-        private readonly ChannelPolicies $policies,
     ) {}
 
     /**
@@ -48,8 +45,6 @@ final class TypingController extends HttpController
 
         $actor = $this->actor($request);
         $space = $this->space($request);
-
-        $this->authorizeOrFail($this->policies->forChannel($model)->view($actor, $model));
 
         $this->realtime->startTyping(new StartTyping(
             channel: ChannelId::from($channelId),
@@ -72,8 +67,6 @@ final class TypingController extends HttpController
         $actor = $this->actor($request);
         $space = $this->space($request);
 
-        $this->authorizeOrFail($this->policies->forChannel($model)->view($actor, $model));
-
         $this->realtime->stopTyping(new StopTyping(
             channel: ChannelId::from($channelId),
             actor: $this->actors->refOf($actor),
@@ -85,12 +78,6 @@ final class TypingController extends HttpController
 
     private function resolveChannel(Request $request, string $id): Channel
     {
-        $channel = $this->channels->find(id: $id, space: $this->space($request));
-
-        if (! $channel instanceof Channel) {
-            throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");
-        }
-
-        return $channel;
+        return $this->visibleChannelOrFail($request, $this->channels->find(id: $id, space: $this->space($request)), $id);
     }
 }

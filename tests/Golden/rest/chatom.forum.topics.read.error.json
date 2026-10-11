@@ -1,11 +1,11 @@
 {
     "body": {
-        "code": "action_not_allowed",
-        "detail": "This action is unauthorized.",
+        "code": "channel_not_found",
+        "detail": "Unknown forum topic [golden-topic].",
         "instance": "/api/v1/chatom/forum/topics/golden-topic/read",
-        "status": 403,
-        "title": "Forbidden",
-        "type": "urn:chatom:problem:action_not_allowed"
+        "status": 404,
+        "title": "Not Found",
+        "type": "urn:chatom:problem:channel_not_found"
     },
     "headers": {
         "content-type": "application/problem+json"
@@ -17,5 +17,5 @@
         "method": "POST",
         "uri_template": "api/v1/chatom/forum/topics/{slug}/read"
     },
-    "status": 403
+    "status": 404
 }

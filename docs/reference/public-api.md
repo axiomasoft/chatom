@@ -2379,8 +2379,12 @@ Methods:
 - `protected authorizeOrFail(bool $allowed, string $message = 'This action is unauthorized.', string $exception = 'Chatom\Members\Exceptions\NotAMemberException'): void`
 - `protected cursor(\Illuminate\Http\Request $request, string $scope): ?string`
 - `protected listScope(\Illuminate\Http\Request $request, string $feed, string $subject): string`
+- `protected mayView(\Illuminate\Http\Request $request, \Chatom\Channels\Models\Channel $channel): bool`
 - `protected paginationLimit(\Illuminate\Http\Request $request): ?int`
 - `protected space(\Illuminate\Http\Request $request): ?string`
+- `protected visibleChannelOrFail(\Illuminate\Http\Request $request, ?\Chatom\Channels\Models\Channel $channel, string $id): \Chatom\Channels\Models\Channel`
+- `protected visibleMessageOrFail(\Illuminate\Http\Request $request, ?\Chatom\Messages\Models\Message $message, string $id): \Chatom\Messages\Models\Message`
+- `protected visibleOrFail(\Illuminate\Http\Request $request, \Chatom\Channels\Models\Channel $channel, \Chatom\Errors\Exceptions\ChatomException $missing): \Chatom\Channels\Models\Channel`
 
 ### `Chatom\Http\Requests\ChatomFormRequest` <Badge text="since 1.0" />
 

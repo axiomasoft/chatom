@@ -6,6 +6,8 @@ use Carbon\CarbonInterface;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
 use Chatom\Mentions\Internal\Contracts\MentionRepository;
 use Chatom\Mentions\Models\Mention;
 use Chatom\Messages\Enums\MessageStatus;
@@ -48,6 +50,12 @@ function mentionRepoMessage(Channel $channel, string $body = 'mentioning body'):
 
 function mentionRepoRow(Message $message, string|int $userId, ?CarbonInterface $at = null): Mention
 {
+    // The inbox lists mentions in channels where the actor holds an active seat only.
+    ChannelMember::query()->firstOrCreate(
+        ['channel_id' => $message->getAttribute('channel_id'), 'actor_type' => 'user', 'actor_id' => (string) $userId],
+        ['channel_role' => MemberRole::Member, 'joined_at' => now()],
+    );
+
     return Mention::query()->create([
         'message_id' => $message->getKey(),
         'actor_type' => 'user', 'actor_id' => $userId,

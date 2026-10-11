@@ -6,7 +6,6 @@ namespace Chatom\Messages\Internal\Http\Controllers;
 
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Internal\Policies\SpacePolicyResolver;
-use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
 use Chatom\Http\Internal\Controllers\Controller;
@@ -61,8 +60,6 @@ final class MessageController extends Controller
 
         $actor = $this->actor($request);
 
-        $this->authorizeOrFail($this->policies->forChannel($model)->view($actor, $model));
-
         /** @var CursorPaginator<int, Message> $history */
         $history = $this->messageService->history(
             channel: $model,
@@ -107,8 +104,6 @@ final class MessageController extends Controller
         $channel = $this->resolveChannel($request, Values::string($model->channel_id));
         $actor = $this->actor($request);
 
-        $this->authorizeOrFail($this->policies->forChannel($channel)->view($actor, $channel));
-
         $space = $this->space($request);
         $model->loadMissing(resolve(PluginContributions::class)->messageEagerLoads(resolve(SpaceRegistry::class)->get($space ?? 'default')));
 
@@ -131,8 +126,6 @@ final class MessageController extends Controller
     public function store(SendMessageRequest $request, string $channel): JsonResponse
     {
         $model = $this->resolveChannel($request, $channel);
-
-        $this->authorizeOrFail($this->policies->forChannel($model)->view($this->actor($request), $model));
 
         $message = $this->messageService->send(new SendMessageInput(
             channelId: Values::string($model->getKey()),
@@ -226,13 +219,7 @@ final class MessageController extends Controller
      */
     private function resolveChannel(Request $request, string $id): Channel
     {
-        $channel = $this->channels->find(id: $id, space: $this->space($request));
-
-        if (! $channel instanceof Channel) {
-            throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");
-        }
-
-        return $channel;
+        return $this->visibleChannelOrFail($request, $this->channels->find(id: $id, space: $this->space($request)), $id);
     }
 
     /**
@@ -241,12 +228,6 @@ final class MessageController extends Controller
      */
     private function resolveMessage(Request $request, string $id): Message
     {
-        $message = $this->messages->find(id: $id, space: $this->space($request));
-
-        if (! $message instanceof Message) {
-            throw MessageNotFoundException::forMessage("Unknown chatom message [{$id}].");
-        }
-
-        return $message;
+        return $this->visibleMessageOrFail($request, $this->messages->find(id: $id, space: $this->space($request)), $id);
     }
 }

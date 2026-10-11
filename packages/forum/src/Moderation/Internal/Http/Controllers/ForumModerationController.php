@@ -148,7 +148,7 @@ final class ForumModerationController extends HttpController
     public function queue(Request $request, string $slug): JsonResponse
     {
         $topic = $this->resolveTopic($slug);
-        $channel = $this->resolveChannel($request, (string) $topic->channel_id);
+        $channel = $this->visibleOrFail($request, $this->resolveChannel($request, (string) $topic->channel_id), ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
 
         $actor = $this->actor($request);
 
@@ -175,8 +175,10 @@ final class ForumModerationController extends HttpController
     public function resolve(ResolveFlagRequest $request, string $id): JsonResponse
     {
         $flag = $this->resolveFlagRow($id);
-        $message = $this->resolveMessage($request, StoredValue::string($flag->getAttribute('message_id')));
-        $channel = $this->resolveChannel($request, StoredValue::string($message->getAttribute('channel_id')));
+        // A flag of a post the caller cannot see answers like a missing flag, never naming its post or channel.
+        $missing = MessageNotFoundException::forMessage("Unknown forum flag [{$id}].");
+        $message = $this->messages->find(id: StoredValue::string($flag->getAttribute('message_id')), space: $this->space($request)) ?? throw $missing;
+        $channel = $this->visibleOrFail($request, $this->resolveChannel($request, StoredValue::string($message->getAttribute('channel_id'))), $missing);
 
         $actor = $this->actor($request);
 
@@ -194,13 +196,7 @@ final class ForumModerationController extends HttpController
      */
     private function resolveMessage(Request $request, string $id): Message
     {
-        $message = $this->messages->find(id: $id, space: $this->space($request));
-
-        if (! $message instanceof Message) {
-            throw MessageNotFoundException::forMessage("Unknown chatom message [{$id}].");
-        }
-
-        return $message;
+        return $this->visibleMessageOrFail($request, $this->messages->find(id: $id, space: $this->space($request)), $id);
     }
 
     /**

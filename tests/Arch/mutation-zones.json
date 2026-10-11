@@ -1887,7 +1887,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "b9ed8ec5378cfc9252fd523d88599c9f5578ca7239c2305c4a0767dbf81a0050"
+            "sha256": "4b941d997693355b1e4ead59d2c5fed13505565ca60117ff6a79e92c22a133c8"
         },
         {
             "path": "packages/core/src/Mentions/Internal/Http/Controllers/MentionController.php",

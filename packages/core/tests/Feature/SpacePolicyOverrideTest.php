@@ -153,7 +153,7 @@ function channelOnSpaceWithMember(string|int $actorId, string $space): Channel
 
 /**
  * A channel policy that always DENIES view, flipping the default member-passes
- * decision to a 403.
+ * decision to a 404 (an invisible channel answers like a missing one).
  */
 
 /**
@@ -171,7 +171,7 @@ function channelOnSpaceWithMember(string|int $actorId, string $space): Channel
 // A. Channel-level flip — override DENIES where the default would allow
 // ===========================================================================
 
-it('403s a member viewing a channel on a space whose ChannelPolicy denies view', function (): void {
+it('404s a member viewing a channel on a space whose ChannelPolicy denies view', function (): void {
     registerOverrideSpaces(
         (new Space)->id('locked')->tablePrefix('chatom')->channelType('messaging')
             ->models(['channel' => OverrideLockedChannel::class, 'message' => OverrideLockedMessage::class])
@@ -183,7 +183,8 @@ it('403s a member viewing a channel on a space whose ChannelPolicy denies view',
     $this->getJson(
         overrideUrl('channels.show', ['channel' => $channel->getKey(), 'space' => 'locked']),
         overrideHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
-    )->assertStatus(403);
+    )->assertStatus(404)
+        ->assertJson(['code' => 'channel_not_found']);
 });
 
 it('lets the same member view an equivalent channel on the default space (parity)', function (): void {
@@ -209,7 +210,7 @@ it('lets the same member view an equivalent channel on the default space (parity
 // ===========================================================================
 
 it('lets a non-member view a channel on a space whose ChannelPolicy allows view', function (): void {
-    // The default ChannelPolicy denies a non-member (403); the override allows all,
+    // The default ChannelPolicy hides the channel from a non-member (404); the override allows all,
     // so the very same request returns 200 — the opposite flip direction.
     registerOverrideSpaces(
         (new Space)->id('open')->tablePrefix('chatom')->channelType('messaging')
@@ -230,7 +231,7 @@ it('lets a non-member view a channel on a space whose ChannelPolicy allows view'
         ->assertJsonPath('data.id', (string) $channel->getKey());
 });
 
-it('403s the same non-member on an equivalent channel on the default space (parity)', function (): void {
+it('404s the same non-member on an equivalent channel on the default space (parity)', function (): void {
     registerOverrideSpaces(
         (new Space)->id('open')->tablePrefix('chatom')->channelType('messaging')
             ->models(['channel' => OverrideOpenChannel::class, 'message' => OverrideOpenMessage::class])
@@ -246,7 +247,8 @@ it('403s the same non-member on an equivalent channel on the default space (pari
     $this->getJson(
         overrideUrl('channels.show', ['channel' => $channel->getKey()]),
         overrideHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
-    )->assertStatus(403);
+    )->assertStatus(404)
+        ->assertJson(['code' => 'channel_not_found']);
 });
 
 // ===========================================================================

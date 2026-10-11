@@ -10,7 +10,6 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Internal\Policies\SpacePolicyResolver;
 use Chatom\Channels\Data\ChannelView;
-use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Data\QueryChannelsInput;
 use Chatom\Channels\Internal\Http\Requests\ChannelRevisionRequest;
@@ -106,8 +105,6 @@ final class ChannelController extends Controller
     {
         $model = $this->resolveChannel($request, $channel);
 
-        $this->authorizeOrFail($this->policies->forChannel($model)->view($this->actor($request), $model));
-
         return ChannelResource::make($this->views->map($model, $this->scopes->space($this->space($request))));
     }
 
@@ -156,7 +153,7 @@ final class ChannelController extends Controller
     public function storeMember(AddMemberRequest $request, string $channel): JsonResponse
     {
         $model = $this->resolveChannel($request, $channel);
-        $target = $this->member($request, $model, $request->targetUserId());
+        $target = $this->member($request->targetUserId());
 
         $this->authorizeOrFail(
             $this->policies->forChannel($model)->addMember(
@@ -185,7 +182,7 @@ final class ChannelController extends Controller
     public function destroyMember(BodylessRequest $request, string $channel, string $member): Response
     {
         $model = $this->resolveChannel($request, $channel);
-        $target = $this->member($request, $model, $member);
+        $target = $this->member($member);
 
         $this->authorizeOrFail(
             $this->policies->forChannel($model)->removeMember(
@@ -237,16 +234,12 @@ final class ChannelController extends Controller
 
     /**
      * Resolve a REST member id through the configured actor providers, so the
-     * services and policies see the provider's own actor. Callers that cannot
-     * view the channel get 403 first: an unknown id (404) must not leak to them.
+     * services and policies see the provider's own actor. The channel passed in is
+     * already visible to the caller (visibleChannelOrFail), so an unknown member id
+     * (404) leaks nothing about a channel the caller cannot see.
      */
-    private function member(Request $request, Channel $channel, string $id): Actor
+    private function member(string $id): Actor
     {
-        $this->authorizeOrFail(
-            $this->policies->forChannel($channel)->view($this->actor($request), $channel),
-            exception: ActionNotAllowedException::class,
-        );
-
         return $this->actors->resolve(ActorRef::of(self::MEMBER_TYPE, $id));
     }
 
@@ -256,12 +249,6 @@ final class ChannelController extends Controller
      */
     private function resolveChannel(Request $request, string $id): Channel
     {
-        $channel = $this->channels->find(id: $id, space: $this->space($request));
-
-        if (! $channel instanceof Channel) {
-            throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");
-        }
-
-        return $channel;
+        return $this->visibleChannelOrFail($request, $this->channels->find(id: $id, space: $this->space($request)), $id);
     }
 }

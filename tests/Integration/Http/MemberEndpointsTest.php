@@ -132,7 +132,7 @@ it('answers 404 actor_not_found for an id no provider knows', function (): void 
     )->assertNotFound()->assertJsonPath('code', 'actor_not_found');
 });
 
-it('answers 403 to a caller outside the channel before the target id is looked up', function (): void {
+it('answers 404 to a caller outside the private channel before the target id is looked up', function (): void {
     $channel = memberEndpointChannel();
 
     foreach ([MEMBER_ENDPOINT_GUEST, 'nobody'] as $target) {
@@ -140,12 +140,12 @@ it('answers 403 to a caller outside the channel before the target id is looked u
             route('chatom.channels.members.store', ['channel' => $channel]),
             ['user_id' => $target],
             ['X-Chatom-Actor' => MEMBER_ENDPOINT_OUTSIDER],
-        )->assertForbidden()->assertJsonPath('code', 'action_not_allowed');
+        )->assertNotFound()->assertJsonPath('code', 'channel_not_found');
 
         $this->deleteJson(
             route('chatom.channels.members.destroy', ['channel' => $channel, 'member' => $target]),
             [],
             ['X-Chatom-Actor' => MEMBER_ENDPOINT_OUTSIDER],
-        )->assertForbidden()->assertJsonPath('code', 'action_not_allowed');
+        )->assertNotFound()->assertJsonPath('code', 'channel_not_found');
     }
 });

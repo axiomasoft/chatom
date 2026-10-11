@@ -20,7 +20,8 @@ interface MentionRepository
     /**
      * Cursor-paginated mentions of an actor, newest first, each with its message
      * eager-loaded (no N+1). Scoped to actor_id = the actor, so a reader only ever
-     * sees their own inbox.
+     * sees their own inbox, and to channels where it holds an active seat, so a mention
+     * never shows a message of a channel it may not view.
      *
      * @return CursorPaginator<int, Mention>
      */

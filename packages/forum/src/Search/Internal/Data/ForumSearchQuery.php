@@ -25,6 +25,8 @@ final readonly class ForumSearchQuery
      * @param  list<string>|null  $channelIds  the forum channels the viewer may see —
      *                                         null when unrestricted, an empty list when the viewer may see none (→ empty
      *                                         page). Never widens visibility; it only narrows scope.
+     * @param  ActorRef|null  $viewer  the reader whose active seats bound the searched channels, as the channel policy's
+     *                                 view does for a topic page; null leaves the scan unbounded (internal callers).
      */
     public function __construct(
         public string $term,
@@ -35,6 +37,7 @@ final readonly class ForumSearchQuery
         public ForumSearchSort $sort,
         public bool $includeHidden,
         public ?array $channelIds,
+        public ?ActorRef $viewer = null,
     ) {}
 
     /**

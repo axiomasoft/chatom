@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\ReadState\Internal\Http\Controllers;
 
-use Chatom\Authorization\Internal\Policies\SpacePolicyResolver;
-use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
 use Chatom\Http\Internal\Controllers\Controller;
@@ -28,7 +26,6 @@ final class ReadReceiptController extends Controller
         private readonly ReadReceiptService $readState,
         private readonly ChannelService $channels,
         private readonly MessageRepository $messages,
-        private readonly SpacePolicyResolver $policies,
     ) {}
 
     /**
@@ -39,8 +36,6 @@ final class ReadReceiptController extends Controller
         $model = $this->resolveChannel($request, $channel);
 
         $actor = $this->actor($request);
-
-        $this->authorizeOrFail($this->policies->forChannel($model)->view($actor, $model));
 
         $upToId = $request->upToMessageId();
         $upTo = $upToId === null
@@ -69,8 +64,6 @@ final class ReadReceiptController extends Controller
 
         $actor = $this->actor($request);
 
-        $this->authorizeOrFail($this->policies->forChannel($model)->view($actor, $model));
-
         return new JsonResponse([
             'channel_id' => Values::string($model->getKey()),
             'unread_count' => $this->readState->unreadCount(channel: $model, actor: $actor),
@@ -79,12 +72,6 @@ final class ReadReceiptController extends Controller
 
     private function resolveChannel(Request $request, string $id): Channel
     {
-        $channel = $this->channels->find(id: $id, space: $this->space($request));
-
-        if (! $channel instanceof Channel) {
-            throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");
-        }
-
-        return $channel;
+        return $this->visibleChannelOrFail($request, $this->channels->find(id: $id, space: $this->space($request)), $id);
     }
 }

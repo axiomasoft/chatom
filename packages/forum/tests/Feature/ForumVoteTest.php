@@ -404,14 +404,14 @@ it('keeps the post list in flat newest-first order regardless of votes', functio
 });
 
 // ===========================================================================
-// AC8 — authorization: a non-member gets 403; self-vote is allowed
+// AC8 — authorization: a non-member gets 404 (the post is invisible); self-vote is allowed
 // ===========================================================================
 
-it('403s a vote from a non-member of the topic channel', function (): void {
+it('404s a vote from a non-member of the topic channel, like an unknown post', function (): void {
     [, $messageId] = openVotedTopic();
 
     castVote($messageId, ForumMessageVote::UP, 'bed945e0-718a-8762-91b2-2dd13f70586a')
-        ->assertStatus(403);
+        ->assertStatus(404)->assertJsonPath('code', 'message_not_found');
 
     expect(ForumMessageVote::query()->count())->toBe(0);
 });

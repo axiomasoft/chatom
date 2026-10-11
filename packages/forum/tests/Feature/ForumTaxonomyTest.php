@@ -464,7 +464,7 @@ it('lets the author see their own tagged topic regardless of tags', function ():
         ->assertJsonPath('data.slug', $slug);
 });
 
-it('still 403s a NON-member regardless of the topic tags (category ACL, not tags)', function (): void {
+it('still 404s a NON-member regardless of the topic tags (category ACL, not tags)', function (): void {
     ChatomConfig::set('chatom-forum.creator_role', MemberRole::Moderator->value);
 
     makeCategory('general');
@@ -483,7 +483,7 @@ it('still 403s a NON-member regardless of the topic tags (category ACL, not tags
     // visibility boundary — the presence of a public tag does NOT grant access, and
     // (mirroring the inverse) a restricted tag would not have hidden it from a member.
     $this->getJson(taxoUrl('topics.show', ['slug' => $slug]), taxoHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'))
-        ->assertStatus(403);
+        ->assertStatus(404)->assertJsonPath('code', 'channel_not_found');
 });
 
 // ===========================================================================

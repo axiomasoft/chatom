@@ -395,10 +395,10 @@ it('422s an invalid read message key without changing the watermark', function (
     expect(ForumTopicUserState::query()->count())->toBe(0);
 });
 
-it('403s a read from a non-member of the topic channel', function (): void {
+it('404s a read from a non-member of the topic channel, like an unknown topic', function (): void {
     [, , $slug] = openReadTopic();
 
-    markRead($slug, ['post_number' => 1], 'bed945e0-718a-8762-91b2-2dd13f70586a')->assertStatus(403);
+    markRead($slug, ['post_number' => 1], 'bed945e0-718a-8762-91b2-2dd13f70586a')->assertStatus(404)->assertJsonPath('code', 'channel_not_found');
 
     expect(ForumTopicUserState::query()->count())->toBe(0);
 });

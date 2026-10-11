@@ -16,7 +16,6 @@ use Chatom\Forum\Votes\Internal\Data\ForumVoteProjection;
 use Chatom\Forum\Votes\Internal\Http\Requests\CastVoteRequest;
 use Chatom\Http\Concerns\ResolvesChatomHttp;
 use Chatom\Messages\Contracts\MessageLookup;
-use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Models\Message;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller as HttpController;
@@ -70,13 +69,7 @@ final class ForumVoteController extends HttpController
      */
     private function resolveMessage(CastVoteRequest $request, string $id): Message
     {
-        $message = $this->messages->find(id: $id, space: $this->space($request));
-
-        if (! $message instanceof Message) {
-            throw MessageNotFoundException::forMessage("Unknown chatom message [{$id}].");
-        }
-
-        return $message;
+        return $this->visibleMessageOrFail($request, $this->messages->find(id: $id, space: $this->space($request)), $id);
     }
 
     /**

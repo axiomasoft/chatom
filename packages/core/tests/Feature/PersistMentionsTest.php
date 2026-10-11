@@ -265,6 +265,8 @@ it('does not duplicate mention rows for an idempotent resend', function (): void
 it('surfaces a persisted mention in the mentioned actor inbox read', function (): void {
     $sender = persistMentionsSender();
     $channel = persistMentionsChannel($sender);
+    // The inbox lists mentions in channels where the mentioned actor holds an active seat.
+    ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'actor_type' => 'user', 'actor_id' => '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', 'channel_role' => MemberRole::Member, 'joined_at' => now()]);
 
     $message = persistMentionsService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),

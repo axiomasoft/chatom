@@ -269,10 +269,10 @@ it('confirms a granted members can_accept true implies POST accept succeeds (par
 });
 
 // ===========================================================================
-// AC4 — non-member: never sees can_accept AND POST 403 (parity for the non-member).
+// AC4 — non-member: never sees can_accept AND POST 404 (parity for the non-member).
 //
 // In the forum's default visibility model the topic channel is member-gated, so a
-// non-member is 403'd at GET show() outright — they receive NO payload at all, which
+// non-member gets 404 at GET show() outright — they receive NO payload at all, which
 // is strictly stronger than a sparse viewer_state (they can never observe can_accept).
 // Enforcement agrees at POST accept. If a public-visibility mode is ever added, a
 // visible-but-non-member viewer must still see viewer_state WITHOUT a capabilities/
@@ -282,7 +282,7 @@ it('confirms a granted members can_accept true implies POST accept succeeds (par
 // member of the channel").
 // ===========================================================================
 
-it('denies a non-member the read entirely (403) and 403s accept — parity, no can_accept exposed', function (): void {
+it('hides the topic from a non-member: read and accept both 404 — parity, no can_accept exposed', function (): void {
     [$channelId, , $slug] = openCapTopic();
 
     $reply = postCapReply($channelId, 'an answer', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
@@ -290,10 +290,10 @@ it('denies a non-member the read entirely (403) and 403s accept — parity, no c
     // Read side: a non-member of the topic channel cannot even view the page, so
     // can_accept is never surfaced to them.
     test()->getJson(capUrl('topics.show', ['slug' => $slug]), capHeaders('dfda0d32-069b-96bf-6c4e-a352feffd1b2'))
-        ->assertStatus(403);
+        ->assertStatus(404)->assertJsonPath('code', 'channel_not_found');
 
     // Enforcement agrees: a non-member cannot accept.
-    acceptCapAnswer($slug, $reply, 'dfda0d32-069b-96bf-6c4e-a352feffd1b2')->assertStatus(403);
+    acceptCapAnswer($slug, $reply, 'dfda0d32-069b-96bf-6c4e-a352feffd1b2')->assertStatus(404)->assertJsonPath('code', 'channel_not_found');
 });
 
 // ===========================================================================

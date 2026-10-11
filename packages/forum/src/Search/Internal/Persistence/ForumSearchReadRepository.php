@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Search\Internal\Persistence;
 
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Search\Internal\Data\ForumSearchQuery;
 use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
@@ -173,11 +174,17 @@ final readonly class ForumSearchReadRepository
      */
     private function applyScope(Builder $builder, ForumSearchQuery $query): void
     {
+        $column = (new ForumSearchDocument)->getTable().'.channel_id';
+
+        if ($query->viewer instanceof ActorRef) {
+            $builder->whereIn($column, ForumMember::seatedChannelIds($query->viewer));
+        }
+
         if ($query->channelIds === null) {
             return;
         }
 
-        $builder->whereIn((new ForumSearchDocument)->getTable().'.channel_id', $query->channelIds);
+        $builder->whereIn($column, $query->channelIds);
     }
 
     /**

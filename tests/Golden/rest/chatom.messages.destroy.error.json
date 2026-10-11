@@ -1,11 +1,11 @@
 {
     "body": {
-        "code": "action_not_allowed",
-        "detail": "This action is unauthorized.",
+        "code": "message_not_found",
+        "detail": "Unknown chatom message [<id:1>].",
         "instance": "/api/v1/chatom/messages/<id:1>",
-        "status": 403,
-        "title": "Forbidden",
-        "type": "urn:chatom:problem:action_not_allowed"
+        "status": 404,
+        "title": "Not Found",
+        "type": "urn:chatom:problem:message_not_found"
     },
     "headers": {
         "content-type": "application/problem+json"
@@ -17,5 +17,5 @@
         "method": "DELETE",
         "uri_template": "api/v1/chatom/messages/{message}"
     },
-    "status": 403
+    "status": 404
 }

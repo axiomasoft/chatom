@@ -107,8 +107,9 @@ it('exposes a bounded, schema-valid snapshot and clears on revoked membership', 
     ChannelMember::query()->where('channel_id', $channelId)->where('actor_id', $actorId)->update(['left_at' => now()]);
     $cleared = $this->getJson($url, $headers)->assertOk();
     ContractSchema::assert('recovery', $cleared->json());
+    // A former member may no longer view the private channel, so the reason is the one a missing channel gets.
     expect($cleared->json('disposition'))->toBe('clear')
-        ->and($cleared->json('reason'))->toBe('not_member')
+        ->and($cleared->json('reason'))->toBe('not_found')
         ->and($cleared->json('messages'))->toBe([]);
 
     $this->getJson($url.'?limit=0', $headers)->assertUnprocessable();

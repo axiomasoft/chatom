@@ -1,11 +1,11 @@
 {
     "body": {
-        "code": "not_a_member",
-        "detail": "This action is unauthorized.",
+        "code": "channel_not_found",
+        "detail": "Unknown chatom channel [<id:1>].",
         "instance": "/api/v1/chatom/channels/<id:1>/typing/stop",
-        "status": 403,
-        "title": "Forbidden",
-        "type": "urn:chatom:problem:not_a_member"
+        "status": 404,
+        "title": "Not Found",
+        "type": "urn:chatom:problem:channel_not_found"
     },
     "headers": {
         "content-type": "application/problem+json"
@@ -15,5 +15,5 @@
         "method": "POST",
         "uri_template": "api/v1/chatom/channels/{channel}/typing/stop"
     },
-    "status": 403
+    "status": 404
 }

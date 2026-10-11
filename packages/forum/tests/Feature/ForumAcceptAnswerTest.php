@@ -241,15 +241,15 @@ it('accepts an answer from an actor whose id is not a membership row key', funct
 ]);
 
 // ===========================================================================
-// AC2 — authorization: non-member 403, grant-lacking role 403, no-actor 401
+// AC2 — authorization: non-member 404 (the topic is invisible), grant-lacking role 403, no-actor 401
 // ===========================================================================
 
-it('403s an accept from a non-member of the topic channel', function (): void {
+it('404s an accept from a non-member of the topic channel, like an unknown topic', function (): void {
     [$channelId, , $slug] = openAnswerTopic();
 
     $reply = postAnswerReply($channelId, 'answer', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
-    acceptAnswer($slug, $reply, 'bed945e0-718a-8762-91b2-2dd13f70586a')->assertStatus(403);
+    acceptAnswer($slug, $reply, 'bed945e0-718a-8762-91b2-2dd13f70586a')->assertStatus(404)->assertJsonPath('code', 'channel_not_found');
 
     // The pointer never moved.
     $topic = ForumTopic::query()->findOrFail($channelId);

@@ -1,0 +1,221 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P1.5",
+  "title": "Visibility: uniform 404 для невидимого, 403 для видимого, роли и архив под lock (O1.6)",
+  "status": "done_with_deviations",
+  "summary": "Невидимый private ресурс (channel, message, search hit, attachment, node, presence, forum) отвечает 404 без oracle существования; видимый, но запрещённый action — 403. Регрессии role rank и archive/mute матрица проверяются под lock.",
+  "why": "O1.6, P5 аудита, D7. REST behavior break, поэтому меняется в P1 до REST transition P2. Risk: existence oracle через разные коды/тела ошибок, id/space selectors; гонки revoke/archive/mute для core channel operations.",
+  "scope": {
+    "include": [
+      "ChannelPolicy и HTTP controllers/requests core + forum admission: единый путь visible?→404:authorized?→403",
+      "Одинаковое тело ошибки 404 для несуществующего и невидимого ресурса (включая чужую space с тем же id)",
+      "Role rank регрессии (нельзя назначить/снять роль выше своей), archive/mute матрица",
+      "authorization-matrix.php: новые строки 404/403"
+    ],
+    "exclude": [
+      "Public channels: non-member видит то, что видит сейчас (не все non-members запрещены)",
+      "Новые error codes; переименование routes"
+    ]
+  },
+  "depends_on": [
+    "P1.4"
+  ],
+  "decisions": [
+    "D7"
+  ],
+  "reads": [
+    {
+      "why": "P5: правило 404/403 и перечень read paths",
+      "required": true,
+      "ref": "knowledge/stabilization#audit-decisions"
+    },
+    {
+      "why": "T03 готовность и совместимость",
+      "required": true,
+      "ref": "knowledge/stabilization#phase-1"
+    },
+    {
+      "why": "Текущая политика",
+      "required": true,
+      "path": "packages/core/src/Authorization/Policies/ChannelPolicy.php"
+    },
+    {
+      "why": "Матрица авторизации, куда добавляются случаи",
+      "required": true,
+      "path": "tests/Integration/Security/authorization-matrix.php"
+    },
+    {
+      "why": "Как исполняется матрица",
+      "required": true,
+      "path": "tests/Integration/Security/AuthorizationMatrixTest.php"
+    },
+    {
+      "why": "Существующие lockForUpdate пути для archive/membership",
+      "required": false,
+      "path": "packages/core/src/Channels/Internal/Persistence/EloquentChannelRepository.php"
+    }
+  ],
+  "task_files": [
+    {
+      "path": "packages/core/src/Authorization/Policies/ChannelPolicy.php",
+      "change": "modify"
+    },
+    {
+      "path": "packages/core/src/**/Internal/Http/Controllers/*.php",
+      "change": "modify"
+    },
+    {
+      "path": "packages/forum/src/**/Internal/Http/Controllers/*.php",
+      "change": "modify"
+    },
+    {
+      "path": "tests/Integration/Security/authorization-matrix.php",
+      "change": "modify"
+    },
+    {
+      "path": "tests/Integration/Security/VisibilityOracleTest.php",
+      "change": "create"
+    },
+    {
+      "path": "tests/Golden/rest/**",
+      "change": "modify",
+      "note": "только изменённые 403→404 ответы"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "change": "modify",
+      "note": "REST behavior break"
+    }
+  ],
+  "rules": [
+    "Новый production тип в packages/*/src вне knowledge/type-map (target_map.py NEW) — поправка плана (новый D#) до кода; тестовые support-классы в tests/ допустимы.",
+    "Если obligation не доказывается (fixture красный по существу, а не из-за теста) — не ослаблять проверку и не закрывать waiver-ом: остановиться, записать friction и предложить поправку указанного D#.",
+    "404 ответ невидимого ресурса байт-в-байт равен ответу несуществующего (кроме request id).",
+    "Golden REST изменения — только ожидаемые 403→404; любой иной diff golden — стоп.",
+    "Concurrency проверки — на pgsql через scripts/test-db.sh; на sqlite skip с причиной.",
+    "Перед завершением: `vendor/bin/pint --test` и `vendor/bin/phpstan analyse --memory-limit=1G` без новых ошибок; baseline PHPStan не расширять."
+  ],
+  "guidance": "Вынести решение видимости в одну точку (существующий policy/helper; новый тип — только поправкой) и вызывать её до ability check во всех read/action endpoints. Тест-оракул: для каждого endpoint из матрицы сравнить ответ для (a) несуществующего id, (b) private channel без membership, (c) того же id в другой space — статус и тело совпадают.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "vendor/bin/pest tests/Integration/Security",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "vendor/bin/pest tests/Golden/RestGoldenTest.php tests/Integration/HttpAccessLayerTest.php",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "CHATOM_TEST_PACKAGES=forum composer test:packages",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "DB_PARALLEL=0 scripts/test-db.sh pgsql tests/Integration/Security/VisibilityOracleTest.php",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V5",
+      "cmd": "composer test",
+      "expect": "exit 0",
+      "kind": "impact"
+    },
+    {
+      "id": "V6",
+      "cmd": "vendor/bin/pint --test && vendor/bin/phpstan analyse --memory-limit=1G",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "Uniform 404/403 во всех read/action путях",
+    "VisibilityOracleTest + обновлённая authorization matrix",
+    "CHANGELOG запись REST behavior break"
+  ],
+  "route": {
+    "class": "implementation",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "none"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "result": {
+    "started_at": "2026-10-11T10:30:47Z",
+    "finished_at": "2026-10-11T16:10:26Z",
+    "executor": {
+      "provider": "claude-code",
+      "model": "claude-opus-5-5",
+      "effort": "xhigh",
+      "session": "bfaa87ea-3fa7-4d70-95fc-3c17412fda7e"
+    },
+    "attempt_id": "p15-finish-1",
+    "notes": "One HTTP visibility gate (ResolvesChatomHttp::visibleChannelOrFail/visibleMessageOrFail/visibleOrFail/mayView) for every channel/message/attachment/node/presence/search/forum path: invisible answers byte-for-byte like missing (also the same id in another space), visible-but-forbidden stays 403. Recovery keeps its 200 clear protocol with reason not_found for an invisible channel. Mentions inbox and forum feed/search bounded to active seats in SQL. VisibilityOracleTest (56 cases, pgsql green); PipelineSafetyMatrixTest M15: 51 late revoke/archive/mute/demotion cases refused by Reauthorize on locked rows. Owner-requested reviews codex gpt-6.1-sol/xhigh and grok-4.7 follow on the executor commit.",
+    "deviations": [
+      "plan.py used (layout v4). V4 run as 'bash scripts/test-db.sh' (script is mode 100644); V5 ran with 1G worker memory (default 128M workers OOM in the Arch suite). Paths beyond task_files and the behavior beyond 403->404 (recovery reason, mentions inbox, forum feed/search scoped to active seats) are logged as deviations; goldens changed only 403->404."
+    ],
+    "pending": [
+      "P2: archived-channel policy for node actions; locking seat reads in core Reauthorize (enclosing REPEATABLE READ)."
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-11T16:10:26Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.5/V1.json"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-11T16:10:26Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.5/V2.json"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-11T16:10:26Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.5/V3.json"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-11T16:10:26Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.5/V4.json"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-11T16:10:26Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.5/V5.json"
+      },
+      {
+        "id": "V6",
+        "exit": 0,
+        "at": "2026-10-11T16:10:26Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.5/V6.json"
+      }
+    ],
+    "evidence": [
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.5/V1.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.5/V2.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.5/V3.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.5/V4.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.5/V5.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.5/V6.json"
+    ]
+  },
+  "updated_at": "2026-10-11T16:10:26Z"
+}
