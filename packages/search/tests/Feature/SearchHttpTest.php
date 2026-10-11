@@ -25,7 +25,7 @@ use Illuminate\Http\Request;
  *   - GET channels/{channel}/search?q=...  (chatom.channels.search -> 200 collection)
  *
  * Search only requires the actor to be able to VIEW the channel (membership): a
- * non-member gets 403 not_a_member, an unknown channel id 404 channel_not_found.
+ * non-member gets the 404 channel_not_found of an unknown channel id (visibility before ability).
  * The DatabaseSearchDriver runs a channel-scoped, case-insensitive LIKE over
  * message bodies and returns only the matching MessageResource rows; a blank /
  * whitespace query yields an empty 200 collection (no error).
@@ -214,6 +214,22 @@ it('scopes the search to the channel and ignores hits in other channels', functi
         ->and($ids)->toHaveCount(1);
 });
 
+it('returns no hidden or pending message, as history shows none of them', function (): void {
+    $channel = searchChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+
+    $shown = searchSeedMessage($channel, 'secret phrase shown');
+    searchSeedMessage($channel, 'secret phrase hidden by a moderator')->forceFill(['status' => MessageStatus::Hidden])->save();
+    searchSeedMessage($channel, 'secret phrase held for approval')->forceFill(['status' => MessageStatus::Pending])->save();
+
+    $response = $this->getJson(
+        searchUrl('channels.search', ['channel' => $channel->getKey()]).'?q=secret+phrase',
+        searchHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
+    )->assertOk();
+
+    expect(collect($response->json('data'))->pluck('id')->all())->toBe([(string) $shown->getKey()])
+        ->and((string) $response->getContent())->not->toContain('hidden by a moderator')->not->toContain('held for approval');
+});
+
 // ===========================================================================
 // 3. blank / short query — empty 200 collection, no error
 // ===========================================================================
@@ -250,15 +266,15 @@ it('returns an empty 200 collection when the q parameter is absent', function ()
 // 4. authorization — non-member 403 not_a_member, unknown channel 404
 // ===========================================================================
 
-it('403s not_a_member searching a channel the actor is not in', function (): void {
+it('404s channel_not_found searching a channel the actor is not in, as an unknown channel', function (): void {
     $channel = searchChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
     searchSeedMessage($channel, 'secret keyword');
 
     $this->getJson(
         searchUrl('channels.search', ['channel' => $channel->getKey()]).'?q=secret',
         searchHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
-    )->assertStatus(403)
-        ->assertJson(['code' => 'not_a_member']);
+    )->assertNotFound()
+        ->assertJson(['code' => 'channel_not_found']);
 });
 
 it('404s channel_not_found searching an unknown channel', function (): void {

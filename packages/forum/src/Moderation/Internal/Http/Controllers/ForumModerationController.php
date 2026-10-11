@@ -192,11 +192,20 @@ final class ForumModerationController extends HttpController
     }
 
     /**
-     * Resolve the route-bound message through the space-aware repository, 404 on absence.
+     * Resolve the route-bound message through the space-aware repository, 404 on absence. A pending or hidden post
+     * resolves only for a moderator of its channel, who sees it in the topic's post list; anyone else gets the 404 of
+     * a missing post.
      */
     private function resolveMessage(Request $request, string $id): Message
     {
-        return $this->visibleMessageOrFail($request, $this->messages->find(id: $id, space: $this->space($request)), $id);
+        $actor = $this->actor($request);
+
+        return $this->visibleMessageOrFail(
+            $request,
+            $this->messages->find(id: $id, space: $this->space($request)),
+            $id,
+            seesWithheld: fn (Channel $channel): bool => $this->authorization->canModerate(channel: $channel, actor: $actor),
+        );
     }
 
     /**

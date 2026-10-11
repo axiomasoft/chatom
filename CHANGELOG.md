@@ -55,7 +55,14 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   missing one (a former member of a private channel gets `not_found` instead of `not_member`). Listings follow the same
   rule: `GET channels`, `GET mentions`, the forum topic feed and `GET forum/search` list only channels the caller may
   view (an active seat in a channel that is not deleted, narrowed further by a space policy that overrides `view`);
-  `GET mentions` and a channel's pins omit deleted, pending and hidden messages, as history does.
+  `GET mentions`, a channel's pins, recovery's pins and channel search omit deleted, pending and hidden messages, as
+  history does; recovery keeps such a message only as a tombstone (`visible: false`, no body, content, `extra_data` or
+  `client_message_id`). A pending or hidden message answers every message route — edit, delete, reactions, pin, node
+  action, forum vote — with the `404 message_not_found` of a missing one, also to its author; forum flag, hide and
+  restore still resolve it for a moderator of its channel (a member who cannot moderate restoring a hidden post gets
+  `404` instead of `403`). Forum post numbers (`latest_post_number`, `unread_count`, read watermarks) count only posts
+  that are not pending or hidden, and a pending or hidden post is refused as a read target or an accepted answer like
+  a post of another topic.
   Channel search in a non-default space answers only from that space (the database driver searches the default
   space). Accepting a post of another topic as an answer now answers `404 message_not_found` like an unknown id (was
   `422`).

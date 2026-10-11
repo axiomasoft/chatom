@@ -25,6 +25,7 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Exceptions\UnknownSpaceException;
 use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Support\Internal\Values;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use ReflectionMethod;
@@ -98,18 +99,22 @@ trait ResolvesChatomHttp
     }
 
     /**
-     * A message is visible when its channel is; otherwise it answers exactly like a missing message (404, same body,
-     * keyed by the requested id — never the id of its channel).
+     * A message is visible when its channel is and history shows it: one withheld from the stream (pending, hidden)
+     * is visible only where $seesWithheld admits the channel (a moderator route). Otherwise it answers exactly like a
+     * missing message (404, same body, keyed by the requested id — never the id of its channel).
+     *
+     * @param  (Closure(Channel): bool)|null  $seesWithheld
      *
      * @throws MessageNotFoundException
      */
-    protected function visibleMessageOrFail(Request $request, ?Message $message, string $id): Message
+    protected function visibleMessageOrFail(Request $request, ?Message $message, string $id, ?Closure $seesWithheld = null): Message
     {
         $channel = $message instanceof Message
             ? resolve(ChannelLookup::class)->find(id: Values::string($message->channel_id), space: $this->space($request))
             : null;
 
-        if (! $message instanceof Message || ! $channel instanceof Channel || ! $this->mayView($request, $channel)) {
+        if (! $message instanceof Message || ! $channel instanceof Channel || ! $this->mayView($request, $channel)
+            || ($message->status->isHiddenFromStream() && ! ($seesWithheld instanceof Closure && $seesWithheld($channel)))) {
             throw MessageNotFoundException::forMessage("Unknown chatom message [{$id}].");
         }
 

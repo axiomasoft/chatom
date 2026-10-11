@@ -93,14 +93,16 @@ final readonly class PersistAcceptAnswer implements Stage
     }
 
     /**
-     * The post must live in this topic's channel. One in another topic answers exactly like an unknown id: the 404 of
-     * a missing message keyed by the requested id, so accepting is no probe for posts of topics the caller cannot see.
+     * The post must live in this topic's channel and be shown in it. One in another topic, or one withheld from the
+     * stream (pending, hidden), answers exactly like an unknown id: the 404 of a missing message keyed by the requested
+     * id, so accepting is no probe for posts the caller cannot see.
      *
      * @throws MessageNotFoundException
      */
     private function assertBelongsToTopic(ForumTopic $topic, Message $message, string $requested): void
     {
-        if (StoredValue::string($message->getAttribute('channel_id')) !== StoredValue::string($topic->getKey())) {
+        if (StoredValue::string($message->getAttribute('channel_id')) !== StoredValue::string($topic->getKey())
+            || $message->status->isHiddenFromStream()) {
             throw MessageNotFoundException::forMessage("Unknown chatom message [{$requested}].");
         }
     }

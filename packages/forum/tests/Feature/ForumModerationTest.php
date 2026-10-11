@@ -521,14 +521,15 @@ it('422s restoring a post that is not hidden', function (): void {
         ->count())->toBe(0);
 });
 
-it('403s a restore from a member without the DeleteAnyMessage grant', function (): void {
+it('404s a restore from a member without the DeleteAnyMessage grant, who cannot see the hidden post', function (): void {
     [$channelId, $firstMessageId] = openModTopic();
 
     hidePost($firstMessageId, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
     seatMember($channelId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148', MemberRole::Member);
 
-    restorePost($firstMessageId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertStatus(403);
+    restorePost($firstMessageId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertNotFound()
+        ->assertJson(['code' => 'message_not_found']);
 
     // Still hidden — the denied restore changed nothing.
     expect(ForumMessage::query()->findOrFail($firstMessageId)->status)->toBe(MessageStatus::Hidden);

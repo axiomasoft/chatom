@@ -12,7 +12,6 @@ use Chatom\Http\Internal\Controllers\Controller;
 use Chatom\Http\Resources\CursorResourceCollection;
 use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Enums\MessageType;
-use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Http\Resources\MessageResource;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\SendMessageInput;
@@ -96,11 +95,6 @@ final class MessageController extends Controller
     public function show(Request $request, string $message): MessageResource
     {
         $model = $this->resolveMessage($request, $message);
-
-        if ($model->status->isHiddenFromStream()) {
-            throw MessageNotFoundException::forMessage("Unknown chatom message [{$message}].");
-        }
-
         $channel = $this->resolveChannel($request, Values::string($model->channel_id));
         $actor = $this->actor($request);
 
@@ -224,7 +218,7 @@ final class MessageController extends Controller
 
     /**
      * Resolve a route-bound message through the read repository (space-aware), 404
-     * on absence.
+     * on absence — and for a pending or hidden one, which history does not show.
      */
     private function resolveMessage(Request $request, string $id): Message
     {

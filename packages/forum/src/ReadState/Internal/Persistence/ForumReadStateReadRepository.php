@@ -12,6 +12,7 @@ use Chatom\Forum\ReadState\Internal\Models\ForumTopicUserState;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionLevel;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
 use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
+use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
@@ -25,22 +26,27 @@ use Illuminate\Database\Query\Builder;
  *
  * A forum has no stored per-post sequence column (the hot messages table stays narrow,
  * plan §core), so a "post number" is DERIVED: the 1-based ordinal of a message within
- * its topic channel, ordered by (created_at, id) over the visible (non-deleted) posts —
- * the same flat order the topic renders. The topic's latest post number is that
- * channel's visible post count.
+ * its topic channel, ordered by (created_at, id) over the visible posts (not deleted,
+ * pending or hidden) — the same flat order the topic renders to a member. The topic's
+ * latest post number is that channel's visible post count. A withheld post is not
+ * counted for any viewer, so neither a count nor an ordinal tells that one exists, and
+ * every viewer's watermark stays on one scale.
  *
  * Every message read hits the FORUM space's messages table (forum_messages) via the
  * per-space table name resolved from the SpaceDefinitions, never the default messenger.
  */
 final readonly class ForumReadStateReadRepository
 {
+    /** The statuses withheld from the stream (MessageStatus::isHiddenFromStream), counted for no viewer. */
+    private const array WITHHELD = [MessageStatus::Pending->value, MessageStatus::Hidden->value];
+
     public function __construct(private ForumSettings $forumSettings) {}
 
     /**
      * The 1-based ordinal of a message within its topic channel, or null when the
-     * message does not belong to the channel (the caller turns that into a 422 — a
-     * message_id not in the topic). Counts visible (non-deleted) posts up to and
-     * including the target by (created_at, id), the flat render order.
+     * message is not a visible post of the channel (the caller turns that into a 422 — a
+     * message_id not in the topic). Counts visible posts up to and including the target
+     * by (created_at, id), the flat render order.
      */
     public function postNumberOf(string $channelId, string $messageId): ?int
     {
@@ -56,6 +62,7 @@ final readonly class ForumReadStateReadRepository
             ->where('id', $messageId)
             ->where('channel_id', $channelId)
             ->whereNull('deleted_at')
+            ->whereNotIn('status', self::WITHHELD)
             ->first(['created_at', 'id']);
 
         if ($target === null) {
@@ -67,6 +74,7 @@ final readonly class ForumReadStateReadRepository
         $ordinal = $this->spaceConnection()->table($messages)
             ->where('channel_id', $channelId)
             ->whereNull('deleted_at')
+            ->whereNotIn('status', self::WITHHELD)
             ->where(function (Builder $query) use ($target): void {
                 $query->where('created_at', '<', $target->created_at)
                     ->orWhere(function (Builder $tie) use ($target): void {
@@ -88,6 +96,7 @@ final readonly class ForumReadStateReadRepository
         return $this->spaceConnection()->table($this->spaceTable('messages'))
             ->where('channel_id', $channelId)
             ->whereNull('deleted_at')
+            ->whereNotIn('status', self::WITHHELD)
             ->count();
     }
 
@@ -110,6 +119,7 @@ final readonly class ForumReadStateReadRepository
         $rows = $this->spaceConnection()->table($this->spaceTable('messages'))
             ->whereIn('channel_id', $channelIds)
             ->whereNull('deleted_at')
+            ->whereNotIn('status', self::WITHHELD)
             ->groupBy('channel_id')
             ->selectRaw('channel_id, COUNT(*) as post_count')
             ->pluck('post_count', 'channel_id');

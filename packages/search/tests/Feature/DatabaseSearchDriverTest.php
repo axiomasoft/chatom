@@ -89,6 +89,18 @@ it('scopes the search to the given channel and ignores other channels', function
         ->and($results)->toHaveCount(1);
 });
 
+it('skips pending and hidden messages, as history does', function (): void {
+    $channel = searchChannel();
+
+    $shown = seedMessage($channel, 'secret phrase shown');
+    seedMessage($channel, 'secret phrase hidden')->forceFill(['status' => MessageStatus::Hidden])->save();
+    seedMessage($channel, 'secret phrase pending')->forceFill(['status' => MessageStatus::Pending])->save();
+
+    $results = searchDriver()->search((string) $channel->getKey(), 'secret phrase');
+
+    expect($results->pluck('id')->all())->toBe([$shown->getKey()]);
+});
+
 it('skips messages with a null body', function (): void {
     $channel = searchChannel();
 

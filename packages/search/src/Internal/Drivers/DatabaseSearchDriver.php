@@ -6,6 +6,7 @@ namespace Chatom\Search\Internal\Drivers;
 
 use Chatom\Capabilities\Contracts\Capabilities;
 use Chatom\Messages\Contracts\SearchDriver;
+use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
@@ -65,6 +66,8 @@ final readonly class DatabaseSearchDriver implements SearchDriver
         $query = $model->newQuery()->where('channel_id', $channelId);
         $query->getQuery()
             ->whereNotNull('body')
+            // Pending and hidden messages are not in history, so they are no hit either.
+            ->whereNotIn('status', [MessageStatus::Pending->value, MessageStatus::Hidden->value])
             // An explicit ESCAPE clause is mandatory: without it SQLite and
             // PostgreSQL have no default LIKE escape character, so the `!`
             // produced by escapeLike() would be matched literally and a body

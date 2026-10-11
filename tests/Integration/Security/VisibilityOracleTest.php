@@ -19,6 +19,8 @@ use Chatom\Mentions\Models\Mention;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
+use Chatom\Pins\Models\Pin;
+use Chatom\Reactions\Models\Reaction;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -225,6 +227,21 @@ it('answers an upload to an invisible channel exactly like one to a missing chan
         ->and(Storage::disk('local')->allFiles())->toBe([]);
 });
 
+it('answers a pending or hidden message to its own author in its channel exactly like a missing one', function (string $method, string $route, string $key, array $body, MessageStatus $status): void {
+    $world = oracleWorld();
+    oracleSeat($world['channel'], ORACLE_MALLORY, MemberRole::Owner);
+    $world['message']->forceFill(['sender_id' => ORACLE_MALLORY, 'status' => $status])->save();
+    $id = (string) $world['message']->getKey();
+
+    $withheld = oracleShape(oracleCall($method, $route, $key, $id, $body), $id);
+
+    expect($withheld['status'])->toBe(404)
+        ->and($withheld)->toBe(oracleShape(oracleCall($method, $route, $key, ORACLE_MISSING, $body), ORACLE_MISSING))
+        ->and(Reaction::query()->count() + Pin::query()->count())->toBe(0)
+        ->and($world['message']->fresh()?->body)->toBe('private');
+})->with(array_filter(oracleEndpoints(), static fn (array $endpoint): bool => $endpoint[2] === 'message'))
+    ->with(['hidden' => [MessageStatus::Hidden], 'pending' => [MessageStatus::Pending]]);
+
 it('keeps 403 for a visible channel whose action the actor lacks', function (string $method, string $route, array $body): void {
     $world = oracleWorld();
     oracleSeat($world['channel'], ORACLE_MALLORY, MemberRole::Member);
@@ -290,6 +307,46 @@ it('lists no forum topic its viewer may not open', function (): void {
 
     expect($feed(ORACLE_ALICE))->toBe([$slug])
         ->and($feed(ORACLE_MALLORY))->toBe([]);
+});
+
+it('answers a pending or hidden post to a member who may not moderate it exactly like a missing one', function (string $method, string $route, string $key, array $body, string $actor, int $expected, MessageStatus $status): void {
+    $world = oracleForum();
+    $post = ForumMessage::query()->findOrFail($world['id']);
+    oracleSeat(ForumChannel::query()->findOrFail($post->channel_id), ORACLE_MALLORY, MemberRole::Member, ForumMember::class);
+    $post->forceFill(['status' => $status])->save();
+    $call = static fn (string $id): TestResponse => test()->json(
+        $method,
+        route('chatom.'.$route, [$key => $key === 'slug' ? $world['slug'] : $id, 'space' => 'forum']),
+        array_map(static fn (mixed $value): mixed => $value === '<post>' ? $id : $value, $body),
+        ['X-Chatom-Actor' => $actor],
+    );
+
+    $withheld = oracleShape($call($world['id']), $world['id']);
+
+    expect($withheld['status'])->toBe($expected)
+        ->and($withheld)->toBe(oracleShape($call(ORACLE_MISSING), ORACLE_MISSING));
+})->with([
+    'vote' => ['POST', 'forum.messages.vote', 'id', ['value' => 1], ORACLE_MALLORY, 404],
+    'flag' => ['POST', 'forum.messages.flag', 'id', ['reason' => 'Report'], ORACLE_MALLORY, 404],
+    'hide' => ['POST', 'forum.messages.hide', 'id', ['revision' => 1], ORACLE_MALLORY, 404],
+    'restore' => ['POST', 'forum.messages.restore', 'id', ['revision' => 1], ORACLE_MALLORY, 404],
+    'mark read' => ['POST', 'forum.topics.read', 'slug', ['message_id' => '<post>'], ORACLE_MALLORY, 422],
+    'accept answer' => ['POST', 'forum.topics.accept', 'slug', ['message_id' => '<post>'], ORACLE_ALICE, 404],
+])->with(['hidden' => [MessageStatus::Hidden], 'pending' => [MessageStatus::Pending]]);
+
+it('lets a moderator act on a hidden post: flag, restore', function (): void {
+    $world = oracleForum();
+    ForumMessage::query()->whereKey($world['id'])->update(['status' => MessageStatus::Hidden->value]);
+    $call = static fn (string $route, array $body): TestResponse => test()->postJson(
+        route('chatom.'.$route, ['id' => $world['id'], 'space' => 'forum']),
+        $body,
+        ['X-Chatom-Actor' => ORACLE_ALICE],
+    );
+
+    $call('forum.messages.flag', ['reason' => 'Report'])->assertCreated();
+    $call('forum.messages.restore', ['revision' => ForumMessage::query()->findOrFail($world['id'])->revision])->assertOk();
+
+    expect(ForumMessage::query()->findOrFail($world['id'])->status)->toBe(MessageStatus::Sent);
 });
 
 it('searches a channel of another space in that space only, never in a private channel with the same ids', function (): void {

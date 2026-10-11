@@ -9,9 +9,11 @@ use Chatom\Actors\Internal\Services\ActorRegistry;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
+use Chatom\Pins\Models\Pin;
 use Chatom\Testkit\ContractSchema;
 use Chatom\Testkit\Internal\Actors\TestActor;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
@@ -114,4 +116,40 @@ it('exposes a bounded, schema-valid snapshot and clears on revoked membership', 
 
     $this->getJson($url.'?limit=0', $headers)->assertUnprocessable();
     $this->getJson($url)->assertUnauthorized();
+});
+
+it('carries a deleted, pending or hidden message only as a tombstone, and no pin of one', function (): void {
+    $actorId = '11111111-1111-7111-8111-111111111111';
+    $channel = recoveryChannel([$actorId]);
+    $channelId = (string) $channel->getKey();
+    $send = static fn (string $body): Message => app(MessageService::class)->send(new SendMessageInput(
+        channelId: $channelId,
+        sender: new TestActor($actorId),
+        body: $body,
+        extraData: ['note' => $body.' extra'],
+        clientMessageId: $body.'-client',
+    ));
+    $shown = $send('shown');
+    $withheld = [$send('hidden'), $send('pending'), $send('deleted')];
+
+    foreach ([$shown, ...$withheld] as $message) {
+        Pin::query()->create(['channel_id' => $channelId, 'message_id' => $message->getKey(), 'pinned_by_type' => 'user', 'pinned_by_id' => $actorId, 'pinned_at' => now()]);
+    }
+
+    $withheld[0]->forceFill(['status' => MessageStatus::Hidden])->save();
+    $withheld[1]->forceFill(['status' => MessageStatus::Pending])->save();
+    $withheld[2]->delete();
+
+    $response = $this->getJson(route('chatom.channels.recovery', ['channel' => $channelId]), ['X-Chatom-Actor' => $actorId])->assertOk();
+    ContractSchema::assert('recovery', $response->json());
+    $rows = collect($response->json('messages'))->keyBy('id');
+
+    expect(collect($response->json('pins'))->pluck('message_id')->all())->toBe([(string) $shown->getKey()])
+        ->and($rows[(string) $shown->getKey()]['client_message_id'])->toBe('shown-client')
+        ->and($rows[(string) $shown->getKey()]['extra_data'])->toBe(['note' => 'shown extra'])
+        ->and((string) $response->getContent())->not->toContain('hidden extra')->not->toContain('pending-client')->not->toContain('deleted extra');
+
+    foreach ($withheld as $message) {
+        expect($rows[(string) $message->getKey()])->toMatchArray(['visible' => false, 'body' => null, 'content' => null, 'client_message_id' => null, 'extra_data' => null]);
+    }
 });

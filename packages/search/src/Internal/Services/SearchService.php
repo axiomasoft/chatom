@@ -56,10 +56,12 @@ final readonly class SearchService
         );
 
         // A driver matches by ids (the database driver scans the default space's table): keep only messages of this
-        // channel in its own space, so the same ids in another space yield no hit and reveal nothing.
+        // channel in its own space, so the same ids in another space yield no hit and reveal nothing, and none that
+        // history withholds (pending, hidden) — an external index may still hold them.
         return $this->hydrate(results: $results, space: $space)
             ->filter(static fn (Message $message): bool => $message->chatomSpaceId() === $channel->chatomSpaceId()
-                && self::sameKey($message->getAttribute('channel_id'), $channelId))
+                && self::sameKey($message->getAttribute('channel_id'), $channelId)
+                && ! $message->status->isHiddenFromStream())
             ->values();
     }
 

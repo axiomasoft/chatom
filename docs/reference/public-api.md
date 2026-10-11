@@ -2384,7 +2384,7 @@ Methods:
 - `protected space(\Illuminate\Http\Request $request): ?string`
 - `protected viewableChannelIds(\Illuminate\Http\Request $request): \Illuminate\Database\Eloquent\Builder|array`
 - `protected visibleChannelOrFail(\Illuminate\Http\Request $request, ?\Chatom\Channels\Models\Channel $channel, string $id): \Chatom\Channels\Models\Channel`
-- `protected visibleMessageOrFail(\Illuminate\Http\Request $request, ?\Chatom\Messages\Models\Message $message, string $id): \Chatom\Messages\Models\Message`
+- `protected visibleMessageOrFail(\Illuminate\Http\Request $request, ?\Chatom\Messages\Models\Message $message, string $id, ?\Closure $seesWithheld = null): \Chatom\Messages\Models\Message`
 - `protected visibleOrFail(\Illuminate\Http\Request $request, ?\Chatom\Channels\Models\Channel $channel, \Chatom\Errors\Exceptions\ChatomException $missing): \Chatom\Channels\Models\Channel`
 
 ### `Chatom\Http\Requests\ChatomFormRequest` <Badge text="since 1.0" />

@@ -6,6 +6,7 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Forum\Internal\Models\ForumMember;
+use Chatom\Forum\Internal\Models\ForumMessage;
 use Chatom\Forum\ReadState\Internal\Models\ForumTopicUserState;
 use Chatom\Forum\ReadState\Internal\Persistence\ForumReadStateReadRepository;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionLevel;
@@ -14,6 +15,7 @@ use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
 use Chatom\Members\Enums\MemberRole;
+use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -443,6 +445,34 @@ it('surfaces unread in viewer_state when posts exist past the viewers watermark'
         ->and($state['read']['last_seen_post_number'])->toBe(1)
         ->and($state['read']['latest_post_number'])->toBe(3)
         ->and($state['read']['unread_count'])->toBe(2);
+});
+
+it('counts no pending or hidden post in post numbers, and refuses one as a read target like a foreign post', function (): void {
+    [$channelId, , $slug] = openReadTopic();
+    $shown = postReadReply($channelId, 'post 2', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
+    $hidden = postReadReply($channelId, 'post 3', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
+    $pending = postReadReply($channelId, 'post 4', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
+    ForumMessage::query()->whereKey($hidden)->update(['status' => MessageStatus::Hidden->value]);
+    ForumMessage::query()->whereKey($pending)->update(['status' => MessageStatus::Pending->value]);
+    seatReader($channelId, '16f527f2-2123-88d1-43c3-d92dbc38ddc2');
+
+    $state = viewerStateForSlug(topicListFor('16f527f2-2123-88d1-43c3-d92dbc38ddc2'), $slug);
+
+    expect($state['read']['latest_post_number'])->toBe(2)
+        ->and($state['read']['unread_count'])->toBe(2);
+
+    foreach ([$hidden, $pending] as $withheld) {
+        markRead($slug, ['message_id' => $withheld], '16f527f2-2123-88d1-43c3-d92dbc38ddc2')
+            ->assertStatus(422)
+            ->assertJsonFragment(['pointer' => '#/message_id']);
+    }
+
+    markRead($slug, ['message_id' => $shown], '16f527f2-2123-88d1-43c3-d92dbc38ddc2')
+        ->assertOk()
+        ->assertJsonPath('data.last_seen_post_number', 2);
+    markRead($slug, ['post_number' => 4], '16f527f2-2123-88d1-43c3-d92dbc38ddc2')
+        ->assertOk()
+        ->assertJsonPath('data.last_seen_post_number', 2);
 });
 
 it('marks a never-opened topic as new-since for the viewer', function (): void {

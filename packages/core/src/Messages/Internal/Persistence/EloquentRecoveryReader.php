@@ -137,12 +137,18 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
             )->values()->all();
 
         $pins = $space->featureEnabled('pins')
-            ? $connection->table($space->table('pins'))->where('channel_id', $channelId)->get()->map(
-                fn (object $row): array => [
-                    'id' => Values::string($row->id),
-                    'message_id' => Values::string($row->message_id),
-                ],
-            )->values()->all()
+            ? $connection->table($space->table('pins'))->where('channel_id', $channelId)
+                // A pin of a deleted, pending or hidden message is absent, as from the channel's pins list.
+                ->whereIn('message_id', $connection->table($space->table('messages'))->select($messageModel->getKeyName())
+                    ->where('channel_id', $channelId)
+                    ->whereNull($messageModel->getDeletedAtColumn())
+                    ->whereNotIn('status', [MessageStatus::Pending->value, MessageStatus::Hidden->value]))
+                ->get()->map(
+                    fn (object $row): array => [
+                        'id' => Values::string($row->id),
+                        'message_id' => Values::string($row->message_id),
+                    ],
+                )->values()->all()
             : [];
 
         $nodes = [];
@@ -250,8 +256,9 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
             'silent' => $message->silent,
             'reply_to_id' => $message->reply_to_id !== null ? Values::string($message->reply_to_id) : null,
             'parent_id' => $message->parent_id !== null ? Values::string($message->parent_id) : null,
-            'client_message_id' => $message->client_message_id,
-            'extra_data' => $message->getAttribute('extra_data'),
+            // A deleted, pending or hidden row is a tombstone: nothing it carried beyond its place in the stream.
+            'client_message_id' => $visible ? $message->client_message_id : null,
+            'extra_data' => $visible ? $message->getAttribute('extra_data') : null,
             'position' => $message->position,
             'revision' => $message->revision,
             'visible' => $visible,

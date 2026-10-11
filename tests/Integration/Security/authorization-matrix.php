@@ -99,6 +99,14 @@ foreach ($rows as $index => $current) {
             'http' => 'deny:'.$code,
         ];
     }
+
+    // The restore fixture's post is hidden: over HTTP only a moderator of its channel sees it, any other seat gets the
+    // 404 of a missing post.
+    if ($current['op'] === 'forum.restore-post') {
+        foreach (['guest', 'member', 'muted'] as $role) {
+            $rows[$index]['expect'][$role] = ['php' => $current['expect'][$role], 'http' => 'deny:message_not_found'];
+        }
+    }
 }
 
 return $rows;
