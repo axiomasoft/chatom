@@ -244,8 +244,8 @@ final class RunningOperation implements OperationContext
     /**
      * A core command's identity() and target space; for anything else — a plugin command, a fact — the actors, models
      * and collections it holds, also inside nested objects (a locked transition context), keyed by their property path
-     * (readonly scalars and arrays cannot change in place). Actors become their refs, models their class, connection
-     * and key, a collection the list of its items.
+     * (readonly scalars and arrays cannot change in place). Actors become their refs, models their class, connection,
+     * key and original key, a collection the list of its items.
      *
      * @return array<string, string|int|null>
      */
@@ -291,8 +291,10 @@ final class RunningOperation implements OperationContext
             return 'actor:'.$this->ref($value);
         }
 
+        // The original key too: Eloquent's save() and delete() address the row by it, not by the current attribute.
         if ($value instanceof Model) {
-            return 'model:'.$value::class.'@'.($value->getConnectionName() ?? '').'#'.Values::string($value->getKey());
+            return 'model:'.$value::class.'@'.($value->getConnectionName() ?? '').'#'.Values::string($value->getKey())
+                .'/'.Values::string($value->getRawOriginal($value->getKeyName()));
         }
 
         if ($value instanceof Collection) {

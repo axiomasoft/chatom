@@ -421,7 +421,7 @@ it('M15 reauthorizes every channel operation on the locked rows after a late rev
         ->and(matrixSnapshot())->toBe(MatrixLateChangeStage::$after);
 })->with(matrixLateChanges());
 
-it('M16 refuses a stage that retargets a locked row nested in a fact after Reauthorize', function (string $operation, string $reauthorize): void {
+it('M16 refuses a stage that retargets a locked row nested in a fact after Reauthorize', function (string $operation, string $reauthorize, bool $original = false): void {
     $invoke = matrixOperationFixture($operation);
     PipelineTesting::stage(app(), StageDefinition::make('test.nested-retarget')->for($operation)->in(Phase::Reauthorize)->after($reauthorize)->handledBy(MatrixNestedRetargetStage::class));
     ChatomConfig::override([]);
@@ -431,6 +431,7 @@ it('M16 refuses a stage that retargets a locked row nested in a fact after Reaut
     }
 
     MatrixNestedRetargetStage::$retargeted = null;
+    MatrixNestedRetargetStage::$original = $original;
     $before = matrixSnapshot();
 
     expect($invoke)->toThrow(PipelineViolationException::class, 'in place');
@@ -443,6 +444,9 @@ it('M16 refuses a stage that retargets a locked row nested in a fact after Reaut
     'message.edit' => ['message.edit', 'core.reauthorize-edit'],
     'message.delete' => ['message.delete', 'core.reauthorize-delete'],
     'node.act' => ['node.act', 'core.reauthorize-interaction'],
+    // The key Eloquent deletes and saves by, moved while the current key reads unchanged.
+    'pin.remove by the original key' => ['pin.remove', 'core.reauthorize-pin', true],
+    'message.delete by the original key' => ['message.delete', 'core.reauthorize-delete', true],
 ]);
 
 /**
@@ -731,6 +735,9 @@ final class MatrixNestedRetargetStage implements Stage
 {
     public static ?string $retargeted = null;
 
+    /** Retarget the original key Eloquent writes by and keep the current key as it was. */
+    public static bool $original = false;
+
     public function handle(OperationContext $context): void
     {
         assert($context instanceof RunningOperation);
@@ -747,7 +754,13 @@ final class MatrixNestedRetargetStage implements Stage
     {
         foreach ($values as $key => $value) {
             if ($value instanceof Model && $depth > 0) {
+                $key = $value->getKey();
                 $value->setAttribute($value->getKeyName(), '0192f3a4-5b6c-7d8e-9f01-23456789abcd');
+
+                if (self::$original) {
+                    $value->syncOriginalAttribute($value->getKeyName())->setAttribute($value->getKeyName(), $key);
+                }
+
                 self::$retargeted = $path.'.'.$key;
 
                 return true;

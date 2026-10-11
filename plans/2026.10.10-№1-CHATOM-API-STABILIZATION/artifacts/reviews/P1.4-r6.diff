@@ -1,0 +1,231 @@
+commit 5bf94eb6cadb6c8d6e0cd294fe039b3790c5a9d5
+Author: Dmitry Vostrikov <vostrikovdv@yandex.ru>
+Date:   Sun Oct 11 19:46:09 2026 +0300
+
+    fix(chatom-api-stabilization): Барьер P1.4: identity вложенных моделей в фактах (review r5 codex) (PLAN4.P1.4)
+    
+    Plan: 2026.10.10-№1-CHATOM-API-STABILIZATION
+    Plan-Ref: P1.4
+    Plan-Role: fix
+    Plan-Actor: claude-code/claude-opus-5-5/xhigh
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/packages/core/src/Operations/Internal/Pipeline/RunningOperation.php b/packages/core/src/Operations/Internal/Pipeline/RunningOperation.php
+index 44a7a069..c4cc84b2 100644
+--- a/packages/core/src/Operations/Internal/Pipeline/RunningOperation.php
++++ b/packages/core/src/Operations/Internal/Pipeline/RunningOperation.php
+@@ -14,8 +14,11 @@ use Chatom\Operations\Pipeline\OperationContext;
+ use Chatom\Operations\Pipeline\Phase;
+ use Chatom\Spaces\Data\SpaceId;
+ use Chatom\Support\Internal\Values;
++use DateTimeInterface;
+ use Illuminate\Database\Eloquent\Model;
+ use Illuminate\Support\Collection;
++use SplObjectStorage;
++use UnitEnum;
+ 
+ /**
+  * The runner's own context object: the OperationContext stages see, plus the bookkeeping only the runner
+@@ -239,30 +242,49 @@ final class RunningOperation implements OperationContext
+     }
+ 
+     /**
+-     * A core command's identity() and target space; a model fact's own key; for a plugin command or another fact, which
+-     * declare none, the actors, models and collections among its properties (readonly scalars and arrays cannot change
+-     * in place). Actors become their refs, models their class, connection and key, a collection the list of its items.
++     * A core command's identity() and target space; for anything else — a plugin command, a fact — the actors, models
++     * and collections it holds, also inside nested objects (a locked transition context), keyed by their property path
++     * (readonly scalars and arrays cannot change in place). Actors become their refs, models their class, connection
++     * and key, a collection the list of its items.
+      *
+      * @return array<string, string|int|null>
+      */
+     private function identityOf(object $subject): array
+     {
+-        $values = match (true) {
+-            $subject instanceof OperationCommand => ['@space' => $subject->targetSpace(), ...$subject->identity()],
+-            $subject instanceof Model => ['@model' => $subject],
+-            default => array_filter(get_object_vars($subject), static fn (mixed $value): bool => $value instanceof Actor
+-                || $value instanceof ActorRef || $value instanceof Model || $value instanceof Collection),
+-        };
+-
+         $identity = [];
+ 
+-        foreach ($values as $key => $value) {
+-            $identity[(string) $key] = $this->identityValue($value);
++        if ($subject instanceof OperationCommand) {
++            foreach (['@space' => $subject->targetSpace(), ...$subject->identity()] as $key => $value) {
++                $identity[$key] = $this->identityValue($value);
++            }
++
++            return $identity;
+         }
+ 
++        $this->collectIdentity($subject instanceof Model ? ['@model' => $subject] : get_object_vars($subject), '', $identity, new SplObjectStorage, 0);
++
+         return $identity;
+     }
+ 
++    /**
++     * @param  array<array-key, mixed>  $values
++     * @param  array<string, string|int|null>  $identity
++     * @param  SplObjectStorage<object, null>  $seen
++     */
++    private function collectIdentity(array $values, string $prefix, array &$identity, SplObjectStorage $seen, int $depth): void
++    {
++        foreach ($values as $key => $value) {
++            $path = $prefix.$key;
++
++            if ($value instanceof Actor || $value instanceof ActorRef || $value instanceof Model || $value instanceof Collection) {
++                $identity[$path] = $this->identityValue($value);
++            } elseif (is_object($value) && ! $value instanceof UnitEnum && ! $value instanceof DateTimeInterface && $depth < 3 && ! $seen->contains($value)) {
++                $seen->attach($value);
++                $this->collectIdentity(get_object_vars($value), $path.'.', $identity, $seen, $depth + 1);
++            }
++        }
++    }
++
+     private function identityValue(mixed $value): string|int|null
+     {
+         if ($value instanceof Actor || $value instanceof ActorRef) {
+diff --git a/tests/Integration/Pipelines/NormalizationBarrierTest.php b/tests/Integration/Pipelines/NormalizationBarrierTest.php
+index 3a877acd..fb365cf5 100644
+--- a/tests/Integration/Pipelines/NormalizationBarrierTest.php
++++ b/tests/Integration/Pipelines/NormalizationBarrierTest.php
+@@ -9,9 +9,11 @@ use Chatom\Documents\Data\MessageDocument;
+ use Chatom\Members\Enums\MemberRole;
+ use Chatom\Members\Models\ChannelMember;
+ use Chatom\Mentions\Models\Mention;
++use Chatom\Messages\Enums\DeleteScope;
+ use Chatom\Messages\Exceptions\MessageRejectedException;
+ use Chatom\Messages\Internal\Data\EditMessageInput;
+ use Chatom\Messages\Internal\Data\SendMessageInput;
++use Chatom\Messages\Internal\Pipeline\LockedMessage;
+ use Chatom\Messages\Internal\Services\MessageService;
+ use Chatom\Messages\Models\Message;
+ use Chatom\Operations\Exceptions\InvalidPipelineException;
+@@ -181,6 +183,20 @@ it('refuses a stage that changes the sender in place, before or after Reauthoriz
+         ->and(barrierWrites())->toBe(['messages' => 0, 'outbox' => 0]);
+ })->with([['validate', false], ['validate', true], ['reauthorize', false]]);
+ 
++it('refuses a stage that retargets a locked row nested in a fact after Reauthorize', function (): void {
++    $mine = barrierSend(barrierChannel(barrierAlice()), 'mine');
++    $other = barrierSend(barrierChannel(barrierAlice()), 'other channel');
++    PipelineTesting::stage(app(), StageDefinition::make('test.barrier-mutate')->for('message.delete')->in(Phase::Reauthorize)->after('core.reauthorize-delete')->handledBy(BarrierMutateStage::class));
++    ChatomConfig::override([]);
++    // The authorized message is A; the lock context's model is pointed at B of another channel.
++    BarrierMutateStage::$mutate = static fn (OperationContext $context) => $context->get(LockedMessage::class)->context->message?->setAttribute('id', $other->getKey());
++
++    expect(fn () => app(MessageService::class)->delete($mine, barrierAlice(), DeleteScope::Everyone, (int) $mine->fresh()->revision))
++        ->toThrow(PipelineViolationException::class, 'altered the fact ['.LockedMessage::class.'] in place [context.message]')
++        ->and(Message::query()->whereKey($other->getKey())->exists())->toBeTrue()
++        ->and(Message::query()->whereKey($mine->getKey())->exists())->toBeTrue();
++});
++
+ it('accepts a normalization that keeps the identity with an equal actor object', function (): void {
+     $channel = barrierChannel(barrierAlice());
+     barrierRewrite(static fn (SendMessageInput $in): SendMessageInput => new SendMessageInput(
+
+commit 3bf9afa86d9f42ecb8cfa3f7040aab227ebcee1e
+Author: Dmitry Vostrikov <vostrikovdv@yandex.ru>
+Date:   Sun Oct 11 19:53:33 2026 +0300
+
+    test(chatom-api-stabilization): Барьер P1.4: матрица M16 для вложенных locked-строк в фактах (review r5 grok) (PLAN4.P1.4)
+    
+    Plan: 2026.10.10-№1-CHATOM-API-STABILIZATION
+    Plan-Ref: P1.4
+    Plan-Role: fix
+    Plan-Actor: claude-code/claude-opus-5-5/xhigh
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/tests/Feature/Operations/PipelineSafetyMatrixTest.php b/tests/Feature/Operations/PipelineSafetyMatrixTest.php
+index 19a22e2d..a8fc06fc 100644
+--- a/tests/Feature/Operations/PipelineSafetyMatrixTest.php
++++ b/tests/Feature/Operations/PipelineSafetyMatrixTest.php
+@@ -35,6 +35,7 @@ use Chatom\Operations\Internal\Models\IdempotencyReceipt;
+ use Chatom\Operations\Internal\Pipeline\CoreOperations;
+ use Chatom\Operations\Internal\Pipeline\OperationChain;
+ use Chatom\Operations\Internal\Pipeline\PipelineCompiler;
++use Chatom\Operations\Internal\Pipeline\RunningOperation;
+ use Chatom\Operations\Pipeline\Effects;
+ use Chatom\Operations\Pipeline\OperationContext;
+ use Chatom\Operations\Pipeline\Phase;
+@@ -61,6 +62,7 @@ use Chatom\Testkit\SchemaFixtures;
+ use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
+ use Chatom\Webhooks\Models\Internal\WebhookDelivery;
+ use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
++use Illuminate\Database\Eloquent\Model;
+ use Illuminate\Foundation\Testing\RefreshDatabase;
+ use Illuminate\Support\Facades\Bus;
+ use Illuminate\Support\Facades\DB;
+@@ -419,6 +421,30 @@ it('M15 reauthorizes every channel operation on the locked rows after a late rev
+         ->and(matrixSnapshot())->toBe(MatrixLateChangeStage::$after);
+ })->with(matrixLateChanges());
+ 
++it('M16 refuses a stage that retargets a locked row nested in a fact after Reauthorize', function (string $operation, string $reauthorize): void {
++    $invoke = matrixOperationFixture($operation);
++    PipelineTesting::stage(app(), StageDefinition::make('test.nested-retarget')->for($operation)->in(Phase::Reauthorize)->after($reauthorize)->handledBy(MatrixNestedRetargetStage::class));
++    ChatomConfig::override([]);
++
++    if ($operation === 'node.act') {
++        CounterExtensionFixture::register();
++    }
++
++    MatrixNestedRetargetStage::$retargeted = null;
++    $before = matrixSnapshot();
++
++    expect($invoke)->toThrow(PipelineViolationException::class, 'in place');
++    expect(MatrixNestedRetargetStage::$retargeted)->not->toBeNull()
++        ->and(matrixSnapshot())->toBe($before);
++})->with([
++    'reaction.add' => ['reaction.add', 'core.reauthorize-reaction'],
++    'pin.add' => ['pin.add', 'core.reauthorize-pin'],
++    'member.add' => ['member.add', 'core.reauthorize-membership'],
++    'message.edit' => ['message.edit', 'core.reauthorize-edit'],
++    'message.delete' => ['message.delete', 'core.reauthorize-delete'],
++    'node.act' => ['node.act', 'core.reauthorize-interaction'],
++]);
++
+ /**
+  * Every refusal Reauthorize owes after a change that commits between Authorize and Lock: [operation, change, refusal].
+  * Allowed by policy and therefore absent: message deletion and node actions in an archived channel, management
+@@ -699,3 +725,39 @@ final class MatrixLateChangeStage implements Stage
+         }
+     }
+ }
++
++/** Points the first model nested inside a fact (a locked transition context's row) at another key. */
++final class MatrixNestedRetargetStage implements Stage
++{
++    public static ?string $retargeted = null;
++
++    public function handle(OperationContext $context): void
++    {
++        assert($context instanceof RunningOperation);
++
++        foreach ($context->facts() as $class => $fact) {
++            if (! $fact instanceof Model && self::retarget(get_object_vars($fact), $class, 0)) {
++                return;
++            }
++        }
++    }
++
++    /** @param  array<array-key, mixed>  $values */
++    private static function retarget(array $values, string $path, int $depth): bool
++    {
++        foreach ($values as $key => $value) {
++            if ($value instanceof Model && $depth > 0) {
++                $value->setAttribute($value->getKeyName(), '0192f3a4-5b6c-7d8e-9f01-23456789abcd');
++                self::$retargeted = $path.'.'.$key;
++
++                return true;
++            }
++
++            if (is_object($value) && ! $value instanceof Model && $depth < 3 && self::retarget(get_object_vars($value), $path.'.'.$key, $depth + 1)) {
++                return true;
++            }
++        }
++
++        return false;
++    }
++}
