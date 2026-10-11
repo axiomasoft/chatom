@@ -143,6 +143,8 @@ final readonly class OperationRunner
             if ($after !== $level) {
                 throw $operation->violation("left the transaction level at {$after}, expected {$level}");
             }
+
+            $operation->assertIdentityIntact();
         } catch (Throwable $exception) {
             if ($this->transactions->level($connection) > $level) {
                 $this->transactions->rollBackTo($connection, $level);

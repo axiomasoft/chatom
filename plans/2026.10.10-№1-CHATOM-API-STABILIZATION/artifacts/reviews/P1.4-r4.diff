@@ -1,0 +1,521 @@
+commit 2e53b4657ec3648b0b70c5487a845f443df342ef
+Author: Dmitry Vostrikov <vostrikovdv@yandex.ru>
+Date:   Sun Oct 11 18:44:03 2026 +0300
+
+    fix(chatom-api-stabilization): Барьер P1.4: forum-операции только в forum space (review r3) (PLAN4.P1.4)
+    
+    Plan: 2026.10.10-№1-CHATOM-API-STABILIZATION
+    Plan-Ref: P1.4
+    Plan-Role: fix
+    Plan-Actor: claude-code/claude-opus-5-5/xhigh
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/packages/forum/src/Internal/Services/ForumActorGuard.php b/packages/forum/src/Internal/Services/ForumActorGuard.php
+index d2925c9d..49790cd6 100644
+--- a/packages/forum/src/Internal/Services/ForumActorGuard.php
++++ b/packages/forum/src/Internal/Services/ForumActorGuard.php
+@@ -22,8 +22,9 @@ use Illuminate\Database\Eloquent\Model;
+ use Illuminate\Support\Carbon;
+ 
+ /**
+- * Operations::run() is public, so the principal named inside a command must be the actor the operation runs as.
+- * Every forum Authorize stage starts here, which keeps the grant checks below it about one and the same person.
++ * Operations::run() is public: it takes the space and the principal from the caller. Every forum Authorize stage
++ * starts at assertOperation(), so the operation runs on the forum's storage space and as the principal named inside
++ * the command, which keeps the grant checks below it about one and the same person and the same rows.
+  *
+  * The same stages run again in Reauthorize, inside the space transaction, where this guard locks the channel row and
+  * then the actor's seat and decides on those rows (lockedAllows), so a revoke, mute, role change, archive or delete
+@@ -35,11 +36,19 @@ final readonly class ForumActorGuard
+         private ActorDirectory $actors,
+         private ChannelTypeRegistry $types,
+         private SpaceDefinitions $spaces,
++        private ForumCompanionContext $forum,
+     ) {}
+ 
+-    /** @throws ActionNotAllowedException */
+-    public function assertActsAs(OperationContext $context, Actor $principal): void
++    /**
++     * Forum stages lock and write forum-bound rows, so an operation started on another space (ids repeat across
++     * spaces) would be authorized against that space's channel and written to the forum's.
++     *
++     * @throws ActionNotAllowedException
++     */
++    public function assertOperation(OperationContext $context, Actor $principal): void
+     {
++        $this->assertAllowed($this->storageSpace($context->space()->value) === $this->storageSpace($this->forum->space()->getId()));
++
+         if (! $this->actors->refOf($principal)->equals($context->actor())) {
+             throw ActionNotAllowedException::forMessage('The command actor is not the operation actor.');
+         }
+diff --git a/packages/forum/src/Moderation/Internal/Pipeline/AuthorizeModeration.php b/packages/forum/src/Moderation/Internal/Pipeline/AuthorizeModeration.php
+index 08d010d8..82f15442 100644
+--- a/packages/forum/src/Moderation/Internal/Pipeline/AuthorizeModeration.php
++++ b/packages/forum/src/Moderation/Internal/Pipeline/AuthorizeModeration.php
+@@ -47,14 +47,14 @@ final readonly class AuthorizeModeration implements Stage
+ 
+     private function flag(OperationContext $context, FlagPostCommand $command): void
+     {
+-        $this->guard->assertActsAs($context, $command->flagger);
++        $this->guard->assertOperation($context, $command->flagger);
+         $this->guard->assertInChannel($context, $command->message, 'channel_id', $command->channel);
+         $this->guard->assertAllowed($this->authorization->canFlag(channel: $command->channel, actor: $command->flagger, locked: $this->guard->locked($context)));
+     }
+ 
+     private function moderate(OperationContext $context, Actor $actor, Channel $channel, ?Message $message = null): void
+     {
+-        $this->guard->assertActsAs($context, $actor);
++        $this->guard->assertOperation($context, $actor);
+ 
+         if ($message instanceof Message) {
+             $this->guard->assertInChannel($context, $message, 'channel_id', $channel);
+diff --git a/packages/forum/src/ReadState/Internal/Pipeline/AuthorizeRead.php b/packages/forum/src/ReadState/Internal/Pipeline/AuthorizeRead.php
+index 0441543b..d047866f 100644
+--- a/packages/forum/src/ReadState/Internal/Pipeline/AuthorizeRead.php
++++ b/packages/forum/src/ReadState/Internal/Pipeline/AuthorizeRead.php
+@@ -26,7 +26,7 @@ final readonly class AuthorizeRead implements Stage
+         $command = $context->command();
+         assert($command instanceof MarkTopicReadCommand);
+ 
+-        $this->guard->assertActsAs($context, $command->reader);
++        $this->guard->assertOperation($context, $command->reader);
+         $this->guard->assertInSpace($context, $command->channel);
+         $this->guard->assertAllowed($this->authorization->canRead(channel: $command->channel, actor: $command->reader, locked: $this->guard->locked($context)));
+     }
+diff --git a/packages/forum/src/Subscriptions/Internal/Pipeline/AuthorizeSubscription.php b/packages/forum/src/Subscriptions/Internal/Pipeline/AuthorizeSubscription.php
+index af204ff1..9d19fdae 100644
+--- a/packages/forum/src/Subscriptions/Internal/Pipeline/AuthorizeSubscription.php
++++ b/packages/forum/src/Subscriptions/Internal/Pipeline/AuthorizeSubscription.php
+@@ -31,14 +31,14 @@ final readonly class AuthorizeSubscription implements Stage
+ 
+         match (true) {
+             $command instanceof SetSubscriptionCommand => $this->set($context, $command),
+-            $command instanceof DeleteSubscriptionCommand => $this->guard->assertActsAs($context, $command->subscriber),
++            $command instanceof DeleteSubscriptionCommand => $this->guard->assertOperation($context, $command->subscriber),
+             default => throw new InvalidArgumentException('Unexpected subscription command '.$command::class.'.'),
+         };
+     }
+ 
+     private function set(OperationContext $context, SetSubscriptionCommand $command): void
+     {
+-        $this->guard->assertActsAs($context, $command->subscriber);
++        $this->guard->assertOperation($context, $command->subscriber);
+         $this->validator->assertValid(
+             subscriber: $command->subscriber,
+             targetType: $command->targetType,
+diff --git a/packages/forum/src/Topics/Internal/Pipeline/AuthorizeAcceptAnswer.php b/packages/forum/src/Topics/Internal/Pipeline/AuthorizeAcceptAnswer.php
+index a8bb17fc..b732ba5a 100644
+--- a/packages/forum/src/Topics/Internal/Pipeline/AuthorizeAcceptAnswer.php
++++ b/packages/forum/src/Topics/Internal/Pipeline/AuthorizeAcceptAnswer.php
+@@ -27,7 +27,7 @@ final readonly class AuthorizeAcceptAnswer implements Stage
+         $command = $context->command();
+         assert($command instanceof AcceptAnswerCommand);
+ 
+-        $this->guard->assertActsAs($context, $command->acceptor);
++        $this->guard->assertOperation($context, $command->acceptor);
+         $this->guard->assertInChannel($context, $command->topic, 'channel_id', $command->channel);
+         $this->guard->assertAllowed($this->authorization->canAcceptAnswer(channel: $command->channel, actor: $command->acceptor, locked: $this->guard->locked($context)));
+     }
+diff --git a/packages/forum/src/Topics/Internal/Pipeline/AuthorizeCreateTopic.php b/packages/forum/src/Topics/Internal/Pipeline/AuthorizeCreateTopic.php
+index c2b0ed6a..c6afedbc 100644
+--- a/packages/forum/src/Topics/Internal/Pipeline/AuthorizeCreateTopic.php
++++ b/packages/forum/src/Topics/Internal/Pipeline/AuthorizeCreateTopic.php
+@@ -41,7 +41,7 @@ final readonly class AuthorizeCreateTopic implements Stage
+         $command = $context->command();
+         assert($command instanceof CreateTopicCommand);
+ 
+-        $this->guard->assertActsAs($context, $command->author);
++        $this->guard->assertOperation($context, $command->author);
+         $this->guard->assertAllowed($this->authorization->canCreateTopic());
+ 
+         if ($this->guard->locked($context)) {
+diff --git a/packages/forum/src/Votes/Internal/Pipeline/AuthorizeVote.php b/packages/forum/src/Votes/Internal/Pipeline/AuthorizeVote.php
+index 3de06dc2..8fc4dbb2 100644
+--- a/packages/forum/src/Votes/Internal/Pipeline/AuthorizeVote.php
++++ b/packages/forum/src/Votes/Internal/Pipeline/AuthorizeVote.php
+@@ -27,7 +27,7 @@ final readonly class AuthorizeVote implements Stage
+         $command = $context->command();
+         assert($command instanceof CastVoteCommand);
+ 
+-        $this->guard->assertActsAs($context, $command->voter);
++        $this->guard->assertOperation($context, $command->voter);
+         $this->guard->assertInChannel($context, $command->message, 'channel_id', $command->channel);
+         $this->guard->assertAllowed($this->authorization->canVote(channel: $command->channel, actor: $command->voter, locked: $this->guard->locked($context)));
+     }
+diff --git a/packages/forum/tests/Feature/ForumOperationsTest.php b/packages/forum/tests/Feature/ForumOperationsTest.php
+index c35e0c7f..c3e591b5 100644
+--- a/packages/forum/tests/Feature/ForumOperationsTest.php
++++ b/packages/forum/tests/Feature/ForumOperationsTest.php
+@@ -3,6 +3,7 @@
+ declare(strict_types=1);
+ 
+ use Chatom\Actors\Contracts\Actor;
++use Chatom\Actors\Contracts\ActorDirectory;
+ use Chatom\Authorization\Exceptions\ActionNotAllowedException;
+ use Chatom\Channels\Contracts\ChannelLookup;
+ use Chatom\Channels\Exceptions\ChannelArchivedException;
+@@ -39,10 +40,12 @@ use Chatom\Members\Models\ChannelMember;
+ use Chatom\Messages\Contracts\MessageLookup;
+ use Chatom\Messages\Enums\MessageStatus;
+ use Chatom\Messages\Models\Message;
++use Chatom\Operations\Contracts\Operations;
+ use Chatom\Operations\Exceptions\PipelineViolationException;
+ use Chatom\Operations\Exceptions\ReceiptConflictException;
+ use Chatom\Operations\Pipeline\Phase;
+ use Chatom\Operations\Pipeline\StageDefinition;
++use Chatom\Spaces\Data\SpaceId;
+ use Chatom\Spaces\Internal\SpaceRegistry;
+ use Chatom\Testkit\Internal\Actors\TestActor;
+ use Chatom\Testkit\PipelineTesting;
+@@ -410,6 +413,20 @@ it('refuses a forum command whose channel carries the same id in another space',
+         ->and(forumOpsRows())->toBe($before);
+ });
+ 
++it('refuses a forum operation started on another space than the forum space', function (): void {
++    ['channel' => $channel, 'message' => $message, 'owner' => $owner, 'member' => $member] = forumOpsFixture();
++    $before = forumOpsRows();
++    // Operations::run() is public and takes the space from its caller.
++    $run = static fn (string $operation, Actor $actor, object $command): mixed => app(Operations::class)
++        ->run($operation, SpaceId::from('default'), app(ActorDirectory::class)->refOf($actor), $command);
++
++    expect(fn () => $run(ForumPlugin::CAST_VOTE, $member, new CastVoteCommand($message, $channel, $member, 1)))->toThrow(ActionNotAllowedException::class)
++        ->and(fn () => $run(ForumPlugin::CREATE_TOPIC, $owner, new CreateTopicCommand(title: 'Elsewhere', author: $owner, body: 'post')))->toThrow(ActionNotAllowedException::class)
++        ->and(fn () => $run(ForumPlugin::SET_SUBSCRIPTION, $member, new SetSubscriptionCommand($member, ForumSubscriptionTarget::Topic, (string) $channel->getKey(), ForumSubscriptionLevel::Watching)))->toThrow(ActionNotAllowedException::class)
++        ->and(fn () => $run(ForumPlugin::DELETE_SUBSCRIPTION, $member, new DeleteSubscriptionCommand($member, ForumSubscriptionTarget::Topic, (string) $channel->getKey())))->toThrow(ActionNotAllowedException::class)
++        ->and(forumOpsRows())->toBe($before);
++});
++
+ it('refuses votes and accepted answers in an archived topic but still takes a flag', function (): void {
+     ['topic' => $topic, 'channel' => $channel, 'message' => $message, 'member' => $member] = forumOpsFixture();
+     $channel->forceFill(['archived_at' => now()])->save();
+
+commit 31554408498f56e1ae19522e8179c492f580fd80
+Author: Dmitry Vostrikov <vostrikovdv@yandex.ru>
+Date:   Sun Oct 11 18:59:19 2026 +0300
+
+    fix(chatom-api-stabilization): Барьер P1.4: forum binding по сохранённым строкам и повторная проверка в Persist (review r3 grok) (PLAN4.P1.4)
+    
+    Plan: 2026.10.10-№1-CHATOM-API-STABILIZATION
+    Plan-Ref: P1.4
+    Plan-Role: fix
+    Plan-Actor: claude-code/claude-opus-5-5/xhigh
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/packages/core/src/Messages/Internal/Pipeline/AuthorizeSender.php b/packages/core/src/Messages/Internal/Pipeline/AuthorizeSender.php
+index c7c89f36..4eee9de0 100644
+--- a/packages/core/src/Messages/Internal/Pipeline/AuthorizeSender.php
++++ b/packages/core/src/Messages/Internal/Pipeline/AuthorizeSender.php
+@@ -41,8 +41,9 @@ final readonly class AuthorizeSender implements Stage
+ 
+         // Archived channels are read-only. The reauthorize run checks the channel row
+         // LockChannel holds, so a send cannot commit after a concurrent archive; the run
+-        // before the transaction reads the channel because an idempotent replay is answered
+-        // inside the transaction before reauthorization and must be refused too.
++        // before the transaction reads the channel, so an archived channel is refused
++        // before any lock. Reauthorize runs before the receipt claim, so a replay is
++        // refused there as well.
+         $locked = $context->has(LockedSendChannel::class) ? $context->get(LockedSendChannel::class)->channel : null;
+         $channel = $locked ?? $this->channels->find(id: $data->channelId, space: $data->space);
+         $channelType = $context->channelType() ?? ($channel instanceof Channel ? $channel->type : 'messaging');
+diff --git a/packages/forum/src/Internal/Services/ForumActorGuard.php b/packages/forum/src/Internal/Services/ForumActorGuard.php
+index 49790cd6..3d6c3be7 100644
+--- a/packages/forum/src/Internal/Services/ForumActorGuard.php
++++ b/packages/forum/src/Internal/Services/ForumActorGuard.php
+@@ -13,7 +13,10 @@ use Chatom\Channels\Exceptions\ChannelArchivedException;
+ use Chatom\Channels\Models\Channel;
+ use Chatom\Forum\Internal\Models\ForumMember;
+ use Chatom\Forum\Internal\Support\StoredValue;
++use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
+ use Chatom\Members\Models\ChannelMember;
++use Chatom\Messages\Contracts\MessageLookup;
++use Chatom\Messages\Models\Message;
+ use Chatom\Operations\Pipeline\OperationContext;
+ use Chatom\Operations\Pipeline\Phase;
+ use Chatom\Spaces\Contracts\SpaceDefinitions;
+@@ -37,6 +40,7 @@ final readonly class ForumActorGuard
+         private ChannelTypeRegistry $types,
+         private SpaceDefinitions $spaces,
+         private ForumCompanionContext $forum,
++        private MessageLookup $messages,
+     ) {}
+ 
+     /**
+@@ -80,13 +84,31 @@ final readonly class ForumActorGuard
+     /**
+      * Operations::run() takes the target row and its channel separately: a post, topic or flag of another channel —
+      * or of the same channel id in another space — would be authorized against one channel and written to another.
++     * The forum Authorize stages check this and the Persist stages again, right before they write by the row's key.
+      *
+      * @throws ActionNotAllowedException
+      */
+     public function assertInChannel(OperationContext $context, Model $row, string $column, Channel $channel): void
+     {
+         $this->assertInSpace($context, $channel, $row);
+-        $this->assertAllowed(StoredValue::string($row->getAttribute($column)) === StoredValue::string($channel->getKey()));
++        $this->assertAllowed($this->stored($row, $column) === StoredValue::string($channel->getKey()));
++    }
++
++    /**
++     * The post a flag reports, required in $channel: a flag of another channel or space is not resolved under this
++     * channel's rights, and a flag whose post is gone matches no channel.
++     *
++     * @throws ActionNotAllowedException
++     */
++    public function flaggedPostIn(OperationContext $context, ForumFlag $flag, Channel $channel): Message
++    {
++        $this->assertInSpace($context, $flag);
++        $post = $this->messages->find(id: $this->stored($flag, 'message_id'), space: $context->space()->value);
++        $this->assertAllowed($post instanceof Message);
++        assert($post instanceof Message);
++        $this->assertInChannel($context, $post, 'channel_id', $channel);
++
++        return $post;
+     }
+ 
+     public function locked(OperationContext $context): bool
+@@ -148,6 +170,16 @@ final readonly class ForumActorGuard
+             && $this->types->get(StoredValue::string($locked->getAttribute('type')))->allows(role: $seat->channel_role, action: $action);
+     }
+ 
++    /**
++     * A command carries live models, which a contributed stage could alter in place after Authorize: a binding is
++     * decided on the column as stored for the row's key. The columns read here (the channel of a post or topic, the
++     * post of a flag) never change, so the plain read holds in Reauthorize and Persist too.
++     */
++    private function stored(Model $row, string $column): string
++    {
++        return StoredValue::string($row->newQueryWithoutScopes()->whereKey($row->getKey())->value($column));
++    }
++
+     /** The space whose rows an id stands for: an alias shares its target's storage, as chatomSpaceId() resolves it. */
+     private function storageSpace(string $id): string
+     {
+diff --git a/packages/forum/src/Moderation/Internal/Pipeline/AuthorizeModeration.php b/packages/forum/src/Moderation/Internal/Pipeline/AuthorizeModeration.php
+index 82f15442..4a1ee721 100644
+--- a/packages/forum/src/Moderation/Internal/Pipeline/AuthorizeModeration.php
++++ b/packages/forum/src/Moderation/Internal/Pipeline/AuthorizeModeration.php
+@@ -7,13 +7,11 @@ namespace Chatom\Forum\Moderation\Internal\Pipeline;
+ use Chatom\Actors\Contracts\Actor;
+ use Chatom\Channels\Models\Channel;
+ use Chatom\Forum\Internal\Services\ForumActorGuard;
+-use Chatom\Forum\Internal\Support\StoredValue;
+ use Chatom\Forum\Moderation\Internal\Data\FlagPostCommand;
+ use Chatom\Forum\Moderation\Internal\Data\HidePostCommand;
+ use Chatom\Forum\Moderation\Internal\Data\ResolveFlagCommand;
+ use Chatom\Forum\Moderation\Internal\Data\RestorePostCommand;
+ use Chatom\Forum\Moderation\Internal\Services\ForumModerationAuthorization;
+-use Chatom\Messages\Contracts\MessageLookup;
+ use Chatom\Messages\Models\Message;
+ use Chatom\Operations\Pipeline\OperationContext;
+ use Chatom\Operations\Pipeline\Stage;
+@@ -29,7 +27,6 @@ final readonly class AuthorizeModeration implements Stage
+     public function __construct(
+         private ForumActorGuard $guard,
+         private ForumModerationAuthorization $authorization,
+-        private MessageLookup $messages,
+     ) {}
+ 
+     public function handle(OperationContext $context): void
+@@ -40,7 +37,7 @@ final readonly class AuthorizeModeration implements Stage
+             $command instanceof FlagPostCommand => $this->flag($context, $command),
+             $command instanceof HidePostCommand => $this->moderate($context, $command->actor, $command->channel, $command->message),
+             $command instanceof RestorePostCommand => $this->moderate($context, $command->actor, $command->channel, $command->message),
+-            $command instanceof ResolveFlagCommand => $this->moderate($context, $command->resolver, $command->channel, $this->flaggedPost($context, $command)),
++            $command instanceof ResolveFlagCommand => $this->resolve($context, $command),
+             default => throw new InvalidArgumentException('Unexpected moderation command '.$command::class.'.'),
+         };
+     }
+@@ -64,18 +61,10 @@ final readonly class AuthorizeModeration implements Stage
+         $this->guard->assertAllowed($this->authorization->canModerate(channel: $channel, actor: $actor, locked: $this->guard->locked($context)));
+     }
+ 
+-    /**
+-     * The post a flag reports, so a flag of another channel or space cannot be resolved under this channel's rights; a
+-     * flag whose post is gone matches no channel. Neither the flag's post nor a post's channel ever changes, so the
+-     * plain read stays valid in Reauthorize, where moderate() then locks the channel and the seat.
+-     */
+-    private function flaggedPost(OperationContext $context, ResolveFlagCommand $command): Message
++    private function resolve(OperationContext $context, ResolveFlagCommand $command): void
+     {
+-        $this->guard->assertInSpace($context, $command->flag);
+-        $post = $this->messages->find(id: StoredValue::string($command->flag->getAttribute('message_id')), space: $context->space()->value);
+-        $this->guard->assertAllowed($post instanceof Message);
+-        assert($post instanceof Message);
+-
+-        return $post;
++        $this->guard->assertOperation($context, $command->resolver);
++        $this->guard->flaggedPostIn($context, $command->flag, $command->channel);
++        $this->guard->assertAllowed($this->authorization->canModerate(channel: $command->channel, actor: $command->resolver, locked: $this->guard->locked($context)));
+     }
+ }
+diff --git a/packages/forum/src/Moderation/Internal/Pipeline/PersistFlagPost.php b/packages/forum/src/Moderation/Internal/Pipeline/PersistFlagPost.php
+index 43c206d4..475aec1f 100644
+--- a/packages/forum/src/Moderation/Internal/Pipeline/PersistFlagPost.php
++++ b/packages/forum/src/Moderation/Internal/Pipeline/PersistFlagPost.php
+@@ -5,6 +5,7 @@ declare(strict_types=1);
+ namespace Chatom\Forum\Moderation\Internal\Pipeline;
+ 
+ use Chatom\Actors\Contracts\ActorDirectory;
++use Chatom\Forum\Internal\Services\ForumActorGuard;
+ use Chatom\Forum\Internal\Support\StoredValue;
+ use Chatom\Forum\Moderation\Internal\Data\FlagPostCommand;
+ use Chatom\Forum\Moderation\Internal\Persistence\ForumFlagStoreRepository;
+@@ -24,14 +25,17 @@ final readonly class PersistFlagPost implements Stage
+         private ForumFlagStoreRepository $store,
+         private ForumTopicReadRepository $topics,
+         private ActorDirectory $actors,
++        private ForumActorGuard $guard,
+     ) {}
+ 
+     public function handle(OperationContext $context): void
+     {
+         $command = $context->command();
+         assert($command instanceof FlagPostCommand);
++        // Again right before the write by the post's key: no stage after Reauthorize retargets the flag.
++        $this->guard->assertInChannel($context, $command->message, 'channel_id', $command->channel);
+ 
+-        if (! $this->topics->findByChannelId(StoredValue::string($command->message->getAttribute('channel_id'))) instanceof ForumTopic) {
++        if (! $this->topics->findByChannelId(StoredValue::string($command->channel->getKey())) instanceof ForumTopic) {
+             throw ValidationException::withMessages([
+                 'message_id' => ['The post does not belong to a forum topic.'],
+             ]);
+diff --git a/packages/forum/src/Moderation/Internal/Pipeline/PersistResolveFlag.php b/packages/forum/src/Moderation/Internal/Pipeline/PersistResolveFlag.php
+index 3562880b..9f4946d6 100644
+--- a/packages/forum/src/Moderation/Internal/Pipeline/PersistResolveFlag.php
++++ b/packages/forum/src/Moderation/Internal/Pipeline/PersistResolveFlag.php
+@@ -5,6 +5,7 @@ declare(strict_types=1);
+ namespace Chatom\Forum\Moderation\Internal\Pipeline;
+ 
+ use Chatom\Actors\Contracts\ActorDirectory;
++use Chatom\Forum\Internal\Services\ForumActorGuard;
+ use Chatom\Forum\Internal\Support\StoredValue;
+ use Chatom\Forum\Moderation\Internal\Data\ResolveFlagCommand;
+ use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
+@@ -25,12 +26,15 @@ final readonly class PersistResolveFlag implements Stage
+         private ForumFlagStoreRepository $store,
+         private ForumModerationStoreRepository $audit,
+         private ActorDirectory $actors,
++        private ForumActorGuard $guard,
+     ) {}
+ 
+     public function handle(OperationContext $context): void
+     {
+         $command = $context->command();
+         assert($command instanceof ResolveFlagCommand);
++        // Again right before the write by the flag's key: no stage after Reauthorize retargets the resolution.
++        $post = $this->guard->flaggedPostIn($context, $command->flag, $command->channel);
+ 
+         $resolverId = $this->actors->refOf($command->resolver);
+ 
+@@ -47,7 +51,7 @@ final readonly class PersistResolveFlag implements Stage
+         }
+ 
+         $this->audit->record(
+-            messageId: StoredValue::string($command->flag->getAttribute('message_id')),
++            messageId: StoredValue::string($post->getKey()),
+             action: ForumModerationAction::ACTION_RESOLVE_FLAG,
+             actorId: $resolverId,
+         );
+diff --git a/packages/forum/src/Topics/Internal/Pipeline/PersistAcceptAnswer.php b/packages/forum/src/Topics/Internal/Pipeline/PersistAcceptAnswer.php
+index 4f1c170a..9502812a 100644
+--- a/packages/forum/src/Topics/Internal/Pipeline/PersistAcceptAnswer.php
++++ b/packages/forum/src/Topics/Internal/Pipeline/PersistAcceptAnswer.php
+@@ -9,6 +9,7 @@ use Chatom\Actors\Data\ActorRef;
+ use Chatom\Audit\Enums\AuditAction;
+ use Chatom\Forum\Internal\Models\ForumMember;
+ use Chatom\Forum\Internal\Pipeline\Facts\ForumAuditEntry;
++use Chatom\Forum\Internal\Services\ForumActorGuard;
+ use Chatom\Forum\Internal\Support\StoredValue;
+ use Chatom\Forum\Topics\Internal\Data\AcceptAnswerCommand;
+ use Chatom\Forum\Topics\Internal\Models\ForumTopic;
+@@ -45,6 +46,7 @@ final readonly class PersistAcceptAnswer implements Stage
+         private MessageLookup $messages,
+         private ActorDirectory $actors,
+         private SpaceTransactions $transactions,
++        private ForumActorGuard $guard,
+     ) {}
+ 
+     public function handle(OperationContext $context): void
+@@ -60,6 +62,8 @@ final readonly class PersistAcceptAnswer implements Stage
+             ->whereKey($command->topic->getKey())
+             ->lockForUpdate()
+             ->firstOrFail();
++        // The locked topic, right before the write by its key: no stage after Reauthorize retargets the answer.
++        $this->guard->assertInChannel($context, $topic, 'channel_id', $command->channel);
+ 
+         $message = $found->newQuery()
+             ->whereKey($found->getKey())
+diff --git a/packages/forum/src/Votes/Internal/Pipeline/PersistCastVote.php b/packages/forum/src/Votes/Internal/Pipeline/PersistCastVote.php
+index ef28f279..a5bcd7e4 100644
+--- a/packages/forum/src/Votes/Internal/Pipeline/PersistCastVote.php
++++ b/packages/forum/src/Votes/Internal/Pipeline/PersistCastVote.php
+@@ -6,6 +6,7 @@ namespace Chatom\Forum\Votes\Internal\Pipeline;
+ 
+ use Chatom\Actors\Contracts\ActorDirectory;
+ use Chatom\Actors\Data\ActorRef;
++use Chatom\Forum\Internal\Services\ForumActorGuard;
+ use Chatom\Forum\Internal\Support\StoredValue;
+ use Chatom\Forum\Ranking\Internal\Persistence\ForumRankingStoreRepository;
+ use Chatom\Forum\Votes\Internal\Data\CastVoteCommand;
+@@ -45,6 +46,7 @@ final readonly class PersistCastVote implements Stage
+         private ForumRankingStoreRepository $ranking,
+         private ActorDirectory $actors,
+         private SpaceTransactions $transactions,
++        private ForumActorGuard $guard,
+     ) {}
+ 
+     public function handle(OperationContext $context): void
+@@ -53,10 +55,12 @@ final readonly class PersistCastVote implements Stage
+         assert($command instanceof CastVoteCommand);
+ 
+         $this->transactions->assertSame($context->space(), $command->message);
++        // Again right before the write by the post's key: no stage after Reauthorize retargets the vote.
++        $this->guard->assertInChannel($context, $command->message, 'channel_id', $command->channel);
+         $value = $this->normalizeValue($command->value);
+         $messageId = StoredValue::string($command->message->getKey());
+         $memberId = $this->actors->refOf($command->voter);
+-        $channelId = StoredValue::string($command->message->getAttribute('channel_id'));
++        $channelId = StoredValue::string($command->channel->getKey());
+ 
+         ForumMessageVoteStat::query()->firstOrCreate(['message_id' => $messageId]);
+         ForumMessageVoteStat::query()->whereKey($messageId)->lockForUpdate()->first();
+diff --git a/packages/forum/tests/Feature/ForumOperationsTest.php b/packages/forum/tests/Feature/ForumOperationsTest.php
+index c3e591b5..786f1dbb 100644
+--- a/packages/forum/tests/Feature/ForumOperationsTest.php
++++ b/packages/forum/tests/Feature/ForumOperationsTest.php
+@@ -441,6 +441,35 @@ it('refuses votes and accepted answers in an archived topic but still takes a fl
+     expect(ForumFlag::query()->count())->toBe(1);
+ });
+ 
++it('refuses a vote, flag or flag resolution whose target a stage retargets in place, before or after Reauthorize', function (string $operation, string $phase): void {
++    ['channel' => $channel, 'message' => $message, 'owner' => $owner, 'member' => $member] = forumOpsFixture();
++    // Topic B: the member's own topic with a post and an open flag; the owner moderates only the fixture channel.
++    $other = forumOps()->runFor(ForumTopic::class, ForumPlugin::CREATE_TOPIC, $member, new CreateTopicCommand(title: 'Other topic', author: $member, body: 'elsewhere'));
++    $otherChannel = app(ChannelLookup::class)->find((string) $other->channel_id, 'forum');
++    $otherPost = app(MessageLookup::class)->find((string) $other->first_message_id, 'forum');
++    assert($otherChannel instanceof Channel && $otherPost instanceof Message);
++    $otherFlag = forumOps()->runFor(ForumFlag::class, ForumPlugin::FLAG_POST, $member, new FlagPostCommand($otherPost, $otherChannel, $member, 'spam'));
++    $flag = forumOps()->runFor(ForumFlag::class, ForumPlugin::FLAG_POST, $member, new FlagPostCommand($message, $channel, $member, 'spam'));
++    [$actor, $command, $retarget] = match ($operation) {
++        ForumPlugin::CAST_VOTE => [$member, new CastVoteCommand($message, $channel, $member, 1), static fn () => $message->setAttribute('id', $otherPost->getKey())],
++        ForumPlugin::FLAG_POST => [$member, new FlagPostCommand($message, $channel, $member, 'again'), static fn () => $message->setAttribute('id', $otherPost->getKey())],
++        // The flag now names B's flag while it still reports A's post in memory.
++        ForumPlugin::RESOLVE_FLAG => [$owner, new ResolveFlagCommand($flag, $channel, $owner), static fn () => $flag->setAttribute('id', $otherFlag->getKey())],
++    };
++    $stage = StageDefinition::make('test.retarget')->for($operation)->in(Phase::from($phase))->handledBy(RaceForumHook::class);
++    PipelineTesting::stage(app(), $phase === 'reauthorize' ? $stage->after(match ($operation) {
++        ForumPlugin::CAST_VOTE => 'forum.reauthorize-vote',
++        default => 'forum.reauthorize-moderation',
++    }) : $stage);
++    ChatomConfig::override([]);
++    RaceForumHook::$work = $retarget;
++    $before = forumOpsRows();
++
++    expect(fn () => forumOps()->run($operation, $actor, $command))->toThrow(ActionNotAllowedException::class)
++        ->and(forumOpsRows())->toBe($before)
++        ->and(ForumFlag::query()->findOrFail($otherFlag->getKey())->getAttribute('resolved_at'))->toBeNull();
++})->with([ForumPlugin::CAST_VOTE, ForumPlugin::FLAG_POST, ForumPlugin::RESOLVE_FLAG])->with(['validate', 'reauthorize']);
++
+ it('refuses a forum command replaced by a stage of another plugin', function (): void {
+     ['channel' => $channel, 'message' => $message, 'member' => $member] = forumOpsFixture();
+     PipelineTesting::stage(app(), StageDefinition::make('test.foreign-rewrite')->for(ForumPlugin::CAST_VOTE)->in(Phase::Validate)->handledBy(ForumForeignRewriteStage::class));

@@ -441,7 +441,8 @@ it('refuses votes and accepted answers in an archived topic but still takes a fl
     expect(ForumFlag::query()->count())->toBe(1);
 });
 
-it('refuses a vote, flag or flag resolution whose target a stage retargets in place, before or after Reauthorize', function (string $operation, string $phase): void {
+it('refuses a vote, flag or flag resolution whose target a stage retargets in place, before or after Reauthorize', function (string $case, string $phase): void {
+    $operation = explode(' ', $case)[0];
     ['channel' => $channel, 'message' => $message, 'owner' => $owner, 'member' => $member] = forumOpsFixture();
     // Topic B: the member's own topic with a post and an open flag; the owner moderates only the fixture channel.
     $other = forumOps()->runFor(ForumTopic::class, ForumPlugin::CREATE_TOPIC, $member, new CreateTopicCommand(title: 'Other topic', author: $member, body: 'elsewhere'));
@@ -450,8 +451,13 @@ it('refuses a vote, flag or flag resolution whose target a stage retargets in pl
     assert($otherChannel instanceof Channel && $otherPost instanceof Message);
     $otherFlag = forumOps()->runFor(ForumFlag::class, ForumPlugin::FLAG_POST, $member, new FlagPostCommand($otherPost, $otherChannel, $member, 'spam'));
     $flag = forumOps()->runFor(ForumFlag::class, ForumPlugin::FLAG_POST, $member, new FlagPostCommand($message, $channel, $member, 'spam'));
-    [$actor, $command, $retarget] = match ($operation) {
+    [$actor, $command, $retarget] = match ($case) {
         ForumPlugin::CAST_VOTE => [$member, new CastVoteCommand($message, $channel, $member, 1), static fn () => $message->setAttribute('id', $otherPost->getKey())],
+        // Post and channel swapped together: the stored binding of the new pair holds, the identity does not.
+        ForumPlugin::CAST_VOTE.' with its channel' => [$member, new CastVoteCommand($message, $channel, $member, 1), static function () use ($message, $channel, $otherPost, $otherChannel): void {
+            $message->setAttribute('id', $otherPost->getKey());
+            $channel->setAttribute('id', $otherChannel->getKey());
+        }],
         ForumPlugin::FLAG_POST => [$member, new FlagPostCommand($message, $channel, $member, 'again'), static fn () => $message->setAttribute('id', $otherPost->getKey())],
         // The flag now names B's flag while it still reports A's post in memory.
         ForumPlugin::RESOLVE_FLAG => [$owner, new ResolveFlagCommand($flag, $channel, $owner), static fn () => $flag->setAttribute('id', $otherFlag->getKey())],
@@ -465,10 +471,10 @@ it('refuses a vote, flag or flag resolution whose target a stage retargets in pl
     RaceForumHook::$work = $retarget;
     $before = forumOpsRows();
 
-    expect(fn () => forumOps()->run($operation, $actor, $command))->toThrow(ActionNotAllowedException::class)
+    expect(fn () => forumOps()->run($operation, $actor, $command))->toThrow(PipelineViolationException::class, 'PIPELINE_IDENTITY_CHANGED altered the identity of the command in place')
         ->and(forumOpsRows())->toBe($before)
         ->and(ForumFlag::query()->findOrFail($otherFlag->getKey())->getAttribute('resolved_at'))->toBeNull();
-})->with([ForumPlugin::CAST_VOTE, ForumPlugin::FLAG_POST, ForumPlugin::RESOLVE_FLAG])->with(['validate', 'reauthorize']);
+})->with([ForumPlugin::CAST_VOTE, ForumPlugin::CAST_VOTE.' with its channel', ForumPlugin::FLAG_POST, ForumPlugin::RESOLVE_FLAG])->with(['validate', 'reauthorize']);
 
 it('refuses a forum command replaced by a stage of another plugin', function (): void {
     ['channel' => $channel, 'message' => $message, 'member' => $member] = forumOpsFixture();

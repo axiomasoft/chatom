@@ -42,6 +42,7 @@ beforeEach(function (): void {
     ChatomConfig::set('chatom.drivers.broadcast', 'null');
     ChatomConfig::set('chatom.default_space', ThreadedDefaultSpace::class);
     BarrierRewriteStage::$rewrite = null;
+    BarrierMutateStage::$mutate = null;
 });
 
 function barrierActor(string $id): Actor
@@ -159,6 +160,26 @@ it('refuses a normalized send that changes the receipt key', function (): void {
     expect(fn () => barrierSend($channel, 'keyed', clientKey: 'own-key'))->toThrow(PipelineViolationException::class, 'PIPELINE_IDENTITY_CHANGED changed the identity of the command [receipt]')
         ->and(barrierWrites())->toBe(['messages' => 0, 'outbox' => 0]);
 });
+
+it('refuses a stage that changes the sender in place, before or after Reauthorize, also when it passes the command back', function (string $phase, bool $passBack): void {
+    $channel = barrierChannel(barrierAlice(), barrierMallory());
+    // An actor whose key a stage can change in place, as it can an Eloquent actor's.
+    $sender = new MutableBarrierActor(barrierAlice()->getChatomId());
+    $stage = StageDefinition::make('test.barrier-mutate')->for('message.send')->in(Phase::from($phase))->handledBy(BarrierMutateStage::class);
+    PipelineTesting::stage(app(), $phase === 'reauthorize' ? $stage->after('core.reauthorize-sender') : $stage);
+    ChatomConfig::override([]);
+    BarrierMutateStage::$mutate = static function (OperationContext $context) use ($sender, $passBack): void {
+        $sender->id = barrierMallory()->getChatomId();
+
+        if ($passBack) {
+            $context->replaceCommand($context->command());
+        }
+    };
+
+    expect(fn () => app(MessageService::class)->send(new SendMessageInput(channelId: (string) $channel->getKey(), sender: $sender, body: 'mine')))
+        ->toThrow(PipelineViolationException::class, $passBack ? 'changed the identity of the command [actor]' : 'altered the identity of the command in place [actor]')
+        ->and(barrierWrites())->toBe(['messages' => 0, 'outbox' => 0]);
+})->with([['validate', false], ['validate', true], ['reauthorize', false]]);
 
 it('accepts a normalization that keeps the identity with an equal actor object', function (): void {
     $channel = barrierChannel(barrierAlice());
@@ -329,5 +350,38 @@ final class BarrierRewriteStage implements Stage
         if (self::$rewrite instanceof Closure) {
             $context->replaceCommand((self::$rewrite)($context->command()));
         }
+    }
+}
+
+/** A stage that runs a test closure against the live operation, to alter the command's objects in place. */
+final class BarrierMutateStage implements Stage
+{
+    public static ?Closure $mutate = null;
+
+    public function handle(OperationContext $context): void
+    {
+        if (self::$mutate instanceof Closure) {
+            (self::$mutate)($context);
+        }
+    }
+}
+
+final class MutableBarrierActor implements Actor
+{
+    public function __construct(public string $id) {}
+
+    public function getChatomId(): string
+    {
+        return $this->id;
+    }
+
+    public function getChatomName(): string
+    {
+        return 'Mutable '.$this->id;
+    }
+
+    public function getChatomAvatar(): ?string
+    {
+        return null;
     }
 }

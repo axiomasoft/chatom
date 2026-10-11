@@ -13,6 +13,8 @@ use Chatom\Operations\Internal\Pipeline\Contracts\OperationCommand;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Support\Internal\Values;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * The runner's own context object: the OperationContext stages see, plus the bookkeeping only the runner
@@ -35,9 +37,18 @@ final class RunningOperation implements OperationContext
 
     private bool $mayReplace = true;
 
+    /**
+     * The command's identity as plain values, taken when the command is set: a stage that alters the command's
+     * objects in place (an actor's or a model's key) changes no reference replaceCommand() could compare.
+     *
+     * @var array<string, string|int|null>
+     */
+    private array $baseline;
+
     public function __construct(private readonly OperationStart $start)
     {
         $this->command = $start->command;
+        $this->baseline = $this->identityOf($start->command);
     }
 
     public function operation(): string
@@ -105,12 +116,15 @@ final class RunningOperation implements OperationContext
             throw $this->violation('replaced the command with a '.get_debug_type($command).'; expected '.$this->command::class);
         }
 
-        if ($command instanceof OperationCommand && $this->command instanceof OperationCommand) {
-            if ($command->targetSpace() !== $this->command->targetSpace()) {
+        $identity = $this->identityOf($command);
+
+        // Compared with the baseline, not the current command: one altered in place and passed back is no reference.
+        if ($command instanceof OperationCommand) {
+            if ($identity['@space'] !== $this->baseline['@space']) {
                 throw $this->violation('PIPELINE_IDENTITY_CHANGED changed the target space of the operation');
             }
 
-            $changed = $this->changedIdentity($this->command->identity(), $command->identity());
+            $changed = $this->changedKeys($this->baseline, $identity);
 
             if ($changed !== []) {
                 throw $this->violation('PIPELINE_IDENTITY_CHANGED changed the identity of the command ['.implode(', ', $changed).']');
@@ -118,6 +132,20 @@ final class RunningOperation implements OperationContext
         }
 
         $this->command = $command;
+        $this->baseline = $identity;
+    }
+
+    /**
+     * @internal runner bookkeeping, after every stage: the command still has the identity it was set with, so a stage
+     * that mutated an actor or a target model in place is refused before any later stage acts on it.
+     */
+    public function assertIdentityIntact(): void
+    {
+        $changed = $this->changedKeys($this->baseline, $this->identityOf($this->command));
+
+        if ($changed !== []) {
+            throw $this->violation('PIPELINE_IDENTITY_CHANGED altered the identity of the command in place ['.implode(', ', $changed).']');
+        }
     }
 
     public function put(object $fact): void
@@ -181,34 +209,49 @@ final class RunningOperation implements OperationContext
     }
 
     /**
-     * @param  array<string, Actor|ActorRef|string|int|null>  $before
-     * @param  array<string, Actor|ActorRef|string|int|null>  $after
+     * @param  array<string, string|int|null>  $before
+     * @param  array<string, string|int|null>  $after
      * @return list<string> the identity keys whose value differs
      */
-    private function changedIdentity(array $before, array $after): array
+    private function changedKeys(array $before, array $after): array
     {
-        $changed = [];
+        $keys = array_unique([...array_keys($before), ...array_keys($after)]);
 
-        foreach (array_unique([...array_keys($before), ...array_keys($after)]) as $key) {
-            if (! array_key_exists($key, $before) || ! array_key_exists($key, $after) || ! $this->sameValue($before[$key], $after[$key])) {
-                $changed[] = $key;
-            }
-        }
-
-        return $changed;
+        return array_values(array_filter($keys, static fn (string $key): bool => ! array_key_exists($key, $before) || ! array_key_exists($key, $after) || $before[$key] !== $after[$key]));
     }
 
-    private function sameValue(Actor|ActorRef|string|int|null $before, Actor|ActorRef|string|int|null $after): bool
+    /**
+     * A core command's identity() and target space; for a plugin command, which declares none, its actor and model
+     * properties. Actors become their refs, models their class, connection and key.
+     *
+     * @return array<string, string|int|null>
+     */
+    private function identityOf(object $command): array
     {
-        if ($before === $after) {
-            return true;
+        $values = $command instanceof OperationCommand
+            ? ['@space' => $command->targetSpace(), ...$command->identity()]
+            : array_filter(get_object_vars($command), static fn (mixed $value): bool => $value instanceof Actor || $value instanceof ActorRef || $value instanceof Model);
+
+        $identity = [];
+
+        foreach ($values as $key => $value) {
+            $identity[(string) $key] = $this->identityValue($value);
         }
 
-        if (($before instanceof Actor || $before instanceof ActorRef) && ($after instanceof Actor || $after instanceof ActorRef)) {
-            return $this->ref($before)->equals($this->ref($after));
+        return $identity;
+    }
+
+    private function identityValue(mixed $value): string|int|null
+    {
+        if ($value instanceof Actor || $value instanceof ActorRef) {
+            return 'actor:'.$this->ref($value);
         }
 
-        return false;
+        if ($value instanceof Model) {
+            return 'model:'.$value::class.'@'.($value->getConnectionName() ?? '').'#'.Values::string($value->getKey());
+        }
+
+        return is_string($value) || is_int($value) || $value === null ? $value : get_debug_type($value);
     }
 
     private function ref(Actor|ActorRef $actor): ActorRef
