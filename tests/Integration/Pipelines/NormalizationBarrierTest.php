@@ -9,9 +9,11 @@ use Chatom\Documents\Data\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Mentions\Models\Mention;
+use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Messages\Internal\Data\SendMessageInput;
+use Chatom\Messages\Internal\Pipeline\LockedMessage;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\InvalidPipelineException;
@@ -180,6 +182,20 @@ it('refuses a stage that changes the sender in place, before or after Reauthoriz
         ->toThrow(PipelineViolationException::class, $passBack ? 'changed the identity of the command [actor]' : 'altered the identity of the command in place [actor]')
         ->and(barrierWrites())->toBe(['messages' => 0, 'outbox' => 0]);
 })->with([['validate', false], ['validate', true], ['reauthorize', false]]);
+
+it('refuses a stage that retargets a locked row nested in a fact after Reauthorize', function (): void {
+    $mine = barrierSend(barrierChannel(barrierAlice()), 'mine');
+    $other = barrierSend(barrierChannel(barrierAlice()), 'other channel');
+    PipelineTesting::stage(app(), StageDefinition::make('test.barrier-mutate')->for('message.delete')->in(Phase::Reauthorize)->after('core.reauthorize-delete')->handledBy(BarrierMutateStage::class));
+    ChatomConfig::override([]);
+    // The authorized message is A; the lock context's model is pointed at B of another channel.
+    BarrierMutateStage::$mutate = static fn (OperationContext $context) => $context->get(LockedMessage::class)->context->message?->setAttribute('id', $other->getKey());
+
+    expect(fn () => app(MessageService::class)->delete($mine, barrierAlice(), DeleteScope::Everyone, (int) $mine->fresh()->revision))
+        ->toThrow(PipelineViolationException::class, 'altered the fact ['.LockedMessage::class.'] in place [context.message]')
+        ->and(Message::query()->whereKey($other->getKey())->exists())->toBeTrue()
+        ->and(Message::query()->whereKey($mine->getKey())->exists())->toBeTrue();
+});
 
 it('accepts a normalization that keeps the identity with an equal actor object', function (): void {
     $channel = barrierChannel(barrierAlice());

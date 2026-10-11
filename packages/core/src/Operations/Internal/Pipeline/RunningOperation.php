@@ -14,8 +14,11 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use SplObjectStorage;
+use UnitEnum;
 
 /**
  * The runner's own context object: the OperationContext stages see, plus the bookkeeping only the runner
@@ -239,28 +242,47 @@ final class RunningOperation implements OperationContext
     }
 
     /**
-     * A core command's identity() and target space; a model fact's own key; for a plugin command or another fact, which
-     * declare none, the actors, models and collections among its properties (readonly scalars and arrays cannot change
-     * in place). Actors become their refs, models their class, connection and key, a collection the list of its items.
+     * A core command's identity() and target space; for anything else — a plugin command, a fact — the actors, models
+     * and collections it holds, also inside nested objects (a locked transition context), keyed by their property path
+     * (readonly scalars and arrays cannot change in place). Actors become their refs, models their class, connection
+     * and key, a collection the list of its items.
      *
      * @return array<string, string|int|null>
      */
     private function identityOf(object $subject): array
     {
-        $values = match (true) {
-            $subject instanceof OperationCommand => ['@space' => $subject->targetSpace(), ...$subject->identity()],
-            $subject instanceof Model => ['@model' => $subject],
-            default => array_filter(get_object_vars($subject), static fn (mixed $value): bool => $value instanceof Actor
-                || $value instanceof ActorRef || $value instanceof Model || $value instanceof Collection),
-        };
-
         $identity = [];
 
-        foreach ($values as $key => $value) {
-            $identity[(string) $key] = $this->identityValue($value);
+        if ($subject instanceof OperationCommand) {
+            foreach (['@space' => $subject->targetSpace(), ...$subject->identity()] as $key => $value) {
+                $identity[$key] = $this->identityValue($value);
+            }
+
+            return $identity;
         }
 
+        $this->collectIdentity($subject instanceof Model ? ['@model' => $subject] : get_object_vars($subject), '', $identity, new SplObjectStorage, 0);
+
         return $identity;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $values
+     * @param  array<string, string|int|null>  $identity
+     * @param  SplObjectStorage<object, null>  $seen
+     */
+    private function collectIdentity(array $values, string $prefix, array &$identity, SplObjectStorage $seen, int $depth): void
+    {
+        foreach ($values as $key => $value) {
+            $path = $prefix.$key;
+
+            if ($value instanceof Actor || $value instanceof ActorRef || $value instanceof Model || $value instanceof Collection) {
+                $identity[$path] = $this->identityValue($value);
+            } elseif (is_object($value) && ! $value instanceof UnitEnum && ! $value instanceof DateTimeInterface && $depth < 3 && ! $seen->contains($value)) {
+                $seen->attach($value);
+                $this->collectIdentity(get_object_vars($value), $path.'.', $identity, $seen, $depth + 1);
+            }
+        }
     }
 
     private function identityValue(mixed $value): string|int|null
