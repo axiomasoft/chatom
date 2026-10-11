@@ -1,0 +1,652 @@
+commit 42e5faecf9901523b621a33373ee480a77263d78
+Author: Dmitry Vostrikov <vostrikovdv@yandex.ru>
+Date:   Sun Oct 11 23:47:57 2026 +0300
+
+    fix(chatom-api-stabilization): Visibility P1.5: скрытые и ожидающие сообщения не видны в search, message routes, recovery и счётчиках forum (review r4 grok) (PLAN4.P1.5)
+    
+    Plan: 2026.10.10-№1-CHATOM-API-STABILIZATION
+    Plan-Ref: P1.5
+    Plan-Role: fix
+    Plan-Actor: claude-code/claude-opus-5-5
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 52cf96f4..afa7a93a 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -55,7 +55,14 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
+   missing one (a former member of a private channel gets `not_found` instead of `not_member`). Listings follow the same
+   rule: `GET channels`, `GET mentions`, the forum topic feed and `GET forum/search` list only channels the caller may
+   view (an active seat in a channel that is not deleted, narrowed further by a space policy that overrides `view`);
+-  `GET mentions` and a channel's pins omit deleted, pending and hidden messages, as history does.
++  `GET mentions`, a channel's pins, recovery's pins and channel search omit deleted, pending and hidden messages, as
++  history does; recovery keeps such a message only as a tombstone (`visible: false`, no body, content, `extra_data` or
++  `client_message_id`). A pending or hidden message answers every message route — edit, delete, reactions, pin, node
++  action, forum vote — with the `404 message_not_found` of a missing one, also to its author; forum flag, hide and
++  restore still resolve it for a moderator of its channel (a member who cannot moderate restoring a hidden post gets
++  `404` instead of `403`). Forum post numbers (`latest_post_number`, `unread_count`, read watermarks) count only posts
++  that are not pending or hidden, and a pending or hidden post is refused as a read target or an accepted answer like
++  a post of another topic.
+   Channel search in a non-default space answers only from that space (the database driver searches the default
+   space). Accepting a post of another topic as an answer now answers `404 message_not_found` like an unknown id (was
+   `422`).
+diff --git a/docs/reference/public-api.md b/docs/reference/public-api.md
+index 5ec436ac..ce132d5b 100644
+--- a/docs/reference/public-api.md
++++ b/docs/reference/public-api.md
+@@ -2384,7 +2384,7 @@ Methods:
+ - `protected space(\Illuminate\Http\Request $request): ?string`
+ - `protected viewableChannelIds(\Illuminate\Http\Request $request): \Illuminate\Database\Eloquent\Builder|array`
+ - `protected visibleChannelOrFail(\Illuminate\Http\Request $request, ?\Chatom\Channels\Models\Channel $channel, string $id): \Chatom\Channels\Models\Channel`
+-- `protected visibleMessageOrFail(\Illuminate\Http\Request $request, ?\Chatom\Messages\Models\Message $message, string $id): \Chatom\Messages\Models\Message`
++- `protected visibleMessageOrFail(\Illuminate\Http\Request $request, ?\Chatom\Messages\Models\Message $message, string $id, ?\Closure $seesWithheld = null): \Chatom\Messages\Models\Message`
+ - `protected visibleOrFail(\Illuminate\Http\Request $request, ?\Chatom\Channels\Models\Channel $channel, \Chatom\Errors\Exceptions\ChatomException $missing): \Chatom\Channels\Models\Channel`
+ 
+ ### `Chatom\Http\Requests\ChatomFormRequest` <Badge text="since 1.0" />
+diff --git a/packages/core/resources/contracts/php-api.json b/packages/core/resources/contracts/php-api.json
+index 2c6e21e5..36361f70 100644
+--- a/packages/core/resources/contracts/php-api.json
++++ b/packages/core/resources/contracts/php-api.json
+@@ -1976,7 +1976,7 @@
+                 "space": "protected space(\\Illuminate\\Http\\Request $request): ?string",
+                 "viewableChannelIds": "protected viewableChannelIds(\\Illuminate\\Http\\Request $request): \\Illuminate\\Database\\Eloquent\\Builder|array",
+                 "visibleChannelOrFail": "protected visibleChannelOrFail(\\Illuminate\\Http\\Request $request, ?\\Chatom\\Channels\\Models\\Channel $channel, string $id): \\Chatom\\Channels\\Models\\Channel",
+-                "visibleMessageOrFail": "protected visibleMessageOrFail(\\Illuminate\\Http\\Request $request, ?\\Chatom\\Messages\\Models\\Message $message, string $id): \\Chatom\\Messages\\Models\\Message",
++                "visibleMessageOrFail": "protected visibleMessageOrFail(\\Illuminate\\Http\\Request $request, ?\\Chatom\\Messages\\Models\\Message $message, string $id, ?\\Closure $seesWithheld = null): \\Chatom\\Messages\\Models\\Message",
+                 "visibleOrFail": "protected visibleOrFail(\\Illuminate\\Http\\Request $request, ?\\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Errors\\Exceptions\\ChatomException $missing): \\Chatom\\Channels\\Models\\Channel"
+             }
+         },
+diff --git a/packages/core/src/Http/Concerns/ResolvesChatomHttp.php b/packages/core/src/Http/Concerns/ResolvesChatomHttp.php
+index 9f682dc8..06d52ff1 100644
+--- a/packages/core/src/Http/Concerns/ResolvesChatomHttp.php
++++ b/packages/core/src/Http/Concerns/ResolvesChatomHttp.php
+@@ -25,6 +25,7 @@ use Chatom\Spaces\Data\SpaceId;
+ use Chatom\Spaces\Exceptions\UnknownSpaceException;
+ use Chatom\Spaces\Internal\ScopeResolver;
+ use Chatom\Support\Internal\Values;
++use Closure;
+ use Illuminate\Database\Eloquent\Builder;
+ use Illuminate\Http\Request;
+ use ReflectionMethod;
+@@ -98,18 +99,22 @@ trait ResolvesChatomHttp
+     }
+ 
+     /**
+-     * A message is visible when its channel is; otherwise it answers exactly like a missing message (404, same body,
+-     * keyed by the requested id — never the id of its channel).
++     * A message is visible when its channel is and history shows it: one withheld from the stream (pending, hidden)
++     * is visible only where $seesWithheld admits the channel (a moderator route). Otherwise it answers exactly like a
++     * missing message (404, same body, keyed by the requested id — never the id of its channel).
++     *
++     * @param  (Closure(Channel): bool)|null  $seesWithheld
+      *
+      * @throws MessageNotFoundException
+      */
+-    protected function visibleMessageOrFail(Request $request, ?Message $message, string $id): Message
++    protected function visibleMessageOrFail(Request $request, ?Message $message, string $id, ?Closure $seesWithheld = null): Message
+     {
+         $channel = $message instanceof Message
+             ? resolve(ChannelLookup::class)->find(id: Values::string($message->channel_id), space: $this->space($request))
+             : null;
+ 
+-        if (! $message instanceof Message || ! $channel instanceof Channel || ! $this->mayView($request, $channel)) {
++        if (! $message instanceof Message || ! $channel instanceof Channel || ! $this->mayView($request, $channel)
++            || ($message->status->isHiddenFromStream() && ! ($seesWithheld instanceof Closure && $seesWithheld($channel)))) {
+             throw MessageNotFoundException::forMessage("Unknown chatom message [{$id}].");
+         }
+ 
+diff --git a/packages/core/src/Messages/Internal/Http/Controllers/MessageController.php b/packages/core/src/Messages/Internal/Http/Controllers/MessageController.php
+index b7ace763..d97ef51f 100644
+--- a/packages/core/src/Messages/Internal/Http/Controllers/MessageController.php
++++ b/packages/core/src/Messages/Internal/Http/Controllers/MessageController.php
+@@ -12,7 +12,6 @@ use Chatom\Http\Internal\Controllers\Controller;
+ use Chatom\Http\Resources\CursorResourceCollection;
+ use Chatom\Messages\Enums\DeleteScope;
+ use Chatom\Messages\Enums\MessageType;
+-use Chatom\Messages\Exceptions\MessageNotFoundException;
+ use Chatom\Messages\Http\Resources\MessageResource;
+ use Chatom\Messages\Internal\Contracts\MessageRepository;
+ use Chatom\Messages\Internal\Data\SendMessageInput;
+@@ -96,11 +95,6 @@ final class MessageController extends Controller
+     public function show(Request $request, string $message): MessageResource
+     {
+         $model = $this->resolveMessage($request, $message);
+-
+-        if ($model->status->isHiddenFromStream()) {
+-            throw MessageNotFoundException::forMessage("Unknown chatom message [{$message}].");
+-        }
+-
+         $channel = $this->resolveChannel($request, Values::string($model->channel_id));
+         $actor = $this->actor($request);
+ 
+@@ -224,7 +218,7 @@ final class MessageController extends Controller
+ 
+     /**
+      * Resolve a route-bound message through the read repository (space-aware), 404
+-     * on absence.
++     * on absence — and for a pending or hidden one, which history does not show.
+      */
+     private function resolveMessage(Request $request, string $id): Message
+     {
+diff --git a/packages/core/src/Messages/Internal/Persistence/EloquentRecoveryReader.php b/packages/core/src/Messages/Internal/Persistence/EloquentRecoveryReader.php
+index 97c5fe53..9197a734 100644
+--- a/packages/core/src/Messages/Internal/Persistence/EloquentRecoveryReader.php
++++ b/packages/core/src/Messages/Internal/Persistence/EloquentRecoveryReader.php
+@@ -137,12 +137,18 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
+             )->values()->all();
+ 
+         $pins = $space->featureEnabled('pins')
+-            ? $connection->table($space->table('pins'))->where('channel_id', $channelId)->get()->map(
+-                fn (object $row): array => [
+-                    'id' => Values::string($row->id),
+-                    'message_id' => Values::string($row->message_id),
+-                ],
+-            )->values()->all()
++            ? $connection->table($space->table('pins'))->where('channel_id', $channelId)
++                // A pin of a deleted, pending or hidden message is absent, as from the channel's pins list.
++                ->whereIn('message_id', $connection->table($space->table('messages'))->select($messageModel->getKeyName())
++                    ->where('channel_id', $channelId)
++                    ->whereNull($messageModel->getDeletedAtColumn())
++                    ->whereNotIn('status', [MessageStatus::Pending->value, MessageStatus::Hidden->value]))
++                ->get()->map(
++                    fn (object $row): array => [
++                        'id' => Values::string($row->id),
++                        'message_id' => Values::string($row->message_id),
++                    ],
++                )->values()->all()
+             : [];
+ 
+         $nodes = [];
+@@ -250,8 +256,9 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
+             'silent' => $message->silent,
+             'reply_to_id' => $message->reply_to_id !== null ? Values::string($message->reply_to_id) : null,
+             'parent_id' => $message->parent_id !== null ? Values::string($message->parent_id) : null,
+-            'client_message_id' => $message->client_message_id,
+-            'extra_data' => $message->getAttribute('extra_data'),
++            // A deleted, pending or hidden row is a tombstone: nothing it carried beyond its place in the stream.
++            'client_message_id' => $visible ? $message->client_message_id : null,
++            'extra_data' => $visible ? $message->getAttribute('extra_data') : null,
+             'position' => $message->position,
+             'revision' => $message->revision,
+             'visible' => $visible,
+diff --git a/packages/core/tests/Feature/RecoveryHttpTest.php b/packages/core/tests/Feature/RecoveryHttpTest.php
+index 5d8fb130..6536b396 100644
+--- a/packages/core/tests/Feature/RecoveryHttpTest.php
++++ b/packages/core/tests/Feature/RecoveryHttpTest.php
+@@ -9,9 +9,11 @@ use Chatom\Actors\Internal\Services\ActorRegistry;
+ use Chatom\Configuration\Testing\ChatomConfig;
+ use Chatom\Members\Enums\MemberRole;
+ use Chatom\Members\Models\ChannelMember;
++use Chatom\Messages\Enums\MessageStatus;
+ use Chatom\Messages\Internal\Data\SendMessageInput;
+ use Chatom\Messages\Internal\Services\MessageService;
+ use Chatom\Messages\Models\Message;
++use Chatom\Pins\Models\Pin;
+ use Chatom\Testkit\ContractSchema;
+ use Chatom\Testkit\Internal\Actors\TestActor;
+ use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
+@@ -115,3 +117,39 @@ it('exposes a bounded, schema-valid snapshot and clears on revoked membership',
+     $this->getJson($url.'?limit=0', $headers)->assertUnprocessable();
+     $this->getJson($url)->assertUnauthorized();
+ });
++
++it('carries a deleted, pending or hidden message only as a tombstone, and no pin of one', function (): void {
++    $actorId = '11111111-1111-7111-8111-111111111111';
++    $channel = recoveryChannel([$actorId]);
++    $channelId = (string) $channel->getKey();
++    $send = static fn (string $body): Message => app(MessageService::class)->send(new SendMessageInput(
++        channelId: $channelId,
++        sender: new TestActor($actorId),
++        body: $body,
++        extraData: ['note' => $body.' extra'],
++        clientMessageId: $body.'-client',
++    ));
++    $shown = $send('shown');
++    $withheld = [$send('hidden'), $send('pending'), $send('deleted')];
++
++    foreach ([$shown, ...$withheld] as $message) {
++        Pin::query()->create(['channel_id' => $channelId, 'message_id' => $message->getKey(), 'pinned_by_type' => 'user', 'pinned_by_id' => $actorId, 'pinned_at' => now()]);
++    }
++
++    $withheld[0]->forceFill(['status' => MessageStatus::Hidden])->save();
++    $withheld[1]->forceFill(['status' => MessageStatus::Pending])->save();
++    $withheld[2]->delete();
++
++    $response = $this->getJson(route('chatom.channels.recovery', ['channel' => $channelId]), ['X-Chatom-Actor' => $actorId])->assertOk();
++    ContractSchema::assert('recovery', $response->json());
++    $rows = collect($response->json('messages'))->keyBy('id');
++
++    expect(collect($response->json('pins'))->pluck('message_id')->all())->toBe([(string) $shown->getKey()])
++        ->and($rows[(string) $shown->getKey()]['client_message_id'])->toBe('shown-client')
++        ->and($rows[(string) $shown->getKey()]['extra_data'])->toBe(['note' => 'shown extra'])
++        ->and((string) $response->getContent())->not->toContain('hidden extra')->not->toContain('pending-client')->not->toContain('deleted extra');
++
++    foreach ($withheld as $message) {
++        expect($rows[(string) $message->getKey()])->toMatchArray(['visible' => false, 'body' => null, 'content' => null, 'client_message_id' => null, 'extra_data' => null]);
++    }
++});
+diff --git a/packages/forum/src/Moderation/Internal/Http/Controllers/ForumModerationController.php b/packages/forum/src/Moderation/Internal/Http/Controllers/ForumModerationController.php
+index 4f8d5b53..2b1282df 100644
+--- a/packages/forum/src/Moderation/Internal/Http/Controllers/ForumModerationController.php
++++ b/packages/forum/src/Moderation/Internal/Http/Controllers/ForumModerationController.php
+@@ -192,11 +192,20 @@ final class ForumModerationController extends HttpController
+     }
+ 
+     /**
+-     * Resolve the route-bound message through the space-aware repository, 404 on absence.
++     * Resolve the route-bound message through the space-aware repository, 404 on absence. A pending or hidden post
++     * resolves only for a moderator of its channel, who sees it in the topic's post list; anyone else gets the 404 of
++     * a missing post.
+      */
+     private function resolveMessage(Request $request, string $id): Message
+     {
+-        return $this->visibleMessageOrFail($request, $this->messages->find(id: $id, space: $this->space($request)), $id);
++        $actor = $this->actor($request);
++
++        return $this->visibleMessageOrFail(
++            $request,
++            $this->messages->find(id: $id, space: $this->space($request)),
++            $id,
++            seesWithheld: fn (Channel $channel): bool => $this->authorization->canModerate(channel: $channel, actor: $actor),
++        );
+     }
+ 
+     /**
+diff --git a/packages/forum/src/ReadState/Internal/Persistence/ForumReadStateReadRepository.php b/packages/forum/src/ReadState/Internal/Persistence/ForumReadStateReadRepository.php
+index 653e1bc3..82b1ee88 100644
+--- a/packages/forum/src/ReadState/Internal/Persistence/ForumReadStateReadRepository.php
++++ b/packages/forum/src/ReadState/Internal/Persistence/ForumReadStateReadRepository.php
+@@ -12,6 +12,7 @@ use Chatom\Forum\ReadState\Internal\Models\ForumTopicUserState;
+ use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionLevel;
+ use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
+ use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
++use Chatom\Messages\Enums\MessageStatus;
+ use Chatom\Spaces\Contracts\SpaceDefinitions;
+ use Chatom\Spaces\Contracts\SpaceTransactions;
+ use Chatom\Spaces\Data\SpaceId;
+@@ -25,22 +26,27 @@ use Illuminate\Database\Query\Builder;
+  *
+  * A forum has no stored per-post sequence column (the hot messages table stays narrow,
+  * plan §core), so a "post number" is DERIVED: the 1-based ordinal of a message within
+- * its topic channel, ordered by (created_at, id) over the visible (non-deleted) posts —
+- * the same flat order the topic renders. The topic's latest post number is that
+- * channel's visible post count.
++ * its topic channel, ordered by (created_at, id) over the visible posts (not deleted,
++ * pending or hidden) — the same flat order the topic renders to a member. The topic's
++ * latest post number is that channel's visible post count. A withheld post is not
++ * counted for any viewer, so neither a count nor an ordinal tells that one exists, and
++ * every viewer's watermark stays on one scale.
+  *
+  * Every message read hits the FORUM space's messages table (forum_messages) via the
+  * per-space table name resolved from the SpaceDefinitions, never the default messenger.
+  */
+ final readonly class ForumReadStateReadRepository
+ {
++    /** The statuses withheld from the stream (MessageStatus::isHiddenFromStream), counted for no viewer. */
++    private const array WITHHELD = [MessageStatus::Pending->value, MessageStatus::Hidden->value];
++
+     public function __construct(private ForumSettings $forumSettings) {}
+ 
+     /**
+      * The 1-based ordinal of a message within its topic channel, or null when the
+-     * message does not belong to the channel (the caller turns that into a 422 — a
+-     * message_id not in the topic). Counts visible (non-deleted) posts up to and
+-     * including the target by (created_at, id), the flat render order.
++     * message is not a visible post of the channel (the caller turns that into a 422 — a
++     * message_id not in the topic). Counts visible posts up to and including the target
++     * by (created_at, id), the flat render order.
+      */
+     public function postNumberOf(string $channelId, string $messageId): ?int
+     {
+@@ -56,6 +62,7 @@ final readonly class ForumReadStateReadRepository
+             ->where('id', $messageId)
+             ->where('channel_id', $channelId)
+             ->whereNull('deleted_at')
++            ->whereNotIn('status', self::WITHHELD)
+             ->first(['created_at', 'id']);
+ 
+         if ($target === null) {
+@@ -67,6 +74,7 @@ final readonly class ForumReadStateReadRepository
+         $ordinal = $this->spaceConnection()->table($messages)
+             ->where('channel_id', $channelId)
+             ->whereNull('deleted_at')
++            ->whereNotIn('status', self::WITHHELD)
+             ->where(function (Builder $query) use ($target): void {
+                 $query->where('created_at', '<', $target->created_at)
+                     ->orWhere(function (Builder $tie) use ($target): void {
+@@ -88,6 +96,7 @@ final readonly class ForumReadStateReadRepository
+         return $this->spaceConnection()->table($this->spaceTable('messages'))
+             ->where('channel_id', $channelId)
+             ->whereNull('deleted_at')
++            ->whereNotIn('status', self::WITHHELD)
+             ->count();
+     }
+ 
+@@ -110,6 +119,7 @@ final readonly class ForumReadStateReadRepository
+         $rows = $this->spaceConnection()->table($this->spaceTable('messages'))
+             ->whereIn('channel_id', $channelIds)
+             ->whereNull('deleted_at')
++            ->whereNotIn('status', self::WITHHELD)
+             ->groupBy('channel_id')
+             ->selectRaw('channel_id, COUNT(*) as post_count')
+             ->pluck('post_count', 'channel_id');
+diff --git a/packages/forum/src/Topics/Internal/Pipeline/PersistAcceptAnswer.php b/packages/forum/src/Topics/Internal/Pipeline/PersistAcceptAnswer.php
+index bd744491..599992f8 100644
+--- a/packages/forum/src/Topics/Internal/Pipeline/PersistAcceptAnswer.php
++++ b/packages/forum/src/Topics/Internal/Pipeline/PersistAcceptAnswer.php
+@@ -93,14 +93,16 @@ final readonly class PersistAcceptAnswer implements Stage
+     }
+ 
+     /**
+-     * The post must live in this topic's channel. One in another topic answers exactly like an unknown id: the 404 of
+-     * a missing message keyed by the requested id, so accepting is no probe for posts of topics the caller cannot see.
++     * The post must live in this topic's channel and be shown in it. One in another topic, or one withheld from the
++     * stream (pending, hidden), answers exactly like an unknown id: the 404 of a missing message keyed by the requested
++     * id, so accepting is no probe for posts the caller cannot see.
+      *
+      * @throws MessageNotFoundException
+      */
+     private function assertBelongsToTopic(ForumTopic $topic, Message $message, string $requested): void
+     {
+-        if (StoredValue::string($message->getAttribute('channel_id')) !== StoredValue::string($topic->getKey())) {
++        if (StoredValue::string($message->getAttribute('channel_id')) !== StoredValue::string($topic->getKey())
++            || $message->status->isHiddenFromStream()) {
+             throw MessageNotFoundException::forMessage("Unknown chatom message [{$requested}].");
+         }
+     }
+diff --git a/packages/forum/tests/Feature/ForumModerationTest.php b/packages/forum/tests/Feature/ForumModerationTest.php
+index 3ba179e2..3e39d29e 100644
+--- a/packages/forum/tests/Feature/ForumModerationTest.php
++++ b/packages/forum/tests/Feature/ForumModerationTest.php
+@@ -521,14 +521,15 @@ it('422s restoring a post that is not hidden', function (): void {
+         ->count())->toBe(0);
+ });
+ 
+-it('403s a restore from a member without the DeleteAnyMessage grant', function (): void {
++it('404s a restore from a member without the DeleteAnyMessage grant, who cannot see the hidden post', function (): void {
+     [$channelId, $firstMessageId] = openModTopic();
+ 
+     hidePost($firstMessageId, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
+ 
+     seatMember($channelId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148', MemberRole::Member);
+ 
+-    restorePost($firstMessageId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertStatus(403);
++    restorePost($firstMessageId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertNotFound()
++        ->assertJson(['code' => 'message_not_found']);
+ 
+     // Still hidden — the denied restore changed nothing.
+     expect(ForumMessage::query()->findOrFail($firstMessageId)->status)->toBe(MessageStatus::Hidden);
+diff --git a/packages/forum/tests/Feature/ForumReadStateTest.php b/packages/forum/tests/Feature/ForumReadStateTest.php
+index f1863eca..81cc72f0 100644
+--- a/packages/forum/tests/Feature/ForumReadStateTest.php
++++ b/packages/forum/tests/Feature/ForumReadStateTest.php
+@@ -6,6 +6,7 @@ use Chatom\Actors\Contracts\Actor;
+ use Chatom\Actors\Contracts\ActorProvider;
+ use Chatom\Configuration\Testing\ChatomConfig;
+ use Chatom\Forum\Internal\Models\ForumMember;
++use Chatom\Forum\Internal\Models\ForumMessage;
+ use Chatom\Forum\ReadState\Internal\Models\ForumTopicUserState;
+ use Chatom\Forum\ReadState\Internal\Persistence\ForumReadStateReadRepository;
+ use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionLevel;
+@@ -14,6 +15,7 @@ use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
+ use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
+ use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
+ use Chatom\Members\Enums\MemberRole;
++use Chatom\Messages\Enums\MessageStatus;
+ use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
+ use Illuminate\Database\Events\QueryExecuted;
+ use Illuminate\Foundation\Testing\RefreshDatabase;
+@@ -445,6 +447,34 @@ it('surfaces unread in viewer_state when posts exist past the viewers watermark'
+         ->and($state['read']['unread_count'])->toBe(2);
+ });
+ 
++it('counts no pending or hidden post in post numbers, and refuses one as a read target like a foreign post', function (): void {
++    [$channelId, , $slug] = openReadTopic();
++    $shown = postReadReply($channelId, 'post 2', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
++    $hidden = postReadReply($channelId, 'post 3', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
++    $pending = postReadReply($channelId, 'post 4', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
++    ForumMessage::query()->whereKey($hidden)->update(['status' => MessageStatus::Hidden->value]);
++    ForumMessage::query()->whereKey($pending)->update(['status' => MessageStatus::Pending->value]);
++    seatReader($channelId, '16f527f2-2123-88d1-43c3-d92dbc38ddc2');
++
++    $state = viewerStateForSlug(topicListFor('16f527f2-2123-88d1-43c3-d92dbc38ddc2'), $slug);
++
++    expect($state['read']['latest_post_number'])->toBe(2)
++        ->and($state['read']['unread_count'])->toBe(2);
++
++    foreach ([$hidden, $pending] as $withheld) {
++        markRead($slug, ['message_id' => $withheld], '16f527f2-2123-88d1-43c3-d92dbc38ddc2')
++            ->assertStatus(422)
++            ->assertJsonFragment(['pointer' => '#/message_id']);
++    }
++
++    markRead($slug, ['message_id' => $shown], '16f527f2-2123-88d1-43c3-d92dbc38ddc2')
++        ->assertOk()
++        ->assertJsonPath('data.last_seen_post_number', 2);
++    markRead($slug, ['post_number' => 4], '16f527f2-2123-88d1-43c3-d92dbc38ddc2')
++        ->assertOk()
++        ->assertJsonPath('data.last_seen_post_number', 2);
++});
++
+ it('marks a never-opened topic as new-since for the viewer', function (): void {
+     [$channelId, , $slug] = openReadTopic();
+     postReadReply($channelId, 'post 2', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
+diff --git a/packages/search/src/Internal/Drivers/DatabaseSearchDriver.php b/packages/search/src/Internal/Drivers/DatabaseSearchDriver.php
+index 78b2da49..1bcae297 100644
+--- a/packages/search/src/Internal/Drivers/DatabaseSearchDriver.php
++++ b/packages/search/src/Internal/Drivers/DatabaseSearchDriver.php
+@@ -6,6 +6,7 @@ namespace Chatom\Search\Internal\Drivers;
+ 
+ use Chatom\Capabilities\Contracts\Capabilities;
+ use Chatom\Messages\Contracts\SearchDriver;
++use Chatom\Messages\Enums\MessageStatus;
+ use Chatom\Messages\Models\Message;
+ use Chatom\Spaces\Contracts\SpaceDefinitions;
+ use Chatom\Spaces\Data\SpaceId;
+@@ -65,6 +66,8 @@ final readonly class DatabaseSearchDriver implements SearchDriver
+         $query = $model->newQuery()->where('channel_id', $channelId);
+         $query->getQuery()
+             ->whereNotNull('body')
++            // Pending and hidden messages are not in history, so they are no hit either.
++            ->whereNotIn('status', [MessageStatus::Pending->value, MessageStatus::Hidden->value])
+             // An explicit ESCAPE clause is mandatory: without it SQLite and
+             // PostgreSQL have no default LIKE escape character, so the `!`
+             // produced by escapeLike() would be matched literally and a body
+diff --git a/packages/search/src/Internal/Services/SearchService.php b/packages/search/src/Internal/Services/SearchService.php
+index 56520c1f..f9c37ee0 100644
+--- a/packages/search/src/Internal/Services/SearchService.php
++++ b/packages/search/src/Internal/Services/SearchService.php
+@@ -56,10 +56,12 @@ final readonly class SearchService
+         );
+ 
+         // A driver matches by ids (the database driver scans the default space's table): keep only messages of this
+-        // channel in its own space, so the same ids in another space yield no hit and reveal nothing.
++        // channel in its own space, so the same ids in another space yield no hit and reveal nothing, and none that
++        // history withholds (pending, hidden) — an external index may still hold them.
+         return $this->hydrate(results: $results, space: $space)
+             ->filter(static fn (Message $message): bool => $message->chatomSpaceId() === $channel->chatomSpaceId()
+-                && self::sameKey($message->getAttribute('channel_id'), $channelId))
++                && self::sameKey($message->getAttribute('channel_id'), $channelId)
++                && ! $message->status->isHiddenFromStream())
+             ->values();
+     }
+ 
+diff --git a/packages/search/tests/Feature/DatabaseSearchDriverTest.php b/packages/search/tests/Feature/DatabaseSearchDriverTest.php
+index 4d933bde..a7004cad 100644
+--- a/packages/search/tests/Feature/DatabaseSearchDriverTest.php
++++ b/packages/search/tests/Feature/DatabaseSearchDriverTest.php
+@@ -89,6 +89,18 @@ it('scopes the search to the given channel and ignores other channels', function
+         ->and($results)->toHaveCount(1);
+ });
+ 
++it('skips pending and hidden messages, as history does', function (): void {
++    $channel = searchChannel();
++
++    $shown = seedMessage($channel, 'secret phrase shown');
++    seedMessage($channel, 'secret phrase hidden')->forceFill(['status' => MessageStatus::Hidden])->save();
++    seedMessage($channel, 'secret phrase pending')->forceFill(['status' => MessageStatus::Pending])->save();
++
++    $results = searchDriver()->search((string) $channel->getKey(), 'secret phrase');
++
++    expect($results->pluck('id')->all())->toBe([$shown->getKey()]);
++});
++
+ it('skips messages with a null body', function (): void {
+     $channel = searchChannel();
+ 
+diff --git a/packages/search/tests/Feature/SearchHttpTest.php b/packages/search/tests/Feature/SearchHttpTest.php
+index 92695931..ed74ebd7 100644
+--- a/packages/search/tests/Feature/SearchHttpTest.php
++++ b/packages/search/tests/Feature/SearchHttpTest.php
+@@ -25,7 +25,7 @@ use Illuminate\Http\Request;
+  *   - GET channels/{channel}/search?q=...  (chatom.channels.search -> 200 collection)
+  *
+  * Search only requires the actor to be able to VIEW the channel (membership): a
+- * non-member gets 403 not_a_member, an unknown channel id 404 channel_not_found.
++ * non-member gets the 404 channel_not_found of an unknown channel id (visibility before ability).
+  * The DatabaseSearchDriver runs a channel-scoped, case-insensitive LIKE over
+  * message bodies and returns only the matching MessageResource rows; a blank /
+  * whitespace query yields an empty 200 collection (no error).
+@@ -214,6 +214,22 @@ it('scopes the search to the channel and ignores hits in other channels', functi
+         ->and($ids)->toHaveCount(1);
+ });
+ 
++it('returns no hidden or pending message, as history shows none of them', function (): void {
++    $channel = searchChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
++
++    $shown = searchSeedMessage($channel, 'secret phrase shown');
++    searchSeedMessage($channel, 'secret phrase hidden by a moderator')->forceFill(['status' => MessageStatus::Hidden])->save();
++    searchSeedMessage($channel, 'secret phrase held for approval')->forceFill(['status' => MessageStatus::Pending])->save();
++
++    $response = $this->getJson(
++        searchUrl('channels.search', ['channel' => $channel->getKey()]).'?q=secret+phrase',
++        searchHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
++    )->assertOk();
++
++    expect(collect($response->json('data'))->pluck('id')->all())->toBe([(string) $shown->getKey()])
++        ->and((string) $response->getContent())->not->toContain('hidden by a moderator')->not->toContain('held for approval');
++});
++
+ // ===========================================================================
+ // 3. blank / short query — empty 200 collection, no error
+ // ===========================================================================
+@@ -250,15 +266,15 @@ it('returns an empty 200 collection when the q parameter is absent', function ()
+ // 4. authorization — non-member 403 not_a_member, unknown channel 404
+ // ===========================================================================
+ 
+-it('403s not_a_member searching a channel the actor is not in', function (): void {
++it('404s channel_not_found searching a channel the actor is not in, as an unknown channel', function (): void {
+     $channel = searchChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+     searchSeedMessage($channel, 'secret keyword');
+ 
+     $this->getJson(
+         searchUrl('channels.search', ['channel' => $channel->getKey()]).'?q=secret',
+         searchHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
+-    )->assertStatus(403)
+-        ->assertJson(['code' => 'not_a_member']);
++    )->assertNotFound()
++        ->assertJson(['code' => 'channel_not_found']);
+ });
+ 
+ it('404s channel_not_found searching an unknown channel', function (): void {
+diff --git a/tests/Integration/Security/VisibilityOracleTest.php b/tests/Integration/Security/VisibilityOracleTest.php
+index a728449a..5b17c5c2 100644
+--- a/tests/Integration/Security/VisibilityOracleTest.php
++++ b/tests/Integration/Security/VisibilityOracleTest.php
+@@ -19,6 +19,8 @@ use Chatom\Mentions\Models\Mention;
+ use Chatom\Messages\Enums\MessageStatus;
+ use Chatom\Messages\Enums\MessageType;
+ use Chatom\Messages\Models\Message;
++use Chatom\Pins\Models\Pin;
++use Chatom\Reactions\Models\Reaction;
+ use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
+ use Illuminate\Foundation\Testing\RefreshDatabase;
+ use Illuminate\Http\Request;
+@@ -225,6 +227,21 @@ it('answers an upload to an invisible channel exactly like one to a missing chan
+         ->and(Storage::disk('local')->allFiles())->toBe([]);
+ });
+ 
++it('answers a pending or hidden message to its own author in its channel exactly like a missing one', function (string $method, string $route, string $key, array $body, MessageStatus $status): void {
++    $world = oracleWorld();
++    oracleSeat($world['channel'], ORACLE_MALLORY, MemberRole::Owner);
++    $world['message']->forceFill(['sender_id' => ORACLE_MALLORY, 'status' => $status])->save();
++    $id = (string) $world['message']->getKey();
++
++    $withheld = oracleShape(oracleCall($method, $route, $key, $id, $body), $id);
++
++    expect($withheld['status'])->toBe(404)
++        ->and($withheld)->toBe(oracleShape(oracleCall($method, $route, $key, ORACLE_MISSING, $body), ORACLE_MISSING))
++        ->and(Reaction::query()->count() + Pin::query()->count())->toBe(0)
++        ->and($world['message']->fresh()?->body)->toBe('private');
++})->with(array_filter(oracleEndpoints(), static fn (array $endpoint): bool => $endpoint[2] === 'message'))
++    ->with(['hidden' => [MessageStatus::Hidden], 'pending' => [MessageStatus::Pending]]);
++
+ it('keeps 403 for a visible channel whose action the actor lacks', function (string $method, string $route, array $body): void {
+     $world = oracleWorld();
+     oracleSeat($world['channel'], ORACLE_MALLORY, MemberRole::Member);
+@@ -292,6 +309,46 @@ it('lists no forum topic its viewer may not open', function (): void {
+         ->and($feed(ORACLE_MALLORY))->toBe([]);
+ });
+ 
++it('answers a pending or hidden post to a member who may not moderate it exactly like a missing one', function (string $method, string $route, string $key, array $body, string $actor, int $expected, MessageStatus $status): void {
++    $world = oracleForum();
++    $post = ForumMessage::query()->findOrFail($world['id']);
++    oracleSeat(ForumChannel::query()->findOrFail($post->channel_id), ORACLE_MALLORY, MemberRole::Member, ForumMember::class);
++    $post->forceFill(['status' => $status])->save();
++    $call = static fn (string $id): TestResponse => test()->json(
++        $method,
++        route('chatom.'.$route, [$key => $key === 'slug' ? $world['slug'] : $id, 'space' => 'forum']),
++        array_map(static fn (mixed $value): mixed => $value === '<post>' ? $id : $value, $body),
++        ['X-Chatom-Actor' => $actor],
++    );
++
++    $withheld = oracleShape($call($world['id']), $world['id']);
++
++    expect($withheld['status'])->toBe($expected)
++        ->and($withheld)->toBe(oracleShape($call(ORACLE_MISSING), ORACLE_MISSING));
++})->with([
++    'vote' => ['POST', 'forum.messages.vote', 'id', ['value' => 1], ORACLE_MALLORY, 404],
++    'flag' => ['POST', 'forum.messages.flag', 'id', ['reason' => 'Report'], ORACLE_MALLORY, 404],
++    'hide' => ['POST', 'forum.messages.hide', 'id', ['revision' => 1], ORACLE_MALLORY, 404],
++    'restore' => ['POST', 'forum.messages.restore', 'id', ['revision' => 1], ORACLE_MALLORY, 404],
++    'mark read' => ['POST', 'forum.topics.read', 'slug', ['message_id' => '<post>'], ORACLE_MALLORY, 422],
++    'accept answer' => ['POST', 'forum.topics.accept', 'slug', ['message_id' => '<post>'], ORACLE_ALICE, 404],
++])->with(['hidden' => [MessageStatus::Hidden], 'pending' => [MessageStatus::Pending]]);
++
++it('lets a moderator act on a hidden post: flag, restore', function (): void {
++    $world = oracleForum();
++    ForumMessage::query()->whereKey($world['id'])->update(['status' => MessageStatus::Hidden->value]);
++    $call = static fn (string $route, array $body): TestResponse => test()->postJson(
++        route('chatom.'.$route, ['id' => $world['id'], 'space' => 'forum']),
++        $body,
++        ['X-Chatom-Actor' => ORACLE_ALICE],
++    );
++
++    $call('forum.messages.flag', ['reason' => 'Report'])->assertCreated();
++    $call('forum.messages.restore', ['revision' => ForumMessage::query()->findOrFail($world['id'])->revision])->assertOk();
++
++    expect(ForumMessage::query()->findOrFail($world['id'])->status)->toBe(MessageStatus::Sent);
++});
++
+ it('searches a channel of another space in that space only, never in a private channel with the same ids', function (): void {
+     ['channel' => $channel, 'message' => $message] = oracleWorld();
+     // Mallory's forum twin holds a post with the private message's id as well.
+diff --git a/tests/Integration/Security/authorization-matrix.php b/tests/Integration/Security/authorization-matrix.php
+index 2abb4bfe..cbfb8ebc 100644
+--- a/tests/Integration/Security/authorization-matrix.php
++++ b/tests/Integration/Security/authorization-matrix.php
+@@ -99,6 +99,14 @@ foreach ($rows as $index => $current) {
+             'http' => 'deny:'.$code,
+         ];
+     }
++
++    // The restore fixture's post is hidden: over HTTP only a moderator of its channel sees it, any other seat gets the
++    // 404 of a missing post.
++    if ($current['op'] === 'forum.restore-post') {
++        foreach (['guest', 'member', 'muted'] as $role) {
++            $rows[$index]['expect'][$role] = ['php' => $current['expect'][$role], 'http' => 'deny:message_not_found'];
++        }
++    }
+ }
+ 
+ return $rows;
