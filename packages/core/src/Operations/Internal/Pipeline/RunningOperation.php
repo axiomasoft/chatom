@@ -15,6 +15,7 @@ use Chatom\Operations\Pipeline\Phase;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 
 /**
  * The runner's own context object: the OperationContext stages see, plus the bookkeeping only the runner
@@ -30,6 +31,14 @@ final class RunningOperation implements OperationContext
 
     /** @var array<class-string, object> */
     private array $facts = [];
+
+    /**
+     * Each fact's identity when it was put, like the command's baseline: the blackboard is write-once, and a later
+     * stage may not retarget a fact in place either (a tag of a resolved taxonomy, the row a Persist stage wrote).
+     *
+     * @var array<class-string, array<string, string|int|null>>
+     */
+    private array $factBaselines = [];
 
     private bool $changed = true;
 
@@ -146,6 +155,14 @@ final class RunningOperation implements OperationContext
         if ($changed !== []) {
             throw $this->violation('PIPELINE_IDENTITY_CHANGED altered the identity of the command in place ['.implode(', ', $changed).']');
         }
+
+        foreach ($this->facts as $class => $fact) {
+            $changed = $this->changedKeys($this->factBaselines[$class] ?? [], $this->identityOf($fact));
+
+            if ($changed !== []) {
+                throw $this->violation('PIPELINE_IDENTITY_CHANGED altered the fact ['.$class.'] in place ['.implode(', ', $changed).']');
+            }
+        }
     }
 
     public function put(object $fact): void
@@ -155,6 +172,7 @@ final class RunningOperation implements OperationContext
         }
 
         $this->facts[$fact::class] = $fact;
+        $this->factBaselines[$fact::class] = $this->identityOf($fact);
     }
 
     public function get(string $fact): object
@@ -221,16 +239,20 @@ final class RunningOperation implements OperationContext
     }
 
     /**
-     * A core command's identity() and target space; for a plugin command, which declares none, its actor and model
-     * properties. Actors become their refs, models their class, connection and key.
+     * A core command's identity() and target space; a model fact's own key; for a plugin command or another fact, which
+     * declare none, the actors, models and collections among its properties (readonly scalars and arrays cannot change
+     * in place). Actors become their refs, models their class, connection and key, a collection the list of its items.
      *
      * @return array<string, string|int|null>
      */
-    private function identityOf(object $command): array
+    private function identityOf(object $subject): array
     {
-        $values = $command instanceof OperationCommand
-            ? ['@space' => $command->targetSpace(), ...$command->identity()]
-            : array_filter(get_object_vars($command), static fn (mixed $value): bool => $value instanceof Actor || $value instanceof ActorRef || $value instanceof Model);
+        $values = match (true) {
+            $subject instanceof OperationCommand => ['@space' => $subject->targetSpace(), ...$subject->identity()],
+            $subject instanceof Model => ['@model' => $subject],
+            default => array_filter(get_object_vars($subject), static fn (mixed $value): bool => $value instanceof Actor
+                || $value instanceof ActorRef || $value instanceof Model || $value instanceof Collection),
+        };
 
         $identity = [];
 
@@ -249,6 +271,10 @@ final class RunningOperation implements OperationContext
 
         if ($value instanceof Model) {
             return 'model:'.$value::class.'@'.($value->getConnectionName() ?? '').'#'.Values::string($value->getKey());
+        }
+
+        if ($value instanceof Collection) {
+            return 'list:'.implode(',', $value->map(fn (mixed $item): string => (string) $this->identityValue($item))->all());
         }
 
         return is_string($value) || is_int($value) || $value === null ? $value : get_debug_type($value);

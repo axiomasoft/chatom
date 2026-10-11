@@ -13,6 +13,7 @@ use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Internal\Pipeline\Facts\ModeratedPost;
+use Chatom\Forum\Internal\Pipeline\Facts\ResolvedTaxonomy;
 use Chatom\Forum\Internal\Pipeline\Facts\SubscriptionDeleted;
 use Chatom\Forum\Internal\Services\ForumOperations;
 use Chatom\Forum\Moderation\Internal\Data\FlagPostCommand;
@@ -29,6 +30,7 @@ use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionLevel;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
 use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
 use Chatom\Forum\Subscriptions\Internal\Services\ForumSubscriptionTargetValidator;
+use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
 use Chatom\Forum\Topics\Internal\Data\AcceptAnswerCommand;
 use Chatom\Forum\Topics\Internal\Data\CreateTopicCommand;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
@@ -43,7 +45,9 @@ use Chatom\Messages\Models\Message;
 use Chatom\Operations\Contracts\Operations;
 use Chatom\Operations\Exceptions\PipelineViolationException;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
+use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
+use Chatom\Operations\Pipeline\Stage;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\SpaceRegistry;
@@ -476,6 +480,36 @@ it('refuses a vote, flag or flag resolution whose target a stage retargets in pl
         ->and(ForumFlag::query()->findOrFail($otherFlag->getKey())->getAttribute('resolved_at'))->toBeNull();
 })->with([ForumPlugin::CAST_VOTE, ForumPlugin::CAST_VOTE.' with its channel', ForumPlugin::FLAG_POST, ForumPlugin::RESOLVE_FLAG])->with(['validate', 'reauthorize']);
 
+it('refuses a mark-read whose channel a stage swaps in place after Reauthorize', function (): void {
+    ['channel' => $channel, 'member' => $member, 'owner' => $owner] = forumOpsFixture();
+    $other = forumOps()->runFor(ForumTopic::class, ForumPlugin::CREATE_TOPIC, $owner, new CreateTopicCommand(title: 'Other topic', author: $owner, body: 'elsewhere'));
+    PipelineTesting::stage(app(), StageDefinition::make('test.retarget')->for(ForumPlugin::MARK_READ)->in(Phase::Reauthorize)->after('forum.reauthorize-read')->handledBy(RaceForumHook::class));
+    ChatomConfig::override([]);
+    RaceForumHook::$work = static fn () => $channel->setAttribute('id', $other->channel_id);
+    $before = forumOpsRows();
+
+    expect(fn () => forumOps()->run(ForumPlugin::MARK_READ, $member, new MarkTopicReadCommand($channel, $member)))
+        ->toThrow(PipelineViolationException::class, 'altered the identity of the command in place [channel]')
+        ->and(forumOpsRows())->toBe($before);
+});
+
+it('refuses a topic whose resolved taxonomy a stage alters in place after Reauthorize', function (string $tamper): void {
+    $author = forumOpsActor('11111111-1111-4111-8111-111111111111');
+    $open = ForumTag::query()->create(['slug' => 'open', 'title' => 'Open', 'type' => 'facet', 'is_restricted' => false]);
+    $restricted = ForumTag::query()->create(['slug' => 'staff', 'title' => 'Staff', 'type' => 'facet', 'is_restricted' => true]);
+    PipelineTesting::stage(app(), StageDefinition::make('test.tamper')->for(ForumPlugin::CREATE_TOPIC)->in(Phase::Reauthorize)->after('forum.reauthorize-create-topic')->handledBy(ForumContextHook::class));
+    ChatomConfig::override([]);
+    ForumContextHook::$work = static function (OperationContext $context) use ($tamper, $restricted): void {
+        $tags = $context->get(ResolvedTaxonomy::class)->tags;
+        $tamper === 'push' ? $tags->push($restricted) : $tags->first()?->setAttribute('id', $restricted->getKey());
+    };
+    $before = forumOpsRows();
+
+    expect(fn () => forumOps()->run(ForumPlugin::CREATE_TOPIC, $author, new CreateTopicCommand(title: 'Tagged', author: $author, body: 'post', tagSlugs: [(string) $open->slug])))
+        ->toThrow(PipelineViolationException::class, 'altered the fact ['.ResolvedTaxonomy::class.'] in place [tags]')
+        ->and(forumOpsRows())->toBe($before);
+})->with(['push', 'retarget']);
+
 it('refuses a forum command replaced by a stage of another plugin', function (): void {
     ['channel' => $channel, 'message' => $message, 'member' => $member] = forumOpsFixture();
     PipelineTesting::stage(app(), StageDefinition::make('test.foreign-rewrite')->for(ForumPlugin::CAST_VOTE)->in(Phase::Validate)->handledBy(ForumForeignRewriteStage::class));
@@ -486,3 +520,16 @@ it('refuses a forum command replaced by a stage of another plugin', function ():
         ->toThrow(PipelineViolationException::class, 'only the owning plugin may')
         ->and(forumOpsRows())->toBe($before);
 });
+
+/** A test stage that runs a closure against the live operation context (facts included). */
+final class ForumContextHook implements Stage
+{
+    public static ?Closure $work = null;
+
+    public function handle(OperationContext $context): void
+    {
+        if (self::$work instanceof Closure) {
+            (self::$work)($context);
+        }
+    }
+}
