@@ -47,8 +47,12 @@ final readonly class ForumVoteAuthorization
      */
     public function canVote(Channel $channel, Actor $actor, bool $locked = false): bool
     {
-        if ($locked && ! $this->guard->lockSeat(channel: $channel, actor: $actor)) {
-            return false;
+        if ($locked) {
+            if (! $this->guard->lockedAllows(channel: $channel, actor: $actor, action: ChannelAction::InteractWithExtension, write: true)) {
+                return false;
+            }
+        } else {
+            $this->guard->assertOpen($channel, write: true);
         }
 
         return $this->authorization->can(

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Channels\Contracts\ChannelLookup;
+use Chatom\Channels\Exceptions\ChannelArchivedException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Forum\ForumPlugin;
@@ -279,4 +280,33 @@ it('refuses a topic whose tag became restricted after Authorize, leaving nothing
         title: 'Tagged', author: $author, body: 'post', tagSlugs: ['open'],
     )))->toThrow(HttpException::class, 'manage-tags grant')
         ->and(raceForumRows())->toBe($before);
+});
+
+it('refuses a vote whose topic is archived after Authorize, leaving nothing', function (): void {
+    $fixture = raceForumTopic();
+    raceForumHook(ForumPlugin::CAST_VOTE, Phase::Validate, static fn () => raceForumCompetitor()->table($fixture['channel']->getTable())
+        ->where('id', $fixture['channel']->getKey())->update(['archived_at' => now()]));
+    $before = raceForumRows();
+
+    expect(fn () => raceForumRun(ForumPlugin::CAST_VOTE, $fixture))->toThrow(ChannelArchivedException::class)
+        ->and(raceForumRows())->toBe($before);
+});
+
+it('decides on the locked seat even inside a transaction that read the seat before a demotion committed', function (): void {
+    $fixture = raceForumTopic();
+    $db = raceForumDb();
+    $db->beginTransaction();
+
+    try {
+        // The enclosing transaction's first plain read: under MySQL REPEATABLE READ it fixes the snapshot here.
+        $db->table((new ForumMember)->getTable())->where('actor_id', $fixture['member']->getChatomId())->first();
+        raceForumCompetitor()->table((new ForumMember)->getTable())
+            ->where('channel_id', $fixture['channel']->getKey())->where('actor_id', $fixture['member']->getChatomId())
+            ->update(['channel_role' => MemberRole::Guest->value]);
+
+        expect(fn () => raceForumRun(ForumPlugin::CAST_VOTE, $fixture))->toThrow(ActionNotAllowedException::class)
+            ->and(ForumMessageVote::query()->count())->toBe(0);
+    } finally {
+        $db->rollBack();
+    }
 });

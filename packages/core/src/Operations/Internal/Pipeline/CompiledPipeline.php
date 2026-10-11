@@ -13,11 +13,13 @@ final readonly class CompiledPipeline
     /**
      * @param  list<CompiledStage>  $stages  phase order, then compiled order within the phase
      * @param  class-string<ReceiptStrategy|PublicReceiptPolicy>|null  $receipts
+     * @param  string|null  $owner  plugin id of a plugin operation
      */
     public function __construct(
         public string $operation,
         public array $stages,
         public ?string $receipts,
+        public ?string $owner = null,
     ) {}
 
     /** @return list<CompiledStage> */

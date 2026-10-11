@@ -48,9 +48,18 @@ final readonly class EditMessageInput implements OperationCommand
         return $this->space;
     }
 
+    /**
+     * The stored document is evidence, not payload: it is the only source of unknown nodes an edit may keep, so a
+     * normalized copy that brings another one would let the final ValidateEdit accept an injected node.
+     */
     public function identity(): array
     {
-        return ['actor' => $this->actor, 'channel' => $this->channelId, 'message' => $this->messageId];
+        return [
+            'actor' => $this->actor,
+            'channel' => $this->channelId,
+            'message' => $this->messageId,
+            'stored' => $this->stored instanceof MessageDocument ? hash('sha256', json_encode($this->stored->toArray(), JSON_THROW_ON_ERROR)) : null,
+        ];
     }
 
     public function forOperation(Message $message, Actor $actor, string $space): self

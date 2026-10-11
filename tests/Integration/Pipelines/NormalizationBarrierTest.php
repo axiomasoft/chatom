@@ -182,6 +182,19 @@ it('refuses a normalized edit that targets another message', function (): void {
         ->and(DB::table('chatom_messages')->where('id', $other->getKey())->value('body'))->toBe('other');
 });
 
+it('refuses a normalized edit that brings its own stored document', function (): void {
+    $channel = barrierChannel(barrierAlice());
+    $mine = barrierSend($channel, 'mine');
+    barrierRewrite(static fn (EditMessageInput $in): EditMessageInput => new EditMessageInput(
+        body: $in->body, content: $in->content, expectedRevision: $in->expectedRevision, messageId: $in->messageId,
+        channelId: $in->channelId, space: $in->space, actor: $in->actor, attributes: $in->attributes, stored: MessageDocument::fromPlainText('forged'),
+    ), 'message.edit');
+
+    expect(fn () => app(MessageService::class)->edit($mine, EditMessageInput::forMessage($mine, body: 'edited'), barrierAlice()))
+        ->toThrow(PipelineViolationException::class, 'PIPELINE_IDENTITY_CHANGED changed the identity of the command [stored]')
+        ->and(DB::table('chatom_messages')->where('id', $mine->getKey())->value('body'))->toBe('mine');
+});
+
 it('rejects a normalization that lengthens the document past the limit before the final checks', function (): void {
     $channel = barrierChannel(barrierAlice());
     barrierRewrite(static fn (SendMessageInput $in): SendMessageInput => $in->with(content: MessageDocument::fromPlainText(str_repeat('x', 4001))));

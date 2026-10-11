@@ -104,7 +104,7 @@ final readonly class OperationRunner
                 continue;
             }
 
-            $this->executeStage($stage, $operation);
+            $this->executeStage($stage, $operation, $pipeline);
         }
     }
 
@@ -116,7 +116,7 @@ final readonly class OperationRunner
             }
 
             try {
-                $this->executeStage($stage, $operation);
+                $this->executeStage($stage, $operation, $pipeline);
             } catch (Throwable $exception) {
                 try {
                     $this->observer->afterCommitFailed($operation, $stage->id, $exception);
@@ -127,9 +127,10 @@ final readonly class OperationRunner
         }
     }
 
-    private function executeStage(CompiledStage $stage, RunningOperation $operation): void
+    private function executeStage(CompiledStage $stage, RunningOperation $operation, CompiledPipeline $pipeline): void
     {
-        $operation->enter($stage->phase, $stage->id);
+        // A plugin operation's command has no identity contract core can check: only its own plugin may normalize it.
+        $operation->enter($stage->phase, $stage->id, mayReplace: $pipeline->owner === null || $stage->owner === $pipeline->owner);
         $connection = $operation->connection();
         $level = $this->transactions->level($connection);
 

@@ -12,6 +12,7 @@ use Chatom\Forum\Moderation\Internal\Data\HidePostCommand;
 use Chatom\Forum\Moderation\Internal\Data\ResolveFlagCommand;
 use Chatom\Forum\Moderation\Internal\Data\RestorePostCommand;
 use Chatom\Forum\Moderation\Internal\Services\ForumModerationAuthorization;
+use Chatom\Messages\Models\Message;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use InvalidArgumentException;
@@ -34,8 +35,8 @@ final readonly class AuthorizeModeration implements Stage
 
         match (true) {
             $command instanceof FlagPostCommand => $this->flag($context, $command),
-            $command instanceof HidePostCommand => $this->moderate($context, $command->actor, $command->channel),
-            $command instanceof RestorePostCommand => $this->moderate($context, $command->actor, $command->channel),
+            $command instanceof HidePostCommand => $this->moderate($context, $command->actor, $command->channel, $command->message),
+            $command instanceof RestorePostCommand => $this->moderate($context, $command->actor, $command->channel, $command->message),
             $command instanceof ResolveFlagCommand => $this->moderate($context, $command->resolver, $command->channel),
             default => throw new InvalidArgumentException('Unexpected moderation command '.$command::class.'.'),
         };
@@ -44,12 +45,17 @@ final readonly class AuthorizeModeration implements Stage
     private function flag(OperationContext $context, FlagPostCommand $command): void
     {
         $this->guard->assertActsAs($context, $command->flagger);
+        $this->guard->assertInChannel($command->message, 'channel_id', $command->channel);
         $this->guard->assertAllowed($this->authorization->canFlag(channel: $command->channel, actor: $command->flagger, locked: $this->guard->locked($context)));
     }
 
-    private function moderate(OperationContext $context, Actor $actor, Channel $channel): void
+    private function moderate(OperationContext $context, Actor $actor, Channel $channel, ?Message $message = null): void
     {
         $this->guard->assertActsAs($context, $actor);
+
+        if ($message instanceof Message) {
+            $this->guard->assertInChannel($message, 'channel_id', $channel);
+        }
         $this->guard->assertAllowed($this->authorization->canModerate(channel: $channel, actor: $actor, locked: $this->guard->locked($context)));
     }
 }

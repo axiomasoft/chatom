@@ -92,8 +92,12 @@ final readonly class ForumTopicAuthorization
      */
     public function canAcceptAnswer(Channel $channel, Actor $actor, bool $locked = false): bool
     {
-        if ($locked && ! $this->guard->lockSeat(channel: $channel, actor: $actor)) {
-            return false;
+        if ($locked) {
+            if (! $this->guard->lockedAllows(channel: $channel, actor: $actor, action: ForumAction::AcceptAnswer, write: true)) {
+                return false;
+            }
+        } else {
+            $this->guard->assertOpen($channel, write: true);
         }
 
         $space = $this->spaceOf($channel);

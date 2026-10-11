@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Channels\Contracts\ChannelLookup;
+use Chatom\Channels\Exceptions\ChannelArchivedException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Testing\ChatomConfig;
@@ -37,9 +38,13 @@ use Chatom\Members\Enums\MemberRole;
 use Chatom\Messages\Contracts\MessageLookup;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Models\Message;
+use Chatom\Operations\Exceptions\PipelineViolationException;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
+use Chatom\Operations\Pipeline\Phase;
+use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Testkit\Internal\Actors\TestActor;
+use Chatom\Testkit\PipelineTesting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -350,4 +355,51 @@ it('retains refusal of a topic subscription without an explicit space', function
         null,
     ))->toThrow(TypeError::class)
         ->and(ForumSubscription::query()->count())->toBe(0);
+});
+
+it('refuses a vote or a flag on a post of another channel than the one it is authorized on', function (): void {
+    ['channel' => $channel, 'owner' => $owner, 'member' => $member] = forumOpsFixture();
+    $other = forumOps()->runFor(ForumTopic::class, ForumPlugin::CREATE_TOPIC, $owner, new CreateTopicCommand(title: 'Other topic', author: $owner, body: 'elsewhere'));
+    $foreign = app(MessageLookup::class)->find((string) $other->first_message_id, 'forum');
+    assert($foreign instanceof Message);
+    $before = forumOpsRows();
+
+    expect(fn () => forumOps()->run(ForumPlugin::CAST_VOTE, $member, new CastVoteCommand($foreign, $channel, $member, 1)))->toThrow(ActionNotAllowedException::class)
+        ->and(fn () => forumOps()->run(ForumPlugin::FLAG_POST, $member, new FlagPostCommand($foreign, $channel, $member, 'spam')))->toThrow(ActionNotAllowedException::class)
+        ->and(forumOpsRows())->toBe($before);
+});
+
+it('refuses an accepted answer whose topic is not the topic of the authorized channel', function (): void {
+    ['channel' => $channel, 'message' => $message, 'owner' => $owner, 'member' => $member] = forumOpsFixture();
+    $other = forumOps()->runFor(ForumTopic::class, ForumPlugin::CREATE_TOPIC, $owner, new CreateTopicCommand(title: 'Other topic', author: $owner, body: 'elsewhere'));
+    $before = forumOpsRows();
+
+    expect(fn () => forumOps()->run(ForumPlugin::ACCEPT_ANSWER, $member, new AcceptAnswerCommand($other, $channel, (string) $message->getKey(), $member)))
+        ->toThrow(ActionNotAllowedException::class)
+        ->and(forumOpsRows())->toBe($before);
+});
+
+it('refuses votes and accepted answers in an archived topic but still takes a flag', function (): void {
+    ['topic' => $topic, 'channel' => $channel, 'message' => $message, 'member' => $member] = forumOpsFixture();
+    $channel->forceFill(['archived_at' => now()])->save();
+    $before = forumOpsRows();
+
+    expect(fn () => forumOps()->run(ForumPlugin::CAST_VOTE, $member, new CastVoteCommand($message, $channel, $member, 1)))->toThrow(ChannelArchivedException::class)
+        ->and(fn () => forumOps()->run(ForumPlugin::ACCEPT_ANSWER, $member, new AcceptAnswerCommand($topic, $channel, (string) $message->getKey(), $member)))->toThrow(ChannelArchivedException::class)
+        ->and(forumOpsRows())->toBe($before);
+
+    forumOps()->run(ForumPlugin::FLAG_POST, $member, new FlagPostCommand($message, $channel, $member, 'spam'));
+
+    expect(ForumFlag::query()->count())->toBe(1);
+});
+
+it('refuses a forum command replaced by a stage of another plugin', function (): void {
+    ['channel' => $channel, 'message' => $message, 'member' => $member] = forumOpsFixture();
+    PipelineTesting::stage(app(), StageDefinition::make('test.foreign-rewrite')->for(ForumPlugin::CAST_VOTE)->in(Phase::Validate)->handledBy(ForumForeignRewriteStage::class));
+    ChatomConfig::override([]);
+    $before = forumOpsRows();
+
+    expect(fn () => forumOps()->run(ForumPlugin::CAST_VOTE, $member, new CastVoteCommand($message, $channel, $member, 1)))
+        ->toThrow(PipelineViolationException::class, 'only the owning plugin may')
+        ->and(forumOpsRows())->toBe($before);
 });

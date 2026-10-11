@@ -14,6 +14,7 @@ final readonly class CompiledStage
      * @param  class-string<Stage>  $handler
      * @param  list<string>  $channelTypes
      * @param  list<string>  $spaces
+     * @param  string|null  $owner  plugin id of a contributed stage, when the plugin is known
      */
     public function __construct(
         public string $id,
@@ -24,5 +25,6 @@ final readonly class CompiledStage
         public array $channelTypes,
         public array $spaces,
         public bool $core,
+        public ?string $owner = null,
     ) {}
 }

@@ -73,6 +73,7 @@ final class PipelineCompiler
                         channelTypes: $definition->channelTypes,
                         spaces: $definition->spaces,
                         core: str_starts_with($definition->id, 'core.'),
+                        owner: $stageOwners[$definition->id] ?? null,
                     );
                 }
             }
@@ -81,7 +82,7 @@ final class PipelineCompiler
                 $this->checkPluginOperation($operation->id, $operation->owner, $stages, $stageOwners);
             }
 
-            $pipelines[$operation->id] = new CompiledPipeline($operation->id, $stages, $operation->receipts);
+            $pipelines[$operation->id] = new CompiledPipeline($operation->id, $stages, $operation->receipts, $operation->owner);
         }
 
         $this->throwProblems();

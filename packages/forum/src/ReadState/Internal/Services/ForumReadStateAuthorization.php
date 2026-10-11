@@ -41,8 +41,12 @@ final readonly class ForumReadStateAuthorization
      */
     public function canRead(Channel $channel, Actor $actor, bool $locked = false): bool
     {
-        if ($locked && ! $this->guard->lockSeat(channel: $channel, actor: $actor)) {
-            return false;
+        if ($locked) {
+            if (! $this->guard->lockedAllows(channel: $channel, actor: $actor, action: null, write: false)) {
+                return false;
+            }
+        } else {
+            $this->guard->assertOpen($channel, write: false);
         }
 
         $space = $this->spaceOf($channel);

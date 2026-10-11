@@ -81,7 +81,8 @@ final readonly class ForumSubscriptionTargetValidator
 
     /**
      * A topic target must resolve to an existing topic AND the subscriber must be a
-     * member of its channel — you cannot watch a topic you may not participate in.
+     * member of its channel — you cannot watch a topic you may not participate in. Both
+     * failures answer with the same 422, so the response does not tell a private topic exists.
      *
      * @throws ValidationException
      */
@@ -92,18 +93,15 @@ final readonly class ForumSubscriptionTargetValidator
         $this->assertExists(exists: $topic instanceof ForumTopic);
 
         $channel = $locked ? ForumChannel::query()->whereKey($channelId)->first() : null;
-        $member = (! $locked || ($channel instanceof Channel && $this->guard->lockSeat(channel: $channel, actor: $subscriber)))
+        $member = (! $locked || ($channel instanceof Channel && $this->guard->lockedAllows(channel: $channel, actor: $subscriber, action: null, write: false)))
             && $this->authorization->memberOf(
                 ChannelId::from($channelId),
                 $this->actors->refOf($subscriber),
                 SpaceId::from($space ?? throw new TypeError('A topic subscription requires an explicit space.')),
             ) instanceof MemberView;
 
-        if (! $member) {
-            throw ValidationException::withMessages([
-                'target_id' => ['You must be a member of the topic to subscribe to it.'],
-            ]);
-        }
+        // A topic the subscriber cannot see answers like a missing one: the same 422 body, no existence oracle.
+        $this->assertExists(exists: $member);
     }
 
     /**

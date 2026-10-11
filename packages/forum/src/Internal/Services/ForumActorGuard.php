@@ -7,23 +7,32 @@ namespace Chatom\Forum\Internal\Services;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
+use Chatom\Channels\ChannelTypeRegistry;
+use Chatom\Channels\Contracts\GrantableAction;
+use Chatom\Channels\Exceptions\ChannelArchivedException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Forum\Internal\Models\ForumMember;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * Operations::run() is public, so the principal named inside a command must be the actor the operation runs as.
  * Every forum Authorize stage starts here, which keeps the grant checks below it about one and the same person.
  *
- * The same stages run again in Reauthorize, inside the space transaction, after this guard locks the channel row and
- * then the actor's seat — the order of every core membership and channel transition — so a revoke, mute, role change
- * or delete that commits before the lock is seen, and one that comes later waits for this operation.
+ * The same stages run again in Reauthorize, inside the space transaction, where this guard locks the channel row and
+ * then the actor's seat and decides on those rows (lockedAllows), so a revoke, mute, role change, archive or delete
+ * that commits before the lock is seen, and one that comes later waits for this operation.
  */
 final readonly class ForumActorGuard
 {
-    public function __construct(private ActorDirectory $actors) {}
+    public function __construct(
+        private ActorDirectory $actors,
+        private ChannelTypeRegistry $types,
+    ) {}
 
     /** @throws ActionNotAllowedException */
     public function assertActsAs(OperationContext $context, Actor $principal): void
@@ -41,32 +50,73 @@ final readonly class ForumActorGuard
         }
     }
 
+    /**
+     * Operations::run() takes the target row and its channel separately: a post, topic or flag of another channel
+     * would be authorized against one channel and written to another.
+     *
+     * @throws ActionNotAllowedException
+     */
+    public function assertInChannel(Model $row, string $column, Channel $channel): void
+    {
+        $this->assertAllowed(StoredValue::string($row->getAttribute($column)) === StoredValue::string($channel->getKey()));
+    }
+
     public function locked(OperationContext $context): bool
     {
         return $context->phase() === Phase::Reauthorize;
     }
 
     /**
-     * Reauthorize: lock the channel row, then the actor's active seat, and say whether that seat still exists. The
-     * caller then repeats its Authorize decision: with these rows locked, a concurrent transition has either committed
-     * (and is seen) or waits until this operation commits.
+     * The lifecycle rule every forum decision applies to the channel row it has: a deleted channel admits nothing, an
+     * archived one no content write (votes, accepted answers), like core's read-only archive.
+     *
+     * @throws ActionNotAllowedException|ChannelArchivedException
      */
-    public function lockSeat(Channel $channel, Actor $actor): bool
+    public function assertOpen(Channel $channel, bool $write): void
     {
-        // Including a soft-deleted channel, like the Authorize decision (Authorizer::can) this one repeats.
+        $this->assertAllowed(! $channel->trashed());
+
+        if ($write && $channel->getAttribute('archived_at') !== null) {
+            $id = StoredValue::string($channel->getKey());
+
+            throw ChannelArchivedException::forMessage("Chatom channel [{$id}] is archived.", ['channel_id' => $id]);
+        }
+    }
+
+    /**
+     * Reauthorize: lock the channel row, then the actor's seat — the order of every core membership and channel
+     * transition — and decide on those rows as they are now: the lifecycle rule, an active seat, and for an action
+     * no mute and the role's grant on the channel type (the rules of Authorizer::can). No plain read is trusted
+     * here: inside an enclosing REPEATABLE READ transaction it could return a snapshot older than the lock.
+     */
+    public function lockedAllows(Channel $channel, Actor $actor, ?GrantableAction $action, bool $write): bool
+    {
         $locked = $channel->newQuery()->withTrashed()->whereKey($channel->getKey())->lockForUpdate()->first();
 
         if (! $locked instanceof Channel) {
             return false;
         }
 
+        $this->assertOpen($locked, $write);
         $ref = $this->actors->refOf($actor);
-
-        return ForumMember::query()
+        $seat = ForumMember::query()
             ->where('channel_id', $locked->getKey())
             ->where('actor_type', $ref->type)->where('actor_id', $ref->id)
             ->whereNull('left_at')
             ->lockForUpdate()
-            ->first() instanceof ChannelMember;
+            ->first();
+
+        if (! $seat instanceof ChannelMember) {
+            return false;
+        }
+
+        if (! $action instanceof GrantableAction) {
+            return true;
+        }
+
+        $mutedUntil = $seat->muted_until;
+
+        return ! ($mutedUntil instanceof Carbon && $mutedUntil->isFuture())
+            && $this->types->get(StoredValue::string($locked->getAttribute('type')))->allows(role: $seat->channel_role, action: $action);
     }
 }

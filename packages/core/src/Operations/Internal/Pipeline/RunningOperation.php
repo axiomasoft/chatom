@@ -33,6 +33,8 @@ final class RunningOperation implements OperationContext
 
     private bool $finished = false;
 
+    private bool $mayReplace = true;
+
     public function __construct(private readonly OperationStart $start)
     {
         $this->command = $start->command;
@@ -93,6 +95,10 @@ final class RunningOperation implements OperationContext
     {
         if ($this->finished || ! $this->phase->mayReplaceCommand()) {
             throw $this->violation("replaced the command in phase [{$this->phase->value}]; only prepare and validate may");
+        }
+
+        if (! $this->mayReplace) {
+            throw $this->violation('PIPELINE_IDENTITY_CHANGED replaced the command of a plugin operation; only the owning plugin may');
         }
 
         if ($command::class !== $this->command::class) {
@@ -161,10 +167,11 @@ final class RunningOperation implements OperationContext
     }
 
     /** @internal runner bookkeeping */
-    public function enter(Phase $phase, string $stage): void
+    public function enter(Phase $phase, string $stage, bool $mayReplace = true): void
     {
         $this->phase = $phase;
         $this->stage = $stage;
+        $this->mayReplace = $mayReplace;
     }
 
     /** @internal runner bookkeeping: the command and the change flag are frozen from here on */

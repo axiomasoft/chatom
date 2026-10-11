@@ -102,4 +102,19 @@ it('AuthorizationMatrix sensitivity declares a deny case for every compiled auth
 
 it('AuthorizationMatrix detects a permissive public Authorizer at its actual callers', function (string $operation, string $role): void {
     MatrixPolicyCheck::permissiveAuthorizerIsDetected($operation, $role);
-})->with([['channel.update', 'guest'], ['forum.cast-vote', 'guest']]);
+})->with([['channel.update', 'guest']]);
+
+it('AuthorizationMatrix: a permissive public Authorizer does not open a forum operation past its locked recheck', function (): void {
+    // Forum Reauthorize decides on the locked channel row and seat (ForumActorGuard::lockedAllows), not on the
+    // Authorizer's plain reads, which an enclosing REPEATABLE READ transaction could serve from an older snapshot.
+    $row = array_find(MatrixRows::all(), static fn ($row) => $row['op'] === 'forum.cast-vote');
+    $fixture = new MatrixFixture($row, 'guest');
+    $permissive = Mockery::mock(Authorizer::class);
+    $permissive->shouldReceive('can')->andReturnTrue();
+    $permissive->shouldReceive('authorize')->andReturnNull();
+    app()->instance(Authorizer::class, $permissive);
+    $before = $fixture->snapshot();
+
+    expect(MatrixEntries::run($fixture, 'php'))->toBe('deny:action_not_allowed')
+        ->and($fixture->snapshot())->toBe($before);
+});
