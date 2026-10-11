@@ -10,7 +10,10 @@ use Chatom\Forum\ReadState\Internal\Services\ForumReadStateAuthorization;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 
-/** forum.mark-read / Authorize: only an active member of the topic channel may move their own read watermark. */
+/**
+ * forum.mark-read / Authorize: only an active member of the topic channel may move their own read watermark. Runs
+ * again in Reauthorize on the locked channel row and seat (ForumActorGuard).
+ */
 final readonly class AuthorizeRead implements Stage
 {
     public function __construct(
@@ -24,6 +27,6 @@ final readonly class AuthorizeRead implements Stage
         assert($command instanceof MarkTopicReadCommand);
 
         $this->guard->assertActsAs($context, $command->reader);
-        $this->guard->assertAllowed($this->authorization->canRead(channel: $command->channel, actor: $command->reader));
+        $this->guard->assertAllowed($this->authorization->canRead(channel: $command->channel, actor: $command->reader, locked: $this->guard->locked($context)));
     }
 }

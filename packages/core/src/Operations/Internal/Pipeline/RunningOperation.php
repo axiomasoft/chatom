@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Internal\Pipeline;
 
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
 use Chatom\Operations\Exceptions\PipelineViolationException;
@@ -97,8 +99,16 @@ final class RunningOperation implements OperationContext
             throw $this->violation('replaced the command with a '.get_debug_type($command).'; expected '.$this->command::class);
         }
 
-        if ($command instanceof OperationCommand && $this->command instanceof OperationCommand && $command->targetSpace() !== $this->command->targetSpace()) {
-            throw $this->violation('changed the target space of the operation');
+        if ($command instanceof OperationCommand && $this->command instanceof OperationCommand) {
+            if ($command->targetSpace() !== $this->command->targetSpace()) {
+                throw $this->violation('PIPELINE_IDENTITY_CHANGED changed the target space of the operation');
+            }
+
+            $changed = $this->changedIdentity($this->command->identity(), $command->identity());
+
+            if ($changed !== []) {
+                throw $this->violation('PIPELINE_IDENTITY_CHANGED changed the identity of the command ['.implode(', ', $changed).']');
+            }
         }
 
         $this->command = $command;
@@ -161,6 +171,42 @@ final class RunningOperation implements OperationContext
     public function finish(): void
     {
         $this->finished = true;
+    }
+
+    /**
+     * @param  array<string, Actor|ActorRef|string|int|null>  $before
+     * @param  array<string, Actor|ActorRef|string|int|null>  $after
+     * @return list<string> the identity keys whose value differs
+     */
+    private function changedIdentity(array $before, array $after): array
+    {
+        $changed = [];
+
+        foreach (array_unique([...array_keys($before), ...array_keys($after)]) as $key) {
+            if (! array_key_exists($key, $before) || ! array_key_exists($key, $after) || ! $this->sameValue($before[$key], $after[$key])) {
+                $changed[] = $key;
+            }
+        }
+
+        return $changed;
+    }
+
+    private function sameValue(Actor|ActorRef|string|int|null $before, Actor|ActorRef|string|int|null $after): bool
+    {
+        if ($before === $after) {
+            return true;
+        }
+
+        if (($before instanceof Actor || $before instanceof ActorRef) && ($after instanceof Actor || $after instanceof ActorRef)) {
+            return $this->ref($before)->equals($this->ref($after));
+        }
+
+        return false;
+    }
+
+    private function ref(Actor|ActorRef $actor): ActorRef
+    {
+        return $actor instanceof ActorRef ? $actor : resolve(ActorDirectory::class)->refOf($actor);
     }
 
     /** @internal */

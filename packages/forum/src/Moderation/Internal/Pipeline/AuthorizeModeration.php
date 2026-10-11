@@ -19,7 +19,7 @@ use InvalidArgumentException;
 /**
  * Authorize for forum.flag-post, forum.hide-post, forum.restore-post and forum.resolve-flag. Flagging asks for channel
  * membership only; hide, restore and resolve ask for membership plus the DeleteAnyMessage grant. A denied actor is a 403
- * and nothing is written.
+ * and nothing is written. Runs again in Reauthorize on the locked channel row and seat (ForumActorGuard).
  */
 final readonly class AuthorizeModeration implements Stage
 {
@@ -44,12 +44,12 @@ final readonly class AuthorizeModeration implements Stage
     private function flag(OperationContext $context, FlagPostCommand $command): void
     {
         $this->guard->assertActsAs($context, $command->flagger);
-        $this->guard->assertAllowed($this->authorization->canFlag(channel: $command->channel, actor: $command->flagger));
+        $this->guard->assertAllowed($this->authorization->canFlag(channel: $command->channel, actor: $command->flagger, locked: $this->guard->locked($context)));
     }
 
     private function moderate(OperationContext $context, Actor $actor, Channel $channel): void
     {
         $this->guard->assertActsAs($context, $actor);
-        $this->guard->assertAllowed($this->authorization->canModerate(channel: $channel, actor: $actor));
+        $this->guard->assertAllowed($this->authorization->canModerate(channel: $channel, actor: $actor, locked: $this->guard->locked($context)));
     }
 }

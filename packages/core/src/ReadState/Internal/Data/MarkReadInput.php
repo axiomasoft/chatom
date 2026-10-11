@@ -15,4 +15,9 @@ final readonly class MarkReadInput implements OperationCommand
     {
         return $this->space;
     }
+
+    public function identity(): array
+    {
+        return ['actor' => $this->reader, 'channel' => $this->channelId];
+    }
 }

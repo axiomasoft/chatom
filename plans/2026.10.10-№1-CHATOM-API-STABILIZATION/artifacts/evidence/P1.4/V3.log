@@ -1,0 +1,47 @@
+Own network ID: fabd5b0b71a6128c3aef9736fe74084f5f65750dc8861c8f04e8b29e514f4d9d; own container IDs: 06080f8132df89908d7cea852ba50b4254d5e8de361ae4b3e4d704e0a63dfe5b
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791720508_3122001_13708_test","actual_database":"chatom_1791720508_3122001_13708_test","configured_user":"chatom","select1":true}
+
+   PASS  Tests\Integration\Pipelines\NormalizationBarrierTest
+  ✓ it refuses a normalized send that changes the receipt key            0.93s  
+  ✓ it does not compile a stage after or between the final checks with…  0.04s  
+  ✓ it does not compile a stage after or between the final checks with…  0.04s  
+  ✓ it does not compile a stage after or between the final checks with…  0.05s  
+  ✓ it does not compile a stage after or between the final checks with…  0.06s  
+  ✓ it does not compile a plugin operation without a reauthorize stage…  0.03s  
+  ✓ it refuses a normalized send that targets another channel            0.04s  
+  ✓ it refuses a normalized edit that targets another message            0.09s  
+  ✓ it orders an unanchored or rate-limit-anchored stage before every f… 0.05s  
+  ✓ it rejects a normalization that injects an invalid node after the e… 0.05s  
+  ✓ it rejects a normalization that lengthens the document past the lim… 0.14s  
+  ✓ it derives the thread root again after a stage plants a decoy root   0.08s  
+  ✓ it rejects a parent or reply target swapped to another channel afte… 0.08s  
+  ✓ it rejects a parent or reply target swapped to another channel afte… 0.07s  
+  ✓ it refuses a normalized send that names another actor                0.04s  
+  ✓ it accepts a normalization that keeps the identity with an equal ac… 0.05s  
+
+  Tests:    16 passed (34 assertions)
+  Duration: 1.90s
+  Random Order Seed: 1791720517
+
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791720508_3122001_13708_test","actual_database":"chatom_1791720508_3122001_13708_test","configured_user":"chatom","select1":true}
+
+   PASS  Tests\Feature\ForumReauthorizeRaceTest
+  ✓ it makes a revoke wait for an operation that holds the lock, which…  1.75s  
+  ✓ it refuses a topic whose tag became restricted after Authorize, lea… 1.36s  
+  ✓ it refuses an operation whose actor is revoked after Authorize, lea… 1.29s  
+  ✓ it refuses an operation whose actor is revoked after Authorize, lea… 1.31s  
+  ✓ it refuses an operation whose actor is revoked after Authorize, lea… 1.32s  
+  ✓ it refuses an operation whose actor is revoked after Authorize, lea… 1.35s  
+  ✓ it refuses an operation whose actor is revoked after Authorize, lea… 1.07s  
+  ✓ it refuses an operation whose actor is revoked after Authorize, lea… 1.95s  
+  ✓ it holds an operation behind a revoke in flight, then refuses it on… 2.97s  
+  ✓ it holds an operation behind a revoke in flight, then refuses it on… 3.09s  
+  ✓ it holds an operation behind a revoke in flight, then refuses it on… 3.67s  
+  ✓ it holds an operation behind a revoke in flight, then refuses it on… 2.87s  
+  ✓ it holds an operation behind a revoke in flight, then refuses it on… 2.23s  
+  ✓ it holds an operation behind a revoke in flight, then refuses it on… 1.68s  
+
+  Tests:    14 passed (49 assertions)
+  Duration: 27.96s
+  Random Order Seed: 1791720524
+

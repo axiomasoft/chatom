@@ -1,0 +1,241 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P1.4",
+  "title": "Барьер финальной нормализации и обязательный owner Reauthorize (O1.5)",
+  "status": "done_with_deviations",
+  "summary": "replaceCommand отклоняет замену identity (actor, target channel, channel type, receipt key, space); core terminal validators `core.validate-final-*` всегда последние в Validate; plugin operation без owner Reauthorize не компилируется. Все in-tree plugin operations (сейчас только forum) получают Reauthorize под locked target; гонка revoke/archive даёт одного победителя без rows/intents.",
+  "why": "O1.5, D3, contracts#operations — до freeze stage/operation SPI в P2. Сейчас replaceCommand проверяет только класс и targetSpace, а plugin operations авторизуются только до транзакции. Hard risk: authorization bypass и TOCTOU (membership/rank/archive меняется между Authorize и Persist).",
+  "scope": {
+    "include": [
+      "RunningOperation::replaceCommand: равенство identity через расширение internal OperationCommand (accessor identity), нарушение → PipelineViolationException с rule `PIPELINE_IDENTITY_CHANGED`",
+      "CoreOperations: terminal stages `core.validate-final-{content,length,references}` с теми же handler классами в конце Validate; ранние stage ids сохраняются",
+      "PipelineCompiler: contributed stage после/между core.validate-final-* → compile error; plugin operation без owner Reauthorize → compile error rule `PLUGIN_OPERATION_UNLOCKED`",
+      "Forum: Reauthorize stage для каждой forum operation; handler повторно применяет Authorize-решение к строкам, заблокированным в транзакции",
+      "Negative fixtures + race test"
+    ],
+    "exclude": [
+      "Публичный DTO/stage contract нормализации, RejectionReason (P2)",
+      "Второй runner или generic workflow",
+      "Новые ErrorCode cases (54 кода frozen) — rule идёт в context/message PipelineViolation"
+    ]
+  },
+  "depends_on": [
+    "P1.2"
+  ],
+  "decisions": [
+    "D3"
+  ],
+  "reads": [
+    {
+      "why": "Нормативный барьер и имена правил",
+      "required": true,
+      "ref": "knowledge/contracts#operations"
+    },
+    {
+      "why": "Четыре инварианта и контрпримеры для fixtures",
+      "required": true,
+      "ref": "knowledge/design-detail#operation-barriers"
+    },
+    {
+      "why": "replaceCommand",
+      "required": true,
+      "path": "packages/core/src/Operations/Internal/Pipeline/RunningOperation.php"
+    },
+    {
+      "why": "ownsPersist и правило Authorize для plugin operations (~строки 220–290)",
+      "required": true,
+      "path": "packages/core/src/Operations/Internal/Pipeline/PipelineCompiler.php"
+    },
+    {
+      "why": "Порядок core stages message.send/edit",
+      "required": true,
+      "path": "packages/core/src/Operations/Internal/Pipeline/CoreOperations.php"
+    },
+    {
+      "why": "Lock → Reauthorize → Persist внутри транзакции",
+      "required": true,
+      "path": "packages/core/src/Operations/Internal/Pipeline/OperationRunner.php"
+    },
+    {
+      "why": "Forum operations и их Authorize/Persist stages (~строки 160–210)",
+      "required": true,
+      "path": "packages/forum/src/ForumPlugin.php"
+    },
+    {
+      "why": "Существующие reproducers контекста операции",
+      "required": false,
+      "path": "tests/Regression/OperationContextReproducerTest.php"
+    }
+  ],
+  "task_files": [
+    {
+      "path": "packages/core/src/Operations/Internal/Pipeline/RunningOperation.php",
+      "change": "modify"
+    },
+    {
+      "path": "packages/core/src/Operations/Internal/Pipeline/Contracts/OperationCommand.php",
+      "change": "modify"
+    },
+    {
+      "path": "packages/core/src/Operations/Internal/Pipeline/PipelineCompiler.php",
+      "change": "modify"
+    },
+    {
+      "path": "packages/core/src/Operations/Internal/Pipeline/CoreOperations.php",
+      "change": "modify"
+    },
+    {
+      "path": "packages/core/src/**/Internal/Data/*Input.php",
+      "change": "modify",
+      "note": "реализации OperationCommand: identity accessor"
+    },
+    {
+      "path": "packages/forum/src/ForumPlugin.php",
+      "change": "modify"
+    },
+    {
+      "path": "packages/forum/src/**/Internal/Pipeline/Authorize*.php",
+      "change": "modify",
+      "note": "phase-aware: в Reauthorize блокировать target и перепроверять"
+    },
+    {
+      "path": "tests/Integration/Pipelines/NormalizationBarrierTest.php",
+      "change": "create"
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumReauthorizeRaceTest.php",
+      "change": "create"
+    }
+  ],
+  "rules": [
+    "Новый production тип в packages/*/src вне knowledge/type-map (target_map.py NEW) — поправка плана (новый D#) до кода; тестовые support-классы в tests/ допустимы.",
+    "Если obligation не доказывается (fixture красный по существу, а не из-за теста) — не ослаблять проверку и не закрывать waiver-ом: остановиться, записать friction и предложить поправку указанного D#.",
+    "Reauthorize forum: переиспользовать существующие Authorize* handler классы (`$context->phase()` различает фазу) и собственные forum модели/репозитории для lockForUpdate; forum не импортирует core Internal классы. Если без нового класса нельзя — поправка плана.",
+    "Порядок блокировок: space transaction → channel row → member row → forum entity row; одинаковый для всех forum operations, иначе deadlock.",
+    "Отказ на Reauthorize откатывает транзакцию: ни domain rows, ни outbox intents, ни audit rows.",
+    "Перед завершением: `vendor/bin/pint --test` и `vendor/bin/phpstan analyse --memory-limit=1G` без новых ошибок; baseline PHPStan не расширять."
+  ],
+  "guidance": "Negative fixtures (каждый — отдельный it): (1) contributed Validate stage возвращает команду того же класса/space с другим actor → violation; то же для channel id и receipt key; (2) plugin stage `after('core.validate-final-length')` → compile error; (3) plugin operation без Reauthorize → compile error PLUGIN_OPERATION_UNLOCKED; (4) нормализация, удлиняющая тело сверх лимита до terminal validators → отказ content/length.\n\nRace: два процесса/соединения на pgsql — moderator revoke (или archive канала) и forum operation от того же member; барьер (advisory lock или ожидание блокировки) упорядочивает; ровно один исход: либо операция до revoke, либо отказ без rows/intents. Только pgsql/mysql; на sqlite тест skip с причиной.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "vendor/bin/pest tests/Integration/Pipelines/NormalizationBarrierTest.php",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "CHATOM_TEST_PACKAGES=forum composer test:packages",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "DB_PARALLEL=0 scripts/test-db.sh pgsql packages/forum/tests/Feature/ForumReauthorizeRaceTest.php tests/Integration/Pipelines/NormalizationBarrierTest.php",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "DB_PARALLEL=0 scripts/test-db.sh mysql packages/forum/tests/Feature/ForumReauthorizeRaceTest.php",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V5",
+      "cmd": "vendor/bin/pest tests/Integration tests/Regression/OperationContextReproducerTest.php tests/Performance/HotPathQueryBudgetTest.php",
+      "expect": "exit 0",
+      "kind": "impact"
+    },
+    {
+      "id": "V6",
+      "cmd": "vendor/bin/pint --test && vendor/bin/phpstan analyse --memory-limit=1G",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "Identity equality в replaceCommand и terminal validators",
+    "Compiler rules PIPELINE_IDENTITY_CHANGED / PLUGIN_OPERATION_UNLOCKED",
+    "Forum Reauthorize под lock + race test"
+  ],
+  "route": {
+    "class": "frontier",
+    "effort": "xhigh"
+  },
+  "review": {
+    "mode": "none"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "result": {
+    "started_at": "2026-10-11T10:30:47Z",
+    "finished_at": "2026-10-11T12:22:29Z",
+    "executor": {
+      "provider": "claude-code",
+      "model": "claude-opus-5-5",
+      "effort": "xhigh",
+      "session": "bfaa87ea-3fa7-4d70-95fc-3c17412fda7e"
+    },
+    "attempt_id": "p14-finish-1",
+    "notes": "replaceCommand identity equality (PIPELINE_IDENTITY_CHANGED); core.validate-final-content/length/references terminal before rate-limit, core.validate-final-edit; compiler rejects stages after/between final checks; PLUGIN_OPERATION_UNLOCKED; all 10 forum operations reauthorize under channel->seat lock; NormalizationBarrierTest (16) and ForumReauthorizeRaceTest (14, pgsql+mysql).",
+    "deviations": [
+      "V3/V4 run the forum race test in the forum package context inside the disposable DB containers (root pest cannot load the forum TestCase); V5 with memory_limit=1G (128M OOM). plan-work facade unusable for layout v4; plan.py used."
+    ],
+    "pending": [
+      "Owner-requested reviews (codex gpt-6.1-sol/high, grok-4.7/high) launched on the committed candidate; findings to be fixed as role=fix."
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-11T12:22:29Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.4/V1.json"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-11T12:22:29Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.4/V2.json"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-11T12:22:29Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.4/V3.json"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-11T12:22:29Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.4/V4.json"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-11T12:22:29Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.4/V5.json"
+      },
+      {
+        "id": "V6",
+        "exit": 0,
+        "at": "2026-10-11T12:22:29Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.4/V6.json"
+      }
+    ],
+    "evidence": [
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.4/V1.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.4/V2.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.4/V3.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.4/V4.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.4/V5.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.4/V6.json"
+    ]
+  },
+  "updated_at": "2026-10-11T12:22:29Z"
+}

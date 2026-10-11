@@ -41,6 +41,11 @@ final readonly class SendInput implements OperationCommand
     {
         return $this->space;
     }
+
+    public function identity(): array
+    {
+        return ['receipt' => $this->clientKey];
+    }
 }
 
 final readonly class Persisted

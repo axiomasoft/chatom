@@ -12,7 +12,8 @@ use Chatom\Operations\Pipeline\Stage;
 
 /**
  * forum.cast-vote / Authorize: channel MEMBERSHIP plus the InteractWithExtension grant on the topic's channel type
- * (and not muted). Self-vote is permitted — the author is not special-cased.
+ * (and not muted). Self-vote is permitted — the author is not special-cased. Runs again in Reauthorize on the
+ * locked channel row and seat (ForumActorGuard).
  */
 final readonly class AuthorizeVote implements Stage
 {
@@ -27,6 +28,6 @@ final readonly class AuthorizeVote implements Stage
         assert($command instanceof CastVoteCommand);
 
         $this->guard->assertActsAs($context, $command->voter);
-        $this->guard->assertAllowed($this->authorization->canVote(channel: $command->channel, actor: $command->voter));
+        $this->guard->assertAllowed($this->authorization->canVote(channel: $command->channel, actor: $command->voter, locked: $this->guard->locked($context)));
     }
 }

@@ -101,6 +101,7 @@ message.delete  after_commit  core.dispatch-events  Chatom\Operations\Internal\P
 message.edit  prepare  core.resolve-document  Chatom\Messages\Internal\Pipeline\ResolveEditDocument
 message.edit  authorize  core.authorize-edit  Chatom\Messages\Internal\Pipeline\AuthorizeMessageUpdate
 message.edit  validate  core.validate-edit  Chatom\Messages\Internal\Pipeline\ValidateEdit
+message.edit  validate  core.validate-final-edit  Chatom\Messages\Internal\Pipeline\ValidateEdit
 message.edit  lock  core.lock-message  Chatom\Messages\Internal\Pipeline\LockMessage
 message.edit  reauthorize  core.reauthorize-edit  Chatom\Messages\Internal\Pipeline\AuthorizeMessageUpdate
 message.edit  persist  core.persist-edit  Chatom\Messages\Internal\Pipeline\PersistMessageEdit
@@ -114,6 +115,9 @@ message.send  validate  core.validate-length  Chatom\Messages\Internal\Pipeline\
 message.send  validate  core.validate-references  Chatom\Messages\Internal\Pipeline\ValidateReferences
 message.send  validate  core.parse-mentions  Chatom\Messages\Internal\Pipeline\ParseMentions
 message.send  validate  core.content-filters  Chatom\Messages\Internal\Pipeline\ApplyContentFilters
+message.send  validate  core.validate-final-content  Chatom\Messages\Internal\Pipeline\ValidateContent
+message.send  validate  core.validate-final-length  Chatom\Messages\Internal\Pipeline\ValidateLength
+message.send  validate  core.validate-final-references  Chatom\Messages\Internal\Pipeline\ValidateReferences
 message.send  validate  core.rate-limit  Chatom\Messages\Internal\Pipeline\EnforceRateLimit
 message.send  lock  core.lock-channel  Chatom\Messages\Internal\Pipeline\LockChannel
 message.send  reauthorize  core.reauthorize-sender  Chatom\Messages\Internal\Pipeline\AuthorizeSender
@@ -197,13 +201,13 @@ $registrar->stage(StageDefinition::make('app.reject-spam')
     ->handledBy(RejectSpam::class));
 ```
 
-Without an anchor, a stage runs after the last core stage in its phase. Use `before()` and `after()` for explicit ordering; the compiler rejects cycles and cross-phase dependencies. `core.rate-limit` closes send validation, so no stage may follow it. `onlyFor(space: '…')` scopes a stage to a space, while `requires('capability')` limits it to operations with that capability. The declared `effects()` must match the phase; the compiler rejects network effects inside the transaction.
+Without an anchor, a stage runs after the last core stage in its phase. Use `before()` and `after()` for explicit ordering; the compiler rejects cycles and cross-phase dependencies. `core.validate-final-content`, `core.validate-final-length`, `core.validate-final-references` and `core.rate-limit` close send validation (`core.validate-final-edit` closes edit validation): they check the final payload after every contributed normalization, so no stage may run between or after them. `onlyFor(space: '…')` scopes a stage to a space, while `requires('capability')` limits it to operations with that capability. The declared `effects()` must match the phase; the compiler rejects network effects inside the transaction.
 
 For a space-specific contribution, call `$space->stage($definition)` while defining the space. Space definitions are compiled before operations run, not mutated per request.
 
 ## Operation context
 
-`OperationContext` exposes the fixed operation ID, space, connection, actor, origin, channel type, current phase, and command. `replaceCommand()` accepts a normalized copy of the same command class only in Prepare or Validate and cannot change the target space. `put()` writes one fact under its concrete class; `get()` and `has()` read it. Facts are write-once, and nested operations have distinct contexts. A core Persist stage may call `markUnchanged()`, skipping Project, Record, and AfterCommit.
+`OperationContext` exposes the fixed operation ID, space, connection, actor, origin, channel type, current phase, and command. `replaceCommand()` accepts a normalized copy of the same command class only in Prepare or Validate and cannot change its identity — target space, actor, channel, target or receipt key (`PIPELINE_IDENTITY_CHANGED`). `put()` writes one fact under its concrete class; `get()` and `has()` read it. Facts are write-once, and nested operations have distinct contexts. A core Persist stage may call `markUnchanged()`, skipping Project, Record, and AfterCommit.
 
 Companion stages consume public facts such as `Messages\\Pipeline\\SentMessage` and committed mutation projections; they do not import core Internal commands or transition outcomes. Project contributions can hydrate the sent model. Committed mutation views are published in Record after all Project stages, so AfterCommit sees complete state. See [ADR-0005](/architecture/adr/0005-operation-facts-at-package-seams).
 

@@ -16,4 +16,9 @@ final readonly class ChannelTransitionInput implements OperationCommand
     {
         return $this->space;
     }
+
+    public function identity(): array
+    {
+        return ['actor' => $this->actor, 'channel' => $this->channelId];
+    }
 }

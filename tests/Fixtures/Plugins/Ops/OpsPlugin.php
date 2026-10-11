@@ -32,6 +32,7 @@ final class OpsPlugin implements Plugin
         $registrar
             ->operation(OperationDefinition::make('ops.touch')->receipts(TouchReceipts::class)->command(TouchCommand::class))
             ->stage(StageDefinition::make('ops.authorize')->for('ops.touch')->in(Phase::Authorize)->handledBy(AuthorizeTouch::class))
+            ->stage(StageDefinition::make('ops.reauthorize')->for('ops.touch')->in(Phase::Reauthorize)->handledBy(AuthorizeTouch::class))
             ->stage(StageDefinition::make('ops.persist')->for('ops.touch')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistTouch::class));
     }
 }

@@ -33,4 +33,9 @@ final readonly class CreateChannelInput implements OperationCommand
     {
         return $this->space;
     }
+
+    public function identity(): array
+    {
+        return ['actor' => $this->createdBy, 'channel_type' => $this->type];
+    }
 }

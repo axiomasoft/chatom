@@ -12,7 +12,8 @@ use Chatom\Operations\Pipeline\Stage;
 
 /**
  * forum.accept-answer / Authorize: the acceptor must be an active MEMBER of the topic channel AND hold the
- * AcceptAnswer grant (and not be muted) — the same member+grant path the votes use. No creator-role shortcut.
+ * AcceptAnswer grant (and not be muted) — the same member+grant path the votes use. No creator-role shortcut. Runs
+ * again in Reauthorize on the locked channel row and seat (ForumActorGuard).
  */
 final readonly class AuthorizeAcceptAnswer implements Stage
 {
@@ -27,6 +28,6 @@ final readonly class AuthorizeAcceptAnswer implements Stage
         assert($command instanceof AcceptAnswerCommand);
 
         $this->guard->assertActsAs($context, $command->acceptor);
-        $this->guard->assertAllowed($this->authorization->canAcceptAnswer(channel: $command->channel, actor: $command->acceptor));
+        $this->guard->assertAllowed($this->authorization->canAcceptAnswer(channel: $command->channel, actor: $command->acceptor, locked: $this->guard->locked($context)));
     }
 }

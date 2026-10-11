@@ -10,6 +10,7 @@ use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
+use Chatom\Forum\Internal\Services\ForumActorGuard;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Topics\Enums\ForumAction;
@@ -49,6 +50,7 @@ final readonly class ForumTopicAuthorization
         private Authorizer $authorization,
         private ActorDirectory $actors,
         private ForumSettings $forumSettings,
+        private ForumActorGuard $guard,
     ) {}
 
     /**
@@ -85,10 +87,15 @@ final readonly class ForumTopicAuthorization
      * ForumAction::AcceptAnswer (and not be muted). Reuses core's SenderAuthorization
      * — the exact member+grant path the votes gate uses — so a non-member has no
      * ChannelMember and is denied (the controller turns that into a 403
-     * ActionNotAllowedException). No creator-role shortcut, no ad-hoc role check.
+     * ActionNotAllowedException). No creator-role shortcut, no ad-hoc role check. $locked (Reauthorize) locks the
+     * rows first.
      */
-    public function canAcceptAnswer(Channel $channel, Actor $actor): bool
+    public function canAcceptAnswer(Channel $channel, Actor $actor, bool $locked = false): bool
     {
+        if ($locked && ! $this->guard->lockSeat(channel: $channel, actor: $actor)) {
+            return false;
+        }
+
         $space = $this->spaceOf($channel);
 
         return $this->authorization->can(

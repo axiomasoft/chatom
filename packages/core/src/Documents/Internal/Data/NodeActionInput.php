@@ -16,4 +16,9 @@ final readonly class NodeActionInput implements OperationCommand
     {
         return $this->space;
     }
+
+    public function identity(): array
+    {
+        return ['actor' => $this->actor, 'channel' => $this->channelId, 'message' => $this->messageId, 'node' => $this->instanceId, 'action' => $this->actionId, 'receipt' => $this->idempotencyKey];
+    }
 }

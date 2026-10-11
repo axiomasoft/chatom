@@ -48,6 +48,11 @@ final readonly class EditMessageInput implements OperationCommand
         return $this->space;
     }
 
+    public function identity(): array
+    {
+        return ['actor' => $this->actor, 'channel' => $this->channelId, 'message' => $this->messageId];
+    }
+
     public function forOperation(Message $message, Actor $actor, string $space): self
     {
         $stored = $message->content;

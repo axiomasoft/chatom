@@ -156,9 +156,10 @@ final class PipelineCompiler
             foreach ($operation->terminal as $terminal) {
                 $phase = $this->phaseOf($chain, $terminal);
                 $phaseChain = $phase instanceof Phase ? array_values(array_filter($chain, static fn (StageDefinition $s): bool => $s->phase === $phase)) : [];
+                $closing = $this->closingRun($phaseChain, $operation->terminal);
 
-                if ($phaseChain === [] || $phaseChain[count($phaseChain) - 1]->id !== $terminal) {
-                    $this->problems[] = "{$operation->id}: terminal stage [{$terminal}] must be the last core stage of its phase";
+                if (! in_array($terminal, array_map(static fn (StageDefinition $s): string => $s->id, $closing), true)) {
+                    $this->problems[] = "{$operation->id}: terminal stage [{$terminal}] must be in the closing run of core stages of its phase";
                 }
             }
 
@@ -270,26 +271,49 @@ final class PipelineCompiler
 
     /**
      * A plugin operation authorizes with at least one unconditional Authorize stage of its own plugin (a stage of
-     * another plugin, or one limited by capability, space or channel type, leaves runs unauthorized) and writes exactly
-     * once (one Persist stage).
+     * another plugin, or one limited by capability, space or channel type, leaves runs unauthorized), confirms that
+     * decision with an unconditional Reauthorize stage of its plugin (inside the space transaction, on the rows it
+     * locks: membership, rank or archive may change between the two) and writes exactly once (one Persist stage).
      *
      * @param  list<CompiledStage>  $stages
      * @param  array<string, string>  $stageOwners
      */
     private function checkPluginOperation(string $operation, string $owner, array $stages, array $stageOwners): void
     {
-        $authorize = array_filter($stages, static fn (CompiledStage $s): bool => $s->phase === Phase::Authorize
+        $owned = static fn (Phase $phase): array => array_filter($stages, static fn (CompiledStage $s): bool => $s->phase === $phase
             && ($stageOwners[$s->id] ?? null) === $owner
             && $s->requires === null && $s->spaces === [] && $s->channelTypes === []);
         $persist = count(array_filter($stages, static fn (CompiledStage $s): bool => $s->phase === Phase::Persist));
 
-        if ($authorize === []) {
+        if ($owned(Phase::Authorize) === []) {
             $this->problems[] = "{$operation}: PIPELINE_UNAUTHORIZED_OPERATION a plugin operation needs an unconditional [authorize] stage of its plugin";
+        }
+
+        if ($owned(Phase::Reauthorize) === []) {
+            $this->problems[] = "{$operation}: PLUGIN_OPERATION_UNLOCKED a plugin operation needs an unconditional [reauthorize] stage of its plugin";
         }
 
         if ($persist !== 1) {
             $this->problems[] = "{$operation}: a plugin operation needs exactly one [persist] stage of its plugin, has {$persist}";
         }
+    }
+
+    /**
+     * The terminal core stages that end a phase chain, in chain order.
+     *
+     * @param  list<StageDefinition>  $chain
+     * @param  list<string>  $terminal
+     * @return list<StageDefinition>
+     */
+    private function closingRun(array $chain, array $terminal): array
+    {
+        $closing = [];
+
+        for ($i = count($chain) - 1; $i >= 0 && in_array($chain[$i]->id, $terminal, true); $i--) {
+            array_unshift($closing, $chain[$i]);
+        }
+
+        return $closing;
     }
 
     /** @param  list<StageDefinition>  $chain */
@@ -333,7 +357,7 @@ final class PipelineCompiler
     /**
      * Kahn's algorithm over one phase of one operation. Edges: the fixed core chain, then every after/before
      * of the contributed stages; a contributed stage without anchors runs after the phase's last non-terminal
-     * core stage, and every contributed stage runs before a terminal core stage.
+     * core stage, and every contributed stage runs before the closing run of terminal core stages.
      *
      * @param  list<StageDefinition>  $chain
      * @param  list<StageDefinition>  $added
@@ -369,25 +393,19 @@ final class PipelineCompiler
             $edges[$chain[$i - 1]->id][$chain[$i]->id] = true;
         }
 
-        $closing = null;
-        $open = $chain;
-
-        if ($chain !== [] && in_array($chain[count($chain) - 1]->id, $terminal, true)) {
-            $closing = $chain[count($chain) - 1]->id;
-            array_pop($open);
-        }
-
+        $closing = array_map(static fn (StageDefinition $s): string => $s->id, $this->closingRun($chain, $terminal));
+        $open = array_slice($chain, 0, count($chain) - count($closing));
         $lastCore = $open === [] ? null : $open[count($open) - 1]->id;
 
         foreach ($added as $stage) {
             $anchored = false;
 
-            if ($closing !== null) {
-                if (in_array($closing, $stage->after, true)) {
-                    $this->problems[] = "{$stage->id}: cannot run after [{$closing}], which closes phase [{$phase->value}]";
+            if ($closing !== []) {
+                foreach (array_intersect($stage->after, $closing) as $closer) {
+                    $this->problems[] = "{$stage->id}: cannot run after [{$closer}], which closes phase [{$phase->value}]";
                 }
 
-                $edges[$stage->id][$closing] = true;
+                $edges[$stage->id][$closing[0]] = true;
             }
 
             foreach (['after' => $stage->after, 'before' => $stage->before] as $direction => $anchors) {

@@ -158,28 +158,32 @@ final class ForumPlugin implements Plugin
     }
 
     /**
-     * Each forum operation: its command, the Authorize stage that gates it (before a single row is written), its
-     * Persist stage (the write of the old Action, inside the operation's one space transaction) and, where the old
-     * Action did, the after-commit audit row.
+     * Each forum operation: its command, the Authorize stage that gates it (before a single row is written) and runs
+     * again as its Reauthorize stage on the locked rows, its Persist stage (the write of the old Action, inside the
+     * operation's one space transaction) and, where the old Action did, the after-commit audit row.
      */
     private function operations(PluginRegistrar $registrar): void
     {
         $registrar
             ->operation(OperationDefinition::make(self::CREATE_TOPIC)->receipts(CreateTopicReceipts::class)->command(CreateTopicCommand::class))
             ->stage(self::authorize('forum.authorize-create-topic', AuthorizeCreateTopic::class, self::CREATE_TOPIC))
+            ->stage(self::reauthorize('forum.reauthorize-create-topic', AuthorizeCreateTopic::class, self::CREATE_TOPIC))
             ->stage(StageDefinition::make('forum.validate-create-topic')->for(self::CREATE_TOPIC)->in(Phase::Validate)->handledBy(ValidateCreateTopic::class))
             ->stage(self::persist('forum.persist-create-topic', PersistCreateTopic::class, self::CREATE_TOPIC))
             ->operation(OperationDefinition::make(self::ACCEPT_ANSWER)->command(AcceptAnswerCommand::class))
             ->stage(self::authorize('forum.authorize-accept-answer', AuthorizeAcceptAnswer::class, self::ACCEPT_ANSWER))
+            ->stage(self::reauthorize('forum.reauthorize-accept-answer', AuthorizeAcceptAnswer::class, self::ACCEPT_ANSWER))
             ->stage(self::persist('forum.persist-accept-answer', PersistAcceptAnswer::class, self::ACCEPT_ANSWER))
             ->operation(OperationDefinition::make(self::CAST_VOTE)->command(CastVoteCommand::class))
             ->stage(self::authorize('forum.authorize-vote', AuthorizeVote::class, self::CAST_VOTE))
+            ->stage(self::reauthorize('forum.reauthorize-vote', AuthorizeVote::class, self::CAST_VOTE))
             ->stage(self::persist('forum.persist-cast-vote', PersistCastVote::class, self::CAST_VOTE))
             ->operation(OperationDefinition::make(self::FLAG_POST)->command(FlagPostCommand::class))
             ->operation(OperationDefinition::make(self::HIDE_POST)->command(HidePostCommand::class))
             ->operation(OperationDefinition::make(self::RESTORE_POST)->command(RestorePostCommand::class))
             ->operation(OperationDefinition::make(self::RESOLVE_FLAG)->command(ResolveFlagCommand::class))
             ->stage(self::authorize('forum.authorize-moderation', AuthorizeModeration::class, self::FLAG_POST, self::HIDE_POST, self::RESTORE_POST, self::RESOLVE_FLAG))
+            ->stage(self::reauthorize('forum.reauthorize-moderation', AuthorizeModeration::class, self::FLAG_POST, self::HIDE_POST, self::RESTORE_POST, self::RESOLVE_FLAG))
             ->stage(self::persist('forum.persist-flag-post', PersistFlagPost::class, self::FLAG_POST))
             ->stage(self::persist('forum.persist-hide-post', PersistHidePost::class, self::HIDE_POST))
             ->stage(self::persist('forum.persist-restore-post', PersistRestorePost::class, self::RESTORE_POST))
@@ -187,10 +191,12 @@ final class ForumPlugin implements Plugin
             ->operation(OperationDefinition::make(self::SET_SUBSCRIPTION)->command(SetSubscriptionCommand::class))
             ->operation(OperationDefinition::make(self::DELETE_SUBSCRIPTION)->command(DeleteSubscriptionCommand::class))
             ->stage(self::authorize('forum.authorize-subscription', AuthorizeSubscription::class, self::SET_SUBSCRIPTION, self::DELETE_SUBSCRIPTION))
+            ->stage(self::reauthorize('forum.reauthorize-subscription', AuthorizeSubscription::class, self::SET_SUBSCRIPTION, self::DELETE_SUBSCRIPTION))
             ->stage(self::persist('forum.persist-set-subscription', PersistSetSubscription::class, self::SET_SUBSCRIPTION))
             ->stage(self::persist('forum.persist-delete-subscription', PersistDeleteSubscription::class, self::DELETE_SUBSCRIPTION))
             ->operation(OperationDefinition::make(self::MARK_READ)->command(MarkTopicReadCommand::class))
             ->stage(self::authorize('forum.authorize-read', AuthorizeRead::class, self::MARK_READ))
+            ->stage(self::reauthorize('forum.reauthorize-read', AuthorizeRead::class, self::MARK_READ))
             ->stage(self::persist('forum.persist-mark-read', PersistMarkRead::class, self::MARK_READ))
             ->stage(StageDefinition::make('forum.record-audit')->for(self::ACCEPT_ANSWER, self::HIDE_POST, self::RESTORE_POST)->in(Phase::AfterCommit)
                 ->effects(Effects::External)->handledBy(RecordForumAudit::class));
@@ -200,6 +206,17 @@ final class ForumPlugin implements Plugin
     private static function authorize(string $id, string $handler, string ...$operations): StageDefinition
     {
         return StageDefinition::make($id)->for(...$operations)->in(Phase::Authorize)->handledBy($handler);
+    }
+
+    /**
+     * The same Authorize stage again inside the space transaction: it locks the channel row, then the actor's seat,
+     * and repeats its decision on those rows (ForumActorGuard).
+     *
+     * @param  class-string<Stage>  $handler
+     */
+    private static function reauthorize(string $id, string $handler, string ...$operations): StageDefinition
+    {
+        return StageDefinition::make($id)->for(...$operations)->in(Phase::Reauthorize)->handledBy($handler);
     }
 
     /** @param class-string<Stage> $handler */

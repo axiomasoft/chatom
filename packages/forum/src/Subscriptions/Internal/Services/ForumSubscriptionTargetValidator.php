@@ -8,6 +8,9 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Channels\Data\ChannelId;
+use Chatom\Channels\Models\Channel;
+use Chatom\Forum\Internal\Models\ForumChannel;
+use Chatom\Forum\Internal\Services\ForumActorGuard;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
@@ -17,6 +20,7 @@ use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Members\Data\MemberView;
 use Chatom\Spaces\Data\SpaceId;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;
 use TypeError;
 
@@ -40,11 +44,13 @@ final readonly class ForumSubscriptionTargetValidator
         private ForumTagReadRepository $tags,
         private Authorizer $authorization,
         private ActorDirectory $actors,
+        private ForumActorGuard $guard,
     ) {}
 
     /**
      * Assert the (type, id) target exists — and, for a topic, that $subscriber is a
-     * member of its channel. A topic target_id is the topic's CHANNEL id.
+     * member of its channel. A topic target_id is the topic's CHANNEL id. $locked (Reauthorize) checks the locked
+     * target row, and for a topic the locked channel and seat.
      *
      * @throws ValidationException
      */
@@ -53,12 +59,24 @@ final readonly class ForumSubscriptionTargetValidator
         ForumSubscriptionTarget $targetType,
         string $targetId,
         ?string $space,
+        bool $locked = false,
     ): void {
         match ($targetType) {
-            ForumSubscriptionTarget::Topic => $this->assertTopic(subscriber: $subscriber, channelId: $targetId, space: $space),
-            ForumSubscriptionTarget::Category => $this->assertExists(exists: $this->categories->findById($targetId) instanceof ForumCategory),
-            ForumSubscriptionTarget::Tag => $this->assertExists(exists: $this->tags->findById($targetId) instanceof ForumTag),
+            ForumSubscriptionTarget::Topic => $this->assertTopic(subscriber: $subscriber, channelId: $targetId, space: $space, locked: $locked),
+            ForumSubscriptionTarget::Category => $this->assertExists(exists: $this->row($this->categories->findById($targetId), $locked) instanceof ForumCategory),
+            ForumSubscriptionTarget::Tag => $this->assertExists(exists: $this->row($this->tags->findById($targetId), $locked) instanceof ForumTag),
         };
+    }
+
+    /**
+     * @template TModel of Model
+     *
+     * @param  TModel|null  $row
+     * @return TModel|null
+     */
+    private function row(?Model $row, bool $locked): ?Model
+    {
+        return $row instanceof Model && $locked ? $row->newQuery()->whereKey($row->getKey())->lockForUpdate()->first() : $row;
     }
 
     /**
@@ -67,19 +85,21 @@ final readonly class ForumSubscriptionTargetValidator
      *
      * @throws ValidationException
      */
-    private function assertTopic(Actor $subscriber, string $channelId, ?string $space): void
+    private function assertTopic(Actor $subscriber, string $channelId, ?string $space, bool $locked): void
     {
         $topic = $this->topics->findByChannelId($channelId);
 
         $this->assertExists(exists: $topic instanceof ForumTopic);
 
-        $member = $this->authorization->memberOf(
-            ChannelId::from($channelId),
-            $this->actors->refOf($subscriber),
-            SpaceId::from($space ?? throw new TypeError('A topic subscription requires an explicit space.')),
-        );
+        $channel = $locked ? ForumChannel::query()->whereKey($channelId)->first() : null;
+        $member = (! $locked || ($channel instanceof Channel && $this->guard->lockSeat(channel: $channel, actor: $subscriber)))
+            && $this->authorization->memberOf(
+                ChannelId::from($channelId),
+                $this->actors->refOf($subscriber),
+                SpaceId::from($space ?? throw new TypeError('A topic subscription requires an explicit space.')),
+            ) instanceof MemberView;
 
-        if (! $member instanceof MemberView) {
+        if (! $member) {
             throw ValidationException::withMessages([
                 'target_id' => ['You must be a member of the topic to subscribe to it.'],
             ]);

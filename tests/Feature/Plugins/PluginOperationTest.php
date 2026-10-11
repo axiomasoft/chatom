@@ -76,6 +76,7 @@ it('compiles the plugin operation inside the core envelope', function (): void {
 
     expect(array_map(static fn (object $stage): string => $stage->phase->value.' '.$stage->id, $pipeline->stages))->toBe([
         'authorize ops.authorize',
+        'reauthorize ops.reauthorize',
         'persist ops.persist',
         'record core.record-outbox',
         'after_commit core.dispatch-events',
@@ -123,7 +124,7 @@ it('runs only plugin operations with their declared command class', function ():
         ->toThrow(InvalidArgumentException::class, 'expects a');
 });
 
-it('requires an authorize stage and exactly one persist stage of the owning plugin', function (): void {
+it('requires an authorize stage, a reauthorize stage and exactly one persist stage of the owning plugin', function (): void {
     $persist = StageDefinition::make('ops.persist')->for('ops.touch')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistTouch::class);
     $compile = static fn (array $stages, array $owners): mixed => (new PipelineCompiler)->compile(
         operations: [...CoreOperations::definitions(), OperationChain::forPlugin('ops.touch', 'test.ops', null)],
@@ -133,15 +134,22 @@ it('requires an authorize stage and exactly one persist stage of the owning plug
     );
 
     $authorize = StageDefinition::make('ops.authorize')->for('ops.touch')->in(Phase::Authorize)->handledBy(PersistTouch::class);
-    $owners = ['ops.persist' => 'test.ops', 'ops.authorize' => 'test.ops'];
+    $reauthorize = StageDefinition::make('ops.reauthorize')->for('ops.touch')->in(Phase::Reauthorize)->handledBy(PersistTouch::class);
+    $owners = ['ops.persist' => 'test.ops', 'ops.authorize' => 'test.ops', 'ops.reauthorize' => 'test.ops'];
 
-    expect(fn () => $compile([$persist], ['ops.persist' => 'test.ops']))
+    expect(fn () => $compile([$persist, $reauthorize], $owners))
         ->toThrow(InvalidPipelineException::class, 'ops.touch: PIPELINE_UNAUTHORIZED_OPERATION')
-        ->and(fn () => $compile([$persist, $authorize], ['ops.authorize' => 'test.other', 'ops.persist' => 'test.ops']))
+        ->and(fn () => $compile([$persist, $authorize, $reauthorize], ['ops.authorize' => 'test.other'] + $owners))
         ->toThrow(InvalidPipelineException::class, 'ops.touch: PIPELINE_UNAUTHORIZED_OPERATION')
-        ->and(fn () => $compile([$persist, $authorize->onlyFor(space: 'site')], $owners))
+        ->and(fn () => $compile([$persist, $authorize->onlyFor(space: 'site'), $reauthorize], $owners))
         ->toThrow(InvalidPipelineException::class, 'ops.touch: PIPELINE_UNAUTHORIZED_OPERATION')
-        ->and($compile([$persist, $authorize], $owners)->get('ops.touch')->stages)->toHaveCount(4)
+        ->and(fn () => $compile([$persist, $authorize], $owners))
+        ->toThrow(InvalidPipelineException::class, 'ops.touch: PLUGIN_OPERATION_UNLOCKED')
+        ->and(fn () => $compile([$persist, $authorize, $reauthorize], ['ops.reauthorize' => 'test.other'] + $owners))
+        ->toThrow(InvalidPipelineException::class, 'ops.touch: PLUGIN_OPERATION_UNLOCKED')
+        ->and(fn () => $compile([$persist, $authorize, $reauthorize->onlyFor(channelType: 'site')], $owners))
+        ->toThrow(InvalidPipelineException::class, 'ops.touch: PLUGIN_OPERATION_UNLOCKED')
+        ->and($compile([$persist, $authorize, $reauthorize], $owners)->get('ops.touch')->stages)->toHaveCount(5)
         ->and(fn () => $compile([$persist], ['ops.persist' => 'test.other']))
         ->toThrow(InvalidPipelineException::class, 'ops.persist: phase [persist] holds only the core write')
         ->and(fn () => $compile([StageDefinition::make('app.write')->for('message.send')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistTouch::class)], ['app.write' => 'test.ops']))

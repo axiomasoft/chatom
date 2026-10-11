@@ -15,7 +15,8 @@ use InvalidArgumentException;
 /**
  * Authorize for forum.set-subscription and forum.delete-subscription. A subscription belongs to its subscriber, so the
  * command's subscriber must be the operation actor. Setting one additionally needs a target that exists and — for a
- * topic — the subscriber's membership of it (a 422, as before); deleting one touches only the actor's own row.
+ * topic — the subscriber's membership of it (a 422, as before); deleting one touches only the actor's own row. Runs
+ * again in Reauthorize on the locked target row, and for a topic the locked channel row and seat.
  */
 final readonly class AuthorizeSubscription implements Stage
 {
@@ -43,6 +44,7 @@ final readonly class AuthorizeSubscription implements Stage
             targetType: $command->targetType,
             targetId: $command->targetId,
             space: $context->space()->value,
+            locked: $this->guard->locked($context),
         );
     }
 }

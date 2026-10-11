@@ -17,4 +17,9 @@ final readonly class MembershipInput implements OperationCommand
     {
         return $this->space;
     }
+
+    public function identity(): array
+    {
+        return ['actor' => $this->caller, 'channel' => $this->channelId, 'member' => $this->member];
+    }
 }

@@ -1,0 +1,23 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Pipelines\NormalizationBarrierTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit does not compile a plugin operation without a reauthorize stage[39m[90m… [39m [90m0.23s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a normalized send that names another actor[39m[90m               [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a normalization that lengthens the document past the lim[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a normalized edit that targets another message[39m[90m           [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a normalized send that targets another channel[39m[90m           [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit derives the thread root again after a stage plants a decoy root[39m[90m  [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a parent or reply target swapped to another channel afte[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a parent or reply target swapped to another channel afte[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a normalization that injects an invalid node after the e[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit orders an unanchored or rate-limit-anchored stage before every f[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit accepts a normalization that keeps the identity with an equal ac[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a normalized send that changes the receipt key[39m[90m           [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not compile a stage after or between the final checks with[39m[90m… [39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not compile a stage after or between the final checks with[39m[90m… [39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not compile a stage after or between the final checks with[39m[90m… [39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not compile a stage after or between the final checks with[39m[90m… [39m [90m0.14s[39m  
+
+  [90mTests:[39m    [32;1m16 passed[39;22m[90m (34 assertions)[39m
+  [90mDuration:[39m [39m2.53s[39m
+  [90mRandom Order Seed:[39m [39m1791720304[39m
+

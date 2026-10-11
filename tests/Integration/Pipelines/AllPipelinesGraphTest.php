@@ -31,7 +31,7 @@ it('prints every pipeline: the 20 core operations match the approved catalog and
         'member.remove' => ['authorize:core.authorize-membership', 'lock:core.lock-membership', 'reauthorize:core.reauthorize-membership', 'persist:core.persist-membership-remove', 'record:core.record-outbox', 'after_commit:broadcasting.publish-member-removed', 'after_commit:core.dispatch-events'],
         'member.unmute' => ['authorize:core.authorize-membership', 'lock:core.lock-membership', 'reauthorize:core.reauthorize-membership', 'persist:core.persist-membership-unmute', 'record:core.record-outbox', 'after_commit:core.dispatch-events'],
         'message.delete' => ['authorize:core.authorize-delete', 'lock:core.lock-message', 'reauthorize:core.reauthorize-delete', 'persist:core.persist-delete', 'project:core.mark-retention', 'record:core.record-outbox', 'after_commit:broadcasting.publish-message-deleted', 'after_commit:forum.project-search', 'after_commit:core.dispatch-events'],
-        'message.edit' => ['prepare:core.resolve-document', 'authorize:core.authorize-edit', 'validate:core.validate-edit', 'lock:core.lock-message', 'reauthorize:core.reauthorize-edit', 'persist:core.persist-edit', 'project:core.reconcile-nodes', 'record:core.record-outbox', 'after_commit:broadcasting.publish-message-updated', 'after_commit:forum.project-search', 'after_commit:core.dispatch-events'],
+        'message.edit' => ['prepare:core.resolve-document', 'authorize:core.authorize-edit', 'validate:core.validate-edit', 'validate:core.validate-final-edit', 'lock:core.lock-message', 'reauthorize:core.reauthorize-edit', 'persist:core.persist-edit', 'project:core.reconcile-nodes', 'record:core.record-outbox', 'after_commit:broadcasting.publish-message-updated', 'after_commit:forum.project-search', 'after_commit:core.dispatch-events'],
         'node.act' => ['authorize:core.authorize-interaction', 'validate:core.resolve-node', 'lock:core.lock-channel', 'reauthorize:core.reauthorize-interaction', 'persist:core.apply-node-action', 'record:core.record-outbox', 'after_commit:broadcasting.publish-extension-updated', 'after_commit:core.dispatch-events'],
         'pin.add' => ['authorize:core.authorize-pin', 'lock:core.lock-pin', 'reauthorize:core.reauthorize-pin', 'persist:core.persist-pin', 'record:core.record-outbox', 'after_commit:core.dispatch-events'],
         'pin.remove' => ['authorize:core.authorize-pin', 'lock:core.lock-pin', 'reauthorize:core.reauthorize-pin', 'persist:core.persist-pin', 'record:core.record-outbox', 'after_commit:core.dispatch-events'],
@@ -51,6 +51,7 @@ it('prints every pipeline: the 20 core operations match the approved catalog and
     expect(array_keys($plugin))->toHaveCount(10);
     foreach ($plugin as $operation => $stages) {
         expect(array_values(array_filter($stages, static fn (string $stage): bool => str_starts_with($stage, 'authorize:forum.authorize-'))))->not->toBeEmpty($operation)
+            ->and(array_values(array_filter($stages, static fn (string $stage): bool => str_starts_with($stage, 'reauthorize:forum.reauthorize-'))))->not->toBeEmpty($operation)
             ->and(array_values(array_filter($stages, static fn (string $stage): bool => str_starts_with($stage, 'persist:forum.persist-'))))->toHaveCount(1, $operation);
     }
 });

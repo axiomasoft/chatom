@@ -16,4 +16,9 @@ final readonly class DeleteMessageInput implements OperationCommand
     {
         return $this->space;
     }
+
+    public function identity(): array
+    {
+        return ['actor' => $this->actor, 'channel' => $this->channelId, 'message' => $this->messageId];
+    }
 }

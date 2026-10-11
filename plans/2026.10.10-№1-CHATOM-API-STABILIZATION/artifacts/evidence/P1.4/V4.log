@@ -1,0 +1,23 @@
+Own network ID: 827290f7dfde46a3f090ad23f9d0c9138500cb36438f3a368e1eaa1f75846174; own container IDs: 35bab28675d213ced776fb81516ca6876e16fd61e9c3ddb65b73941163c3f0bd
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"mysql","host":"mysql","port":"3306","configured_database":"chatom_1791720558_3131999_8150_test","actual_database":"chatom_1791720558_3131999_8150_test","configured_user":"chatom","select1":true}
+
+   PASS  Tests\Feature\ForumReauthorizeRaceTest
+  ✓ it refuses an operation whose actor is revoked after Authorize, le… 26.72s  
+  ✓ it refuses an operation whose actor is revoked after Authorize, le… 30.67s  
+  ✓ it refuses an operation whose actor is revoked after Authorize, le… 35.24s  
+  ✓ it refuses an operation whose actor is revoked after Authorize, le… 27.80s  
+  ✓ it refuses an operation whose actor is revoked after Authorize, le… 30.65s  
+  ✓ it refuses an operation whose actor is revoked after Authorize, le… 35.00s  
+  ✓ it holds an operation behind a revoke in flight, then refuses it o… 30.77s  
+  ✓ it holds an operation behind a revoke in flight, then refuses it o… 29.86s  
+  ✓ it holds an operation behind a revoke in flight, then refuses it o… 26.86s  
+  ✓ it holds an operation behind a revoke in flight, then refuses it o… 27.26s  
+  ✓ it holds an operation behind a revoke in flight, then refuses it o… 25.78s  
+  ✓ it holds an operation behind a revoke in flight, then refuses it o… 24.88s  
+  ✓ it refuses a topic whose tag became restricted after Authorize, le… 20.72s  
+  ✓ it makes a revoke wait for an operation that holds the lock, which… 27.10s  
+
+  Tests:    14 passed (49 assertions)
+  Duration: 399.37s
+  Random Order Seed: 1791720585
+

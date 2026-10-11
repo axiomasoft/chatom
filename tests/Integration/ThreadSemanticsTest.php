@@ -10,13 +10,19 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Messages\Internal\Data\SendMessageInput;
+use Chatom\Messages\Internal\Pipeline\PersistMessage;
+use Chatom\Messages\Internal\Pipeline\PersistMessageEdit;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\PipelineViolationException;
+use Chatom\Operations\Internal\Pipeline\OperationStarts;
+use Chatom\Operations\Internal\Pipeline\RunningOperation;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\PipelineTesting;
 use Chatom\Tests\Fixtures\Spaces\ThreadedDefaultSpace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -209,13 +215,26 @@ it('ignores a thread root a caller puts on the command', function (): void {
         ->and((string) threadRow($reply)->thread_root_id)->toBe((string) $root->getKey());
 });
 
-it('refuses a send stage that rebuilds a reply without its thread root', function (): void {
+it('derives the thread root again when a send stage rebuilds the command without it', function (): void {
     PipelineTesting::stage(app(), StageDefinition::make('test.rebuild-send')->for('message.send')->in(Phase::Validate)->after('core.validate-references')->handledBy(RebuildSendStage::class));
     ChatomConfig::override([]);
     $channel = threadChannel();
     $root = threadSend($channel, 'root');
 
-    expect(fn () => threadSend($channel, 'reply', parent: (string) $root->getKey()))
+    $reply = threadSend($channel, 'reply', parent: (string) $root->getKey());
+
+    expect((string) threadRow($reply)->thread_root_id)->toBe((string) $root->getKey());
+});
+
+it('refuses to persist a reply whose command carries no thread root', function (): void {
+    $channel = threadChannel();
+    $root = threadSend($channel, 'root');
+    $data = new SendMessageInput(channelId: (string) $channel->getKey(), sender: threadSender(), body: 'reply', parentId: (string) $root->getKey());
+    $operation = new RunningOperation(app(OperationStarts::class)->for('message.send',
+        app(SpaceDefinitions::class)->get(SpaceId::from('default')), $data->sender, $data, 'team'));
+    $operation->enter(Phase::Persist, 'core.persist-message');
+
+    expect(fn () => app(PersistMessage::class)->handle($operation))
         ->toThrow(PipelineViolationException::class, 'lost the thread root of a reply')
         ->and(Message::query()->count())->toBe(1);
 });
@@ -232,7 +251,7 @@ it('keeps parent and root when a reply is edited', function (): void {
         ->and((string) threadRow($reply)->thread_root_id)->toBe((string) $root->getKey());
 });
 
-it('refuses an edit stage that moves a message to another thread', function (): void {
+it('drops the thread of an edit stage that tries to move a message, before the update', function (): void {
     PipelineTesting::stage(app(), StageDefinition::make('test.rethread-edit')->for('message.edit')->in(Phase::Validate)->after('core.validate-edit')->handledBy(RethreadEditStage::class));
     ChatomConfig::override([]);
     $channel = threadChannel();
@@ -241,12 +260,25 @@ it('refuses an edit stage that moves a message to another thread', function (): 
     $reply = threadSend($channel, 'reply', parent: (string) $root->getKey());
     RethreadEditStage::$target = (string) $other->getKey();
 
-    expect(fn () => app(MessageService::class)->edit($reply, EditMessageInput::forMessage($reply, body: 'moved'), threadSender()))
-        ->toThrow(PipelineViolationException::class, 'parent_id and thread_root_id are immutable');
+    app(MessageService::class)->edit($reply, EditMessageInput::forMessage($reply, body: 'moved'), threadSender());
 
     expect((string) threadRow($reply)->parent_id)->toBe((string) $root->getKey())
         ->and((string) threadRow($reply)->thread_root_id)->toBe((string) $root->getKey())
-        ->and(DB::table('chatom_messages')->where('id', $reply->getKey())->value('body'))->toBe('reply');
+        ->and(DB::table('chatom_messages')->where('id', $reply->getKey())->value('body'))->toBe('moved');
+});
+
+it('refuses to persist an edit whose attributes carry a thread', function (): void {
+    $channel = threadChannel();
+    $root = threadSend($channel, 'root');
+    $reply = threadSend($channel, 'reply', parent: (string) $root->getKey());
+    $input = new EditMessageInput(body: 'moved', expectedRevision: 1, messageId: (string) $reply->getKey(), channelId: (string) $channel->getKey(),
+        space: 'default', actor: threadSender(), attributes: ['body' => 'moved', 'parent_id' => (string) $root->getKey()]);
+    $operation = new RunningOperation(app(OperationStarts::class)->for('message.edit',
+        app(SpaceDefinitions::class)->get(SpaceId::from('default')), threadSender(), $input, 'team'));
+    $operation->enter(Phase::Persist, 'core.persist-edit');
+
+    expect(fn () => app(PersistMessageEdit::class)->handle($operation))
+        ->toThrow(PipelineViolationException::class, 'parent_id and thread_root_id are immutable');
 });
 
 /** Rebuilds the command field by field, as a careless normalizer would, dropping the derived thread root. */

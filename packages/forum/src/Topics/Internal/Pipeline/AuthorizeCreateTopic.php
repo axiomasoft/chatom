@@ -23,7 +23,9 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
  * forum.create-topic / Authorize: the CreateTopic grant of the configured creator role, then the placement category
  * and the requested tags. The restricted-tag grant (ManageTags) needs the tags resolved, so resolution lives here:
  * an unknown category or tag is a 422, applying a restricted tag without ManageTags a 403 — both before a single
- * row is written. The resolved taxonomy is handed to the next stages as a fact.
+ * row is written. The resolved taxonomy is handed to the next stages as a fact. In Reauthorize the same stage locks
+ * that category and those tags and repeats the checks on the locked rows, so a tag made restricted or a category or
+ * tag deleted after Authorize is not applied.
  */
 final readonly class AuthorizeCreateTopic implements Stage
 {
@@ -42,11 +44,45 @@ final readonly class AuthorizeCreateTopic implements Stage
         $this->guard->assertActsAs($context, $command->author);
         $this->guard->assertAllowed($this->authorization->canCreateTopic());
 
+        if ($this->guard->locked($context)) {
+            $this->guardRestrictedTags($this->lockTaxonomy($context->get(ResolvedTaxonomy::class)));
+
+            return;
+        }
+
         $category = $this->resolveCategory($command->categorySlug);
         $tags = $this->resolveTags($command->tagSlugs);
 
         $this->guardRestrictedTags($tags);
         $context->put(new ResolvedTaxonomy($category, $tags));
+    }
+
+    /**
+     * Lock the resolved category and tags (tags in key order, so concurrent creates lock them alike) and return the
+     * locked tags. A category or tag deleted since Authorize is a 422, like an unknown slug.
+     *
+     * @return Collection<int, ForumTag>
+     *
+     * @throws ValidationException
+     */
+    private function lockTaxonomy(ResolvedTaxonomy $taxonomy): Collection
+    {
+        if ($taxonomy->category instanceof ForumCategory
+            && ! $taxonomy->category->newQuery()->whereKey($taxonomy->category->getKey())->lockForUpdate()->first() instanceof ForumCategory) {
+            throw ValidationException::withMessages(['category' => 'The forum category no longer exists.']);
+        }
+
+        if ($taxonomy->tags->isEmpty()) {
+            return $taxonomy->tags;
+        }
+
+        $tags = ForumTag::query()->whereKey($taxonomy->tags->modelKeys())->orderBy('id')->lockForUpdate()->get();
+
+        if ($tags->count() !== $taxonomy->tags->count()) {
+            throw ValidationException::withMessages(['tags' => 'One or more requested tags no longer exist.']);
+        }
+
+        return $tags;
     }
 
     /**

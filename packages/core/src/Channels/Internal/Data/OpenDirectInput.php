@@ -15,4 +15,9 @@ final readonly class OpenDirectInput implements OperationCommand
     {
         return $this->space;
     }
+
+    public function identity(): array
+    {
+        return ['actor' => $this->first, 'member' => $this->second];
+    }
 }

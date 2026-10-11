@@ -10,6 +10,7 @@ use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Models\Channel;
+use Chatom\Forum\Internal\Services\ForumActorGuard;
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Members\Data\MemberView;
 use Chatom\Spaces\Data\SpaceId;
@@ -38,15 +39,20 @@ final readonly class ForumModerationAuthorization
     public function __construct(
         private Authorizer $authorization,
         private ActorDirectory $actors,
+        private ForumActorGuard $guard,
     ) {}
 
     /**
      * Whether $actor may flag a post in $channel: they must be an active member. A
      * non-member is denied (403). Flagging your own post is permitted — the gate is
-     * membership, not authorship.
+     * membership, not authorship. $locked (Reauthorize) locks the rows first.
      */
-    public function canFlag(Channel $channel, Actor $actor): bool
+    public function canFlag(Channel $channel, Actor $actor, bool $locked = false): bool
     {
+        if ($locked && ! $this->guard->lockSeat(channel: $channel, actor: $actor)) {
+            return false;
+        }
+
         return $this->authorization->memberOf(
             ChannelId::from(StoredValue::string($channel->getKey())),
             $this->actors->refOf($actor),
@@ -58,10 +64,14 @@ final readonly class ForumModerationAuthorization
      * Whether $actor may perform a moderator action (hide / restore / resolve a flag) in
      * $channel: they must be an active member AND their seat role must be granted
      * ChannelAction::DeleteAnyMessage on the forum_topic type. A non-member or a member
-     * lacking the grant is denied (403).
+     * lacking the grant is denied (403). $locked (Reauthorize) locks the rows first.
      */
-    public function canModerate(Channel $channel, Actor $actor): bool
+    public function canModerate(Channel $channel, Actor $actor, bool $locked = false): bool
     {
+        if ($locked && ! $this->guard->lockSeat(channel: $channel, actor: $actor)) {
+            return false;
+        }
+
         return $this->authorization->can(
             $this->actors->refOf($actor),
             ChannelAction::DeleteAnyMessage,

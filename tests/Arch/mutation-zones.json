@@ -2559,7 +2559,7 @@
             "package": "core",
             "zone": "consistency",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "db5da15dcca9b618349d0cc38855a6af075498d6522889c45df8b1944f67eb24"
+            "sha256": "1ec48c354d12df5a80d9c5270877242457ac1a65bc21f6d3df5e7698c5d58f0f"
         },
         {
             "path": "packages/core/src/Operations/Internal/Pipeline/Contracts/OperationObserver.php",

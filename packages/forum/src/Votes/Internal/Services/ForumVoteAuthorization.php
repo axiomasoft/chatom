@@ -10,6 +10,7 @@ use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Models\Channel;
+use Chatom\Forum\Internal\Services\ForumActorGuard;
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Spaces\Data\SpaceId;
 
@@ -36,15 +37,20 @@ final readonly class ForumVoteAuthorization
     public function __construct(
         private Authorizer $authorization,
         private ActorDirectory $actors,
+        private ForumActorGuard $guard,
     ) {}
 
     /**
      * Whether $actor may vote on a post in $channel: they must be an active member
      * and their seat role must be granted InteractWithExtension (and not be muted).
-     * Self-vote is permitted — the author is not special-cased.
+     * Self-vote is permitted — the author is not special-cased. $locked (Reauthorize) locks the rows first.
      */
-    public function canVote(Channel $channel, Actor $actor): bool
+    public function canVote(Channel $channel, Actor $actor, bool $locked = false): bool
     {
+        if ($locked && ! $this->guard->lockSeat(channel: $channel, actor: $actor)) {
+            return false;
+        }
+
         return $this->authorization->can(
             $this->actors->refOf($actor),
             ChannelAction::InteractWithExtension,

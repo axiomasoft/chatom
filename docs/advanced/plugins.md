@@ -387,14 +387,16 @@ use Chatom\Operations\Pipeline\OperationDefinition;
 $registrar
     ->operation(OperationDefinition::make('badge.award')->receipts(AwardReceipts::class)->command(AwardBadge::class))
     ->stage(StageDefinition::make('badge.authorize')->for('badge.award')->in(Phase::Authorize)->handledBy(AuthorizeAward::class))
+    ->stage(StageDefinition::make('badge.reauthorize')->for('badge.award')->in(Phase::Reauthorize)->handledBy(AuthorizeAward::class))
     ->stage(StageDefinition::make('badge.persist')->for('badge.award')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistAward::class));
 ```
 
 The operation id starts with the last segment of the plugin id (`acme.badge` → `badge.`). Core wraps the operation in
 the same envelope as `message.send`: Prepare → Authorize → Validate, then Lock … Record in the space transaction with
 the idempotency receipt, `core.record-outbox`, and `core.dispatch-events` after commit. A plugin operation needs an
-unconditional Authorize stage of its own plugin (`PIPELINE_UNAUTHORIZED_OPERATION`) and exactly one Persist stage of its
-own plugin.
+unconditional Authorize stage of its own plugin (`PIPELINE_UNAUTHORIZED_OPERATION`), an unconditional Reauthorize stage of
+its own plugin that repeats the decision on the rows it locks inside the transaction (`PLUGIN_OPERATION_UNLOCKED`), and
+exactly one Persist stage of its own plugin.
 
 Run it with `Chatom\Operations\Contracts\Operations::run($operation, $space, $actor, $command)`, which returns an
 `OperationResult` (`created`, `unchanged` or `replayed`, plus the facts the stages put on the context). An optional

@@ -14,8 +14,8 @@ use Chatom\Operations\Pipeline\StageDefinition;
 
 /**
  * An operation and its mandatory core stages (a core operation, or the envelope of a plugin operation). Within one phase the listed order is the fixed core chain;
- * contributed stages are placed around it but can never remove or reorder it. A terminal core stage must be
- * the last core stage of its phase.
+ * contributed stages are placed around it but can never remove or reorder it. Terminal core stages are the closing
+ * run of their phase: no contributed stage runs between or after them.
  */
 final readonly class OperationChain
 {
@@ -23,8 +23,8 @@ final readonly class OperationChain
      * @param  list<StageDefinition>  $stages  core stages ("core.*"), in chain order per phase
      * @param  class-string<ReceiptStrategy|PublicReceiptPolicy>|null  $receipts  idempotency policy when the command may carry a client key
      * @param  list<string>  $terminal  core stages that close their phase: every contributed stage of that phase runs
-     *                                  before them (e.g. core.rate-limit, which charges the sender only for a send
-     *                                  that passed every other check)
+     *                                  before them (e.g. the core.validate-final-* checks of the final payload, and
+     *                                  core.rate-limit, which charges the sender only for a send that passed them)
      * @param  string|null  $owner  plugin id of a plugin operation: its Persist stage comes from that plugin
      */
     public function __construct(

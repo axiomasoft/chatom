@@ -190,6 +190,11 @@ it('binds the real receipt gate and distinguishes fresh work from replay', funct
         {
             return $this->space->value;
         }
+
+        public function identity(): array
+        {
+            return [];
+        }
     };
     $start = new OperationStart(
         operation: 'message.send', operationId: 'gate-test', space: $this->space->spaceId(),

@@ -94,6 +94,11 @@ final readonly class SendMessageInput implements MessagePipeData, OperationComma
         return $this->space;
     }
 
+    public function identity(): array
+    {
+        return ['actor' => $this->sender, 'channel' => $this->channelId, 'receipt' => $this->clientMessageId];
+    }
+
     /**
      * An immutable copy with the given fields overridden. Pipes that enrich the
      * command (ValidateContent setting the canonical content and deriving the

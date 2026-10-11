@@ -9,6 +9,7 @@ use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
+use Chatom\Forum\Internal\Services\ForumActorGuard;
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Members\Data\MemberView;
 use Chatom\Spaces\Data\SpaceId;
@@ -31,14 +32,19 @@ final readonly class ForumReadStateAuthorization
     public function __construct(
         private Authorizer $authorization,
         private ActorDirectory $actors,
+        private ForumActorGuard $guard,
     ) {}
 
     /**
      * Whether $actor may advance their read watermark on $channel: they must be an
-     * active member of the topic channel.
+     * active member of the topic channel. $locked (Reauthorize) locks the rows first.
      */
-    public function canRead(Channel $channel, Actor $actor): bool
+    public function canRead(Channel $channel, Actor $actor, bool $locked = false): bool
     {
+        if ($locked && ! $this->guard->lockSeat(channel: $channel, actor: $actor)) {
+            return false;
+        }
+
         $space = $this->spaceOf($channel);
 
         return $this->authorization->memberOf(
