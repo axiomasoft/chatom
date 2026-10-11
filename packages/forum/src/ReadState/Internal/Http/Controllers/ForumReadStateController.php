@@ -50,7 +50,7 @@ final class ForumReadStateController extends HttpController
     public function store(MarkTopicReadRequest $request, string $slug): JsonResponse
     {
         $topic = $this->resolveTopic($slug);
-        $channel = $this->visibleOrFail($request, $this->resolveChannel($request, (string) $topic->channel_id), ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
+        $channel = $this->visibleOrFail($request, $this->channels->find(id: (string) $topic->channel_id, space: $this->space($request)), ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
 
         $reader = $this->actor($request);
 
@@ -77,20 +77,5 @@ final class ForumReadStateController extends HttpController
         }
 
         return $topic;
-    }
-
-    /**
-     * Resolve the topic's channel through the channel service (space-aware read), 404
-     * on absence.
-     */
-    private function resolveChannel(MarkTopicReadRequest $request, string $id): Channel
-    {
-        $channel = $this->channels->find(id: $id, space: $this->space($request));
-
-        if (! $channel instanceof Channel) {
-            throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");
-        }
-
-        return $channel;
     }
 }

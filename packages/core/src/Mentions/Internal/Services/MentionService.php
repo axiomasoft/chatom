@@ -7,9 +7,11 @@ namespace Chatom\Mentions\Internal\Services;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Configuration\Data\PaginationLimits;
+use Chatom\Members\Models\ChannelMember;
 use Chatom\Mentions\Internal\Contracts\MentionRepository;
 use Chatom\Mentions\Models\Mention;
 use Illuminate\Contracts\Pagination\CursorPaginator;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The mentions-inbox read: an actor's own mentions, newest first. A thin
@@ -30,6 +32,7 @@ final readonly class MentionService
      * its message eager-loaded. The limit is clamped to the configured maximum by
      * the repository.
      *
+     * @param  Builder<ChannelMember>|list<string>|null  $channelIds  the channels the reader may view (see MentionRepository)
      * @return CursorPaginator<int, Mention>
      */
     public function forActor(
@@ -37,12 +40,14 @@ final readonly class MentionService
         ?string $cursor = null,
         ?int $limit = null,
         ?string $space = null,
+        Builder|array|null $channelIds = null,
     ): CursorPaginator {
         return $this->mentions->forUser(
             userId: resolve(ActorDirectory::class)->refOf($actor),
             cursor: $cursor,
             limit: $limit ?? $this->pagination->defaultLimit,
             space: $space,
+            channelIds: $channelIds,
         );
     }
 }

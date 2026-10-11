@@ -10,6 +10,7 @@ use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
+use Chatom\Mentions\Models\Mention;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
@@ -185,6 +186,27 @@ it('404s a member viewing a channel on a space whose ChannelPolicy denies view',
         overrideHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(404)
         ->assertJson(['code' => 'channel_not_found']);
+});
+
+it('hides a channel from its member through recovery and the mentions inbox on a space whose ChannelPolicy denies view', function (): void {
+    registerOverrideSpaces(
+        (new Space)->id('locked')->tablePrefix('chatom')->channelType('messaging')
+            ->models(['channel' => OverrideLockedChannel::class, 'message' => OverrideLockedMessage::class])
+            ->policies(['channel' => AlwaysDenyChannelPolicy::class]),
+    );
+    $member = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = channelOnSpaceWithMember($member, space: 'locked');
+    $message = OverrideLockedMessage::query()->create([
+        'channel_id' => $channel->getKey(), 'sender_type' => 'user', 'sender_id' => $member,
+        'type' => MessageType::Regular, 'status' => MessageStatus::Sent, 'body' => 'hidden by policy',
+    ]);
+    Mention::query()->create(['message_id' => $message->getKey(), 'actor_type' => 'user', 'actor_id' => $member, 'created_at' => now()]);
+
+    // The seat would admit a replace; the space policy hides the channel, so recovery answers as for a missing one.
+    $this->getJson(overrideUrl('channels.recovery', ['channel' => $channel->getKey(), 'space' => 'locked']), overrideHeaders($member))
+        ->assertOk()->assertJsonPath('disposition', 'clear')->assertJsonPath('reason', 'not_found')->assertJsonPath('messages', []);
+    $this->getJson(overrideUrl('mentions.index', ['space' => 'locked']), overrideHeaders($member))
+        ->assertOk()->assertJsonPath('data', []);
 });
 
 it('lets the same member view an equivalent channel on the default space (parity)', function (): void {

@@ -148,7 +148,7 @@ final class ForumModerationController extends HttpController
     public function queue(Request $request, string $slug): JsonResponse
     {
         $topic = $this->resolveTopic($slug);
-        $channel = $this->visibleOrFail($request, $this->resolveChannel($request, (string) $topic->channel_id), ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
+        $channel = $this->visibleOrFail($request, $this->channels->find(id: (string) $topic->channel_id, space: $this->space($request)), ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
 
         $actor = $this->actor($request);
 
@@ -178,7 +178,7 @@ final class ForumModerationController extends HttpController
         // A flag of a post the caller cannot see answers like a missing flag, never naming its post or channel.
         $missing = MessageNotFoundException::forMessage("Unknown forum flag [{$id}].");
         $message = $this->messages->find(id: StoredValue::string($flag->getAttribute('message_id')), space: $this->space($request)) ?? throw $missing;
-        $channel = $this->visibleOrFail($request, $this->resolveChannel($request, StoredValue::string($message->getAttribute('channel_id'))), $missing);
+        $channel = $this->visibleOrFail($request, $this->channels->find(id: StoredValue::string($message->getAttribute('channel_id')), space: $this->space($request)), $missing);
 
         $actor = $this->actor($request);
 

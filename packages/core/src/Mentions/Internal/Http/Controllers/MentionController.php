@@ -37,6 +37,7 @@ final class MentionController extends Controller
             cursor: $this->cursor($request, $this->listScope($request, 'mentions', (string) $this->actor($request)->getChatomId())),
             limit: $this->paginationLimit($request),
             space: $this->space($request),
+            channelIds: $this->viewableChannelIds($request),
         );
 
         /** @var CursorPaginator<int, Mention> $mentions */

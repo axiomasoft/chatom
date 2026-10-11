@@ -6,6 +6,8 @@ namespace Chatom\Forum\Search\Internal\Data;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Search\Internal\Enums\ForumSearchSort;
+use Chatom\Members\Models\ChannelMember;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The resolved forum-search criteria the read repository executes — the facets already
@@ -22,11 +24,11 @@ use Chatom\Forum\Search\Internal\Enums\ForumSearchSort;
 final readonly class ForumSearchQuery
 {
     /**
-     * @param  list<string>|null  $channelIds  the forum channels the viewer may see —
-     *                                         null when unrestricted, an empty list when the viewer may see none (→ empty
-     *                                         page). Never widens visibility; it only narrows scope.
-     * @param  ActorRef|null  $viewer  the reader whose active seats bound the searched channels, as the channel policy's
-     *                                 view does for a topic page; null leaves the scan unbounded (internal callers).
+     * @param  Builder<ChannelMember>|list<string>|null  $channelIds  the forum channels the viewer may see (the HTTP
+     *                                                                layer's viewable set) — null when unrestricted
+     *                                                                (internal callers), an empty list when the viewer
+     *                                                                may see none (→ empty page). Never widens
+     *                                                                visibility; it only narrows scope.
      */
     public function __construct(
         public string $term,
@@ -36,8 +38,7 @@ final readonly class ForumSearchQuery
         public ?bool $solved,
         public ForumSearchSort $sort,
         public bool $includeHidden,
-        public ?array $channelIds,
-        public ?ActorRef $viewer = null,
+        public Builder|array|null $channelIds,
     ) {}
 
     /**

@@ -41,7 +41,7 @@ final readonly class RecoveryService
     /**
      * @return array<string, mixed>
      */
-    public function snapshot(OperationSnapshot $context, RecoveryRequest $request): array
+    public function snapshot(OperationSnapshot $context, RecoveryRequest $request, bool $viewable = true): array
     {
         if ($context->channelId !== $request->channelId) {
             return $this->clear($context, $request, 'scope_mismatch');
@@ -49,6 +49,11 @@ final readonly class RecoveryService
 
         if (! $this->connectionMatches($context)) {
             return $this->clear($context, $request, 'connection_mismatch');
+        }
+
+        // A channel the reader may not view answers exactly like a missing one, whatever its seat says.
+        if (! $viewable) {
+            return $this->clear($context, $request, 'not_found');
         }
 
         $read = $this->reader->read(

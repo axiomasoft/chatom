@@ -91,7 +91,7 @@ final class ForumTopicController extends HttpController
             sort: $this->sortFromQuery($request),
             cursor: $this->cursor($request, $this->listScope($request, 'forum-topics', 'index')),
             limit: $this->paginationLimit($request),
-            viewer: resolve(ActorDirectory::class)->refOf($this->actor($request)),
+            channelIds: $this->viewableChannelIds($request),
         );
 
         // Per-viewer UNREAD indicator, BATCHED across the whole page: one query for the
@@ -166,7 +166,7 @@ final class ForumTopicController extends HttpController
     public function accept(AcceptAnswerRequest $request, string $slug): JsonResponse
     {
         $topic = $this->resolveTopic($slug);
-        $channel = $this->visibleOrFail($request, $this->resolveChannel($request, (string) $topic->channel_id), ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
+        $channel = $this->visibleOrFail($request, $this->channels->find(id: (string) $topic->channel_id, space: $this->space($request)), ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
 
         $actor = $this->actor($request);
 
@@ -188,7 +188,7 @@ final class ForumTopicController extends HttpController
     public function show(Request $request, string $slug): JsonResponse
     {
         $topic = $this->resolveTopic($slug);
-        $channel = $this->visibleOrFail($request, $this->resolveChannel($request, (string) $topic->channel_id), ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
+        $channel = $this->visibleOrFail($request, $this->channels->find(id: (string) $topic->channel_id, space: $this->space($request)), ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
 
         $actor = $this->actor($request);
 
@@ -379,21 +379,6 @@ final class ForumTopicController extends HttpController
         $state['capabilities']['can_accept'] = $canAccept;
 
         return $state;
-    }
-
-    /**
-     * Resolve the topic's channel through the channel service (space-aware read),
-     * 404 on absence.
-     */
-    private function resolveChannel(Request $request, string $id): Channel
-    {
-        $channel = $this->channels->find(id: $id, space: $this->space($request));
-
-        if (! $channel instanceof Channel) {
-            throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");
-        }
-
-        return $channel;
     }
 
     /**

@@ -5,22 +5,29 @@ declare(strict_types=1);
 namespace Chatom\Http\Concerns;
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Internal\Http\Middleware\ResolveChatomUser;
 use Chatom\Attributes\Spi;
 use Chatom\Authorization\Contracts\ChannelPolicies;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
+use Chatom\Authorization\Policies\ChannelPolicy;
 use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Errors\Exceptions\ChatomException;
 use Chatom\Http\Internal\Contract\PaginationQuery;
 use Chatom\Members\Exceptions\NotAMemberException;
+use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Models\Message;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Exceptions\UnknownSpaceException;
 use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Support\Internal\Values;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use ReflectionMethod;
 
 /**
  * Request plumbing shared by HTTP controllers: the authenticated actor, the
@@ -111,17 +118,57 @@ trait ResolvesChatomHttp
 
     /**
      * The visibility gate for a resource addressed by its own key (a forum topic slug, a flag id) that lives in
-     * $channel: $missing is the exception the endpoint throws when that key does not exist.
+     * $channel: $missing is the exception the endpoint throws when that key does not exist. A parent channel that is
+     * gone (null) answers the same.
      *
      * @throws ChatomException
      */
-    protected function visibleOrFail(Request $request, Channel $channel, ChatomException $missing): Channel
+    protected function visibleOrFail(Request $request, ?Channel $channel, ChatomException $missing): Channel
     {
-        if (! $this->mayView($request, $channel)) {
+        if (! $channel instanceof Channel || ! $this->mayView($request, $channel)) {
             throw $missing;
         }
 
         return $channel;
+    }
+
+    /**
+     * The channels of the request's space the actor may view, bounding a listing (mentions, a topic feed, a search)
+     * as visibleChannelOrFail() bounds a single read. The default ChannelPolicy::view() is an active seat, so the set
+     * is a subquery of the actor's active seats in channels that are not deleted — exact for cursor paging; a space
+     * whose policy overrides view() decides each of those channels with that policy. A listing never reaches beyond
+     * the actor's seats.
+     *
+     * @return Builder<ChannelMember>|list<string> a channel id set whereIn() accepts
+     */
+    protected function viewableChannelIds(Request $request): Builder|array
+    {
+        $space = resolve(SpaceDefinitions::class)->get(SpaceId::from($this->space($request) ?? 'default'));
+        /** @var class-string<Channel> $channelClass */
+        $channelClass = $space->model('channel');
+        /** @var class-string<ChannelMember> $memberClass */
+        $memberClass = $space->model('member');
+        $channel = new $channelClass;
+        $ref = resolve(ActorDirectory::class)->refOf($this->actor($request));
+        $seated = (new $memberClass)->newQuery()->select('channel_id')
+            ->where('actor_type', $ref->type)->where('actor_id', $ref->id)
+            ->whereNull('left_at')
+            ->whereIn('channel_id', $channel->newQuery()->select($channel->getKeyName()));
+        $policy = $space->policyFor('channel') ?? ChannelPolicy::class;
+
+        if ((new ReflectionMethod($policy, 'view'))->class === ChannelPolicy::class) {
+            return $seated;
+        }
+
+        $viewable = [];
+
+        foreach ($channel->newQuery()->whereIn($channel->getKeyName(), $seated)->get() as $seat) {
+            if ($this->mayView($request, $seat)) {
+                $viewable[] = Values::string($seat->getKey());
+            }
+        }
+
+        return $viewable;
     }
 
     /** The one visibility decision of the HTTP layer: the channel policy of the channel's space. */

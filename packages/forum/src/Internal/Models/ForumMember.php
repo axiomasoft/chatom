@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Internal\Models;
 
-use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
-use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Per-space member model for the forum space.
@@ -32,18 +30,5 @@ final class ForumMember extends ChannelMember
     protected function chatomSpaceName(): string
     {
         return resolve(ForumSettings::class)->space;
-    }
-
-    /**
-     * The topic channels where the actor holds an active seat — the ones the channel policy lets it view — as a
-     * subquery, so a listing is bounded in SQL and its cursor stays exact.
-     *
-     * @return Builder<self>
-     */
-    public static function seatedChannelIds(ActorRef $actor): Builder
-    {
-        return self::query()->select('channel_id')
-            ->where('actor_type', $actor->type)->where('actor_id', $actor->id)
-            ->whereNull('left_at');
     }
 }

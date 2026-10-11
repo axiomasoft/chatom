@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Mentions\Internal\Persistence;
 
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Mentions\Internal\Contracts\MentionRepository;
@@ -14,6 +15,7 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\Cursor;
 
 /**
@@ -52,6 +54,7 @@ final readonly class EloquentMentionRepository implements MentionRepository
         ?string $cursor = null,
         int $limit = 50,
         ?string $space = null,
+        Builder|array|null $channelIds = null,
     ): CursorPaginator {
         $limit = min($limit, $this->pagination->maxLimit);
 
@@ -59,7 +62,7 @@ final readonly class EloquentMentionRepository implements MentionRepository
 
         return $model->newQuery()
             ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
-            ->whereIn('message_id', $this->visibleMessageIds(userId: $userId, space: $space))
+            ->whereIn('message_id', $this->visibleMessageIds(userId: $userId, space: $space, channelIds: $channelIds))
             ->with('message')
             ->latest('created_at')
             ->orderByDesc($model->getKeyName())
@@ -75,13 +78,14 @@ final readonly class EloquentMentionRepository implements MentionRepository
      * every operation honour the per-space table/model map.
      */
     /**
-     * The messages of the channels where the actor holds an active seat — the channels the channel policy lets it
-     * view — as a subquery, so the inbox is bounded in SQL and its cursor stays exact. A deleted message stays in, as
-     * before: its mention renders without the body.
+     * The messages of the channels the actor may view — $channelIds, else the channels where it holds an active seat
+     * and that are not deleted — as a subquery, so the inbox is bounded in SQL and its cursor stays exact. A deleted
+     * message stays in, as before: its mention renders without the body.
      *
+     * @param  Builder<ChannelMember>|list<string>|null  $channelIds
      * @return Builder<Message>
      */
-    private function visibleMessageIds(ActorRef $userId, ?string $space): Builder
+    private function visibleMessageIds(ActorRef $userId, ?string $space, Builder|array|null $channelIds): Builder
     {
         $resolved = $this->spaces->get($space ?? 'default');
 
@@ -89,13 +93,17 @@ final readonly class EloquentMentionRepository implements MentionRepository
         $messageClass = $resolved->model('message');
         /** @var class-string<ChannelMember> $memberClass */
         $memberClass = $resolved->model('member');
+        /** @var class-string<Channel> $channelClass */
+        $channelClass = $resolved->model('channel');
         $message = new $messageClass;
+        $channel = new $channelClass;
 
         return $message->newQuery()->withTrashed()->select($message->getKeyName())->whereIn(
             'channel_id',
-            (new $memberClass)->newQuery()->select('channel_id')
+            $channelIds ?? (new $memberClass)->newQuery()->select('channel_id')
                 ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
-                ->whereNull('left_at'),
+                ->whereNull('left_at')
+                ->whereIn('channel_id', $channel->newQuery()->select($channel->getKeyName())),
         );
     }
 

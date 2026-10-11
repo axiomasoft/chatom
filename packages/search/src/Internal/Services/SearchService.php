@@ -55,7 +55,12 @@ final readonly class SearchService
             limit: $this->limit($limit),
         );
 
-        return $this->hydrate(results: $results, space: $space);
+        // A driver matches by ids (the database driver scans the default space's table): keep only messages of this
+        // channel in its own space, so the same ids in another space yield no hit and reveal nothing.
+        return $this->hydrate(results: $results, space: $space)
+            ->filter(static fn (Message $message): bool => $message->chatomSpaceId() === $channel->chatomSpaceId()
+                && self::sameKey($message->getAttribute('channel_id'), $channelId))
+            ->values();
     }
 
     /**
@@ -98,6 +103,11 @@ final readonly class SearchService
      * The space a channel lives on, read from its discriminator attribute (null
      * for the default space).
      */
+    private static function sameKey(mixed $stored, int|string $key): bool
+    {
+        return (is_int($stored) || is_string($stored)) && (string) $stored === (string) $key;
+    }
+
     private function spaceOf(Channel $channel): string
     {
         return $channel->chatomSpaceId();

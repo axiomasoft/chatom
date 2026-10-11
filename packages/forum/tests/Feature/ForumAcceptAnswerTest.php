@@ -21,7 +21,7 @@ use Illuminate\Testing\TestResponse;
  *
  * Drives the full vertical: ForumTopicAuthorization::canAcceptAnswer (member + the
  * AcceptAnswer grant of the forum_topic matrix), AcceptAnswerAction's belonging guard
- * (a post must live in the topic's own channel — a foreign one is a 422), the single
+ * (a post must live in the topic's own channel — a foreign one is a 404, like an unknown id), the single
  * accepted-answer pointer stamped by ForumTopicStoreRepository::acceptAnswer
  * (accepted_message_id + accepted_at + accepted_by_member_id + needs_rerank), and the
  * show() merge that flags the accepted post with extra.is_accepted WITHOUT clobbering
@@ -283,26 +283,30 @@ it('401s the accept route when no actor can be resolved', function (): void {
 });
 
 // ===========================================================================
-// AC3 — ownership guard: foreign message 422, unknown message 404
+// AC3 — ownership guard: a foreign message answers like an unknown one (404)
 // ===========================================================================
 
-it('422s accepting a message that belongs to another topics channel', function (): void {
+it('404s accepting a message of another topic exactly like an unknown message id', function (): void {
     [, , $slugA] = openAnswerTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Topic A');
 
     // A message that resolves fine but lives in a DIFFERENT channel.
     [$channelB, $firstB] = openAnswerTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Topic B');
     $foreign = postAnswerReply($channelB, 'foreign post', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
-    acceptAnswer($slugA, $foreign, '25f2b827-1f7f-fa7e-5a33-96421f54155f')
-        ->assertStatus(422)
-        ->assertJsonFragment(['pointer' => '#/message_id']);
+    $response = acceptAnswer($slugA, $foreign, '25f2b827-1f7f-fa7e-5a33-96421f54155f')
+        ->assertStatus(404)
+        ->assertJsonPath('code', 'message_not_found');
+    $unknown = '0192f3a4-5b6c-7d8e-9f01-23456789abcd';
+    $absent = acceptAnswer($slugA, $unknown, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertStatus(404);
+    $shape = static fn (TestResponse $r, string $id): array => array_diff_key(json_decode(str_replace($id, '<id>', (string) $r->getContent()), true), ['request_id' => 0, 'trace_id' => 0]);
+    expect($shape($response, $foreign))->toBe($shape($absent, $unknown));
 
     // Topic A's pointer stays clear — the foreign message never got stamped.
     $topicA = ForumTopic::query()->where('slug', $slugA)->firstOrFail();
     expect($topicA->accepted_message_id)->toBeNull();
 
-    // Sanity: the foreign message was a real, resolvable message (the 422 is the
-    // belonging guard, not a 404).
+    // Sanity: the foreign message was a real, resolvable message (the 404 is the
+    // belonging guard answering like a missing id).
     expect($foreign)->not->toBe($firstB);
 });
 

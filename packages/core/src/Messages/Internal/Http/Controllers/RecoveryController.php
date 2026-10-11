@@ -47,13 +47,11 @@ final class RecoveryController extends Controller
                 messageLimit: $this->paginationLimit($request) ?? 50,
                 presentedCheckpoint: $checkpoint,
             ),
+            // Recovery answers a missing channel with a 200 `clear`, reason not_found; one the caller may not view
+            // answers the same, also for a member a space policy hides it from. A viewable channel without a seat
+            // keeps not_member.
+            viewable: $this->viewable($request, $channel),
         );
-
-        // Recovery answers a missing channel with a 200 `clear`, reason not_found: one the caller may not view answers
-        // the same, so the reason is no existence oracle. A visible channel without a seat keeps not_member.
-        if ($snapshot['reason'] === 'not_member' && ! $this->viewable($request, $channel)) {
-            $snapshot['reason'] = 'not_found';
-        }
 
         $messages = $snapshot['messages'];
         $oldest = is_array($messages) ? end($messages) : false;

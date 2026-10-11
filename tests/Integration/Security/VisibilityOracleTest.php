@@ -14,6 +14,7 @@ use Chatom\Forum\Ranking\Internal\Services\ForumRankKey;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
+use Chatom\Mentions\Models\Mention;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
@@ -288,4 +289,52 @@ it('lists no forum topic its viewer may not open', function (): void {
 
     expect($feed(ORACLE_ALICE))->toBe([$slug])
         ->and($feed(ORACLE_MALLORY))->toBe([]);
+});
+
+it('searches a channel of another space in that space only, never in a private channel with the same ids', function (): void {
+    ['channel' => $channel, 'message' => $message] = oracleWorld();
+    // Mallory's forum twin holds a post with the private message's id as well.
+    ForumMessage::query()->create([
+        'id' => $message->getKey(), 'channel_id' => $channel->getKey(), 'sender_type' => 'user', 'sender_id' => ORACLE_MALLORY,
+        'type' => MessageType::Regular, 'status' => MessageStatus::Sent, 'body' => 'public',
+    ]);
+    $search = static fn (string $term): array => test()->getJson(
+        route('chatom.channels.search', ['channel' => $channel->getKey(), 'space' => 'forum', 'q' => $term]),
+        ['X-Chatom-Actor' => ORACLE_MALLORY],
+    )->assertOk()->json('data');
+
+    expect($search('private'))->toBe([]);
+});
+
+it('answers a forum topic or flag whose channel is deleted exactly like a missing one', function (string $method, string $route, string $key, array $body): void {
+    $world = oracleForum();
+    ForumChannel::query()->whereKey(ForumTopic::query()->where('slug', $world['slug'])->value('channel_id'))->delete();
+    $absent = $key === 'slug' ? 'no-such-topic' : ORACLE_MISSING;
+    $call = static fn (string $value): TestResponse => test()->json($method, route('chatom.'.$route, [$key === 'slug' ? 'slug' : 'id' => $value, 'space' => 'forum']), $body, ['X-Chatom-Actor' => ORACLE_ALICE]);
+
+    $deleted = oracleShape($call($world[$key]), $world[$key]);
+
+    expect($deleted['status'])->toBe(404)
+        ->and($deleted)->toBe(oracleShape($call($absent), $absent));
+})->with([
+    'topic show' => ['GET', 'forum.topics.show', 'slug', []],
+    'accept answer' => ['POST', 'forum.topics.accept', 'slug', ['message_id' => ORACLE_MISSING]],
+    'mark read' => ['POST', 'forum.topics.read', 'slug', ['post_number' => 1]],
+    'flag queue' => ['GET', 'forum.topics.flags', 'slug', []],
+    'resolve flag' => ['POST', 'forum.flags.resolve', 'flag', []],
+]);
+
+it('lists no forum topic and no mention of a deleted channel', function (): void {
+    ['slug' => $slug] = oracleForum();
+    ['channel' => $channel, 'message' => $message] = oracleWorld();
+    Mention::query()->create(['message_id' => $message->getKey(), 'actor_type' => 'user', 'actor_id' => ORACLE_ALICE, 'created_at' => now()]);
+    $feed = static fn (): array => array_column(test()->getJson(route('chatom.forum.topics.index', ['space' => 'forum']), ['X-Chatom-Actor' => ORACLE_ALICE])->assertOk()->json('data'), 'slug');
+    $inbox = static fn (): array => test()->getJson(route('chatom.mentions.index'), ['X-Chatom-Actor' => ORACLE_ALICE])->assertOk()->json('data');
+
+    expect($feed())->toBe([$slug])->and($inbox())->toHaveCount(1);
+
+    ForumChannel::query()->whereKey(ForumTopic::query()->where('slug', $slug)->value('channel_id'))->delete();
+    $channel->delete();
+
+    expect($feed())->toBe([])->and($inbox())->toBe([]);
 });

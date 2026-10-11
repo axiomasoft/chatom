@@ -72,7 +72,7 @@ final readonly class PersistAcceptAnswer implements Stage
 
         $acceptor = $this->actors->refOf($command->acceptor);
 
-        $this->assertBelongsToTopic(topic: $topic, message: $message);
+        $this->assertBelongsToTopic(topic: $topic, message: $message, requested: $command->messageId);
         $this->assertActorKey($topic, $acceptor);
 
         $context->put($this->store->acceptAnswer(
@@ -93,21 +93,15 @@ final readonly class PersistAcceptAnswer implements Stage
     }
 
     /**
-     * The post must belong to the topic's own channel — the topic and the channel share the same key (channel_id is
-     * the topic's primary key). A message from any other channel is a 422: you cannot accept a foreign message as
-     * this topic's answer.
+     * The post must live in this topic's channel. One in another topic answers exactly like an unknown id: the 404 of
+     * a missing message keyed by the requested id, so accepting is no probe for posts of topics the caller cannot see.
      *
-     * @throws ValidationException
+     * @throws MessageNotFoundException
      */
-    private function assertBelongsToTopic(ForumTopic $topic, Message $message): void
+    private function assertBelongsToTopic(ForumTopic $topic, Message $message, string $requested): void
     {
-        $topicChannelId = StoredValue::string($topic->getKey());
-        $messageChannelId = StoredValue::string($message->getAttribute('channel_id'));
-
-        if ($messageChannelId !== $topicChannelId) {
-            throw ValidationException::withMessages([
-                'message_id' => ['The post does not belong to this topic.'],
-            ]);
+        if (StoredValue::string($message->getAttribute('channel_id')) !== StoredValue::string($topic->getKey())) {
+            throw MessageNotFoundException::forMessage("Unknown chatom message [{$requested}].");
         }
     }
 

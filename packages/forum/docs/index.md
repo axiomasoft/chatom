@@ -211,7 +211,7 @@ Marks a single post as the topic's answer. Authorized by the member+grant path (
 
 The `forum.accept-answer` operation runs a **belonging guard + pointer stamp + rerank flag** in one space transaction:
 
-- **Belonging guard** — the post must belong to the topic's own channel (the topic and channel share a key). A foreign message is `422` (`message_id`: "The post does not belong to this topic.") — you cannot stamp an unrelated message as this topic's answer.
+- **Belonging guard** — the post must belong to the topic's own channel (the topic and channel share a key). A message of another topic answers `404 message_not_found`, exactly like an unknown id — you cannot stamp an unrelated message as this topic's answer, nor probe posts of topics you cannot see.
 - **Single pointer** — a topic has at most one accepted answer, stamped with `accepted_at` / `accepted_by_member_id`, and `needs_rerank` is flipped.
 
 ::: tip Idempotent by construction
