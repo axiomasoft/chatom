@@ -255,12 +255,23 @@ final readonly class ForumSearchReadRepository
         // AFTER its posts were projected is filtered correctly with no re-projection. A
         // LEFT-joined doc whose channel has no topic row has a NULL pointer → treated as
         // not-solved.
+        // The accepted post must be shown to the viewer: one deleted, or pending/hidden for a viewer who cannot
+        // moderate, does not make the topic solved (the topic payload hides the pointer the same way).
         if ($query->solved !== null) {
             $accepted = "{$topics}.accepted_message_id";
+            $messages = $this->spaceTable('messages');
+            $hidden = $this->hiddenStatuses();
+            $includeHidden = $query->includeHidden;
+            $shown = function (\Illuminate\Database\Query\Builder $sub) use ($messages, $accepted, $hidden, $includeHidden): void {
+                $sub->from($messages, 'accepted_post')
+                    ->whereColumn('accepted_post.id', $accepted)
+                    ->whereNull('accepted_post.deleted_at')
+                    ->unless($includeHidden, fn ($q) => $q->whereNotIn('accepted_post.status', $hidden));
+            };
 
             $query->solved
-                ? $builder->whereNotNull($accepted)
-                : $builder->whereNull($accepted);
+                ? $builder->whereExists($shown)
+                : $builder->whereNotExists($shown);
         }
 
         if ($query->tagId === ForumSearchQuery::noMatch()) {

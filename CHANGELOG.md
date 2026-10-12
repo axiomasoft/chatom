@@ -72,6 +72,7 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   restore brings them back). `top_score` and `hot_score` count only visible posts — the reply count and the vote sum
   skip deleted, pending and hidden posts, and a withheld accepted answer earns no bonus; hiding, restoring and
   deleting a post now flag the topic for the next rerank (was: only a new post, a vote or an accept did).
+  `GET forum/search?solved=` treats a topic whose accepted post is deleted, pending or hidden as unsolved.
 
 ### Security
 

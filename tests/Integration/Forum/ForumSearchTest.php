@@ -527,6 +527,19 @@ it('includes a solved post and excludes an unsolved one when ?solved=1', functio
         ->and($unsolvedIds)->not->toContain($firstMessageId);
 });
 
+it('does not call a topic solved while its accepted answer is hidden from the viewer', function (): void {
+    $owner = '25f2b827-1f7f-fa7e-5a33-96421f54155f';
+    [$channelId, $firstMessageId, $slug] = openSearchTopic(body: 'question with a hidden answer');
+    $answer = searchReply($channelId, 'the answer that gets hidden', $owner);
+    acceptSearchAnswer($slug, $answer, $owner)->assertOk();
+    hideSearchPost($answer, $owner)->assertOk();
+
+    // Search never shows withheld posts (to a moderator either), so the topic is unsolved for every searcher.
+    expect(fsearchResultIds(fsearchRun(['solved' => 1])->assertOk()))->not->toContain($firstMessageId)
+        ->and(fsearchResultIds(fsearchRun(['solved' => 0])->assertOk()))->toContain($firstMessageId)
+        ->and(fsearchResultIds(fsearchRun(['solved' => 1], $owner)->assertOk()))->not->toContain($firstMessageId);
+});
+
 it('excludes an unsolved topic from ?solved=1 and includes it in ?solved=0', function (): void {
     // A topic with no accepted answer: its posts are absent from ?solved=1 and present in
     // ?solved=0 (the topic join yields a NULL accepted_message_id).
