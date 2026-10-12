@@ -376,18 +376,18 @@ it('accepts a file under the per-type ceiling (boundary control)', function (): 
 });
 
 // ===========================================================================
-// 5. membership — outsider 403 not_a_member, unknown channel 404 channel_not_found
+// 5. membership — outsider of a private channel 404 channel_not_found (visibility before ability), unknown channel 404
 // ===========================================================================
 
-it('403s not_a_member when an outsider uploads to a channel', function (): void {
+it('404s channel_not_found when an outsider uploads to a private channel, as for a missing one', function (): void {
     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $this->postJson(
         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
         ['file' => UploadedFile::fake()->image('p.jpg')],
         attachmentHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
-    )->assertStatus(403)
-        ->assertJson(['code' => 'action_not_allowed']);
+    )->assertStatus(404)
+        ->assertJson(['code' => 'channel_not_found']);
 
     expect($this->disk->allFiles())->toBe([]);
 });
