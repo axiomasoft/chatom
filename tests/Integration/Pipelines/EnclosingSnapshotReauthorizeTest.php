@@ -55,7 +55,9 @@ afterEach(function (): void {
 function snapshotClean(): void
 {
     $db = DB::connection();
-    $tables = array_values(array_diff($db->getSchemaBuilder()->getTableListing(schemaQualified: false), ['migrations']));
+    // MySQL lists every database the user can see: with one database per parallel worker that includes the other workers' tables.
+    $schema = $db->getDriverName() === 'mysql' ? $db->getDatabaseName() : null;
+    $tables = array_values(array_diff($db->getSchemaBuilder()->getTableListing($schema, schemaQualified: false), ['migrations']));
 
     if ($tables === []) {
         return;
