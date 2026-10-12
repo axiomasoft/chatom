@@ -1,0 +1,393 @@
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791795873_3817256_24151_test","actual_database":"chatom_1791795873_3817256_24151_test","configured_user":"chatom","select1":true}
+
+   PASS  Chatom\Forum\Tests\Contract\ForumPluginContractTest
+  ✓ namespace boundary                                                   0.43s  
+  ✓ config cache round trip                                              0.37s  
+  ✓ schema two spaces up down doctor clean                               1.17s  
+  ✓ plugin graph compiles                                                0.37s  
+
+   PASS  Chatom\Forum\Tests\Contract\CreateTopicOperationContractTest
+  ✓ unauthorized writes nothing                                          0.33s  
+
+   PASS  Tests\Unit\WilsonScoreTest
+  ✓ it returns the exact 80% lower bound for a fixed 9/1 case            0.37s  
+  // reference 0.717555698609624 from the Wilson formula at z=1.281551565545
+  ✓ it returns 0.0 with no evidence (n = 0)                              0.37s  
+  ✓ it exposes the 80% z-score as the single-source constant             0.35s  
+  ✓ it ranks strong evidence above a single up-vote (the plan invariant… 0.37s  
+  ✓ it returns the exact 80% lower bound for a fixed 50/3 case           0.40s  
+  // reference 0.887847873439325 from the Wilson formula at z=1.281551565545
+
+   PASS  Tests\Unit\ForumResourceTypesTest
+  ✓ it serializes bigint taxonomy identities as strings and preserves n… 0.34s  
+  ✓ it preserves bigint topic pointers and sparse viewer state           0.37s  
+
+   PASS  Tests\Unit\ForumPostVoteTest
+  ✓ it defaults absent stats to zero and preserves stored zero and null… 0.34s  
+
+   PASS  Tests\Unit\StoredValueTest
+  ✓ it retains the native model key type when building typed identifier… 0.36s  
+  ✓ it refuses nonscalar driver data rather than creating an identifier… 0.37s  
+  ✓ it refuses nonscalar driver data rather than creating an identifier… 0.44s  
+  ✓ it preserves scalar driver coercions including zero false and null…  0.37s  
+  ✓ it preserves scalar driver coercions including zero false and null…  0.39s  
+  ✓ it preserves scalar driver coercions including zero false and null…  0.35s  
+  ✓ it preserves scalar driver coercions including zero false and null…  0.36s  
+  ✓ it preserves scalar driver coercions including zero false and null…  0.36s  
+  ✓ it preserves scalar driver coercions including zero false and null…  0.34s  
+  ✓ it preserves scalar driver coercions including zero false and null…  0.37s  
+  ✓ it preserves scalar driver coercions including zero false and null…  0.36s  
+  ✓ it preserves stringable identifiers                                  0.36s  
+
+   PASS  Tests\Feature\ForumSpaceRenameTest
+  ✓ it re-points the forum space provider id and table map to the confi… 0.53s  
+  ✓ it builds the renamed space schema and persists a post round-trip i… 0.29s  
+  ✓ it re-points the concrete per-space models getTable() to the config… 0.31s  
+  ✓ it resolves the forum space from the registry by whatever config na… 0.31s  
+
+   PASS  Tests\Feature\ForumReadStateTest
+  ✓ it 422s an unknown level value at validation                         0.07s  
+  ✓ it 422s a subscription on an unknown tag target with dataset "absen… 0.05s  
+  ✓ it 422s a subscription on an unknown tag target with dataset "not a… 0.04s  
+  ✓ it 422s a topic subscription from a non-member of the topic channel  0.06s  
+  ✓ it scopes the subscription list to the acting member                 0.07s  
+  ✓ it batches the unread read-state queries — query count does not sca… 0.14s  
+  ✓ it 401s the read route when no actor can be resolved                 0.05s  
+  ✓ it updates the level via PUT keyed on the unique target (200)        0.06s  
+  ✓ it 422s a subscription on an unknown topic target                    0.04s  
+  ✓ it does not fan out subscription rows on a read — reading writes no… 0.08s  
+  ✓ it resolves a message_id to its post ordinal within the topic        0.08s  
+  ✓ it writes a SINGLE watermark row per topic — never a row per post    0.11s  
+  ✓ it counts no pending or hidden post in post numbers, and refuses on… 0.12s  
+  ✓ it marks a never-opened topic as new-since for the viewer            0.08s  
+  ✓ it is idempotent: re-reading the same post keeps one row and the sa… 0.08s  
+  ✓ it refuses noncanonical read targets before issuing a message looku… 0.05s  
+  ✓ it keeps exactly one row per (member, channel) across two sequentia… 0.08s  
+  ✓ it clamps an over-large post_number to the topics latest post        0.07s  
+  ✓ it creates a topic subscription with a level (201) and lists it      0.07s  
+  ✓ it lets a seated member advance their own watermark                  0.07s  
+  ✓ it 401s the subscription routes when no actor can be resolved        0.06s  
+  ✓ it clears the unread indicator once the viewer reads to the latest…  0.08s  
+  ✓ it is UNIQUE per (member, target): a second create updates rather t… 0.07s  
+  ✓ it suppresses the unread indicator for a MUTED topic subscription    0.08s  
+  ✓ it registers the read-tracking and subscription routes under the ch… 0.03s  
+  ✓ it never moves the watermark backwards — a lower post_number keeps…  0.10s  
+  ✓ it 422s a message_id that does not belong to the topics channel      0.09s  
+  ✓ it is idempotent on delete: removing an absent subscription still 2… 0.06s  
+  ✓ it surfaces unread in viewer_state when posts exist past the viewer… 0.09s  
+  ✓ it upserts the read watermark with last_seen_post_number and last_r… 0.07s  
+  ✓ it 404s a read from a non-member of the topic channel, like an unkn… 0.05s  
+  ✓ it creates a category subscription                                   0.04s  
+  ✓ it deletes a subscription (204) and it disappears from the list      0.07s  
+  ✓ it 422s an invalid read message key without changing the watermark   0.07s  
+  ✓ it 422s a subscription on an unknown category target with dataset "… 0.03s  
+  ✓ it 422s a subscription on an unknown category target with dataset "… 0.03s  
+  ✓ it is correct per DISTINCT viewer on the same page                   0.08s  
+  ✓ it creates a tag subscription                                        0.04s  
+
+   PASS  Tests\Feature\ForumSpaceRegistrationTest
+  ✓ it creates the forum space conversational tables via the migration…  0.03s  
+  ✓ it keeps the default space resolving alongside the forum space       0.02s  
+  ✓ it binds CONCRETE per-space models (no runtime $table) to the forum… 0.02s  
+  ✓ it uses the uuid7 id strategy matching the channels key type         0.03s  
+  ✓ it creates the same table set for a space with the pins feature off… 0.02s  
+  ✓ it persists a forum post round-trip through the isolated forum_* sc… 0.03s  
+  ✓ it exposes the forum space name via config as the single source      0.02s  
+  ✓ it maps every forum conversational entity to a forum_* table         0.02s  
+  ✓ it carries the canonical space schema on the forum tables            0.03s  
+  ✓ it resolves the forum space from the registry by its config name     0.02s  
+  ✓ it registers the forum space once through the plugin graph (idempot… 0.03s  
+
+   WARN  Tests\Feature\MySqlParentGuardTest
+  - it rejects raw self-parent inserts and updates while preserving par… 0.65s  
+
+   PASS  Tests\Feature\ForumTaxonomyTest
+  ✓ it combines ?category= and ?tag= filters                             0.35s  
+  ✓ it 422s an unknown tag slug on create                                0.04s  
+  ✓ it does NOT consult the ManageTags grant for unrestricted tags       0.06s  
+  ✓ it 422s when an EXCLUSIVE group gets more than one tag               0.04s  
+  ✓ it 422s an unknown category slug on create (no topic created)        0.04s  
+  ✓ it creates the topic when the REQUIRED tag-group is satisfied        0.06s  
+  ✓ it allows any tag set in a category with no rules                    0.06s  
+  ✓ it 422s when MORE than max_count tags from a group are applied       0.05s  
+  ✓ it returns an empty page (not a 404) for an unknown filter slug      0.07s  
+  ✓ it 422s when a REQUIRED tag-group has no applied tag                 0.05s  
+  ✓ it 403s applying a restricted tag without the ManageTags grant (no…  0.04s  
+  ✓ it creates a topic in a category carrying unrestricted tags          0.06s  
+  ✓ it returns the tag list from GET /forum/tags                         0.04s  
+  ✓ it still 404s a NON-member regardless of the topic tags (category A… 0.08s  
+  ✓ it filters the topic list by ?category= slug                         0.08s  
+  ✓ it lets the author see their own tagged topic regardless of tags     0.08s  
+  ✓ it applies all six taxonomy tables on SQLite                         0.04s  
+  ✓ it 422s when FEWER than min_count tags from a group are applied      0.05s  
+  ✓ it creates the topic when an EXCLUSIVE group gets exactly one tag    0.07s  
+  ✓ it succeeds applying a restricted tag WITH the ManageTags grant      0.07s  
+  ✓ it lists topics in latest order (newest first) with the applied tag… 0.08s  
+  ✓ it filters the topic list by ?tag= slug                              0.09s  
+  ✓ it returns the category tree from GET /forum/categories in position… 0.05s  
+
+   PASS  Tests\Feature\ForumAcceptAnswerTest
+  ✓ it re-accepting the same post is a no-op re-stamp keeping the one p… 0.12s  
+  ✓ it 403s an accept from a member whose role lacks the AcceptAnswer g… 0.08s  
+  ✓ it lets a seated member (holding the AcceptAnswer grant) accept an…  0.09s  
+  ✓ it 401s the accept route when no actor can be resolved               0.08s  
+  ✓ it 404s accepting a message of another topic exactly like an unknow… 0.10s  
+  ✓ it stamps the accepted-answer pointer, timestamp and accepter on a…  0.08s  
+  ✓ it 404s an accept from a non-member of the topic channel, like an u… 0.08s  
+  ✓ it flags the accepted post with extra.is_accepted on the read path…  0.09s  
+  ✓ it 404s accepting a wholly unknown message id                        0.07s  
+  ✓ it accepts an answer from an actor whose id is not a membership row… 0.06s  
+  ✓ it accepts an answer from an actor whose id is not a membership row… 0.06s  
+  ✓ it moves the single pointer from A to B when a different post is ac… 0.10s  
+  ✓ it raises needs_rerank on the topic when an answer is accepted       0.08s  
+  ✓ it registers the forum accept-answer route under the chatom prefix   0.02s  
+  ✓ it keeps extra.vote and extra.is_accepted co-resident on a post (th… 0.08s  
+
+   WARN  Tests\Feature\ForumNamedPostgresTest
+  - it keeps forum writes, lock contention and populated upgrades on it… 0.37s  
+
+   PASS  Tests\Feature\ForumSpaceFailFastTest
+  ✓ it builds a valid dedicated space with the configured table names    0.38s  
+  ✓ it cannot publish a partially compiled registry for invalid forum c… 0.38s  
+  ✓ it throws during compilation when the forum names the default space  0.38s  
+
+   PASS  Tests\Feature\ForumModerationTest
+  ✓ it 404s a flag on a wholly unknown message                           0.29s  
+  ✓ it restores a hidden post to its prior visible status and appends a… 0.07s  
+  ✓ it does not resurface a flag auto-resolved by a hide                 0.12s  
+  ✓ it registers the forum moderation routes under the chatom prefix     0.03s  
+  ✓ it rejects a stale restore revision without changing the post or it… 0.07s  
+  ✓ it resolves a topic subscription target only by its canonical chann… 0.06s  
+  ✓ it allows a seated Moderator (holding DeleteAnyMessage) to hide a p… 0.06s  
+  ✓ it drops a resolved flag out of the cursor-paged queue while older…  0.14s  
+  ✓ it records a forum_flags row when a seated member flags a post       0.07s  
+  ✓ it hides a post as a moderator: status Hidden, audit row, open flag… 0.07s  
+  ✓ it resolves a single open flag as a moderator                        0.07s  
+  ✓ it 404s a hide from a non-member, like an unknown post               0.06s  
+  ✓ it re-opens a resolved flag when the same member re-flags the post   0.08s  
+  ✓ it lists only open flags in the topic queue for a moderator          0.10s  
+  ✓ it 422s a flag with no reason                                        0.05s  
+  ✓ it treats a second flag by the same member as an idempotent refresh… 0.09s  
+  ✓ it 403s a hide from a member without the DeleteAnyMessage grant      0.08s  
+  ✓ it surfaces a flag on the OLDEST post even when it falls off the po… 0.11s  
+  ✓ it 403s the flag queue for a non-moderator member                    0.08s  
+  ✓ it 404s the flag queue for a non-member, like an unknown topic       0.08s  
+  ✓ it 401s the flag route when no actor can be resolved                 0.08s  
+  ✓ it 422s restoring a post that is not hidden                          0.08s  
+  ✓ it 422s re-hiding an already-hidden post                             0.10s  
+  ✓ it 404s a flag from a non-member of the topic channel, like an unkn… 0.06s  
+  ✓ it nulls the pointers of a pending post for a non-moderator and of…  0.14s  
+  ✓ it excludes a hidden post from a non-moderator page but includes it… 0.10s  
+  ✓ it two distinct members flagging the same post record two separate…  0.07s  
+  ✓ it rejects unknown fields before resolving a flag                    0.06s  
+  ✓ it reaches open flags on posts across queue pages via the cursor (o… 0.13s  
+  ✓ it 422s resolving an already-resolved flag                           0.08s  
+  ✓ it keeps cursor pagination stable across a now-hidden post for a no… 0.13s  
+  ✓ it 422s flagging a message that does not belong to a forum topic     0.06s  
+  ✓ it records a privacy-safe A24 moderate row without the hide note     0.06s  
+  ✓ it 404s a restore from a member without the DeleteAnyMessage grant,… 0.07s  
+  ✓ it nulls the first and accepted post pointers of a hidden post for…  0.18s  
+  ✓ it 403s resolving a flag as a non-moderator member                   0.07s  
+
+   PASS  Tests\Feature\ForumTopicCrudTest
+  ✓ it 404s a read for an unknown slug                                   0.05s  
+  ✓ it confirms the default creator role IS granted CreateTopic on foru… 0.03s  
+  ✓ it disambiguates duplicate titles into unique slugs                  0.07s  
+  ✓ it paginates the post list by cursor with no overlap and no gap (re… 0.13s  
+  ✓ it registers the forum topic routes under the chatom prefix          0.02s  
+  ✓ it shows a topic with its flat post list nested under posts          0.06s  
+  ✓ it 404s a read for a non-member of the topic channel (visibility),…  0.06s  
+  ✓ it carries the title on channel CREATE and emits ChannelCreated onc… 0.06s  
+  ✓ it 422s a POST with an unknown forum_mode                            0.03s  
+  ✓ it atomically creates a forum_topic channel, a topic row and the fi… 0.06s  
+  ✓ it 422s a POST with a blank title                                    0.03s  
+  ✓ it 401s the write route when no actor can be resolved                0.04s  
+  ✓ it opens a topic: 201 with the topic and its derived slug            0.06s  
+  ✓ it returns posts in stable newest-first sequence order on one page   0.09s  
+  ✓ it rolls back the channel AND the topic row when the first-post sen… 0.05s  
+  // rollback modelled via a pipe appended after PersistMessage that throws inside the send transaction nested in CreateTopicAction::open
+  ✓ it sends the first post THROUGH the send pipeline, staging the outb… 0.05s  
+  ✓ it seats the topic author as Owner on the new channel                0.06s  
+  ✓ it 403s a POST when the creator role lacks the CreateTopic grant     0.03s  
+  ✓ it 422s a POST with a missing title                                  0.03s  
+  ✓ it 422s a POST with neither body nor content (topic never opened em… 0.03s  
+
+   PASS  Tests\Feature\ForumCanAcceptCapabilityTest
+  ✓ it sets can_accept true for a plain member holding the AcceptAnswer… 0.08s  
+  ✓ it carries can_edit/can_delete on forum posts matching the forum_to… 0.07s  
+  ✓ it keeps the show query count flat as the page grows (can_accept is… 0.15s  
+  ✓ it hides the topic from a non-member: read and accept both 404 — pa… 0.07s  
+  ✓ it sets can_accept true on every post for a member granted AcceptAn… 0.08s  
+  ✓ it gives a grant-lacking member no can_accept and a 403 at the acce… 0.08s  
+  ✓ it confirms a granted members can_accept true implies POST accept s… 0.09s  
+
+   PASS  Tests\Feature\ForumPollIntegrityTest
+  ✓ it rejects a tag-rule bound that is negative or inverted             0.03s  
+  ✓ it fails closed when two dedicated spaces claim the forum topic tab… 0.02s  
+  ✓ it rejects a tag parent cycle                                        0.03s  
+  ✓ it keeps the rank key identical to the formatted score               0.02s  
+  ✓ it allows the same companion table name on a distinct connection     0.02s  
+  ✓ it rejects a self-parent and a taxonomy cycle                        0.03s  
+
+   PASS  Tests\Feature\ForumVoteTest
+  ✓ it 404s a vote from a non-member of the topic channel, like an unkn… 0.06s  
+  ✓ it keeps the post list in flat newest-first order regardless of vot… 0.11s  
+  ✓ it keeps a vote when the same desired value is re-sent               0.08s  
+  ✓ it projects each viewers own vote on the read path, correct per dis… 0.10s  
+  ✓ it 401s the vote route when no actor can be resolved                 0.05s  
+  ✓ it raises needs_rerank and writes the stat row in the same vote wri… 0.06s  
+  ✓ it allows the author to vote on their own post (self-vote)           0.06s  
+  ✓ it 422s an out-of-range vote value                                   0.08s  
+  ✓ it guarantees one ballot per voter via the composite primary key     0.07s  
+  ✓ it clears a vote when value=0 is sent                                0.08s  
+  ✓ it stores wilson 0 for a single down-vote (no positive evidence)     0.07s  
+  ✓ it switches a vote from up to down keeping exactly one row and flip… 0.08s  
+  ✓ it records one up-vote and returns the correct per-viewer projectio… 0.08s  
+  ✓ it persists wilson equal to the WilsonScore service output for the…  0.20s  
+  ✓ it registers the forum vote route under the chatom prefix            0.03s  
+  ✓ it 404s a vote on an unknown message                                 0.04s  
+
+   PASS  Tests\Feature\ForumPluginTest
+  ✓ it serves the forum routes under the core group and the rerank comm… 0.39s  
+  ✓ it lets a host grant forum actions in config and rejects an unknown… 0.38s  
+  ✓ it requires the attachments plugin: disabling it fails the graph wi… 0.39s  
+  ✓ it reports a clean forum.context doctor slice, and FORUM_MULTIPLE_C… 0.37s  
+  ✓ it does not hide the forum channel type behind the host config and…  0.37s  
+  ✓ it compiles when the peer space lives on another connection          0.36s  
+  ✓ it keeps the provider on Laravel resources and declares nothing thr… 0.36s  
+  ✓ it lists the ten forum operations with an Authorize stage in chatom… 0.38s  
+  ✓ it registers the forum plugin and compiles every contribution into…  0.35s  
+  ✓ it fails closed at compile time with FORUM_MULTIPLE_CONTEXTS when a… 0.42s  
+
+   PASS  Tests\Feature\BootTest
+  ✓ it merges the package configuration                                  0.29s  
+  ✓ it registers the package provider                                    0.02s  
+  ✓ it registers the package routes                                      0.03s  
+
+   PASS  Tests\Feature\SupportConfigTest
+  ✓ it allows a bounded byte ceiling override and rejects zero           0.42s  
+  ✓ it includes the api middleware in the route stack                    0.39s  
+  ✓ it reads the default message-document node ceiling                   0.40s  
+  ✓ it returns the default-space provider FQCN                           0.36s  
+  ✓ it reads the heartbeat presence TTL                                  0.37s  
+  ✓ it reads the max pagination page size                                0.36s  
+  ✓ it allows a bounded node ceiling override and rejects zero           0.37s  
+  ✓ it reads the typing presence TTL                                     0.36s  
+  ✓ it reads the default message-document byte ceiling                   0.37s  
+  ✓ it exposes only the forum companion space on the spaces list         0.38s  
+  ✓ it reads the API route prefix                                        0.37s  
+  ✓ it reads the default pagination page size                            0.37s  
+  ✓ it adds the forum companion type to the compiled core presets        0.44s  
+
+   PASS  Tests\Feature\MigrationTest
+  ✓ it runs the package migrations on a fresh database                   0.92s  
+
+   PASS  Tests\Feature\ForumOperationsTest
+  ✓ it refuses a topic whose resolved taxonomy a stage alters in place…  0.31s  
+  ✓ it refuses a topic whose resolved taxonomy a stage alters in place…  0.04s  
+  ✓ it refuses a topic subscription a channel policy hides from the mem… 0.05s  
+  ✓ it retains refusal of a topic subscription without an explicit spac… 0.05s  
+  ✓ it forum.create-topic refuses to replay a topic whose channel the a… 0.05s  
+  ✓ it forum.create-topic opens the topic, its channel and its first po… 0.06s  
+  ✓ it forum.cast-vote writes the ballot for a member and nothing for a… 0.07s  
+  ✓ it forum.resolve-flag resolves an open flag for a moderator and wri… 0.07s  
+  ✓ it forum.hide-post and forum.restore-post move the post and record…  0.07s  
+  ✓ it forum.create-topic replays a retry with the same idempotency key… 0.05s  
+  ✓ it refuses a vote or a flag on a post of another channel than the o… 0.07s  
+  ✓ it refuses an accepted answer whose topic is not the topic of the a… 0.06s  
+  ✓ it refuses to resolve a flag of another channel under the rights of… 0.08s  
+  ✓ it refuses a mark-read whose channel a stage swaps in place after R… 0.07s  
+  ✓ it refuses a vote, flag or flag resolution whose target a stage ret… 0.09s  
+  ✓ it refuses a vote, flag or flag resolution whose target a stage ret… 0.08s  
+  ✓ it refuses a vote, flag or flag resolution whose target a stage ret… 0.09s  
+  ✓ it refuses a vote, flag or flag resolution whose target a stage ret… 0.08s  
+  ✓ it refuses a vote, flag or flag resolution whose target a stage ret… 0.08s  
+  ✓ it refuses a vote, flag or flag resolution whose target a stage ret… 0.08s  
+  ✓ it refuses a vote, flag or flag resolution whose target a stage ret… 0.08s  
+  ✓ it refuses a vote, flag or flag resolution whose target a stage ret… 0.08s  
+  ✓ it forum.accept-answer stamps the pointer for a member and writes n… 0.06s  
+  ✓ it forum.flag-post records a flag for a member and nothing for an o… 0.05s  
+  ✓ it refuses a forum command whose channel carries the same id in ano… 0.06s  
+  ✓ it refuses votes and accepted answers in an archived topic but stil… 0.06s  
+  ✓ it refuses a forum command replaced by a stage of another plugin     0.06s  
+  ✓ it forum.delete-subscription removes the actor's own row and nothin… 0.06s  
+  ✓ it refuses a forum operation started on another space than the foru… 0.05s  
+  ✓ it forum.create-topic writes nothing for an unknown category and ro… 0.03s  
+  ✓ it forum.set-subscription subscribes a member and writes nothing fo… 0.06s  
+  ✓ it registers the ten forum operations, each with an Authorize and e… 0.03s  
+  ✓ it forum.mark-read advances the watermark of a member and writes no… 0.05s  
+  ✓ it forum.cast-vote refuses a command that names another voter than…  0.06s  
+
+   PASS  Tests\Feature\ForumReauthorizeRaceTest
+  ✓ it refuses a vote whose topic is archived after Authorize, leaving…  0.47s  
+  ✓ it refuses a vote or a flag on a post hidden or deleted after Autho… 0.48s  
+  ✓ it refuses a vote or a flag on a post hidden or deleted after Autho… 0.48s  
+  ✓ it refuses a vote or a flag on a post hidden or deleted after Autho… 0.47s  
+  ✓ it refuses a vote or a flag on a post hidden or deleted after Autho… 0.44s  
+  ✓ it refuses a vote or a flag on a post hidden or deleted after Autho… 0.44s  
+  ✓ it makes a revoke wait for an operation that holds the lock, which…  0.94s  
+  ✓ it still lets a moderator flag a post hidden after Authorize         0.44s  
+  ✓ it holds an operation behind a revoke in flight, then refuses it on… 0.95s  
+  ✓ it holds an operation behind a revoke in flight, then refuses it on… 0.99s  
+  ✓ it holds an operation behind a revoke in flight, then refuses it on… 0.94s  
+  ✓ it holds an operation behind a revoke in flight, then refuses it on… 0.97s  
+  ✓ it holds an operation behind a revoke in flight, then refuses it on… 0.95s  
+  ✓ it holds an operation behind a revoke in flight, then refuses it on… 0.96s  
+  ✓ it decides on the locked seat even inside a transaction that read t… 0.52s  
+  ✓ it refuses a topic whose tag became restricted after Authorize, lea… 0.41s  
+  ✓ it refuses a topic whose tag became restricted after Authorize, lea… 0.43s  
+  ✓ it refuses an operation whose actor is revoked after Authorize, lea… 0.44s  
+  ✓ it refuses an operation whose actor is revoked after Authorize, lea… 0.52s  
+  ✓ it refuses an operation whose actor is revoked after Authorize, lea… 0.52s  
+  ✓ it refuses an operation whose actor is revoked after Authorize, lea… 0.44s  
+  ✓ it refuses an operation whose actor is revoked after Authorize, lea… 0.46s  
+  ✓ it refuses an operation whose actor is revoked after Authorize, lea… 0.46s  
+
+   PASS  Tests\Feature\ForumRankingTest
+  ✓ it computes quality as vote_score + 1.2*ln(1+replies) + accepted bo… 0.33s  
+  ✓ it earns no accepted bonus while the accepted answer is withheld, a… 0.14s  
+  ✓ it marks the topic dirty when a new reply lands via the MessageSent… 0.08s  
+  ✓ it orders ?sort=new by created_at desc and cursor-paginates stably   0.12s  
+  ✓ it flips needs_rerank on a vote WITHOUT recomputing hot_score inlin… 0.06s  
+  ✓ it falls back to the default order for an unknown ?sort value        0.12s  
+  ✓ it preserves a negative sign and floors the log at 1 for the hot sc… 0.03s  
+  ✓ it keeps the default (newest-first) order when ?sort is absent       0.09s  
+  ✓ it leaves a non-dirty, already-scored topic untouched                0.06s  
+  ✓ it orders ?sort=hot by hot_score desc and cursor-paginates stably (… 0.11s  
+  ✓ it orders ?sort=top by top_score desc and cursor-paginates stably (… 0.12s  
+  ✓ it composes ?sort=hot with the ?category= filter                     0.12s  
+  ✓ it orders ?sort=latest by recent activity (updated_at desc)          0.10s  
+  ✓ it recomputes dirty topics, clears the flag and stamps score_update… 0.10s  
+  ✓ it computes hot as sign(quality)*log10(max(|quality|,1)) + age term  0.02s  
+  ✓ it is idempotent: a second immediate rerank changes nothing new      0.07s  
+  ✓ it counts no hidden, pending or deleted reply and none of their vot… 0.16s  
+  ✓ it composes ?sort=hot with the ?tag= filter                          0.10s  
+
+   PASS  Tests\Feature\ForumProviderBootTest
+  ✓ it contributes forum_topic through the plugin graph without clobber… 0.40s  
+  ✓ it resolves the forum_topic channel type from the registry           0.39s  
+  ✓ it boots the ForumServiceProvider in the test app                    0.38s  
+  ✓ it lets a host app pre-declaring forum_topic win over the plugin de… 0.37s  
+  ✓ it refuses schema construction without compiled settings with datas… 0.36s  
+  ✓ it refuses schema construction without compiled settings with datas… 0.36s  
+  ✓ it encodes a moderation-leaning grant matrix on forum_topic          0.42s  
+
+   PASS  Tests\Feature\ForumPublishGateTest
+  ✓ it never caps a member AT/ABOVE the trust threshold posting the sam… 0.38s  
+  ✓ it never caps a member AT/ABOVE the trust threshold posting the sam… 0.10s  
+  ✓ it never caps a low-trust message with many links (gate is forum-sp… 0.06s  
+  ✓ it counts links, images and mentions from the document (the parse b… 0.03s  
+  ✓ it upserts the same single band row on a subsequent setLevel         0.04s  
+  ✓ it 422s a below-threshold member over the cap and persists nothing…  0.09s  
+  ✓ it 422s a below-threshold member over the cap and persists nothing…  0.07s  
+  ✓ it does not cap when a cap is null even for a below-threshold membe… 0.07s  
+  ✓ it publishes a normal member post as Sent and lists it with the shi… 0.10s  
+  ✓ it honours a lowered config default_trust_level for an unseeded mem… 0.03s  
+  ✓ it persists a stored trust level and reads it back through the Foru… 0.04s  
+  ✓ it lets a below-threshold member AT the cap through (boundary is in… 0.07s  
+  ✓ it lets a below-threshold member AT the cap through (boundary is in… 0.07s  
+
+  Tests:    2 skipped, 326 passed (1676 assertions)
+  Duration: 58.02s
+  Random Order Seed: 1791795875
+

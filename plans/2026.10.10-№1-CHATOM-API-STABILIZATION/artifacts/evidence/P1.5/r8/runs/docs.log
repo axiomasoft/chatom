@@ -1,0 +1,7 @@
+> php scripts/docs-claim-gate.php
+{
+    "ok": true,
+    "errors": [],
+    "fences": 404,
+    "claims": 14
+}

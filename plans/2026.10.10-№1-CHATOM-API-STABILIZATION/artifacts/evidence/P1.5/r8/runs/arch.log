@@ -1,0 +1,271 @@
+
+   PASS  Tests\Arch\NoFirstPartyListenersTest
+  ✓ it detects the listener fixture at its exact line
+  ✓ it has no first party event listeners in package sources             0.02s  
+
+   PASS  Tests\Arch\ApiClassificationTest
+  ✓ it covers the testkit surface with marked types and a published man… 0.54s  
+  ✓ it reports every rule on the negative fixtures                       0.02s  
+  ✓ it classifies every public type and leaks nothing across layers or…  1.64s  
+
+   PASS  Tests\Arch\PluginRegistrationTest
+  ✓ the retired registration bridge and manager extension method are absent
+  ✓ only core writes chatom.* configuration                              0.01s  
+  ✓ negative control: a direct chatom.* write is reported
+
+   PASS  Tests\Arch\ForumStructureTest
+  ✓ it keeps the forum Schema namespace FLAT (no domain subfolder, like core)
+  ✓ it leaves no forum class in a flat tech-folder namespace after the relocation
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Data\Votes\CastVoteCommand"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Services\Votes\ForumVoteAuthorization"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Data\Votes\ForumVoteTally"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Taxonomy\ForumCategoryReadRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Services\Taxonomy\ForumTagRuleValidator"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Topics\ForumTopicStoreRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Controllers\Taxonomy\ForumTaxonomyController"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Pipeline\Votes\AuthorizeVote"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Resources\Votes\ForumPostVote"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Resources\Topics\ForumTopicResource"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Votes\ForumVoteReadRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Resources\Taxonomy\ForumCategoryResource"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Taxonomy\ForumCategoryTagRuleReadRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Taxonomy\ForumCategory"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Taxonomy\ForumCategoryTagRule"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Controllers\Topics\ForumTopicController"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Services\Topics\ForumTopicAuthorization"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Votes\ForumVoteStoreRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Topics\ForumTopicReadRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Pipeline\Topics\AuthorizeCreateTopic"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Topics\ForumTopic"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Requests\Topics\CreateTopicRequest"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Data\Votes\ForumVoteProjection"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Taxonomy\ForumTagGroup"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Pipeline\Votes\PersistCastVote"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Votes\ForumMessageVote"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Requests\Votes\CastVoteRequest"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Data\Topics\CreateTopicCommand"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Enums\Taxonomy\ForumTagType"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Controllers\Votes\ForumVoteController"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Taxonomy\ForumTopicTagStoreRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Pipeline\Topics\PersistCreateTopic"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Taxonomy\ForumTagGroupMember"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Taxonomy\ForumTagReadRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Votes\ForumMessageVoteStat"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Taxonomy\ForumTag"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Taxonomy\ForumTopicTag"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Resources\Taxonomy\ForumTagResource"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Services\Votes\WilsonScore"
+  ✓ it keeps the ForumServiceProvider at the package src root namespace
+
+   PASS  Tests\Arch\PollModelsNotQueuedTest
+  ✓ it keeps poll models out of queued job constructors                  0.02s  
+  ✓ it detects a queued poll model in the negative fixture
+
+   PASS  Tests\Arch\CoreCompanionResidueTest
+  ✓ residue terminology renames preserve the inventory and reject large… 0.03s  
+  ✓ core companion residue matches the shrink-only inventory             0.06s  
+
+   PASS  Tests\Arch\ContractsTest
+  ✓ domain exceptions extend the base ChatomException                    0.01s  
+  ✓ enums live in the Enums namespace
+  ✓ contracts are interfaces
+
+   PASS  Tests\Arch\NoRuntimeConfigTest
+  ✓ it reads configuration only through compiled settings                0.62s  
+  ✓ it detects every rule on the fixtures (negative control)
+
+   PASS  Tests\Arch\QualityPolicyTest
+  ✓ hygiene enforces concrete finality and exact live extension entries… 0.03s  
+  ✓ hygiene enforces concrete finality and exact live extension entries… 0.03s  
+  ✓ hygiene enforces concrete finality and exact live extension entries… 0.02s  
+  ✓ hygiene enforces concrete finality and exact live extension entries… 0.03s  
+  ✓ hygiene enforces concrete finality and exact live extension entries… 0.03s  
+  ✓ hygiene enforces concrete finality and exact live extension entries… 0.03s  
+  ✓ hygiene enforces concrete finality and exact live extension entries… 0.03s  
+  ✓ hygiene enforces concrete finality and exact live extension entries… 0.03s  
+  ✓ final policy accepts an empty baseline                               0.03s  
+  ✓ quality runner rejects unavailable packages before installation      0.02s  
+  ✓ hygiene requires strict types as the first statement in every sourc… 0.03s  
+  ✓ hygiene requires strict types as the first statement in every sourc… 0.03s  
+  ✓ hygiene requires strict types as the first statement in every sourc… 0.03s  
+  ✓ hygiene requires strict types as the first statement in every sourc… 0.03s  
+  ✓ hygiene requires strict types as the first statement in every sourc… 0.03s  
+  ✓ hygiene requires strict types as the first statement in every sourc… 0.03s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.03s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.03s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.03s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.03s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.03s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.03s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.03s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.03s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.03s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.03s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.03s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.03s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.03s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.03s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.03s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.03s  
+  ✓ strict policy rejects weakened or incomplete configurations with ('… 0.02s  
+  ✓ strict policy rejects weakened or incomplete configurations with ('… 0.04s  
+  ✓ strict policy rejects weakened or incomplete configurations with ('… 0.03s  
+  ✓ strict policy rejects weakened or incomplete configurations with ('… 0.02s  
+  ✓ strict policy rejects weakened or incomplete configurations with ('… 0.03s  
+  ✓ strict policy rejects weakened or incomplete configurations with ('… 0.03s  
+  ✓ strict policy rejects weakened or incomplete configurations with ('… 0.03s  
+  ✓ strict policy rejects weakened or incomplete configurations with ('… 0.03s  
+  ✓ strict policy rejects weakened or incomplete configurations with ('… 0.04s  
+  ✓ hygiene validates readonly declarations without loading invalid cla… 0.05s  
+  ✓ hygiene validates readonly declarations without loading invalid cla… 0.04s  
+  ✓ hygiene validates readonly declarations without loading invalid cla… 0.03s  
+  ✓ hygiene validates readonly declarations without loading invalid cla… 0.04s  
+  ✓ hygiene validates readonly declarations without loading invalid cla… 0.04s  
+  ✓ hygiene validates readonly declarations without loading invalid cla… 0.03s  
+  ✓ hygiene validates readonly declarations without loading invalid cla… 0.03s  
+  ✓ hygiene validates readonly declarations without loading invalid cla… 0.03s  
+  ✓ hygiene validates readonly declarations without loading invalid cla… 0.03s  
+  ✓ hygiene validates readonly declarations without loading invalid cla… 0.03s  
+  ✓ hygiene validates readonly declarations without loading invalid cla… 0.03s  
+  ✓ hygiene validates readonly declarations without loading invalid cla… 0.03s  
+  ✓ hygiene validates readonly declarations without loading invalid cla… 0.03s  
+  ✓ inline suppression detection reads PHP comments and preserves liter… 0.02s  
+  ✓ inline suppression detection reads PHP comments and preserves liter… 0.03s  
+  ✓ strict policy accepts all source owners and trusted extension defau… 0.02s  
+  ✓ declared extension roots accept consumer subclasses with matching mutability with ('Chatom\Authorization\Internal…Policy')
+  ✓ declared extension roots accept consumer subclasses with matching mutability with ('Chatom\Forum\ForumSpaceProvider')
+  ✓ declared extension roots accept consumer subclasses with matching mutability with ('Chatom\Outbox\Internal\Models…essage')
+  ✓ declared extension roots accept consumer subclasses with matching mutability with ('Chatom\VoiceMessage\Data\Voic…geData')
+  ✓ declared extension roots accept consumer subclasses with matching mutability with ('Chatom\VoiceMessage\Testing\F…tProbe')
+  ✓ declared extension roots accept consumer subclasses with matching mutability with ('Chatom\Configuration\Exceptio…eption')
+  ✓ declared extension roots accept consumer subclasses with matching mutability with ('Chatom\Authorization\Policies…Policy')
+  ✓ declared extension roots accept consumer subclasses with matching mutability with ('Chatom\Webhooks\Models\Intern…livery')
+  ✓ declared extension roots accept consumer subclasses with matching mutability with ('Chatom\Operations\Internal\Mo…eceipt')
+  ✓ declared extension roots accept consumer subclasses with matching mutability with ('Chatom\Poll\Data\PollData')
+  ✓ declared extension roots accept consumer subclasses with matching mutability with ('Chatom\Webhooks\Models\Intern…dpoint')
+  ✓ final policy verifies the config used by composer analyse with ('ig… 0.03s  
+  ✓ final policy verifies the config used by composer analyse with ('le… 0.03s  
+  ✓ final policy verifies the config used by composer analyse with ('so… 0.02s  
+  ✓ public type policy rejects untyped trait members and unbounded mixe… 0.03s  
+  ✓ public type policy rejects untyped trait members and unbounded mixe… 0.03s  
+  ✓ public type policy rejects untyped trait members and unbounded mixe… 0.03s  
+  ✓ public type policy accepts exact interop members and rejects stale…  0.03s  
+  ✓ public type policy accepts exact interop members and rejects stale…  0.03s  
+  ✓ baseline emptiness is enforced only on final policy checks with (fa… 0.02s  
+  ✓ baseline emptiness is enforced only on final policy checks with (tr… 0.03s  
+
+   PASS  Tests\Arch\PackageDocsTest
+  ✓ it ships a README with install, docs and changelog sections with ('… 0.08s  
+  ✓ it ships a README with install, docs and changelog sections with ('voice-message')
+  ✓ it ships a README with install, docs and changelog sections with ('poll')
+  ✓ it ships a README with install, docs and changelog sections with ('presence')
+  ✓ it ships a README with install, docs and changelog sections with ('testkit')
+  ✓ it ships a README with install, docs and changelog sections with ('forum')
+  ✓ it ships a README with install, docs and changelog sections with ('core')
+  ✓ it ships a README with install, docs and changelog sections with ('attachments')
+  ✓ it ships a README with install, docs and changelog sections with ('broadcasting')
+  ✓ it ships a README with install, docs and changelog sections with ('full')
+  ✓ it ships a README with install, docs and changelog sections with ('webhooks')
+
+   PASS  Tests\Arch\ArchitectureGatesTest
+  ✓ L4: core does not write companion-owned tables                       0.04s  
+  ✓ mutation: a stray top-level namespace and a duplicate short name are detected
+  ✓ L1 mutation: injected core→companion import is detected, then the l… 0.02s  
+  ✓ L3 mutation: injected internal-core import is detected, then companions stay clean
+  ✓ L3: companions do not import internal core prefixes
+  ✓ providers keep I/O out of register()
+  ✓ the provider facade guard permits binding a port whose name ends in Gate
+  ✓ companions require the engine and only forum and voice-message may require attachments
+  ✓ every core file lives in a declared module and no type is declared twice
+  ✓ L4 mutation: injected foreign-table write is detected, then core st… 0.01s  
+  ✓ resources do not query or persist
+  ✓ resource-query mutation is detected, then live resources stay clean
+  ✓ invalid-provider mutation is detected, then live providers stay clean
+  ✓ L2: engine composer.json does not require a companion
+
+   PASS  Tests\Arch\ApiManifestTest
+  ✓ it keeps every php-api.json manifest in sync with the code           1.44s  
+  ✓ it identifies package ownership below a parent directory also named… 0.12s  
+  ✓ it preserves declared self separately from an explicit class return… 0.12s  
+
+   PASS  Tests\Arch\GlossaryTest
+  ✓ glossary mutation: retired names in a fixture are reported           0.01s  
+  ✓ retired glossary names do not appear in code, contracts, clients or… 6.46s  
+
+   PASS  Tests\Arch\NoRawSavepointTest
+  ✓ it reports the exact line of a raw-savepoint fixture
+  ✓ it keeps raw savepoints and connection transactions inside their ow… 0.63s  
+
+   PASS  Tests\Arch\MessageVisibilityTest
+  ✓ it reads every messages table through MessageVisibility or an expla… 0.72s  
+  ✓ it detects an unnarrowed read, a status decision and a stale exception
+
+   PASS  Tests\Arch\PluginRegistrarTypesTest
+  ✓ it refuses closures in plugin registrations at analysis time         0.32s  
+
+   PASS  Tests\Arch\PackageBoundaryTest
+  ✓ external examples use only classified Chatom API and SPI types       0.01s  
+  ✓ packages/core source never imports companion namespaces              0.02s  
+  ✓ negative control: a synthetic companion import would fail the boundary scan
+  ✓ negative control: external example internal and unclassified references fail the gate
+
+   PASS  Tests\Arch\SchemaJsonColumnsTest
+  ✓ it allows JSON columns only from the documented allowlist            0.13s  
+  ✓ it flags a JSON column outside the allowlist in the negative fixtur… 0.12s  
+
+   PASS  Tests\Arch\ArchTest
+  ✓ no debugging leftovers                                               1.53s  
+  ✓ strict types everywhere                                              0.84s  
+
+   PASS  Tests\Arch\FrozenIdentitiesTest
+  ✓ it reports a mutated fixture as a divergence                         0.14s  
+  ✓ it keeps first-party code from writing a class name into a type poi… 0.14s  
+  ✓ it keeps every frozen identity identical to the code                 0.14s  
+  ✓ it keeps HEAD only where Laravel did not derive it from GET          0.14s  
+
+   PASS  Tests\Arch\OwnershipGateTest
+  ✓ ownership gate: live surfaces have strict ownership                  0.86s  
+  ✓ negative control: npm names are owned by their actual package direc… 0.12s  
+  ✓ namespace ownership uses the longest prefix and exact class declara… 0.12s  
+  ✓ negative control: dynamic declarations remain unresolved             0.12s  
+  ✓ negative control: undeclared-command                                 0.12s  
+  ✓ AST scan detects named command attributes, config keys and publish…  0.12s  
+  ✓ negative control: double-table                                       0.12s  
+  ✓ missing ownership declarations fail closed                           0.12s  
+  ✓ negative control: foreign-namespace                                  0.12s  
+  ✓ surface globs cannot overlap a foreign exact declaration             0.12s  
+
+   PASS  Tests\Arch\SafeDefaultsTest
+  ✓ it keeps every numeric setting bounded
+  ✓ it detects each violation class (negative control)
+
+   PASS  Tests\Arch\LogicalOwnershipTest
+  ✓ it gives every logical table exactly one owning schema component     0.12s  
+
+   PASS  Tests\Arch\BoostResourcesTest
+  ✓ it ships Boost guidelines and skills that name only real symbols and commands
+  ✓ it ships the expected skills in core and testkit
+
+   PASS  Tests\Arch\ErrorCodesTest
+  ✓ it keeps error codes unique and owned by their package               0.54s  
+  ✓ it carries stable identity and safe context with the original cause
+  ✓ it rejects successful transition outcomes as exception identities
+  ✓ it rejects unsafe diagnostic contexts and malformed codes with dataset "payload"
+  ✓ it rejects unsafe diagnostic contexts and malformed codes with dataset "secret"
+  ✓ it rejects unsafe diagnostic contexts and malformed codes with dataset "malformed code"
+
+   PASS  Tests\Arch\ProviderRegistrationTest
+  ✓ it registers each package publish group commands sections and optim… 0.13s  
+
+   PASS  Tests\Arch\ContainerLifecycleTest
+  ✓ it has no static properties in package source                        0.57s  
+  ✓ it detects singleton request capture and static properties exactly   0.12s  
+  ✓ it registers companion driver factories on every new scope           0.12s  
+  ✓ it keeps scoped dependencies out of singleton object graphs          0.12s  
+  ✓ it keeps lifecycle dependencies out of package singletons            0.12s  
+  ✓ it shares immutable definitions and resets the driver cache per sco… 0.13s  
+
+  Tests:    212 passed (971 assertions)
+  Duration: 22.21s
+  Random Order Seed: 1791796053
+

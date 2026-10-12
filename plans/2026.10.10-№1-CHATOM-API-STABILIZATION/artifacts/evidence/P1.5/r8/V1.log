@@ -1,0 +1,1528 @@
+$ vendor/bin/pest --colors=never tests/Integration/Security
+
+   PASS  Tests\Integration\Security\DocumentLimitsFuzzTest
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.21s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.16s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.14s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.16s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.15s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.15s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.14s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.16s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.14s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.13s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+  ✓ it DocumentLimitsFuzz accepts the limit and rejects one past it wit… 0.12s  
+
+   PASS  Tests\Integration\Security\AuthorizationMatrixCoverageTest
+  ✓ it AuthorizationMatrix covers the live compiled catalog and mutatin… 0.17s  
+  ✓ it AuthorizationMatrix coverage detects a missing operation and an…  0.12s  
+
+   PASS  Tests\Integration\Security\AuthorizationMatrixUploadTest
+  ✓ it AuthorizationMatrix detects a permissive public Authorizer at th… 0.30s  
+  ✓ it AuthorizationMatrix applies the declared upload policy without u… 0.28s  
+  ✓ it AuthorizationMatrix applies the declared upload policy without u… 0.30s  
+  ✓ it AuthorizationMatrix applies the declared upload policy without u… 0.27s  
+  ✓ it AuthorizationMatrix applies the declared upload policy without u… 0.27s  
+  ✓ it AuthorizationMatrix applies the declared upload policy without u… 0.27s  
+  ✓ it AuthorizationMatrix applies the declared upload policy without u… 0.27s  
+  ✓ it AuthorizationMatrix applies the declared upload policy without u… 0.27s  
+  ✓ it AuthorizationMatrix applies the declared upload policy without u… 0.28s  
+  ✓ it AuthorizationMatrix applies the declared upload policy without u… 0.30s  
+  ✓ it AuthorizationMatrix applies the declared upload policy without u… 0.28s  
+  ✓ it AuthorizationMatrix applies the declared upload policy without u… 0.27s  
+  ✓ it AuthorizationMatrix applies the declared upload policy without u… 0.28s  
+  ✓ it AuthorizationMatrix applies the declared upload policy without u… 0.27s  
+  ✓ it AuthorizationMatrix applies the declared upload policy without u… 0.28s  
+  ✓ it AuthorizationMatrix applies the declared upload policy without u… 0.28s  
+  ✓ it AuthorizationMatrix applies the declared upload policy without u… 0.27s  
+
+   PASS  Tests\Integration\Security\SecretNoLeakTest
+  ✓ it scans logs, failures, queued jobs, audits, telemetry, exports an… 0.25s  
+  ✓ it scans logs, failures, queued jobs, audits, telemetry, exports an… 0.22s  
+  ✓ it scans logs, failures, queued jobs, audits, telemetry, exports an… 0.21s  
+  ✓ it scans logs, failures, queued jobs, audits, telemetry, exports an… 0.21s  
+  ✓ it scans logs, failures, queued jobs, audits, telemetry, exports an… 0.22s  
+  ✓ it scans logs, failures, queued jobs, audits, telemetry, exports an… 0.22s  
+
+   PASS  Tests\Integration\Security\VisibilityMatrixTest
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.15s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.15s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.15s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.16s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.21s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.22s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.17s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.24s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.21s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it covers every registered chatom route, in the matrix or as a rout… 0.17s  
+  ✓ it keeps reply_to_id and parent_id structural: a visible reply name… 0.17s  
+  ✓ it keeps reply_to_id and parent_id structural: a visible reply name… 0.18s  
+  ✓ it keeps reply_to_id and parent_id structural: a visible reply name… 0.17s  
+
+   PASS  Tests\Integration\Security\AuthorizationMatrixSensitivityTest
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 0.23s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 0.20s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 0.20s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 0.18s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 0.17s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 0.18s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 0.17s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 0.18s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 0.18s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 0.18s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 0.19s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 0.21s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 0.20s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 0.19s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 0.19s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 0.19s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 0.18s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 0.18s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 0.18s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 0.18s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 0.19s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 0.18s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 0.17s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 0.17s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 0.21s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 0.20s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 0.18s  
+  ✓ it AuthorizationMatrix sensitivity declares a deny case for every c… 0.16s  
+  ✓ it AuthorizationMatrix: a permissive public Authorizer does not ope… 0.18s  
+  ✓ it AuthorizationMatrix detects a permissive public Authorizer at it… 0.17s  
+
+   PASS  Tests\Integration\Security\VisibilityOracleTest
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.18s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.17s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.17s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.17s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.16s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.17s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.16s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.17s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.17s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.18s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.18s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.19s  
+  ✓ it answers an invisible forum topic, post or flag exactly like a mi… 0.16s  
+  ✓ it answers an invisible forum topic, post or flag exactly like a mi… 0.15s  
+  ✓ it answers an invisible forum topic, post or flag exactly like a mi… 0.15s  
+  ✓ it answers an invisible forum topic, post or flag exactly like a mi… 0.16s  
+  ✓ it answers an invisible forum topic, post or flag exactly like a mi… 0.15s  
+  ✓ it answers an invisible forum topic, post or flag exactly like a mi… 0.15s  
+  ✓ it answers an invisible forum topic, post or flag exactly like a mi… 0.15s  
+  ✓ it answers an invisible forum topic, post or flag exactly like a mi… 0.15s  
+  ✓ it answers an invisible forum topic, post or flag exactly like a mi… 0.15s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.16s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.15s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.15s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.15s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.15s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.15s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.15s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.15s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.16s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.15s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.15s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.15s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.15s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.15s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.15s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.16s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.15s  
+  ✓ it searches a channel of another space in that space only, never in… 0.15s  
+  ✓ it lists no subscription to a topic its member may no longer open    0.16s  
+  ✓ it renders a mention with the message of its own space, never a pri… 0.15s  
+  ✓ it lets a moderator act on a hidden post: flag, restore              0.16s  
+  ✓ it keeps 403 for a visible channel whose action the actor lacks wit… 0.15s  
+  ✓ it keeps 403 for a visible channel whose action the actor lacks wit… 0.15s  
+  ✓ it keeps 403 for a visible channel whose action the actor lacks wit… 0.15s  
+  ✓ it lists no forum topic and no mention of a deleted channel          0.16s  
+  ✓ it answers an upload to an invisible channel exactly like one to a…  0.16s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.15s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.17s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.16s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.16s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.16s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.17s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.17s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.17s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.17s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.17s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.17s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.17s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.16s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.18s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.17s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.18s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.17s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.16s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.18s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.18s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.18s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.17s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.17s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.16s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.17s  
+  ✓ it lists no forum topic its viewer may not open                      0.17s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.19s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.18s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.21s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.20s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.21s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.20s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.19s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.18s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.18s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.18s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.18s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.17s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.17s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.17s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.18s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.17s  
+  ✓ it answers a subscription to a topic whose channel is deleted like…  0.20s  
+  ✓ it answers a forum topic or flag whose channel is deleted exactly l… 0.18s  
+  ✓ it answers a forum topic or flag whose channel is deleted exactly l… 0.21s  
+  ✓ it answers a forum topic or flag whose channel is deleted exactly l… 0.19s  
+  ✓ it answers a forum topic or flag whose channel is deleted exactly l… 0.18s  
+  ✓ it answers a forum topic or flag whose channel is deleted exactly l… 0.19s  
+
+   PASS  Tests\Integration\Security\WithheldEventSurfaceTest
+  ✓ it still deletes a withheld message, fanning out its id only         0.20s  
+  ✓ it refuses a content operation on a withheld message, fanning out n… 0.17s  
+  ✓ it refuses a content operation on a withheld message, fanning out n… 0.16s  
+  ✓ it refuses a content operation on a withheld message, fanning out n… 0.17s  
+  ✓ it refuses a content operation on a withheld message, fanning out n… 0.16s  
+  ✓ it refuses a content operation on a withheld message, fanning out n… 0.16s  
+  ✓ it refuses a content operation on a withheld message, fanning out n… 0.16s  
+  ✓ it refuses a content operation on a withheld message, fanning out n… 0.17s  
+  ✓ it refuses a content operation on a withheld message, fanning out n… 0.16s  
+  ✓ it refuses a content operation on a withheld message, fanning out n… 0.15s  
+  ✓ it refuses a content operation on a withheld message, fanning out n… 0.15s  
+
+   PASS  Tests\Integration\Security\AuthorizationMatrixTest
+  ✓ it AuthorizationMatrix first-party poll obeys the HandlerContract r… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.18s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.15s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.15s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.15s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.15s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.15s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.15s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.15s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.15s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.15s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.15s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.15s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.15s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.15s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.15s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.15s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.15s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.15s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.15s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.15s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.15s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.15s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.15s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.15s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.15s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.15s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.15s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.15s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.15s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.15s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.18s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.18s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.18s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.18s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.18s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.18s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.18s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.20s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.18s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.18s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.18s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.18s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.18s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.19s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.18s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.21s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.18s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.18s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.18s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.17s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.16s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.19s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.18s  
+  ✓ it AuthorizationMatrix applies the declared policy without unauthor… 0.20s  
+
+   PASS  Tests\Integration\Security\MatrixSnapshotTest
+  ✓ it orders receipts by composite identity and detects full-row chang… 0.29s  
+
+   PASS  Tests\Integration\Security\EgressFuzzTest
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.14s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.13s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.13s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.13s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.14s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.13s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.13s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.13s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.13s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.13s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.13s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.13s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.13s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.13s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.13s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.13s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.13s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.13s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.13s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.13s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.13s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.13s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it EgressFuzz keeps inspect total and refuses tainted or non-public… 0.12s  
+  ✓ it denies the raw NUL EgressFuzz found in a URL                      0.12s  
+
+  Tests:    1500 passed (3593 assertions)
+  Duration: 226.32s
+  Random Order Seed: 1791795439
+

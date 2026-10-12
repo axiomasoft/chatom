@@ -1,0 +1,11 @@
+> AUTH_MODEL='Illuminate\Foundation\Auth\User' php scripts/with-clean-testbench.php vendor/bin/pest tests/Arch/ApiManifestTest.php
+
+   PASS  Tests\Arch\ApiManifestTest
+  ✓ it keeps every php-api.json manifest in sync with the code           1.43s  
+  ✓ it identifies package ownership below a parent directory also named… 0.12s  
+  ✓ it preserves declared self separately from an explicit class return… 0.12s  
+
+  Tests:    3 passed (25 assertions)
+  Duration: 1.72s
+  Random Order Seed: 1791788980
+

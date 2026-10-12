@@ -1,0 +1,83 @@
+
+   PASS  Tests\Performance\HotPathQueryBudgetTest
+  ✓ it reads a history page of plain messages without extension child q… 0.33s  
+  ✓ it keeps every hot path within its recorded statement baseline       0.26s  
+  ✓ it adds a member without recounting the roster                       0.17s  
+  ✓ it sends with a statement count independent of the roster size       0.17s  
+  ✓ it creates a channel with a fixed cost per seated member             0.15s  
+
+   WARN  Tests\Performance\QueryPlan\NaturalChoiceReportTest
+  - it captures the entire owner catalog on ci cardinalities without pl… 0.25s  
+
+   PASS  Tests\Performance\QueryPathTest
+  ✓ it orders QRY-FORUM-FEED by rank key plus channel_id                 0.22s  
+  ✓ it claims QRY-OUTBOX-DUE with a single due-row read                  0.21s  
+  ✓ it keeps QRY-CHANNEL-LIST on an exists membership predicate without… 0.22s  
+  ✓ it pins the environment manifest for every QRY-* number              0.21s  
+  ✓ it batches QRY-REACTION own-reactions for a history page             0.21s  
+  ✓ it pages QRY-PIN without a per-pin query                             0.21s  
+  ✓ it batches QRY-POLL-VIEWER for the page instances (A15)              0.21s  
+  ✓ it derives a query-count ceiling from a repeated series (median × 1… 0.22s  
+  ✓ it keeps QRY-EXT-VIEWER query count flat as the page grows (A15)     0.23s  
+  ✓ it keeps QRY-HISTORY-FIRST query count independent of channel depth  0.22s  
+  ✓ it computes QRY-UNREAD in one statement regardless of membership co… 0.22s  
+  ✓ it runs QRY-FORUM-SEARCH as one bounded document query               0.22s  
+  ✓ it runs channel search (QRY-ID-STRATEGY uses the suite id strategy)  0.22s  
+  ✓ it pages QRY-MEMBERSHIP without loading the whole roster             0.21s  
+  ✓ it keeps QRY-CHANNEL-LIST query count independent of membership car… 0.23s  
+
+   PASS  Tests\Performance\JsonFilterAbsenceTest
+  ✓ it records QRY-JSON-FILTER absence: query owners do not contain JSO… 0.14s  
+
+   WARN  Tests\Performance\PostgresContentionTest
+  - it records SKIP LOCKED so a second due-claim session does not wait…  0.34s  
+  - it records independent-session lock wait on OPS-SEND and none on QR… 0.34s  
+
+   WARN  Tests\Performance\QueryPlan\MysqlIndexChoiceTest
+  - it lets the MySQL optimizer choose the documented index for every c… 0.33s  
+  - it lets the MySQL optimizer choose the documented index for every c… 0.33s  
+  - it lets the MySQL optimizer choose the documented index for every c… 0.33s  
+  - it lets the MySQL optimizer choose the documented index for every c… 0.34s  
+  - it lets the MySQL optimizer choose the documented index for every c… 0.33s  
+  - it lets the MySQL optimizer choose the documented index for every c… 0.33s  
+  - it lets the MySQL optimizer choose the documented index for every c… 0.33s  
+  - it lets the MySQL optimizer choose the documented index for every c… 0.33s  
+  - it lets the MySQL optimizer choose the documented index for every c… 0.33s  
+  - it lets the MySQL optimizer choose the documented index for every c… 0.33s  
+  - it lets the MySQL optimizer choose the documented index for every c… 0.33s  
+  - it lets the MySQL optimizer choose the documented index for every c… 0.34s  
+  - it lets the MySQL optimizer choose the documented index for every c… 0.33s  
+
+   WARN  Tests\Performance\QueryPlan\PostgresIndexUsabilityTest
+  - it serves every cataloged owner query through its documented index…  0.34s  
+  - it serves every cataloged owner query through its documented index…  0.33s  
+  - it serves every cataloged owner query through its documented index…  0.33s  
+  - it serves every cataloged owner query through its documented index…  0.33s  
+  - it serves every cataloged owner query through its documented index…  0.33s  
+  - it serves every cataloged owner query through its documented index…  0.33s  
+  - it serves every cataloged owner query through its documented index…  0.33s  
+  - it serves every cataloged owner query through its documented index…  0.33s  
+  - it serves every cataloged owner query through its documented index…  0.33s  
+  - it serves every cataloged owner query through its documented index…  0.33s  
+  - it serves every cataloged owner query through its documented index…  0.33s  
+  - it serves every cataloged owner query through its documented index…  0.33s  
+  - it serves every cataloged owner query through its documented index…  0.33s  
+  - it serves every cataloged owner query through its documented index…  0.33s  
+  - it serves every cataloged owner query through its documented index…  0.33s  
+  - it serves every cataloged owner query through its documented index…  0.34s  
+
+   PASS  Tests\Performance\QueryPlan\QueryIndexParityTest
+  ✓ it keeps every docs row covered by the catalog and every catalog ro… 0.12s  
+  ✓ it requires a callable owner for every catalog entry                 0.12s  
+  ✓ it allows a MySQL skip only on order rows and only with a reason     0.12s  
+  ✓ it names each index once per query and uses only known kinds         0.12s  
+  ✓ it reads the docs table                                              0.12s  
+
+   WARN  Tests\Performance\QueryPlan\NegativeControlTest
+  - it restores competing indexes after a failing usability assertion →… 0.33s  
+  - it fails the plan assertion once the index that serves history is d… 0.33s  
+
+  Tests:    34 skipped, 26 passed (164 assertions)
+  Duration: 16.37s
+  Random Order Seed: 1791788963
+

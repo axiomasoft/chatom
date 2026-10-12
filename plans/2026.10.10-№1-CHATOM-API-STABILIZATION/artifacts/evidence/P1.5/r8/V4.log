@@ -1,0 +1,118 @@
+$ DB_PARALLEL=0 bash scripts/test-db.sh pgsql tests/Integration/Security/VisibilityOracleTest.php
+Own network ID: 4817cf774785278e507c78946ce121a7deebc94667989227f6911ff414cc35d3; own container IDs: 07955ff55a33f339adc1e03abd3a7921bf59e69c3e6eb74f3a4bb4c6a8e5d72b
+engine=pgsql workers=0 output=var/quality/test-db/pgsql-output.log
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791795738_3792180_16308_test","actual_database":"chatom_1791795738_3792180_16308_test","configured_user":"chatom","select1":true}
+
+   PASS  Tests\Integration\Security\VisibilityOracleTest
+  ✓ it lets a moderator act on a hidden post: flag, restore              0.45s  
+  ✓ it lists no forum topic its viewer may not open                      0.06s  
+  ✓ it renders a mention with the message of its own space, never a pri… 0.04s  
+  ✓ it answers a forum topic or flag whose channel is deleted exactly l… 0.05s  
+  ✓ it answers a forum topic or flag whose channel is deleted exactly l… 0.04s  
+  ✓ it answers a forum topic or flag whose channel is deleted exactly l… 0.05s  
+  ✓ it answers a forum topic or flag whose channel is deleted exactly l… 0.05s  
+  ✓ it answers a forum topic or flag whose channel is deleted exactly l… 0.05s  
+  ✓ it answers an upload to an invisible channel exactly like one to a…  0.05s  
+  ✓ it lists no subscription to a topic its member may no longer open    0.05s  
+  ✓ it searches a channel of another space in that space only, never in… 0.04s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.06s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.04s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.05s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.05s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.04s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.04s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.06s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.05s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.05s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.06s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.05s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.05s  
+  ✓ it answers an invisible forum topic, post or flag exactly like a mi… 0.04s  
+  ✓ it answers an invisible forum topic, post or flag exactly like a mi… 0.04s  
+  ✓ it answers an invisible forum topic, post or flag exactly like a mi… 0.04s  
+  ✓ it answers an invisible forum topic, post or flag exactly like a mi… 0.05s  
+  ✓ it answers an invisible forum topic, post or flag exactly like a mi… 0.04s  
+  ✓ it answers an invisible forum topic, post or flag exactly like a mi… 0.04s  
+  ✓ it answers an invisible forum topic, post or flag exactly like a mi… 0.04s  
+  ✓ it answers an invisible forum topic, post or flag exactly like a mi… 0.04s  
+  ✓ it answers an invisible forum topic, post or flag exactly like a mi… 0.04s  
+  ✓ it lists no forum topic and no mention of a deleted channel          0.05s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.04s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.05s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.04s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.04s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.04s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.04s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.04s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.04s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.04s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.04s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.04s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.04s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.04s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.05s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.04s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.04s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.04s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.05s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.04s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.04s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.04s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.05s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.05s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.04s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.04s  
+  ✓ it answers a subscription to a topic whose channel is deleted like…  0.05s  
+  ✓ it keeps 403 for a visible channel whose action the actor lacks wit… 0.04s  
+  ✓ it keeps 403 for a visible channel whose action the actor lacks wit… 0.04s  
+  ✓ it keeps 403 for a visible channel whose action the actor lacks wit… 0.04s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.04s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.04s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.04s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.05s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.04s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.04s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.05s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.04s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.04s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.04s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.05s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.04s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.05s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.04s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.04s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.05s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.04s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.05s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.04s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.05s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.04s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.04s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.04s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.04s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.04s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.04s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.04s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.04s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.04s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.04s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.04s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.04s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.04s  
+
+  Tests:    95 passed (252 assertions)
+  Duration: 4.63s
+  Random Order Seed: 1791795740
+
+engine=pgsql exit=0 seconds=5
+slowest test files (seconds, summed over their tests):
+     0.4  tests/Integration/Security/VisibilityOracleTest.php::it lets a moderator act on a hidden post: flag, restore
+     0.1  tests/Integration/Security/VisibilityOracleTest.php::it answers a pending or hidden post to a member who may not moderate it exactly like a missing one with data set "dataset "mark read" / dataset "pending""
+     0.1  tests/Integration/Security/VisibilityOracleTest.php::it answers a pending or hidden post to a member who may not moderate it exactly like a missing one with data set "dataset "accept answer" / dataset "hidden""
+     0.1  tests/Integration/Security/VisibilityOracleTest.php::it lists no forum topic its viewer may not open
+     0.1  tests/Integration/Security/VisibilityOracleTest.php::it answers a pending or hidden post to a member who may not moderate it exactly like a missing one with data set "dataset "accept answer" / dataset "pending""
+     0.1  tests/Integration/Security/VisibilityOracleTest.php::it answers a subscription to a topic whose channel is deleted like one to a missing topic
+     0.1  tests/Integration/Security/VisibilityOracleTest.php::it answers a forum topic or flag whose channel is deleted exactly like a missing one with data set "dataset "topic show""
+     0.1  tests/Integration/Security/VisibilityOracleTest.php::it answers a pending or hidden post to a member who may not moderate it exactly like a missing one with data set "dataset "vote" / dataset "pending""
+     0.0  tests/Integration/Security/VisibilityOracleTest.php::it does not reveal a private channel through a channel of the same id in another space with data set "dataset "typing stop""
+     0.0  tests/Integration/Security/VisibilityOracleTest.php::it answers a forum topic or flag whose channel is deleted exactly like a missing one with data set "dataset "accept answer""
