@@ -74,4 +74,7 @@ if (($result->getUsages()['ext-zend-opcache'] ?? []) !== []) {
     );
 }
 
+// Test-local model classes declared at the bottom of a Pest file: not autoloadable, so the analyser cannot load them.
+$config->ignoreUnknownClasses(['AuditRecoveryChannel', 'AuditRecoveryMember']);
+
 return $config;

@@ -12,6 +12,8 @@ use Chatom\Spaces\Space;
 /** Seeded violations for MessageVisibilityTest; never loaded. */
 final class UnnarrowedReads
 {
+    public function __construct(private readonly object $messages) {}
+
     private function factory(Space $space): Message
     {
         $class = $space->model('message');
@@ -47,5 +49,20 @@ final class UnnarrowedReads
     public function relation(Message $reply): ?Message
     {
         return $reply->replyTo()->first();
+    }
+
+    public function lookup(string $id): mixed
+    {
+        return $this->messages->find($id);
+    }
+
+    public function gated(string $id): mixed
+    {
+        return $this->visibleMessageOrFail($this->messages->find($id), $id);
+    }
+
+    private function visibleMessageOrFail(mixed $message, string $id): mixed
+    {
+        return $message ?? $id;
     }
 }

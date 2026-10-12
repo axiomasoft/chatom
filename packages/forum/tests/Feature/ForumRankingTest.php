@@ -670,6 +670,12 @@ function rankedHide(string $messageId, string $action = 'hide'): void
     )->assertOk();
 }
 
+/** The top score as stored now, without a rerank. */
+function rankedStoredTopScore(string $channelId): float
+{
+    return (float) ForumTopic::query()->findOrFail($channelId)->top_score;
+}
+
 function rankedTopScore(string $channelId): float
 {
     test()->artisan('chatom:forum:rerank')->assertExitCode(0);
@@ -677,7 +683,7 @@ function rankedTopScore(string $channelId): float
     return (float) ForumTopic::query()->findOrFail($channelId)->top_score;
 }
 
-it('counts no hidden, pending or deleted reply and none of their votes in the scores, and flags the topic on hide and restore', function (): void {
+it('counts no hidden, pending or deleted reply and none of their votes in the scores, rescored at once on hide, restore and delete (D18)', function (): void {
     [$channelId, $firstMessageId] = openRankedTopic();
     $visible = rankReply($channelId, 'visible reply', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
     $voted = rankReply($channelId, 'reply with the votes', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
@@ -691,7 +697,9 @@ it('counts no hidden, pending or deleted reply and none of their votes in the sc
 
     rankedHide($voted);
 
-    expect(ForumTopic::query()->findOrFail($channelId)->needs_rerank)->toBeTrue()
+    // Before any rerank: the stored score already leaves the hidden reply and its vote out.
+    expect(ForumTopic::query()->findOrFail($channelId)->needs_rerank)->toBeFalse()
+        ->and(rankedStoredTopScore($channelId))->toEqualWithDelta($hot->quality(voteScore: 0, replyCount: 2, hasAcceptedAnswer: false), 1e-6)
         ->and(rankedTopScore($channelId))->toEqualWithDelta($hot->quality(voteScore: 0, replyCount: 2, hasAcceptedAnswer: false), 1e-6);
 
     ForumMessage::query()->whereKey($pending)->update(['status' => MessageStatus::Pending->value]);
@@ -701,7 +709,8 @@ it('counts no hidden, pending or deleted reply and none of their votes in the sc
 
     rankedHide($voted, 'restore');
 
-    expect(ForumTopic::query()->findOrFail($channelId)->needs_rerank)->toBeTrue()
+    expect(ForumTopic::query()->findOrFail($channelId)->needs_rerank)->toBeFalse()
+        ->and(rankedStoredTopScore($channelId))->toEqualWithDelta($hot->quality(voteScore: 1, replyCount: 2, hasAcceptedAnswer: false), 1e-6)
         ->and(rankedTopScore($channelId))->toEqualWithDelta($hot->quality(voteScore: 1, replyCount: 2, hasAcceptedAnswer: false), 1e-6);
 
     test()->deleteJson(
@@ -710,7 +719,8 @@ it('counts no hidden, pending or deleted reply and none of their votes in the sc
         rankHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
     )->assertNoContent();
 
-    expect(ForumTopic::query()->findOrFail($channelId)->needs_rerank)->toBeTrue()
+    expect(ForumTopic::query()->findOrFail($channelId)->needs_rerank)->toBeFalse()
+        ->and(rankedStoredTopScore($channelId))->toEqualWithDelta($hot->quality(voteScore: 1, replyCount: 1, hasAcceptedAnswer: false), 1e-6)
         ->and(rankedTopScore($channelId))->toEqualWithDelta($hot->quality(voteScore: 1, replyCount: 1, hasAcceptedAnswer: false), 1e-6);
 
     expect($firstMessageId)->not->toBe('');
@@ -729,6 +739,7 @@ it('earns no accepted bonus while the accepted answer is withheld, and again aft
     rankedHide($answer);
 
     expect(ForumTopic::query()->findOrFail($channelId)->accepted_message_id)->toBe($answer)
+        ->and(rankedStoredTopScore($channelId))->toEqualWithDelta($hot->quality(voteScore: 0, replyCount: 0, hasAcceptedAnswer: false), 1e-6)
         ->and(rankedTopScore($channelId))->toEqualWithDelta($hot->quality(voteScore: 0, replyCount: 0, hasAcceptedAnswer: false), 1e-6);
 
     rankedHide($answer, 'restore');

@@ -26,8 +26,13 @@ use PhpParser\ParserFactory;
  * model class, loads a message relation, or calls a helper of its own class that does. Such a method must name
  * MessageVisibility (or call constrain()/shows() on a value of it), or be listed in message-visibility-allowlist.php
  * with the reason it serves no reader directly (a write, a row lock, a point lookup whose caller decides, a projection,
- * the trusted PHP API...). The status that withholds a message is read only by MessageVisibility and the moderation
+ * the trusted PHP API...). A method that looks a message up by id through a message repository or contract
+ * (MESSAGE_LOOKUP_PROPERTIES) decides with MessageVisibility or a gate applying it, or is listed under `lookups` with
+ * the place that decides. The status that withholds a message is read only by MessageVisibility and the moderation
  * writes that set it, and a moderator decision bypassing forViewer() (decided()) only on locked rows.
+ *
+ * The gate is syntactic: it does not see a relation read as a property (`$pin->message`), raw SQL, or a lookup through
+ * a property of another name. Those are covered by the differential matrix (VisibilityMatrixTest) on every route.
  */
 const MESSAGE_MODEL_CLASSES = [
     'Chatom\\Messages\\Models\\Message',
@@ -38,10 +43,21 @@ const MESSAGE_MODEL_CLASSES = [
 const MESSAGE_RELATIONS = ['message', 'messages', 'replyTo'];
 
 /**
+ * Point lookups of messages through a repository or contract held in a property of these names (MessageRepository,
+ * MessageLookup, Messages, MessageBatchReader): the row comes back whatever its status, so the calling method decides
+ * with MessageVisibility (or a gate that applies it), or is listed under `lookups` with the reason it serves no reader.
+ */
+const MESSAGE_LOOKUP_PROPERTIES = ['messages', 'messageViews', 'batch'];
+const MESSAGE_LOOKUP_METHODS = ['find', 'findWithTrashed', 'findByClientMessageId', 'findMany'];
+
+/** Gates that apply MessageVisibility to the row they are handed. */
+const MESSAGE_VISIBILITY_GATES = ['visibleMessageOrFail', 'lockShownPost'];
+
+/**
  * The touching methods of $paths and how each is narrowed, keyed by `Class::method`.
  *
  * @param  list<string>  $paths
- * @return array<string, array{file: string, line: int, touches: bool, narrowed: bool, status: bool, decided: bool}>
+ * @return array<string, array{file: string, line: int, touches: bool, narrowed: bool, status: bool, decided: bool, looksUp: bool}>
  */
 function messageVisibilityScan(array $paths): array
 {
@@ -98,8 +114,9 @@ function messageVisibilityScan(array $paths): array
                 $key = $class->namespacedName->toString().'::'.$name;
                 $status = messageVisibilityReadsStatus($method, $finder);
                 $decided = messageVisibilityCallsDecided($method, $finder);
+                $looksUp = messageVisibilityLooksUp($method, $finder);
 
-                if (! $touches[$name] && ! $status && ! $decided) {
+                if (! $touches[$name] && ! $status && ! $decided && ! $looksUp) {
                     continue;
                 }
 
@@ -110,6 +127,7 @@ function messageVisibilityScan(array $paths): array
                     'narrowed' => $narrows[$name],
                     'status' => $status,
                     'decided' => $decided,
+                    'looksUp' => $looksUp,
                 ];
             }
         }
@@ -163,6 +181,20 @@ function messageVisibilityTouches(ClassMethod $method, NodeFinder $finder): bool
     return false;
 }
 
+/** Whether $method looks a message up by id through a property holding a message repository or contract. */
+function messageVisibilityLooksUp(ClassMethod $method, NodeFinder $finder): bool
+{
+    foreach ($finder->findInstanceOf($method->stmts ?? [], MethodCall::class) as $call) {
+        if ($call->name instanceof Node\Identifier && in_array($call->name->toString(), MESSAGE_LOOKUP_METHODS, true)
+            && $call->var instanceof Node\Expr\PropertyFetch && $call->var->var instanceof Variable && $call->var->var->name === 'this'
+            && $call->var->name instanceof Node\Identifier && in_array($call->var->name->toString(), MESSAGE_LOOKUP_PROPERTIES, true)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 /** @return list<string> the methods of its own class $method calls ($this->x(), self::x(), static::x()) */
 function messageVisibilitySelfCalls(ClassMethod $method, NodeFinder $finder): array
 {
@@ -188,7 +220,7 @@ function messageVisibilityNarrows(ClassMethod $method, NodeFinder $finder): bool
             return true;
         }
 
-        if ($node instanceof MethodCall && $node->name instanceof Node\Identifier && in_array($node->name->toString(), ['constrain', 'shows'], true)) {
+        if ($node instanceof MethodCall && $node->name instanceof Node\Identifier && in_array($node->name->toString(), ['constrain', 'shows', ...MESSAGE_VISIBILITY_GATES], true)) {
             return true;
         }
     }
@@ -226,8 +258,8 @@ function messageVisibilityCallsDecided(ClassMethod $method, NodeFinder $finder):
 }
 
 /**
- * @param  array<string, array{file: string, line: int, touches: bool, narrowed: bool, status: bool, decided: bool}>  $scan
- * @param  array{reads: array<string, string>, status: array<string, string>, decided: array<string, string>}  $allowlist
+ * @param  array<string, array{file: string, line: int, touches: bool, narrowed: bool, status: bool, decided: bool, looksUp: bool}>  $scan
+ * @param  array{reads: array<string, string>, status: array<string, string>, decided: array<string, string>, lookups: array<string, string>}  $allowlist
  * @return list<string>
  */
 function messageVisibilityViolations(array $scan, array $allowlist): array
@@ -245,18 +277,22 @@ function messageVisibilityViolations(array $scan, array $allowlist): array
             $violations[] = "{$key} ({$where}) decides by the withholding status outside MessageVisibility";
         }
 
+        if ($method['looksUp'] && ! $method['narrowed'] && ! isset($allowlist['lookups'][$key])) {
+            $violations[] = "{$key} ({$where}) looks a message up without MessageVisibility";
+        }
+
         if ($method['decided'] && ! isset($allowlist['decided'][$key])) {
             $violations[] = "{$key} ({$where}) calls MessageVisibility::decided() off a locked Reauthorize decision";
         }
     }
 
-    foreach (['reads' => 'touches', 'status' => 'status', 'decided' => 'decided'] as $list => $flag) {
+    foreach (['reads' => 'touches', 'status' => 'status', 'decided' => 'decided', 'lookups' => 'looksUp'] as $list => $flag) {
         foreach ($allowlist[$list] as $key => $reason) {
             if (trim($reason) === '') {
                 $violations[] = "{$list} allowlist entry {$key} has no reason";
             }
 
-            if (! ($scan[$key][$flag] ?? false) || ($list === 'reads' && ($scan[$key]['narrowed'] ?? false))) {
+            if (! ($scan[$key][$flag] ?? false) || (in_array($list, ['reads', 'lookups'], true) && ($scan[$key]['narrowed'] ?? false))) {
                 $violations[] = "{$list} allowlist entry {$key} is stale";
             }
         }
@@ -295,18 +331,20 @@ it('reads every messages table through MessageVisibility or an explained excepti
     expect(messageVisibilityViolations(messageVisibilityScan(messageVisibilitySources()), $allowlist))->toBe([]);
 });
 
-it('detects an unnarrowed read, a status decision and a stale exception', function (): void {
+it('detects an unnarrowed read, an ungated lookup, a status decision and a stale exception', function (): void {
     $path = __DIR__.'/fixtures/message-visibility/UnnarrowedReads.php';
     $scan = messageVisibilityScan([$path]);
     $class = 'Chatom\\Tests\\Arch\\Fixtures\\MessageVisibility\\UnnarrowedReads';
 
-    expect(messageVisibilityViolations($scan, ['reads' => ["{$class}::factory" => 'resolves the model', "{$class}::gone" => 'stale'], 'status' => [], 'decided' => []]))->toBe([
-        "{$class}::byHelper ({$path}:22) reads a messages table without MessageVisibility",
-        "{$class}::byStatus ({$path}:27) decides by the withholding status outside MessageVisibility",
-        "{$class}::byTable ({$path}:32) reads a messages table without MessageVisibility",
-        "{$class}::decides ({$path}:37) calls MessageVisibility::decided() off a locked Reauthorize decision",
-        "{$class}::relation ({$path}:47) reads a messages table without MessageVisibility",
+    expect(messageVisibilityViolations($scan, ['reads' => ["{$class}::factory" => 'resolves the model', "{$class}::gone" => 'stale'], 'status' => [], 'decided' => [], 'lookups' => []]))->toBe([
+        "{$class}::byHelper ({$path}:24) reads a messages table without MessageVisibility",
+        "{$class}::byStatus ({$path}:29) decides by the withholding status outside MessageVisibility",
+        "{$class}::byTable ({$path}:34) reads a messages table without MessageVisibility",
+        "{$class}::decides ({$path}:39) calls MessageVisibility::decided() off a locked Reauthorize decision",
+        "{$class}::lookup ({$path}:54) looks a message up without MessageVisibility",
+        "{$class}::relation ({$path}:49) reads a messages table without MessageVisibility",
         "reads allowlist entry {$class}::gone is stale",
     ])
-        ->and($scan["{$class}::narrowed"]['narrowed'])->toBeTrue();
+        ->and($scan["{$class}::narrowed"]['narrowed'])->toBeTrue()
+        ->and($scan["{$class}::gated"]['narrowed'])->toBeTrue();
 });

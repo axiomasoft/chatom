@@ -28,10 +28,13 @@ use Chatom\Messages\Models\Message;
 use Chatom\Pins\Models\Pin;
 use Chatom\Reactions\Models\Reaction;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
+use Chatom\Testkit\Internal\Services\CounterExtension;
+use Chatom\Testkit\Internal\Services\CounterExtensionFixture;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 
 /**
@@ -48,12 +51,20 @@ use Illuminate\Testing\TestResponse;
  */
 uses(RefreshDatabase::class);
 
+// The node fixture's table is DDL: on MySQL it outlives the test transaction, so it is dropped after each test.
+afterEach(function (): void {
+    if (Schema::hasTable((new CounterExtension)->getTable())) {
+        CounterExtensionFixture::uninstall();
+    }
+});
+
 const MATRIX_AUTHOR = '1a1a1a1a-0000-7000-8000-00000000000a';
 const MATRIX_MEMBER = '2b2b2b2b-0000-7000-8000-00000000000b';
 const MATRIX_MODERATOR = '3c3c3c3c-0000-7000-8000-00000000000c';
 const MATRIX_OUTSIDER = '4d4d4d4d-0000-7000-8000-00000000000d';
 const MATRIX_CANARY = 'matrixcanary';
 const MATRIX_TERM = 'matrixneedle';
+const MATRIX_NODE = 'matrix-counter';
 const MATRIX_VIEWERS = ['author' => MATRIX_AUTHOR, 'member' => MATRIX_MEMBER, 'moderator' => MATRIX_MODERATOR, 'outsider' => MATRIX_OUTSIDER];
 
 beforeEach(function (): void {
@@ -113,6 +124,12 @@ function visibilityMatrixActor(string $id): Actor
 function visibilityMatrixWorld(string $space, string $status): array
 {
     $forum = $space === 'forum';
+
+    if (! $forum) {
+        // Schema change before any row: on MySQL DDL ends the test transaction.
+        CounterExtensionFixture::install();
+    }
+
     $channelClass = $forum ? ForumChannel::class : Channel::class;
     $memberClass = $forum ? ForumMember::class : ChannelMember::class;
     $messageClass = $forum ? ForumMessage::class : Message::class;
@@ -132,6 +149,16 @@ function visibilityMatrixWorld(string $space, string $status): array
     ]);
     $opening = $post(MATRIX_MODERATOR, 1, 'opening '.MATRIX_TERM);
     $target = $post(MATRIX_AUTHOR, 2, MATRIX_CANARY.' '.MATRIX_TERM.' @member');
+
+    if (! $forum) {
+        // A real interactive node with its child row, so a node action on a shown target succeeds and a refused one
+        // is refused for the target's status, not for a missing node.
+        $target->forceFill(['content' => ['type' => 'doc', 'content' => [
+            ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => MATRIX_CANARY.' '.MATRIX_TERM.' @member']]],
+            ['type' => 'extension', 'attrs' => ['ext' => CounterExtensionFixture::SLUG, 'instanceId' => MATRIX_NODE, 'version' => 1, 'fallbackText' => '[counter]', 'data' => ['label' => 'Votes', 'count' => 0]]],
+        ]]])->save();
+        CounterExtension::query()->create(['message_id' => $target->getKey(), 'instance_id' => MATRIX_NODE, 'version' => 1, 'data' => ['label' => 'Votes', 'count' => 0]]);
+    }
     $later = $post(MATRIX_MEMBER, 3, 'later '.MATRIX_TERM);
     $channel->forceFill(['last_message_id' => $later->getKey(), 'last_message_at' => now()])->save();
 
@@ -177,7 +204,7 @@ function visibilityMatrixWorld(string $space, string $status): array
     return $world;
 }
 
-/** Recompute the stored topic scores, as the rerank after a hide, restore or delete does. */
+/** Recompute the stored topic scores, as a hide, restore or delete does in its own operation (the world writes the status directly). */
 function visibilityMatrixRescore(array $world): void
 {
     if ($world['space'] === 'forum') {
@@ -214,7 +241,10 @@ function visibilityMatrixRemoveTarget(array $world): void
  * some reader it is shown to must get a different answer than without it (by default every space it is asked in; a
  * channel read carries nothing of a message, and the database search driver scans the default space only).
  *
- * @return array<string, array{call: Closure(array, string): TestResponse, spaces: list<string>, moderation: bool, reflects?: list<string>}>
+ * A write route marked `succeeds` must answer a shown reader with a success in the visible world, so its refusals of
+ * a withheld target are refusals for the target's status (not for a missing node or an invalid request).
+ *
+ * @return array<string, array{call: Closure(array, string): TestResponse, spaces: list<string>, moderation: bool, reflects?: list<string>, succeeds?: bool}>
  */
 function visibilityMatrixRoutes(): array
 {
@@ -237,7 +267,7 @@ function visibilityMatrixRoutes(): array
         'mentions.index' => ['call' => $ask('GET', 'mentions.index', []), 'spaces' => $both, 'moderation' => false],
         'reactions.store' => ['call' => $ask('POST', 'reactions.store', ['message' => 'target'], ['emoji' => '🎉']), 'spaces' => $both, 'moderation' => false],
         'reactions.destroy' => ['call' => $ask('DELETE', 'reactions.destroy', ['message' => 'target'], ['emoji' => '👍']), 'spaces' => $both, 'moderation' => false],
-        'nodes.actions' => ['call' => $ask('POST', 'nodes.actions', ['message' => 'target', 'instance' => 'poll-1'], ['action_id' => 'vote', 'idempotency_key' => 'k-1']), 'spaces' => $both, 'moderation' => false],
+        'nodes.actions' => ['call' => $ask('POST', 'nodes.actions', ['message' => 'target', 'instance' => MATRIX_NODE], ['action_id' => 'increment', 'idempotency_key' => 'k-1']), 'spaces' => ['default'], 'moderation' => false, 'succeeds' => true],
         'pins.store' => ['call' => $ask('POST', 'pins.store', ['message' => 'target']), 'spaces' => ['default'], 'moderation' => false],
         'pins.destroy' => ['call' => $ask('DELETE', 'pins.destroy', ['message' => 'target']), 'spaces' => ['default'], 'moderation' => false],
         'channels.pins' => ['call' => $ask('GET', 'channels.pins', ['channel' => 'channel']), 'spaces' => ['default'], 'moderation' => false],
@@ -275,7 +305,7 @@ function visibilityMatrixRoutesWithoutMessages(): array
         'channels.unarchive' => 'channel write; names no message',
         'channels.members.store' => 'membership write; names no message',
         'channels.members.destroy' => 'membership write; names no message',
-        'messages.store' => 'sends a new message; reply_to_id/parent_id are structural (asserted below)',
+        'messages.store' => 'sends a new message; stored reply_to_id/parent_id are structural, a new one must name a shown target (asserted below, D19)',
         'channels.attachments' => 'uploads into a channel; names no message',
         'presence.heartbeat' => 'presence; names no message',
         'presence.online' => 'presence of members; names no message',
@@ -399,6 +429,12 @@ it('answers a reader the target is not shown to exactly as if it never existed',
             ->toBe([$missing['status'], $missing['body']], "{$viewer} tells the {$status} target apart on {$route}");
     }
 
+    if ($status === 'visible' && ($definition['succeeds'] ?? false)) {
+        foreach (['author', 'member'] as $viewer) {
+            expect($present[$viewer]['status'])->toBeGreaterThanOrEqual(200)->toBeLessThan(300, "{$viewer} cannot {$route} a shown target: {$present[$viewer]['raw']}");
+        }
+    }
+
     // Not vacuous: where the route reflects the target, a reader it is shown to sees it.
     $shownTo = array_filter(array_keys(MATRIX_VIEWERS), static fn (string $viewer): bool => visibilityMatrixShown($status, $viewer, $definition['moderation']));
 
@@ -451,4 +487,28 @@ it('keeps reply_to_id and parent_id structural: a visible reply names a withheld
         ->and((string) $history->getContent())->not->toContain(MATRIX_CANARY)
         ->and($target[0])->toBe(404)
         ->and($target)->toBe($show('0192f3a4-5b6c-7d8e-9f01-23456789abcd'));
+})->with(['hidden', 'pending', 'deleted']);
+
+it('answers a new reply or parent naming a target the sender is not shown exactly like a missing id (D19)', function (string $status): void {
+    $world = visibilityMatrixWorld('default', $status);
+    $send = static function (string $actor, string $field, string $target) use ($world): array {
+        $response = test()->postJson(route('chatom.messages.store', ['channel' => $world['channel']]), ['body' => 'a reply', $field => $target], ['X-Chatom-Actor' => $actor]);
+
+        return [$response->status(), visibilityMatrixWithoutVolatile(json_decode(str_replace($target, '<id>', (string) $response->getContent()), true))];
+    };
+    $missing = '0192f3a4-5b6c-7d8e-9f01-23456789abcd';
+
+    foreach ([MATRIX_MEMBER, MATRIX_AUTHOR] as $actor) {
+        $answer = $send($actor, 'reply_to_id', $world['target']);
+
+        expect($answer[0])->toBe(422)
+            ->and($answer)->toBe($send($actor, 'reply_to_id', $missing))
+            ->and(json_encode($answer, JSON_THROW_ON_ERROR))->not->toContain(MATRIX_CANARY);
+    }
+
+    // A moderator of the channel is shown a withheld target and may answer it; a deleted one is shown to nobody. The
+    // world wrote positions 1-3 by hand: the commit counter continues after them.
+    DB::table('chatom_channels')->where('id', $world['channel'])->update(['next_message_position' => 3]);
+
+    expect($send(MATRIX_MODERATOR, 'reply_to_id', $world['target'])[0])->toBe($status === 'deleted' ? 422 : 201);
 })->with(['hidden', 'pending', 'deleted']);

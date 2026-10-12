@@ -41,7 +41,9 @@ abstract class HandlerContractTestCase extends PackageTestCase
     {
         $this->prepareAction();
         $before = $this->effects();
-        $this->performAction('contract-denied', false)->assertForbidden();
+        // Refused either way: 403 when the caller may view the channel, 404 when it may not (the invisible channel
+        // answers like a missing one).
+        self::assertContains($this->performAction('contract-denied', false)->baseResponse->getStatusCode(), [403, 404], 'An unauthorized action was not refused.');
         self::assertEquals($before, $this->effects(), 'An unauthorized action produced effects.');
     }
 }

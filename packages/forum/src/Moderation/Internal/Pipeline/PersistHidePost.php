@@ -16,7 +16,8 @@ use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumFlagStoreRepository;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumModerationStoreRepository;
 use Chatom\Forum\Moderation\Internal\Services\ForumModerationAuthorization;
-use Chatom\Forum\Ranking\Internal\Persistence\ForumRankingStoreRepository;
+use Chatom\Forum\Ranking\Internal\Services\RecomputeTopicScoresService;
+use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Messages\Contracts\MessageTransitions;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Exceptions\MessageTransitionException;
@@ -50,7 +51,7 @@ final readonly class PersistHidePost implements Stage
         private ForumFlagStoreRepository $flags,
         private ForumModerationAuthorization $authorization,
         private ActorDirectory $actors,
-        private ForumRankingStoreRepository $ranking,
+        private RecomputeTopicScoresService $scores,
     ) {}
 
     public function handle(OperationContext $context): void
@@ -129,8 +130,10 @@ final readonly class PersistHidePost implements Stage
             );
         }
 
-        // A withheld post leaves (and a restored one rejoins) the reply count and vote sum of the scores.
-        $this->ranking->markDirtyByChannel($channelId);
+        // A withheld post leaves (and a restored one rejoins) the reply count, vote sum and accepted bonus of the
+        // scores. Rescored now, in this transaction: a score left for the next rerank would still count a post no
+        // reader is shown, and its drop afterwards would tell that it existed (D18: ranks are of the stream).
+        $this->scores->recompute(ForumTopic::query()->whereKey($channelId)->get());
 
         $context->put(new ModeratedPost($result->message));
         $context->put(new ForumAuditEntry(

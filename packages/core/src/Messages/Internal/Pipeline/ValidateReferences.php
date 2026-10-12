@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Pipeline;
 
 use Chatom\Channels\ChannelTypeRegistry;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
+use Chatom\Channels\Models\Channel;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\SendMessageInput;
+use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
@@ -15,9 +18,14 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Support\Internal\Values;
 
 /**
- * A reply or thread parent must be a message of the same channel. Without this check any id was stored verbatim: a
- * sender could anchor a message to a message of a channel they cannot read, and a malformed id reached the uuid column
- * as a driver error. Soft-deleted targets stay valid so a reply racing a delete is not rejected.
+ * A reply or thread parent must be a message of the same channel that the sender is shown (D19): MessageVisibility for
+ * the sender in that channel, so a deleted target is refused for everyone and a pending or hidden one for everyone but
+ * a moderator of the channel. A target the sender is not shown answers exactly like a missing id (`reply_to_invalid`,
+ * `parent_invalid`): accepting it would tell a member that a withheld message with a guessed id exists, which a
+ * sequential id strategy makes enumerable. Replies already stored keep their reply/parent/root ids (structure).
+ * Without this check any id was stored verbatim: a sender could anchor a message to a message of a channel they cannot
+ * read, and a malformed id reached the uuid column as a driver error. Ancestors above the parent may be deleted or
+ * withheld; the root is derived through them.
  *
  * A parent additionally needs threads on both the channel type and the space (`threads_disabled` otherwise, checked
  * before the parent is looked up). The stage derives the thread root from the parent it validated and carries it on
@@ -27,6 +35,7 @@ final readonly class ValidateReferences implements Stage
 {
     public function __construct(
         private MessageRepository $messages,
+        private ChannelRepository $channels,
         private ChannelTypeRegistry $types,
         private SpaceDefinitions $spaces,
     ) {}
@@ -36,7 +45,7 @@ final readonly class ValidateReferences implements Stage
         $data = $context->command();
         assert($data instanceof SendMessageInput);
 
-        if ($data->replyToId !== null && ! $this->inChannel($this->target($data->replyToId, $data), $data->channelId)) {
+        if ($data->replyToId !== null && ! $this->inChannel($this->target($data->replyToId, $data), $data->channelId, $data)) {
             throw new MessageRejectedException(reason: 'reply_to_invalid');
         }
 
@@ -55,7 +64,7 @@ final readonly class ValidateReferences implements Stage
 
         $parent = $this->target($parentId, $data);
 
-        if (! $parent instanceof Message || ! $this->inChannel($parent, $data->channelId)) {
+        if (! $parent instanceof Message || ! $this->inChannel($parent, $data->channelId, $data)) {
             throw new MessageRejectedException(reason: 'parent_invalid');
         }
 
@@ -84,8 +93,19 @@ final readonly class ValidateReferences implements Stage
         return $this->messages->findWithTrashed(id: $id, space: $data->space);
     }
 
-    private function inChannel(?Message $target, string $channelId): bool
+    /** A message of the channel that the sender is shown: the stream, or the withheld ones of a channel they moderate. */
+    private function inChannel(?Message $target, string $channelId, SendMessageInput $data): bool
     {
-        return $target instanceof Message && Values::string($target->channel_id) === $channelId;
+        if (! $target instanceof Message || Values::string($target->channel_id) !== $channelId) {
+            return false;
+        }
+
+        if (MessageVisibility::stream()->shows($target)) {
+            return true;
+        }
+
+        $channel = $target->trashed() ? null : $this->channels->find(id: $channelId, space: $data->space);
+
+        return $channel instanceof Channel && MessageVisibility::forViewer($data->sender, $channel)->shows($target);
     }
 }

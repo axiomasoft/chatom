@@ -27,6 +27,9 @@ use Illuminate\Support\Collection;
  */
 final readonly class SearchService
 {
+    /** How many times the configured maximum the driver may be asked for, refilling a page short of withheld hits. */
+    private const int REFILL_FACTOR = 8;
+
     public function __construct(
         private ChatManager $manager,
         private MessageLookup $messages,
@@ -51,23 +54,32 @@ final readonly class SearchService
         /** @var int|string $channelId Persisted channel primary key. */
         $channelId = $channel->getKey();
         $limit = $this->limit($limit);
-        // The driver ranks before visibility is known: ask for the configured maximum and cut the page after the
-        // filter, so a withheld hit ranked first neither shortens the page nor shows in its length.
-        $results = $this->manager->searchDriver($driver)->search(
-            channelId: (string) $channelId,
-            query: $query,
-            limit: $this->pagination->maxLimit,
-        );
+        $fetch = $this->pagination->maxLimit;
+        $ceiling = $fetch * self::REFILL_FACTOR;
 
-        // A driver matches by ids (the database driver scans the default space's table): keep only messages of this
-        // channel in its own space, so the same ids in another space yield no hit and reveal nothing, and none that
-        // history does not show (deleted, pending, hidden) — an external index may still hold them.
-        return $this->hydrate(results: $results, space: $space)
-            ->filter(static fn (Message $message): bool => $message->chatomSpaceId() === $channel->chatomSpaceId()
-                && self::sameKey($message->getAttribute('channel_id'), $channelId)
-                && MessageVisibility::stream()->shows($message))
-            ->take($limit)
-            ->values();
+        // The driver ranks before visibility is known: the page is cut after the filter, and while withheld or
+        // foreign hits leave it short, the driver is asked again for twice as many until it has no more (it returned
+        // fewer than asked). So withheld hits ranked first neither shorten the page nor show in its length — up to
+        // REFILL_FACTOR times the configured maximum, a bound on the work one request can cause.
+        do {
+            $results = $this->manager->searchDriver($driver)->search(
+                channelId: (string) $channelId,
+                query: $query,
+                limit: $fetch,
+            );
+
+            // A driver matches by ids (the database driver scans the default space's table): keep only messages of
+            // this channel in its own space, so the same ids in another space yield no hit and reveal nothing, and
+            // none that history does not show (deleted, pending, hidden) — an external index may still hold them.
+            $hits = $this->hydrate(results: $results, space: $space)
+                ->filter(static fn (Message $message): bool => $message->chatomSpaceId() === $channel->chatomSpaceId()
+                    && self::sameKey($message->getAttribute('channel_id'), $channelId)
+                    && MessageVisibility::stream()->shows($message));
+            $exhausted = $results->count() < $fetch;
+            $fetch *= 2;
+        } while ($hits->count() < $limit && ! $exhausted && $fetch <= $ceiling);
+
+        return $hits->take($limit)->values();
     }
 
     /**

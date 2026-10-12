@@ -7,6 +7,8 @@ namespace Chatom\Forum\Internal\Pipeline;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Ranking\Internal\Persistence\ForumRankingStoreRepository;
+use Chatom\Forum\Ranking\Internal\Services\RecomputeTopicScoresService;
+use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Messages\Pipeline\MessageMutation;
 use Chatom\Messages\Pipeline\SentMessage;
 use Chatom\Operations\Pipeline\OperationContext;
@@ -14,7 +16,7 @@ use Chatom\Operations\Pipeline\Stage;
 
 final readonly class MarkTopicNeedsRerank implements Stage
 {
-    public function __construct(private ForumRankingStoreRepository $ranking, private ForumSettings $settings) {}
+    public function __construct(private ForumRankingStoreRepository $ranking, private RecomputeTopicScoresService $scores, private ForumSettings $settings) {}
 
     public function handle(OperationContext $context): void
     {
@@ -22,8 +24,10 @@ final readonly class MarkTopicNeedsRerank implements Stage
             return;
         }
 
+        // A deleted post leaves the stream: rescored at once, not at the next rerank, so the score never counts a post
+        // no reader is shown (D18). A new post only adds to the stream and waits for the rerank.
         if ($context->operation() === 'message.delete') {
-            $this->ranking->markDirtyByChannel($context->get(MessageMutation::class)->message->channel->value);
+            $this->scores->recompute(ForumTopic::query()->whereKey($context->get(MessageMutation::class)->message->channel->value)->get());
 
             return;
         }

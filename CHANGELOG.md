@@ -71,7 +71,8 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   hidden for a viewer who cannot moderate the topic channel (a moderator still sees them; nothing stored changes, so a
   restore brings them back). `top_score` and `hot_score` count only visible posts — the reply count and the vote sum
   skip deleted, pending and hidden posts, and a withheld accepted answer earns no bonus; hiding, restoring and
-  deleting a post now flag the topic for the next rerank (was: only a new post, a vote or an accept did).
+  deleting a post now rescore the topic at once, in the same operation, so a score never counts a post no reader is
+  shown (was: only flagged for the next rerank).
   `GET forum/search?solved=` treats a topic whose accepted post is deleted, pending or hidden as unsolved.
   Every read follows one rule, the new SPI class `Chatom\Messages\MessageVisibility` (`stream()`, `forViewer()`,
   `constrain()`, `shows()`): `GET forum/search` no longer returns a deleted post whose search document remains, the
@@ -79,11 +80,26 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   pending or hidden post answers a caller who cannot moderate its channel with the `404` of a missing flag (was `403`).
   `ResolvesChatomHttp::visibleMessageOrFail()` takes `bool $moderation` instead of a `?Closure $seesWithheld`; a
   moderator is a member granted `delete_any_message` on the channel.
+  `Chatom\Testkit\Contracts\HandlerContractTestCase::test_unauthorized_writes_nothing()` accepts `404` as well as
+  `403` for the refused action.
 - **core:** **Breaking behavior:** a pending or hidden message is no target of a content operation through any entry
   point, the PHP API included: `Messages::edit()` fails with `MessageNotFoundException`, `Reactions::add()`/`remove()`,
   `Pins::pin()`/`unpin()` and `Documents::act()` are refused, so no body, reaction or node state of a withheld
   message fans out to the channel or the outbox. The check is repeated on the locked row, so a hide committed while a
   request is in flight holds. Deleting a withheld message stays possible.
+- **core:** **Breaking behavior:** a new reply or thread parent must name a message the sender is shown: a deleted
+  message (for everyone) and a pending or hidden one (for everyone but a moderator of the channel) are refused with
+  `422 message_rejected`, reason `reply_to_invalid` / `parent_invalid`, exactly like a missing id (was: accepted, which
+  told a member that a withheld message with a guessed id exists). Replies already stored keep their links.
+- **core, forum:** Operations may run inside a transaction the host opened. Reauthorize and an idempotent replay
+  decide on rows read as committed now (a locking read of the seat, the message and the channel), never on an older
+  snapshot of that transaction (MySQL `REPEATABLE READ`): a revoke, mute, demotion, hide or delete committed after the
+  host's first read is honoured. A node action replay of a message hidden or deleted since answers like a missing
+  node. Forum flag resolution re-reads the post under lock: the flag of a post deleted since answers like a missing
+  flag.
+- **search:** A channel search page is filled from visible hits even when an external index ranks more withheld hits
+  than `pagination.max_limit` first: the driver is asked again for more until it has no more (up to eight times the
+  maximum per request).
 
 ### Security
 
@@ -92,7 +108,10 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   lowercase ulid is a miss on every driver, and a malformed id is a miss instead of a PostgreSQL type error.
 - Member management follows the role ranks owner > moderator > member > guest: nobody raises their own role, the
   `add_members` grant seats at most a member, and a non-owner changes, removes or mutes only seats ranked below its own.
-- A reply or thread parent must be a message of the same channel (`reply_to_invalid`, `parent_invalid`).
+- A reply or thread parent must be a message of the same channel that the sender is shown (`reply_to_invalid`,
+  `parent_invalid`).
+- **forum:** On MySQL, a taxonomy category or tag cannot be its own parent: `BEFORE INSERT`/`UPDATE` triggers restore
+  the guard the pre-V1 migrations had (PostgreSQL keeps its `CHECK` constraint and cycle trigger).
 - Attachment uploads require the `SendMessage` grant before any staging row or file is written; voice probing reads
   only regular files from the upload or system temporary directory.
 - Webhook egress denies private, NAT64 (`64:ff9b::/96`, `64:ff9b:1::/48`) and 6to4 (`2002::/16`) targets unless a

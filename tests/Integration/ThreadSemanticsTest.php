@@ -178,13 +178,20 @@ it('keeps the root of a thread whose ancestors are soft-deleted', function (): v
     $root = threadSend($channel, 'root');
     $reply = threadSend($channel, 'reply', parent: (string) $root->getKey());
     $root->delete();
+
+    $onReply = threadSend($channel, 'under a deleted root', parent: (string) $reply->getKey());
+
+    expect((string) threadRow($onReply)->thread_root_id)->toBe((string) $root->getKey());
+});
+
+it('refuses a deleted parent or reply target like a missing one (D19)', function (): void {
+    $channel = threadChannel();
+    $root = threadSend($channel, 'root');
+    $reply = threadSend($channel, 'reply', parent: (string) $root->getKey());
     $reply->delete();
 
-    $onDeletedRoot = threadSend($channel, 'on deleted root', parent: (string) $root->getKey());
-    $onDeletedReply = threadSend($channel, 'on deleted reply', parent: (string) $reply->getKey());
-
-    expect((string) threadRow($onDeletedRoot)->thread_root_id)->toBe((string) $root->getKey())
-        ->and((string) threadRow($onDeletedReply)->thread_root_id)->toBe((string) $root->getKey());
+    expect(threadRejection(fn () => threadSend($channel, 'on deleted reply', parent: (string) $reply->getKey())))->toBe('parent_invalid')
+        ->and(threadRejection(fn () => threadSend($channel, 'answer to deleted', replyTo: (string) $reply->getKey())))->toBe('reply_to_invalid');
 });
 
 it('derives the root through a reply stored before roots were written', function (): void {

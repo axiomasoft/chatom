@@ -6,6 +6,7 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
+use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -263,6 +264,44 @@ it('fills the page from visible hits when an external index ranks a withheld hit
     )->assertOk();
 
     expect(collect($response->json('data'))->pluck('id')->all())->toBe([(string) $shown->getKey()]);
+});
+
+it('fills a full page past the configured maximum of withheld hits ranked first, until the index is exhausted', function (): void {
+    $channel = searchChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $max = app(PaginationLimits::class)->maxLimit;
+    $ranked = [];
+
+    foreach (range(1, $max) as $i) {
+        $withheld = searchSeedMessage($channel, "secret phrase hidden {$i}");
+        $withheld->forceFill(['status' => MessageStatus::Hidden])->save();
+        $ranked[] = (string) $withheld->getKey();
+    }
+
+    $shown = [(string) searchSeedMessage($channel, 'secret phrase shown 1')->getKey(), (string) searchSeedMessage($channel, 'secret phrase shown 2')->getKey()];
+    $index = new class([...$ranked, ...$shown]) implements SearchDriver
+    {
+        /** @param list<string> $ranked */
+        public function __construct(private readonly array $ranked) {}
+
+        public function indexMessage(string $channelId, string $messageId, string $body, array $meta = []): void {}
+
+        public function deleteMessage(string $messageId): void {}
+
+        public function search(string $channelId, string $query, int $limit = 20): Collection
+        {
+            return collect($this->ranked)->take($limit)->values();
+        }
+    };
+    $manager = app(ChatManager::class);
+    $resolved = new ReflectionProperty($manager, 'resolved');
+    $resolved->setValue($manager, ['search' => ['database' => $index]]);
+
+    $response = $this->getJson(
+        searchUrl('channels.search', ['channel' => $channel->getKey()]).'?q=secret+phrase&limit=2',
+        searchHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
+    )->assertOk();
+
+    expect(collect($response->json('data'))->pluck('id')->all())->toBe($shown);
 });
 
 // ===========================================================================
