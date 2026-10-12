@@ -18,6 +18,8 @@ use Chatom\Spaces\Space;
 use Chatom\Tests\Fixtures\Schema\FixtureComponent;
 use Illuminate\Support\Facades\DB;
 
+pest()->group('database-free');
+
 function compilerConfig(array $overlay = []): array
 {
     return [...config('chatom'), ...$overlay];

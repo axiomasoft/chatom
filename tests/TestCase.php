@@ -22,6 +22,7 @@ use Chatom\Search\SearchServiceProvider;
 use Chatom\Testkit\Internal\Providers\TestActorProvider;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 use Chatom\Testkit\PackageTestCase;
+use Chatom\Tests\Support\Schema\MysqlBaseline;
 use Chatom\VoiceMessage\Testing\FakeAttachmentProbe;
 use Chatom\VoiceMessage\VoiceMessageServiceProvider;
 use Chatom\Webhooks\WebhooksServiceProvider;
@@ -30,6 +31,7 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Orchestra\Testbench\Attributes\ResetRefreshDatabaseState;
+use Orchestra\Testbench\Database\MigrateProcessor;
 use ReflectionClass;
 use Throwable;
 
@@ -43,6 +45,12 @@ abstract class TestCase extends PackageTestCase
 
     /** Fingerprint of the schema this process migrated for RefreshDatabase suites. */
     private static ?string $migratedSchema = null;
+
+    /** True while a `shared-baseline` test runs: the schema outlives it, so its helpers must not roll the application back. */
+    public static bool $sharedBaseline = false;
+
+    /** A `shared-baseline` suite left the plain application schema in the database. */
+    private static bool $leftPlainSchema = false;
 
     /** Per-process copy of the Testbench skeleton: tests that publish into the application never touch vendor/. */
     private static ?string $skeleton = null;
@@ -213,6 +221,12 @@ abstract class TestCase extends PackageTestCase
                 return;
             }
 
+            if (in_array('shared-baseline', $this->groups(), true) && $this->app['db']->connection()->getDriverName() === 'mysql') {
+                $this->useSharedBaseline($directory);
+
+                return;
+            }
+
             $this->wipeSchemaLeftByRefresh();
             $this->loadMigrationsFrom($directory);
 
@@ -231,17 +245,84 @@ abstract class TestCase extends PackageTestCase
      */
     private function migrateOncePerProcess(string $directory): void
     {
-        $fingerprint = hash('sha256', implode("\n", array_map(
-            static fn (string $file): string => basename($file).':'.hash_file('sha256', $file),
-            glob($directory.'/*.php') ?: [],
-        )));
+        $fingerprint = $this->schemaFingerprint($directory);
 
         if (RefreshDatabaseState::$migrated && self::$migratedSchema !== $fingerprint) {
             ResetRefreshDatabaseState::run();
         }
 
         self::$migratedSchema = $fingerprint;
+        self::$leftPlainSchema = false;
+        $this->restoreMysqlBaseline($fingerprint);
         load_migration_paths($this->app, $directory);
+    }
+
+    /**
+     * A file marked `pest()->group('shared-baseline')` runs on the plain application schema Testbench would migrate for
+     * it, but on MySQL builds that schema once per process: every later test starts by putting the database back at it
+     * (dropping what the previous test created, truncating what it filled) instead of migrating and rolling back the
+     * whole schema around each test. Anything that does not match is migrated from scratch, so a test never sees leftovers.
+     */
+    private function useSharedBaseline(string $directory): void
+    {
+        $connection = $this->app['db']->connection();
+        $fingerprint = $this->schemaFingerprint($directory).'|plain';
+
+        if (! MysqlBaseline::restore($connection, $fingerprint)) {
+            $this->artisan('db:wipe', ['--force' => true]);
+            (new MigrateProcessor($this, $this->resolvePackageMigrationsOptions($directory)))->up();
+            MysqlBaseline::remember($connection, $fingerprint);
+        }
+
+        $this->resetApplicationArtisanCommands($this->app);
+        ResetRefreshDatabaseState::run();
+        self::$leftPlainSchema = true;
+        self::$sharedBaseline = true;
+        $this->beforeApplicationDestroyed(static function (): void {
+            self::$sharedBaseline = false;
+        });
+    }
+
+    private function schemaFingerprint(string $directory): string
+    {
+        return hash('sha256', implode("\n", array_map(
+            static fn (string $file): string => basename($file).':'.hash_file('sha256', $file),
+            glob($directory.'/*.php') ?: [],
+        )));
+    }
+
+    /**
+     * MySQL commits DDL implicitly, so a test that created a table leaves Laravel believing the schema is gone and the
+     * next test rebuilds all of it. The baseline is remembered while it is intact; after DDL it is put back by dropping
+     * what the test added and truncating what it touched, and `migrate:fresh` stays the answer to anything else.
+     */
+    private function restoreMysqlBaseline(string $fingerprint): void
+    {
+        $connection = $this->app['db']->connection();
+
+        if ($connection->getDriverName() !== 'mysql') {
+            return;
+        }
+
+        if (! RefreshDatabaseState::$migrated && MysqlBaseline::restore($connection, $fingerprint)) {
+            RefreshDatabaseState::$migrated = true;
+        }
+    }
+
+    /** The first test after a fresh migration finds the baseline intact: remember it before the test can change it. */
+    protected function setUpTraits()
+    {
+        $uses = parent::setUpTraits();
+
+        if (static::usesRefreshDatabaseTestingConcern() && RefreshDatabaseState::$migrated && self::$migratedSchema !== null) {
+            $connection = $this->app['db']->connection();
+
+            if ($connection->getDriverName() === 'mysql') {
+                MysqlBaseline::remember($connection, self::$migratedSchema);
+            }
+        }
+
+        return $uses;
     }
 
     /**
@@ -250,9 +331,11 @@ abstract class TestCase extends PackageTestCase
      */
     private function wipeSchemaLeftByRefresh(): void
     {
-        if (! RefreshDatabaseState::$migrated) {
+        if (! RefreshDatabaseState::$migrated && ! self::$leftPlainSchema) {
             return;
         }
+
+        self::$leftPlainSchema = false;
 
         $connection = $this->app['db']->connection();
 

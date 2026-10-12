@@ -9,6 +9,8 @@ use Chatom\Tests\Support\Schema\SchemaDoctorHarness as Harness;
 use Chatom\Tests\Support\Schema\SchemaDump;
 use Illuminate\Support\Facades\DB;
 
+pest()->group('shared-baseline');
+
 beforeEach(function (): void {
     if (! Harness::provable()) {
         $this->markTestSkipped('the catalog proof covers PostgreSQL 17 and MySQL 8.4 only');

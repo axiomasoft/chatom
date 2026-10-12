@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Tests\Support\Schema;
 
 use Chatom\Schema\Contracts\SchemaComponent;
+use Chatom\Tests\TestCase;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Artisan;
@@ -138,6 +139,11 @@ final class SchemaDoctorHarness
     /** Rolls the application spaces back through their own down() steps, so PostgreSQL keeps no function behind. */
     public static function resetApplication(): void
     {
+        // A shared-baseline test leaves the application schema in place: the next test restores it, which is the reset.
+        if (TestCase::$sharedBaseline) {
+            return;
+        }
+
         if (Schema::hasTable('migrations')) {
             Artisan::call('migrate:reset');
         }

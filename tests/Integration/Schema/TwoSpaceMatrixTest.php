@@ -37,6 +37,8 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
+pest()->group('shared-baseline');
+
 const MATRIX_CHANNEL = ['type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => '1'];
 
 afterEach(function (): void {

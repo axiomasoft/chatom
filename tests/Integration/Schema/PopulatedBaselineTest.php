@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\Schema;
  * space, retired steps in the journal) survives the install commands run again: rows, DDL, journal and wrapper files
  * stay byte for byte, and the live schema matches what the steps generate.
  */
+pest()->group('shared-baseline');
+
 beforeEach(function (): void {
     $this->baseline = new PopulatedBaseline($this->app);
     $this->compiled = $this->baseline->install();

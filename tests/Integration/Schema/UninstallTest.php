@@ -18,6 +18,8 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
+pest()->group('shared-baseline');
+
 beforeEach(function (): void {
     $this->directory = Harness::boot($this->app);
     Harness::migrate($this->directory);
