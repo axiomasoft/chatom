@@ -1,5 +1,6 @@
 # --- PHP / Laravel package ---
 /var/
+/packages/*/var/
 /bench/results/
 /bench/k6/out/
 /bench/host*.local.json
