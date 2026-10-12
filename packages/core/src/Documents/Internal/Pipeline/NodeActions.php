@@ -30,12 +30,18 @@ final readonly class NodeActions
 {
     public function __construct(private NodeRegistry $nodes, private Container $container, private MessageRepository $messages) {}
 
-    public function resolve(string $messageId, string $instanceId, string $space): ResolvedNode
+    public function resolve(string $messageId, string $instanceId, string $space, bool $locked = false): ResolvedNode
     {
         $message = $this->messages->findWithTrashed(id: $messageId, space: $space);
 
-        // A message the stream does not show (deleted, pending, hidden) offers no node to act on; read again after the
-        // channel lock, which a hide also takes, so the action cannot land on a message hidden since the route.
+        // After the channel lock (which a hide also takes) the row is read again FOR UPDATE: a plain read would answer
+        // from the transaction's snapshot (MySQL repeatable read) and miss a hide committed since.
+        if ($locked && $message instanceof Message) {
+            $message = $message->newQuery()->withTrashed()->whereKey($message->getKey())->lockForUpdate()->first();
+        }
+
+        // A message the stream does not show (deleted, pending, hidden) offers no node to act on, so the action cannot
+        // land on a message hidden since the route.
         if (! $message instanceof Message || ! MessageVisibility::stream()->shows($message)) {
             throw ExtensionInstanceNotFoundException::forMessage('Extension instance is not available.');
         }

@@ -21,7 +21,7 @@ final readonly class LockMessageChannel implements Stage
         $channel = $this->channels->lockChannelForSend(channelId: $input->channelId, space: $input->space);
         // The document, kind, version and child row must all come from the locked state,
         // before receipt intent is computed or a handler makes a transition.
-        $node = $this->nodes->resolve(messageId: $input->messageId, instanceId: $input->instanceId, space: $input->space);
+        $node = $this->nodes->resolve(messageId: $input->messageId, instanceId: $input->instanceId, space: $input->space, locked: true);
         $this->transactions->assertSame($context->space(), $node->instance);
         $context->put(new LockedMessageChannel(channel: $channel, node: $node));
     }
