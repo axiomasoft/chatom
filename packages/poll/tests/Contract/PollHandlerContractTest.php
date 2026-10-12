@@ -52,6 +52,11 @@ final class PollHandlerContractTest extends HandlerContractTestCase
         ));
     }
 
+    protected function unauthorizedCallerCanViewChannel(): bool
+    {
+        return false;
+    }
+
     protected function performAction(string $key, bool $authorized): TestResponse
     {
         return $this->postJson(route('chatom.nodes.actions', ['message' => $this->message->getKey(), 'instance' => '01304e6b-54eb-7f0b-a318-97fcb5d783a1']),

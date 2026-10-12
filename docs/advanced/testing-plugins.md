@@ -112,7 +112,7 @@ final class BadgeNodeTest extends NodeContractTestCase
 These three are boundary tests. Drive a real HTTP or service boundary and list everything that must not change in `effects()`: counts of rows, receipts, outbox rows and calls to external spies.
 
 - `OperationContractTestCase`: `performUnauthorizedOperation()` returns a `TestResponse`; the suite expects `403` and an unchanged `effects()`. In the example, an outsider posts a message and nothing is awarded, stored or dispatched (`BadgeOperationTest`).
-- `HandlerContractTestCase`: repeating an action key returns the same result without further effects; an action that is not authorized returns `403` without effects.
+- `HandlerContractTestCase`: repeating an action key returns the same result without further effects; an action that is not authorized returns `403` without effects, or `404` when the refused caller cannot view the channel (override `unauthorizedCallerCanViewChannel()` to `false` for that fixture).
 - `ProjectionContractTestCase`: two viewers with different private state see only their own expected projection.
 
 Use an isolated test database and `RefreshDatabase` for fixtures. The first-party contract tests in `packages/*/tests/Contract` show concrete providers, poll actions and viewer projections. `tests/Feature/Testkit/ContractSensitivityTest.php` runs intentionally broken fixtures in separate Pest processes and checks exit status 1 for all ten audit categories; setup errors cannot count as detection.

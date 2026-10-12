@@ -4899,6 +4899,7 @@ Methods:
 - `protected abstract prepareAction(): void`
 - `test_same_action_key_replays(): void`
 - `test_unauthorized_writes_nothing(): void`
+- `protected unauthorizedCallerCanViewChannel(): bool`
 
 ### `Chatom\Testkit\Contracts\NodeContractTestCase` <Badge text="since 1.0" />
 

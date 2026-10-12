@@ -38,7 +38,8 @@
                 "performAction": "protected abstract performAction(string $key, bool $authorized): \\Illuminate\\Testing\\TestResponse",
                 "prepareAction": "protected abstract prepareAction(): void",
                 "test_same_action_key_replays": "test_same_action_key_replays(): void",
-                "test_unauthorized_writes_nothing": "test_unauthorized_writes_nothing(): void"
+                "test_unauthorized_writes_nothing": "test_unauthorized_writes_nothing(): void",
+                "unauthorizedCallerCanViewChannel": "protected unauthorizedCallerCanViewChannel(): bool"
             }
         },
         "Chatom\\Testkit\\Contracts\\NodeContractTestCase": {

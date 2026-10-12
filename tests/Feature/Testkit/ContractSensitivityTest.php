@@ -21,6 +21,7 @@ it('rejects a deliberately broken contract', function (string $fixture, string $
     'child table / ID strategy' => ['SchemaFailureTest', 'test_schema_two_spaces_up_down_doctor_clean', 'Schema doctor found drift'],
     'idempotent handler' => ['HandlerFailureTest', 'test_same_action_key_replays', 'Replay wrote additional effects'],
     'unauthorized handler' => ['HandlerFailureTest', 'test_unauthorized_writes_nothing', 'An unauthorized action produced effects'],
+    'handler hides a visible refusal' => ['HandlerHiddenRefusalFailureTest', 'test_unauthorized_writes_nothing', 'status its channel visibility calls for'],
     'unauthorized operation' => ['OperationFailureTest', 'test_unauthorized_writes_nothing', 'An unauthorized operation produced effects'],
     'viewer projection' => ['ProjectionFailureTest', 'test_viewer_projection_hides_foreign_state', 'Failed asserting'],
     'config cache' => ['CacheFailureTest', 'test_config_cache_round_trip', 'Config cache round trip failed'],
