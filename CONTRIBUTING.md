@@ -65,9 +65,25 @@ Run from the monorepo root after `composer install` and `pnpm install --frozen-l
 Mutation floors (MSI / covered MSI): security 95/95, consistency 90/90, general 75/90. JS coverage: core at
 least 90% lines, statements and functions and 85% branches; other packages 80% and 75%.
 
-Database suites: `scripts/test-db.sh <pgsql|mysql> [pest arguments]` starts one engine and runs Pest in
-parallel (`DB_PARALLEL`, default 4). Rerun a failure with the printed `--random-order-seed` instead of the whole
-suite. `scripts/check-affected.sh --base <ref> --dry-run` lists the checks a diff needs.
+Running tests: `scripts/t [sqlite|mysql|pgsql|all] [options] [pest arguments]` is the one entry point.
+
+| Need | Command |
+| --- | --- |
+| Whole repository on SQLite, 8 workers | `scripts/t` |
+| One path, filter or group on MySQL | `scripts/t mysql tests/Integration/Security`, `--filter=Name`, `--group=name` |
+| A package's own suite on a server engine | `scripts/t mysql -p forum` |
+| Repeated runs without paying container start-up | add `--keep`; remove the containers with `scripts/t --stop` |
+| Only tests next to the files changed against HEAD | `scripts/t --changed` (exits 3 if nothing maps; it is a shortcut, not evidence) |
+| Full run on every engine at once (evidence for a plan) | `scripts/t all`, no path (8 workers per engine) |
+
+Server engines start a disposable container (`scripts/test-db.sh`) with one database per worker. Workers: `-j N`
+(default 12 for MySQL and PostgreSQL, 8 for SQLite; 0 is one process). Beyond about 12 workers a run no longer gets
+faster: its time is set by the longest test file. `DB_FAST=0` puts the data on disk with fsync, `DB_KEEP=1` is what
+`--keep` sets, `TEST_LOG_DIR` (default `var/quality/test-db`) holds the output and the JUnit log, and the ten slowest
+tests are printed at the end. A test file that never touches the database should say `pest()->group('database-free')`,
+otherwise on MySQL every test of it rebuilds the schema first. A test file with hundreds of cases is a long pole: split its dataset over files with `MatrixRows::shard` (see `AuthorizationMatrixShard1Test`). Rerun a failure with the printed
+`--random-order-seed` instead of the whole suite. `scripts/check-affected.sh --base <ref> --dry-run` lists the checks
+a diff needs.
 
 There is no CLA or DCO in this repository. A pull request is the contribution
 record. Do not invent a private legal contact.

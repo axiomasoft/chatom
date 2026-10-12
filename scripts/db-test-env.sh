@@ -13,6 +13,9 @@ DB_ENGINES_STARTED=()
 declare -A DB_ENGINE_IDS=()
 # Optional speed knob for disposable databases: data in tmpfs and no fsync; behavior under test is unchanged.
 DB_FAST=${DB_FAST:-0}
+# DB_KEEP=1 reuses long-lived containers (`chatom-keep-<engine>` on network `chatom-keep`) and leaves them running;
+# `scripts/t --stop` removes them.
+DB_KEEP=${DB_KEEP:-0}
 
 db_cleanup() {
     local own
@@ -20,7 +23,7 @@ db_cleanup() {
     DB_OWN_IDS=()
     DB_ENGINES_STARTED=()
     DB_ENGINE_IDS=()
-    if [[ -n "$DB_NETWORK_ID" ]]; then docker network rm "$DB_NETWORK_ID" >/dev/null || return; fi
+    if [[ -n "$DB_NETWORK_ID" && "$DB_KEEP" != 1 ]]; then docker network rm "$DB_NETWORK_ID" >/dev/null || return; fi
     DB_NETWORK_ID=''
 }
 
@@ -32,7 +35,15 @@ db_setup() {
     run="$(date +%s)_$$_${RANDOM}"
     TEST_NETWORK="chatom-round2-${run//_/-}"
     export DB_DATABASE="chatom_${run}_test" DB_USERNAME=chatom DB_PASSWORD=design_test
-    DB_NETWORK_ID=$(docker network create --driver bridge "$TEST_NETWORK") || return
+    if [[ "$DB_KEEP" == 1 ]]; then
+        TEST_NETWORK=chatom-keep
+        export DB_DATABASE=chatom_keep_test
+        DB_NETWORK_ID=$(docker network inspect --format '{{.Id}}' "$TEST_NETWORK" 2>/dev/null) \
+            || DB_NETWORK_ID=$(docker network create --driver bridge "$TEST_NETWORK" 2>/dev/null) \
+            || DB_NETWORK_ID=$(docker network inspect --format '{{.Id}}' "$TEST_NETWORK") || return
+    else
+        DB_NETWORK_ID=$(docker network create --driver bridge "$TEST_NETWORK") || return
+    fi
     DB_ENGINES_STARTED=()
     local engines=("$@")
     [[ ${#engines[@]} -gt 0 ]] || read -r -a engines <<< "${DB_ENGINES:-pgsql mysql}"
@@ -51,8 +62,18 @@ db_setup() {
 }
 
 _db_start() {
-    local engine="$1" own
+    local engine="$1" own name=()
     [[ " ${DB_ENGINES_STARTED[*]:-} " != *" $engine "* ]] || return 0
+    if [[ "$DB_KEEP" == 1 ]]; then
+        own=$(docker ps -q --filter "name=^chatom-keep-$engine\$") || return
+        if [[ -n "$own" ]]; then
+            DB_ENGINES_STARTED+=("$engine")
+            DB_ENGINE_IDS[$engine]="$own"
+            return 0
+        fi
+        docker container remove -f -v "chatom-keep-$engine" >/dev/null 2>&1 || true
+        name=(--name "chatom-keep-$engine" --label "chatom-keep=$engine")
+    fi
     case "$engine" in
         pgsql)
             local pg_fast=() pg_args=()
@@ -60,7 +81,7 @@ _db_start() {
                 pg_fast=(--tmpfs /var/lib/postgresql/data:rw,mode=1777)
                 pg_args=(-c fsync=off -c synchronous_commit=off -c full_page_writes=off)
             fi
-            own=$(docker run -d --network "$DB_NETWORK_ID" --network-alias postgres "${pg_fast[@]}" \
+            own=$(docker run -d "${name[@]}" --network "$DB_NETWORK_ID" --network-alias postgres "${pg_fast[@]}" \
                 -e POSTGRES_DB="$DB_DATABASE" -e POSTGRES_USER="$DB_USERNAME" -e POSTGRES_PASSWORD="$DB_PASSWORD" \
                 --health-cmd='pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
                 --health-interval=1s --health-timeout=3s --health-retries=90 "$PG_IMAGE" "${pg_args[@]}") || return
@@ -71,14 +92,14 @@ _db_start() {
                 mysql_fast=(--tmpfs /var/lib/mysql:rw,mode=1777)
                 mysql_args=(--innodb-flush-log-at-trx-commit=0 --sync-binlog=0 --skip-log-bin --innodb-doublewrite=0)
             fi
-            own=$(docker run -d --network "$DB_NETWORK_ID" --network-alias mysql "${mysql_fast[@]}" \
+            own=$(docker run -d "${name[@]}" --network "$DB_NETWORK_ID" --network-alias mysql "${mysql_fast[@]}" \
                 -e MYSQL_DATABASE="$DB_DATABASE" -e MYSQL_USER="$DB_USERNAME" -e MYSQL_PASSWORD="$DB_PASSWORD" -e MYSQL_ROOT_PASSWORD=design_root \
                 --health-cmd='mysqladmin ping -h 127.0.0.1 -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" --silent' \
                 --health-interval=1s --health-timeout=3s --health-retries=90 "$MYSQL_IMAGE" --log-bin-trust-function-creators=1 "${mysql_args[@]}") || return
             ;;
         *) return 1 ;;
     esac
-    DB_OWN_IDS+=("$own")
+    [[ "$DB_KEEP" == 1 ]] || DB_OWN_IDS+=("$own")
     DB_ENGINES_STARTED+=("$engine")
     DB_ENGINE_IDS[$engine]="$own"
 }
@@ -96,8 +117,9 @@ _db_wait() {
     # Databases for parallel workers: TEST_TOKEN 1..N selects `<database>_<token>`.
     for ((n=1;n<=${DB_PARALLEL:-0};n++)); do
         case "$engine" in
-            pgsql) docker exec "$own" psql -q -U "$DB_USERNAME" -d "$DB_DATABASE" -c "CREATE DATABASE \"${DB_DATABASE%_test}_w${n}_test\"" >/dev/null || return ;;
-            mysql) docker exec -e MYSQL_PWD=design_root "$own" mysql -uroot -e "CREATE DATABASE \`${DB_DATABASE%_test}_w${n}_test\`; GRANT ALL ON \`${DB_DATABASE%_test}_w${n}_test\`.* TO '$DB_USERNAME'@'%'" || return ;;
+            pgsql) docker exec "$own" psql -q -U "$DB_USERNAME" -d "$DB_DATABASE" -tc "SELECT 1 FROM pg_database WHERE datname='${DB_DATABASE%_test}_w${n}_test'" | grep -q 1 \
+                || docker exec "$own" psql -q -U "$DB_USERNAME" -d "$DB_DATABASE" -c "CREATE DATABASE \"${DB_DATABASE%_test}_w${n}_test\"" >/dev/null || return ;;
+            mysql) docker exec -e MYSQL_PWD=design_root "$own" mysql -uroot -e "CREATE DATABASE IF NOT EXISTS \`${DB_DATABASE%_test}_w${n}_test\`; GRANT ALL ON \`${DB_DATABASE%_test}_w${n}_test\`.* TO '$DB_USERNAME'@'%'" || return ;;
         esac
     done
 }

@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# One entry point for running tests: pick an engine, then pass anything else straight to Pest.
+#
+#   scripts/t [engine] [options] [pest arguments...]
+#
+#   engine      sqlite (default) | mysql | pgsql | all (sqlite, then mysql and pgsql side by side)
+#   --keep      mysql/pgsql: reuse long-lived DB containers (`chatom-keep-<engine>`); the first run pays the start-up,
+#               later ones start in a second. Fixed database `chatom_keep_test`, so do not run two --keep runs of the
+#               same engine at once.
+#   --stop      remove the kept containers and network, then exit
+#   -j N        worker processes (default: sqlite 8, mysql/pgsql 12; 0 = one process)
+#   -p NAME     run the package packages/NAME with its own suite and vendor/ (instead of the repository suite)
+#   --changed   only the tests next to the files changed against HEAD (a test file itself, or its subject by name)
+#
+# Everything else is Pest: a path (`tests/Integration/Security`), `--filter=Name`, `--group=name`, `--testsuite=Unit`.
+# A package suite: `scripts/t sqlite packages/forum/tests`. Logs of DB runs go to var/quality/test-db (TEST_LOG_DIR).
+#
+# A shortened run never replaces the full run (`scripts/t all`, no path) as evidence for a plan.
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+engine=sqlite
+case "${1:-}" in
+    sqlite | mysql | pgsql | all) engine="$1"; shift ;;
+esac
+
+keep=0
+changed=0
+workers=''
+package=''
+pest_args=()
+while (($#)); do
+    case "$1" in
+        --keep) keep=1 ;;
+        --stop)
+            for name in mysql pgsql; do docker container remove -f -v "chatom-keep-$name" >/dev/null 2>&1 || true; done
+            docker network remove chatom-keep >/dev/null 2>&1 || true
+            exit 0
+            ;;
+        --changed) changed=1 ;;
+        -p | --package) package="$2"; shift ;;
+        -j) workers="$2"; shift ;;
+        -j*) workers="${1#-j}" ;;
+        *) pest_args+=("$1") ;;
+    esac
+    shift
+done
+
+if ((changed)); then
+    # Changed test files run as they are; a changed source file brings the tests whose name contains its class name.
+    mapfile -t files < <({ git diff --name-only HEAD; git ls-files --others --exclude-standard; } | sort -u)
+    selected=()
+    for file in "${files[@]}"; do
+        [[ -f "$file" ]] || continue
+        case "$file" in
+            *Test.php) selected+=("$file") ;;
+            *.php)
+                base="$(basename "$file" .php)"
+                while IFS= read -r hit; do selected+=("$hit"); done < <(git ls-files 'tests/*' 'packages/*/tests/*' | grep -E "/${base}[A-Za-z]*Test\.php$" || true)
+                ;;
+        esac
+    done
+    if ((${#selected[@]} == 0)); then
+        printf 'scripts/t --changed: no test maps to the changed files; run a path or the full suite.\n' >&2
+        exit 3
+    fi
+    mapfile -t selected < <(printf '%s\n' "${selected[@]}" | sort -u)
+    printf 'changed: %s\n' "${selected[*]}" >&2
+    pest_args+=("${selected[@]}")
+fi
+
+if [[ -n "$package" ]]; then
+    [[ -f "packages/$package/composer.json" ]] || { printf 'Unknown package: %s\n' "$package" >&2; exit 2; }
+    export TEST_DB_DIR="packages/$package"
+fi
+
+run_sqlite() {
+    [[ -z "$package" ]] || cd "packages/$package"
+    local n="${workers:-8}"
+    local log_dir="${TEST_LOG_DIR:-var/quality/test-db}"
+    mkdir -p "$log_dir"
+    local args=(php -d memory_limit=1G vendor/bin/pest --colors=never --log-junit "$log_dir/sqlite-junit.xml")
+    if ((n > 1)); then args+=(--parallel --processes="$n" --passthru-php="'-d' 'memory_limit=1G'"); fi
+    "${args[@]}" "${pest_args[@]}"
+}
+
+run_db() {
+    local db="$1" n="${2:-${workers:-12}}"
+    export DB_KEEP="$keep" DB_PARALLEL="$n" TEST_LOG_DIR="${TEST_LOG_DIR:-var/quality/test-db}"
+    if docker info >/dev/null 2>&1; then
+        bash scripts/test-db.sh "$db" "${pest_args[@]}"
+    else
+        # The docker group is not active in this shell.
+        sg docker -c "bash scripts/test-db.sh $db $(printf '%q ' "${pest_args[@]}")"
+    fi
+}
+
+case "$engine" in
+    sqlite) run_sqlite ;;
+    mysql | pgsql) run_db "$engine" ;;
+    all)
+        # Every engine at the same time: SQLite in memory, and the server engines each with their own container.
+        status=0
+        run_sqlite & sqlite_pid=$!
+        run_db mysql "${workers:-8}" & mysql_pid=$!
+        run_db pgsql "${workers:-8}" & pgsql_pid=$!
+        wait "$sqlite_pid" || status=$?
+        wait "$mysql_pid" || status=$?
+        wait "$pgsql_pid" || status=$?
+        exit "$status"
+        ;;
+esac

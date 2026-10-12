@@ -4,12 +4,16 @@
 #   scripts/test-db.sh <pgsql|mysql> [pest arguments...]
 #
 # Environment:
-#   DB_PARALLEL   worker processes (default 4); 0 runs serially in one process. Every worker gets its own database.
+#   DB_PARALLEL   worker processes (default 4; about 12 is the most that still helps: the longest test file sets the time); 0 runs serially in one process. Every worker gets its own database.
 #   DB_FAST       1 (default) keeps the disposable data directory in tmpfs without fsync; 0 uses durable storage.
 #   TEST_LOG_DIR  where the run output goes (default var/quality/test-db); follow it with `tail -f`. A serial run also
 #                 writes the PHPUnit event log (`--log-events-text`), which ParaTest does not support.
 #   Output ends with the ten slowest test files from the JUnit log, `<engine>-junit.xml`.
 #   PHP_IMAGE_RUN PHP84 (default) or PHP85.
+#   TEST_DB_DIR   directory to run Pest in, relative to the repository (default `.`); `packages/forum` runs that package's
+#                 own suite against the database, with its own vendor/.
+#   DB_KEEP       1 reuses long-lived containers instead of starting and removing them (see scripts/db-test-env.sh).
+#   Prefer `scripts/t <engine> ...`, which sets these.
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -36,19 +40,22 @@ db_setup
 db_use "$engine"
 
 junit="$log_dir/$engine-junit.xml"
-args=(php -d memory_limit=1G vendor/bin/pest --colors=never --log-junit "$junit")
+# Pest runs inside the container with the repository at /app, from TEST_DB_DIR; the log paths stay repo-relative on the host.
+junit_run="/app/$junit"
+events_run="/app/$events"
+args=(php -d memory_limit=1G vendor/bin/pest --colors=never --log-junit "$junit_run")
 if (( DB_PARALLEL > 1 )); then
     args+=(--parallel --processes="$DB_PARALLEL")
 else
     : > "$events"
-    args+=(--log-events-text "$events")
+    args+=(--log-events-text "$events_run")
 fi
 
 printf 'engine=%s workers=%s output=%s\n' "$engine" "$DB_PARALLEL" "$output"
 started=$SECONDS
 status=0
-"$runner" "${args[@]}" "$@" 2>&1 | tee "$output" || status=${PIPESTATUS[0]}
+(cd "${TEST_DB_DIR:-.}" && "$runner" "${args[@]}" "$@") 2>&1 | tee "$output" || status=${PIPESTATUS[0]}
 printf 'engine=%s exit=%s seconds=%s\n' "$engine" "$status" "$((SECONDS - started))"
 # Slowest test files: what keeps a parallel run from finishing sooner.
-if [[ -s "$junit" ]]; then php scripts/slowest-tests.php "$junit" 10 || true; fi
+if [[ -s "$junit" ]]; then php "$DB_REPO_ROOT/scripts/slowest-tests.php" "$DB_REPO_ROOT/$junit" 10 || true; fi
 exit "$status"
