@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Topics\Internal\Pipeline;
 
+use Chatom\Authorization\Contracts\ChannelPolicies;
+use Chatom\Channels\Contracts\ChannelLookup;
+use Chatom\Channels\Exceptions\ChannelNotFoundException;
+use Chatom\Channels\Models\Channel;
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Topics\Internal\Data\CreateTopicCommand;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
@@ -23,7 +27,7 @@ final readonly class CreateTopicReceipts implements ReceiptPolicy
 {
     public const string RESOURCE = 'forum_topic';
 
-    public function __construct(private ForumTopicReadRepository $topics) {}
+    public function __construct(private ForumTopicReadRepository $topics, private ChannelLookup $channels, private ChannelPolicies $policies) {}
 
     public function intent(OperationContext $context): ?ReceiptRequest
     {
@@ -60,6 +64,18 @@ final readonly class CreateTopicReceipts implements ReceiptPolicy
     {
         $topic = $replay->resourceId === null ? null : $this->topics->findByChannelId($replay->resourceId);
 
-        $context->put($topic ?? throw ReceiptIntentException::forMessage('Committed create-topic receipt has no topic.'));
+        $topic ?? throw ReceiptIntentException::forMessage('Committed create-topic receipt has no topic.');
+
+        // A replay describes the topic as a read would: an author who can no longer open its channel gets the answer
+        // of a topic that does not exist, never its current pointers and scores.
+        $command = $context->command();
+        assert($command instanceof CreateTopicCommand);
+        $channel = $this->channels->find(id: StoredValue::string($topic->getKey()), space: $context->space()->value);
+
+        if (! $channel instanceof Channel || ! $this->policies->forChannel($channel)->view($command->author, $channel)) {
+            throw ChannelNotFoundException::forMessage('Unknown forum topic.');
+        }
+
+        $context->put($topic);
     }
 }

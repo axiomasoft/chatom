@@ -9,6 +9,7 @@ use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Policies\ChannelPolicy;
 use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Channels\Exceptions\ChannelArchivedException;
+use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Testing\ChatomConfig;
@@ -193,6 +194,17 @@ it('forum.create-topic replays a retry with the same idempotency key and refuses
         ->and($afterFirst['receipts'])->toBe(1)
         ->and(fn () => forumOps()->run(ForumPlugin::CREATE_TOPIC, $author, $command('Another title')))->toThrow(ReceiptConflictException::class)
         ->and(forumOpsRows())->toBe($afterFirst);
+});
+
+it('forum.create-topic refuses to replay a topic whose channel the author can no longer open', function (): void {
+    $author = forumOpsActor('11111111-1111-4111-8111-111111111111');
+    $command = new CreateTopicCommand(title: 'Keyed topic', author: $author, body: 'first', clientKey: 'key-gone');
+
+    $first = forumOps()->run(ForumPlugin::CREATE_TOPIC, $author, $command);
+    $channelId = (string) $first->fact(ForumTopic::class)?->getKey();
+    ForumMember::query()->where('channel_id', $channelId)->update(['left_at' => now()]);
+
+    expect(fn () => forumOps()->run(ForumPlugin::CREATE_TOPIC, $author, $command))->toThrow(ChannelNotFoundException::class);
 });
 
 it('forum.create-topic writes nothing for an unknown category and rolls the whole topic back when the first post fails', function (): void {
