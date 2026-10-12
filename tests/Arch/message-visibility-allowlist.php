@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * The methods that touch a messages table without MessageVisibility, each with the reason no reader is served by it
+ * directly (MessageVisibilityTest, D18). A point lookup returns the row whatever its status: the caller that hands it
+ * to a reader decides with MessageVisibility::shows() (ResolvesChatomHttp::visibleMessageOrFail, the Authorize and
+ * Reauthorize stages). An entry that no longer touches a messages table, or now narrows, fails as stale.
+ */
+return [
+    'reads' => [
+        // Model, relation and storage definitions: no row is read here.
+        'Chatom\\Attachments\\AttachmentsServiceProvider::register' => 'model: defines the attachments relation of Message',
+        'Chatom\\Attachments\\Models\\Attachment::message' => 'model: relation definition',
+        'Chatom\\Messages\\Models\\Message::configuredModelClass' => 'model: resolves the configured model class',
+        'Chatom\\Messages\\Models\\Message::getTable' => 'model: resolves the space table name',
+        'Chatom\\Poll\\Internal\\Models\\PollVote::newRelatedInstance' => 'model: binds the related message model to the schema space',
+        'Chatom\\Poll\\Models\\Internal\\PollExtension::message' => 'model: relation definition',
+        'Chatom\\Poll\\Models\\Internal\\PollExtension::newRelatedInstance' => 'model: binds the related message model to the schema space',
+        'Chatom\\Spaces\\Space::storage' => 'metadata: the table map of the space',
+        'Chatom\\Spaces\\Space::storageFingerprint' => 'metadata: fingerprint of the table map',
+        'Chatom\\Spaces\\Space::storageIdentity' => 'metadata: identity of the table map',
+
+        // Factories: resolve the space-bound message model or table for the narrowed reads of their class.
+        'Chatom\\Channels\\Internal\\Persistence\\EloquentChannelRepository::message' => 'factory: totalUnreadForUser narrows',
+        'Chatom\\Forum\\Moderation\\Internal\\Persistence\\ForumFlagReadRepository::messagesTable' => 'factory: openQueue narrows',
+        'Chatom\\Forum\\Moderation\\Internal\\Persistence\\ForumPostReadRepository::messageModel' => 'factory: history and withheldAmong narrow',
+        'Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository::query' => 'factory: getHistory, latestInChannel and countUnread narrow',
+        'Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository::wellFormed' => 'factory: key format of the bound model',
+        'Chatom\\Pins\\Internal\\Persistence\\EloquentPinRepository::message' => 'factory: lockPinTransition locks; the Authorize stage decides',
+        'Chatom\\Reactions\\Internal\\Persistence\\EloquentReactionRepository::message' => 'factory: lockReactionTransition locks; the Authorize stage decides',
+        'Chatom\\Search\\Internal\\Drivers\\DatabaseSearchDriver::message' => 'factory: search narrows',
+
+        // Point lookups and locks: the caller decides on the row it gets (shows() before a reader sees it).
+        'Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository::find' => 'lookup: by id for write paths and callers that apply MessageVisibility::shows()',
+        'Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository::findWithTrashed' => 'lookup: reference validation and transitions; callers decide',
+        'Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository::findByClientMessageId' => "lookup: the sender's own idempotent send retry",
+        'Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository::lockMessageTransition' => 'lock: edit and delete decide on the locked row (AuthorizeMessageUpdate)',
+        'Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository::threadRootOf' => 'structure: thread root of a reply; reply/parent/root ids are structural (D18 note)',
+        'Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository::storedRoot' => 'structure: thread root of a reply; reply/parent/root ids are structural (D18 note)',
+        'Chatom\\Pins\\Internal\\Persistence\\EloquentPinRepository::lockPinTransition' => 'lock: AuthorizePin decides on the locked row',
+        'Chatom\\Reactions\\Internal\\Persistence\\EloquentReactionRepository::lockReactionTransition' => 'lock: AuthorizeReaction decides on the locked row',
+
+        // Writes, projections, repair, diagnostics and the trusted PHP API: no reader.
+        'Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository::create' => 'write: persists a sent message',
+        'Chatom\\Messages\\Internal\\Persistence\\MessageBatchReader::findMany' => 'system: Messages::findMany, the trusted PHP API by id; each view carries its status',
+        'Chatom\\Documents\\Internal\\Console\\UpgradeNodesCommand::handle' => 'write: operator console upgrade of stored node documents',
+        'Chatom\\Documents\\Internal\\Console\\UpgradeNodesCommand::scan' => 'write: operator console upgrade of stored node documents',
+        'Chatom\\Forum\\Internal\\Repair\\ForumSearchRebuilder::applyOne' => 'projection: search documents of every post; ForumSearchReadRepository narrows the read side',
+        'Chatom\\Forum\\Internal\\Repair\\ForumSearchRebuilder::inspect' => 'projection: search documents of every post; ForumSearchReadRepository narrows the read side',
+        'Chatom\\Repair\\Internal\\Services\\ReactionRebuilder::applyOne' => 'repair: reaction_summary of every message row',
+        'Chatom\\Repair\\Internal\\Services\\ReactionRebuilder::inspect' => 'repair: reaction_summary of every message row',
+        'Chatom\\Repair\\Internal\\Services\\ThreadRootRebuilder::applyOne' => 'repair: thread_root_id of every reply row',
+        'Chatom\\Diagnostics\\Internal\\Services\\DoctorReportBuilder::build' => 'diagnostics: index metadata for chatom:doctor',
+        'Chatom\\Diagnostics\\Internal\\Services\\DoctorReportBuilder::indexSlice' => 'diagnostics: index metadata for chatom:doctor',
+
+        // Reads whose narrowing lives in a helper that also touches the table.
+        'Chatom\\Mentions\\Internal\\Persistence\\EloquentMentionRepository::forUser' => 'listing: rows narrowed by visibleMessageIds() (stream); eager-loads the message of those rows',
+        'Chatom\\Mentions\\Internal\\Views\\MentionViewMapper::map' => 'mapper: renders the relation a narrowed listing loaded; an unloaded one yields only channel_id',
+        'Chatom\\Mentions\\Internal\\Views\\MentionViewMapper::mapMany' => 'mapper: renders the relation a narrowed listing loaded',
+    ],
+    'status' => [
+        'Chatom\\Messages\\MessageVisibility::shows' => 'the predicate',
+        'Chatom\\Messages\\MessageVisibility::streamStatuses' => 'the predicate',
+        'Chatom\\Forum\\Moderation\\Internal\\Pipeline\\PersistHidePost::handle' => 'write: the hide transition sets Hidden',
+        'Chatom\\Forum\\Moderation\\Internal\\Pipeline\\PersistRestorePost::handle' => 'write: restore applies to a Hidden post only',
+        'Chatom\\Forum\\Moderation\\Internal\\Pipeline\\PersistRestorePost::restoreTarget' => 'write: never restores into a withheld status',
+    ],
+    'decided' => [
+        'Chatom\\Forum\\Moderation\\Internal\\Pipeline\\PersistFlagPost::handle' => 'ForumModerationAuthorization::canModerate(locked: true) on the Reauthorize-locked rows',
+    ],
+];
