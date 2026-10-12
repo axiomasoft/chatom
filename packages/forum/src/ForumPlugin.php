@@ -132,7 +132,7 @@ final class ForumPlugin implements Plugin
         return [
             StageDefinition::make('forum.content-limits')->for('message.send')->in(Phase::Validate)
                 ->onlyFor(channelType: self::TYPE)->handledBy(ContentLimitsStage::class),
-            StageDefinition::make('forum.mark-rerank')->for('message.send')->in(Phase::AfterCommit)
+            StageDefinition::make('forum.mark-rerank')->for('message.send', 'message.delete')->in(Phase::AfterCommit)
                 ->effects(Effects::External)->onlyFor(channelType: self::TYPE)->before('core.dispatch-events')->handledBy(MarkTopicNeedsRerank::class),
             StageDefinition::make('forum.project-search')->for('message.send', 'message.edit', 'message.delete')->in(Phase::AfterCommit)
                 ->effects(Effects::External)->onlyFor(channelType: self::TYPE)->before('core.dispatch-events')->handledBy(ProjectSearchDocument::class),

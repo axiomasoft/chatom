@@ -30,6 +30,7 @@ use Chatom\Forum\Topics\Internal\Http\Resources\ForumTopicResource;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Forum\Topics\Internal\Services\ForumTopicAuthorization;
+use Chatom\Forum\Topics\Internal\Services\ForumTopicWithheldPointers;
 use Chatom\Forum\Votes\Internal\Http\Resources\ForumPostVote;
 use Chatom\Forum\Votes\Internal\Persistence\ForumVoteReadRepository;
 use Chatom\Http\Concerns\ResolvesChatomHttp;
@@ -73,6 +74,7 @@ final class ForumTopicController extends HttpController
         private readonly ForumPostReadRepository $posts,
         private readonly ForumModerationAuthorization $moderation,
         private readonly Messages $messageViews,
+        private readonly ForumTopicWithheldPointers $withheldPointers,
     ) {}
 
     /**
@@ -113,8 +115,11 @@ final class ForumTopicController extends HttpController
         $latestPostNumbers = $this->readState->latestPostNumbersFor(channelIds: $channelIds);
         $mutedChannelIds = $this->readState->mutedTopicChannelIds(memberId: $memberId, channelIds: $channelIds);
 
+        $masked = $this->withheldPointers->forViewer($topics->items(), $viewer, $this->space($request));
+
         $topics->through(
             fn (ForumTopic $topic): ForumTopicResource => ForumTopicResource::make($topic)
+                ->withMaskedMessages($masked[(string) $topic->channel_id] ?? [])
                 ->withViewerState(ForumTopicViewerState::forTopic(
                     channelId: (string) $topic->channel_id,
                     watermarks: $watermarks,
@@ -149,6 +154,7 @@ final class ForumTopicController extends HttpController
         ));
 
         return ForumTopicResource::make($topic)
+            ->withMaskedMessages($this->withheldPointers->forViewer([$topic], $author, $this->space($request))[(string) $topic->channel_id] ?? [])
             ->response()
             ->setStatusCode(HttpResponse::HTTP_CREATED);
     }
@@ -177,7 +183,9 @@ final class ForumTopicController extends HttpController
             acceptor: $actor,
         ));
 
-        return ForumTopicResource::make($accepted)->response();
+        return ForumTopicResource::make($accepted)
+            ->withMaskedMessages($this->withheldPointers->forViewer([$accepted], $actor, $this->space($request))[(string) $accepted->channel_id] ?? [])
+            ->response();
     }
 
     /**
@@ -287,6 +295,7 @@ final class ForumTopicController extends HttpController
             ->getData(assoc: true);
 
         return ForumTopicResource::make($topic)
+            ->withMaskedMessages($this->withheldPointers->forViewer([$topic], $actor, $space)[(string) $topic->channel_id] ?? [])
             ->additional(['posts' => $postsEnvelope])
             ->response();
     }

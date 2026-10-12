@@ -12,6 +12,7 @@ use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Internal\Services\ForumOperations;
 use Chatom\Forum\Moderation\Internal\Data\FlagPostCommand;
 use Chatom\Forum\Moderation\Internal\Data\HidePostCommand;
+use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
 use Chatom\Forum\ReadState\Internal\Data\MarkTopicReadCommand;
 use Chatom\Forum\Subscriptions\Internal\Data\SetSubscriptionCommand;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionLevel;
@@ -24,6 +25,7 @@ use Chatom\Forum\Votes\Internal\Data\CastVoteCommand;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Messages\Contracts\MessageLookup;
+use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
@@ -290,6 +292,32 @@ it('refuses a vote whose topic is archived after Authorize, leaving nothing', fu
 
     expect(fn () => raceForumRun(ForumPlugin::CAST_VOTE, $fixture))->toThrow(ChannelArchivedException::class)
         ->and(raceForumRows())->toBe($before);
+});
+
+it('refuses a vote or a flag on a post hidden or deleted after Authorize like a missing post, leaving nothing', function (string $operation, array $change): void {
+    $fixture = raceForumTopic();
+    raceForumHook($operation, Phase::Validate, static fn () => raceForumCompetitor()->table($fixture['message']->getTable())
+        ->where('id', $fixture['message']->getKey())->update($change));
+    $before = raceForumRows();
+
+    expect(fn () => raceForumRun($operation, $fixture))->toThrow(MessageNotFoundException::class)
+        ->and(raceForumRows())->toBe($before);
+})->with([
+    'vote, hidden' => [ForumPlugin::CAST_VOTE, ['status' => 'hidden']],
+    'vote, pending' => [ForumPlugin::CAST_VOTE, ['status' => 'pending']],
+    'vote, deleted' => [ForumPlugin::CAST_VOTE, ['deleted_at' => '2026-01-01 00:00:00']],
+    'flag, hidden' => [ForumPlugin::FLAG_POST, ['status' => 'hidden']],
+    'flag, deleted' => [ForumPlugin::FLAG_POST, ['deleted_at' => '2026-01-01 00:00:00']],
+]);
+
+it('still lets a moderator flag a post hidden after Authorize', function (): void {
+    $fixture = raceForumTopic();
+    raceForumHook(ForumPlugin::FLAG_POST, Phase::Validate, static fn () => raceForumCompetitor()->table($fixture['message']->getTable())
+        ->where('id', $fixture['message']->getKey())->update(['status' => 'hidden']));
+
+    app(ForumOperations::class)->run(ForumPlugin::FLAG_POST, $fixture['owner'], new FlagPostCommand($fixture['message'], $fixture['channel'], $fixture['owner'], 'spam'));
+
+    expect(ForumFlag::query()->count())->toBe(1);
 });
 
 it('decides on the locked seat even inside a transaction that read the seat before a demotion committed', function (): void {

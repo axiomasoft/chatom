@@ -16,6 +16,7 @@ use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumFlagStoreRepository;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumModerationStoreRepository;
 use Chatom\Forum\Moderation\Internal\Services\ForumModerationAuthorization;
+use Chatom\Forum\Ranking\Internal\Persistence\ForumRankingStoreRepository;
 use Chatom\Messages\Contracts\MessageTransitions;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Exceptions\MessageTransitionException;
@@ -49,6 +50,7 @@ final readonly class PersistHidePost implements Stage
         private ForumFlagStoreRepository $flags,
         private ForumModerationAuthorization $authorization,
         private ActorDirectory $actors,
+        private ForumRankingStoreRepository $ranking,
     ) {}
 
     public function handle(OperationContext $context): void
@@ -126,6 +128,9 @@ final readonly class PersistHidePost implements Stage
                 resolvedAt: Date::now(),
             );
         }
+
+        // A withheld post leaves (and a restored one rejoins) the reply count and vote sum of the scores.
+        $this->ranking->markDirtyByChannel($channelId);
 
         $context->put(new ModeratedPost($result->message));
         $context->put(new ForumAuditEntry(

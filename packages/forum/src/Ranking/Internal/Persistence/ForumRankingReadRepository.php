@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Ranking\Internal\Persistence;
 
+use Chatom\Forum\Internal\Models\ForumMessage;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Ranking\Internal\Data\TopicSignal;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
+use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
@@ -29,6 +31,9 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final readonly class ForumRankingReadRepository
 {
+    /** The statuses withheld from the stream (MessageStatus::isHiddenFromStream): they score for no viewer. */
+    private const array WITHHELD = [MessageStatus::Pending->value, MessageStatus::Hidden->value];
+
     public function __construct(private ForumSettings $forumSettings) {}
 
     /**
@@ -108,7 +113,36 @@ final readonly class ForumRankingReadRepository
     }
 
     /**
-     * Sum of forum_message_vote_stats.score across every post of each channel, keyed
+     * Which of $messageIds are visible posts (not deleted, pending or hidden) — the accepted
+     * answers that may still count towards a topic's score.
+     *
+     * @param  array<int, string>  $messageIds
+     * @return array<int, string>
+     */
+    public function visibleMessageIds(array $messageIds): array
+    {
+        $message = new ForumMessage;
+        $messageIds = array_values(array_filter(array_unique($messageIds), $message->acceptsChatomKey(...)));
+
+        if ($messageIds === []) {
+            return [];
+        }
+
+        $visible = [];
+
+        foreach ($this->spaceConnection()->table($this->spaceTable('messages'))
+            ->whereIn('id', $messageIds)
+            ->whereNull('deleted_at')
+            ->whereNotIn('status', self::WITHHELD)
+            ->pluck('id') as $id) {
+            $visible[] = StoredValue::string($id);
+        }
+
+        return $visible;
+    }
+
+    /**
+     * Sum of forum_message_vote_stats.score across every visible post of each channel, keyed
      * by channel id. Joins the vote-stats side table to the forum messages so the sum
      * covers only posts that belong to the batch's channels.
      *
@@ -123,6 +157,8 @@ final readonly class ForumRankingReadRepository
         $rows = ForumMessageVoteStat::query()
             ->join($messages, "{$messages}.id", '=', "{$stats}.message_id")
             ->whereIn("{$messages}.channel_id", $channelIds)
+            ->whereNull("{$messages}.deleted_at")
+            ->whereNotIn("{$messages}.status", self::WITHHELD)
             ->groupBy("{$messages}.channel_id")
             ->toBase()
             ->select("{$messages}.channel_id as channel_id")
@@ -150,6 +186,8 @@ final readonly class ForumRankingReadRepository
     {
         $rows = $this->spaceConnection()->table($this->spaceTable('messages'))
             ->whereIn('channel_id', $channelIds)
+            ->whereNull('deleted_at')
+            ->whereNotIn('status', self::WITHHELD)
             ->groupBy('channel_id')
             ->selectRaw('channel_id, COUNT(*) as post_count')
             ->pluck('post_count', 'channel_id');

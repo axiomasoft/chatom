@@ -159,7 +159,7 @@ Three nullable self-references model channel structure independently:
 - **`parent_id`** — the immediate parent in a threaded view.
 - **`thread_root_id`** — the top of the thread, so an entire thread can be fetched without walking parents.
 
-Replies are linked through `reply_to_id`, `parent_id` and `thread_root_id`. Message responses do not include a reply count; applications that need a thread badge must compute their own aggregate.
+Replies are linked through `reply_to_id`, `parent_id` and `thread_root_id`. These columns are structure, not content: a visible reply keeps them when the message it points at is deleted, pending or hidden, so a thread stays reconstructable. Resolving the target gives the `404 message_not_found` of a missing id, and a client renders a "message removed" placeholder; the id alone discloses neither body nor author. Message responses do not include a reply count; applications that need a thread badge must compute their own aggregate.
 
 ### Relations
 

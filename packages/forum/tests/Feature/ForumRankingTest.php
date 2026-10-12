@@ -6,6 +6,7 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Forum\Internal\Models\ForumMember;
+use Chatom\Forum\Internal\Models\ForumMessage;
 use Chatom\Forum\Ranking\Internal\Enums\ForumFeedSort;
 use Chatom\Forum\Ranking\Internal\Services\ForumRankKey;
 use Chatom\Forum\Ranking\Internal\Services\HotScore;
@@ -14,6 +15,7 @@ use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
 use Chatom\Members\Enums\MemberRole;
+use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -653,4 +655,83 @@ it('falls back to the default order for an unknown ?sort value', function (): vo
     )->pluck('slug')->all();
 
     expect($slugs)->toBe([$new, $old]);
+});
+
+// ---------------------------------------------------------------------------
+// Withheld posts do not score (review r5 #1, #3)
+// ---------------------------------------------------------------------------
+
+function rankedHide(string $messageId, string $action = 'hide'): void
+{
+    test()->postJson(
+        rankUrl("messages.{$action}", ['id' => $messageId]),
+        ['revision' => (int) (ForumMessage::query()->findOrFail($messageId)->revision ?? 1)],
+        rankHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
+    )->assertOk();
+}
+
+function rankedTopScore(string $channelId): float
+{
+    test()->artisan('chatom:forum:rerank')->assertExitCode(0);
+
+    return (float) ForumTopic::query()->findOrFail($channelId)->top_score;
+}
+
+it('counts no hidden, pending or deleted reply and none of their votes in the scores, and flags the topic on hide and restore', function (): void {
+    [$channelId, $firstMessageId] = openRankedTopic();
+    $visible = rankReply($channelId, 'visible reply', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
+    $voted = rankReply($channelId, 'reply with the votes', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
+    $pending = rankReply($channelId, 'pending reply', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
+    rankVote($voted, ForumMessageVote::UP, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
+
+    $hot = new HotScore;
+    $before = rankedTopScore($channelId);
+
+    expect($before)->toEqualWithDelta($hot->quality(voteScore: 1, replyCount: 3, hasAcceptedAnswer: false), 1e-6);
+
+    rankedHide($voted);
+
+    expect(ForumTopic::query()->findOrFail($channelId)->needs_rerank)->toBeTrue()
+        ->and(rankedTopScore($channelId))->toEqualWithDelta($hot->quality(voteScore: 0, replyCount: 2, hasAcceptedAnswer: false), 1e-6);
+
+    ForumMessage::query()->whereKey($pending)->update(['status' => MessageStatus::Pending->value]);
+    ForumTopic::query()->whereKey($channelId)->update(['needs_rerank' => true]);
+
+    expect(rankedTopScore($channelId))->toEqualWithDelta($hot->quality(voteScore: 0, replyCount: 1, hasAcceptedAnswer: false), 1e-6);
+
+    rankedHide($voted, 'restore');
+
+    expect(ForumTopic::query()->findOrFail($channelId)->needs_rerank)->toBeTrue()
+        ->and(rankedTopScore($channelId))->toEqualWithDelta($hot->quality(voteScore: 1, replyCount: 2, hasAcceptedAnswer: false), 1e-6);
+
+    test()->deleteJson(
+        route('chatom.messages.destroy', ['message' => $visible]),
+        ['revision' => (int) (ForumMessage::query()->findOrFail($visible)->revision ?? 1), 'space' => 'forum'],
+        rankHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
+    )->assertNoContent();
+
+    expect(ForumTopic::query()->findOrFail($channelId)->needs_rerank)->toBeTrue()
+        ->and(rankedTopScore($channelId))->toEqualWithDelta($hot->quality(voteScore: 1, replyCount: 1, hasAcceptedAnswer: false), 1e-6);
+
+    expect($firstMessageId)->not->toBe('');
+});
+
+it('earns no accepted bonus while the accepted answer is withheld, and again after a restore', function (): void {
+    [$channelId, , $slug] = openRankedTopic();
+    $answer = rankReply($channelId, 'the answer', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
+
+    test()->postJson(rankUrl('topics.accept', ['slug' => $slug]), ['message_id' => $answer], rankHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))->assertOk();
+
+    $hot = new HotScore;
+
+    expect(rankedTopScore($channelId))->toEqualWithDelta($hot->quality(voteScore: 0, replyCount: 1, hasAcceptedAnswer: true), 1e-6);
+
+    rankedHide($answer);
+
+    expect(ForumTopic::query()->findOrFail($channelId)->accepted_message_id)->toBe($answer)
+        ->and(rankedTopScore($channelId))->toEqualWithDelta($hot->quality(voteScore: 0, replyCount: 0, hasAcceptedAnswer: false), 1e-6);
+
+    rankedHide($answer, 'restore');
+
+    expect(rankedTopScore($channelId))->toEqualWithDelta($hot->quality(voteScore: 0, replyCount: 1, hasAcceptedAnswer: true), 1e-6);
 });

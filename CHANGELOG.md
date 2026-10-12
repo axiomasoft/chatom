@@ -66,6 +66,12 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   Channel search in a non-default space answers only from that space (the database driver searches the default
   space). Accepting a post of another topic as an answer now answers `404 message_not_found` like an unknown id (was
   `422`).
+  The forum topic payload no longer names a post the viewer may not see: `first_message_id` and
+  `accepted_message_id` (with `accepted_at` and `accepted_by`) are `null` while that post is deleted, or pending or
+  hidden for a viewer who cannot moderate the topic channel (a moderator still sees them; nothing stored changes, so a
+  restore brings them back). `top_score` and `hot_score` count only visible posts — the reply count and the vote sum
+  skip deleted, pending and hidden posts, and a withheld accepted answer earns no bonus; hiding, restoring and
+  deleting a post now flag the topic for the next rerank (was: only a new post, a vote or an accept did).
 
 ### Security
 

@@ -916,3 +916,63 @@ function flagQueueViewerPosts(string $slug, string|int $actorId): array
         ->map(static fn ($id): string => (string) $id)
         ->all();
 }
+
+// ---------------------------------------------------------------------------
+// The topic payload does not name a withheld post (review r5 #1)
+// ---------------------------------------------------------------------------
+
+function topicPointers(string $slug, string|int $actorId): array
+{
+    $topic = test()->getJson(modUrl('topics.show', ['slug' => $slug]), modHeaders($actorId))->assertOk()->json('data');
+
+    return array_intersect_key($topic, array_flip(['first_message_id', 'accepted_message_id', 'accepted_at', 'accepted_by']));
+}
+
+it('nulls the first and accepted post pointers of a hidden post for a non-moderator, keeps them for a moderator and after a restore', function (): void {
+    $owner = '25f2b827-1f7f-fa7e-5a33-96421f54155f';
+    $member = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    [$channelId, $firstMessageId, $slug] = openModTopic();
+    $reply = postModReply($channelId, 'the answer', $owner);
+    seatMember($channelId, $member);
+
+    test()->postJson(modUrl('topics.accept', ['slug' => $slug]), ['message_id' => $reply], modHeaders($owner))->assertOk();
+
+    expect(topicPointers($slug, $member))->toMatchArray(['first_message_id' => $firstMessageId, 'accepted_message_id' => $reply]);
+
+    hidePost($reply, $owner)->assertOk();
+    hidePost($firstMessageId, $owner)->assertOk();
+
+    expect(topicPointers($slug, $member))->toBe(['first_message_id' => null, 'accepted_message_id' => null, 'accepted_at' => null, 'accepted_by' => null])
+        ->and(topicPointers($slug, $owner))->toMatchArray(['first_message_id' => $firstMessageId, 'accepted_message_id' => $reply])
+        ->and(topicPointers($slug, $owner)['accepted_by'])->not->toBeNull();
+
+    // The list route masks the same way.
+    $row = collect(test()->getJson(modUrl('topics.index'), modHeaders($member))->assertOk()->json('data'))->firstWhere('slug', $slug);
+    expect($row['first_message_id'])->toBeNull()->and($row['accepted_message_id'])->toBeNull();
+
+    restorePost($reply, $owner)->assertOk();
+    restorePost($firstMessageId, $owner)->assertOk();
+
+    expect(topicPointers($slug, $member))->toMatchArray(['first_message_id' => $firstMessageId, 'accepted_message_id' => $reply]);
+});
+
+it('nulls the pointers of a pending post for a non-moderator and of a deleted post for everyone', function (): void {
+    $owner = '25f2b827-1f7f-fa7e-5a33-96421f54155f';
+    $member = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    [$channelId, $firstMessageId, $slug] = openModTopic();
+    $reply = postModReply($channelId, 'the answer', $owner);
+    seatMember($channelId, $member);
+
+    test()->postJson(modUrl('topics.accept', ['slug' => $slug]), ['message_id' => $reply], modHeaders($owner))->assertOk();
+
+    ForumMessage::query()->whereKey($reply)->update(['status' => MessageStatus::Pending->value]);
+
+    expect(topicPointers($slug, $member)['accepted_message_id'])->toBeNull()
+        ->and(topicPointers($slug, $owner)['accepted_message_id'])->toBe($reply);
+
+    ForumMessage::query()->whereKey($reply)->update(['status' => MessageStatus::Sent->value, 'deleted_at' => now()]);
+
+    expect(topicPointers($slug, $member)['accepted_message_id'])->toBeNull()
+        ->and(topicPointers($slug, $owner)['accepted_message_id'])->toBeNull()
+        ->and(topicPointers($slug, $owner)['first_message_id'])->toBe($firstMessageId);
+});

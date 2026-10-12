@@ -57,6 +57,8 @@ final readonly class PersistCastVote implements Stage
         $this->transactions->assertSame($context->space(), $command->message);
         // Again right before the write by the post's key: no stage after Reauthorize retargets the vote.
         $this->guard->assertInChannel($context, $command->message, 'channel_id', $command->channel);
+        // The post is locked and re-read here: a delete or hide since the route resolved it ends the vote as a 404.
+        $this->guard->lockShownPost($command->message, seesWithheld: false);
         $value = $this->normalizeValue($command->value);
         $messageId = StoredValue::string($command->message->getKey());
         $memberId = $this->actors->refOf($command->voter);

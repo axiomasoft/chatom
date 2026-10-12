@@ -42,6 +42,24 @@ final class ForumTopicResource extends JsonResource
     private ?array $viewerState = null;
 
     /**
+     * Message ids this viewer may not see (a deleted or moderation-withheld post): the stored
+     * first/accepted pointers that name one are reported as null. The stored state is unchanged.
+     *
+     * @var list<string>
+     */
+    private array $maskedMessageIds = [];
+
+    /**
+     * @param  list<string>  $messageIds
+     */
+    public function withMaskedMessages(array $messageIds): self
+    {
+        $this->maskedMessageIds = $messageIds;
+
+        return $this;
+    }
+
+    /**
      * Attach the acting viewer's viewer_state for this topic (batch-computed once for
      * the page), returning $this for chaining — the same shape MessageResource uses.
      *
@@ -65,13 +83,16 @@ final class ForumTopicResource extends JsonResource
             throw new LogicException('ForumTopicResource requires a ForumTopic.');
         }
 
+        $firstMasked = $this->first_message_id !== null && in_array((string) $this->first_message_id, $this->maskedMessageIds, true);
+        $acceptedMasked = $this->accepted_message_id !== null && in_array((string) $this->accepted_message_id, $this->maskedMessageIds, true);
+
         return [
             'channel_id' => (string) $this->channel_id,
             'slug' => $this->slug,
-            'first_message_id' => $this->first_message_id !== null ? (string) $this->first_message_id : null,
-            'accepted_message_id' => $this->accepted_message_id !== null ? (string) $this->accepted_message_id : null,
-            'accepted_at' => $this->accepted_at?->toIso8601String(),
-            'accepted_by' => $this->accepted_by_member_id === null ? null : ['type' => $this->accepted_by_member_type, 'id' => $this->accepted_by_member_id],
+            'first_message_id' => $this->first_message_id !== null && ! $firstMasked ? (string) $this->first_message_id : null,
+            'accepted_message_id' => $this->accepted_message_id !== null && ! $acceptedMasked ? (string) $this->accepted_message_id : null,
+            'accepted_at' => $acceptedMasked ? null : $this->accepted_at?->toIso8601String(),
+            'accepted_by' => $this->accepted_by_member_id === null || $acceptedMasked ? null : ['type' => $this->accepted_by_member_type, 'id' => $this->accepted_by_member_id],
             'forum_mode' => $this->forum_mode,
             'sort_mode' => $this->sort_mode,
             'view_count' => $this->view_count,

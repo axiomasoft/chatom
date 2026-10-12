@@ -58,6 +58,16 @@ final readonly class RecomputeTopicScoresService
 
         $signals = $this->reads->signalsFor(channelIds: $channelIds);
 
+        // An accepted answer that is deleted, pending or hidden earns no bonus (it stays accepted, so a restore
+        // brings the bonus back on the next rerank).
+        $visibleAccepted = array_flip($this->reads->visibleMessageIds(
+            $topics
+                ->map(static fn (ForumTopic $topic): ?string => $topic->accepted_message_id !== null ? StoredValue::string($topic->accepted_message_id) : null)
+                ->filter()
+                ->values()
+                ->all(),
+        ));
+
         $rescored = 0;
 
         foreach ($topics as $topic) {
@@ -71,7 +81,7 @@ final readonly class RecomputeTopicScoresService
             $quality = $this->hotScore->quality(
                 voteScore: $signal->voteScore,
                 replyCount: $signal->replyCount,
-                hasAcceptedAnswer: $topic->accepted_message_id !== null,
+                hasAcceptedAnswer: $topic->accepted_message_id !== null && isset($visibleAccepted[StoredValue::string($topic->accepted_message_id)]),
             );
 
             $createdAt = $topic->created_at ?? $scoredAt;

@@ -16,6 +16,7 @@ use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Contracts\MessageLookup;
+use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
@@ -109,6 +110,24 @@ final readonly class ForumActorGuard
         $this->assertInChannel($context, $post, 'channel_id', $channel);
 
         return $post;
+    }
+
+    /**
+     * The post, locked and re-read inside the transaction. The route resolved it before the lock, so a delete or a
+     * hide that committed since is seen here: a deleted post is gone, and one withheld from the stream (pending,
+     * hidden) is shown only to a caller who may moderate its channel ($seesWithheld). Both answer like a missing id.
+     *
+     * @throws MessageNotFoundException
+     */
+    public function lockShownPost(Message $post, bool $seesWithheld): Message
+    {
+        $locked = $post->newQuery()->whereKey($post->getKey())->lockForUpdate()->first();
+
+        if (! $locked instanceof Message || ($locked->status->isHiddenFromStream() && ! $seesWithheld)) {
+            throw MessageNotFoundException::forMessage('Unknown chatom message ['.StoredValue::string($post->getKey()).'].');
+        }
+
+        return $locked;
     }
 
     public function locked(OperationContext $context): bool

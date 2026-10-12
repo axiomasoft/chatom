@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Moderation\Internal\Persistence;
 
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Pagination\CursorPaginator;
 
 /**
@@ -71,6 +73,38 @@ final readonly class ForumPostReadRepository
                 perPage: $limit,
                 cursor: $cursor,
             );
+    }
+
+    /**
+     * Which of $messageIds are deleted or held out of the stream, split by reason, in ONE query:
+     * `deleted` (soft-deleted, withheld from every viewer) and `withheld` (Pending/Hidden, still
+     * shown to a moderator). A visible or unknown id is in neither list.
+     *
+     * @param  list<string>  $messageIds
+     * @return array{deleted: list<string>, withheld: list<string>}
+     */
+    public function withheldAmong(array $messageIds, ?string $space = null): array
+    {
+        $result = ['deleted' => [], 'withheld' => []];
+        $model = $this->messageModel($space);
+        $messageIds = array_values(array_filter(array_unique($messageIds), $model->acceptsChatomKey(...)));
+
+        if ($messageIds === []) {
+            return $result;
+        }
+
+        $rows = $model->getConnection()->table($model->getTable())
+            ->whereIn($model->getKeyName(), $messageIds)
+            ->where(function (QueryBuilder $query): void {
+                $query->whereNotNull('deleted_at')->orWhereIn('status', $this->hiddenStatuses());
+            })
+            ->get([$model->getKeyName().' as id', 'deleted_at']);
+
+        foreach ($rows as $row) {
+            $result[$row->deleted_at !== null ? 'deleted' : 'withheld'][] = StoredValue::string($row->id);
+        }
+
+        return $result;
     }
 
     /**
