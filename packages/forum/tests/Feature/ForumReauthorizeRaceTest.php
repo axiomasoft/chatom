@@ -41,6 +41,8 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
+pest()->group('committed-schema');
+
 /**
  * Forum operations reauthorize under lock (O1.5): each Reauthorize stage locks the topic channel row, then the actor's
  * seat — the order of every core membership and channel transition — and repeats its Authorize decision. A revoke
