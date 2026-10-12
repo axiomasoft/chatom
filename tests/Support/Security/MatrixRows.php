@@ -42,6 +42,27 @@ final class MatrixRows
         return $cases;
     }
 
+    /**
+     * Every `$of`-th case starting at `$index`, keys kept: a long matrix is split over several test files so parallel
+     * workers share it. The shards of one matrix are exactly its cases, each once.
+     *
+     * @param  array<string, mixed>  $cases
+     * @return array<string, mixed>
+     */
+    public static function shard(array $cases, int $index, int $of): array
+    {
+        $shard = [];
+        $position = 0;
+
+        foreach ($cases as $name => $case) {
+            if ($position++ % $of === $index) {
+                $shard[$name] = $case;
+            }
+        }
+
+        return $shard;
+    }
+
     public static function coverageErrors(array $rows): array
     {
         $operations = array_keys(app(RuntimeDefinitions::class)->pipelines->pipelines);

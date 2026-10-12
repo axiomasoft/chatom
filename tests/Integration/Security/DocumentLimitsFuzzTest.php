@@ -12,6 +12,8 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Tests\Support\Fuzz\Gen;
 use Chatom\Tests\Support\Fuzz\Seed;
 
+pest()->group('database-free');
+
 /**
  * Boundaries of the document write limits. Depth, node count and serialized bytes
  * are DocumentValidator ceilings. Plain-text length is the ValidateLength ceiling

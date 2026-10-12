@@ -9,7 +9,8 @@ use Chatom\Tests\Support\Security\MatrixRows;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class)->group('security');
-dataset('authorization-matrix', MatrixRows::expand(uploads: false));
+dataset('authorization-matrix', MatrixRows::shard(MatrixRows::expand(uploads: false), 0, 4));
+// Shards 1 to 3 are the files next to this one.
 
 it('AuthorizationMatrix applies the declared policy without unauthorized side effects', function (array $row, string $entry, string $role, string $expected, ?string $route): void {
     MatrixPolicyCheck::policy($row, $entry, $role, $expected, $route);

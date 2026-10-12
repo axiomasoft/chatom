@@ -183,6 +183,12 @@ abstract class TestCase extends PackageTestCase
      */
     protected function defineDatabaseMigrations(): void
     {
+        // A file marked `pest()->group('database-free')` never touches the database: without this it would drop and
+        // rebuild the whole schema before every test, which on a server database is seconds per test.
+        if (in_array('database-free', $this->groups(), true)) {
+            return;
+        }
+
         $directory = sys_get_temp_dir().'/chatom-schema-'.getmypid();
 
         (new Filesystem)->deleteDirectory($directory);

@@ -9,6 +9,8 @@ use Chatom\Webhooks\Internal\Services\EgressNetwork;
 use Chatom\Webhooks\Internal\Services\WebhookEgress;
 use Chatom\Webhooks\Internal\Settings\EgressProfile;
 
+pest()->group('database-free');
+
 /**
  * Seeded properties of the egress parser. A failure prints the seed and the example
  * so the same input can be replayed without a shrinker.
