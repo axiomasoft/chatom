@@ -50,12 +50,11 @@ final readonly class ForumModerationAuthorization
     public function canFlag(Channel $channel, Actor $actor, bool $locked = false): bool
     {
         if ($locked) {
-            if (! $this->guard->lockedAllows(channel: $channel, actor: $actor, action: null, write: false)) {
-                return false;
-            }
-        } else {
-            $this->guard->assertOpen($channel, write: false);
+            // The locked rows decide: a plain read after them could answer from an older snapshot.
+            return $this->guard->lockedAllows(channel: $channel, actor: $actor, action: null, write: false);
         }
+
+        $this->guard->assertOpen($channel, write: false);
 
         return $this->authorization->memberOf(
             ChannelId::from(StoredValue::string($channel->getKey())),
@@ -73,12 +72,10 @@ final readonly class ForumModerationAuthorization
     public function canModerate(Channel $channel, Actor $actor, bool $locked = false): bool
     {
         if ($locked) {
-            if (! $this->guard->lockedAllows(channel: $channel, actor: $actor, action: ChannelAction::DeleteAnyMessage, write: false)) {
-                return false;
-            }
-        } else {
-            $this->guard->assertOpen($channel, write: false);
+            return $this->guard->lockedAllows(channel: $channel, actor: $actor, action: ChannelAction::DeleteAnyMessage, write: false);
         }
+
+        $this->guard->assertOpen($channel, write: false);
 
         return $this->authorization->can(
             $this->actors->refOf($actor),
