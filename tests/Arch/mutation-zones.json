@@ -727,7 +727,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "0fd2d9e3f0cafe70890e3c1e6bc87b9ca77ff6fdff9e0d712aa20895aa666638"
+            "sha256": "0d4dfbb15ee11e713482508b527216a8a0f3eda3ad1ab8245eecde89ee4157a1"
         },
         {
             "path": "packages/core/src/Channels/Internal/Data/ChannelTransitionInput.php",
@@ -2089,7 +2089,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "de5c5bf677e9cd436099941035136c50028e234bbd3cf3600eb56d43e53be099"
+            "sha256": "c1b16416f88e69994d709b0366cda8aa2c3e1c8c5e95aefd0bc0eaab18743bbf"
         },
         {
             "path": "packages/core/src/Messages/Internal/Contracts/RecoveryReader.php",

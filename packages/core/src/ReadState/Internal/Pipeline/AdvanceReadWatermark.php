@@ -42,7 +42,7 @@ final readonly class AdvanceReadWatermark implements Stage
         // The target as committed now: a plain read may answer from a snapshot older than the seat lock and miss a
         // hide or delete committed since, and the watermark would then point at, and announce, a withheld message.
         if ($target instanceof Message) {
-            $target = $target->newQuery()->withTrashed()->whereKey($target->getKey())->sharedLock()->first();
+            $target = $this->messages->lockCurrent($target, shared: true);
         }
         $result = $member instanceof ChannelMember && $target instanceof Message
             && MessageVisibility::stream()->shows($target)

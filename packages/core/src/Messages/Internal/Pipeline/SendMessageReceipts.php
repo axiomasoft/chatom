@@ -76,7 +76,7 @@ final readonly class SendMessageReceipts implements ReceiptStrategy
         // The row as it is now: a plain read here may answer from the transaction's snapshot (MySQL repeatable read)
         // taken before the channel lock and miss a hide, delete or purge committed since.
         if ($message instanceof Message) {
-            $message = $message->newQuery()->withTrashed()->whereKey($message->getKey())->lockForUpdate()->first();
+            $message = $this->messages->lockCurrent($message);
         }
 
         $context->put(new SentMessage($this->replays->message(

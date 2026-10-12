@@ -226,6 +226,35 @@ final class ArchitectureGateScanner
     }
 
     /**
+     * Persistence reached from a stage: a pipeline stage leaves locks and model queries to its repository (a stage that
+     * names `lockForUpdate`, `sharedLock` or a model's own query builder owns SQL it should not know). Files in
+     * `$allowed` (paths relative to `$directory`) are the pre-existing carry-over, registered as C13 in P2.
+     *
+     * @param  list<string>  $allowed
+     * @return list<string>
+     */
+    public static function stagePersistence(string $directory, array $allowed = []): array
+    {
+        $hits = [];
+
+        foreach (self::phpFiles($directory) as $file) {
+            $relative = ltrim(substr($file, strlen($directory)), '/');
+
+            if (! str_contains($file, '/Internal/Pipeline/') || in_array($relative, $allowed, true)) {
+                continue;
+            }
+
+            $contents = (string) file_get_contents($file);
+
+            if (preg_match('/->(lockForUpdate|sharedLock)\(|\b[A-Z][A-Za-z]*::query\(\)|->newQuery\(\)/', $contents, $match) === 1) {
+                $hits[] = $relative.' contains '.$match[0];
+            }
+        }
+
+        return $hits;
+    }
+
+    /**
      * @return list<string>
      */
     public static function invalidRegister(string $directory): array

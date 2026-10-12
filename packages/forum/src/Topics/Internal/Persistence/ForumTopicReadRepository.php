@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Topics\Internal\Persistence;
 
+use Chatom\Channels\Models\Channel;
 use Chatom\Forum\Ranking\Internal\Enums\ForumFeedSort;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Members\Models\ChannelMember;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\CursorPaginator;
 
 /**
@@ -49,6 +51,27 @@ final readonly class ForumTopicReadRepository
         $topic = new ForumTopic;
 
         return $topic->acceptsChatomKey($channelId) ? $topic->newQuery()->whereKey($channelId)->first() : null;
+    }
+
+    /**
+     * The channel row as committed now, read FOR UPDATE: a plain read answers from the transaction's snapshot and may
+     * miss a change committed since. Null when the row is gone.
+     */
+    public function lockCurrentChannel(Channel $channel): ?Channel
+    {
+        return $channel->newQuery()->whereKey($channel->getKey())->lockForUpdate()->first();
+    }
+
+    /**
+     * The topics of these channels (at most one per id) — the set a score recompute takes.
+     *
+     * @return Collection<int, ForumTopic>
+     */
+    public function ofChannel(string $channelId): Collection
+    {
+        $topic = $this->findByChannelId($channelId);
+
+        return new Collection($topic instanceof ForumTopic ? [$topic] : []);
     }
 
     /**

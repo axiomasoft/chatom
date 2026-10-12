@@ -75,7 +75,7 @@ final readonly class CreateTopicReceipts implements ReceiptPolicy
         // The channel as committed now (a plain read may answer from a snapshot older than the transaction's locks);
         // the policy's seat read is current here too (the replay runs with current seat reads).
         if ($channel instanceof Channel) {
-            $channel = $channel->newQuery()->whereKey($channel->getKey())->lockForUpdate()->first();
+            $channel = $this->topics->lockCurrentChannel($channel);
         }
 
         if (! $channel instanceof Channel || ! $this->policies->forChannel($channel)->view($command->author, $channel)) {

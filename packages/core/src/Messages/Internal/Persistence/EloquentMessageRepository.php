@@ -177,6 +177,13 @@ final readonly class EloquentMessageRepository implements MessageRepository
         $message->delete();
     }
 
+    public function lockCurrent(Message $message, bool $shared = false): ?Message
+    {
+        $query = $message->newQuery()->withTrashed()->whereKey($message->getKey());
+
+        return ($shared ? $query->sharedLock() : $query->lockForUpdate())->first();
+    }
+
     public function lockMessageTransition(
         string $channelId,
         string $messageId,

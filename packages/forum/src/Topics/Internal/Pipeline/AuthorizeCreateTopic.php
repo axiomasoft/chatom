@@ -68,7 +68,7 @@ final readonly class AuthorizeCreateTopic implements Stage
     private function lockTaxonomy(ResolvedTaxonomy $taxonomy): Collection
     {
         if ($taxonomy->category instanceof ForumCategory
-            && ! $taxonomy->category->newQuery()->whereKey($taxonomy->category->getKey())->lockForUpdate()->first() instanceof ForumCategory) {
+            && ! $this->categories->lockCurrent($taxonomy->category) instanceof ForumCategory) {
             throw ValidationException::withMessages(['category' => 'The forum category no longer exists.']);
         }
 
@@ -76,7 +76,7 @@ final readonly class AuthorizeCreateTopic implements Stage
             return $taxonomy->tags;
         }
 
-        $tags = ForumTag::query()->whereKey($taxonomy->tags->modelKeys())->orderBy('id')->lockForUpdate()->get();
+        $tags = $this->tags->lockInKeyOrder($taxonomy->tags->modelKeys());
 
         if ($tags->count() !== $taxonomy->tags->count()) {
             throw ValidationException::withMessages(['tags' => 'One or more requested tags no longer exist.']);

@@ -33,6 +33,11 @@ final readonly class ForumCategoryReadRepository
      * The category for a public slug, or null when absent — the canonical key used
      * to resolve ?category= and the placement of a new topic.
      */
+    public function lockCurrent(ForumCategory $category): ?ForumCategory
+    {
+        return $category->newQuery()->whereKey($category->getKey())->lockForUpdate()->first();
+    }
+
     public function findBySlug(string $slug): ?ForumCategory
     {
         return ForumCategory::query()->withSlug($slug)->first();

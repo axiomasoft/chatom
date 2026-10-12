@@ -54,7 +54,7 @@ final readonly class NodeActionReceipts implements ReceiptStrategy
         // The row as committed now (a plain read may answer from a snapshot older than the lock), and only while the
         // stream shows it: a replay of an action on a message hidden or deleted since projects nothing of it.
         if ($current instanceof Message) {
-            $current = $current->newQuery()->withTrashed()->whereKey($current->getKey())->lockForUpdate()->first();
+            $current = $this->messages->lockCurrent($current);
         }
 
         if (! $current instanceof Message || ! MessageVisibility::stream()->shows($current)) {

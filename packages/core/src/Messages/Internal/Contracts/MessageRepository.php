@@ -74,6 +74,13 @@ interface MessageRepository
     public function softDelete(Message $message): void;
 
     /**
+     * The message row as committed now, read under a lock (exclusive, or shared when the caller only needs the row to
+     * hold still). A plain read answers from the transaction's snapshot (MySQL repeatable read) and misses a hide,
+     * delete or purge committed since; null when the row is gone.
+     */
+    public function lockCurrent(Message $message, bool $shared = false): ?Message;
+
+    /**
      * Lock the channel and message rows for an intent-changing mutation.
      */
     public function lockMessageTransition(

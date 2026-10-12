@@ -15,6 +15,17 @@ use Illuminate\Database\Eloquent\Collection;
 final readonly class ForumTagReadRepository
 {
     /**
+     * The tags with these keys as committed now, read FOR UPDATE in key order (so concurrent creates lock them alike).
+     *
+     * @param  array<array-key, mixed>  $ids
+     * @return Collection<int, ForumTag>
+     */
+    public function lockInKeyOrder(array $ids): Collection
+    {
+        return ForumTag::query()->whereKey($ids)->orderBy('id')->lockForUpdate()->get();
+    }
+
+    /**
      * The full tag list, ordered by title — the small, read-mostly taxonomy behind
      * GET /forum/tags (simple list per existing convention).
      *

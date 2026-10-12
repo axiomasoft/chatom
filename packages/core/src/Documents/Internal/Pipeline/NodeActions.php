@@ -37,7 +37,7 @@ final readonly class NodeActions
         // After the channel lock (which a hide also takes) the row is read again FOR UPDATE: a plain read would answer
         // from the transaction's snapshot (MySQL repeatable read) and miss a hide committed since.
         if ($locked && $message instanceof Message) {
-            $message = $message->newQuery()->withTrashed()->whereKey($message->getKey())->lockForUpdate()->first();
+            $message = $this->messages->lockCurrent($message);
         }
 
         // A message the stream does not show (deleted, pending, hidden) offers no node to act on, so the action cannot

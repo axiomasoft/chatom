@@ -52,6 +52,12 @@ interface ChannelRepository
     public function lockChannelTransition(string $channelId, ?string $space = null): Channel;
 
     /**
+     * The channel row as committed now, read FOR UPDATE: a plain read answers from the transaction's snapshot and may
+     * miss a change committed since. Null when the row is gone.
+     */
+    public function lockCurrent(Channel $channel): ?Channel;
+
+    /**
      * Compare-and-swap mutable columns on an already locked channel.
      *
      * @param  array<string, mixed>  $attributes
