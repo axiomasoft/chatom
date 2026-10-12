@@ -500,6 +500,36 @@ it('keeps a failed voice probe off the public response', function (): void {
         ->and($this->disk->allFiles())->toBe([]);
 });
 
+it('replays a hidden message without its attachments, as a read of it would show none', function (): void {
+    $actorId = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = attachmentChannelWithMember($actorId);
+    $upload = $this->postJson(
+        attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+        ['file' => UploadedFile::fake()->image('secret-plan.jpg')],
+        attachmentHeaders($actorId),
+    )->assertCreated()->json('data');
+    $send = fn () => $this->postJson(
+        route('chatom.messages.store', ['channel' => $channel->getKey()]),
+        [
+            'body' => 'see attached',
+            'client_message_id' => 'replay-attachment',
+            'attachments' => [['type' => 'image', 'url' => $upload['url'], 'size_bytes' => $upload['size_bytes'], 'name' => 'secret-plan.jpg']],
+        ],
+        attachmentHeaders($actorId),
+    );
+
+    $first = $send()->assertCreated();
+    expect($first->json('data.attachments'))->toHaveCount(1);
+
+    Message::query()->whereKey($first->json('data.id'))->update(['status' => MessageStatus::Hidden]);
+
+    $replay = $send()->assertCreated();
+
+    expect($replay->json('data.body'))->toBeEmpty()
+        ->and($replay->json('data.attachments') ?? [])->toBe([])
+        ->and((string) $replay->getContent())->not->toContain('secret-plan');
+});
+
 it('rejects an unstaged attachment URL on the HTTP send path', function (): void {
     $actorId = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
     $channel = attachmentChannelWithMember($actorId);
