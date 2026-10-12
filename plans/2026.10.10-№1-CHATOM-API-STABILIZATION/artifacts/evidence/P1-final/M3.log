@@ -1,0 +1,32 @@
+Own network ID: dab93aed78c9a1cb01ae84556a399992ebab9b2cdd917ce35b7e00d50cdd6cfb; own container IDs: beaf13c57bdfc3e47e44cddc183cfdfea9fc5fb399476c89aec71b5bb0e56993
+engine=mysql workers=0 output=var/quality/test-db/mysql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"mysql","host":"mysql","port":"3306","configured_database":"chatom_1791824332_3749239_19367_test","actual_database":"chatom_1791824332_3749239_19367_test","configured_user":"chatom","select1":true}
+
+   PASS  Tests\Integration\Schema\InstalledInventoryTest
+  ✓ it reads the installed components and steps of every space from the… 5.28s  
+  ✓ it recognises each retired step of the journal as retired by its co… 4.87s  
+  ✓ it refuses a journal row that has more than one reading              5.02s  
+
+   PASS  Tests\Integration\Schema\PopulatedBaselineTest
+  ✓ it matches the introspected DDL of every space to the generated ste… 5.53s  
+  ✓ it proves the definitions the doctor marks unverified                3.01s  
+  ✓ it reports every planned step of every space as applied              3.09s  
+  ✓ it changes no row, DDL, journal entry or wrapper file on a no-op re… 7.58s  
+  ✓ it holds the populated rows it is compared on                        3.24s  
+  ✓ it sees a changed row, schema object and journal entry in the snaps… 6.15s  
+
+  Tests:    9 passed (37 assertions)
+  Duration: 43.97s
+  Random Order Seed: 1791824342
+
+engine=mysql exit=0 seconds=45
+slowest test files (seconds, summed over their tests):
+     7.6  tests/Integration/Schema/PopulatedBaselineTest.php::it changes no row, DDL, journal entry or wrapper file on a no-op reinstall
+     6.1  tests/Integration/Schema/PopulatedBaselineTest.php::it sees a changed row, schema object and journal entry in the snapshot
+     5.5  tests/Integration/Schema/PopulatedBaselineTest.php::it matches the introspected DDL of every space to the generated step output
+     5.3  tests/Integration/Schema/InstalledInventoryTest.php::it reads the installed components and steps of every space from the journal
+     5.0  tests/Integration/Schema/InstalledInventoryTest.php::it refuses a journal row that has more than one reading
+     4.9  tests/Integration/Schema/InstalledInventoryTest.php::it recognises each retired step of the journal as retired by its component
+     3.2  tests/Integration/Schema/PopulatedBaselineTest.php::it holds the populated rows it is compared on
+     3.1  tests/Integration/Schema/PopulatedBaselineTest.php::it reports every planned step of every space as applied
+     3.0  tests/Integration/Schema/PopulatedBaselineTest.php::it proves the definitions the doctor marks unverified

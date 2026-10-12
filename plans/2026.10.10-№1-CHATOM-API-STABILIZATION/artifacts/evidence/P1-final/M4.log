@@ -1,0 +1,65 @@
+Unable to find image 'mysql:9.7' locally
+9.7: Pulling from library/mysql
+0fe6d1db8f22: Pulling fs layer
+c22dfff9583f: Pulling fs layer
+dcf478cf509d: Pulling fs layer
+7083062f8151: Pulling fs layer
+b7b7f80eabb9: Pulling fs layer
+8e0475d97c30: Pulling fs layer
+b82925b7a5a9: Pulling fs layer
+05c0190609f1: Pulling fs layer
+b07292817279: Pulling fs layer
+1c7ac0deb5ec: Download complete
+0fe6d1db8f22: Download complete
+dcf478cf509d: Download complete
+dcf478cf509d: Pull complete
+c22dfff9583f: Download complete
+867c393ef9de: Download complete
+7083062f8151: Download complete
+7083062f8151: Pull complete
+05c0190609f1: Download complete
+b7b7f80eabb9: Download complete
+c22dfff9583f: Pull complete
+05c0190609f1: Pull complete
+b7b7f80eabb9: Pull complete
+b82925b7a5a9: Download complete
+8e0475d97c30: Download complete
+b82925b7a5a9: Pull complete
+8e0475d97c30: Pull complete
+b07292817279: Download complete
+0fe6d1db8f22: Pull complete
+b07292817279: Pull complete
+Digest: sha256:e2bde46db6563855d7177adb5f0b57b9dc663f5a20927a90f4259d3312068497
+Status: Downloaded newer image for mysql:9.7
+Own network ID: 77efc08bc3164c08d3a57308d4b13383c35313a9af02d9ca1a8891b845056be2; own container IDs: b98c0ca1720d5fc276294d73aeaec732dfb3439b6823bb2ff603f314959af7f8
+engine=mysql workers=0 output=var/quality/test-db/mysql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"mysql","host":"mysql","port":"3306","configured_database":"chatom_1791825046_3913771_23411_test","actual_database":"chatom_1791825046_3913771_23411_test","configured_user":"chatom","select1":true}
+
+   WARN  Tests\Integration\Schema\PopulatedBaselineTest
+  ✓ it matches the introspected DDL of every space to the generated ste… 5.73s  
+  ✓ it holds the populated rows it is compared on                        3.15s  
+  - it proves the definitions the doctor marks unverified → This databa… 2.16s  
+  ✓ it sees a changed row, schema object and journal entry in the snaps… 5.63s  
+  ✓ it changes no row, DDL, journal entry or wrapper file on a no-op re… 7.03s  
+  ✓ it reports every planned step of every space as applied              3.01s  
+
+   PASS  Tests\Integration\Schema\InstalledInventoryTest
+  ✓ it refuses a journal row that has more than one reading              4.87s  
+  ✓ it reads the installed components and steps of every space from the… 4.87s  
+  ✓ it recognises each retired step of the journal as retired by its co… 4.69s  
+
+  Tests:    1 skipped, 8 passed (34 assertions)
+  Duration: 41.36s
+  Random Order Seed: 1791825191
+
+engine=mysql exit=0 seconds=42
+slowest test files (seconds, summed over their tests):
+     7.0  tests/Integration/Schema/PopulatedBaselineTest.php::it changes no row, DDL, journal entry or wrapper file on a no-op reinstall
+     5.7  tests/Integration/Schema/PopulatedBaselineTest.php::it matches the introspected DDL of every space to the generated step output
+     5.6  tests/Integration/Schema/PopulatedBaselineTest.php::it sees a changed row, schema object and journal entry in the snapshot
+     4.9  tests/Integration/Schema/InstalledInventoryTest.php::it refuses a journal row that has more than one reading
+     4.9  tests/Integration/Schema/InstalledInventoryTest.php::it reads the installed components and steps of every space from the journal
+     4.7  tests/Integration/Schema/InstalledInventoryTest.php::it recognises each retired step of the journal as retired by its component
+     3.1  tests/Integration/Schema/PopulatedBaselineTest.php::it holds the populated rows it is compared on
+     3.0  tests/Integration/Schema/PopulatedBaselineTest.php::it reports every planned step of every space as applied
+     2.2  tests/Integration/Schema/PopulatedBaselineTest.php::it proves the definitions the doctor marks unverified

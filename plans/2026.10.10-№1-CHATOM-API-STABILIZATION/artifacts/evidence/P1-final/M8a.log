@@ -1,0 +1,28 @@
+Own network ID: 59b4aff76dbfc12d80b5365bd0ee7d89d55afd976ee7e4a88836dd568857443f; own container IDs: e5db1c6ed36ae0caf7985c79b509087cbf47ddbcdac455f10541206d8443b919
+engine=mysql workers=4 output=var/quality/test-db/mysql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"mysql","host":"mysql","port":"3306","configured_database":"chatom_1791824477_3779836_8896_test","actual_database":"chatom_1791824477_3779836_8896_test","configured_user":"chatom","select1":true}
+
+  ..........................s.................................................
+  ............................................................................
+  ............................................................................
+  ............................................................................
+  ........................
+
+  Tests:    1 skipped, 327 passed (1692 assertions)
+  Duration: 91.66s
+  Random Order Seed: 1791824487
+
+[1A  Parallel: 4 processes
+
+engine=mysql exit=0 seconds=92
+slowest test files (seconds, summed over their tests):
+     9.4  tests/Feature/MigrationTest.php::it runs the package migrations on a fresh database
+     8.0  Forum Plugin Contract (Chatom\Forum\Tests\Contract\ForumPluginContract)::Schema two spaces up down doctor clean
+     6.5  tests/Feature/MySqlParentGuardTest.php::it rejects raw self-parent inserts and updates while preserving parent deletion
+     6.0  tests/Feature/ForumSpaceRenameTest.php::it resolves the forum space from the registry by whatever config names it
+     5.7  tests/Feature/ForumSpaceRenameTest.php::it re-points the concrete per-space models getTable() to the config name
+     5.7  tests/Feature/ForumSpaceRenameTest.php::it builds the renamed space schema and persists a post round-trip into community_*
+     3.8  tests/Unit/StoredValueTest.php::it preserves scalar driver coercions including zero false and null with data set "dataset "null""
+     3.6  tests/Feature/SupportConfigTest.php::it reads the typing presence TTL
+     3.6  tests/Unit/WilsonScoreTest.php::it returns 0.0 with no evidence (n = 0)
+     3.5  tests/Feature/SupportConfigTest.php::it reads the max pagination page size

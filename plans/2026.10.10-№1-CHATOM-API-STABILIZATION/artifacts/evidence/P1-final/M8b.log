@@ -1,0 +1,28 @@
+Own network ID: f0dca1dd0f3fd105fe1c51a467ef191728b62d111fe04a8894616f7aafcbacd7; own container IDs: 3a99c366b340a0fdd98031f898bb418e8ddc621a6573412758e85ff3cc815ff3
+engine=pgsql workers=4 output=var/quality/test-db/pgsql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791824580_3814360_32012_test","actual_database":"chatom_1791824580_3814360_32012_test","configured_user":"chatom","select1":true}
+
+  ...........s................................................................
+  ............................................................................
+  ............................................................................
+  ...........................................s................................
+  ........................
+
+  Tests:    2 skipped, 326 passed (1680 assertions)
+  Duration: 46.42s
+  Random Order Seed: 1791824585
+
+[1A  Parallel: 4 processes
+
+engine=pgsql exit=0 seconds=47
+slowest test files (seconds, summed over their tests):
+     3.7  Forum Plugin Contract (Chatom\Forum\Tests\Contract\ForumPluginContract)::Schema two spaces up down doctor clean
+     3.2  tests/Feature/MigrationTest.php::it runs the package migrations on a fresh database
+     2.5  tests/Feature/MySqlParentGuardTest.php::it rejects raw self-parent inserts and updates while preserving parent deletion
+     1.5  tests/Feature/ForumReauthorizeRaceTest.php::it refuses an operation whose actor is revoked after Authorize, leaving nothing with data set "dataset "cast-vote""
+     1.5  Forum Plugin Contract (Chatom\Forum\Tests\Contract\ForumPluginContract)::Config cache round trip
+     1.5  Forum Plugin Contract (Chatom\Forum\Tests\Contract\ForumPluginContract)::Plugin graph compiles
+     1.5  tests/Feature/ForumPluginTest.php::it lets a host grant forum actions in config and rejects an unknown action at compile time
+     1.4  tests/Feature/SupportConfigTest.php::it adds the forum companion type to the compiled core presets
+     1.4  tests/Unit/WilsonScoreTest.php::it exposes the 80% z-score as the single-source constant
+     1.4  tests/Feature/SupportConfigTest.php::it reads the default pagination page size

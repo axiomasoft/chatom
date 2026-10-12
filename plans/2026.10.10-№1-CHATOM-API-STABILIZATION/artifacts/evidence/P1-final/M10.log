@@ -1,0 +1,18 @@
+Own network ID: d58e2cd02c33480cd26bf7f7be4f1bbea420d279e56e05fd053155abc18d4c70; own container IDs: 0d11efb6b522cb3a71147ae0e05bb2245632e8c3cf3fa3775115eb82e8fe7fc8 48ca07d7a90e204c084df9d6c27527e25f91f3610756a2c25ea1da57a04f9dc9
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791824851_3879268_10808_test","actual_database":"chatom_1791824851_3879268_10808_test","configured_user":"chatom","select1":true}
+REG-N01 obligation=N01 owner=P04.2 expected=green observed=green exit=0
+REG-N02 obligation=N02 owner=P06.2 expected=known-red observed=known-red exit=1
+REG-N03 obligation=N03 owner=P04.4 expected=green observed=green exit=0
+REG-N04 obligation=N04 owner=P05.5 expected=green observed=green exit=0
+REG-CH-001 obligation=CH-001 owner=P03.2 expected=green observed=green exit=0
+REG-CH-002 obligation=CH-002 owner=P04.3 expected=green observed=green exit=0
+REG-CH-003 obligation=CH-003 owner=P04.3 expected=green observed=green exit=0
+REG-CH-004 obligation=CH-004 owner=P03.2 expected=green observed=green exit=0
+REG-CH-005 obligation=CH-005 owner=P03.3 expected=green observed=green exit=0
+REG-CH-006 obligation=CH-006 owner=P03.1 expected=green observed=green exit=0
+REG-CH-007 obligation=CH-007 owner=P05.2 expected=green observed=green exit=0
+REG-CH-008 obligation=CH-008 owner=P05.5 expected=green observed=green exit=0
+REG-F08 obligation=F08 owner=webhooks expected=known-red observed=known-red exit=1
+REG-F22 obligation=F22 owner=core expected=known-red observed=known-red exit=1
+REG-F23 obligation=F23 owner=broadcasting expected=known-red observed=known-red exit=1
+regression baseline: all scenarios classified as expected

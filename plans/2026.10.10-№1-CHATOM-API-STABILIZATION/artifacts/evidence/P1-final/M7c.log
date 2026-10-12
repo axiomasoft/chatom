@@ -1,0 +1,25 @@
+Own network ID: 64bc2491c9eec1844ca1f0ff1d9cbf90a27fd9d3bc761422337cbe3405ede231; own container IDs: 8ebe5775cef27ec4de45d7d0a48eb660562f4a930c9ad7eab2d3191c0cf84d26
+engine=mysql workers=4 output=var/quality/test-db/mysql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"mysql","host":"mysql","port":"3306","configured_database":"chatom_1791825457_4002982_20755_test","actual_database":"chatom_1791825457_4002982_20755_test","configured_user":"chatom","select1":true}
+
+  ..sss..........sssssss.......................................s..............
+  ................................................
+
+  Tests:    11 skipped, 113 passed (425 assertions)
+  Duration: 91.95s
+  Random Order Seed: 1791825466
+
+[1A  Parallel: 4 processes
+
+engine=mysql exit=0 seconds=93
+slowest test files (seconds, summed over their tests):
+    10.9  tests/Integration/Schema/FreshUpgradedTest.php::it gives the same schema when everything is installed at once and when components are added later
+     7.2  tests/Integration/Schema/PopulatedBaselineTest.php::it changes no row, DDL, journal entry or wrapper file on a no-op reinstall
+     6.6  tests/Integration/Schema/BaselineCapabilitiesTest.php::it proves the complete installed V1 baseline clean
+     6.3  tests/Integration/Schema/PopulatedBaselineTest.php::it sees a changed row, schema object and journal entry in the snapshot
+     6.1  tests/Integration/Schema/UninstallTest.php::it removes the tables of a real component without leftovers and restores them with the next migrate with data set "dataset "forum""
+     5.8  tests/Integration/Schema/PopulatedBaselineTest.php::it holds the populated rows it is compared on
+     5.2  tests/Integration/Schema/SchemaSyncCommandTest.php::it makes a newly created migration directory visible to migrate in the same process
+     5.0  tests/Integration/Schema/InstalledInventoryTest.php::it reads the installed components and steps of every space from the journal
+     4.9  tests/Integration/Schema/InstalledInventoryTest.php::it recognises each retired step of the journal as retired by its component
+     4.8  tests/Integration/Schema/InstalledInventoryTest.php::it refuses a journal row that has more than one reading

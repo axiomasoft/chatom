@@ -1,0 +1,24 @@
+Own network ID: 0592db17a5cfeee872cdae5ae731dbe782b9a3b48cfdc3546ce7852e5299960d; own container IDs: 9351c2a2a5c6ee266643647a912c69faf712bdef82d1e512b8d50ca4af149d66
+engine=pgsql workers=4 output=var/quality/test-db/pgsql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791825316_3969048_16459_test","actual_database":"chatom_1791825316_3969048_16459_test","configured_user":"chatom","select1":true}
+
+  ...............................
+
+  Tests:    31 passed (130 assertions)
+  Duration: 5.34s
+  Random Order Seed: 1791825321
+
+[1A  Parallel: 4 processes
+
+engine=pgsql exit=0 seconds=6
+slowest test files (seconds, summed over their tests):
+     1.6  tests/Integration/Pipelines/EnclosingSnapshotReauthorizeTest.php::it refuses a send of a sender revoked after the host transaction read the seat, writing nothing
+     1.5  tests/Integration/Pipelines/NormalizationBarrierTest.php::it refuses a normalized send that names another actor
+     1.2  tests/Integration/Pipelines/AllPipelinesGraphTest.php::it prints every pipeline: the 20 core operations match the approved catalog and every plugin operation authorizes
+     1.2  tests/Integration/Pipelines/SendPipelineGraphTest.php::it prints the approved send graph with all companion contributions
+     0.4  tests/Integration/Pipelines/EnclosingSnapshotReauthorizeTest.php::it refuses the replay of a send key to a sender revoked after the host transaction read the seat
+     0.3  tests/Integration/Pipelines/EnclosingSnapshotReauthorizeTest.php::it refuses a send of a sender muted after the host transaction read the seat
+     0.3  tests/Integration/Pipelines/EnclosingSnapshotReauthorizeTest.php::it refuses an edit of an author revoked after the host transaction read the seat
+     0.2  tests/Integration/Pipelines/NormalizationBarrierTest.php::it refuses a stage that retargets a locked row nested in a fact after Reauthorize
+     0.2  tests/Integration/Pipelines/NormalizationBarrierTest.php::it refuses a normalized edit that targets another message
+     0.2  tests/Integration/Pipelines/NormalizationBarrierTest.php::it refuses a stage that moves a locked row to another key column or table with equal key values with data set "dataset "key column""

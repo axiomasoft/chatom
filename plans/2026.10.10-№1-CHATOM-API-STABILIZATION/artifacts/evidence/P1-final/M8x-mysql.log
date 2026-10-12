@@ -1,0 +1,132 @@
+Own network ID: 328b21d9be4ffd10756eef54655e678035b6ca7965e4d214c57fa661b415f4f6; own container IDs: 4162cbbf115c8d82d114010d494e17780dc234d12a3e97ed1526240ada954314
+engine=mysql workers=0 output=var/quality/test-db/mysql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"mysql","host":"mysql","port":"3306","configured_database":"chatom_1791825874_4127799_26273_test","actual_database":"chatom_1791825874_4127799_26273_test","configured_user":"chatom","select1":true}
+
+  [30;43;1m WARN [39;49;22m Options --no-output and --testdox cannot be used together
+PHPUnit 13.3.6 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.4.26
+Configuration: /app/packages/forum/phpunit.xml
+Random Seed:   1791825884
+
+
+   PASS  Tests\Feature\ForumRankingTest
+  ✓ it preserves a negative sign and floors the log at 1 for the hot sc… 2.89s  
+  ✓ it composes ?sort=hot with the ?category= filter                     0.45s  
+  ✓ it orders ?sort=new by created_at desc and cursor-paginates stably   0.33s  
+  ✓ it falls back to the default order for an unknown ?sort value        0.21s  
+  ✓ it composes ?sort=hot with the ?tag= filter                          0.31s  
+  ✓ it flips needs_rerank on a vote WITHOUT recomputing hot_score inlin… 0.18s  
+  ✓ it earns no accepted bonus while the accepted answer is withheld, a… 0.36s  
+  ✓ it orders ?sort=top by top_score desc and cursor-paginates stably (… 0.29s  
+  ✓ it is idempotent: a second immediate rerank changes nothing new      0.19s  
+  ✓ it recomputes dirty topics, clears the flag and stamps score_update… 0.23s  
+  ✓ it computes quality as vote_score + 1.2*ln(1+replies) + accepted bo… 0.04s  
+  ✓ it leaves a non-dirty, already-scored topic untouched                0.14s  
+  ✓ it orders ?sort=latest by recent activity (updated_at desc)          0.32s  
+  ✓ it marks the topic dirty when a new reply lands via the MessageSent… 0.18s  
+  ✓ it computes hot as sign(quality)*log10(max(|quality|,1)) + age term  0.04s  
+  ✓ it keeps the default (newest-first) order when ?sort is absent       0.23s  
+  ✓ it orders ?sort=hot by hot_score desc and cursor-paginates stably (… 0.34s  
+  ✓ it counts no hidden, pending or deleted reply and none of their vot… 0.52s  
+
+   PASS  Tests\Feature\ForumReauthorizeRaceTest
+  ✓ it holds an operation behind a revoke in flight, then refuses it on… 1.28s  
+  ✓ it holds an operation behind a revoke in flight, then refuses it on… 1.28s  
+  ✓ it holds an operation behind a revoke in flight, then refuses it on… 1.26s  
+  ✓ it holds an operation behind a revoke in flight, then refuses it on… 1.25s  
+  ✓ it holds an operation behind a revoke in flight, then refuses it on… 1.28s  
+  ✓ it holds an operation behind a revoke in flight, then refuses it on… 1.28s  
+  ✓ it refuses a vote whose topic is archived after Authorize, leaving…  0.27s  
+  ✓ it refuses a topic whose tag became restricted after Authorize, lea… 0.18s  
+  ✓ it refuses a topic whose tag became restricted after Authorize, lea… 0.19s  
+  ✓ it refuses an operation whose actor is revoked after Authorize, lea… 0.26s  
+  ✓ it refuses an operation whose actor is revoked after Authorize, lea… 0.25s  
+  ✓ it refuses an operation whose actor is revoked after Authorize, lea… 0.30s  
+  ✓ it refuses an operation whose actor is revoked after Authorize, lea… 0.25s  
+  ✓ it refuses an operation whose actor is revoked after Authorize, lea… 0.24s  
+  ✓ it refuses an operation whose actor is revoked after Authorize, lea… 0.22s  
+  ✓ it still lets a moderator flag a post hidden after Authorize         0.20s  
+  ✓ it makes a revoke wait for an operation that holds the lock, which…  1.24s  
+  ✓ it refuses a vote or a flag on a post hidden or deleted after Autho… 0.31s  
+  ✓ it refuses a vote or a flag on a post hidden or deleted after Autho… 0.26s  
+  ✓ it refuses a vote or a flag on a post hidden or deleted after Autho… 0.27s  
+  ✓ it refuses a vote or a flag on a post hidden or deleted after Autho… 0.25s  
+  ✓ it refuses a vote or a flag on a post hidden or deleted after Autho… 0.25s  
+  ✓ it decides on the locked seat even inside a transaction that read t… 0.16s  
+
+   PASS  Tests\Feature\MySqlParentGuardTest
+  ✓ it rejects raw self-parent inserts and updates while preserving par… 5.81s  
+
+  Tests:    42 passed (226 assertions)
+  Duration: 25.95s
+  Random Order Seed: 1791825884
+
+Time: 00:25.844, Memory: 60.50 MB
+
+/app/packages/forum/tests/Feature/ForumRankingTest.php
+ ✔ it computes quality as vote_score + 1.2*ln(1+replies) + accepted bonus
+ ✔ it computes hot as sign(quality)*log10(max(|quality|,1)) + age term
+ ✔ it preserves a negative sign and floors the log at 1 for the hot score
+ ✔ it flips needs_rerank on a vote WITHOUT recomputing hot_score inline
+ ✔ it marks the topic dirty when a new reply lands via the MessageSent listener
+ ✔ it recomputes dirty topics, clears the flag and stamps score_updated_at
+ ✔ it is idempotent: a second immediate rerank changes nothing new
+ ✔ it leaves a non-dirty, already-scored topic untouched
+ ✔ it orders ?sort=hot by hot_score desc and cursor-paginates stably (limit=1)
+ ✔ it orders ?sort=top by top_score desc and cursor-paginates stably (limit=2)
+ ✔ it orders ?sort=new by created_at desc and cursor-paginates stably
+ ✔ it orders ?sort=latest by recent activity (updated_at desc)
+ ✔ it composes ?sort=hot with the ?category= filter
+ ✔ it composes ?sort=hot with the ?tag= filter
+ ✔ it keeps the default (newest-first) order when ?sort is absent
+ ✔ it falls back to the default order for an unknown ?sort value
+ ✔ it counts no hidden, pending or deleted reply and none of their votes in the scores, rescored at once on hide, restore and delete (D18)
+ ✔ it earns no accepted bonus while the accepted answer is withheld, and again after a restore
+
+/app/packages/forum/tests/Feature/ForumReauthorizeRaceTest.php
+ ✔ it refuses an operation whose actor is revoked after Authorize, leaving nothing with data set "dataset "hide-post""
+ ✔ it refuses an operation whose actor is revoked after Authorize, leaving nothing with data set "dataset "flag-post""
+ ✔ it refuses an operation whose actor is revoked after Authorize, leaving nothing with data set "dataset "mark-read""
+ ✔ it refuses an operation whose actor is revoked after Authorize, leaving nothing with data set "dataset "accept-answer""
+ ✔ it refuses an operation whose actor is revoked after Authorize, leaving nothing with data set "dataset "set-subscription""
+ ✔ it refuses an operation whose actor is revoked after Authorize, leaving nothing with data set "dataset "cast-vote""
+ ✔ it holds an operation behind a revoke in flight, then refuses it once the revoke commits with data set "dataset "set-subscription""
+ ✔ it holds an operation behind a revoke in flight, then refuses it once the revoke commits with data set "dataset "mark-read""
+ ✔ it holds an operation behind a revoke in flight, then refuses it once the revoke commits with data set "dataset "hide-post""
+ ✔ it holds an operation behind a revoke in flight, then refuses it once the revoke commits with data set "dataset "cast-vote""
+ ✔ it holds an operation behind a revoke in flight, then refuses it once the revoke commits with data set "dataset "flag-post""
+ ✔ it holds an operation behind a revoke in flight, then refuses it once the revoke commits with data set "dataset "accept-answer""
+ ✔ it makes a revoke wait for an operation that holds the lock, which then commits first
+ ✔ it refuses a topic whose tag became restricted after Authorize, leaving nothing — not even a receipt with data set "dataset "with a client key""
+ ✔ it refuses a topic whose tag became restricted after Authorize, leaving nothing — not even a receipt with data set "dataset "without a client key""
+ ✔ it refuses a vote whose topic is archived after Authorize, leaving nothing
+ ✔ it refuses a vote or a flag on a post hidden or deleted after Authorize like a missing post, leaving nothing with data set "dataset "vote, pending""
+ ✔ it refuses a vote or a flag on a post hidden or deleted after Authorize like a missing post, leaving nothing with data set "dataset "vote, hidden""
+ ✔ it refuses a vote or a flag on a post hidden or deleted after Authorize like a missing post, leaving nothing with data set "dataset "vote, deleted""
+ ✔ it refuses a vote or a flag on a post hidden or deleted after Authorize like a missing post, leaving nothing with data set "dataset "flag, deleted""
+ ✔ it refuses a vote or a flag on a post hidden or deleted after Authorize like a missing post, leaving nothing with data set "dataset "flag, hidden""
+ ✔ it still lets a moderator flag a post hidden after Authorize
+ ✔ it decides on the locked seat even inside a transaction that read the seat before a demotion committed
+
+/app/packages/forum/tests/Feature/MySqlParentGuardTest.php
+ ✔ it rejects raw self-parent inserts and updates while preserving parent deletion
+
+There was 1 PHPUnit test runner warning:
+
+1) Options --no-output and --testdox cannot be used together
+
+OK, but there were issues!
+Tests: 42, Assertions: 226, PHPUnit Warnings: 1.
+engine=mysql exit=1 seconds=27
+slowest test files (seconds, summed over their tests):
+     5.8  tests/Feature/MySqlParentGuardTest.php::it rejects raw self-parent inserts and updates while preserving parent deletion
+     2.9  tests/Feature/ForumRankingTest.php::it preserves a negative sign and floors the log at 1 for the hot score
+     1.3  tests/Feature/ForumReauthorizeRaceTest.php::it holds an operation behind a revoke in flight, then refuses it once the revoke commits with data set "dataset "mark-read""
+     1.3  tests/Feature/ForumReauthorizeRaceTest.php::it holds an operation behind a revoke in flight, then refuses it once the revoke commits with data set "dataset "set-subscription""
+     1.3  tests/Feature/ForumReauthorizeRaceTest.php::it holds an operation behind a revoke in flight, then refuses it once the revoke commits with data set "dataset "flag-post""
+     1.3  tests/Feature/ForumReauthorizeRaceTest.php::it holds an operation behind a revoke in flight, then refuses it once the revoke commits with data set "dataset "accept-answer""
+     1.3  tests/Feature/ForumReauthorizeRaceTest.php::it holds an operation behind a revoke in flight, then refuses it once the revoke commits with data set "dataset "hide-post""
+     1.2  tests/Feature/ForumReauthorizeRaceTest.php::it holds an operation behind a revoke in flight, then refuses it once the revoke commits with data set "dataset "cast-vote""
+     1.2  tests/Feature/ForumReauthorizeRaceTest.php::it makes a revoke wait for an operation that holds the lock, which then commits first
+     0.5  tests/Feature/ForumRankingTest.php::it counts no hidden, pending or deleted reply and none of their votes in the scores, rescored at once on hide, restore and delete (D18)
