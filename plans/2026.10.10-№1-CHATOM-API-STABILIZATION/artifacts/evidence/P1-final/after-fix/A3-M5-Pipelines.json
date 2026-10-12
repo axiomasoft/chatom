@@ -1,0 +1,24 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:check-evidence:v1",
+  "evidence_id": "PLAN4.P1-final.A3-M5-Pipelines.2026-10-12T17:50:04Z",
+  "check_id": "V1",
+  "subject": "PLAN4.P1",
+  "procedure": {
+    "cmd": "bash scripts/test-db.sh pgsql tests/Integration/Pipelines",
+    "cwd": "."
+  },
+  "candidate": {
+    "head": "bdea77a1f8243aecc00ad26dad20dc8eb2da4708"
+  },
+  "exit": 0,
+  "log": {
+    "path": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1-final/after-fix/A3-M5-Pipelines.log",
+    "sha256": "1bed1e20d88f67f00c935b8247ee295d48383ad7d5c31dd5da186729b1163699"
+  },
+  "started_at": "2026-10-12T17:50:04Z",
+  "finished_at": "2026-10-12T17:50:15Z",
+  "producer": {
+    "kind": "executor",
+    "actor": "claude-code/claude-sonnet-5-5"
+  }
+}

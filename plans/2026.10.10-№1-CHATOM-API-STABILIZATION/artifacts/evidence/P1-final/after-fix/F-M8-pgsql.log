@@ -1,0 +1,28 @@
+Own network ID: 513c938d71cedd137a19258192aca27758c4d8edf87a6e4bba03190e2b9bede3; own container IDs: 2ee5930228c6382641192777bb9a14bae8be6d0a9d1483f4871afb2d99d27c02
+engine=pgsql workers=4 output=var/quality/test-db/pgsql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791829513_696591_8493_test","actual_database":"chatom_1791829513_696591_8493_test","configured_user":"chatom","select1":true}
+
+  ...........s................................................................
+  ............................................................................
+  ............................................................................
+  ...........................................s................................
+  ........................
+
+  Tests:    2 skipped, 326 passed (1680 assertions)
+  Duration: 46.76s
+  Random Order Seed: 1791829518
+
+[1A  Parallel: 4 processes
+
+engine=pgsql exit=0 seconds=47
+slowest test files (seconds, summed over their tests):
+     3.7  Forum Plugin Contract (Chatom\Forum\Tests\Contract\ForumPluginContract)::Schema two spaces up down doctor clean
+     3.3  tests/Feature/MigrationTest.php::it runs the package migrations on a fresh database
+     2.3  tests/Feature/MySqlParentGuardTest.php::it rejects raw self-parent inserts and updates while preserving parent deletion
+     1.5  Forum Plugin Contract (Chatom\Forum\Tests\Contract\ForumPluginContract)::Plugin graph compiles
+     1.4  tests/Feature/SupportConfigTest.php::it adds the forum companion type to the compiled core presets
+     1.4  tests/Feature/SupportConfigTest.php::it exposes only the forum companion space on the spaces list
+     1.4  tests/Feature/ForumReauthorizeRaceTest.php::it refuses an operation whose actor is revoked after Authorize, leaving nothing with data set "dataset "cast-vote""
+     1.4  tests/Unit/StoredValueTest.php::it preserves scalar driver coercions including zero false and null with data set "dataset "string zero""
+     1.4  tests/Feature/ForumProviderBootTest.php::it refuses schema construction without compiled settings with data set "dataset "missing lookup""
+     1.4  tests/Feature/ForumPluginTest.php::it lets a host grant forum actions in config and rejects an unknown action at compile time

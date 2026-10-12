@@ -1,0 +1,25 @@
+Own network ID: 1385d7333962d593ec1a7c3e6a9408e3e0ca6cd0760d93adc03890be290bd6c6; own container IDs: 6a8373e4a75789f8e5bf89d279b7f67cf68161183b5bf96c3e83daf927011a93
+engine=mysql workers=4 output=var/quality/test-db/mysql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"mysql","host":"mysql","port":"3306","configured_database":"chatom_1791829255_603684_9379_test","actual_database":"chatom_1791829255_603684_9379_test","configured_user":"chatom","select1":true}
+
+  ..sss..........sssssss.......................................s..............
+  ................................................
+
+  Tests:    11 skipped, 113 passed (425 assertions)
+  Duration: 95.50s
+  Random Order Seed: 1791829266
+
+[1A  Parallel: 4 processes
+
+engine=mysql exit=0 seconds=97
+slowest test files (seconds, summed over their tests):
+    11.2  tests/Integration/Schema/FreshUpgradedTest.php::it gives the same schema when everything is installed at once and when components are added later
+     7.4  tests/Integration/Schema/PopulatedBaselineTest.php::it changes no row, DDL, journal entry or wrapper file on a no-op reinstall
+     6.9  tests/Integration/Schema/BaselineCapabilitiesTest.php::it proves the complete installed V1 baseline clean
+     6.3  tests/Integration/Schema/UninstallTest.php::it removes the tables of a real component without leftovers and restores them with the next migrate with data set "dataset "forum""
+     6.2  tests/Integration/Schema/PopulatedBaselineTest.php::it sees a changed row, schema object and journal entry in the snapshot
+     5.9  tests/Integration/Schema/PopulatedBaselineTest.php::it holds the populated rows it is compared on
+     5.3  tests/Integration/Schema/InstalledInventoryTest.php::it refuses a journal row that has more than one reading
+     5.1  tests/Integration/Schema/InstalledInventoryTest.php::it reads the installed components and steps of every space from the journal
+     5.0  tests/Integration/Schema/InstalledInventoryTest.php::it recognises each retired step of the journal as retired by its component
+     4.7  tests/Integration/Schema/SchemaSyncCommandTest.php::it makes a newly created migration directory visible to migrate in the same process

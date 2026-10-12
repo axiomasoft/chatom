@@ -1,0 +1,24 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:check-evidence:v1",
+  "evidence_id": "PLAN4.P1-final.M8-mysql.2026-10-12T17:21:42Z",
+  "check_id": "V1",
+  "subject": "PLAN4.P1",
+  "procedure": {
+    "cmd": "TEST_DB_DIR=packages/forum bash scripts/test-db.sh mysql",
+    "cwd": "."
+  },
+  "candidate": {
+    "head": "4179baf4cabd378aa9a1f475eb2be126eeb55d4b"
+  },
+  "exit": 0,
+  "log": {
+    "path": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1-final/M8-mysql.log",
+    "sha256": "22450257b9186970a1b4e62ac50d61011289b83abe788ff1940802de7c88d4b7"
+  },
+  "started_at": "2026-10-12T17:21:42Z",
+  "finished_at": "2026-10-12T17:23:24Z",
+  "producer": {
+    "kind": "executor",
+    "actor": "claude-code/claude-sonnet-5-5"
+  }
+}

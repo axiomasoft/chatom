@@ -1,0 +1,3 @@
+  ⨯ pipeline stages leave locks and model queries to repositories        0.73s  
+   FAILED  Tests\Arch\ArchitectureGatesTest > pipeline stages leave locks an…   
+  Tests:    1 failed, 15 passed (28 assertions)

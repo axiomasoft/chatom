@@ -1,0 +1,24 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:check-evidence:v1",
+  "evidence_id": "PLAN4.P1-final.F-M7-RepairThreadRootRebuilderTestphp.2026-10-12T18:23:00Z",
+  "check_id": "V1",
+  "subject": "PLAN4.P1",
+  "procedure": {
+    "cmd": "bash scripts/test-db.sh mysql tests/Integration/Repair/ThreadRootRebuilderTest.php",
+    "cwd": "."
+  },
+  "candidate": {
+    "head": "5c9429caf2e719bd011bd414ac788d09f07ea5db"
+  },
+  "exit": 0,
+  "log": {
+    "path": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1-final/after-fix/F-M7-RepairThreadRootRebuilderTestphp.log",
+    "sha256": "fdf4419c25f8c42406f7e7f35ad0436092584ab35de52c977d26ad180da7f38d"
+  },
+  "started_at": "2026-10-12T18:23:00Z",
+  "finished_at": "2026-10-12T18:23:32Z",
+  "producer": {
+    "kind": "executor",
+    "actor": "claude-code/claude-sonnet-5-5"
+  }
+}

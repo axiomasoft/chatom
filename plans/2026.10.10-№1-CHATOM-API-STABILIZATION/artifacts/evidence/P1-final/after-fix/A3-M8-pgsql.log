@@ -1,0 +1,28 @@
+Own network ID: de0eb04b5223e661a7a6e9e362e913e0e2011132f50172c2960145c5126286a7; own container IDs: 5b0c94bbb2c48a39ffd860af62783b8a9bac0ec5e148429aeab88d85e9a526f0
+engine=pgsql workers=4 output=var/quality/test-db/pgsql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791827875_351665_227_test","actual_database":"chatom_1791827875_351665_227_test","configured_user":"chatom","select1":true}
+
+  ...........s................................................................
+  ............................................................................
+  ............................................................................
+  ...........................................s................................
+  ........................
+
+  Tests:    2 skipped, 326 passed (1680 assertions)
+  Duration: 46.09s
+  Random Order Seed: 1791827880
+
+[1A  Parallel: 4 processes
+
+engine=pgsql exit=0 seconds=47
+slowest test files (seconds, summed over their tests):
+     3.6  Forum Plugin Contract (Chatom\Forum\Tests\Contract\ForumPluginContract)::Schema two spaces up down doctor clean
+     3.3  tests/Feature/MigrationTest.php::it runs the package migrations on a fresh database
+     2.3  tests/Feature/MySqlParentGuardTest.php::it rejects raw self-parent inserts and updates while preserving parent deletion
+     1.4  tests/Unit/ForumPostVoteTest.php::it defaults absent stats to zero and preserves stored zero and null values
+     1.4  tests/Feature/SupportConfigTest.php::it allows a bounded node ceiling override and rejects zero
+     1.4  tests/Feature/ForumReauthorizeRaceTest.php::it refuses an operation whose actor is revoked after Authorize, leaving nothing with data set "dataset "cast-vote""
+     1.4  Forum Plugin Contract (Chatom\Forum\Tests\Contract\ForumPluginContract)::Plugin graph compiles
+     1.4  tests/Feature/SupportConfigTest.php::it includes the api middleware in the route stack
+     1.4  tests/Feature/SupportConfigTest.php::it adds the forum companion type to the compiled core presets
+     1.4  tests/Feature/SupportConfigTest.php::it reads the API route prefix
