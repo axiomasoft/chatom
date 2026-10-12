@@ -125,6 +125,7 @@ message.delete  persist  core.persist-delete  Chatom\Messages\Internal\Pipeline\
 message.delete  project  core.mark-retention  Chatom\Messages\Internal\Pipeline\MarkDeletedRetention
 message.delete  record  core.record-outbox  Chatom\Operations\Internal\Pipeline\Stages\RecordOutboxIntents
 message.delete  after_commit  broadcasting.publish-message-deleted  Chatom\Broadcasting\Internal\Pipeline\PublishMutation
+message.delete  after_commit  forum.mark-rerank  Chatom\Forum\Internal\Pipeline\MarkTopicNeedsRerank  [channel_types=forum_topic]
 message.delete  after_commit  forum.project-search  Chatom\Forum\Internal\Pipeline\ProjectSearchDocument  [channel_types=forum_topic]
 message.delete  after_commit  core.dispatch-events  Chatom\Operations\Internal\Pipeline\Stages\DispatchDomainEvents
 message.edit  prepare  core.resolve-document  Chatom\Messages\Internal\Pipeline\ResolveEditDocument
