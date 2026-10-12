@@ -5,15 +5,18 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
+use Chatom\ChatManager;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Contracts\SearchDriver;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 /**
  * Drives the chatom channel-search HTTP slice end-to-end against the
@@ -228,6 +231,38 @@ it('returns no hidden or pending message, as history shows none of them', functi
 
     expect(collect($response->json('data'))->pluck('id')->all())->toBe([(string) $shown->getKey()])
         ->and((string) $response->getContent())->not->toContain('hidden by a moderator')->not->toContain('held for approval');
+});
+
+it('fills the page from visible hits when an external index ranks a withheld hit first', function (): void {
+    $channel = searchChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $withheld = searchSeedMessage($channel, 'secret phrase hidden');
+    $withheld->forceFill(['status' => MessageStatus::Hidden])->save();
+    $shown = searchSeedMessage($channel, 'secret phrase shown');
+
+    $index = new class([(string) $withheld->getKey(), (string) $shown->getKey()]) implements SearchDriver
+    {
+        /** @param list<string> $ranked */
+        public function __construct(private readonly array $ranked) {}
+
+        public function indexMessage(string $channelId, string $messageId, string $body, array $meta = []): void {}
+
+        public function deleteMessage(string $messageId): void {}
+
+        public function search(string $channelId, string $query, int $limit = 20): Collection
+        {
+            return collect($this->ranked)->take($limit)->values();
+        }
+    };
+    $manager = app(ChatManager::class);
+    $resolved = new ReflectionProperty($manager, 'resolved');
+    $resolved->setValue($manager, ['search' => ['database' => $index]]);
+
+    $response = $this->getJson(
+        searchUrl('channels.search', ['channel' => $channel->getKey()]).'?q=secret+phrase&limit=1',
+        searchHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
+    )->assertOk();
+
+    expect(collect($response->json('data'))->pluck('id')->all())->toBe([(string) $shown->getKey()]);
 });
 
 // ===========================================================================

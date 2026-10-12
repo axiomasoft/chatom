@@ -50,10 +50,13 @@ final readonly class SearchService
 
         /** @var int|string $channelId Persisted channel primary key. */
         $channelId = $channel->getKey();
+        $limit = $this->limit($limit);
+        // The driver ranks before visibility is known: ask for the configured maximum and cut the page after the
+        // filter, so a withheld hit ranked first neither shortens the page nor shows in its length.
         $results = $this->manager->searchDriver($driver)->search(
             channelId: (string) $channelId,
             query: $query,
-            limit: $this->limit($limit),
+            limit: $this->pagination->maxLimit,
         );
 
         // A driver matches by ids (the database driver scans the default space's table): keep only messages of this
@@ -63,6 +66,7 @@ final readonly class SearchService
             ->filter(static fn (Message $message): bool => $message->chatomSpaceId() === $channel->chatomSpaceId()
                 && self::sameKey($message->getAttribute('channel_id'), $channelId)
                 && MessageVisibility::stream()->shows($message))
+            ->take($limit)
             ->values();
     }
 
