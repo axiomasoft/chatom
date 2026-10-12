@@ -65,12 +65,12 @@ beforeEach(function (): void {
         {
             $id = $request->header('X-Chatom-Actor');
 
-            return $id === null || $id === '' ? null : matrixActor($id);
+            return $id === null || $id === '' ? null : visibilityMatrixActor($id);
         }
 
         public function resolveById(string|int $id): ?Actor
         {
-            return matrixActor((string) $id);
+            return visibilityMatrixActor((string) $id);
         }
     };
 
@@ -80,7 +80,7 @@ beforeEach(function (): void {
     $this->freezeTime();
 });
 
-function matrixActor(string $id): Actor
+function visibilityMatrixActor(string $id): Actor
 {
     return new class($id) implements Actor
     {
@@ -110,7 +110,7 @@ function matrixActor(string $id): Actor
  *
  * @return array{space: string, channel: string, target: string, slug: string|null, flag: string|null}
  */
-function matrixWorld(string $space, string $status): array
+function visibilityMatrixWorld(string $space, string $status): array
 {
     $forum = $space === 'forum';
     $channelClass = $forum ? ForumChannel::class : Channel::class;
@@ -172,13 +172,13 @@ function matrixWorld(string $space, string $status): array
     };
 
     $world = ['space' => $space, 'channel' => (string) $channel->getKey(), 'target' => (string) $target->getKey(), 'slug' => $slug, 'flag' => $flag];
-    matrixRescore($world);
+    visibilityMatrixRescore($world);
 
     return $world;
 }
 
 /** Recompute the stored topic scores, as the rerank after a hide, restore or delete does. */
-function matrixRescore(array $world): void
+function visibilityMatrixRescore(array $world): void
 {
     if ($world['space'] === 'forum') {
         app(RecomputeTopicScoresService::class)->recompute(ForumTopic::query()->whereKey($world['channel'])->get());
@@ -186,7 +186,7 @@ function matrixRescore(array $world): void
 }
 
 /** Remove the target and every row naming it: the world in which it never existed. */
-function matrixRemoveTarget(array $world): void
+function visibilityMatrixRemoveTarget(array $world): void
 {
     $id = $world['target'];
 
@@ -205,7 +205,7 @@ function matrixRemoveTarget(array $world): void
         Message::query()->withTrashed()->whereKey($id)->forceDelete();
     }
 
-    matrixRescore($world);
+    visibilityMatrixRescore($world);
 }
 
 /**
@@ -216,7 +216,7 @@ function matrixRemoveTarget(array $world): void
  *
  * @return array<string, array{call: Closure(array, string): TestResponse, spaces: list<string>, moderation: bool, reflects?: list<string>}>
  */
-function matrixRoutes(): array
+function visibilityMatrixRoutes(): array
 {
     $both = ['default', 'forum'];
     $ask = static fn (string $method, string $route, array $parameters, array $body = []): Closure => static fn (array $w, string $actor): TestResponse => test()->json(
@@ -261,11 +261,11 @@ function matrixRoutes(): array
 
 /**
  * The chatom routes that reach no message (channel and membership writes, presence, taxonomy, topic creation,
- * subscriptions), each with the reason. With matrixRoutes() it must name every registered chatom route.
+ * subscriptions), each with the reason. With visibilityMatrixRoutes() it must name every registered chatom route.
  *
  * @return array<string, string>
  */
-function matrixRoutesWithoutMessages(): array
+function visibilityMatrixRoutesWithoutMessages(): array
 {
     return [
         'channels.store' => 'creates a channel',
@@ -292,7 +292,7 @@ function matrixRoutesWithoutMessages(): array
 }
 
 /** @return array{status: int, body: mixed, raw: string} */
-function matrixAsk(Closure $call, array $world, string $actor): array
+function visibilityMatrixAsk(Closure $call, array $world, string $actor): array
 {
     DB::beginTransaction();
 
@@ -301,13 +301,13 @@ function matrixAsk(Closure $call, array $world, string $actor): array
         $raw = (string) $response->getContent();
         $body = $raw === '' ? null : json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
 
-        return ['status' => $response->getStatusCode(), 'body' => matrixWithoutVolatile($body), 'raw' => $raw];
+        return ['status' => $response->getStatusCode(), 'body' => visibilityMatrixWithoutVolatile($body), 'raw' => $raw];
     } finally {
         DB::rollBack();
     }
 }
 
-function matrixWithoutVolatile(mixed $value): mixed
+function visibilityMatrixWithoutVolatile(mixed $value): mixed
 {
     if (! is_array($value)) {
         return $value;
@@ -315,14 +315,14 @@ function matrixWithoutVolatile(mixed $value): mixed
 
     unset($value['request_id'], $value['trace_id']);
 
-    return array_map(matrixWithoutVolatile(...), $value);
+    return array_map(visibilityMatrixWithoutVolatile(...), $value);
 }
 
 /**
  * Recovery returns every row of the stream, a withheld or deleted one as a tombstone: drop the tombstone of the target
  * after checking it carries nothing beyond its place in the stream.
  */
-function matrixWithoutTombstone(string $route, array $answer, string $target): array
+function visibilityMatrixWithoutTombstone(string $route, array $answer, string $target): array
 {
     if ($route !== 'channels.recovery' || ! is_array($answer['body']['messages'] ?? null)) {
         return $answer;
@@ -344,7 +344,7 @@ function matrixWithoutTombstone(string $route, array $answer, string $target): a
 }
 
 /** Whether MessageVisibility shows the target in $status to $viewer on a route. */
-function matrixShown(string $status, string $viewer, bool $moderation): bool
+function visibilityMatrixShown(string $status, string $viewer, bool $moderation): bool
 {
     return match ($status) {
         'visible' => $viewer !== 'outsider',
@@ -354,9 +354,9 @@ function matrixShown(string $status, string $viewer, bool $moderation): bool
 }
 
 /** @return iterable<string, array{0: string, 1: string, 2: string}> */
-function matrixCases(): iterable
+function visibilityMatrixCases(): iterable
 {
-    foreach (matrixRoutes() as $route => $definition) {
+    foreach (visibilityMatrixRoutes() as $route => $definition) {
         foreach ($definition['spaces'] as $space) {
             foreach (['visible', 'hidden', 'pending', 'deleted'] as $status) {
                 yield "{$route} in {$space}, {$status}" => [$route, $space, $status];
@@ -366,25 +366,25 @@ function matrixCases(): iterable
 }
 
 it('answers a reader the target is not shown to exactly as if it never existed', function (string $route, string $space, string $status): void {
-    $definition = matrixRoutes()[$route];
-    $world = matrixWorld($space, $status);
+    $definition = visibilityMatrixRoutes()[$route];
+    $world = visibilityMatrixWorld($space, $status);
     $present = [];
     $absent = [];
 
     foreach (MATRIX_VIEWERS as $viewer => $actor) {
-        $present[$viewer] = matrixAsk($definition['call'], $world, $actor);
+        $present[$viewer] = visibilityMatrixAsk($definition['call'], $world, $actor);
     }
 
-    matrixRemoveTarget($world);
+    visibilityMatrixRemoveTarget($world);
 
     foreach (MATRIX_VIEWERS as $viewer => $actor) {
-        $absent[$viewer] = matrixAsk($definition['call'], $world, $actor);
+        $absent[$viewer] = visibilityMatrixAsk($definition['call'], $world, $actor);
     }
 
     $reflected = [];
 
     foreach (MATRIX_VIEWERS as $viewer => $actor) {
-        if (matrixShown($status, $viewer, $definition['moderation'])) {
+        if (visibilityMatrixShown($status, $viewer, $definition['moderation'])) {
             if ([$present[$viewer]['status'], $present[$viewer]['body']] !== [$absent[$viewer]['status'], $absent[$viewer]['body']]) {
                 $reflected[] = $viewer;
             }
@@ -393,19 +393,19 @@ it('answers a reader the target is not shown to exactly as if it never existed',
         }
 
         expect($present[$viewer]['raw'])->not->toContain(MATRIX_CANARY, "{$viewer} reads the body of the {$status} target on {$route}");
-        $shown = matrixWithoutTombstone($route, $present[$viewer], $world['target']);
-        $missing = matrixWithoutTombstone($route, $absent[$viewer], $world['target']);
+        $shown = visibilityMatrixWithoutTombstone($route, $present[$viewer], $world['target']);
+        $missing = visibilityMatrixWithoutTombstone($route, $absent[$viewer], $world['target']);
         expect([$shown['status'], $shown['body']])
             ->toBe([$missing['status'], $missing['body']], "{$viewer} tells the {$status} target apart on {$route}");
     }
 
     // Not vacuous: where the route reflects the target, a reader it is shown to sees it.
-    $shownTo = array_filter(array_keys(MATRIX_VIEWERS), static fn (string $viewer): bool => matrixShown($status, $viewer, $definition['moderation']));
+    $shownTo = array_filter(array_keys(MATRIX_VIEWERS), static fn (string $viewer): bool => visibilityMatrixShown($status, $viewer, $definition['moderation']));
 
     if ($shownTo !== [] && in_array($space, $definition['reflects'] ?? $definition['spaces'], true)) {
         expect($reflected)->not->toBe([], "no reader shown the {$status} target sees it on {$route}");
     }
-})->with(matrixCases());
+})->with(visibilityMatrixCases());
 
 it('covers every registered chatom route, in the matrix or as a route that reaches no message', function (): void {
     $registered = [];
@@ -419,8 +419,8 @@ it('covers every registered chatom route, in the matrix or as a route that reach
     }
 
     $covered = array_merge(
-        array_map(static fn (string $key): string => explode(' ', $key)[0], array_keys(matrixRoutes())),
-        array_keys(matrixRoutesWithoutMessages()),
+        array_map(static fn (string $key): string => explode(' ', $key)[0], array_keys(visibilityMatrixRoutes())),
+        array_keys(visibilityMatrixRoutesWithoutMessages()),
     );
     sort($registered);
     $covered = array_values(array_unique($covered));
@@ -430,7 +430,7 @@ it('covers every registered chatom route, in the matrix or as a route that reach
 });
 
 it('keeps reply_to_id and parent_id structural: a visible reply names a withheld target, which answers like a missing one', function (string $status): void {
-    $world = matrixWorld('default', $status);
+    $world = visibilityMatrixWorld('default', $status);
     $reply = Message::query()->create([
         'channel_id' => $world['channel'], 'sender_type' => 'user', 'sender_id' => MATRIX_MEMBER,
         'type' => MessageType::Regular, 'status' => MessageStatus::Sent, 'body' => 'a reply',
@@ -443,7 +443,7 @@ it('keeps reply_to_id and parent_id structural: a visible reply names a withheld
     $show = static function (string $id) use ($headers): array {
         $response = test()->getJson(route('chatom.messages.show', ['message' => $id]), $headers);
 
-        return [$response->status(), matrixWithoutVolatile(json_decode(str_replace($id, '<id>', (string) $response->getContent()), true))];
+        return [$response->status(), visibilityMatrixWithoutVolatile(json_decode(str_replace($id, '<id>', (string) $response->getContent()), true))];
     };
     $target = $show($world['target']);
 
