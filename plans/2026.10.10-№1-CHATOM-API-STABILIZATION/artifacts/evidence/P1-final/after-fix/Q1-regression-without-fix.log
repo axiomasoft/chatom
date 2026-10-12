@@ -1,0 +1,1 @@
+Q1 attempt reverted: an in-transaction mark on delete needs the channel id in Phase::Project, which only internal types (DeleteMessageInput, OperationCommand) expose; forum may not import them (R6/L3 arch gates). Needs a public fact: amendment D#, registered in C9. Previous red/green run of the attempted test is not evidence of a shipped fix.
