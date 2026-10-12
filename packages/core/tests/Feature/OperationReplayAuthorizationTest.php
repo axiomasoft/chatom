@@ -13,6 +13,7 @@ use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\DeleteScope;
+use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
@@ -85,6 +86,26 @@ it('does not disclose a soft-deleted message and does not restore it', function 
         ->and(Message::query()->count())->toBe(0)
         ->and(IdempotencyReceipt::query()->count())->toBe(1);
 });
+
+it('replays a hidden or pending message content-free and as sent, like the original answer', function (MessageStatus $status): void {
+    $sender = replayActor('a66304e6-b54e-47f0-ba31-897fcb5d783a');
+    $channel = replayChannel($sender);
+    $payload = replaySend($channel, $sender, 'withheld-body', 'replay-'.$status->value);
+    $first = app(MessageService::class)->send($payload);
+
+    Message::query()->whereKey($first->getKey())->update(['status' => $status]);
+
+    $replay = app(MessageService::class)->send($payload);
+
+    expect((string) $replay->getKey())->toBe((string) $first->getKey())
+        ->and($replay->body)->toBeNull()
+        ->and($replay->content)->toBeNull()
+        ->and($replay->extra_data)->toBeNull()
+        ->and($replay->status)->toBe(MessageStatus::Sent)
+        ->and(Message::query()->whereKey($first->getKey())->value('body'))->toBe('withheld-body')
+        ->and(Message::query()->whereKey($first->getKey())->value('status'))->toBe($status)
+        ->and(IdempotencyReceipt::query()->count())->toBe(1);
+})->with([MessageStatus::Hidden, MessageStatus::Pending]);
 
 it('withholds the body after delete-for-self and delete-for-everyone', function (DeleteScope $scope): void {
     $sender = replayActor($scope === DeleteScope::SelfOnly
