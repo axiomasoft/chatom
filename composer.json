@@ -95,11 +95,11 @@
         "test": [
             "Composer\\Config::disableProcessTimeout",
             "@composer --working-dir=tools/bc-check install --no-interaction --no-progress --quiet",
-            "@php -d memory_limit=1G vendor/bin/pest --parallel --processes=8"
+            "@php -d memory_limit=1G vendor/bin/pest --parallel --processes=8 --passthru-php=\"'-d' 'memory_limit=1G'\""
         ],
         "test:unit": "CHATOM_TEST_SUITE=Unit bash scripts/test-packages.sh",
         "test:feature": "CHATOM_TEST_SUITE=Feature bash scripts/test-packages.sh",
-        "test:arch": "vendor/bin/pest --testsuite=Arch",
+        "test:arch": "@php -d memory_limit=1G vendor/bin/pest --testsuite=Arch",
         "test:docs-claims": "php scripts/docs-claim-gate.php",
         "docs:sync": "@php scripts/docs/sync-package-docs.php",
         "docs:commands": "@php scripts/docs/generate-commands-reference.php",
