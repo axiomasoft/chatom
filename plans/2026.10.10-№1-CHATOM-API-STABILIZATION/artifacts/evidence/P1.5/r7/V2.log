@@ -1,0 +1,131 @@
+
+   PASS  Tests\Golden\RestGoldenTest
+  ✓ it every route has golden coverage                                   0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.reads.store.suc… 0.24s  
+  ✓ it preserves the REST contract with dataset "chatom.forum.flags.res… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.channels.member… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.presence.heartb… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.channels.archiv… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.typing.start.er… 0.20s  
+  ✓ it preserves the REST contract with dataset "chatom.messages.destro… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.channels.show.s… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.messages.update… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.forum.topics.st… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.forum.topics.in… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.messages.destro… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.channels.update… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.typing.stop.err… 0.20s  
+  ✓ it preserves the REST contract with dataset "chatom.forum.subscript… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.channels.index.… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.messages.store.… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.nodes.actions.s… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.forum.topics.re… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.forum.messages.… 0.20s  
+  ✓ it preserves the REST contract with dataset "chatom.forum.tags.inde… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.forum.messages.… 0.23s  
+  ✓ it preserves the REST contract with dataset "chatom.forum.messages.… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.reads.unread.su… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.forum.messages.… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.reactions.store… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.messages.store.… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.forum.search.su… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.forum.messages.… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.channels.search… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.forum.messages.… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.channels.member… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.channels.unarch… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.forum.messages.… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.forum.subscript… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.presence.online… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.forum.topics.re… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.presence.heartb… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.typing.stop.suc… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.pins.store.erro… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.channels.store.… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.forum.topics.ac… 0.23s  
+  ✓ it preserves the REST contract with dataset "chatom.forum.messages.… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.channels.destro… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.pins.destroy.er… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.channels.recove… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.reads.store.err… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.reactions.destr… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.messages.update… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.channels.pins.s… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.forum.categorie… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.typing.start.su… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.channels.attach… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.reactions.destr… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.forum.flags.res… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.channels.member… 0.23s  
+  ✓ it preserves the REST contract with dataset "chatom.reactions.store… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.channels.update… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.pins.store.succ… 0.23s  
+  ✓ it preserves the REST contract with dataset "chatom.messages.index.… 0.23s  
+  ✓ it preserves the REST contract with dataset "chatom.channels.destro… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.forum.subscript… 0.23s  
+  ✓ it preserves the REST contract with dataset "chatom.forum.subscript… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.forum.subscript… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.channels.member… 0.23s  
+  ✓ it preserves the REST contract with dataset "chatom.channels.archiv… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.forum.topics.sh… 0.23s  
+  ✓ it preserves the REST contract with dataset "chatom.mentions.index.… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.forum.topics.ac… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.forum.topics.fl… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.channels.store.… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.messages.show.s… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.channels.unarch… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.forum.subscript… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.forum.subscript… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.nodes.actions.e… 0.21s  
+  ✓ it preserves the REST contract with dataset "chatom.pins.destroy.su… 0.22s  
+  ✓ it preserves the REST contract with dataset "chatom.forum.topics.st… 0.24s  
+
+   PASS  Tests\Integration\HttpAccessLayerTest
+  ✓ it 404s show for a non-member, like a missing channel                0.17s  
+  ✓ it lets a member post a message: 201 with the MessageResource shape  0.15s  
+  ✓ it 422s creating a channel without a type (FormRequest validation)   0.15s  
+  ✓ it marks a channel read and returns the unread count                 0.15s  
+  ✓ it shows a single channel for a member: 200                          0.15s  
+  ✓ it 404s a message route against an unknown message                   0.15s  
+  ✓ it 404s a non-member posting to a private channel, like a missing o… 0.15s  
+  ✓ it 422s a parent with threads_disabled when the channel type has no… 0.15s  
+  ✓ it 422s a reply or parent that is not a message of the channel with… 0.15s  
+  ✓ it 422s a reply or parent that is not a message of the channel with… 0.15s  
+  ✓ it 422s a reply or parent that is not a message of the channel with… 0.15s  
+  ✓ it 422s a reply or parent that is not a message of the channel with… 0.15s  
+  ✓ it 422s a reply or parent that is not a message of the channel with… 0.15s  
+  ✓ it 422s a reply or parent that is not a message of the channel with… 0.16s  
+  ✓ it 401s a write route too when no actor can be resolved              0.16s  
+  ✓ it responds on a protected route for a resolved actor (channels ind… 0.15s  
+  ✓ it 404s marking read in a private channel the actor is not in        0.15s  
+  ✓ it records a presence heartbeat and lists the actor online in a cha… 0.15s  
+  ✓ it adds and removes a member through the channel members routes      0.16s  
+  ✓ it accepts a structured message-document and returns it on the Mess… 0.15s  
+  ✓ it indexes only the channels the actor belongs to                    0.16s  
+  ✓ it registers the chatom.* route names under the configured prefix    0.15s  
+  ✓ it creates a channel: 201 with the ChannelResource shape and the ac… 0.15s  
+  ✓ it adds a reaction: 201 with the ReactionResource shape and refresh… 0.15s  
+  ✓ it requires a channel revision and rejects a stale channel update    0.15s  
+  ✓ it 429s a too-soon second send under slow mode, with a Retry-After…  0.16s  
+  ✓ it starts and stops typing for a member: 204                         0.15s  
+  ✓ it 404s a request against an unknown channel                         0.15s  
+  ✓ it 413s an attachment over the configured size limit                 0.15s  
+  ✓ it 401s a protected route when no actor can be resolved              0.15s  
+  ✓ it removes a reaction (idempotent): 204                              0.15s  
+  ✓ it 403s a reaction in a type where reactions are disabled (support)  0.15s  
+  ✓ it updates a channel for a privileged actor: 200                     0.15s  
+  ✓ it archives and unarchives a channel for the owner                   0.16s  
+  ✓ it does not leak internal columns in the MessageResource             0.15s  
+  ✓ it 422s a message-document that fails the write-boundary node allow… 0.15s  
+  ✓ it 422s a send with neither body nor attachments (FormRequest valid… 0.15s  
+  ✓ it 422s a reaction with no emoji (FormRequest validation)            0.15s  
+  ✓ it does not leak internal columns in the ChannelResource             0.15s  
+  ✓ it 403s a channel update for a plain member without the grant        0.15s  
+  ✓ it reports the unread count via the unread route                     0.15s  
+  ✓ it threads a reply onto a message of the same channel                0.16s  
+  ✓ it soft-deletes a channel for the owner                              0.15s  
+
+  Tests:    122 passed (1466 assertions)
+  Duration: 23.76s
+  Random Order Seed: 1791782395
+

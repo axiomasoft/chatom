@@ -1,0 +1,104 @@
+Own network ID: a4c23c93a09d3e7536e55275abbbd1455efd549e44d9e4820252ad3fae749bbb; own container IDs: 11bfb6a261bdbd6cdce7097a7143acc6f0ff08d46d4826483d53a741da7c051f 922d6ec86a559a621e72c36af0916dd4d831aa3bebdeaf2274d157e615c75d66
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791782462_1362870_9198_test","actual_database":"chatom_1791782462_1362870_9198_test","configured_user":"chatom","select1":true}
+
+   PASS  Tests\Integration\Security\VisibilityOracleTest
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.53s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.04s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.05s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.05s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.07s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.05s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.07s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.04s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.06s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.06s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.05s  
+  ✓ it answers a pending or hidden post to a member who may not moderat… 0.04s  
+  ✓ it answers a subscription to a topic whose channel is deleted like…  0.04s  
+  ✓ it searches a channel of another space in that space only, never in… 0.05s  
+  ✓ it lists no subscription to a topic its member may no longer open    0.06s  
+  ✓ it lets a moderator act on a hidden post: flag, restore              0.15s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.12s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.05s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.04s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.04s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.04s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.05s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.05s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.07s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.08s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.05s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.06s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.06s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.05s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.05s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.04s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.04s  
+  ✓ it does not reveal a private channel through a channel of the same…  0.05s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.05s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.05s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.05s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.05s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.05s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.04s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.05s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.04s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.04s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.05s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.05s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.05s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.05s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.05s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.07s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.06s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.06s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.06s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.05s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.06s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.04s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.05s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.06s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.05s  
+  ✓ it answers an invisible resource exactly like a missing one with da… 0.05s  
+  ✓ it renders a mention with the message of its own space, never a pri… 0.04s  
+  ✓ it keeps 403 for a visible channel whose action the actor lacks wit… 0.04s  
+  ✓ it keeps 403 for a visible channel whose action the actor lacks wit… 0.05s  
+  ✓ it keeps 403 for a visible channel whose action the actor lacks wit… 0.06s  
+  ✓ it answers an invisible forum topic, post or flag exactly like a mi… 0.05s  
+  ✓ it answers an invisible forum topic, post or flag exactly like a mi… 0.04s  
+  ✓ it answers an invisible forum topic, post or flag exactly like a mi… 0.04s  
+  ✓ it answers an invisible forum topic, post or flag exactly like a mi… 0.06s  
+  ✓ it answers an invisible forum topic, post or flag exactly like a mi… 0.07s  
+  ✓ it answers an invisible forum topic, post or flag exactly like a mi… 0.04s  
+  ✓ it answers an invisible forum topic, post or flag exactly like a mi… 0.04s  
+  ✓ it answers an invisible forum topic, post or flag exactly like a mi… 0.04s  
+  ✓ it answers an invisible forum topic, post or flag exactly like a mi… 0.04s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.05s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.05s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.05s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.04s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.05s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.06s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.05s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.04s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.05s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.05s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.07s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.04s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.06s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.04s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.05s  
+  ✓ it answers a pending or hidden message to its own author in its cha… 0.05s  
+  ✓ it lists no forum topic and no mention of a deleted channel          0.07s  
+  ✓ it answers an upload to an invisible channel exactly like one to a…  0.05s  
+  ✓ it answers a forum topic or flag whose channel is deleted exactly l… 0.05s  
+  ✓ it answers a forum topic or flag whose channel is deleted exactly l… 0.05s  
+  ✓ it answers a forum topic or flag whose channel is deleted exactly l… 0.06s  
+  ✓ it answers a forum topic or flag whose channel is deleted exactly l… 0.06s  
+  ✓ it answers a forum topic or flag whose channel is deleted exactly l… 0.06s  
+  ✓ it lists no forum topic its viewer may not open                      0.04s  
+
+  Tests:    95 passed (252 assertions)
+  Duration: 5.53s
+  Random Order Seed: 1791782470
+
