@@ -10,7 +10,7 @@ use Chatom\Forum\Search\Internal\Data\ForumSearchQuery;
 use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTopicTag;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
-use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\MessageVisibility;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Database\Eloquent\Builder;
@@ -132,7 +132,7 @@ final readonly class ForumSearchReadRepository
         $this->applyScope(builder: $builder, query: $query);
         $this->applyTerm(builder: $builder, term: $query->term);
         $this->applyFacets(builder: $builder, query: $query);
-        $this->applyVisibility(builder: $builder, includeHidden: $query->includeHidden);
+        $this->applyVisibility(builder: $builder, visibility: $query->visibility);
 
         return $builder;
     }
@@ -260,13 +260,10 @@ final readonly class ForumSearchReadRepository
         if ($query->solved !== null) {
             $accepted = "{$topics}.accepted_message_id";
             $messages = $this->spaceTable('messages');
-            $hidden = $this->hiddenStatuses();
-            $includeHidden = $query->includeHidden;
-            $shown = function (\Illuminate\Database\Query\Builder $sub) use ($messages, $accepted, $hidden, $includeHidden): void {
-                $sub->from($messages, 'accepted_post')
-                    ->whereColumn('accepted_post.id', $accepted)
-                    ->whereNull('accepted_post.deleted_at')
-                    ->unless($includeHidden, fn ($q) => $q->whereNotIn('accepted_post.status', $hidden));
+            $visibility = $query->visibility;
+            $shown = static function (\Illuminate\Database\Query\Builder $sub) use ($messages, $accepted, $visibility): void {
+                $sub->from($messages, 'accepted_post')->whereColumn('accepted_post.id', $accepted);
+                $visibility->constrain($sub, 'accepted_post');
             };
 
             $query->solved
@@ -289,47 +286,22 @@ final readonly class ForumSearchReadRepository
     }
 
     /**
-     * Exclude the hidden-from-stream posts (Hidden AND the approval-held Pending) for a
-     * non-moderator, keep them for a moderator — consistent with the topic post list
-     * (ForumPostReadRepository). The status lives on the live message, not the projection
-     * (the projection is not re-driven on a status flip), so the gate JOINS the forum
-     * space's messages table and filters status there. The join is equality-joined on
-     * message_id, so it never fans out; the SELECT (document columns + the topic alias)
-     * is fixed in applyTopicJoin so hydration stays on the search-document model and the
-     * cursor key never changes.
+     * Keep only the posts $visibility shows: the live message, not the projection, holds
+     * the status and the deletion (the projection is not re-driven on a status flip), so
+     * the gate JOINS the forum space's messages table and narrows there. The join is
+     * equality-joined on message_id, so it never fans out; the SELECT (document columns +
+     * the topic alias) is fixed in applyTopicJoin so hydration stays on the
+     * search-document model and the cursor key never changes.
      *
      * @param  Builder<ForumSearchDocument>  $builder
      */
-    private function applyVisibility(Builder $builder, bool $includeHidden): void
+    private function applyVisibility(Builder $builder, MessageVisibility $visibility): void
     {
         $document = (new ForumSearchDocument)->getTable();
         $messages = $this->spaceTable('messages');
 
         $builder->join($messages, "{$messages}.id", '=', "{$document}.message_id");
-
-        if ($includeHidden) {
-            return;
-        }
-
-        $builder->whereNotIn("{$messages}.status", $this->hiddenStatuses());
-    }
-
-    /**
-     * The message statuses withheld from the public stream — derived from
-     * MessageStatus::isHiddenFromStream so a new moderation-gate status is excluded by
-     * construction.
-     *
-     * @return array<int, string>
-     */
-    private function hiddenStatuses(): array
-    {
-        return array_values(array_map(
-            static fn (MessageStatus $status): string => $status->value,
-            array_filter(
-                MessageStatus::cases(),
-                static fn (MessageStatus $status): bool => $status->isHiddenFromStream(),
-            ),
-        ));
+        $visibility->constrain($builder, $messages);
     }
 
     /**

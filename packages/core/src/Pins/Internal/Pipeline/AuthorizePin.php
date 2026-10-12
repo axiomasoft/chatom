@@ -13,6 +13,7 @@ use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
+use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
 use Chatom\Operations\Pipeline\OperationContext;
@@ -37,7 +38,9 @@ final readonly class AuthorizePin implements Stage
         $message = $locked === null ? $this->messages->findWithTrashed(id: $input->messageId, space: $input->space) : $locked->message;
         $member = $locked === null ? $this->authorization->memberOf(channelId: $input->channelId, userId: resolve(ActorDirectory::class)->refOf($input->actor), space: $input->space) : $locked->member;
 
+        // A message the stream does not show (deleted, pending, hidden) is neither pinned nor unpinned, checked again under lock.
         if ($message instanceof Message && Values::string($message->getAttribute('channel_id')) === Values::string($channel->getKey())
+            && MessageVisibility::stream()->shows($message)
             && $member instanceof ChannelMember && $member->left_at === null
             && $this->authorization->allows(member: $member, action: ChannelAction::PinMessage, channelType: Values::string($channel->getAttribute('type')))) {
             $this->authorization->assertNotArchived($channel);

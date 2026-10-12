@@ -12,6 +12,7 @@ use Chatom\Forum\Moderation\Internal\Persistence\ForumFlagStoreRepository;
 use Chatom\Forum\Moderation\Internal\Services\ForumModerationAuthorization;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
+use Chatom\Messages\MessageVisibility;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Illuminate\Validation\ValidationException;
@@ -37,7 +38,7 @@ final readonly class PersistFlagPost implements Stage
         // Again right before the write by the post's key: no stage after Reauthorize retargets the flag.
         $this->guard->assertInChannel($context, $command->message, 'channel_id', $command->channel);
         // Re-read under lock: a post deleted since the route resolved it is gone, a withheld one is flaggable only by a moderator.
-        $this->guard->lockShownPost($command->message, seesWithheld: $this->authorization->canModerate(channel: $command->channel, actor: $command->flagger, locked: true));
+        $this->guard->lockShownPost($command->message, MessageVisibility::decided($this->authorization->canModerate(channel: $command->channel, actor: $command->flagger, locked: true)));
 
         if (! $this->topics->findByChannelId(StoredValue::string($command->channel->getKey())) instanceof ForumTopic) {
             throw ValidationException::withMessages([

@@ -8,10 +8,10 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Configuration\Data\PaginationLimits;
-use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Enums\MessageTransitionCode;
 use Chatom\Messages\Internal\Enums\PositionSource;
+use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Data\MessageTransitionContext;
 use Chatom\Operations\Internal\Data\MessageTransitionResult;
@@ -275,11 +275,9 @@ final readonly class EloquentMessageRepository implements MessageRepository
         $model = $this->query(space: $space);
         $resolvedSpace = $this->spaces->get($space ?? 'default');
 
-        $query = $model->newQuery()
-            ->where('channel_id', $channelId)
-            ->whereNotIn('status', [MessageStatus::Pending->value, MessageStatus::Hidden->value])
-            ->orderByDesc('position')
-            ->orderByDesc($model->getKeyName());
+        $query = $model->newQuery()->where('channel_id', $channelId);
+        MessageVisibility::stream()->constrain($query);
+        $query->orderByDesc('position')->orderByDesc($model->getKeyName());
 
         $query->with(resolve(PluginContributions::class)->messageEagerLoads($resolvedSpace));
         $decoded = $cursor !== null ? Cursor::fromEncoded($cursor) : null;
@@ -319,12 +317,10 @@ final readonly class EloquentMessageRepository implements MessageRepository
     {
         $model = $this->query(space: $space);
 
-        return $model->newQuery()
-            ->where('channel_id', $channelId)
-            ->whereNotIn('status', [MessageStatus::Pending->value, MessageStatus::Hidden->value])
-            ->orderByDesc('position')
-            ->orderByDesc($model->getKeyName())
-            ->first();
+        $query = $model->newQuery()->where('channel_id', $channelId);
+        MessageVisibility::stream()->constrain($query);
+
+        return $query->orderByDesc('position')->orderByDesc($model->getKeyName())->first();
     }
 
     public function countUnread(
@@ -335,12 +331,13 @@ final readonly class EloquentMessageRepository implements MessageRepository
     ): int {
         $model = $this->query(space: $space);
 
-        return $model->newQuery()
+        $query = $model->newQuery()
             ->where('channel_id', $channelId)
             ->where(fn ($query) => $query->where('sender_type', '!=', $readerId->type)->orWhere('sender_id', '!=', $readerId->id))
-            ->where('silent', false)
-            ->whereNotIn('status', [MessageStatus::Pending->value, MessageStatus::Hidden->value])
-            ->toBase()->where('position_source', PositionSource::Commit->value)
+            ->where('silent', false);
+        MessageVisibility::stream()->constrain($query);
+
+        return $query->toBase()->where('position_source', PositionSource::Commit->value)
             ->when($afterPosition !== null, function ($query) use ($afterPosition): void {
                 $query->where('position', '>', $afterPosition);
             })

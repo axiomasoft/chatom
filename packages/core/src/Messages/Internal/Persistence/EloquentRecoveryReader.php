@@ -15,6 +15,7 @@ use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Internal\Contracts\RecoveryReader;
+use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Pins\Models\Pin;
 use Chatom\Reactions\Models\Reaction;
@@ -136,13 +137,12 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
                 ],
             )->values()->all();
 
+        $shown = $connection->table($space->table('messages'))->select($messageModel->getKeyName())->where('channel_id', $channelId);
+        MessageVisibility::stream()->constrain($shown);
         $pins = $space->featureEnabled('pins')
             ? $connection->table($space->table('pins'))->where('channel_id', $channelId)
                 // A pin of a deleted, pending or hidden message is absent, as from the channel's pins list.
-                ->whereIn('message_id', $connection->table($space->table('messages'))->select($messageModel->getKeyName())
-                    ->where('channel_id', $channelId)
-                    ->whereNull($messageModel->getDeletedAtColumn())
-                    ->whereNotIn('status', [MessageStatus::Pending->value, MessageStatus::Hidden->value]))
+                ->whereIn('message_id', $shown)
                 ->get()->map(
                     fn (object $row): array => [
                         'id' => Values::string($row->id),
@@ -239,8 +239,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
         $deleted = $message->trashed();
         $rawStatus = $message->getAttribute('status');
         $status = $rawStatus instanceof MessageStatus ? $rawStatus : MessageStatus::tryFrom(Values::string($rawStatus));
-        $hidden = $status instanceof MessageStatus && $status->isHiddenFromStream();
-        $visible = ! $deleted && ! $hidden;
+        $visible = MessageVisibility::stream()->shows($message);
         $sender = ActorRef::of(Values::string($message->sender_type), Values::string($message->sender_id));
 
         return [

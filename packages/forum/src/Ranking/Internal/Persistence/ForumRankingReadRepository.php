@@ -10,7 +10,7 @@ use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Ranking\Internal\Data\TopicSignal;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
-use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\MessageVisibility;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
@@ -31,9 +31,6 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final readonly class ForumRankingReadRepository
 {
-    /** The statuses withheld from the stream (MessageStatus::isHiddenFromStream): they score for no viewer. */
-    private const array WITHHELD = [MessageStatus::Pending->value, MessageStatus::Hidden->value];
-
     public function __construct(private ForumSettings $forumSettings) {}
 
     /**
@@ -130,11 +127,10 @@ final readonly class ForumRankingReadRepository
 
         $visible = [];
 
-        foreach ($this->spaceConnection()->table($this->spaceTable('messages'))
-            ->whereIn('id', $messageIds)
-            ->whereNull('deleted_at')
-            ->whereNotIn('status', self::WITHHELD)
-            ->pluck('id') as $id) {
+        $query = $this->spaceConnection()->table($this->spaceTable('messages'))->whereIn('id', $messageIds);
+        MessageVisibility::stream()->constrain($query);
+
+        foreach ($query->pluck('id') as $id) {
             $visible[] = StoredValue::string($id);
         }
 
@@ -154,11 +150,11 @@ final readonly class ForumRankingReadRepository
         $messages = $this->spaceTable('messages');
         $stats = (new ForumMessageVoteStat)->getTable();
 
-        $rows = ForumMessageVoteStat::query()
+        $query = ForumMessageVoteStat::query()
             ->join($messages, "{$messages}.id", '=', "{$stats}.message_id")
-            ->whereIn("{$messages}.channel_id", $channelIds)
-            ->whereNull("{$messages}.deleted_at")
-            ->whereNotIn("{$messages}.status", self::WITHHELD)
+            ->whereIn("{$messages}.channel_id", $channelIds);
+        MessageVisibility::stream()->constrain($query, $messages);
+        $rows = $query
             ->groupBy("{$messages}.channel_id")
             ->toBase()
             ->select("{$messages}.channel_id as channel_id")
@@ -184,10 +180,9 @@ final readonly class ForumRankingReadRepository
      */
     private function replyCountByChannel(array $channelIds): array
     {
-        $rows = $this->spaceConnection()->table($this->spaceTable('messages'))
-            ->whereIn('channel_id', $channelIds)
-            ->whereNull('deleted_at')
-            ->whereNotIn('status', self::WITHHELD)
+        $query = $this->spaceConnection()->table($this->spaceTable('messages'))->whereIn('channel_id', $channelIds);
+        MessageVisibility::stream()->constrain($query);
+        $rows = $query
             ->groupBy('channel_id')
             ->selectRaw('channel_id, COUNT(*) as post_count')
             ->pluck('post_count', 'channel_id');

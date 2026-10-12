@@ -10,7 +10,7 @@ use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Mentions\Internal\Contracts\MentionRepository;
 use Chatom\Mentions\Models\Mention;
-use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
@@ -99,8 +99,10 @@ final readonly class EloquentMentionRepository implements MentionRepository
         $message = new $messageClass;
         $channel = new $channelClass;
 
-        return $message->newQuery()->select($message->getKeyName())
-            ->whereNotIn('status', [MessageStatus::Pending->value, MessageStatus::Hidden->value])
+        $visible = $message->newQuery()->select($message->getKeyName());
+        MessageVisibility::stream()->constrain($visible);
+
+        return $visible
             ->whereIn(
                 'channel_id',
                 $channelIds ?? (new $memberClass)->newQuery()->select('channel_id')

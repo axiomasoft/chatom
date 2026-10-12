@@ -13,7 +13,6 @@ use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
 use Chatom\Forum\Internal\Services\ForumOperations;
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumPostReadRepository;
-use Chatom\Forum\Moderation\Internal\Services\ForumModerationAuthorization;
 use Chatom\Forum\Ranking\Internal\Enums\ForumFeedSort;
 use Chatom\Forum\ReadState\Internal\Http\Resources\ForumTopicViewerState;
 use Chatom\Forum\ReadState\Internal\Persistence\ForumReadStateReadRepository;
@@ -38,6 +37,7 @@ use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\FindMessages;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Http\Resources\MessageResource;
+use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\ViewerProjection;
 use Chatom\Spaces\Data\SpaceId;
@@ -72,7 +72,6 @@ final class ForumTopicController extends HttpController
         private readonly ForumVoteReadRepository $votes,
         private readonly ForumReadStateReadRepository $readState,
         private readonly ForumPostReadRepository $posts,
-        private readonly ForumModerationAuthorization $moderation,
         private readonly Messages $messageViews,
         private readonly ForumTopicWithheldPointers $withheldPointers,
     ) {}
@@ -204,9 +203,7 @@ final class ForumTopicController extends HttpController
         // for review); a non-moderator's page excludes them. This is a ROW filter over the
         // SAME cursor key core uses (created_at + id), so paging stays stable per viewer —
         // a hidden post simply drops out, the cursor never shifts.
-        $canModerate = $this->moderation->canModerate(channel: $channel, actor: $actor);
-
-        $posts = $this->resolvePosts($request, $channel, includeHidden: $canModerate);
+        $posts = $this->resolvePosts($request, $channel, MessageVisibility::forViewer($actor, $channel));
 
         $space = $this->space($request);
 
@@ -316,9 +313,8 @@ final class ForumTopicController extends HttpController
     }
 
     /**
-     * Resolve the topic's post page (read): flat sequence order via the forum's
-     * visibility-aware post history — core's cursor-paginated channel history plus the
-     * moderation status filter (Hidden posts excluded for a non-moderator, kept for a
+     * Resolve the topic's post page (read): flat sequence order via the forum's post
+     * history, narrowed to the posts $visibility shows (withheld posts only for a
      * moderator). The cursor KEY is unchanged from core (created_at + id), so hiding a
      * post filters ROWS without shifting the paging key.
      *
@@ -330,11 +326,11 @@ final class ForumTopicController extends HttpController
      *
      * @return CursorPaginator<int, Message>
      */
-    private function resolvePosts(Request $request, Channel $channel, bool $includeHidden): CursorPaginator
+    private function resolvePosts(Request $request, Channel $channel, MessageVisibility $visibility): CursorPaginator
     {
         return $this->posts->history(
             channelId: StoredValue::string($channel->getKey()),
-            includeHidden: $includeHidden,
+            visibility: $visibility,
             cursor: $this->cursor($request, $this->listScope($request, 'forum-posts', StoredValue::string($channel->getKey()))),
             limit: $this->paginationLimit($request) ?? 50,
             space: $this->space($request),

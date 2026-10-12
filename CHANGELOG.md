@@ -73,6 +73,17 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   skip deleted, pending and hidden posts, and a withheld accepted answer earns no bonus; hiding, restoring and
   deleting a post now flag the topic for the next rerank (was: only a new post, a vote or an accept did).
   `GET forum/search?solved=` treats a topic whose accepted post is deleted, pending or hidden as unsolved.
+  Every read follows one rule, the new SPI class `Chatom\Messages\MessageVisibility` (`stream()`, `forViewer()`,
+  `constrain()`, `shows()`): `GET forum/search` no longer returns a deleted post whose search document remains, the
+  moderator flag queue (`GET forum/topics/{slug}/flags`) omits flags of deleted posts, and resolving the flag of a
+  pending or hidden post answers a caller who cannot moderate its channel with the `404` of a missing flag (was `403`).
+  `ResolvesChatomHttp::visibleMessageOrFail()` takes `bool $moderation` instead of a `?Closure $seesWithheld`; a
+  moderator is a member granted `delete_any_message` on the channel.
+- **core:** **Breaking behavior:** a pending or hidden message is no target of a content operation through any entry
+  point, the PHP API included: `Messages::edit()` fails with `MessageNotFoundException`, `Reactions::add()`/`remove()`,
+  `Pins::pin()`/`unpin()` and `Documents::act()` are refused, so no body, reaction or node state of a withheld
+  message fans out to the channel or the outbox. The check is repeated on the locked row, so a hide committed while a
+  request is in flight holds. Deleting a withheld message stays possible.
 
 ### Security
 

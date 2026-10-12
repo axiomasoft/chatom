@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Repair\Internal\Services;
 
-use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Internal\Enums\PositionSource;
+use Chatom\Messages\MessageVisibility;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
 use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
@@ -87,21 +87,13 @@ final readonly class ActivityRebuilder implements ProjectionRebuilder
 
     private function latest(Space $space, string $channelId): ?object
     {
-        $messages = $space->table('messages');
         $query = $this->transactions->connection($space->spaceId())
-            ->table($messages)
+            ->table($space->table('messages'))
             ->where('channel_id', $channelId)
-            ->where('position_source', PositionSource::Commit->value)
-            ->whereNotIn('status', [MessageStatus::Pending->value, MessageStatus::Hidden->value])
-            ->orderByDesc('position')
-            ->orderByDesc('id');
+            ->where('position_source', PositionSource::Commit->value);
+        // Channel activity is shared by every member: the latest message the stream shows.
+        MessageVisibility::stream()->constrain($query);
 
-        $schema = $this->transactions->schema($space->spaceId());
-
-        if ($schema->hasColumn($messages, 'deleted_at')) {
-            $query->whereNull('deleted_at');
-        }
-
-        return $query->first(['id', 'created_at']);
+        return $query->orderByDesc('position')->orderByDesc('id')->first(['id', 'created_at']);
     }
 }

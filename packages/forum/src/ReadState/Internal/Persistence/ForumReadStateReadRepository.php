@@ -12,7 +12,7 @@ use Chatom\Forum\ReadState\Internal\Models\ForumTopicUserState;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionLevel;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
 use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
-use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\MessageVisibility;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
@@ -37,9 +37,6 @@ use Illuminate\Database\Query\Builder;
  */
 final readonly class ForumReadStateReadRepository
 {
-    /** The statuses withheld from the stream (MessageStatus::isHiddenFromStream), counted for no viewer. */
-    private const array WITHHELD = [MessageStatus::Pending->value, MessageStatus::Hidden->value];
-
     public function __construct(private ForumSettings $forumSettings) {}
 
     /**
@@ -58,11 +55,9 @@ final readonly class ForumReadStateReadRepository
 
         $messages = $this->spaceTable('messages');
 
-        $target = $this->spaceConnection()->table($messages)
+        $target = $this->shown($this->spaceConnection()->table($messages))
             ->where('id', $messageId)
             ->where('channel_id', $channelId)
-            ->whereNull('deleted_at')
-            ->whereNotIn('status', self::WITHHELD)
             ->first(['created_at', 'id']);
 
         if ($target === null) {
@@ -71,10 +66,8 @@ final readonly class ForumReadStateReadRepository
 
         // Ordinal = count of visible posts at or before the target in flat order.
         // The (created_at, id) tuple comparison matches the render sort and is stable.
-        $ordinal = $this->spaceConnection()->table($messages)
+        $ordinal = $this->shown($this->spaceConnection()->table($messages))
             ->where('channel_id', $channelId)
-            ->whereNull('deleted_at')
-            ->whereNotIn('status', self::WITHHELD)
             ->where(function (Builder $query) use ($target): void {
                 $query->where('created_at', '<', $target->created_at)
                     ->orWhere(function (Builder $tie) use ($target): void {
@@ -93,10 +86,8 @@ final readonly class ForumReadStateReadRepository
      */
     public function latestPostNumber(string $channelId): int
     {
-        return $this->spaceConnection()->table($this->spaceTable('messages'))
+        return $this->shown($this->spaceConnection()->table($this->spaceTable('messages')))
             ->where('channel_id', $channelId)
-            ->whereNull('deleted_at')
-            ->whereNotIn('status', self::WITHHELD)
             ->count();
     }
 
@@ -116,10 +107,8 @@ final readonly class ForumReadStateReadRepository
             return [];
         }
 
-        $rows = $this->spaceConnection()->table($this->spaceTable('messages'))
+        $rows = $this->shown($this->spaceConnection()->table($this->spaceTable('messages')))
             ->whereIn('channel_id', $channelIds)
-            ->whereNull('deleted_at')
-            ->whereNotIn('status', self::WITHHELD)
             ->groupBy('channel_id')
             ->selectRaw('channel_id, COUNT(*) as post_count')
             ->pluck('post_count', 'channel_id');
@@ -195,6 +184,16 @@ final readonly class ForumReadStateReadRepository
         }
 
         return $muted;
+    }
+
+    /**
+     * Post numbers are shared by every reader of the topic, so they count the posts the stream shows.
+     */
+    private function shown(Builder $query): Builder
+    {
+        MessageVisibility::stream()->constrain($query);
+
+        return $query;
     }
 
     /**

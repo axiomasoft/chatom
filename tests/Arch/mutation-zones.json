@@ -2355,6 +2355,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Messages/MessageVisibility.php",
+            "package": "core",
+            "zone": "security"
+        },
+        {
             "path": "packages/core/src/Messages/Models/Message.php",
             "package": "core",
             "zone": "general"
@@ -4806,6 +4811,11 @@
             "zone": "security"
         },
         {
+            "path": "packages/forum/src/Topics/Internal/Services/ForumTopicWithheldPointers.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
             "path": "packages/forum/src/Votes/Internal/Data/CastVoteCommand.php",
             "package": "forum",
             "zone": "general"
@@ -5653,6 +5663,7 @@
         "packages/core/src/Documents/Internal/Pipeline/NodeActionReceipts.php": "Runs the authorization stage before idempotent receipt reuse.",
         "packages/webhooks/src/Internal/Services/DeliveryGate.php": "Rechecks endpoint revocation, revision, scope and egress permission before delivery.",
         "packages/webhooks/src/Internal/Services/DlqRedrive.php": "Refuses redrive after endpoint revocation, scope or destination change.",
-        "packages/core/src/Messages/Internal/Pipeline/ValidateReferences.php": "Rejects reply and thread parent ids outside the sending channel."
+        "packages/core/src/Messages/Internal/Pipeline/ValidateReferences.php": "Rejects reply and thread parent ids outside the sending channel.",
+        "packages/core/src/Messages/MessageVisibility.php": "The one message visibility rule every reader-facing read narrows through (D18)."
     }
 }

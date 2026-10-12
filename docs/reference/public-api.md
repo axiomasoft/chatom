@@ -2384,7 +2384,7 @@ Methods:
 - `protected space(\Illuminate\Http\Request $request): ?string`
 - `protected viewableChannelIds(\Illuminate\Http\Request $request): \Illuminate\Database\Eloquent\Builder|array`
 - `protected visibleChannelOrFail(\Illuminate\Http\Request $request, ?\Chatom\Channels\Models\Channel $channel, string $id): \Chatom\Channels\Models\Channel`
-- `protected visibleMessageOrFail(\Illuminate\Http\Request $request, ?\Chatom\Messages\Models\Message $message, string $id, ?\Closure $seesWithheld = null): \Chatom\Messages\Models\Message`
+- `protected visibleMessageOrFail(\Illuminate\Http\Request $request, ?\Chatom\Messages\Models\Message $message, string $id, bool $moderation = false): \Chatom\Messages\Models\Message`
 - `protected visibleOrFail(\Illuminate\Http\Request $request, ?\Chatom\Channels\Models\Channel $channel, \Chatom\Errors\Exceptions\ChatomException $missing): \Chatom\Channels\Models\Channel`
 
 ### `Chatom\Http\Requests\ChatomFormRequest` <Badge text="since 1.0" />
@@ -3675,6 +3675,22 @@ Methods:
 - `withResponse(\Illuminate\Http\Request $request, \Symfony\Component\HttpFoundation\Response $response): void`
 - `withSpaceExtras(array $extras): \self`
 - `withViewerState(array $viewerState): \self`
+
+### `Chatom\Messages\MessageVisibility` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly bool $includesWithheld`
+
+Methods:
+
+- `constrain(\Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Query\Builder $query, ?string $table = null): void`
+- `static decided(bool $moderator): \self`
+- `static forViewer(\Chatom\Actors\Contracts\Actor $viewer, \Chatom\Channels\Models\Channel $channel): \self`
+- `shows(\Chatom\Messages\Models\Message $message): bool`
+- `static stream(): \self`
 
 ### `Chatom\Messages\Pipeline\MessageMutation` <Badge text="since 1.0" />
 

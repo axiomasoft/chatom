@@ -8,23 +8,22 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Channels\Models\Channel;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumPostReadRepository;
-use Chatom\Forum\Moderation\Internal\Services\ForumModerationAuthorization;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
+use Chatom\Messages\MessageVisibility;
 
 /**
  * Which of a topic's stored post pointers (first_message_id, accepted_message_id) name a post the viewer may
  * not see, so the topic payload does not reveal a post the post list, search and `GET /messages/{id}` hide.
  * Read-only: the stored pointers are untouched (an accept survives a hide, and a restore brings it back).
  *
- * A deleted post is masked for every viewer; a Pending/Hidden one only for a viewer who cannot moderate the
- * topic channel (the same rule the topic post list applies). One query covers the whole page; the moderator
+ * A post is masked when MessageVisibility does not show it to the viewer: a deleted one for everybody, a
+ * Pending/Hidden one for a viewer who does not moderate the topic channel (the rule the topic post list applies). One query covers the whole page; the moderator
  * check runs only for a topic that actually points at a withheld post.
  */
 final readonly class ForumTopicWithheldPointers
 {
     public function __construct(
         private ForumPostReadRepository $posts,
-        private ForumModerationAuthorization $moderation,
         private ChannelLookup $channels,
     ) {}
 
@@ -51,7 +50,7 @@ final readonly class ForumTopicWithheldPointers
             $deleted = array_values(array_intersect($ids, $found['deleted']));
             $withheld = array_values(array_intersect($ids, $found['withheld']));
 
-            if ($withheld !== [] && $this->canModerate($channelId, $viewer, $space)) {
+            if ($withheld !== [] && $this->moderates($channelId, $viewer, $space)) {
                 $withheld = [];
             }
 
@@ -63,10 +62,10 @@ final readonly class ForumTopicWithheldPointers
         return $masked;
     }
 
-    private function canModerate(string $channelId, Actor $viewer, ?string $space): bool
+    private function moderates(string $channelId, Actor $viewer, ?string $space): bool
     {
         $channel = $this->channels->find(id: $channelId, space: $space);
 
-        return $channel instanceof Channel && $this->moderation->canModerate(channel: $channel, actor: $viewer);
+        return $channel instanceof Channel && MessageVisibility::forViewer($viewer, $channel)->includesWithheld;
     }
 }

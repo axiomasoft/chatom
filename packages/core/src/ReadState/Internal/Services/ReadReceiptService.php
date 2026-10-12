@@ -11,6 +11,7 @@ use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
+use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Internal\Pipeline\OperationStarts;
@@ -121,7 +122,7 @@ final readonly class ReadReceiptService
      */
     public function readBy(Message $message): Collection
     {
-        if ($message->trashed() || $message->status->isHiddenFromStream()) {
+        if (! MessageVisibility::stream()->shows($message)) {
             return new Collection([]);
         }
 

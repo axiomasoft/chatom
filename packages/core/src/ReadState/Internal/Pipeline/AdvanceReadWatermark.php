@@ -9,6 +9,7 @@ use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
+use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
 use Chatom\Operations\Internal\Pipeline\Facts\PendingEvents;
@@ -38,7 +39,7 @@ final readonly class AdvanceReadWatermark implements Stage
                 : $this->messages->latestInChannel(channelId: $input->channelId, space: $input->space))
             : null;
         $result = $member instanceof ChannelMember && $target instanceof Message
-            && ! $target->trashed() && ! $target->status->isHiddenFromStream()
+            && MessageVisibility::stream()->shows($target)
             && Values::string($target->getAttribute('channel_id')) === $input->channelId
             ? $this->channels->advanceReadWatermark(member: $member, targetPosition: Values::integer($target->getAttribute('position')), lastReadMessageId: Values::string($target->getKey()), readAt: now(), space: $input->space)
             : ReadWatermarkAdvanceResult::rejected();

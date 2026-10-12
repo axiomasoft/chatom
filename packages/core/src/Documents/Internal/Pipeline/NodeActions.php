@@ -16,6 +16,7 @@ use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\Internal\Services\NodeVersioning;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
+use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\ReceiptIntentException;
 use Chatom\Schema\Internal\Data\CompiledSchema;
@@ -31,8 +32,13 @@ final readonly class NodeActions
 
     public function resolve(string $messageId, string $instanceId, string $space): ResolvedNode
     {
-        $message = $this->messages->findWithTrashed(id: $messageId, space: $space)
-            ?? throw ExtensionInstanceNotFoundException::forMessage('Extension instance is not available.');
+        $message = $this->messages->findWithTrashed(id: $messageId, space: $space);
+
+        // A message the stream does not show (deleted, pending, hidden) offers no node to act on; read again after the
+        // channel lock, which a hide also takes, so the action cannot land on a message hidden since the route.
+        if (! $message instanceof Message || ! MessageVisibility::stream()->shows($message)) {
+            throw ExtensionInstanceNotFoundException::forMessage('Extension instance is not available.');
+        }
         $node = $this->node(message: $message, instanceId: $instanceId);
         $definition = $this->interactiveDefinition($node);
 

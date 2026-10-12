@@ -17,6 +17,7 @@ use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Contracts\MessageLookup;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
+use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
@@ -114,16 +115,16 @@ final readonly class ForumActorGuard
 
     /**
      * The post, locked and re-read inside the transaction. The route resolved it before the lock, so a delete or a
-     * hide that committed since is seen here: a deleted post is gone, and one withheld from the stream (pending,
-     * hidden) is shown only to a caller who may moderate its channel ($seesWithheld). Both answer like a missing id.
+     * hide that committed since is seen here: the post must still be one $visibility shows (a deleted post never is;
+     * a pending or hidden one only to a moderator). Otherwise it answers like a missing id.
      *
      * @throws MessageNotFoundException
      */
-    public function lockShownPost(Message $post, bool $seesWithheld): Message
+    public function lockShownPost(Message $post, MessageVisibility $visibility): Message
     {
-        $locked = $post->newQuery()->whereKey($post->getKey())->lockForUpdate()->first();
+        $locked = $post->newQuery()->withTrashed()->whereKey($post->getKey())->lockForUpdate()->first();
 
-        if (! $locked instanceof Message || ($locked->status->isHiddenFromStream() && ! $seesWithheld)) {
+        if (! $locked instanceof Message || ! $visibility->shows($locked)) {
             throw MessageNotFoundException::forMessage('Unknown chatom message ['.StoredValue::string($post->getKey()).'].');
         }
 

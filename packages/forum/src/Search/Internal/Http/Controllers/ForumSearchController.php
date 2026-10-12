@@ -16,6 +16,7 @@ use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumCategoryReadRepository;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumTagReadRepository;
 use Chatom\Http\Concerns\ResolvesChatomHttp;
+use Chatom\Messages\MessageVisibility;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Routing\Controller as HttpController;
@@ -59,11 +60,11 @@ final class ForumSearchController extends HttpController
             authorId: $request->authorId() === null ? null : ActorRef::of('user', $request->authorId()),
             solved: $request->solved(),
             sort: $request->sort(),
-            // Search always excludes hidden/pending posts. A cross-channel moderator
-            // search (includeHidden per visible channel) is deferred: resolving the
-            // moderator set across every forum channel is not the cheap path this slice
-            // takes, so the safe, non-mod-consistent behaviour ships.
-            includeHidden: false,
+            // A search spans channels, so it shows what every member is shown (the stream). A
+            // cross-channel moderator search (forViewer per visible channel) is deferred:
+            // resolving the moderator set across every forum channel is not the cheap path
+            // this slice takes, so the safe, non-mod-consistent behaviour ships.
+            visibility: MessageVisibility::stream(),
             // Hits come only from topic channels the viewer may view, the boundary of a topic
             // page, so a search never reveals a topic it could not open.
             channelIds: $this->viewableChannelIds($request),

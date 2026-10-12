@@ -161,6 +161,8 @@ Three nullable self-references model channel structure independently:
 
 Replies are linked through `reply_to_id`, `parent_id` and `thread_root_id`. These columns are structure, not content: a visible reply keeps them when the message it points at is deleted, pending or hidden, so a thread stays reconstructable. Resolving the target gives the `404 message_not_found` of a missing id, and a client renders a "message removed" placeholder; the id alone discloses neither body nor author. Message responses do not include a reply count; applications that need a thread badge must compute their own aggregate.
 
+This is deliberate and not viewer-dependent. Inside a channel the reader may view, a message's identity and place in the stream (its id, position and revision, and the reply, parent and root links) are structure: recovery returns a withheld or deleted row as a content-free tombstone for the same reason, so a client cache converges. Masking the links per viewer would orphan visible replies, give moderators and members different thread trees, and hide nothing recovery already returns. A send may reply to a withheld or deleted message of the same channel, as it may race a delete. What is never shown is content: body, document, extra data, reactions, pins, mentions, search hits, votes and anything counted from them.
+
 ### Relations
 
 ```php
@@ -234,6 +236,24 @@ returns a `MessageResource` collection with the cursor links. The caller must be
 ::: tip Newest-first is deliberate
 A chat UI opens at the bottom — the newest message. Returning newest-first means the first page is exactly what the user sees on open, and "load older" walks backwards via the next cursor.
 :::
+
+## Who sees a message
+
+One rule decides which messages a reader is shown, inside a channel the channel policy lets that reader view: `Chatom\Messages\MessageVisibility`. A message is shown when it is not deleted and not withheld from the stream (`MessageStatus::isHiddenFromStream()`: `pending`, `hidden`). A moderator of its channel, an active member whose role is granted `ChannelAction::DeleteAnyMessage`, is shown the withheld ones too where a surface is about moderation (the forum topic post list, its flag queue, flag, hide and restore). A deleted message is shown to nobody, and the author has no exception: their own pending or hidden message answers like a missing one.
+
+Every read that reaches a reader narrows through it: history, a message, pins, mentions, search, unread counts, recovery's pins and bodies, and in the forum the topic posts, post numbers, scores, the accepted-answer pointer and search. A reader who is not shown a message gets the answer they would get if it had never existed; `tests/Integration/Security/VisibilityMatrixTest.php` checks that for every route, status and reader, and `tests/Arch/MessageVisibilityTest.php` fails on a read of a messages table that bypasses the rule.
+
+```php
+use Chatom\Messages\MessageVisibility;
+
+// What every member is shown: the scope of a counter, a rank, a listing across channels or a fan-out.
+MessageVisibility::stream()->constrain($query);
+
+// What one reader is shown in one channel: the stream, plus withheld messages for its moderator.
+MessageVisibility::forViewer($actor, $channel)->shows($message);
+```
+
+A withheld message is no target of a content operation either: an edit, a reaction, a pin or unpin and a node action are refused, also through the PHP API and when a hide commits while the request is in flight, so nothing about it fans out to the channel or the outbox. Deleting it remains possible; its `message.deleted` fan-out carries the id only.
 
 ## Editing a message
 

@@ -7,6 +7,7 @@ namespace Chatom\Forum\Search\Internal\Data;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Search\Internal\Enums\ForumSearchSort;
 use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\MessageVisibility;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -37,7 +38,7 @@ final readonly class ForumSearchQuery
         public ?ActorRef $authorId,
         public ?bool $solved,
         public ForumSearchSort $sort,
-        public bool $includeHidden,
+        public MessageVisibility $visibility,
         public Builder|array|null $channelIds,
     ) {}
 

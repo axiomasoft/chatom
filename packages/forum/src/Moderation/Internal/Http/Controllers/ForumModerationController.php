@@ -34,6 +34,7 @@ use Chatom\Messages\Data\FindMessage;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Http\Resources\MessageResource;
+use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Http\JsonResponse;
@@ -159,6 +160,7 @@ final class ForumModerationController extends HttpController
 
         $flags = $this->flags->openQueue(
             channelId: StoredValue::string($channel->getKey()),
+            visibility: MessageVisibility::forViewer($actor, $channel),
             cursor: $this->cursor($request, $this->listScope($request, 'forum-flags', StoredValue::string($channel->getKey()))),
             limit: $this->paginationLimit($request) ?? 50,
         );
@@ -182,6 +184,11 @@ final class ForumModerationController extends HttpController
 
         $actor = $this->actor($request);
 
+        // So is the flag of a post MessageVisibility does not show the caller: a withheld post, unless they moderate.
+        if (! MessageVisibility::forViewer($actor, $channel)->shows($message)) {
+            throw $missing;
+        }
+
         $this->operations->run(ForumPlugin::RESOLVE_FLAG, $actor, new ResolveFlagCommand(
             flag: $flag,
             channel: $channel,
@@ -198,13 +205,11 @@ final class ForumModerationController extends HttpController
      */
     private function resolveMessage(Request $request, string $id): Message
     {
-        $actor = $this->actor($request);
-
         return $this->visibleMessageOrFail(
             $request,
             $this->messages->find(id: $id, space: $this->space($request)),
             $id,
-            seesWithheld: fn (Channel $channel): bool => $this->authorization->canModerate(channel: $channel, actor: $actor),
+            moderation: true,
         );
     }
 

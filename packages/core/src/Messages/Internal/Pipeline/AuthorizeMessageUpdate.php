@@ -8,8 +8,10 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Internal\Policies\SpacePolicyResolver;
 use Chatom\Authorization\Internal\SenderAuthorization;
+use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\EditMessageInput;
+use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Data\MessageTransitionContext;
 use Chatom\Operations\Pipeline\OperationContext;
@@ -30,6 +32,12 @@ final readonly class AuthorizeMessageUpdate implements Stage
 
         if (! $message instanceof Message || ! $this->policies->forMessage($message)->update($input->actor, $message)) {
             throw ActionNotAllowedException::forMessage("Actor may not edit message [{$input->messageId}].");
+        }
+
+        // A message the stream does not show is no edit target, also for its author: the new body would fan out to
+        // every member. Checked again on the locked row, so a hide that commits after the route resolved it holds.
+        if (! $message->trashed() && ! MessageVisibility::stream()->shows($message)) {
+            throw MessageNotFoundException::forMessage("Unknown chatom message [{$input->messageId}].");
         }
 
         // Checked on the channel row LockMessage holds, so an edit cannot commit after a

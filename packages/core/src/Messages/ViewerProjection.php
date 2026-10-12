@@ -189,7 +189,7 @@ final readonly class ViewerProjection
                 continue;
             }
 
-            if ($message->status->isHiddenFromStream()) {
+            if (! MessageVisibility::stream()->shows($message)) {
                 continue;
             }
 

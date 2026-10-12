@@ -16,6 +16,7 @@ use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicStoreRepository;
 use Chatom\Messages\Contracts\MessageLookup;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
+use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
@@ -101,8 +102,9 @@ final readonly class PersistAcceptAnswer implements Stage
      */
     private function assertBelongsToTopic(ForumTopic $topic, Message $message, string $requested): void
     {
+        // An accepted answer is shared by every reader of the topic (its payload, "solved", the score): the stream.
         if (StoredValue::string($message->getAttribute('channel_id')) !== StoredValue::string($topic->getKey())
-            || $message->status->isHiddenFromStream()) {
+            || ! MessageVisibility::stream()->shows($message)) {
             throw MessageNotFoundException::forMessage("Unknown chatom message [{$requested}].");
         }
     }

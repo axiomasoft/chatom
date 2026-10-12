@@ -7,6 +7,7 @@ namespace Chatom\Forum\Moderation\Internal\Persistence;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
+use Chatom\Messages\MessageVisibility;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Pagination\CursorPaginator;
@@ -47,13 +48,16 @@ final readonly class ForumFlagReadRepository
      * surfaces too. The messages table is resolved through the SpaceDefinitions (never a
      * hardcoded name) so it honours the per-space schema.
      *
+     * The joined posts narrow through $visibility: the queue is a moderator read, so the
+     * flags of withheld posts stay, and those of deleted posts — shown to nobody — drop out.
+     *
      * Cursor-only and cursor-safe: the ordering key stays on the flags table's OWN real
      * columns (forum_flags.created_at DESC, forum_flags.id DESC) — a joined/aliased column
      * is never the cursor key — so cursorPaginate keeps its stable, seekable key.
      *
      * @return CursorPaginator<int, ForumFlag>
      */
-    public function openQueue(?string $channelId = null, ?string $cursor = null, int $limit = 50): CursorPaginator
+    public function openQueue(?string $channelId, MessageVisibility $visibility, ?string $cursor = null, int $limit = 50): CursorPaginator
     {
         $flag = new ForumFlag;
         $flagsTable = $flag->getTable();
@@ -74,6 +78,7 @@ final readonly class ForumFlagReadRepository
                     "{$flagsTable}.message_id",
                 )
                 ->getQuery()->where("{$messagesTable}.channel_id", $channelId);
+            $visibility->constrain($query, $messagesTable);
         }
 
         return $query

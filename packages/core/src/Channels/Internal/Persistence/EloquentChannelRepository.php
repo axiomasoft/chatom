@@ -16,8 +16,8 @@ use Chatom\Members\Internal\Data\MembershipTransitionContext;
 use Chatom\Members\Internal\Data\MembershipTransitionResult;
 use Chatom\Members\Internal\Enums\MembershipTransitionCode;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Internal\Enums\PositionSource;
+use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\ReadState\Internal\Data\ReadWatermarkAdvanceResult;
 use Chatom\Spaces\Contracts\SpaceTransactions;
@@ -227,10 +227,9 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             ->whereColumn("{$messagesTable}.channel_id", "{$membersTable}.channel_id")
             ->where(fn (\Illuminate\Database\Query\Builder $query) => $query->where("{$messagesTable}.sender_type", '!=', $userId->type)->orWhere("{$messagesTable}.sender_id", '!=', $userId->id))
             ->where("{$messagesTable}.silent", false)
-            ->whereNotIn("{$messagesTable}.status", [MessageStatus::Pending->value, MessageStatus::Hidden->value])
-            ->where("{$messagesTable}.position_source", PositionSource::Commit->value)
-            ->whereNull("{$messagesTable}.deleted_at")
-            ->whereRaw(new UnreadRangeExpression($messagesTable, $membersTable))
+            ->where("{$messagesTable}.position_source", PositionSource::Commit->value);
+        MessageVisibility::stream()->constrain($unread, $messagesTable);
+        $unread->whereRaw(new UnreadRangeExpression($messagesTable, $membersTable))
             ->selectRaw('count(*)');
         $counts = $member->newQuery()
             ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
