@@ -59,8 +59,13 @@ final readonly class SearchService
 
         // The driver ranks before visibility is known: the page is cut after the filter, and while withheld or
         // foreign hits leave it short, the driver is asked again for twice as many until it has no more (it returned
-        // fewer than asked). So withheld hits ranked first neither shorten the page nor show in its length — up to
-        // REFILL_FACTOR times the configured maximum, a bound on the work one request can cause.
+        // fewer than asked). So withheld hits ranked first neither shorten the page nor show in its length. A larger
+        // answer repeats the ranks already seen, so only the new tail is looked up: the lookups of one request are
+        // bounded by REFILL_FACTOR times the configured maximum.
+        /** @var Collection<int, Message> $hits */
+        $hits = new Collection;
+        $seen = 0;
+
         do {
             $results = $this->manager->searchDriver($driver)->search(
                 channelId: (string) $channelId,
@@ -71,11 +76,14 @@ final readonly class SearchService
             // A driver matches by ids (the database driver scans the default space's table): keep only messages of
             // this channel in its own space, so the same ids in another space yield no hit and reveal nothing, and
             // none that history does not show (deleted, pending, hidden) — an external index may still hold them.
-            $hits = $this->hydrate(results: $results, space: $space)
-                ->filter(static fn (Message $message): bool => $message->chatomSpaceId() === $channel->chatomSpaceId()
-                    && self::sameKey($message->getAttribute('channel_id'), $channelId)
-                    && MessageVisibility::stream()->shows($message));
-            $exhausted = $results->count() < $fetch;
+            $hits = $hits->concat(
+                $this->hydrate(results: $results->slice($seen), space: $space)
+                    ->filter(static fn (Message $message): bool => $message->chatomSpaceId() === $channel->chatomSpaceId()
+                        && self::sameKey($message->getAttribute('channel_id'), $channelId)
+                        && MessageVisibility::stream()->shows($message)),
+            );
+            $seen = $results->count();
+            $exhausted = $seen < $fetch;
             $fetch *= 2;
         } while ($hits->count() < $limit && ! $exhausted && $fetch <= $ceiling);
 

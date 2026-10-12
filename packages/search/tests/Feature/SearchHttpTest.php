@@ -15,9 +15,12 @@ use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Drives the chatom channel-search HTTP slice end-to-end against the
@@ -302,6 +305,45 @@ it('fills a full page past the configured maximum of withheld hits ranked first,
     )->assertOk();
 
     expect(collect($response->json('data'))->pluck('id')->all())->toBe($shown);
+});
+
+it('looks each ranked hit up once however often it refills, within the refill ceiling', function (): void {
+    $channel = searchChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $max = app(PaginationLimits::class)->maxLimit;
+    // An index that only ever ranks ids no message answers to (stale or of another space): every refill asks for more
+    // and shows nothing, so the page stays empty until the index is exhausted or the ceiling is reached.
+    $index = new class(array_map(static fn (): string => (string) Str::uuid(), range(1, $max * 16))) implements SearchDriver
+    {
+        /** @param list<string> $ranked */
+        public function __construct(private readonly array $ranked) {}
+
+        public function indexMessage(string $channelId, string $messageId, string $body, array $meta = []): void {}
+
+        public function deleteMessage(string $messageId): void {}
+
+        public function search(string $channelId, string $query, int $limit = 20): Collection
+        {
+            return collect($this->ranked)->take($limit)->values();
+        }
+    };
+    $manager = app(ChatManager::class);
+    $resolved = new ReflectionProperty($manager, 'resolved');
+    $resolved->setValue($manager, ['search' => ['database' => $index]]);
+
+    $lookups = 0;
+    DB::listen(static function (QueryExecuted $query) use (&$lookups): void {
+        if (str_contains($query->sql, 'chatom_messages')) {
+            $lookups++;
+        }
+    });
+
+    $this->getJson(
+        searchUrl('channels.search', ['channel' => $channel->getKey()]).'?q=secret+phrase&limit=2',
+        searchHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
+    )->assertOk()->assertJsonCount(0, 'data');
+
+    // The ceiling is eight times the maximum; a refill that re-reads the prefix it already saw would cost about twice that.
+    expect($lookups)->toBeLessThanOrEqual($max * 8);
 });
 
 // ===========================================================================
