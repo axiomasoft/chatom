@@ -1,0 +1,24 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:check-evidence:v1",
+  "evidence_id": "PLAN4.P1.5.V4-pgsql-forum.r9",
+  "check_id": "V4-pgsql-forum",
+  "subject": "PLAN4.P1.5",
+  "procedure": {
+    "cmd": "same files on pgsql",
+    "cwd": "."
+  },
+  "candidate": {
+    "head": "f0a99ceab6c93ba8df3cab81942c19bbf19c402d",
+    "dirty_digest": "2132ac3e36379dd9d21a1433df4ce668a41744fd52ac386ecff03e43015d6718"
+  },
+  "exit": 0,
+  "log": {
+    "path": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.5/r9/V4-pgsql-forum.log",
+    "sha256": "13dd09db26257066cee29377ea6ed09549748246bdd6f16e0b48a3451b29d56b"
+  },
+  "note": "postgres:17",
+  "producer": {
+    "kind": "fix",
+    "actor": "claude-code/claude-opus-5-5/xhigh"
+  }
+}

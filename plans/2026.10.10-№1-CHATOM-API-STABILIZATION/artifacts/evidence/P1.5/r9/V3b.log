@@ -1,0 +1,691 @@
+> bash scripts/test-packages.sh
+[packages] poll
+Warning: The lock file is not up to date with the latest changes in composer.json. You may be getting outdated dependencies. It is recommended that you run `composer update` or `composer update <package name>`.
+> @php -d memory_limit=1G vendor/bin/pest
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\PollInputTest[39m
+  [32;1m✓[39;22m[90m [39m[90mempty scalar votes retain validation refusal with (null)[39m[90m            [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mempty scalar votes retain validation refusal with (false)[39m[90m           [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mempty scalar votes retain validation refusal with ('')[39m[90m              [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mvote normalization preserves scalar identifiers with ([0, '1', 0],[39m[90m… [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mvote normalization preserves scalar identifiers with (0, ['0'])[39m[90m     [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mvote normalization preserves scalar identifiers with (true, ['1'])[39m[90m  [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mvote normalization preserves scalar identifiers with (1, ['1'])[39m[90m     [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mnested vote values are rejected without coercing arrays into option[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mpoll models normalize Laravel enum connections with ('Chatom\Poll\M[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mpoll models normalize Laravel enum connections with ('Chatom\Poll\M[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mpoll models normalize Laravel enum connections with ('Chatom\Poll\I[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mpoll models normalize Laravel enum connections with ('Chatom\Poll\I[39m[90m…[39m [90m0.02s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\BootTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit registers the package provider[39m[90m                                   [39m [90m0.24s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\PollTallyRebuilderTest[39m
+  [32;1m✓[39;22m[90m [39m[90mpoll repair compares unordered and scalar tallies without rewriting[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mpoll repair compares unordered and scalar tallies without rewriting[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mpoll repair compares unordered and scalar tallies without rewriting[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mpoll repair compares unordered and scalar tallies without rewriting[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mpoll repair compares unordered and scalar tallies without rewriting[39m[90m…[39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mpoll repair compares unordered and scalar tallies without rewriting[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mpoll repair compares unordered and scalar tallies without rewriting[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mpoll repair compares unordered and scalar tallies without rewriting[39m[90m…[39m [90m0.14s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\PollPluginTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit round-trips a poll payload through the codec[39m[90m                     [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit registers the poll plugin and compiles its contributions into th[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps the provider slug equal to the node slug[39m[90m                   [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit declares nothing through the legacy seams[39m[90m                        [39m [90m0.02s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\PollMigrationsTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit applies the chatom_poll_votes ballots table on SQLite[39m[90m            [39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit blocks a duplicate ballot via the unique(poll_instance_id, actor[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit applies the chatom_polls instance table on SQLite[39m[90m                [39m [90m0.14s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\MigrationTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit runs the package migrations on a fresh database[39m[90m                  [39m [90m0.14s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\PollDefinitionRegistrationTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit resolves the chatom.poll definition from the node registry[39m[90m       [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps the in-core built-ins next to the poll node[39m[90m                [39m [90m0.02s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Feature\PollPostgresRaceTest[39m
+  [33;1m-[39;22m[90m [39m[90mit serializes poll votes and close on a populated PostgreSQL instan[39m[90m…[39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Chatom\Poll\Tests\Contract\PollPluginContractTest[39m
+  [32;1m✓[39;22m[90m [39m[90mschema two spaces up down doctor clean[39m[90m                              [39m [90m0.26s[39m  
+  [32;1m✓[39;22m[90m [39m[90mplugin graph compiles[39m[90m                                               [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mconfig cache round trip[39m[90m                                             [39m [90m0.07s[39m  
+  [32;1m✓[39;22m[90m [39m[90mnamespace boundary[39m[90m                                                  [39m [90m0.02s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Chatom\Poll\Tests\Contract\PollNodeContractTest[39m
+  [32;1m✓[39;22m[90m [39m[90minvalid rejected[39m[90m                                                    [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90munknown safe[39m[90m                                                        [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mround trip[39m[90m                                                          [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mupgrade chain[39m[90m                                                       [39m [90m0.02s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Chatom\Poll\Tests\Contract\PollHandlerContractTest[39m
+  [32;1m✓[39;22m[90m [39m[90mreceipt points to a bounded unique outbox id[39m[90m                        [39m [90m0.28s[39m  
+  [32;1m✓[39;22m[90m [39m[90mnested vote values return 422 without vote or outbox writes[39m[90m         [39m [90m0.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90munauthorized writes nothing[39m[90m                                         [39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90msame action key replays[39m[90m                                             [39m [90m0.21s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Chatom\Poll\Tests\Contract\PollProjectionContractTest[39m
+  [32;1m✓[39;22m[90m [39m[90mviewer projection hides foreign state[39m[90m                               [39m [90m0.15s[39m  
+
+  [90mTests:[39m    [33;1m1 skipped[39;22m[90m,[39m[39m [39m[32;1m44 passed[39;22m[90m (144 assertions)[39m
+  [90mDuration:[39m [39m4.28s[39m
+  [90mRandom Order Seed:[39m [39m1791801666[39m
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+[37mUsing config[0m /home/vostrikov/projects/packages/chatom/packages/poll/composer-dependency-analyser.php
+
+[32mNo composer issues found[0m
+[37m(scanned[0m 29 [37mfiles in[0m 0.017 [37ms)[0m
+
+[packages] presence
+> @php -d memory_limit=1G vendor/bin/pest
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\PresenceStoresTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the touch timestamp as a CarbonInterface on the array st[39m[90m…[39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit touches a key and reports it as present[39m[90m                          [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit omits expired keys from a pattern match on the array store[39m[90m       [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit drops forgotten keys from the index on the cache store[39m[90m           [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns null lastTouchedAt for an absent key on the array store[39m[90m  [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps a key alive until exactly its TTL boundary on the array st[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit forgets a key on the array store[39m[90m                                 [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit expires a key past its TTL on the array store[39m[90m                    [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports an untouched key as absent on the cache store[39m[90m            [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns the touch timestamp as a CarbonInterface on the cache st[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit selects live keys by pattern on the array store[39m[90m                  [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns null lastTouchedAt for an expired key on the array store[39m[90m [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit selects live keys by pattern through the index on the cache stor[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns null lastTouchedAt for an absent key on the cache store[39m[90m  [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports an untouched key as absent[39m[90m                               [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit expires a key past its TTL on the cache store[39m[90m                    [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit prunes store-expired members from the index on the cache store[39m[90m   [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit touches a key and reports it as present on the cache store[39m[90m       [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit forgets a key on the cache store[39m[90m                                 [39m [90m0.02s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\ChatManagerTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit fails fast when the configured driver name is not registered[39m[90m     [39m [90m0.10s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves the array presence store by explicit name[39m[90m               [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves the null storage driver by explicit name[39m[90m                [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit registers and resolves a custom driver through a plugin[39m[90m          [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fails fast for an unknown storage driver name[39m[90m                    [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit caches each type+name pair independently[39m[90m                         [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves the null broadcast driver by explicit name[39m[90m              [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves the configured driver name when none is passed explicit[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fails fast when no driver is configured for the type[39m[90m             [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves the null search driver by explicit name[39m[90m                 [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit caches a resolved driver and returns the same instance for the s[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fails fast when an unknown driver name is requested[39m[90m              [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves the cache presence store by explicit name[39m[90m               [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves the null push driver by explicit name[39m[90m                   [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit uses the companion default while the host keeps the core fallbac[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit prefers an explicit name over the configured driver[39m[90m              [39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\RedisPresenceStoreTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit forget issues a namespaced DEL[39m[90m                                   [39m [90m0.08s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lastTouchedAt returns null when the key is absent[39m[90m                [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keys issues a namespaced KEYS and strips the namespace from the[39m[90m… [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lastTouchedAt issues a namespaced GET and parses the stored time[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves the connection lazily and only when a command runs[39m[90m      [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit exists reports a miss as absent[39m[90m                                  [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit routes commands to the configured named connection[39m[90m               [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit touch issues a namespaced SET with an EX ttl carrying the touche[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit exists issues a namespaced EXISTS and reports a hit as present[39m[90m   [39m [90m0.02s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\BootTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit registers the package routes[39m[90m                                     [39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit registers the package provider[39m[90m                                   [39m [90m0.02s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\TypingServiceTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit lists every actor currently typing in a channel[39m[90m                  [39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit expires a typing key after the configured typing TTL[39m[90m             [39m [90m0.11s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit scopes typingIn to the given channel[39m[90m                             [39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit broadcasts typing over the Null driver without throwing[39m[90m          [39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit stops an actor typing so typingIn no longer contains them and fi[39m[90m…[39m [90m0.12s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit marks an actor typing so typingIn contains them and fires Typing[39m[90m…[39m [90m0.12s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\ContainerBindingsTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit resolves the compiled immutable id strategy[39m[90m                      [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit hydrates the channel-type registry from the config presets[39m[90m       [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves ChannelTypeRegistry from immutable definitions[39m[90m          [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves the null broadcast driver via the container-bound manag[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves ChatManager once per scope[39m[90m                              [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves the cache presence store via the container-bound manage[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves SpaceRegistry as a singleton[39m[90m                            [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit exposes channel-type definitions through the container registry[39m[90m  [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves SpaceTableResolver from the container[39m[90m                   [39m [90m0.02s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\PresenceServiceTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit fires PresenceChanged(online) exactly once on the offline->onlin[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lists a channel active members who are currently online[39m[90m          [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit goes offline once the heartbeat key passes the configured heartb[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit re-fires PresenceChanged(online) when a heartbeat follows TTL ex[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns the last-seen time as a CarbonInterface after a heartbea[39m[90m…[39m [90m0.11s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit marks an actor online on heartbeat[39m[90m                               [39m [90m0.11s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns null lastSeen for an actor that was never seen[39m[90m           [39m [90m0.11s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit marks an actor offline and fires PresenceChanged(offline) when t[39m[90m…[39m [90m0.11s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit markOffline is a no-op (no event) for an already-offline actor[39m[90m   [39m [90m0.11s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\PresencePluginTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit restores the core default and drops routes when the presence plu[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit selects the plugin default and keeps presence routes in one core[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps an explicit host presence driver[39m[90m                           [39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Chatom\Presence\Tests\Contract\PresencePluginContractTest[39m
+  [32;1m✓[39;22m[90m [39m[90mschema two spaces up down doctor clean[39m[90m                              [39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mconfig cache round trip[39m[90m                                             [39m [90m0.07s[39m  
+  [32;1m✓[39;22m[90m [39m[90mnamespace boundary[39m[90m                                                  [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mplugin graph compiles[39m[90m                                               [39m [90m0.02s[39m  
+
+  [90mTests:[39m    [32;1m77 passed[39;22m[90m (145 assertions)[39m
+  [90mDuration:[39m [39m4.06s[39m
+  [90mRandom Order Seed:[39m [39m1791801674[39m
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+[37mUsing config[0m /home/vostrikov/projects/packages/chatom/packages/presence/composer-dependency-analyser.php
+
+[32mNo composer issues found[0m
+[37m(scanned[0m 20 [37mfiles in[0m 0.012 [37ms)[0m
+
+[packages] search
+> @php -d memory_limit=1G vendor/bin/pest
+
+  [30;42;1m PASS [39;49;22m[39m Chatom\Search\Tests\Contract\SearchPluginContractTest[39m
+  [32;1m✓[39;22m[90m [39m[90mschema two spaces up down doctor clean[39m[90m                              [39m [90m0.37s[39m  
+  [32;1m✓[39;22m[90m [39m[90mnamespace boundary[39m[90m                                                  [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mconfig cache round trip[39m[90m                                             [39m [90m0.12s[39m  
+  [32;1m✓[39;22m[90m [39m[90mplugin graph compiles[39m[90m                                               [39m [90m0.02s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\BootTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit registers the package routes[39m[90m                                     [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit registers the package provider[39m[90m                                   [39m [90m0.02s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\SearchPluginTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit restores core search and drops the route when the plugin is disa[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit selects database search and keeps its route in one core group[39m[90m    [39m [90m0.02s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\DatabaseSearchDriverTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit skips messages with a null body[39m[90m                                  [39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit excludes messages that do not match the query[39m[90m                    [39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit skips pending and hidden messages, as history does[39m[90m               [39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit clamps the result set to the requested limit[39m[90m                     [39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit finds a body containing a literal underscore without treating it[39m[90m…[39m [90m0.12s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit scopes the search to the given channel and ignores other channel[39m[90m…[39m [90m0.12s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit still finds a plain substring term after the escaping change[39m[90m     [39m [90m0.12s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns the messages whose body matches the substring query[39m[90m      [39m [90m0.12s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not let a bare percent wildcard term match every row (accep[39m[90m…[39m [90m0.12s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit finds a body containing a literal percent sign[39m[90m                   [39m [90m0.12s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns an empty collection for a blank query[39m[90m                    [39m [90m0.11s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit matches case-insensitively so a lowercase term hits a mixed-case[39m[90m…[39m [90m0.12s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\SearchHttpTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit matches case-insensitively so a lowercase term hits a mixed-case[39m[90m…[39m [90m0.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit scopes the search to the channel and ignores hits in other chann[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns an empty 200 collection when the q parameter is absent[39m[90m   [39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit treats a literal percent sign in the query as itself, not a wild[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fills a full page past the configured maximum of withheld hits r[39m[90m…[39m [90m0.51s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns an empty 200 collection for a blank query[39m[90m                [39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns only the matching messages as a MessageResource collecti[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns no hidden or pending message, as history shows none of t[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 404s channel_not_found searching an unknown channel[39m[90m              [39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 404s channel_not_found searching a channel the actor is not in,[39m[90m… [39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fills the page from visible hits when an external index ranks a[39m[90m… [39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 401s search when no actor can be resolved[39m[90m                        [39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit treats a literal underscore in the query as itself, not a single[39m[90m…[39m [90m0.14s[39m  
+
+  [90mTests:[39m    [32;1m33 passed[39;22m[90m (105 assertions)[39m
+  [90mDuration:[39m [39m4.47s[39m
+  [90mRandom Order Seed:[39m [39m1791801681[39m
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+[37mUsing config[0m /home/vostrikov/projects/packages/chatom/packages/search/composer-dependency-analyser.php
+
+[32mNo composer issues found[0m
+[37m(scanned[0m 13 [37mfiles in[0m 0.008 [37ms)[0m
+
+[packages] testkit
+
+  [30;42;1m PASS [39;49;22m[39m Chatom\Tests\Feature\Testkit\NodeContractSmokeTest[39m
+  [32;1m✓[39;22m[90m [39m[90minvalid rejected[39m[90m                                                    [39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90munknown safe[39m[90m                                                        [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mround trip[39m[90m                                                          [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mupgrade chain[39m[90m                                                       [39m [90m0.02s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Testkit\StoredValueTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit preserves scalar storage identifiers including null false and ze[39m[90m…[39m [90m0.76s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps scalar integer coercion and refuses compound counters[39m[90m      [39m [90m0.61s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a compound database identity before connecting[39m[90m           [39m [90m0.59s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses compound storage values without leaking their content[39m[90m    [39m [90m0.60s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Chatom\Tests\Feature\Testkit\StageContractSmokeTest[39m
+  [32;1m✓[39;22m[90m [39m[90mstage handles context[39m[90m                                               [39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Testkit\ContractSensitivityTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "namespace b[39m[90m…[39m [90m1.07s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "idempotent[39m[90m… [39m [90m1.11s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "unauthorize[39m[90m…[39m [90m1.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "viewer proj[39m[90m…[39m [90m1.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "unauthorize[39m[90m…[39m [90m1.07s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "upgrade cha[39m[90m…[39m [90m1.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "child table[39m[90m…[39m [90m1.22s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "compile"[39m[90m    [39m [90m1.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "stage fact"[39m[90m [39m [90m1.12s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "config cach[39m[90m…[39m [90m1.22s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "round-trip"[39m[90m [39m [90m1.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "invalid rej[39m[90m…[39m [90m1.09s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Packages\testkit\tests\Unit\StoredValueTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit keeps scalar identifiers and refuses compound storage input[39m[90m      [39m [90m0.02s[39m  
+
+  [90mTests:[39m    [32;1m22 passed[39;22m[90m (87 assertions)[39m
+  [90mDuration:[39m [39m16.60s[39m
+  [90mRandom Order Seed:[39m [39m1791801688[39m
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+[37mUsing config[0m /home/vostrikov/projects/packages/chatom/packages/testkit/composer-dependency-analyser.php
+
+[32mNo composer issues found[0m
+[37m(scanned[0m 53 [37mfiles in[0m 0.033 [37ms)[0m
+
+[packages] voice-message
+> @php -d memory_limit=1G vendor/bin/pest
+
+  [30;42;1m PASS [39;49;22m[39m Chatom\VoiceMessage\Tests\Contract\VoiceMessageNodeContractTest[39m
+  [32;1m✓[39;22m[90m [39m[90mround trip[39m[90m                                                          [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90minvalid rejected[39m[90m                                                    [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mupgrade chain[39m[90m                                                       [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90munknown safe[39m[90m                                                        [39m [90m0.02s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Chatom\VoiceMessage\Tests\Contract\VoiceMessagePluginContractTest[39m
+  [32;1m✓[39;22m[90m [39m[90mplugin graph compiles[39m[90m                                               [39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mschema two spaces up down doctor clean[39m[90m                              [39m [90m0.25s[39m  
+  [32;1m✓[39;22m[90m [39m[90mconfig cache round trip[39m[90m                                             [39m [90m0.12s[39m  
+  [32;1m✓[39;22m[90m [39m[90mnamespace boundary[39m[90m                                                  [39m [90m0.02s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\BootTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit registers the package provider[39m[90m                                   [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit merges the package configuration[39m[90m                                 [39m [90m0.02s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\VoiceMessagePluginTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit refuses to compile when attachments is disabled while voice-mess[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit checks executable health and reports best-effort ffmpeg separate[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports a missing ffprobe through the voice-message.ffprobe heal[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit compiles the voice-message plugin: node, health check and the de[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reads a stored voice-message node as unknown once voice-message[39m[90m… [39m [90m0.21s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\VoiceWaveformReadBackTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit exposes the waveform peaks on a history read-back over HTTP[39m[90m      [39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves a chatom.voice-message node on read-back to the persist[39m[90m…[39m [90m0.17s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\VoiceDefinitionRegistrationTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit accepts a valid chatom.voice-message node over HTTP (201)[39m[90m        [39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit accepts a chatom.voice-message block node through the registry-a[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a chatom.voice-message node whose attachmentIndex is neg[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit shapes chatom.voice-message as a render-only attachment-backed k[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves the chatom.voice-message definition from the node regis[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps the in-core built-ins next to the voice-message node[39m[90m       [39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit persists a message whose content carries a valid chatom.voice-me[39m[90m…[39m [90m0.16s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\VoiceAttachmentProbeSeamTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit enriches an audio upload with the waveform peak envelope under t[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit surfaces the probed duration_ms through the AttachmentResource m[39m[90m…[39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit leaves meta empty on an audio upload under the default NullAttac[39m[90m…[39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit enriches an audio upload with meta.duration_ms under the FakeAtt[39m[90m…[39m [90m0.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit leaves a non-audio upload meta untouched even under the FakeAtta[39m[90m…[39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit leaves a non-audio upload meta untouched even under the FakeAtta[39m[90m…[39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit leaves a non-audio upload meta untouched even under the FakeAtta[39m[90m…[39m [90m0.17s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Unit\FfprobeWaveformTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit merges voice.waveform.peaks config defaulting to 64[39m[90m              [39m [90m0.03s[39m  
+  [33;1m-[39;22m[90m [39m[90mit produces a waveform envelope of exactly config bucket count for[39m[90m… [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit passes a non-Voice type through with no waveform keys (no shell-[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit passes a non-Voice type through with no waveform keys (no shell-[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit passes a non-Voice type through with no waveform keys (no shell-[39m[90m…[39m [90m0.02s[39m  
+  [33;1m-[39;22m[90m [39m[90mit yields fewer peaks than buckets for a clip with fewer samples th[39m[90m…[39m [90m0.03s[39m  
+  [33;1m-[39;22m[90m [39m[90mit honors a non-default config bucket count for the real waveform[39m[90m [39m[33m→[39m[90m…[39m [90m0.02s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Unit\FfprobeAttachmentProbeTest[39m
+  [33;1m-[39;22m[90m [39m[90mit measures real audio and bounds a forged two-hour silence duratio[39m[90m…[39m [90m0.03s[39m  
+  [33;1m-[39;22m[90m [39m[90mit measures real audio and bounds a forged two-hour silence duratio[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fails a stalled ffprobe at the configured bounded timeout[39m[90m        [39m [90m0.24s[39m  
+  [33;1m-[39;22m[90m [39m[90mit throws MediaProbeUnavailableException when ffprobe fails on an u[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns the meta array by identity for a non-Voice type (empty m[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps the measured duration but omits an oversized waveform[39m[90m      [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit passes non-Voice types through untouched without probing with da[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit passes non-Voice types through untouched without probing with da[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit passes non-Voice types through untouched without probing with da[39m[90m…[39m [90m0.02s[39m  
+  [33;1m-[39;22m[90m [39m[90mit removes the input path from a bounded process failure reason[39m[90m [39m[33m→ f[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects oversized ffprobe output before decoding it[39m[90m              [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects unsafe inputs before discovering or executing a binary w[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects unsafe inputs before discovering or executing a binary w[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects unsafe inputs before discovering or executing a binary w[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects unsafe inputs before discovering or executing a binary w[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit throws MediaProbeUnavailableException when the ffprobe binary is[39m[90m…[39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\VoiceDataTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit exposes exactly the attachmentIndex rule shape[39m[90m                   [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit defaults VoiceMessageData attachmentIndex to 0 when absent[39m[90m       [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit requires a non-negative integer attachmentIndex on VoiceMessageD[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit requires a non-negative integer attachmentIndex on VoiceMessageD[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit requires a non-negative integer attachmentIndex on VoiceMessageD[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit requires a non-negative integer attachmentIndex on VoiceMessageD[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit coerces a non-integer attachmentIndex to 0 on fromArray() with d[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit coerces a non-integer attachmentIndex to 0 on fromArray() with d[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit coerces a non-integer attachmentIndex to 0 on fromArray() with d[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit coerces a non-integer attachmentIndex to 0 on fromArray() with d[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit coerces a non-integer attachmentIndex to 0 on fromArray() with d[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit round-trips VoiceMessageData through fromArray()->toArray()[39m[90m      [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fails validation when attachmentIndex is missing (required)[39m[90m      [39m [90m0.03s[39m  
+
+  [90mTests:[39m    [33;1m7 skipped[39;22m[90m,[39m[39m [39m[32;1m60 passed[39;22m[90m (837 assertions)[39m
+  [90mDuration:[39m [39m5.40s[39m
+  [90mRandom Order Seed:[39m [39m1791801708[39m
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+[37mUsing config[0m /home/vostrikov/projects/packages/chatom/packages/voice-message/composer-dependency-analyser.php
+
+[32mNo composer issues found[0m
+[37m(scanned[0m 26 [37mfiles in[0m 0.016 [37ms)[0m
+
+[packages] webhooks
+> @php -d memory_limit=1G vendor/bin/pest
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\StandardWebhooksConformanceTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit delivers reference-verifiable envelopes with dual signatures unt[39m[90m…[39m [90m0.49s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\BootTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit registers the package provider[39m[90m                                   [39m [90m0.14s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Feature\Evidence\PostgresDeliveryLeaseRaceTest[39m
+  [33;1m-[39;22m[90m [39m[90mit does not let a stale PostgreSQL token overwrite the newer lease[39m[90m… [39m [90m0.15s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Telemetry\BoundedSignalsTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit records no metrics under the default no-op recorder[39m[90m              [39m [90m0.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit records recovery failure without a checkpoint token label[39m[90m        [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit records send created with closed labels and a correlation trace[39m[90m  [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit records rejected when a stage refuses send and keeps cardinality[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit records a delivery attempt without payload or URL labels[39m[90m         [39m [90m0.14s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\OutboxRelayTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit prunes settled and fanned outbox rows past retention[39m[90m             [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit chatom:relay wakes an expired lease left by a crashed worker[39m[90m     [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not create a delivery for an inactive endpoint[39m[90m              [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit is idempotent: a second process() does not re-fan an already-dis[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not broadcast during relay: the broadcast driver is never t[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit chatom:prune respects retention measured via Carbon::setTestNow[39m[90m  [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fans out to every subscribed active endpoint and skips the unsub[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit counts a processed row even when no endpoint is subscribed[39m[90m       [39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit chatom:prune deletes settled outbox rows and terminal deliveries[39m[90m…[39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit chatom:relay honours the --limit option[39m[90m                          [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit chatom:relay re-dispatches a due failed retry but skips a not-ye[39m[90m…[39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fans a pending outbox row out to a subscribed active endpoint an[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit chatom:relay drains a pending outbox row into a delivery and a j[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit chatom:relay does not broadcast: no double broadcast on the reli[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit leaves a not-yet-available outbox row pending[39m[90m                    [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit chatom:prune honours the --days override[39m[90m                         [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit chatom:relay does not re-dispatch terminal deliveries[39m[90m            [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not create a delivery for an endpoint not subscribed to the[39m[90m…[39m [90m0.15s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\EgressProfileManagementTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit doctor denies transition addresses even if a stale profile CIDR[39m[90m… [39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit doctor denies transition addresses even if a stale profile CIDR[39m[90m… [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit doctor denies transition addresses even if a stale profile CIDR[39m[90m… [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rolls an ordinary endpoint update back if audit recording fails[39m[90m  [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports healthy egress when no profiles are configured[39m[90m           [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit suppresses unknown or untrusted private profiles before HTTP wit[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit suppresses unknown or untrusted private profiles before HTTP wit[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit suppresses unknown or untrusted private profiles before HTTP wit[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit suppresses cross-origin redirects to metadata even with an assig[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit suppresses cross-origin redirects to metadata even with an assig[39m[90m…[39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit suppresses cross-origin redirects to metadata even with an assig[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit suppresses cross-origin redirects to metadata even with an assig[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit suppresses cross-origin redirects to metadata even with an assig[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit suppresses cross-origin redirects to metadata even with an assig[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rolls the profile revision back if audit recording fails[39m[90m         [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit denies private assignment unless the endpoint has trusted finite[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit assigns and clears profiles through the operator command with it[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit checks the ability on the locked endpoint and records one profil[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit updates stale snapshots against the current destination revision[39m[90m [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit denies profile assignment without an ability and makes no endpoi[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit checks profile DNS without disclosing resolved addresses and rep[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit checks profile DNS without disclosing resolved addresses and rep[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit checks profile DNS without disclosing resolved addresses and rep[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit checks profile DNS without disclosing resolved addresses and rep[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit checks profile DNS without disclosing resolved addresses and rep[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit checks a stale rescope against the currently assigned private pr[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses unknown profiles and invalid command arguments without w[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit assigns in the selected space ledger even when the subscription[39m[90m… [39m [90m0.32s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\WebhookFanoutTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit refuses an endpoint stored for another connection unless that re[39m[90m…[39m [90m0.19s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\DeliverWebhookRedirectTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit defaults to following no redirect[39m[90m                                [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves Location per RFC 3986 with dataset "fragment dropped"[39m[90m   [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves Location per RFC 3986 with dataset "parent segment"[39m[90m     [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves Location per RFC 3986 with dataset "absolute path"[39m[90m      [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves Location per RFC 3986 with dataset "relative path"[39m[90m      [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves Location per RFC 3986 with dataset "same-origin absolut[39m[90m…[39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves Location per RFC 3986 with dataset "dot segments to roo[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves Location per RFC 3986 with dataset "query only"[39m[90m         [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit follows a same-origin redirect on an IPv6 literal with dataset "[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit follows a same-origin redirect on an IPv6 literal with dataset "[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit never replays the signed body on a 301, 302 or 303 with (303)[39m[90m    [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit never replays the signed body on a 301, 302 or 303 with (302)[39m[90m    [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit never replays the signed body on a 301, 302 or 303 with (301)[39m[90m    [39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit follows a same-origin 308 with the same body and signature[39m[90m       [39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a cross-origin 307 and an https to http downgrade with d[39m[90m…[39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a cross-origin 307 and an https to http downgrade with d[39m[90m…[39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a cross-origin 307 and an https to http downgrade with d[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a cross-origin 307 and an https to http downgrade with d[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a cross-origin 307 and an https to http downgrade with d[39m[90m…[39m [90m0.16s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\DeliverWebhookTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit records the transport error message when the POST throws[39m[90m         [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit puts resource revision and channel position in the envelope, out[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit is a no-op when re-run on an already-dead delivery[39m[90m               [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit parks the delivery dead after max_attempts and bumps the endpoin[39m[90m…[39m [90m0.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit signs the exact JSON body the endpoint receives with the endpoin[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit uses the configured backoff schedule for next_retry_at[39m[90m           [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit is a no-op when the delivery row no longer exists[39m[90m                [39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit auto-disables the endpoint once failure_count reaches disable_af[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps the endpoint active while failure_count stays below the th[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit is a no-op when re-run on an already-delivered delivery[39m[90m          [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit marks the delivery delivered and sends the signed, evented POST[39m[90m… [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit marks the delivery failed and arms a future retry on a non-2xx[39m[90m   [39m [90m0.15s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\WebhookEnvelopeIdentityTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit stages committed message revisions and positions for create, edi[39m[90m…[39m [90m0.21s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\WebhooksPluginTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit compiles webhook storage and lifecycle contributions into a cach[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit removes webhook schema and lifecycle contributions when the plug[39m[90m…[39m [90m0.04s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Feature\Evidence\PostgresOutboxFanoutCrashTest[39m
+  [33;1m-[39;22m[90m [39m[90mit keeps one destination row when two PostgreSQL sessions insert th[39m[90m…[39m [90m0.02s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\MigrationTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit runs the package migrations on a fresh database[39m[90m                  [39m [90m0.14s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\OutboxWriterTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit does not insert a second intent when the same event id is staged[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit calls a durable consumer once and reports replay without calling[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rolls back the intent and every destination when the domain tran[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit writes the intent on the space connection[39m[90m                        [39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit settles an intent with no eligible endpoint instead of leaving i[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit stages a settled intent when the feature consumer is disabled[39m[90m    [39m [90m0.16s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\MigrationReversibilityTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit creates endpoints with a nullable egress profile and no private-[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rolls every default-space table back via down() then rebuilds vi[39m[90m…[39m [90m0.26s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rolls the receipt step back without dropping messages[39m[90m            [39m [90m0.26s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\DeliveryAttemptTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit reclaims an expired lease and refuses a retry before its due tim[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a stale token and keeps the newer lease[39m[90m                  [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fails early when the lease does not outlive the HTTP timeout[39m[90m     [39m [90m0.14s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\SpaceWebhookDeliveryTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit keeps endpoint, intent, retry, and HTTP acknowledgement on the o[39m[90m…[39m [90m2.73s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit uses the webhooks retention window when prune has no days overri[39m[90m…[39m [90m0.22s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Security\SecretStoreTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit persists the decimal rotation version on the default database re[39m[90m…[39m [90m0.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit audits only the rotation identity and version and rolls back on[39m[90m… [39m [90m0.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps only the latest previous key and excludes the exact grace[39m[90m… [39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses unknown endpoints for every store operation[39m[90m              [39m [90m0.14s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\WebhookEndpointSecurityTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit suppresses non-https, userinfo, and ambiguous urls before any re[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit suppresses non-https, userinfo, and ambiguous urls before any re[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit suppresses non-https, userinfo, and ambiguous urls before any re[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit suppresses a same-origin redirect whose host now resolves to a p[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit suppresses a destination that rebinds between resolutions[39m[90m        [39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit suppresses a redirect past the configured hop limit[39m[90m              [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit strips viewer-private fields and refuses an unbounded cross-scop[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit suppresses disabled, revoked, revised, and re-scoped endpoints b[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit suppresses loopback, private, reserved, and mixed answers with ([39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit suppresses loopback, private, reserved, and mixed answers with ([39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit suppresses loopback, private, reserved, and mixed answers with ([39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit suppresses loopback, private, reserved, and mixed answers with ([39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit suppresses loopback, private, reserved, and mixed answers with ([39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit allows a trusted-global endpoint onto a private address only aft[39m[90m…[39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit suppresses a cross-origin redirect before any request to the new[39m[90m…[39m [90m0.16s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Diagnostics\DoctorCommandTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects an invalid lease during compilation before worker diagno[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit prints human output and redacts seeded secrets[39m[90m                   [39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit emits stable JSON slices with zero writes[39m[90m                        [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports a missing space connection in JSON without crashing the[39m[90m… [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit detects member_count drift without printing row ids[39m[90m              [39m [90m0.17s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\WebhookEndpointsApiTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit keeps a caller-provided secret[39m[90m                                   [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit registers an endpoint and returns the generated secret once[39m[90m      [39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a value that cannot be a key as not found without queryi[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a value that cannot be a key as not found without queryi[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit offers exactly the outbox event wire names[39m[90m                       [39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects destinations outside the public egress profile with a ty[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects destinations outside the public egress profile with a ty[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects destinations outside the public egress profile with a ty[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit disables and revokes endpoints, keeping the first revocation tim[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit throws a typed exception for unknown endpoints with dataset "rev[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit throws a typed exception for unknown endpoints with dataset "dis[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit throws a typed exception for unknown endpoints with dataset "dis[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit throws a typed exception for unknown endpoints with dataset "rev[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit throws a typed exception for unknown endpoints with dataset "rot[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit throws a typed exception for unknown endpoints with dataset "rot[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rotates the secret and keeps the previous one in the grace windo[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit validates the command before touching storage with dataset "no e[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit validates the command before touching storage with dataset "repe[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit validates the command before touching storage with dataset "empt[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit validates the command before touching storage with dataset "blan[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit finds endpoints only in their own space[39m[90m                          [39m [90m0.15s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Repair\DlqRedriveTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit redrives a dead attempt to pending with the same identity[39m[90m        [39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses suppressed, leased and not-dead identities and suppresse[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit dry-runs dead identities without mutating attempts and audits A2[39m[90m…[39m [90m0.14s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Chatom\Webhooks\Tests\Contract\WebhooksPluginContractTest[39m
+  [32;1m✓[39;22m[90m [39m[90mplugin graph compiles[39m[90m                                               [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mschema two spaces up down doctor clean[39m[90m                              [39m [90m0.26s[39m  
+  [32;1m✓[39;22m[90m [39m[90mconfig cache round trip[39m[90m                                             [39m [90m0.07s[39m  
+  [32;1m✓[39;22m[90m [39m[90mnamespace boundary[39m[90m                                                  [39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\SecretTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects malformed, short and oversized webhook secrets with ('wh[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects malformed, short and oversized webhook secrets with ('wh[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects malformed, short and oversized webhook secrets with ('wh[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects malformed, short and oversized webhook secrets with ('pl[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects malformed, short and oversized webhook secrets with ('wh[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects malformed, short and oversized webhook secrets with ('wh[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit accepts both boundary lengths with (24)[39m[90m                          [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit accepts both boundary lengths with (64)[39m[90m                          [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit redacts printing, JSON, exports and exception arguments[39m[90m          [39m [90m0.02s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\EgressProfileTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata hostnames even when DNS returns a public[39m[90m… [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata hostnames even when DNS returns a public[39m[90m… [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata hostnames even when DNS returns a public[39m[90m… [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata hostnames even when DNS returns a public[39m[90m… [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata hostnames even when DNS returns a public[39m[90m… [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata hostnames even when DNS returns a public[39m[90m… [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit normalizes mapped and compatible IPv6 before profile matching an[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit denies IPv4 translation and transition addresses before public o[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit denies IPv4 translation and transition addresses before public o[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit denies IPv4 translation and transition addresses before public o[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit denies IPv4 translation and transition addresses before public o[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit denies IPv4 translation and transition addresses before public o[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit denies IPv4 translation and transition addresses before public o[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit denies IPv4 translation and transition addresses before public o[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit denies IPv4 translation and transition addresses before public o[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit denies metadata returned by the second DNS resolution under a br[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit denies metadata returned by the second DNS resolution under a br[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit denies metadata returned by the second DNS resolution under a br[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit denies metadata returned by the second DNS resolution under a br[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit compiles a named private profile and keeps public implicit[39m[90m       [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit requires both a profile CIDR and its optional host allowlist for[39m[90m…[39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\WebhookSigningProtocolTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit rotates the secret and bumps the destination revision[39m[90m            [39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps signing secrets out of the serialized endpoint[39m[90m             [39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit matches the shared cross-language Standard Webhooks vector[39m[90m       [39m [90m0.14s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\DeliveryLabelGuardTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit omits unknown delivery failure classes and never labels SIG-CORR[39m[90m [39m [90m0.02s[39m  
+
+  [90mTests:[39m    [33;1m2 skipped[39;22m[90m,[39m[39m [39m[32;1m230 passed[39;22m[90m (769 assertions)[39m
+  [90mDuration:[39m [39m29.61s[39m
+  [90mRandom Order Seed:[39m [39m1791801718[39m
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+[37mUsing config[0m /home/vostrikov/projects/packages/chatom/packages/webhooks/composer-dependency-analyser.php
+
+[32mNo composer issues found[0m
+[37m(scanned[0m 83 [37mfiles in[0m 0.049 [37ms)[0m
+

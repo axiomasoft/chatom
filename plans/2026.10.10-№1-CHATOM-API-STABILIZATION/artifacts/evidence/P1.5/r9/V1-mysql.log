@@ -1,0 +1,288 @@
+Own network ID: ba0ddfbb7765722a0741840c78f7892ee6935a05f111d091b9bd48b16a3449f0; own container IDs: cb70d244047d919914c4c2899ada486cec833295e7fb134e1bbb5d3554ed0f5a
+engine=mysql workers=0 output=var/quality/test-db/mysql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"mysql","host":"mysql","port":"3306","configured_database":"chatom_1791806887_638369_5610_test","actual_database":"chatom_1791806887_638369_5610_test","configured_user":"chatom","select1":true}
+
+   PASS  Tests\Integration\Schema\BaselineDdlTest
+  ✓ it produces the frozen baseline DDL with ('mysql')                   3.47s  
+  ✓ it produces the frozen baseline DDL with ('pgsql')                   3.24s  
+  ✓ it produces the frozen baseline DDL with ('sqlite')                  3.17s  
+  ✓ it has no step after V1 before the first release with ('sqlite')     2.97s  
+  ✓ it has no step after V1 before the first release with ('mysql')      3.34s  
+  ✓ it has no step after V1 before the first release with ('pgsql')      3.37s  
+
+   PASS  Tests\Integration\Pipelines\SendPipelineGraphTest
+  ✓ it prints the approved send graph with all companion contributions   3.15s  
+
+   PASS  Tests\Integration\Pipelines\AllPipelinesGraphTest
+  ✓ it prints every pipeline: the 20 core operations match the approved… 3.11s  
+
+   PASS  Tests\Integration\Pipelines\EnclosingSnapshotReauthorizeTest
+  ✓ it refuses the replay of a send key to a sender revoked after the h… 4.03s  
+  ✓ it refuses a send of a sender revoked after the host transaction re… 0.20s  
+  ✓ it refuses a send of a sender muted after the host transaction read… 0.17s  
+  ✓ it refuses an edit of an author revoked after the host transaction…  0.22s  
+
+   PASS  Tests\Integration\Security\WithheldEventSurfaceTest
+  ✓ it refuses a content operation on a withheld message for its status… 4.22s  
+  ✓ it refuses a content operation on a withheld message for its status… 0.20s  
+  ✓ it refuses a content operation on a withheld message for its status… 0.23s  
+  ✓ it refuses a content operation on a withheld message for its status… 0.21s  
+  ✓ it refuses a content operation on a withheld message for its status… 0.22s  
+  ✓ it refuses a content operation on a withheld message for its status… 0.23s  
+  ✓ it refuses a content operation on a withheld message for its status… 0.21s  
+  ✓ it refuses a content operation on a withheld message for its status… 0.24s  
+  ✓ it refuses a content operation on a withheld message for its status… 0.23s  
+  ✓ it refuses a content operation on a withheld message for its status… 0.24s  
+  ✓ it performs the same content operation on the message while it is s… 0.25s  
+  ✓ it performs the same content operation on the message while it is s… 0.24s  
+  ✓ it performs the same content operation on the message while it is s… 0.26s  
+  ✓ it performs the same content operation on the message while it is s… 0.27s  
+  ✓ it performs the same content operation on the message while it is s… 0.24s  
+  ✓ it still deletes a withheld message, fanning out its id only         0.22s  
+
+   PASS  Tests\Integration\ThreadSemanticsTest
+  ✓ it answers threads_disabled before it looks the parent up            0.12s  
+  ✓ it stores no thread root on a top-level message                      0.13s  
+  ✓ it rejects a missing or foreign parent with parent_invalid           0.15s  
+  ✓ it refuses to persist an edit whose attributes carry a thread        0.16s  
+  ✓ it rejects a parent with threads_disabled when the channel type has… 0.12s  
+  ✓ it ignores a thread root a caller puts on the command                0.17s  
+  ✓ it derives the root through a reply stored before roots were writte… 0.17s  
+  ✓ it roots a reply at its top-level parent and a nested reply at the…  0.17s  
+  ✓ it derives the thread root again when a send stage rebuilds the com… 0.13s  
+  ✓ it refuses a deleted parent or reply target like a missing one (D19… 0.14s  
+  ✓ it keeps reply_to independent of threads                             0.23s  
+  ✓ it keeps the root of a thread whose ancestors are soft-deleted       0.15s  
+  ✓ it rejects a parent with threads_disabled when the space has no thr… 0.11s  
+  ✓ it refuses to persist a reply whose command carries no thread root   0.10s  
+  ✓ it keeps parent and root when a reply is edited                      0.16s  
+  ✓ it drops the thread of an edit stage that tries to move a message,…  0.18s  
+
+   PASS  Tests\Integration\Pipelines\NormalizationBarrierTest
+  ✓ it orders an unanchored or rate-limit-anchored stage before every f… 0.09s  
+  ✓ it refuses a normalized send that changes the receipt key            0.11s  
+  ✓ it rejects a normalization that injects an invalid node after the e… 0.11s  
+  ✓ it accepts a normalization that keeps the identity with an equal ac… 0.13s  
+  ✓ it does not compile a plugin operation without a reauthorize stage…  0.10s  
+  ✓ it refuses a stage that moves a locked row to another key column or… 0.15s  
+  ✓ it refuses a stage that moves a locked row to another key column or… 0.15s  
+  ✓ it refuses a normalized send that names another actor                0.11s  
+  ✓ it refuses a normalized edit that targets another message            0.16s  
+  ✓ it rejects a normalization that introduces a mention of an unregist… 0.11s  
+  ✓ it stores the mentions of the final document, not the list parsed b… 0.13s  
+  ✓ it rejects a normalization that lengthens the document past the lim… 0.11s  
+  ✓ it refuses a normalized send that targets another channel            0.11s  
+  ✓ it refuses a stage that retargets a locked row nested in a fact aft… 0.17s  
+  ✓ it rejects a parent or reply target swapped to another channel afte… 0.17s  
+  ✓ it rejects a parent or reply target swapped to another channel afte… 0.17s  
+  ✓ it refuses a stage that changes the sender in place, before or afte… 0.11s  
+  ✓ it refuses a stage that changes the sender in place, before or afte… 0.12s  
+  ✓ it refuses a stage that changes the sender in place, before or afte… 0.11s  
+  ✓ it refuses a normalized edit that brings its own stored document     0.13s  
+  ✓ it does not compile a stage after or between the final checks with…  0.09s  
+  ✓ it does not compile a stage after or between the final checks with…  0.09s  
+  ✓ it does not compile a stage after or between the final checks with…  0.09s  
+  ✓ it does not compile a stage after or between the final checks with…  0.10s  
+  ✓ it derives the thread root again after a stage plants a decoy root   0.19s  
+
+   PASS  Tests\Integration\Schema\PopulatedBaselineTest
+  ✓ it matches the introspected DDL of every space to the generated ste… 6.35s  
+  ✓ it reports every planned step of every space as applied              6.38s  
+  ✓ it changes no row, DDL, journal entry or wrapper file on a no-op r… 10.72s  
+  ✓ it proves the definitions the doctor marks unverified                6.20s  
+  ✓ it sees a changed row, schema object and journal entry in the snaps… 9.29s  
+  ✓ it holds the populated rows it is compared on                        6.50s  
+
+   PASS  Tests\Integration\Security\VisibilityMatrixTest
+  ✓ it keeps reply_to_id and parent_id structural: a visible reply name… 4.11s  
+  ✓ it keeps reply_to_id and parent_id structural: a visible reply name… 0.23s  
+  ✓ it keeps reply_to_id and parent_id structural: a visible reply name… 0.23s  
+  ✓ it covers every registered chatom route, in the matrix or as a rout… 0.09s  
+  ✓ it answers a new reply or parent naming a target the sender is not…  0.33s  
+  ✓ it answers a new reply or parent naming a target the sender is not…  0.33s  
+  ✓ it answers a new reply or parent naming a target the sender is not…  0.27s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.34s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.23s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.26s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.25s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.23s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.24s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.22s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.24s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.24s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.24s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.27s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.22s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.25s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.21s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.26s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.22s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.22s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.24s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.21s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.24s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.23s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.24s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.22s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.31s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.30s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.36s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.38s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.24s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.22s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.29s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.25s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.28s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.30s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.30s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.21s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.39s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.23s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.21s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.28s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.22s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.26s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.24s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.21s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.24s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.26s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.28s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.27s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.26s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.23s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.29s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.25s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.36s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.21s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.24s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.23s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.28s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.29s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.24s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.25s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.23s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.39s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.21s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.21s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.21s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.22s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.26s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.25s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.24s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.21s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.35s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.22s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.28s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.27s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.31s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.22s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.27s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.22s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.25s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.27s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.23s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.21s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.24s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.23s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.21s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.24s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.23s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.24s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.27s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.27s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.29s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.21s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.24s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.24s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.24s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.24s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.25s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.25s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.21s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.21s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.21s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.36s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.25s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.26s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.20s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.23s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.22s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.29s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.18s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.29s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.21s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.25s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.29s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.28s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.22s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.24s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.21s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.24s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.22s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.24s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.27s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.25s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.19s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.23s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.23s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.29s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.29s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.24s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.25s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.36s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.22s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.23s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.24s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.25s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.27s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.21s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.25s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.31s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.42s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.21s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.26s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.22s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.22s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.28s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.27s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.22s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.37s  
+  ✓ it answers a reader the target is not shown to exactly as if it nev… 0.26s  
+
+  Tests:    250 passed (1444 assertions)
+  Duration: 136.48s
+  Random Order Seed: 1791806899
+
+engine=mysql exit=0 seconds=138
+slowest test files (seconds, summed over their tests):
+    10.7  tests/Integration/Schema/PopulatedBaselineTest.php::it changes no row, DDL, journal entry or wrapper file on a no-op reinstall
+     9.3  tests/Integration/Schema/PopulatedBaselineTest.php::it sees a changed row, schema object and journal entry in the snapshot
+     6.5  tests/Integration/Schema/PopulatedBaselineTest.php::it holds the populated rows it is compared on
+     6.4  tests/Integration/Schema/PopulatedBaselineTest.php::it reports every planned step of every space as applied
+     6.4  tests/Integration/Schema/PopulatedBaselineTest.php::it matches the introspected DDL of every space to the generated step output
+     6.2  tests/Integration/Schema/PopulatedBaselineTest.php::it proves the definitions the doctor marks unverified
+     4.2  tests/Integration/Security/WithheldEventSurfaceTest.php::it refuses a content operation on a withheld message for its status, fanning out nothing with data set "('moderator pins') / dataset "pending""
+     4.1  tests/Integration/Security/VisibilityMatrixTest.php::it keeps reply_to_id and parent_id structural: a visible reply names a withheld target, which answers like a missing one with data set "('deleted')"
+     4.0  tests/Integration/Pipelines/EnclosingSnapshotReauthorizeTest.php::it refuses the replay of a send key to a sender revoked after the host transaction read the seat
+     3.5  tests/Integration/Schema/BaselineDdlTest.php::it produces the frozen baseline DDL with data set "('mysql')"

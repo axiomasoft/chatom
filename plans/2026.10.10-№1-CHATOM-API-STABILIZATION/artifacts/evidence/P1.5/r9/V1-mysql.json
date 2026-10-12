@@ -1,0 +1,24 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:check-evidence:v1",
+  "evidence_id": "PLAN4.P1.5.V1-mysql.r9",
+  "check_id": "V1-mysql",
+  "subject": "PLAN4.P1.5",
+  "procedure": {
+    "cmd": "DB_PARALLEL=0 bash scripts/test-db.sh mysql tests/Integration/Pipelines tests/Integration/Security/WithheldEventSurfaceTest.php tests/Integration/Security/VisibilityMatrixTest.php tests/Integration/ThreadSemanticsTest.php tests/Integration/Schema/PopulatedBaselineTest.php tests/Integration/Schema/BaselineDdlTest.php",
+    "cwd": "."
+  },
+  "candidate": {
+    "head": "f0a99ceab6c93ba8df3cab81942c19bbf19c402d",
+    "dirty_digest": "2132ac3e36379dd9d21a1433df4ce668a41744fd52ac386ecff03e43015d6718"
+  },
+  "exit": 0,
+  "log": {
+    "path": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.5/r9/V1-mysql.log",
+    "sha256": "03633866d5210fb748584df1974ca9dccbb5fb12f8560c254ff468aa06061bb9"
+  },
+  "note": "mysql:8.4; final code; full Security on MySQL not rerun (machine load)",
+  "producer": {
+    "kind": "fix",
+    "actor": "claude-code/claude-opus-5-5/xhigh"
+  }
+}

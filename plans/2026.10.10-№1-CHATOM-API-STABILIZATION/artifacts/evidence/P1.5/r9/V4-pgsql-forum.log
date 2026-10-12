@@ -1,0 +1,55 @@
+Own network ID: 4ed4968a0f2cf775c9550ed5da44ea646542fefdeb03ebb1bdd98b89f86546f8; own container IDs: d4817a8bddfc9a1e02ec796a136326400e77ac429e013a6f40358c47a8e1f8f9
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791806561_600800_13720_test","actual_database":"chatom_1791806561_600800_13720_test","configured_user":"chatom","select1":true}
+
+   PASS  Tests\Feature\ForumRankingTest
+  ✓ it recomputes dirty topics, clears the flag and stamps score_update… 2.97s  
+  ✓ it counts no hidden, pending or deleted reply and none of their vot… 0.68s  
+  ✓ it orders ?sort=hot by hot_score desc and cursor-paginates stably (… 0.39s  
+  ✓ it is idempotent: a second immediate rerank changes nothing new      0.25s  
+  ✓ it orders ?sort=latest by recent activity (updated_at desc)          0.38s  
+  ✓ it falls back to the default order for an unknown ?sort value        0.27s  
+  ✓ it orders ?sort=new by created_at desc and cursor-paginates stably   0.37s  
+  ✓ it leaves a non-dirty, already-scored topic untouched                0.18s  
+  ✓ it earns no accepted bonus while the accepted answer is withheld, a… 0.40s  
+  ✓ it keeps the default (newest-first) order when ?sort is absent       0.28s  
+  ✓ it composes ?sort=hot with the ?category= filter                     0.36s  
+  ✓ it computes quality as vote_score + 1.2*ln(1+replies) + accepted bo… 0.06s  
+  ✓ it composes ?sort=hot with the ?tag= filter                          0.37s  
+  ✓ it orders ?sort=top by top_score desc and cursor-paginates stably (… 0.35s  
+  ✓ it marks the topic dirty when a new reply lands via the MessageSent… 0.23s  
+  ✓ it computes hot as sign(quality)*log10(max(|quality|,1)) + age term  0.07s  
+  ✓ it preserves a negative sign and floors the log at 1 for the hot sc… 0.07s  
+  ✓ it flips needs_rerank on a vote WITHOUT recomputing hot_score inlin… 0.22s  
+
+   PASS  Tests\Feature\ForumReauthorizeRaceTest
+  ✓ it makes a revoke wait for an operation that holds the lock, which…  4.62s  
+  ✓ it refuses an operation whose actor is revoked after Authorize, lea… 4.18s  
+  ✓ it refuses an operation whose actor is revoked after Authorize, lea… 3.98s  
+  ✓ it refuses an operation whose actor is revoked after Authorize, lea… 4.27s  
+  ✓ it refuses an operation whose actor is revoked after Authorize, lea… 4.79s  
+  ✓ it refuses an operation whose actor is revoked after Authorize, lea… 4.23s  
+  ✓ it refuses an operation whose actor is revoked after Authorize, lea… 4.09s  
+  ✓ it decides on the locked seat even inside a transaction that read t… 4.07s  
+  ✓ it still lets a moderator flag a post hidden after Authorize         4.04s  
+  ✓ it holds an operation behind a revoke in flight, then refuses it on… 4.83s  
+  ✓ it holds an operation behind a revoke in flight, then refuses it on… 4.61s  
+  ✓ it holds an operation behind a revoke in flight, then refuses it on… 4.50s  
+  ✓ it holds an operation behind a revoke in flight, then refuses it on… 4.76s  
+  ✓ it holds an operation behind a revoke in flight, then refuses it on… 4.70s  
+  ✓ it holds an operation behind a revoke in flight, then refuses it on… 4.51s  
+  ✓ it refuses a vote whose topic is archived after Authorize, leaving…  4.23s  
+  ✓ it refuses a vote or a flag on a post hidden or deleted after Autho… 4.23s  
+  ✓ it refuses a vote or a flag on a post hidden or deleted after Autho… 4.10s  
+  ✓ it refuses a vote or a flag on a post hidden or deleted after Autho… 4.05s  
+  ✓ it refuses a vote or a flag on a post hidden or deleted after Autho… 4.09s  
+  ✓ it refuses a vote or a flag on a post hidden or deleted after Autho… 4.17s  
+  ✓ it refuses a topic whose tag became restricted after Authorize, lea… 3.68s  
+  ✓ it refuses a topic whose tag became restricted after Authorize, lea… 3.93s  
+
+   WARN  Tests\Feature\MySqlParentGuardTest
+  - it rejects raw self-parent inserts and updates while preserving par… 5.95s  
+
+  Tests:    1 skipped, 41 passed (214 assertions)
+  Duration: 112.71s
+  Random Order Seed: 1791806575
+

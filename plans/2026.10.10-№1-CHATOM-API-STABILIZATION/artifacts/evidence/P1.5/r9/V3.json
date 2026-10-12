@@ -1,0 +1,24 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:check-evidence:v1",
+  "evidence_id": "PLAN4.P1.5.V3.r9",
+  "check_id": "V3",
+  "subject": "PLAN4.P1.5",
+  "procedure": {
+    "cmd": "COMPOSER_PROCESS_TIMEOUT=0 CHATOM_TEST_PACKAGES=forum composer test:packages",
+    "cwd": "."
+  },
+  "candidate": {
+    "head": "f0a99ceab6c93ba8df3cab81942c19bbf19c402d",
+    "dirty_digest": "2132ac3e36379dd9d21a1433df4ce668a41744fd52ac386ecff03e43015d6718"
+  },
+  "exit": 0,
+  "log": {
+    "path": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.5/r9/V3.log",
+    "sha256": "a2921a7cd6ad6e61c580c8cf8ed949ecaa23db81ed11e268dc1ff616fae73b9c"
+  },
+  "note": "forum section green; the run stopped at poll (fixed: testkit contract 403|404), rerun in V3b",
+  "producer": {
+    "kind": "fix",
+    "actor": "claude-code/claude-opus-5-5/xhigh"
+  }
+}
