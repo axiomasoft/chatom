@@ -6,7 +6,9 @@ declare(strict_types=1);
  * The methods that touch a messages table without MessageVisibility, each with the reason no reader is served by it
  * directly (MessageVisibilityTest, D18). A point lookup returns the row whatever its status: the caller that hands it
  * to a reader decides with MessageVisibility::shows() (ResolvesChatomHttp::visibleMessageOrFail, the Authorize and
- * Reauthorize stages). An entry that no longer touches a messages table, or now narrows, fails as stale.
+ * Reauthorize stages). `lookups` lists the methods that look a message up by id through a message repository or contract
+ * without deciding visibility themselves, each with the place that decides. An entry that no longer touches a messages
+ * table or looks a message up, or now narrows, fails as stale.
  */
 return [
     'reads' => [
@@ -67,7 +69,29 @@ return [
         'Chatom\\Forum\\Moderation\\Internal\\Pipeline\\PersistRestorePost::handle' => 'write: restore applies to a Hidden post only',
         'Chatom\\Forum\\Moderation\\Internal\\Pipeline\\PersistRestorePost::restoreTarget' => 'write: never restores into a withheld status',
     ],
+    'lookups' => [
+        'Chatom\\Documents\\Internal\\Services\\DocumentsApi::act' => 'trusted PHP API: node.act decides on the locked row (NodeActions::resolve)',
+        'Chatom\\Forum\\Internal\\Pipeline\\ProjectSearchDocument::handle' => 'projection: the search document of a sent post; ForumSearchReadRepository narrows the read side',
+        'Chatom\\Forum\\Internal\\Repair\\ForumSearchRebuilder::applyOne' => 'projection: search documents of every post; ForumSearchReadRepository narrows the read side',
+        'Chatom\\Forum\\Internal\\Services\\ForumActorGuard::flaggedPostIn' => 'lookup: the flag\'s post for its channel binding; PersistResolveFlag decides with lockShownPost',
+        'Chatom\\Messages\\Internal\\Pipeline\\AuthorizeMessageDelete::handle' => 'delete stays possible on a withheld message; its fan-out carries the id only (WithheldEventSurfaceTest)',
+        'Chatom\\Messages\\Internal\\Pipeline\\EnforceRateLimit::isIdempotentRetry' => 'lookup: the sender\'s own idempotent retry is not rate-limited; nothing of the row is returned',
+        'Chatom\\Messages\\Internal\\Pipeline\\SendMessageReceipts::replay' => 'replay: MessageReplayGuard::message() applies MessageVisibility to the locked row',
+        'Chatom\\Messages\\Internal\\Pipeline\\ValidateReferences::target' => 'helper: inChannel() decides with MessageVisibility for the sender (D19)',
+        'Chatom\\Messages\\Internal\\Services\\MessagesApi::findMany' => 'trusted PHP API by id; each view carries its status; HTTP callers pass ids they narrowed',
+        'Chatom\\Messages\\Internal\\Services\\RepositoryMessageLookup::find' => 'the MessageLookup contract: a lookup by id; its callers decide',
+        'Chatom\\Pins\\Internal\\Services\\PinsApi::pin' => 'trusted PHP API: AuthorizePin decides on the locked row',
+        'Chatom\\Pins\\Internal\\Services\\PinsApi::unpin' => 'trusted PHP API: AuthorizePin decides on the locked row',
+        'Chatom\\Reactions\\Internal\\Services\\ReactionsApi::message' => 'trusted PHP API: AuthorizeReaction decides on the locked row',
+        'Chatom\\ReadState\\Internal\\Http\\Controllers\\ReadReceiptController::store' => 'read.mark decides on the locked row (AdvanceReadWatermark: stream shows); the answer is the same either way',
+        'Chatom\\ReadState\\Internal\\Services\\ReadStateApi::message' => 'trusted PHP API: read state by message id',
+        'Chatom\\Repair\\Internal\\Services\\ThreadRootRebuilder::applyOne' => 'repair: thread_root_id of every reply row',
+        'Chatom\\Repair\\Internal\\Services\\ThreadRootRebuilder::inspect' => 'repair: thread_root_id of every reply row',
+        'Chatom\\Search\\Internal\\Http\\Controllers\\SearchController::index' => 'views of the hits SearchService::search() already narrowed with MessageVisibility',
+        'Chatom\\Search\\Internal\\Services\\SearchService::hydrate' => 'helper: search() keeps only hits MessageVisibility shows',
+    ],
     'decided' => [
         'Chatom\\Forum\\Moderation\\Internal\\Pipeline\\PersistFlagPost::handle' => 'ForumModerationAuthorization::canModerate(locked: true) on the Reauthorize-locked rows',
+        'Chatom\\Forum\\Moderation\\Internal\\Pipeline\\PersistResolveFlag::handle' => 'the resolver moderates: AuthorizeModeration decided it on the Reauthorize-locked rows',
     ],
 ];

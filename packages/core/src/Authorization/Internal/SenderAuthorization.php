@@ -14,6 +14,7 @@ use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Support\Internal\Values;
+use Closure;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Carbon;
 
@@ -29,19 +30,47 @@ use Illuminate\Support\Carbon;
  * — checking only the grant would let reactions through on a type that disabled
  * them, and checking only the flag would ignore the role matrix.
  */
-final readonly class SenderAuthorization
+final class SenderAuthorization
 {
-    public function __construct(
-        private Container $app,
-        private ChannelTypeRegistry $types,
-    ) {}
+    /** Inside current(): seat reads lock the row and read it as committed now. */
+    private bool $current = false;
+
+    /** Collaborators are resolved per call: one instance serves a whole request or job (scoped), while registries may be rebuilt. */
+    public function __construct(private readonly Container $app) {}
 
     /**
-     * The active membership of the actor, or null when they are not a member.
+     * The active membership of the actor, or null when they are not a member. Inside current() the seat is read with
+     * a lock, as committed now.
      */
     public function memberOf(string $channelId, ActorRef $userId, ?string $space = null): ?ChannelMember
     {
-        return $this->channels()->memberOf(channelId: $channelId, userId: $userId, space: $space);
+        return $this->current
+            ? $this->channels()->lockMemberForReadMark(channelId: $channelId, userId: $userId, space: $space)
+            : $this->channels()->memberOf(channelId: $channelId, userId: $userId, space: $space);
+    }
+
+    /**
+     * Run $work with every seat read current: the runner wraps the Reauthorize phase and a receipt replay in it, so
+     * every membership, role and mute decision there — by a stage, a policy or the Authorizer — reads the seat with a
+     * lock (after the operation's channel lock: channel, then seat). A plain read inside a transaction the host opened
+     * before could answer from that transaction's snapshot (MySQL repeatable read) and miss a revoke, demotion or mute
+     * committed since.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $work
+     * @return T
+     */
+    public function current(Closure $work): mixed
+    {
+        $previous = $this->current;
+        $this->current = true;
+
+        try {
+            return $work();
+        } finally {
+            $this->current = $previous;
+        }
     }
 
     /**
@@ -118,6 +147,6 @@ final readonly class SenderAuthorization
 
     private function definition(string $channelType): ChannelTypeDefinition
     {
-        return $this->types->get($channelType);
+        return $this->app->make(ChannelTypeRegistry::class)->get($channelType);
     }
 }

@@ -16,6 +16,7 @@ use Chatom\Audit\Internal\DatabaseAuditRecorder;
 use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Authorization\Contracts\ChannelPolicies;
 use Chatom\Authorization\Internal\Policies\MessagePolicy;
+use Chatom\Authorization\Internal\SenderAuthorization;
 use Chatom\Authorization\Internal\Services\MemberAuthorizer;
 use Chatom\Authorization\Internal\Services\ResolvingChannelPolicies;
 use Chatom\Authorization\Policies\ChannelPolicy;
@@ -151,6 +152,7 @@ use Chatom\Support\Internal\Values;
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\ProjectionCode;
 use Chatom\Telemetry\Signals;
+use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Contracts\Debug\ExceptionHandler;
@@ -282,7 +284,13 @@ final class ChatomServiceProvider extends ServiceProvider
             ),
         );
         $this->app->alias(SpaceTransactions::class, OperationTransactions::class);
-        $this->app->bind(ReceiptGate::class, StoreReceiptGate::class);
+        // One per request or job: its current() scope spans a Reauthorize phase or a replay, whoever reads a seat.
+        $this->app->scoped(SenderAuthorization::class);
+        $this->app->bind(ReceiptGate::class, static fn (Application $app): StoreReceiptGate => new StoreReceiptGate(
+            store: $app->make(IdempotencyReceiptStore::class),
+            spaces: $app->make(SpaceDefinitions::class),
+            currentReads: self::currentReads($app),
+        ));
 
         $this->app->bind(OperationRunner::class, static fn (Application $app): OperationRunner => new OperationRunner(
             pipelines: $app->make(RuntimeDefinitions::class)->pipelines,
@@ -290,6 +298,7 @@ final class ChatomServiceProvider extends ServiceProvider
             transactions: $app->make(OperationTransactions::class),
             receipts: $app->make(ReceiptGate::class),
             observer: $app->make(SignalsOperationObserver::class),
+            currentReads: self::currentReads($app),
         ));
 
         // Driver factories and resolved instances belong to the current request or job.
@@ -661,5 +670,15 @@ final class ChatomServiceProvider extends ServiceProvider
         $detail = $status >= 500 && ! app()->hasDebugModeEnabled() ? 'An internal error occurred.' : $exception->getMessage();
 
         return Problem::json($exception->errorCode(), $status, $detail, $extra, $request, $headers);
+    }
+
+    /**
+     * Runs work with every seat read current, on the request's SenderAuthorization.
+     *
+     * @return Closure(Closure(): mixed): mixed
+     */
+    private static function currentReads(Application $app): Closure
+    {
+        return static fn (Closure $work): mixed => $app->make(SenderAuthorization::class)->current($work);
     }
 }

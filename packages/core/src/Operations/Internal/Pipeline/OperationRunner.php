@@ -11,6 +11,7 @@ use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptGate;
 use Chatom\Operations\Internal\Pipeline\Contracts\StageResolver;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
+use Closure;
 use LogicException;
 use Throwable;
 
@@ -34,6 +35,8 @@ final readonly class OperationRunner
         private OperationTransactions $transactions,
         private ?ReceiptGate $receipts,
         private OperationObserver $observer,
+        /** @var (Closure(Closure(): mixed): mixed)|null runs Reauthorize with every seat read current (SenderAuthorization::current) */
+        private ?Closure $currentReads = null,
     ) {}
 
     public function run(OperationStart $start): RunningOperation
@@ -56,8 +59,10 @@ final readonly class OperationRunner
             function () use ($pipeline, $operation, $policy): ReceiptOutcome {
                 $this->runPhase($pipeline, Phase::Lock, $operation);
                 // Before the receipt claim: a refusal rolls back the whole transaction and leaves no receipt row, as an
-                // Authorize refusal does. A replay is admitted against the current state either way.
-                $this->runPhase($pipeline, Phase::Reauthorize, $operation);
+                // Authorize refusal does. A replay is admitted against the current state either way: its seat reads lock
+                // the row, as committed now, never an older snapshot of a transaction the host opened before.
+                $reauthorize = fn () => $this->runPhase($pipeline, Phase::Reauthorize, $operation);
+                $this->currentReads === null ? $reauthorize() : ($this->currentReads)($reauthorize);
                 $work = function () use ($pipeline, $operation): void {
                     $this->runPhase($pipeline, Phase::Persist, $operation);
 

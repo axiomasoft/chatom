@@ -227,7 +227,8 @@ interface ChannelRepository
     ): ChannelMember;
 
     /**
-     * Lock the viewer's active membership row for read.mark (no channel lock).
+     * Lock an actor's active membership row and read it as committed now: read.mark (no channel lock) and the current
+     * seat reads of SenderAuthorization (after the operation's channel lock).
      */
     public function lockMemberForReadMark(
         string $channelId,

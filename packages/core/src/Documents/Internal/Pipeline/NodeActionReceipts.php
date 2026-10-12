@@ -9,6 +9,7 @@ use Chatom\Documents\Exceptions\ExtensionInstanceNotFoundException;
 use Chatom\Documents\Internal\Data\NodeActionInput;
 use Chatom\Documents\Internal\Services\ExtensionActionFingerprint;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
+use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Internal\Data\ReceiptCompletion;
@@ -50,7 +51,13 @@ final readonly class NodeActionReceipts implements ReceiptStrategy
         $this->authorization->handle($context);
         $current = $this->messages->findWithTrashed(id: $input->messageId, space: $input->space);
 
-        if (! $current instanceof Message || $current->trashed()) {
+        // The row as committed now (a plain read may answer from a snapshot older than the lock), and only while the
+        // stream shows it: a replay of an action on a message hidden or deleted since projects nothing of it.
+        if ($current instanceof Message) {
+            $current = $current->newQuery()->withTrashed()->whereKey($current->getKey())->lockForUpdate()->first();
+        }
+
+        if (! $current instanceof Message || ! MessageVisibility::stream()->shows($current)) {
             throw ExtensionInstanceNotFoundException::forMessage('Extension instance is not available.');
         }
         $node = $context->get(LockedMessageChannel::class)->node;

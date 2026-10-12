@@ -25,6 +25,8 @@ final readonly class StoreReceiptGate implements ReceiptGate
     public function __construct(
         private IdempotencyReceiptStore $store,
         private SpaceDefinitions $spaces,
+        /** @var (Closure(Closure(): mixed): mixed)|null runs a replay with every seat read current (SenderAuthorization::current) */
+        private ?Closure $currentReads = null,
     ) {}
 
     public function execute(ReceiptStrategy $policy, OperationContext $context, Closure $work): ReceiptOutcome
@@ -76,8 +78,10 @@ final readonly class StoreReceiptGate implements ReceiptGate
             return ReceiptOutcome::ran();
         }
 
-        // Replayed, or the unchanged outcome of an earlier run: the work did not run now.
-        $policy->replay($context, $result);
+        // Replayed, or the unchanged outcome of an earlier run: the work did not run now. The replay admits the caller
+        // against the seat as committed now, like Reauthorize.
+        $replay = static fn () => $policy->replay($context, $result);
+        $this->currentReads === null ? $replay() : ($this->currentReads)($replay);
         $context->put(new ReceiptVerdict($result->code, ranNow: false));
 
         return ReceiptOutcome::replayed();

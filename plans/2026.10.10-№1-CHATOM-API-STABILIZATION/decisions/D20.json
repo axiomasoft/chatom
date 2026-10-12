@@ -1,0 +1,64 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D20",
+  "title": "Операции внутри транзакции хоста: Reauthorize и replay на текущих строках",
+  "date": "2026-10-12",
+  "status": "accepted",
+  "question": "Аудит P1 (Q2): поддерживается ли вызов операций chatom внутри транзакции хоста (DB::transaction) и что это значит для Reauthorize? В MySQL REPEATABLE READ снимок фиксируется первым обычным чтением транзакции; SELECT … FOR UPDATE читает текущее, но не обновляет снимок, поэтому обычное чтение после блокировки может вернуть состояние до revoke/hide. Forum уже решал на заблокированных строках (ForumActorGuard::lockedAllows), core Reauthorize и replay — нет (codex P1.5 r5 #4, r6 #1–3).",
+  "options": [
+    {
+      "id": "A",
+      "text": "Поддерживаемый контракт: операция в транзакции хоста — savepoint, after-commit ждёт commit хоста. Reauthorize и replay решают только на строках, прочитанных блокирующим чтением (текущее состояние): SenderAuthorization::current() делает каждое чтение seat в Reauthorize-фазе и при replay блокирующим (раннер и receipt gate оборачивают); replay/read-mark/resolve-flag/create-topic replay перечитывают сообщение/канал под lock. Порядок блокировок: channel → seats → строки операции.",
+      "pros": "Инвариант O1.5(3) для любого вызывающего; переопределения политик space продолжают работать (их чтения seat становятся текущими); без новых типов.",
+      "cons": "Дополнительная блокировка seat в Reauthorize (строка уже сериализована блокировкой канала)."
+    },
+    {
+      "id": "B",
+      "text": "Запретить вызов внутри транзакции хоста (ошибка при transactionLevel>0).",
+      "pros": "Просто.",
+      "cons": "Ломает композицию (Laravel-хосты часто оборачивают); существующие тесты savepoint/afterCommit и forum enclosing-кейс уже предполагают поддержку."
+    },
+    {
+      "id": "C",
+      "text": "Только документировать риск.",
+      "pros": "Без кода.",
+      "cons": "Нарушение O1.5(3) остаётся; P2 заморозил бы контракт Reauthorize, которому не следуют эталонные стадии core."
+    }
+  ],
+  "context": "Аудит P1 2026-10-12 (P1-audit.md F1, Q2). MySQL 8.4 Reference Manual: 17.7.2.3 Consistent Nonlocking Reads (снимок — при первом consistent read), 17.7.2.4 Locking Reads (FOR UPDATE читает последние данные); Laravel ManagesTransactions — вложенный вызов создаёт savepoint, commit только на внешнем уровне. Код уже поддерживает: OperationRunner сохраняет уровень транзакции вызывающего, afterCommitOnConnection, tests/Feature/Operations/SpaceTransactionsTest, ForumReauthorizeRaceTest «inside a transaction that read the seat before a demotion committed». Делегирование владельца (brief M3/B14).",
+  "decision": "A — вызов операций внутри транзакции хоста поддерживается; Reauthorize и replay решают на текущих строках (блокирующие чтения seat через SenderAuthorization::current(), повторное чтение сообщения/канала под lock), порядок блокировок channel → seats → строки операции. Контракт фиксируется для P2 (stage/operation SPI: contributed Reauthorize решает на заблокированных строках).",
+  "rationale": "Единственный вариант, сохраняющий композицию с транзакциями хоста и инвариант O1.5(3); доказан двухсессионным тестом на MySQL (красный без фикса, зелёный с ним).",
+  "consequences": [
+    "SenderAuthorization: scoped, current(); OperationRunner и StoreReceiptGate оборачивают Reauthorize и replay",
+    "NodeActionReceipts::replay, AdvanceReadWatermark, CreateTopicReceipts::replay, PersistResolveFlag перечитывают под lock",
+    "tests/Integration/Pipelines/EnclosingSnapshotReauthorizeTest (pgsql/mysql)",
+    "docs/advanced/pipelines.md; CHANGELOG"
+  ],
+  "applies_to": [
+    "P1.4",
+    "P1.5",
+    "P2"
+  ],
+  "evidence": [
+    {
+      "kind": "repo",
+      "ref": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/audit/P1-audit.md",
+      "note": "F1, Q2"
+    },
+    {
+      "kind": "repo",
+      "ref": "tests/Integration/Pipelines/EnclosingSnapshotReauthorizeTest.php",
+      "note": "MySQL: 4 red without the fix, 4 green with it"
+    },
+    {
+      "kind": "repo",
+      "ref": "packages/forum/tests/Feature/ForumReauthorizeRaceTest.php"
+    }
+  ],
+  "actor": {
+    "provider": "claude-code",
+    "model": "claude-opus-5-5",
+    "effort": "xhigh"
+  },
+  "answered_by": "agent"
+}

@@ -197,6 +197,23 @@ it('refuses a stage that retargets a locked row nested in a fact after Reauthori
         ->and(Message::query()->whereKey($mine->getKey())->exists())->toBeTrue();
 });
 
+it('refuses a stage that moves a locked row to another key column or table with equal key values', function (Closure $retarget): void {
+    $mine = barrierSend(barrierChannel(barrierAlice()), 'mine');
+    // Another column holding the same value as the key, so the key value and the original key stay equal.
+    Message::query()->whereKey($mine->getKey())->update(['client_message_id' => (string) $mine->getKey()]);
+    PipelineTesting::stage(app(), StageDefinition::make('test.barrier-mutate')->for('message.delete')->in(Phase::Reauthorize)->after('core.reauthorize-delete')->handledBy(BarrierMutateStage::class));
+    ChatomConfig::override([]);
+    BarrierMutateStage::$mutate = static fn (OperationContext $context) => $retarget($context->get(LockedMessage::class)->context->message);
+
+    expect(fn () => app(MessageService::class)->delete($mine, barrierAlice(), DeleteScope::Everyone, (int) $mine->fresh()->revision))
+        ->toThrow(PipelineViolationException::class, 'altered the fact ['.LockedMessage::class.'] in place [context.message]')
+        ->and(Message::query()->whereKey($mine->getKey())->exists())->toBeTrue();
+})->with([
+    // Equal values in another column: delete() would address WHERE client_message_id = <id>.
+    'key column' => [static fn (Message $message) => $message->setKeyName('client_message_id')],
+    'table' => [static fn (Message $message) => $message->setTable('chatom_messages_elsewhere')],
+]);
+
 it('accepts a normalization that keeps the identity with an equal actor object', function (): void {
     $channel = barrierChannel(barrierAlice());
     barrierRewrite(static fn (SendMessageInput $in): SendMessageInput => new SendMessageInput(

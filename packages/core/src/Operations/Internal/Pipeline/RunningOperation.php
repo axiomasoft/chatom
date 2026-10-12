@@ -291,10 +291,11 @@ final class RunningOperation implements OperationContext
             return 'actor:'.$this->ref($value);
         }
 
-        // The original key too: Eloquent's save() and delete() address the row by it, not by the current attribute.
+        // Everything save() and delete() address the row by: the table, the key column and the original key next to
+        // the current one. A model moved to another table or key column with equal key values is another row.
         if ($value instanceof Model) {
-            return 'model:'.$value::class.'@'.($value->getConnectionName() ?? '').'#'.Values::string($value->getKey())
-                .'/'.Values::string($value->getRawOriginal($value->getKeyName()));
+            return 'model:'.$value::class.'@'.($value->getConnectionName() ?? '').'/'.$value->getTable().'#'.$value->getKeyName()
+                .'='.Values::string($value->getKey()).'/'.Values::string($value->getRawOriginal($value->getKeyName()));
         }
 
         if ($value instanceof Collection) {

@@ -224,6 +224,8 @@ Companion stages consume public facts such as `Messages\\Pipeline\\SentMessage` 
 
 AfterCommit effects are best-effort and at-most-once per accepted run; they are not a durable retry queue. Use the transactional outbox for durable webhook delivery. The runner waits for the outermost commit and discards callbacks on rollback.
 
+An operation may run inside a transaction the host opened on the space connection: its writes join that transaction (a savepoint), and its after-commit stages wait for the host's commit. Reauthorize and an idempotent replay decide on rows as committed now, never on an older snapshot of the host's transaction (MySQL `REPEATABLE READ` fixes the snapshot at the host's first plain read): the Lock stages lock the target rows, every seat read during Reauthorize or a replay is a locking read, and a contributed Reauthorize stage must decide on the rows it locked too, not on a plain read after the lock. Lock in the core order: the channel row, then seats, then the operation's own rows.
+
 ## Upgrading and testing
 
 Replace legacy send-only pipe registration, per-space pipe lists, and type-specific extra-pipe configuration with operation stages. Register a stage for `message.send` in its intended phase; keep the former authorization and side-effect boundaries. The [extension guide](/advanced/extending) shows a minimal stage.
