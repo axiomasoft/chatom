@@ -1,0 +1,25 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:check-evidence:v1",
+  "evidence_id": "PLAN4.P1.6.V3.2026-10-11T06:16:03Z",
+  "check_id": "V3",
+  "subject": "PLAN4.P1.6",
+  "procedure": {
+    "cmd": "composer test:regression-baseline  # run in disposable pgsql: DB_FAST=0 bash -c \"source scripts/db-test-env.sh; db_setup; db_use pgsql; PHP84 bash scripts/test-regression-baseline.sh\"",
+    "cwd": "."
+  },
+  "candidate": {
+    "head": "3e7acbe0ad4efd84da67a9b5691a6b707adcf10c",
+    "dirty_digest": "833966ab9cff014de1f2d6352b003e2565735819d2b2c2832bd84c0fa02d7747"
+  },
+  "exit": 0,
+  "log": {
+    "path": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.6/V3.log",
+    "sha256": "5077f57ab2f1ff961efa7b893b8d1b834e8f78ba1648b26c8be4126216e8cbc1"
+  },
+  "started_at": "2026-10-11T06:16:03Z",
+  "finished_at": "2026-10-11T06:16:22Z",
+  "producer": {
+    "kind": "executor",
+    "actor": "claude-code/claude-sonnet-5-5/high"
+  }
+}
