@@ -160,6 +160,38 @@ it('suppresses a cross-origin redirect before any request to the new origin', fu
     Http::assertSentCount(1);
 });
 
+it('suppresses a same-origin redirect whose host now resolves to a private address, before the hop is sent', function (): void {
+    ChatomConfig::set('chatom-webhooks.max_redirects', 1);
+    // Public for the first request; the host rebinds to a private address before the redirect is followed.
+    $dns = new class implements DnsResolver
+    {
+        public bool $rebound = false;
+
+        public function resolve(string $host): array
+        {
+            return $this->rebound ? ['10.0.0.8'] : ['93.184.216.34'];
+        }
+    };
+    app()->instance(DnsResolver::class, $dns);
+    app()->forgetInstance(WebhookEgress::class);
+    app()->forgetInstance(DeliveryGate::class);
+    Http::fake([
+        'https://hooks.test/receive' => static function () use ($dns) {
+            $dns->rebound = true;
+
+            return Http::response('', 307, ['Location' => '/next']);
+        },
+        'https://hooks.test/next' => Http::response('', 200),
+    ]);
+
+    $delivery = securityDelivery(securityEndpoint(), ['event_id' => 'evt-hop']);
+    securityDeliver($delivery);
+
+    expect($delivery->refresh()->status)->toBe('suppressed')
+        ->and($delivery->failure_class)->toBe('address_denied');
+    Http::assertSentCount(1);
+});
+
 it('suppresses a redirect past the configured hop limit', function (): void {
     ChatomConfig::set('chatom-webhooks.max_redirects', 1);
     securityDns(['hooks.test' => ['93.184.216.34']]);
