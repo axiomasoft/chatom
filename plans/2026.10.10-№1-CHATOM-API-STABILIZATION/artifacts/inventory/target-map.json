@@ -14983,6 +14983,20 @@
    "path": null,
    "kind": null,
    "marker": null,
+   "target": "Chatom\\Forum\\Topics\\Internal\\Services\\ForumTopicWithheldPointers",
+   "target_owner": "forum",
+   "target_path": "packages/core/modules/forum/src/Topics/Internal/Services/ForumTopicWithheldPointers.php",
+   "target_marker": "internal",
+   "action": "new",
+   "phase": "P1",
+   "reason": "masks topic first/accepted pointers of a post the viewer is not shown (D18, retroactive for P1.5 3d3ee909)"
+  },
+  {
+   "fqcn": null,
+   "owner": null,
+   "path": null,
+   "kind": null,
+   "marker": null,
    "target": "Chatom\\Http\\Enums\\EndpointGroup",
    "target_owner": "core",
    "target_path": "packages/core/src/Http/Enums/EndpointGroup.php",
@@ -15046,6 +15060,20 @@
    "action": "new",
    "phase": "P2",
    "reason": "closed core reasons: muted, not_allowed, reply/parent/content failures"
+  },
+  {
+   "fqcn": null,
+   "owner": null,
+   "path": null,
+   "kind": null,
+   "marker": null,
+   "target": "Chatom\\Messages\\MessageVisibility",
+   "target_owner": "core",
+   "target_path": "packages/core/src/Messages/MessageVisibility.php",
+   "target_marker": "SpiC",
+   "action": "new",
+   "phase": "P1",
+   "reason": "the one message visibility rule: stream()/forViewer()/decided(), constrain(query), shows(message) (D18)"
   },
   {
    "fqcn": null,

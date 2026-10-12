@@ -166,6 +166,8 @@ NEW = {
     "Chatom\\Storage\\Internal\\MediaProbes": ("internal", "P2", "unique per-kind probe registry"),
     "Chatom\\Attachments\\Internal\\Plugin\\AttachmentFileSource": ("internal", "P2", "implements MessageFileSource"),
     "Chatom\\Repair\\Internal\\Services\\ThreadRootRebuilder": ("internal", "P1", "chatom:repair thread-root: bounded backfill of messages.thread_root_id (D16, F33)"),
+    "Chatom\\Messages\\MessageVisibility": ("spi:call", "P1", "the one message visibility rule: stream()/forViewer()/decided(), constrain(query), shows(message) (D18)"),
+    "Chatom\\Forum\\Topics\\Internal\\Services\\ForumTopicWithheldPointers": ("internal", "P1", "masks topic first/accepted pointers of a post the viewer is not shown (D18, retroactive for P1.5 3d3ee909)"),
 }
 
 
