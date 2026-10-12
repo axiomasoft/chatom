@@ -7,13 +7,22 @@ namespace Chatom\Forum\Internal\Schema\Steps\V1;
 use Chatom\Schema\SpaceSchema;
 
 /**
- * PostgreSQL trigger rejecting a parent that would close a cycle in a self-referencing tree. Part of the V1 steps and
- * frozen with them: a later change is a new step with its own copy (never edit this file after release).
+ * Guards of a self-referencing tree. PostgreSQL: a trigger rejecting a parent that would close a cycle (the CHECK
+ * constraint of the step rejects a self-parent). MySQL, whose CHECK cannot name a column of a foreign key with a
+ * referential action (parent_id ON DELETE SET NULL): BEFORE INSERT/UPDATE triggers rejecting a self-parent with the
+ * message `<table>_parent_check_*`, as the pre-V1 migrations did. Part of the V1 steps and frozen with them: a later
+ * change is a new step with its own copy (never edit this file after release).
  */
 final class CycleGuard
 {
     public static function create(SpaceSchema $schema, string $logical): void
     {
+        if ($schema->driver() === 'mysql') {
+            self::createSelfParentGuard($schema, $logical);
+
+            return;
+        }
+
         if ($schema->driver() !== 'pgsql') {
             return;
         }
@@ -61,6 +70,15 @@ SQL, "DROP FUNCTION IF EXISTS \"{$function}\"()");
 
     public static function drop(SpaceSchema $schema, string $logical): void
     {
+        if ($schema->driver() === 'mysql') {
+            foreach (['ins', 'upd'] as $event) {
+                $trigger = $schema->name($logical, 'parent_check_'.$event);
+                $schema->dropObject(SpaceSchema::TRIGGER, $trigger, $logical, "DROP TRIGGER IF EXISTS `{$trigger}`");
+            }
+
+            return;
+        }
+
         if ($schema->driver() !== 'pgsql') {
             return;
         }
@@ -69,5 +87,21 @@ SQL, "DROP FUNCTION IF EXISTS \"{$function}\"()");
         $trigger = $schema->name($logical, 'cycle_guard_trg');
         $schema->dropObject(SpaceSchema::TRIGGER, $trigger, $logical, "DROP TRIGGER IF EXISTS \"{$trigger}\" ON {$schema->wrapTable($logical)}");
         $schema->dropObject(SpaceSchema::FUNCTION, $function, $logical, "DROP FUNCTION IF EXISTS \"{$function}\"()");
+    }
+
+    private static function createSelfParentGuard(SpaceSchema $schema, string $logical): void
+    {
+        $table = $schema->wrapTable($logical);
+
+        foreach (['ins' => 'INSERT', 'upd' => 'UPDATE'] as $suffix => $event) {
+            $trigger = $schema->name($logical, 'parent_check_'.$suffix);
+            $schema->object(
+                SpaceSchema::TRIGGER,
+                $trigger,
+                $logical,
+                "CREATE TRIGGER `{$trigger}` BEFORE {$event} ON {$table} FOR EACH ROW BEGIN IF NEW.parent_id IS NOT NULL AND NEW.parent_id = NEW.id THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '{$trigger}'; END IF; END",
+                "DROP TRIGGER IF EXISTS `{$trigger}`",
+            );
+        }
     }
 }

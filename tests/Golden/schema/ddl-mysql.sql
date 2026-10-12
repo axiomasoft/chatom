@@ -208,11 +208,15 @@ create table `chatom_forum_categories` (`id` char(36) not null, `parent_id` char
 alter table `chatom_forum_categories` add unique `chatom_forum_categories_slug_unique`(`slug`);
 alter table `chatom_forum_categories` add index `chatom_forum_categories_parent_id_idx`(`parent_id`);
 alter table `chatom_forum_categories` add constraint `chatom_forum_categories_parent_id_fk` foreign key (`parent_id`) references `chatom_forum_categories` (`id`) on delete set null;
+CREATE TRIGGER `chatom_forum_categories_parent_check_ins` BEFORE INSERT ON `chatom_forum_categories` FOR EACH ROW BEGIN IF NEW.parent_id IS NOT NULL AND NEW.parent_id = NEW.id THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'chatom_forum_categories_parent_check_ins'; END IF; END;
+CREATE TRIGGER `chatom_forum_categories_parent_check_upd` BEFORE UPDATE ON `chatom_forum_categories` FOR EACH ROW BEGIN IF NEW.parent_id IS NOT NULL AND NEW.parent_id = NEW.id THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'chatom_forum_categories_parent_check_upd'; END IF; END;
 create table `chatom_forum_tags` (`id` char(36) not null, `parent_id` char(36) null, `slug` varchar(255) not null, `title` varchar(255) not null, `type` varchar(32) not null default 'facet', `is_restricted` tinyint(1) not null default '0', `created_at` datetime null, `updated_at` datetime null, primary key (`id`)) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
 alter table `chatom_forum_tags` add unique `chatom_forum_tags_slug_unique`(`slug`);
 alter table `chatom_forum_tags` add index `chatom_forum_tags_parent_id_idx`(`parent_id`);
 alter table `chatom_forum_tags` add constraint `chatom_forum_tags_parent_id_fk` foreign key (`parent_id`) references `chatom_forum_tags` (`id`) on delete set null;
 alter table `chatom_forum_tags` add constraint `chatom_forum_tags_type_check` check (type IN ('facet', 'topic_type', 'pseudo_category', 'workflow', 'audience'));
+CREATE TRIGGER `chatom_forum_tags_parent_check_ins` BEFORE INSERT ON `chatom_forum_tags` FOR EACH ROW BEGIN IF NEW.parent_id IS NOT NULL AND NEW.parent_id = NEW.id THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'chatom_forum_tags_parent_check_ins'; END IF; END;
+CREATE TRIGGER `chatom_forum_tags_parent_check_upd` BEFORE UPDATE ON `chatom_forum_tags` FOR EACH ROW BEGIN IF NEW.parent_id IS NOT NULL AND NEW.parent_id = NEW.id THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'chatom_forum_tags_parent_check_upd'; END IF; END;
 create table `chatom_forum_tag_groups` (`id` char(36) not null, `name` varchar(255) not null, `parent_tag_id` char(36) null, `created_at` datetime null, `updated_at` datetime null, primary key (`id`)) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
 alter table `chatom_forum_tag_groups` add index `chatom_forum_tag_groups_parent_tag_id_idx`(`parent_tag_id`);
 alter table `chatom_forum_tag_groups` add constraint `chatom_forum_tag_groups_parent_tag_id_fk` foreign key (`parent_tag_id`) references `chatom_forum_tags` (`id`) on delete set null;

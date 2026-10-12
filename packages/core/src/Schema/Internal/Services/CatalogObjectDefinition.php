@@ -28,6 +28,11 @@ final class CatalogObjectDefinition
         $identifier = '(?:"[a-z_][a-z0-9_]*"|[a-z_][a-z0-9_]*)';
         $qualified = $identifier.'(?:\s*\.\s*'.$identifier.')?';
 
+        // MySQL: one event per trigger and an inline body; information_schema.triggers reports the body alone.
+        if (preg_match('/^\s*CREATE\s+TRIGGER\s+`([a-z_][a-z0-9_]*)`\s+(BEFORE|AFTER)\s+(INSERT|UPDATE|DELETE)\s+ON\s+`([a-z_][a-z0-9_]*)`\s+FOR\s+EACH\s+ROW\s+(.+?)\s*;?\s*$/isD', $sql, $m) === 1) {
+            return self::mysqlTrigger($m[1], $m[2], $m[3], $m[4], $m[5]);
+        }
+
         if (preg_match('/^\s*CREATE\s+TRIGGER\s+('.$identifier.')\s+(BEFORE|AFTER)\s+(INSERT|DELETE|UPDATE(?:\s+OF\s+'.$identifier.'(?:\s*,\s*'.$identifier.')*)?)(?:\s+OR\s+(INSERT|DELETE|UPDATE(?:\s+OF\s+'.$identifier.'(?:\s*,\s*'.$identifier.')*)?))?\s+ON\s+('.$qualified.')\s+FOR\s+EACH\s+ROW\s+EXECUTE\s+FUNCTION\s+('.$qualified.')\s*\(\s*\)\s*;?\s*$/iD', $sql, $m) !== 1) {
             return null;
         }
@@ -55,6 +60,24 @@ final class CatalogObjectDefinition
         sort($events);
 
         return ['name' => trim($m[1], '"'), 'timing' => strtolower($m[2]), 'events' => $events, 'columns' => $columns, 'table' => $table, 'function' => $function];
+    }
+
+    /**
+     * The MySQL trigger as information_schema.triggers describes it, so the expected definition and the catalog row
+     * compare equal: name, timing, the one event, the table and the body with its whitespace collapsed.
+     *
+     * @return array{name: string, timing: string, events: list<string>, columns: list<string>, table: string, body: string}
+     */
+    public static function mysqlTrigger(string $name, string $timing, string $event, string $table, string $body): array
+    {
+        return [
+            'name' => $name,
+            'timing' => strtolower($timing),
+            'events' => [strtolower($event)],
+            'columns' => [],
+            'table' => $table,
+            'body' => rtrim(trim((string) preg_replace('/\s+/', ' ', $body)), ';'),
+        ];
     }
 
     private static function qualified(string $name, string $schema): ?string

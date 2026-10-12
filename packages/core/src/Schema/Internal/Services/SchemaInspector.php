@@ -213,9 +213,9 @@ final class SchemaInspector
                 foreach ($checks as $row) {
                     $objects[Values::string($row['name'])] = ['kind' => SchemaObject::CHECK, 'definition' => $definitions[Values::string($row['name'])] ?? Values::string($row['definition']), 'enforced' => strtoupper(Values::string($row['enforced'] ?? $row['ENFORCED'])) === 'YES', 'modifiers_verified' => $this->catalogVersionSupported($connection)];
                 }
-                $triggers = $this->rows($connection, 'select trigger_name as name, action_statement as definition from information_schema.triggers where event_object_schema = database() and event_object_table = ?', [$table]);
+                $triggers = $this->rows($connection, 'select trigger_name as name, action_timing as timing, event_manipulation as event, event_object_table as tbl, action_statement as definition from information_schema.triggers where event_object_schema = database() and event_object_table = ?', [$table]);
                 foreach ($triggers as $row) {
-                    $objects[Values::string($row['name'])] = ['kind' => SchemaObject::TRIGGER, 'definition' => Values::string($row['definition'])];
+                    $objects[Values::string($row['name'])] = ['kind' => SchemaObject::TRIGGER, 'definition' => Values::string($row['definition']), 'modifiers_verified' => $this->catalogVersionSupported($connection), 'catalog' => CatalogObjectDefinition::mysqlTrigger(Values::string($row['name']), Values::string($row['timing']), Values::string($row['event']), Values::string($row['tbl']), Values::string($row['definition']))];
                 }
 
                 break;
