@@ -27,6 +27,7 @@ use Chatom\VoiceMessage\Testing\FakeAttachmentProbe;
 use Chatom\VoiceMessage\VoiceMessageServiceProvider;
 use Chatom\Webhooks\WebhooksServiceProvider;
 use Composer\Autoload\ClassLoader;
+use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
@@ -49,8 +50,8 @@ abstract class TestCase extends PackageTestCase
     /** True while a `shared-baseline` test runs: the schema outlives it, so its helpers must not roll the application back. */
     public static bool $sharedBaseline = false;
 
-    /** A `shared-baseline` suite left the plain application schema in the database. */
-    private static bool $leftPlainSchema = false;
+    /** A shared-baseline suite left its application schema in the database. */
+    private static bool $leftSharedSchema = false;
 
     /** Per-process copy of the Testbench skeleton: tests that publish into the application never touch vendor/. */
     private static ?string $skeleton = null;
@@ -221,8 +222,14 @@ abstract class TestCase extends PackageTestCase
                 return;
             }
 
-            if (in_array('shared-baseline', $this->groups(), true) && $this->app['db']->connection()->getDriverName() === 'mysql') {
-                $this->useSharedBaseline($directory);
+            $baseline = match (true) {
+                in_array('shared-baseline', $this->groups(), true) => 'plain',
+                in_array('committed-baseline', $this->groups(), true) => 'full',
+                default => null,
+            };
+
+            if ($baseline !== null && $this->app['db']->connection()->getDriverName() === 'mysql') {
+                $this->useSharedBaseline($directory, full: $baseline === 'full');
 
                 return;
             }
@@ -252,7 +259,7 @@ abstract class TestCase extends PackageTestCase
         }
 
         self::$migratedSchema = $fingerprint;
-        self::$leftPlainSchema = false;
+        self::$leftSharedSchema = false;
         $this->restoreMysqlBaseline($fingerprint);
         load_migration_paths($this->app, $directory);
     }
@@ -262,21 +269,31 @@ abstract class TestCase extends PackageTestCase
      * it, but on MySQL builds that schema once per process: every later test starts by putting the database back at it
      * (dropping what the previous test created, truncating what it filled) instead of migrating and rolling back the
      * whole schema around each test. Anything that does not match is migrated from scratch, so a test never sees leftovers.
+     *
+     * The `committed-baseline` group is the same for tests that need rows other connections can see (forked workers, an
+     * upload that refuses to run in a transaction): it starts from the schema RefreshDatabase would migrate, `migrate:fresh`
+     * with every registered path, instead of the plain one.
      */
-    private function useSharedBaseline(string $directory): void
+    private function useSharedBaseline(string $directory, bool $full = false): void
     {
         $connection = $this->app['db']->connection();
-        $fingerprint = $this->schemaFingerprint($directory).'|plain';
+        $fingerprint = $this->schemaFingerprint($directory).($full ? '|full' : '|plain');
 
         if (! MysqlBaseline::restore($connection, $fingerprint)) {
-            $this->artisan('db:wipe', ['--force' => true]);
-            (new MigrateProcessor($this, $this->resolvePackageMigrationsOptions($directory)))->up();
+            if ($full) {
+                $this->artisan('migrate:fresh', ['--force' => true]);
+                $this->app[Kernel::class]->setArtisan(null);
+            } else {
+                $this->artisan('db:wipe', ['--force' => true]);
+                (new MigrateProcessor($this, $this->resolvePackageMigrationsOptions($directory)))->up();
+            }
+
             MysqlBaseline::remember($connection, $fingerprint);
         }
 
         $this->resetApplicationArtisanCommands($this->app);
         ResetRefreshDatabaseState::run();
-        self::$leftPlainSchema = true;
+        self::$leftSharedSchema = true;
         self::$sharedBaseline = true;
         $this->beforeApplicationDestroyed(static function (): void {
             self::$sharedBaseline = false;
@@ -331,11 +348,11 @@ abstract class TestCase extends PackageTestCase
      */
     private function wipeSchemaLeftByRefresh(): void
     {
-        if (! RefreshDatabaseState::$migrated && ! self::$leftPlainSchema) {
+        if (! RefreshDatabaseState::$migrated && ! self::$leftSharedSchema) {
             return;
         }
 
-        self::$leftPlainSchema = false;
+        self::$leftSharedSchema = false;
 
         $connection = $this->app['db']->connection();
 

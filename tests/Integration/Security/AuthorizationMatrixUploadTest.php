@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use Chatom\Tests\Support\Security\MatrixPolicyCheck;
 use Chatom\Tests\Support\Security\MatrixRows;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 
-// An upload refuses to run inside a transaction, so these cases need real migrations instead of RefreshDatabase.
-uses(DatabaseMigrations::class)->group('security');
+// An upload refuses to run inside a transaction, so these cases commit for real: the committed-baseline group puts the
+// migrated schema back between tests instead of migrating it again.
+pest()->group('security', 'committed-baseline');
 dataset('authorization-matrix-uploads', MatrixRows::shard(MatrixRows::expand(uploads: true), 0, 4));
 // Shards 1 to 3 are the files next to this one.
 

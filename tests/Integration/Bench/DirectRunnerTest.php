@@ -14,10 +14,10 @@ use Chatom\Bench\Results\ResultFile;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Illuminate\Contracts\Encryption\StringEncrypter;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 
-// Forked workers need committed rows (a RefreshDatabase transaction is invisible to them), hence real migrations.
-uses(DatabaseMigrations::class);
+// Forked workers need committed rows (a RefreshDatabase transaction is invisible to them): the committed-baseline group
+// commits for real and puts the migrated schema back between tests instead of migrating it again.
+pest()->group('committed-baseline');
 
 beforeEach(function (): void {
     if (! function_exists('pcntl_fork')) {
