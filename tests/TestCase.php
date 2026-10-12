@@ -331,6 +331,16 @@ abstract class TestCase extends PackageTestCase
     {
         $uses = parent::setUpTraits();
 
+        // Off MySQL a committed-baseline test is a plain DatabaseMigrations test: its schema is migrated and rolled back around it.
+        if (in_array('committed-baseline', $this->groups(), true) && $this->app['db']->connection()->getDriverName() !== 'mysql') {
+            $this->artisan('migrate:fresh', ['--drop-views' => false, '--drop-types' => false]);
+            $this->app[Kernel::class]->setArtisan(null);
+            $this->beforeApplicationDestroyed(function (): void {
+                $this->artisan('migrate:rollback');
+                RefreshDatabaseState::$migrated = false;
+            });
+        }
+
         if (static::usesRefreshDatabaseTestingConcern() && RefreshDatabaseState::$migrated && self::$migratedSchema !== null) {
             $connection = $this->app['db']->connection();
 
