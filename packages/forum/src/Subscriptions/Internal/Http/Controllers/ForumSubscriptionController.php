@@ -91,7 +91,7 @@ final class ForumSubscriptionController extends HttpController
         $channel = new ForumChannel;
 
         return array_values(array_map(
-            static fn (mixed $id): string => StoredValue::string($id),
+            StoredValue::string(...),
             $channel->newQuery()->whereKey($topics)->whereIn($channel->getQualifiedKeyName(), $viewable)->pluck($channel->getKeyName())->all(),
         ));
     }

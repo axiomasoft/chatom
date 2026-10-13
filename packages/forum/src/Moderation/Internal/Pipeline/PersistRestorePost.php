@@ -99,7 +99,7 @@ final readonly class PersistRestorePost implements Stage
 
         // A withheld post leaves (and a restored one rejoins) the reply count, vote sum and accepted bonus of the
         // scores. Rescored now, in this transaction: a score left for the next rerank would still count a post no
-        // reader is shown, and its drop afterwards would tell that it existed (D18: ranks are of the stream).
+        // reader is shown, and its drop afterwards would tell that it existed (ranks are of the stream).
         $this->scores->recompute($this->topics->ofChannel($channelId));
 
         $context->put(new ModeratedPost($result->message));

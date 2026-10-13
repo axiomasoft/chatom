@@ -62,7 +62,7 @@ final readonly class OperationRunner
                 // Authorize refusal does. A replay is admitted against the current state either way: its seat reads lock
                 // the row, as committed now, never an older snapshot of a transaction the host opened before.
                 $reauthorize = fn () => $this->runPhase($pipeline, Phase::Reauthorize, $operation);
-                $this->currentReads === null ? $reauthorize() : ($this->currentReads)($reauthorize);
+                $this->currentReads instanceof Closure ? ($this->currentReads)($reauthorize) : $reauthorize();
                 $work = function () use ($pipeline, $operation): void {
                     $this->runPhase($pipeline, Phase::Persist, $operation);
 

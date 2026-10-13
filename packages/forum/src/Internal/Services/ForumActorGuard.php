@@ -186,7 +186,7 @@ final readonly class ForumActorGuard
 
         $mutedUntil = $seat->muted_until;
 
-        return ! ($mutedUntil instanceof Carbon && $mutedUntil->isFuture())
+        return (! $mutedUntil instanceof Carbon || ! $mutedUntil->isFuture())
             && $this->types->get(StoredValue::string($locked->getAttribute('type')))->allows(role: $seat->channel_role, action: $action);
     }
 

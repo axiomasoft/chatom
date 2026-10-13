@@ -25,7 +25,7 @@ final readonly class MarkTopicNeedsRerank implements Stage
         }
 
         // A deleted post leaves the stream: rescored at once, not at the next rerank, so the score never counts a post
-        // no reader is shown (D18). A new post only adds to the stream and waits for the rerank.
+        // no reader is shown. A new post only adds to the stream and waits for the rerank.
         if ($context->operation() === 'message.delete') {
             $this->scores->recompute($this->topics->ofChannel($context->get(MessageMutation::class)->message->channel->value));
 

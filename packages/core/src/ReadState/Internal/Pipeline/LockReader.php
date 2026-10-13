@@ -20,7 +20,7 @@ final readonly class LockReader implements Stage
         assert($input instanceof MarkReadInput);
 
         // Marking read locks no channel for update, but it holds its seat while it looks at the target message, and an
-        // edit, delete or reaction holds that message while it asks for the member's seat (a locking read, D20): the
+        // edit, delete or reaction holds that message while it asks for the member's seat (a locking read): the
         // two deadlock on one member's seat and message. Taking the channel row first, shared so that readers still
         // run side by side, makes every operation meet the others there before it touches a seat or a message.
         $this->channels->lockChannelShared(channelId: $input->channelId, space: $input->space);

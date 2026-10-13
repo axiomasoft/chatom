@@ -18,7 +18,7 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Support\Internal\Values;
 
 /**
- * A reply or thread parent must be a message of the same channel that the sender is shown (D19): MessageVisibility for
+ * A reply or thread parent must be a message of the same channel that the sender is shown: MessageVisibility for
  * the sender in that channel, so a deleted target is refused for everyone and a pending or hidden one for everyone but
  * a moderator of the channel. A target the sender is not shown answers exactly like a missing id (`reply_to_invalid`,
  * `parent_invalid`): accepting it would tell a member that a withheld message with a guessed id exists, which a
