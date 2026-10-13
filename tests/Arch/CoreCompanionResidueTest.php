@@ -33,6 +33,7 @@ function coreCompanionResidueFileVocabulary(): array
         'packages/core/src/Capabilities/Enums/Capability.php',
         'packages/core/src/Capabilities/Internal/Services/CapabilityCompiler.php',
         'packages/core/src/Messages/Data/MessageView.php',
+        'packages/core/src/Messages/Enums/RejectionCode.php',
         'packages/core/src/Messages/Http/Resources/MessageResource.php',
         'packages/core/src/Messages/Internal/Http/Requests/SendMessageRequest.php',
         'packages/core/src/Messages/Internal/Pipeline/PersistMessage.php',

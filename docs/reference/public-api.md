@@ -1045,6 +1045,14 @@ Methods:
 - `history(\Chatom\Messages\Data\MessageHistory $query): \Chatom\Support\Data\Page`
 - `send(\Chatom\Messages\Data\SendMessage $command): \Chatom\Messages\Data\SendMessageResult`
 
+### `Chatom\Messages\Contracts\RejectionReason` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `code(): string`
+
 ### `Chatom\Messages\Data\DeleteMessage` <Badge text="since 1.0" />
 
 final readonly class
@@ -2601,14 +2609,6 @@ Methods:
 
 - `blocksPurge(\Chatom\Spaces\Space $space, string $messageId): bool`
 - `purge(\Chatom\Spaces\Space $space, \Chatom\Messages\Models\Message $message): void`
-
-### `Chatom\Messages\Contracts\RejectionReason` <Badge text="since 1.0" />
-
-interface
-
-Methods:
-
-- `code(): string`
 
 ### `Chatom\Messages\Contracts\SearchDriver` <Badge text="since 1.0" />
 

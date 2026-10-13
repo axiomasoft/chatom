@@ -2570,8 +2570,7 @@
         },
         "Chatom\\Messages\\Contracts\\RejectionReason": {
             "kind": "interface",
-            "layer": "spi",
-            "spiKind": "implement",
+            "layer": "api",
             "since": "1.0",
             "methods": {
                 "code": "code(): string"

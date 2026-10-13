@@ -1982,6 +1982,13 @@
             "sha256": "91a31371e0aaf9ebc93cdac1d765fd85e8591e05efebcb694579e87905ca2eee"
         },
         {
+            "path": "packages/core/src/Messages/Contracts/RejectionReason.php",
+            "package": "core",
+            "zone": "general",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "876f174b7d90fee005ff5439ee6258555a555259876019fba620110bdd59b95d"
+        },
+        {
             "path": "packages/core/src/Messages/Contracts/SearchDriver.php",
             "package": "core",
             "zone": "general",
@@ -2053,6 +2060,11 @@
             "sha256": "ddf0aeb30aabad93a481f5c47b511618c63a19ba12c63269a49cd99a98a962ca"
         },
         {
+            "path": "packages/core/src/Messages/Enums/RejectionCode.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Messages/Events/MessageDeleted.php",
             "package": "core",
             "zone": "general"
@@ -2105,6 +2117,11 @@
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "d54adb47eda32fe3ac975006d97fdbca3675965c5e64b35480491247c0312006"
+        },
+        {
+            "path": "packages/core/src/Messages/Internal/Data/ContentRejection.php",
+            "package": "core",
+            "zone": "general"
         },
         {
             "path": "packages/core/src/Messages/Internal/Data/DeleteMessageInput.php",
@@ -2344,6 +2361,11 @@
         },
         {
             "path": "packages/core/src/Messages/Internal/Services/RecoveryService.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Internal/Services/RejectionReasons.php",
             "package": "core",
             "zone": "general"
         },
