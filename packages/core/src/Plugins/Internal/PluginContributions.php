@@ -28,7 +28,7 @@ final readonly class PluginContributions
     /** Names of the core fields of a message on the wire: a contributor key or field may not take one. */
     public const array RESERVED_MESSAGE_FIELDS = [
         'id', 'channel_id', 'sender', 'type', 'status', 'content', 'sender_kind', 'nodes', 'body', 'silent', 'reply_to_id',
-        'parent_id', 'reaction_summary', 'client_message_id', 'position', 'revision', 'extra_data', 'edited_at',
+        'parent_id', 'thread_root_id', 'reaction_summary', 'client_message_id', 'position', 'revision', 'extra_data', 'edited_at',
         'created_at', 'updated_at', 'viewer_state', 'extra',
     ];
 

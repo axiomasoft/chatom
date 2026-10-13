@@ -85,3 +85,11 @@ it('refuses a hydrated field that is named like a core field', function (): void
     expect(fn () => app(MessageViewMapper::class)->mapMany([$message], app(SpaceDefinitions::class)->default()))
         ->toThrow(LogicException::class, 'reserved core field body');
 });
+
+it('refuses a hydrated field named like the thread root of the wire', function (): void {
+    CountingContributor::$fields = ['thread_root_id' => 'overwritten'];
+    $message = MessageRows::message();
+
+    expect(fn () => app(MessageViewMapper::class)->mapMany([$message], app(SpaceDefinitions::class)->default()))
+        ->toThrow(LogicException::class, 'reserved core field thread_root_id');
+});
