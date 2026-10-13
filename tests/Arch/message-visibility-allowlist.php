@@ -31,7 +31,8 @@ return [
         'Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository::wellFormed' => 'factory: key format of the bound model',
         'Chatom\\Pins\\Internal\\Persistence\\EloquentPinRepository::message' => 'factory: lockPinTransition locks; the Authorize stage decides',
         'Chatom\\Reactions\\Internal\\Persistence\\EloquentReactionRepository::message' => 'factory: lockReactionTransition locks; the Authorize stage decides',
-        'Chatom\\Search\\Internal\\Drivers\\DatabaseSearchDriver::message' => 'factory: search narrows',
+        'Chatom\\Search\\Internal\\Drivers\\DatabaseSearchDriver::message' => 'factory: search answers ids of the space',
+        'Chatom\\Search\\Internal\\Drivers\\DatabaseSearchDriver::search' => 'candidates: ids only (a moderator is shown withheld hits, so the driver cannot narrow); SearchService::shown() narrows each id with MessageVisibility::forViewer()',
 
         // Point lookups and locks: the caller decides on the row it gets (shows() before a reader sees it).
         'Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository::find' => 'lookup: by id for write paths and callers that apply MessageVisibility::shows()',
@@ -87,7 +88,6 @@ return [
         'Chatom\\Repair\\Internal\\Services\\ThreadRootRebuilder::applyOne' => 'repair: thread_root_id of every reply row',
         'Chatom\\Repair\\Internal\\Services\\ThreadRootRebuilder::inspect' => 'repair: thread_root_id of every reply row',
         'Chatom\\Search\\Internal\\Http\\Controllers\\SearchController::index' => 'views of the hits SearchService::search() already narrowed with MessageVisibility',
-        'Chatom\\Search\\Internal\\Services\\SearchService::hydrate' => 'helper: search() keeps only hits MessageVisibility shows',
     ],
     'decided' => [
         'Chatom\\Forum\\Moderation\\Internal\\Pipeline\\PersistFlagPost::handle' => 'ForumModerationAuthorization::canModerate(locked: true) on the Reauthorize-locked rows',

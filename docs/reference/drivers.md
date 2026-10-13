@@ -112,24 +112,19 @@ Unlike broadcast/search/push, faking a storage locator would persist a reference
 
 ### SearchDriver
 
-`Chatom\Messages\Contracts\SearchDriver` — full-text indexing and search over message bodies. Works on scalar IDs; `search()` returns a `Collection` of either `Message` models or scalar identifiers, depending on the implementation.
+`Chatom\Messages\Contracts\SearchDriver` — full-text search over the message bodies of one channel in one space. `search()` takes a `SearchQuery` (`SpaceId`, channel id, text, limit, cursor) and answers a `SearchResult`: message ids, best first, and the cursor of the next page. Core reads the ids back in that space and shows only what the viewer may see, so a driver has no indexing methods and its ids are never trusted.
 
 ```php
-use Illuminate\Support\Collection;
+use Chatom\Messages\Data\SearchQuery;
+use Chatom\Messages\Data\SearchResult;
 
 interface SearchDriver
 {
-    /** @param array<string, mixed> $meta */
-    public function indexMessage(string $channelId, string $messageId, string $body, array $meta = []): void;
-
-    public function deleteMessage(string $messageId): void;
-
-    /** @return Collection<int, mixed> */
-    public function search(string $channelId, string $query, int $limit = 20): Collection;
+    public function search(SearchQuery $query): SearchResult;
 }
 ```
 
-See [Attachments API](/packages/attachments/attachments) for how `SearchService` consumes the result.
+See [Search](/packages/search/) for how `SearchService` consumes the result.
 
 ### PushDriver
 
@@ -200,10 +195,10 @@ Both real drivers use private channels `chatom.channel.{id}` / `chatom.user.{id}
 
 | Name       | Class                                         | Behaviour |
 | ---------- | --------------------------------------------- | --------- |
-| `database` | `Chatom\Search\Internal\Drivers\DatabaseSearchDriver`  | Zero-infrastructure: the messages table *is* the index. `indexMessage`/`deleteMessage` are no-ops; `search()` runs a portable, case-insensitive `LIKE` over message bodies, scoped to the channel, space-aware on read. **Default.** |
-| `null`     | `Chatom\Messages\Internal\Drivers\NullSearchDriver`      | No-op: indexing is dropped, every query returns an empty collection. Degrades gracefully (no hits, never an error). |
+| `database` | `Chatom\Search\Internal\Drivers\DatabaseSearchDriver`  | Zero-infrastructure: the messages table *is* the index. `search()` runs a portable, case-insensitive `LIKE` over message bodies, scoped to the channel and to the space of the query. **Default.** |
+| `null`     | `Chatom\Messages\Internal\Drivers\NullSearchDriver`      | No-op: every query returns no ids. Degrades gracefully (no hits, never an error). |
 
-The `database` driver is built with a `SpaceRegistry` so it resolves the default space's `Message` model — a per-space `Message` subclass on its own table is searched correctly.
+The `database` driver resolves the `Message` model of the query's space — a per-space `Message` subclass on its own table is searched correctly.
 
 ### Push
 

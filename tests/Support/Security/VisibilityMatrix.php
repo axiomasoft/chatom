@@ -229,7 +229,7 @@ function visibilityMatrixRemoveTarget(array $world): void
  * The reader-facing routes that reach a message, keyed by route name: the request, the spaces it is asked in,
  * whether a moderator of the channel is shown a withheld target there (a moderation surface), and the spaces where
  * some reader it is shown to must get a different answer than without it (by default every space it is asked in; a
- * channel read carries nothing of a message, and the database search driver scans the default space only).
+ * channel read carries nothing of a message).
  *
  * A write route marked `succeeds` must answer a shown reader with a success in the visible world, so its refusals of
  * a withheld target are refusals for the target's status (not for a missing node or an invalid request).
@@ -263,10 +263,10 @@ function visibilityMatrixRoutes(): array
         'channels.pins' => ['call' => $ask('GET', 'channels.pins', ['channel' => 'channel']), 'spaces' => ['default'], 'moderation' => false],
         'reads.store' => ['call' => $ask('POST', 'reads.store', ['channel' => 'channel'], ['up_to' => 'target']), 'spaces' => $both, 'moderation' => false],
         'reads.unread' => ['call' => $ask('GET', 'reads.unread', ['channel' => 'channel']), 'spaces' => $both, 'moderation' => false],
-        'channels.search' => ['call' => $ask('GET', 'channels.search', ['channel' => 'channel', 'q' => MATRIX_TERM]), 'spaces' => $both, 'moderation' => false, 'reflects' => ['default']],
+        'channels.search' => ['call' => $ask('GET', 'channels.search', ['channel' => 'channel', 'q' => MATRIX_TERM]), 'spaces' => $both, 'moderation' => true],
         'forum.topics.index' => ['call' => $ask('GET', 'forum.topics.index', []), 'spaces' => ['forum'], 'moderation' => true],
         'forum.topics.show' => ['call' => $ask('GET', 'forum.topics.show', ['slug' => 'slug']), 'spaces' => ['forum'], 'moderation' => true],
-        'forum.search' => ['call' => $ask('GET', 'forum.search', ['q' => MATRIX_TERM]), 'spaces' => ['forum'], 'moderation' => false],
+        'forum.search' => ['call' => $ask('GET', 'forum.search', ['q' => MATRIX_TERM]), 'spaces' => ['forum'], 'moderation' => true],
         'forum.search solved' => ['call' => $ask('GET', 'forum.search', ['q' => MATRIX_TERM, 'solved' => '1']), 'spaces' => ['forum'], 'moderation' => false],
         'forum.topics.accept' => ['call' => $ask('POST', 'forum.topics.accept', ['slug' => 'slug'], ['message_id' => 'target']), 'spaces' => ['forum'], 'moderation' => false],
         'forum.topics.read' => ['call' => $ask('POST', 'forum.topics.read', ['slug' => 'slug'], ['message_id' => 'target']), 'spaces' => ['forum'], 'moderation' => false],

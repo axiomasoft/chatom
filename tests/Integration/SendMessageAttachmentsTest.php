@@ -716,8 +716,8 @@ it('does not wipe persisted attachments on an idempotent resend carrying an empt
 });
 
 // ===========================================================================
-// 9. search results carry attachments[] — the DatabaseSearchDriver eager-loads
-//    the relation, so a search hit is not silently stripped of its attachments.
+// 9. search results carry attachments[] — the hits are hydrated by core like history,
+//    so a search hit is not silently stripped of its attachments.
 // ===========================================================================
 
 it('includes attachments[] on search hits', function (): void {

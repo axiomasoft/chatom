@@ -520,6 +520,33 @@ final class PluginGraphCompiler
         }
     }
 
+    /**
+     * The key of a message contributor is unique and never a core field name of the message wire. A contributor that
+     * needs constructor arguments cannot be asked here: it is checked when it is first hydrated.
+     *
+     * @param  array<string, string>  $keys  key => plugin id
+     */
+    private function checkContributorKey(string $id, string $class, array &$keys): void
+    {
+        if (! $this->instantiable($class) || ! is_a($class, MessageContributor::class, true)) {
+            return;
+        }
+        $key = new $class()->key();
+
+        if (in_array($key, PluginContributions::RESERVED_MESSAGE_FIELDS, true)) {
+            $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} message contributor {$class} key {$key} is a reserved core field";
+
+            return;
+        }
+
+        if (isset($keys[$key])) {
+            $this->problems[] = "PLUGIN_DUPLICATE_CONTRIBUTION message contributor key {$key} ({$keys[$key]}, {$id})";
+
+            return;
+        }
+        $keys[$key] = $id;
+    }
+
     private function instantiable(string $class): bool
     {
         if (! class_exists($class)) {
@@ -611,6 +638,7 @@ final class PluginGraphCompiler
             $nodes[$core->slug] = $core;
             $nodeOwners[$core->slug] = 'core';
         }
+        $contributorKeys = [];
         $drivers = $driverDefaults = $spaceEntities = $models = $eventFamilies = $telemetry = $resourceRoots = $databases = [];
         $messageFiles = null;
         $mediaProbes = $ownMediaProbes = $ownMessageFiles = [];
@@ -634,6 +662,10 @@ final class PluginGraphCompiler
 
                     if (class_exists($value)) {
                         $lists[$field][] = $value;
+
+                        if ($kind === 'messageContributors') {
+                            $this->checkContributorKey($id, $value, $contributorKeys);
+                        }
                     }
                 }
             }

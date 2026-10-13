@@ -30,6 +30,10 @@ final readonly class ForumSearchQuery
      *                                                                (internal callers), an empty list when the viewer
      *                                                                may see none (→ empty page). Never widens
      *                                                                visibility; it only narrows scope.
+     * @param  array<int|string, MessageVisibility>  $moderated  channel id => what the viewer is shown there, for the
+     *                                                           channels the viewer moderates (MessageVisibility::forViewer
+     *                                                           per channel): their withheld posts are results too. Empty
+     *                                                           when nobody moderates, as for every shared reader.
      */
     public function __construct(
         public string $term,
@@ -40,6 +44,7 @@ final readonly class ForumSearchQuery
         public ForumSearchSort $sort,
         public MessageVisibility $visibility,
         public Builder|array|null $channelIds,
+        public array $moderated = [],
     ) {}
 
     /**

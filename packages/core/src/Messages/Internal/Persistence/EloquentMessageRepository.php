@@ -15,7 +15,6 @@ use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Data\MessageTransitionContext;
 use Chatom\Operations\Internal\Data\MessageTransitionResult;
-use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
@@ -294,13 +293,11 @@ final readonly class EloquentMessageRepository implements MessageRepository
         $limit = min($limit, $this->pagination->maxLimit);
 
         $model = $this->query(space: $space);
-        $resolvedSpace = $this->spaces->get($space ?? 'default');
 
         $query = $model->newQuery()->where('channel_id', $channelId);
         MessageVisibility::stream()->constrain($query);
         $query->orderByDesc('position')->orderByDesc($model->getKeyName());
 
-        $query->with(resolve(PluginContributions::class)->messageEagerLoads($resolvedSpace));
         $decoded = $cursor !== null ? Cursor::fromEncoded($cursor) : null;
 
         if ($decoded === null) {

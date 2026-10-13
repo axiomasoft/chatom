@@ -14,7 +14,6 @@ use Chatom\Capabilities\Enums\Capability;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Data\ResolvedExtension;
-use Chatom\Messages\Contracts\MessageContributor;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageView;
 use Chatom\Messages\Internal\MessageExtensionResolver;
@@ -27,7 +26,6 @@ use Chatom\Storage\Data\FileReference;
 use Chatom\Support\Internal\Values;
 use DateTimeImmutable;
 use DateTimeInterface;
-use Illuminate\Database\Eloquent\Collection;
 
 final readonly class MessageViewMapper
 {
@@ -51,26 +49,22 @@ final readonly class MessageViewMapper
     /** @param list<ResolvedExtension>|null $resolvedNodes */
     public function map(Message $message, Space $space, ?array $resolvedNodes = null, bool $loadContributions = true): MessageView
     {
-        $plugins = resolve(PluginContributions::class);
-
-        if ($loadContributions) {
-            $message->loadMissing($plugins->messageEagerLoads($space));
-        }
+        $contributions = $loadContributions ? $this->contributions($space, [$message]) : [];
 
         return $this->view(
             message: $message,
             nodes: $resolvedNodes ?? $this->nodes->resolve(message: $message, space: $space->getId()),
-            contributors: $plugins->messageContributors(),
+            contributions: $contributions[Values::string($message->getKey())] ?? [],
             files: $loadContributions ? $this->files($space, [$message]) : null,
         );
     }
 
     /**
      * @param  list<ResolvedExtension>  $nodes
-     * @param  list<MessageContributor>  $contributors
+     * @param  array<string, mixed>  $contributions
      * @param  array<string, list<FileReference>>|null  $files  null = no files capability or provider for the space
      */
-    private function view(Message $message, array $nodes, array $contributors, ?array $files): MessageView
+    private function view(Message $message, array $nodes, array $contributions, ?array $files): MessageView
     {
         $content = $message->content;
         $summary = $this->reactionSummary($message->reaction_summary);
@@ -93,7 +87,7 @@ final readonly class MessageViewMapper
             revision: Values::integer($message->revision),
             extraData: $this->array($message->getAttribute('extra_data')),
             nodes: $nodes,
-            contributions: $this->contributions(message: $message, contributors: $contributors),
+            contributions: $contributions,
             extra: [],
             editedAt: $this->date($message->getAttribute('edited_at')),
             createdAt: $this->date($message->getAttribute('created_at')) ?? new DateTimeImmutable('@0'),
@@ -120,21 +114,14 @@ final readonly class MessageViewMapper
      */
     public function mapMany(array $messages, Space $space, bool $loadContributions = true): array
     {
-        // Contributors and relations are resolved once for the batch, not once per message.
-        $plugins = resolve(PluginContributions::class);
-        $relations = $plugins->messageEagerLoads($space);
-
-        if ($loadContributions && $relations !== [] && $messages !== []) {
-            new Collection($messages)->loadMissing($relations);
-        }
         $nodes = $this->nodes->resolveMany(messages: $messages, space: $space->getId());
-        $contributors = $plugins->messageContributors();
-        // One provider call per space and page, never one per message.
+        // One hydrate call per contributor and one provider call per space and page, never one per message.
+        $contributions = $loadContributions ? $this->contributions($space, array_values($messages)) : [];
         $files = $loadContributions ? $this->files($space, array_values($messages)) : null;
         $views = [];
         foreach ($messages as $message) {
             $id = Values::string($message->getKey());
-            $views[$id] = $this->view(message: $message, nodes: $nodes[$id] ?? [], contributors: $contributors, files: $files);
+            $views[$id] = $this->view(message: $message, nodes: $nodes[$id] ?? [], contributions: $contributions[$id] ?? [], files: $files);
         }
 
         return $views;
@@ -163,6 +150,21 @@ final readonly class MessageViewMapper
         }
 
         return $ids === [] ? [] : $source->files($space, $ids);
+    }
+
+    /**
+     * The fields the plugins contribute to the views of the messages, hydrated once for the page. A message whose
+     * content a replay frame withheld is not hydrated.
+     *
+     * @param  list<Message>  $messages
+     * @return array<string, array<string, mixed>>
+     */
+    private function contributions(Space $space, array $messages): array
+    {
+        return resolve(PluginContributions::class)->hydrateMessages(
+            $space,
+            array_values(array_filter($messages, fn (Message $message): bool => ! $this->withheld($message))),
+        );
     }
 
     private function withheld(Message $message): bool
@@ -217,20 +219,5 @@ final readonly class MessageViewMapper
     private function nullableString(mixed $value): ?string
     {
         return is_string($value) ? $value : null;
-    }
-
-    /**
-     * @param  list<MessageContributor>  $contributors
-     * @return array<string, mixed>
-     */
-    private function contributions(Message $message, array $contributors): array
-    {
-        $fields = [];
-
-        foreach ($contributors as $contribution) {
-            $fields = array_merge($fields, $contribution->viewFields($message));
-        }
-
-        return $fields;
     }
 }

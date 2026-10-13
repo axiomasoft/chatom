@@ -15,7 +15,6 @@ use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Models\IdempotencyReceipt;
-use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Space;
 use Chatom\Support\Internal\Values;
 use Illuminate\Database\Eloquent\Collection;
@@ -64,13 +63,13 @@ final readonly class MessageReplayGuard
         }
 
         if ($message->trashed() || ! MessageVisibility::stream()->shows($message)) {
-            return $this->withoutContent($message, $space);
+            return $this->withoutContent($message);
         }
 
         return $message;
     }
 
-    private function withoutContent(Message $message, Space $space): Message
+    private function withoutContent(Message $message): Message
     {
         $copy = $message->replicate();
         $copy->setAttribute($message->getKeyName(), $message->getKey());
@@ -87,12 +86,6 @@ final readonly class MessageReplayGuard
 
         // The files of a message are read by key, not through a relation: mark the copy so the mapper skips them.
         $copy->setRelation(MessageViewMapper::WITHHELD_RELATION, new Collection);
-
-        // What plugins contribute to a view is loaded by key: an empty relation keeps the mapper
-        // from reading it back for a message whose content the frame has just withheld.
-        foreach (resolve(PluginContributions::class)->messageEagerLoads($space) as $relation) {
-            $copy->setRelation($relation, new Collection);
-        }
 
         return $copy;
     }

@@ -5,102 +5,122 @@ declare(strict_types=1);
 namespace Chatom\Search\Internal\Drivers;
 
 use Chatom\Messages\Contracts\SearchDriver;
-use Chatom\Messages\MessageVisibility;
+use Chatom\Messages\Data\SearchQuery;
+use Chatom\Messages\Data\SearchResult;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
-use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Zero-infrastructure search backed by the messages table itself: the database
- * is the index, so indexing/removal are no-ops and {@see search()} runs a scoped
- * substring match over message bodies. This is the default driver — it works
- * everywhere with no external service, trading ranking/typo-tolerance for zero
- * setup. Manticore/Meilisearch drivers swap in for richer relevance.
+ * Zero-infrastructure search backed by the messages table itself: the database is the index, so {@see search()} runs
+ * a scoped substring match over the message bodies of one channel in the space of the query and answers with ids,
+ * newest first, in pages of a keyset cursor. This is the default driver — it works everywhere with no external
+ * service, trading ranking/typo-tolerance for zero setup.
  *
- * Portability over power: the query is a `LIKE %term%` with an explicit
- * `ESCAPE '!'` clause (without it SQLite/PostgreSQL ignore the escaping done by
- * {@see escapeLike()}, dropping legitimate `_`/`%` matches) and a `LOWER(...)`
- * wrapper for case-insensitivity that holds on every supported database. A
- * dedicated PgSearchDriver would still use ILIKE / pg_trgm for ranking and
- * typo-tolerance, but that is a per-engine optimisation, not the portable
- * baseline here.
+ * It does not decide visibility: a deleted message is not a candidate, but a pending or hidden one is, because a
+ * moderator of the channel is shown it. Core reads the ids back in the same space and narrows them with
+ * MessageVisibility for the viewer, so no id reaches a response without that decision.
  *
- * Space-aware on read: the message model is resolved through the default space's
- * model map, so a per-space Message subclass on its own table is searched
- * correctly. Per-space search (a $space argument) is not in the SearchDriver
- * contract — it would resolve the matching space here once added.
+ * Portability over power: the query is a `LIKE %term%` with an explicit `ESCAPE '!'` clause (without it SQLite and
+ * PostgreSQL ignore the escaping done by {@see escapeLike()}, dropping legitimate `_`/`%` matches) and a `LOWER(...)`
+ * wrapper for case-insensitivity that holds on every supported database.
  */
 final readonly class DatabaseSearchDriver implements SearchDriver
 {
     public function __construct(private SpaceDefinitions $spaces) {}
 
-    public function indexMessage(string $channelId, string $messageId, string $body, array $meta = []): void
+    public function search(SearchQuery $query): SearchResult
     {
-        // Intentionally no-op: the messages table is the index. The row already
-        // exists, so there is nothing to push to an external engine.
-    }
+        $trimmed = trim($query->text);
 
-    public function deleteMessage(string $messageId): void
-    {
-        // Intentionally no-op: removal follows the message row (soft-delete /
-        // hard-delete) through Eloquent; there is no separate index to prune.
-    }
-
-    /** @return Collection<int, Message> */
-    public function search(string $channelId, string $query, int $limit = 20): Collection
-    {
-        $trimmed = trim($query);
-
-        if ($trimmed === '') {
-            return new Collection;
+        if ($trimmed === '' || $query->limit < 1) {
+            return new SearchResult(messageIds: []);
         }
 
-        $model = $this->message();
+        $model = $this->message($query);
         $pattern = '%'.$this->escapeLike(value: $trimmed).'%';
+        $key = $model->getKeyName();
 
-        $query = $model->newQuery()->where('channel_id', $channelId);
-        // Deleted, pending and hidden messages are not in history, so they are no hit either.
-        MessageVisibility::stream()->constrain($query);
-        $query->getQuery()
+        $builder = $model->newQuery()->where('channel_id', $query->channelId);
+        $builder->getQuery()
             ->whereNotNull('body')
-            // An explicit ESCAPE clause is mandatory: without it SQLite and
-            // PostgreSQL have no default LIKE escape character, so the `!`
-            // produced by escapeLike() would be matched literally and a body
-            // containing `_`/`%` (e.g. `file_name`, `50%`) would never match.
-            // `LOWER(...)` makes the match portably case-insensitive (notably
-            // on PostgreSQL, where LIKE is case-sensitive); typo-tolerance and
-            // ranking still belong to a dedicated engine driver. The escape is
-            // `!`, not a backslash: `ESCAPE '\'` is a syntax error on MySQL.
-            ->whereRaw(
-                "LOWER(body) LIKE LOWER(?) ESCAPE '!'",
-                [$pattern],
-            )
-            ->latest('created_at')
-            ->orderByDesc($model->getKeyName())
-            ->limit($limit);
+            // An explicit ESCAPE clause is mandatory: without it SQLite and PostgreSQL have no default LIKE escape
+            // character, so the `!` produced by escapeLike() would be matched literally and a body containing
+            // `_`/`%` (e.g. `file_name`, `50%`) would never match. `LOWER(...)` makes the match portably
+            // case-insensitive (notably on PostgreSQL, where LIKE is case-sensitive); typo-tolerance and ranking
+            // still belong to a dedicated engine driver. The escape is `!`, not a backslash: `ESCAPE '\'` is a
+            // syntax error on MySQL.
+            ->whereRaw("LOWER(body) LIKE LOWER(?) ESCAPE '!'", [$pattern]);
+        $this->after($builder, $key, $query->cursor);
 
-        /** @var Collection<int, Message> $results */
-        $results = $query->get();
+        // One row more than asked tells whether another page exists without a count.
+        $rows = $builder
+            ->orderByDesc('created_at')
+            ->orderByDesc($key)
+            ->limit($query->limit + 1)
+            ->get([$key, 'created_at']);
 
-        return $results;
+        $page = $rows->take($query->limit);
+        $ids = [];
+        foreach ($page as $row) {
+            $ids[] = $this->keyOf($row);
+        }
+        $last = $page->last();
+
+        return new SearchResult(
+            messageIds: $ids,
+            nextCursor: $rows->count() > $query->limit && $last instanceof Message ? $this->cursorOf($last) : null,
+        );
     }
 
     /**
-     * A fresh model instance of the default space's bound message class, so the
-     * query lands in the right table/schema.
+     * Keep the rows after the position the cursor names. A cursor this driver did not issue starts from the top.
+     *
+     * @param  Builder<Message>  $builder
      */
-    private function message(): Message
+    private function after(Builder $builder, string $key, ?string $cursor): void
+    {
+        $position = $cursor === null ? null : json_decode((string) base64_decode(strtr($cursor, '-_', '+/'), true), true);
+
+        if (! is_array($position) || count($position) !== 2 || ! is_string($position[0] ?? null) || ! is_string($position[1] ?? null)) {
+            return;
+        }
+        [$createdAt, $id] = $position;
+
+        $builder->where(static function (Builder $where) use ($key, $createdAt, $id): void {
+            $where->where('created_at', '<', $createdAt)
+                ->orWhere(static function (Builder $tie) use ($key, $createdAt, $id): void {
+                    $tie->where('created_at', '=', $createdAt)->where($key, '<', $id);
+                });
+        });
+    }
+
+    private function cursorOf(Message $row): string
+    {
+        $createdAt = $row->getRawOriginal('created_at');
+        $position = json_encode([is_string($createdAt) ? $createdAt : '', $this->keyOf($row)], JSON_THROW_ON_ERROR);
+
+        return rtrim(strtr(base64_encode($position), '+/', '-_'), '=');
+    }
+
+    private function keyOf(Message $row): string
+    {
+        /** @var int|string $key Persisted message primary key. */
+        $key = $row->getKey();
+
+        return (string) $key;
+    }
+
+    /** A fresh model instance of the message class of the query's space, so the query lands in that space's table. */
+    private function message(SearchQuery $query): Message
     {
         /** @var class-string<Message> $class */
-        $class = $this->spaces->default()->model('message');
+        $class = $this->spaces->get($query->space)->model('message');
 
         return new $class;
     }
 
-    /**
-     * Escape LIKE wildcards in the user term so a literal `%`/`_` matches itself
-     * instead of acting as a wildcard.
-     */
+    /** Escape LIKE wildcards in the user term so a literal `%`/`_` matches itself instead of acting as a wildcard. */
     private function escapeLike(string $value): string
     {
         return str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $value);

@@ -6,25 +6,17 @@ namespace Chatom\Messages\Contracts;
 
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
-use Illuminate\Support\Collection;
+use Chatom\Messages\Data\SearchQuery;
+use Chatom\Messages\Data\SearchResult;
 
 /**
- * Full-text indexing and search over message bodies. Database driver by
- * default; Manticore/Meilisearch implementations are swappable. Works on
- * scalar identifiers — it must not depend on Eloquent models.
+ * Full-text search over message bodies of one channel in one space. The driver answers with ids only and does not
+ * depend on Eloquent models: core reads the rows in the query's space and shows only those the viewer may see, so an
+ * id of another space, a stale index entry or a withheld message never reaches a response. The database driver is the
+ * default; an external engine keeps its own index outside this contract.
  */
 #[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface SearchDriver
 {
-    /**
-     * @param  array<string, mixed>  $meta
-     */
-    public function indexMessage(string $channelId, string $messageId, string $body, array $meta = []): void;
-
-    public function deleteMessage(string $messageId): void;
-
-    /**
-     * @return Collection<int, mixed>
-     */
-    public function search(string $channelId, string $query, int $limit = 20): Collection;
+    public function search(SearchQuery $query): SearchResult;
 }

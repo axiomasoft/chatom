@@ -8,12 +8,14 @@ use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Diagnostics\Contracts\HealthCheck;
 use Chatom\Messages\Contracts\MessageContributor;
 use Chatom\Messages\Contracts\MessagePurgeMember;
+use Chatom\Messages\Models\Message;
 use Chatom\Outbox\Contracts\OutboxConsumer;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
 use Chatom\Retention\Contracts\RetentionPruner;
 use Chatom\Spaces\Space;
 use Chatom\Storage\Contracts\MessageFileSource;
 use Chatom\Storage\Internal\MediaProbes;
+use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Container\Container;
 use LogicException;
 
@@ -23,6 +25,13 @@ use LogicException;
  */
 final readonly class PluginContributions
 {
+    /** Names of the core fields of a message on the wire: a contributor key or field may not take one. */
+    public const array RESERVED_MESSAGE_FIELDS = [
+        'id', 'channel_id', 'sender', 'type', 'status', 'content', 'sender_kind', 'nodes', 'body', 'silent', 'reply_to_id',
+        'parent_id', 'reaction_summary', 'client_message_id', 'position', 'revision', 'extra_data', 'edited_at',
+        'created_at', 'updated_at', 'viewer_state', 'extra',
+    ];
+
     public function __construct(private Container $container) {}
 
     public function graph(): CompiledPluginGraph
@@ -36,15 +45,32 @@ final readonly class PluginContributions
         return $this->make($this->graph()->messageContributors, MessageContributor::class);
     }
 
-    /** @return list<string> relations every message read eager-loads for the space */
-    public function messageEagerLoads(Space $space): array
+    /**
+     * The fields the contributors add to the views of $messages: one hydrate() call per contributor for the whole page
+     * of one space. A field named like a core field of the message wire is a contract violation, never overwritten.
+     *
+     * @param  list<Message>  $messages
+     * @return array<string, array<string, mixed>> message id => contributed fields
+     */
+    public function hydrateMessages(Space $space, array $messages): array
     {
-        $relations = [];
+        if ($messages === []) {
+            return [];
+        }
+        $fields = [];
+
         foreach ($this->messageContributors() as $contributor) {
-            $relations = [...$relations, ...$contributor->eagerLoads($space)];
+            foreach ($contributor->hydrate($space, $messages) as $id => $owned) {
+                foreach ($owned as $name => $value) {
+                    if (in_array($name, self::RESERVED_MESSAGE_FIELDS, true)) {
+                        throw new LogicException("Message contributor {$contributor->key()} hydrates the reserved core field {$name}.");
+                    }
+                    $fields[Values::string($id)][$name] = $value;
+                }
+            }
         }
 
-        return array_values(array_unique($relations));
+        return $fields;
     }
 
     /** The registered provider of message files, or null when no plugin provides files. */

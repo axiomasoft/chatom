@@ -11,6 +11,8 @@ use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Contracts\SearchDriver;
+use Chatom\Messages\Data\SearchQuery;
+use Chatom\Messages\Data\SearchResult;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
@@ -18,7 +20,6 @@ use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -151,6 +152,38 @@ function searchSeedMessage(Channel $channel, ?string $body): Message
     ]);
 }
 
+/**
+ * A search backend that ranks fixed ids and pages them by an offset cursor, installed as the `database` driver. The
+ * driver counts the ids it was asked for in `$asked`.
+ *
+ * @param  list<string>  $ranked
+ */
+function searchIndexRanking(array $ranked): object
+{
+    $index = new class($ranked) implements SearchDriver
+    {
+        public int $asked = 0;
+
+        /** @param list<string> $ranked */
+        public function __construct(private readonly array $ranked) {}
+
+        public function search(SearchQuery $query): SearchResult
+        {
+            $this->asked += $query->limit;
+            $offset = $query->cursor === null ? 0 : (int) $query->cursor;
+            $page = array_slice($this->ranked, $offset, $query->limit);
+            $next = $offset + count($page);
+
+            return new SearchResult($page, $next < count($this->ranked) ? (string) $next : null);
+        }
+    };
+    $manager = app(ChatManager::class);
+    $resolved = new ReflectionProperty($manager, 'resolved');
+    $resolved->setValue($manager, ['search' => ['database' => $index]]);
+
+    return $index;
+}
+
 // ===========================================================================
 // 1. search happy — a member finds only the matching bodies, MessageResource shape
 // ===========================================================================
@@ -243,23 +276,7 @@ it('fills the page from visible hits when an external index ranks a withheld hit
     $withheld->forceFill(['status' => MessageStatus::Hidden])->save();
     $shown = searchSeedMessage($channel, 'secret phrase shown');
 
-    $index = new class([(string) $withheld->getKey(), (string) $shown->getKey()]) implements SearchDriver
-    {
-        /** @param list<string> $ranked */
-        public function __construct(private readonly array $ranked) {}
-
-        public function indexMessage(string $channelId, string $messageId, string $body, array $meta = []): void {}
-
-        public function deleteMessage(string $messageId): void {}
-
-        public function search(string $channelId, string $query, int $limit = 20): Collection
-        {
-            return collect($this->ranked)->take($limit)->values();
-        }
-    };
-    $manager = app(ChatManager::class);
-    $resolved = new ReflectionProperty($manager, 'resolved');
-    $resolved->setValue($manager, ['search' => ['database' => $index]]);
+    searchIndexRanking([(string) $withheld->getKey(), (string) $shown->getKey()]);
 
     $response = $this->getJson(
         searchUrl('channels.search', ['channel' => $channel->getKey()]).'?q=secret+phrase&limit=1',
@@ -281,23 +298,7 @@ it('fills a full page past the configured maximum of withheld hits ranked first,
     }
 
     $shown = [(string) searchSeedMessage($channel, 'secret phrase shown 1')->getKey(), (string) searchSeedMessage($channel, 'secret phrase shown 2')->getKey()];
-    $index = new class([...$ranked, ...$shown]) implements SearchDriver
-    {
-        /** @param list<string> $ranked */
-        public function __construct(private readonly array $ranked) {}
-
-        public function indexMessage(string $channelId, string $messageId, string $body, array $meta = []): void {}
-
-        public function deleteMessage(string $messageId): void {}
-
-        public function search(string $channelId, string $query, int $limit = 20): Collection
-        {
-            return collect($this->ranked)->take($limit)->values();
-        }
-    };
-    $manager = app(ChatManager::class);
-    $resolved = new ReflectionProperty($manager, 'resolved');
-    $resolved->setValue($manager, ['search' => ['database' => $index]]);
+    searchIndexRanking([...$ranked, ...$shown]);
 
     $response = $this->getJson(
         searchUrl('channels.search', ['channel' => $channel->getKey()]).'?q=secret+phrase&limit=2',
@@ -312,23 +313,7 @@ it('looks each ranked hit up once however often it refills, within the refill ce
     $max = app(PaginationLimits::class)->maxLimit;
     // An index that only ever ranks ids no message answers to (stale or of another space): every refill asks for more
     // and shows nothing, so the page stays empty until the index is exhausted or the ceiling is reached.
-    $index = new class(array_map(static fn (): string => (string) Str::uuid(), range(1, $max * 16))) implements SearchDriver
-    {
-        /** @param list<string> $ranked */
-        public function __construct(private readonly array $ranked) {}
-
-        public function indexMessage(string $channelId, string $messageId, string $body, array $meta = []): void {}
-
-        public function deleteMessage(string $messageId): void {}
-
-        public function search(string $channelId, string $query, int $limit = 20): Collection
-        {
-            return collect($this->ranked)->take($limit)->values();
-        }
-    };
-    $manager = app(ChatManager::class);
-    $resolved = new ReflectionProperty($manager, 'resolved');
-    $resolved->setValue($manager, ['search' => ['database' => $index]]);
+    $index = searchIndexRanking(array_map(static fn (): string => (string) Str::uuid(), range(1, $max * 16)));
 
     $lookups = 0;
     DB::listen(static function (QueryExecuted $query) use (&$lookups): void {
@@ -342,8 +327,54 @@ it('looks each ranked hit up once however often it refills, within the refill ce
         searchHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertOk()->assertJsonCount(0, 'data');
 
-    // The ceiling is eight times the maximum; a refill that re-reads the prefix it already saw would cost about twice that.
-    expect($lookups)->toBeLessThanOrEqual($max * 8);
+    // The ceiling is eight times the maximum of ids examined; a refill that re-reads the prefix it already saw would
+    // ask for about twice that.
+    expect($lookups)->toBeLessThanOrEqual($max * 8)
+        ->and($index->asked)->toBeLessThanOrEqual($max * 8);
+});
+
+it('stops at the refill ceiling of examined ids with a short page, never an unbounded one', function (): void {
+    $channel = searchChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $max = app(PaginationLimits::class)->maxLimit;
+    $ranked = array_map(static fn (): string => (string) Str::uuid(), range(1, $max * 8));
+    $shown = (string) searchSeedMessage($channel, 'secret phrase shown beyond the ceiling')->getKey();
+    searchIndexRanking([...$ranked, $shown]);
+
+    $response = $this->getJson(
+        searchUrl('channels.search', ['channel' => $channel->getKey()]).'?q=secret+phrase&limit=2',
+        searchHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
+    )->assertOk();
+
+    // The hit ranked past the ceiling is not reached by this request: the page is short, never unbounded.
+    expect($response->json('data'))->toBe([]);
+});
+
+it('shows a moderator the withheld hits of the channel and a member none', function (): void {
+    $moderator = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = searchChannelWithMember($moderator, role: MemberRole::Moderator);
+    ChannelMember::query()->create([
+        'channel_id' => $channel->getKey(),
+        'actor_type' => 'user', 'actor_id' => 'bed945e0-718a-8762-91b2-2dd13f70586a',
+        'channel_role' => MemberRole::Member,
+        'joined_at' => now(),
+        'notifications' => true,
+    ]);
+    $shown = searchSeedMessage($channel, 'secret phrase shown');
+    $hidden = searchSeedMessage($channel, 'secret phrase hidden');
+    $hidden->forceFill(['status' => MessageStatus::Hidden])->save();
+
+    $asModerator = $this->getJson(
+        searchUrl('channels.search', ['channel' => $channel->getKey()]).'?q=secret+phrase',
+        searchHeaders($moderator),
+    )->assertOk();
+    $asMember = $this->getJson(
+        searchUrl('channels.search', ['channel' => $channel->getKey()]).'?q=secret+phrase',
+        searchHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
+    )->assertOk();
+
+    expect(collect($asModerator->json('data'))->pluck('id')->all())
+        ->toEqualCanonicalizing([(string) $shown->getKey(), (string) $hidden->getKey()])
+        ->and(collect($asMember->json('data'))->pluck('id')->all())->toBe([(string) $shown->getKey()]);
 });
 
 // ===========================================================================

@@ -2,14 +2,16 @@
 
 declare(strict_types=1);
 
+use Chatom\Messages\Data\SearchQuery;
+use Chatom\Messages\Data\SearchResult;
 use Chatom\Messages\Internal\Drivers\NullSearchDriver;
 use Chatom\Notifications\Data\PushNotificationData;
 use Chatom\Notifications\Internal\Drivers\NullPushDriver;
 use Chatom\Realtime\Internal\Drivers\NullBroadcastDriver;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Storage\Exceptions\StorageDriverUnavailableException;
 use Chatom\Storage\Internal\Drivers\NullStorageDriver;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Collection;
 
 it('swallows every broadcast fan-out without throwing', function (): void {
     $driver = new NullBroadcastDriver;
@@ -49,19 +51,10 @@ it('returns the locator unchanged from temporaryUrl', function (): void {
         ->and($driver->temporaryUrl('https://cdn/x.png', 60))->toBe('https://cdn/x.png');
 });
 
-it('drops search indexing without throwing', function (): void {
-    $driver = new NullSearchDriver;
+it('returns an empty result from search', function (): void {
+    $result = (new NullSearchDriver)->search(new SearchQuery(SpaceId::from('default'), 'ch-1', 'anything'));
 
-    $driver->indexMessage('ch-1', 'm-1', 'hello world');
-    $driver->indexMessage('ch-1', 'm-2', 'hello world', ['lang' => 'en']);
-    $driver->deleteMessage('m-1');
-
-    expect(true)->toBeTrue();
-});
-
-it('returns an empty collection from search', function (): void {
-    $result = (new NullSearchDriver)->search('ch-1', 'anything');
-
-    expect($result)->toBeInstanceOf(Collection::class)
-        ->and($result)->toBeEmpty();
+    expect($result)->toBeInstanceOf(SearchResult::class)
+        ->and($result->messageIds)->toBe([])
+        ->and($result->nextCursor)->toBeNull();
 });

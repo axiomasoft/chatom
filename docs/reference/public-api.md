@@ -1180,6 +1180,35 @@ Methods:
 
 - `__construct(\Chatom\Messages\Data\MessageId $id, \Chatom\Channels\Data\ChannelId $channel, \Chatom\Actors\Data\ActorRef $sender, \Chatom\Messages\Enums\MessageType $type, \Chatom\Messages\Enums\MessageStatus $status, \Chatom\Documents\Data\MessageDocument $content, string $body, bool $silent, ?\Chatom\Messages\Data\MessageId $replyTo, ?\Chatom\Messages\Data\MessageId $parent, array $reactions, ?string $clientMessageId, int $position, int $revision, ?array $extraData, array $nodes, array $contributions, array $extra, ?\DateTimeImmutable $editedAt, \DateTimeImmutable $createdAt, \DateTimeImmutable $updatedAt, ?array $reactionSummary = null, ?\Chatom\Actors\Enums\ActorKind $senderKind = null, ?array $attachments = null)`
 
+### `Chatom\Messages\Data\SearchQuery` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $channelId`
+- `readonly ?string $cursor`
+- `readonly int $limit`
+- `readonly \Chatom\Spaces\Data\SpaceId $space`
+- `readonly string $text`
+
+Methods:
+
+- `__construct(\Chatom\Spaces\Data\SpaceId $space, string $channelId, string $text, int $limit = 20, ?string $cursor = null)`
+
+### `Chatom\Messages\Data\SearchResult` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly array $messageIds`
+- `readonly ?string $nextCursor`
+
+Methods:
+
+- `__construct(array $messageIds, ?string $nextCursor = null)`
+
 ### `Chatom\Messages\Data\SendMessage` <Badge text="since 1.0" />
 
 final readonly class
@@ -2594,12 +2623,10 @@ interface
 Methods:
 
 - `contentKey(): string`
-- `eagerLoads(\Chatom\Spaces\Space $space): array`
 - `fromValidated(array $validated): array`
+- `hydrate(\Chatom\Spaces\Space $space, array $messages): array`
 - `key(): string`
-- `resourceFields(\Chatom\Messages\Models\Message $message, \Illuminate\Http\Request $request): array`
 - `sendRules(): array`
-- `viewFields(\Chatom\Messages\Models\Message $message): array`
 
 ### `Chatom\Messages\Contracts\MessagePurgeMember` <Badge text="since 1.0" />
 
@@ -2616,9 +2643,7 @@ interface
 
 Methods:
 
-- `deleteMessage(string $messageId): void`
-- `indexMessage(string $channelId, string $messageId, string $body, array $meta = []): void`
-- `search(string $channelId, string $query, int $limit = 20): \Illuminate\Support\Collection`
+- `search(\Chatom\Messages\Data\SearchQuery $query): \Chatom\Messages\Data\SearchResult`
 
 ### `Chatom\Messages\Models\Message` <Badge text="since 1.0" />
 

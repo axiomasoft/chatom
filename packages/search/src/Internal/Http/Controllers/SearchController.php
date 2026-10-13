@@ -11,9 +11,7 @@ use Chatom\Http\Resources\CursorResourceCollection;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\FindMessages;
 use Chatom\Messages\Data\MessageId;
-use Chatom\Messages\Data\MessageView;
 use Chatom\Messages\Http\Resources\MessageResource;
-use Chatom\Messages\Models\Message;
 use Chatom\Search\Internal\Services\SearchService;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Http\Request;
@@ -45,31 +43,17 @@ final class SearchController extends HttpController
     {
         $model = $this->resolveChannel($request, $channel);
 
-        $results = $this->search->search(
+        $found = $this->search->search(
             channel: $model,
-            query: $this->query($request),
+            viewer: $this->actor($request),
+            text: $this->query($request),
             limit: $this->paginationLimit($request),
         );
 
-        /** @var list<MessageId> $messageIds */
-        $messageIds = $results->map(fn (Message $message): MessageId => $this->messageId($message))->values()->all();
-        $views = [];
-        foreach ($this->messageViews->findMany(new FindMessages(
-            messages: $messageIds,
-            space: SpaceId::from($this->space($request) ?? 'default'),
-        )) as $view) {
-            $views[$view->id->value] = $view;
-        }
-
-        return MessageResource::collection($results->filter(fn (Message $message): bool => isset($views[$this->messageId($message)->value]))->map(fn (Message $message): MessageView => $views[$this->messageId($message)->value]));
-    }
-
-    private function messageId(Message $message): MessageId
-    {
-        /** @var int|string $key Persisted search result primary key. */
-        $key = $message->getKey();
-
-        return MessageId::from($key);
+        return MessageResource::collection($this->messageViews->findMany(new FindMessages(
+            messages: array_map(MessageId::from(...), $found->messageIds),
+            space: SpaceId::from($model->chatomSpaceId()),
+        )));
     }
 
     /**

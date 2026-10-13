@@ -61,33 +61,45 @@ public function search(Channel $channel, string $query, ?int $limit = null): Col
 
 The service is a read-only evaluator over the configured `SearchDriver`. It:
 
-1. Reads the channel's **space** from its discriminator and resolves that space's `search` driver override (space `??` global).
-2. Calls the driver's `search(channelId, query, limit)`.
-3. **Normalises both result shapes to `Message` models** so the HTTP layer always sees models:
-   - A driver returning already-hydrated `Message` models (the default `DatabaseSearchDriver`) passes through untouched.
-   - A driver returning scalar ids (an external engine like Manticore/Meilisearch) has each id resolved through the read repository (space-aware). Ids whose row no longer exists are **dropped**, so a stale external index never surfaces a phantom hit.
+1. Reads the channel's **space** and resolves that space's `search` driver override (space `??` global).
+2. Asks the driver with a `SearchQuery` (`SpaceId`, channel id, text, limit, cursor) and gets a `SearchResult` — message **ids** in rank order and the cursor of the next page.
+3. **Reads the ids back in the same space** (one query per driver answer) and keeps only the messages of the channel that `MessageVisibility::forViewer()` shows: a deleted message is shown to nobody, a pending or hidden one only to a moderator of the channel. An id the space does not hold — another space's, a stale index entry — is dropped and reveals nothing.
+4. While withheld or foreign ids leave the page short, asks the driver for the missing remainder after its cursor. One search examines at most **8 × `pagination.max_limit`** ids; past that the page is shorter than the limit and `nextCursor` continues after the ids examined.
 
-The `limit` is clamped to `pagination.max_limit`, defaulting to `pagination.default_limit` — the same bound every list endpoint applies.
+The `limit` is clamped to `pagination.max_limit`, defaulting to `pagination.default_limit` — the same bound every list endpoint applies. The REST response is unchanged: a page of messages.
 
 ## SearchDriver — the swap seam
 
 ```php
 interface SearchDriver
 {
-    public function indexMessage(string $channelId, string $messageId, string $body, array $meta = []): void;
-    public function deleteMessage(string $messageId): void;
+    public function search(SearchQuery $query): SearchResult;
+}
 
-    /** @return Collection<int, mixed>  Message models or scalar ids */
-    public function search(string $channelId, string $query, int $limit = 20): Collection;
+final readonly class SearchQuery
+{
+    public function __construct(
+        public SpaceId $space,
+        public string $channelId,
+        public string $text,
+        public int $limit = 20,
+        public ?string $cursor = null,
+    ) {}
+}
+
+final readonly class SearchResult
+{
+    /** @param list<string> $messageIds */
+    public function __construct(public array $messageIds, public ?string $nextCursor = null) {}
 }
 ```
 
-The contract works on scalar identifiers — it must not depend on Eloquent. Built-in implementations:
+The contract works on scalar identifiers — it must not depend on Eloquent — and has no indexing methods: an external engine keeps its own index (fed from the outbox or a listener of its own), and core never trusts what it answers. Built-in implementations:
 
 | Name | Class | Behaviour |
 |------|-------|-----------|
-| `database` (default) | `DatabaseSearchDriver` | Zero-infrastructure: the messages table **is** the index. `indexMessage`/`deleteMessage` are deliberate no-ops (the row already exists / removal follows the message row). `search()` runs a scoped, case-insensitive substring match and returns hydrated `Message` models. |
-| `null` | `NullSearchDriver` | No-op driver returning an empty collection. |
+| `database` (default) | `DatabaseSearchDriver` | Zero-infrastructure: the messages table **is** the index. `search()` runs a scoped, case-insensitive substring match in the messages table of the query's space and returns ids newest first, paged by a keyset cursor. |
+| `null` | `NullSearchDriver` | No-op driver returning no ids. |
 
 The active driver is `chatom.drivers.search` (env `CHATOM_SEARCH`, default `database`), overridable per space via `driver('search', '<name>')`.
 
@@ -96,16 +108,16 @@ The active driver is `chatom.drivers.search` (env `CHATOM_SEARCH`, default `data
 The default driver favours **portability over power**. Its query is a `LIKE %term%` with two deliberate clauses so it behaves identically across SQLite, PostgreSQL and MySQL:
 
 - `LOWER(body) LIKE LOWER(?)` — portable case-insensitivity (notably PostgreSQL's `LIKE` is case-sensitive by default).
-- `ESCAPE '\'` — without an explicit escape character, SQLite/PostgreSQL have no default, so a user term containing a literal `_` or `%` (e.g. `file_name`, `50%`) would treat those as wildcards and never match. The driver escapes `\`, `%`, `_` in the term first.
+- `ESCAPE '!'` — without an explicit escape character, SQLite/PostgreSQL have no default, so a user term containing a literal `_` or `%` (e.g. `file_name`, `50%`) would treat those as wildcards and never match. The driver escapes `!`, `%`, `_` in the term first.
 
-Rows are scoped to `channel_id`, filtered to non-null bodies, ordered newest-first (`created_at` desc, then key desc) and capped at `limit`. An empty/whitespace query short-circuits to an empty collection.
+Rows are scoped to `channel_id` in the space's table, filtered to non-null bodies and non-deleted messages, ordered newest-first (`created_at` desc, then key desc) and capped at `limit`. An empty/whitespace query short-circuits to an empty result. The driver does not decide visibility — pending and hidden messages are candidates, because a moderator is shown them — core narrows the ids afterwards.
 
 ::: warning Database driver tradeoff
-`LIKE` gives you exact substring matching with **no ranking and no typo tolerance**. For relevance scoring or fuzzy matching, swap in a dedicated engine driver (Manticore/Meilisearch). Those would implement `indexMessage`/`deleteMessage` to feed an external index and return scalar ids from `search()` — which `SearchService` then hydrates and de-stales for you. A per-engine PostgreSQL driver would instead use `ILIKE` / `pg_trgm`, but that is an optimisation on top of this portable baseline.
+`LIKE` gives you exact substring matching with **no ranking and no typo tolerance**. For relevance scoring or fuzzy matching, swap in a dedicated engine driver (Manticore/Meilisearch) that answers ids from its own index — which `SearchService` then reads back and de-stales for you. A per-engine PostgreSQL driver would instead use `ILIKE` / `pg_trgm`, but that is an optimisation on top of this portable baseline.
 :::
 
-::: tip Space awareness on read
-The Database driver resolves the message model through the **default** space's model map, so a per-space `Message` subclass on its own table is searched correctly. A per-space `$space` argument is not yet part of the `SearchDriver` contract — it would be threaded here once added.
+::: tip Space awareness
+The query carries the `SpaceId`, and the Database driver resolves the message model of **that** space, so a per-space `Message` subclass on its own table is searched correctly and two spaces with the same ids never see each other's rows.
 :::
 
 ## Error responses (search)

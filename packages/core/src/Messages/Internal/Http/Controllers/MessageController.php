@@ -22,9 +22,7 @@ use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\ViewerProjection;
-use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Internal\ScopeResolver;
-use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Support\Internal\Values;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -99,7 +97,6 @@ final class MessageController extends Controller
         $actor = $this->actor($request);
 
         $space = $this->space($request);
-        $model->loadMissing(resolve(PluginContributions::class)->messageEagerLoads(resolve(SpaceRegistry::class)->get($space ?? 'default')));
 
         $viewerState = $this->viewerProjection->forPage(
             messages: [$model],
@@ -158,8 +155,6 @@ final class MessageController extends Controller
             data: $request->toData(),
             actor: $this->actor($request),
         );
-
-        $edited->loadMissing(resolve(PluginContributions::class)->messageEagerLoads(resolve(SpaceRegistry::class)->get($this->space($request) ?? 'default')));
 
         return MessageResource::make($this->views->map($edited, $this->scopes->space($this->space($request))));
     }

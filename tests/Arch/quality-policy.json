@@ -236,29 +236,17 @@
       "reason": "Контракт принимает поля contribution от независимых message contributors; имена и значения принадлежат владельцу расширения.",
       "test": "tests/Integration/DomainViewWireTest.php"
     },
-    "Chatom\\Messages\\Contracts\\MessageContributor::resourceFields#return": {
+    "Chatom\\Messages\\Contracts\\MessageContributor::hydrate#return": {
       "reason": "Контракт принимает поля contribution от независимых message contributors; имена и значения принадлежат владельцу расширения.",
-      "test": "tests/Integration/DomainViewWireTest.php"
+      "test": "tests/Integration/Composition/ContributorHydrationTest.php"
     },
     "Chatom\\Messages\\Contracts\\MessageContributor::sendRules#return": {
-      "reason": "Контракт принимает поля contribution от независимых message contributors; имена и значения принадлежат владельцу расширения.",
-      "test": "tests/Integration/DomainViewWireTest.php"
-    },
-    "Chatom\\Messages\\Contracts\\MessageContributor::viewFields#return": {
       "reason": "Контракт принимает поля contribution от независимых message contributors; имена и значения принадлежат владельцу расширения.",
       "test": "tests/Integration/DomainViewWireTest.php"
     },
     "Chatom\\Messages\\Contracts\\MessageTransitions::update#param:attributes": {
       "reason": "Открытая map сохраняет совместимый контракт владельца; специализированная валидация и интерпретация остаются на его boundary.",
       "test": "tests/Integration/DomainViewWireTest.php"
-    },
-    "Chatom\\Messages\\Contracts\\SearchDriver::indexMessage#param:meta": {
-      "reason": "Результаты задаёт выбранный search driver; core сохраняет vendor-neutral collection без фиксации модели или hit DTO.",
-      "test": "tests/Integration/ChatManagerRealDriversTest.php"
-    },
-    "Chatom\\Messages\\Contracts\\SearchDriver::search#return": {
-      "reason": "Результаты задаёт выбранный search driver; core сохраняет vendor-neutral collection без фиксации модели или hit DTO.",
-      "test": "tests/Integration/ChatManagerRealDriversTest.php"
     },
     "Chatom\\Messages\\Data\\EditMessage::__construct#param:extraData": {
       "reason": "Открытая map сохраняет совместимый контракт владельца; специализированная валидация и интерпретация остаются на его boundary.",

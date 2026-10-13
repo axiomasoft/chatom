@@ -4,139 +4,106 @@ declare(strict_types=1);
 
 namespace Chatom\Search\Internal\Services;
 
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
 use Chatom\Configuration\Data\PaginationLimits;
-use Chatom\Messages\Contracts\MessageLookup;
+use Chatom\Messages\Data\SearchQuery;
+use Chatom\Messages\Data\SearchResult;
 use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
-use Illuminate\Support\Collection;
+use Chatom\Spaces\Space;
 
 /**
- * Channel-scoped message search, a thin read-only evaluator over the
- * configured SearchDriver. The driver is the swap seam: the default
- * DatabaseSearchDriver returns already-hydrated Message models straight from the
- * messages table, while a Manticore/Meilisearch driver returns scalar identifiers
- * — this service normalises both shapes to a Collection of Message so the HTTP
- * layer always sees models. No persistence and no Request here; the limit is
- * clamped to the configured maximum exactly like the other read endpoints, and an
- * empty/whitespace query yields an empty collection (the driver already enforces
- * this; the clamp just bounds the breadth).
+ * Channel-scoped message search, a thin read-only evaluator over the configured SearchDriver. The driver answers
+ * with ids of the channel's space (the swap seam: the default DatabaseSearchDriver scans the messages table, an
+ * external engine its own index); this service reads those ids back in the same space and keeps only what the viewer
+ * is shown in the channel (MessageVisibility::forViewer, so a moderator also finds withheld messages and nobody finds
+ * a deleted one), whatever an index still holds. No persistence and no Request here; the limit is clamped to the
+ * configured maximum like the other read endpoints, and an empty query yields an empty result.
  */
 final readonly class SearchService
 {
-    /** How many times the configured maximum the driver may be asked for, refilling a page short of withheld hits. */
+    /** How many times the configured maximum of ids one search may examine, refilling a page short of withheld hits. */
     private const int REFILL_FACTOR = 8;
 
     public function __construct(
         private ChatManager $manager,
-        private MessageLookup $messages,
         private SpaceDefinitions $spaces,
         private PaginationLimits $pagination,
     ) {}
 
     /**
-     * Search a channel's message bodies, newest first, capped at the configured
-     * limit. Results from a scalar-id driver are hydrated through the read
-     * repository (space-aware); results that are already Message models (the
-     * DatabaseSearchDriver) pass through untouched.
-     *
-     * @return Collection<int, Message>
+     * The ids of the messages of $channel that match $text and that $viewer is shown, best first, at most the
+     * clamped limit. The driver ranks before visibility is known, so while withheld or foreign ids leave the page
+     * short the driver is asked for the missing remainder after its cursor. One search examines at most
+     * REFILL_FACTOR times the configured maximum of ids: past it the page is shorter than the limit and nextCursor
+     * continues after the ids examined; nextCursor is null when the driver has no more.
      */
-    public function search(Channel $channel, string $query, ?int $limit = null): Collection
+    public function search(Channel $channel, Actor $viewer, string $text, ?int $limit = null, ?string $cursor = null): SearchResult
     {
-        $space = $this->spaceOf($channel);
+        $space = $this->spaces->get(SpaceId::from($channel->chatomSpaceId()));
+        $driver = $this->manager->searchDriver($space->driverOverride('search'));
+        $visibility = MessageVisibility::forViewer($viewer, $channel);
+        $limit = $this->pagination->clamp($limit);
+        $ceiling = $this->pagination->maxLimit * self::REFILL_FACTOR;
+        /** @var int|string $key Persisted channel primary key. */
+        $key = $channel->getKey();
+        $channelId = (string) $key;
 
-        $driver = $this->spaces->get(SpaceId::from($space))->driverOverride('search');
-
-        /** @var int|string $channelId Persisted channel primary key. */
-        $channelId = $channel->getKey();
-        $limit = $this->limit($limit);
-        $fetch = $this->pagination->maxLimit;
-        $ceiling = $fetch * self::REFILL_FACTOR;
-
-        // The driver ranks before visibility is known: the page is cut after the filter, and while withheld or
-        // foreign hits leave it short, the driver is asked again for twice as many until it has no more (it returned
-        // fewer than asked). So withheld hits ranked first neither shorten the page nor show in its length. A larger
-        // answer repeats the ranks already seen, so only the new tail is looked up: the lookups of one request are
-        // bounded by REFILL_FACTOR times the configured maximum.
-        /** @var Collection<int, Message> $hits */
-        $hits = new Collection;
-        $seen = 0;
+        $found = [];
+        $examined = 0;
+        $next = $cursor;
 
         do {
-            $results = $this->manager->searchDriver($driver)->search(
-                channelId: (string) $channelId,
-                query: $query,
-                limit: $fetch,
-            );
+            $ask = min($limit - count($found), $ceiling - $examined);
+            $answer = $driver->search(new SearchQuery(
+                space: $space->spaceId(),
+                channelId: $channelId,
+                text: $text,
+                limit: $ask,
+                cursor: $next,
+            ));
+            $ids = array_slice(array_values(array_unique($answer->messageIds)), 0, $ask);
+            $examined += count($ids);
+            $next = $answer->nextCursor;
 
-            // A driver matches by ids (the database driver scans the default space's table): keep only messages of
-            // this channel in its own space, so the same ids in another space yield no hit and reveal nothing, and
-            // none that history does not show (deleted, pending, hidden) — an external index may still hold them.
-            $hits = $hits->concat(
-                $this->hydrate(results: $results->slice($seen), space: $space)
-                    ->filter(static fn (Message $message): bool => $message->chatomSpaceId() === $channel->chatomSpaceId()
-                        && self::sameKey($message->getAttribute('channel_id'), $channelId)
-                        && MessageVisibility::stream()->shows($message)),
-            );
-            $seen = $results->count();
-            $exhausted = $seen < $fetch;
-            $fetch *= 2;
-        } while ($hits->count() < $limit && ! $exhausted && $fetch <= $ceiling);
+            foreach ($this->shown($space, $channelId, $visibility, $ids) as $id) {
+                $found[] = $id;
+            }
+        } while (count($found) < $limit && $next !== null && $ids !== [] && $examined < $ceiling);
 
-        return $hits->take($limit)->values();
+        return new SearchResult(messageIds: $found, nextCursor: $next);
     }
 
     /**
-     * Normalise a driver's results to Message models: a Message passes through, a
-     * scalar id is resolved through the read repository (space-aware) and dropped
-     * when the row no longer exists, so a stale external index never surfaces a
-     * phantom hit.
+     * The ids that are messages of the channel in the space and are shown, in the order given. An id the space does
+     * not hold — another space's, a stale index entry — is dropped, so a hit reveals nothing of what it is not.
      *
-     * @param  Collection<int, mixed>  $results
-     * @return Collection<int, Message>
+     * @param  list<string>  $ids
+     * @return list<string>
      */
-    private function hydrate(Collection $results, ?string $space): Collection
+    private function shown(Space $space, string $channelId, MessageVisibility $visibility, array $ids): array
     {
-        return $results
-            ->map(function (mixed $result) use ($space): ?Message {
-                if ($result instanceof Message) {
-                    return $result;
-                }
+        /** @var class-string<Message> $class */
+        $class = $space->model('message');
+        $model = new $class;
+        $ids = array_values(array_filter($ids, static fn (string $id): bool => $model->acceptsChatomKey($id)));
 
-                if (is_string($result) || is_int($result)) {
-                    return $this->messages->find(id: (string) $result, space: $space);
-                }
+        if ($ids === []) {
+            return [];
+        }
+        $query = $model->newQuery()->whereKey($ids)->where('channel_id', $channelId);
+        $visibility->constrain($query);
+        $present = [];
 
-                return null;
-            })
-            ->filter(static fn (?Message $message): bool => $message instanceof Message)
-            ->values();
-    }
+        /** @var int|string $key */
+        foreach ($query->pluck($model->getKeyName()) as $key) {
+            $present[(string) $key] = true;
+        }
 
-    /**
-     * Clamp the requested limit to the configured maximum, defaulting to the page
-     * size when unspecified — the same bound every list endpoint applies.
-     */
-    private function limit(?int $limit): int
-    {
-        return $this->pagination->clamp($limit);
-    }
-
-    /**
-     * The space a channel lives on, read from its discriminator attribute (null
-     * for the default space).
-     */
-    private static function sameKey(mixed $stored, int|string $key): bool
-    {
-        return (is_int($stored) || is_string($stored)) && (string) $stored === (string) $key;
-    }
-
-    private function spaceOf(Channel $channel): string
-    {
-        return $channel->chatomSpaceId();
+        return array_values(array_filter($ids, static fn (string $id): bool => isset($present[$id])));
     }
 }

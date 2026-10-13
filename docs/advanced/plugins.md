@@ -369,7 +369,7 @@ Every argument is a class name, a scalar or a readonly value object, so the grap
 | `pruner(string $pruner)` | a `RetentionPruner` for `chatom:prune` |
 | `purgeMember(string $member)` | a `MessagePurgeMember` taking part in message purge |
 | `outboxConsumer(string $consumer)` | an `OutboxConsumer` |
-| `messageContributor(string $contributor)` | a `MessageContributor` (send rules, payloads, eager loads, wire fields) |
+| `messageContributor(string $contributor)` | a `MessageContributor` (send rules, payloads, `hydrate()` of the view fields of a page) |
 | `spaceEntity(string $key, string $tableSuffix, string $model)` | the base model `chatom:make-space` scaffolds for a space entity |
 | `model(string $key, string $model)` | the default model of `chatom.models.<key>`; the host's own `chatom.models.<key>` wins |
 | `node(NodeDefinition $node)` | a versioned document node (below) |

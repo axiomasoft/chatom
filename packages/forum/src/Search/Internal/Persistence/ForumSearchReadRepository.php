@@ -132,7 +132,7 @@ final readonly class ForumSearchReadRepository
         $this->applyScope(builder: $builder, query: $query);
         $this->applyTerm(builder: $builder, term: $query->term);
         $this->applyFacets(builder: $builder, query: $query);
-        $this->applyVisibility(builder: $builder, visibility: $query->visibility);
+        $this->applyVisibility(builder: $builder, visibility: $query->visibility, moderated: $query->moderated);
 
         return $builder;
     }
@@ -286,22 +286,48 @@ final readonly class ForumSearchReadRepository
     }
 
     /**
-     * Keep only the posts $visibility shows: the live message, not the projection, holds
-     * the status and the deletion (the projection is not re-driven on a status flip), so
-     * the gate JOINS the forum space's messages table and narrows there. The join is
-     * equality-joined on message_id, so it never fans out; the SELECT (document columns +
-     * the topic alias) is fixed in applyTopicJoin so hydration stays on the
-     * search-document model and the cursor key never changes.
+     * Keep only the posts shown: the live message, not the projection, holds the status and the deletion (the
+     * projection is not re-driven on a status flip), so the gate JOINS the forum space's messages table and narrows
+     * there. $visibility is what every member is shown; in the channels of $moderated — those the viewer moderates —
+     * the withheld posts are shown too, each channel decided by MessageVisibility::forViewer(). The join is
+     * equality-joined on message_id, so it never fans out; the SELECT (document columns + the topic alias) is fixed
+     * in applyTopicJoin so hydration stays on the search-document model and the cursor key never changes.
      *
      * @param  Builder<ForumSearchDocument>  $builder
+     * @param  array<int|string, MessageVisibility>  $moderated  channel id => visibility
      */
-    private function applyVisibility(Builder $builder, MessageVisibility $visibility): void
+    private function applyVisibility(Builder $builder, MessageVisibility $visibility, array $moderated): void
     {
         $document = (new ForumSearchDocument)->getTable();
         $messages = $this->spaceTable('messages');
 
         $builder->join($messages, "{$messages}.id", '=', "{$document}.message_id");
-        $visibility->constrain($builder, $messages);
+
+        $withheld = null;
+        $channels = [];
+
+        foreach ($moderated as $channel => $shown) {
+            if ($shown->includesWithheld) {
+                $withheld ??= $shown;
+                $channels[] = (string) $channel;
+            }
+        }
+
+        if ($withheld === null) {
+            $visibility->constrain($builder, $messages);
+
+            return;
+        }
+
+        $builder->where(static function (Builder $where) use ($visibility, $withheld, $channels, $messages, $document): void {
+            $where->where(static function (Builder $others) use ($visibility, $channels, $messages, $document): void {
+                $visibility->constrain($others, $messages);
+                $others->whereNotIn("{$document}.channel_id", $channels);
+            })->orWhere(static function (Builder $own) use ($withheld, $channels, $messages, $document): void {
+                $withheld->constrain($own, $messages);
+                $own->whereIn("{$document}.channel_id", $channels);
+            });
+        });
     }
 
     /**

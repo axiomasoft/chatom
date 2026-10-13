@@ -203,7 +203,8 @@
                 "core",
                 "testkit",
                 "forum",
-                "webhooks"
+                "webhooks",
+                "search"
             ]
         },
         "bench": {

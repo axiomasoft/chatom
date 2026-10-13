@@ -8,16 +8,18 @@ use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Space;
-use Illuminate\Http\Request;
 
-/** Contributes send rules, payload objects, eager loads and wire fields of a plugin to messages.
+/**
+ * Contributes send rules, payload objects and view fields of a plugin to messages. The view fields come in one batch
+ * per space and page, not through relations on core models.
  */
 #[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface MessageContributor
 {
+    /** Unique owner key; a reserved core field name is rejected when the plugin graph compiles. */
     public function key(): string;
 
-    /** @return array<string, mixed> */
+    /** @return array<string, mixed> Laravel rules for the owner's send-payload keys */
     public function sendRules(): array;
 
     public function contentKey(): string;
@@ -28,12 +30,13 @@ interface MessageContributor
      */
     public function fromValidated(array $validated): array;
 
-    /** @return list<string> */
-    public function eagerLoads(Space $space): array;
-
-    /** @return array<string, mixed> */
-    public function viewFields(Message $message): array;
-
-    /** @return array<string, mixed> */
-    public function resourceFields(Message $message, Request $request): array;
+    /**
+     * The fields the owner adds to the views of $messages, read for the whole page with a bounded number of queries.
+     * Core calls it once per space and page with the messages whose content is shown; a message without owned fields
+     * may be absent from the result. A field named like a core field of the message wire is rejected.
+     *
+     * @param  list<Message>  $messages
+     * @return array<string, array<string, mixed>> message id => the owner's fields
+     */
+    public function hydrate(Space $space, array $messages): array;
 }

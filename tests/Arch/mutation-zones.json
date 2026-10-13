@@ -1944,7 +1944,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "244946d72728f8836d97421c98d84e63c877ecc545d864323d7361aca010e902"
+            "sha256": "39197a91edd5de65016faf791e5f676689d0de460fdf89fefe176e58f2566c61"
         },
         {
             "path": "packages/core/src/Messages/Contracts/MessageLookup.php",
@@ -1993,7 +1993,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "16dfdc4618c408e144fa3b6956cfe3c8f3ec8d10f24118885e151201762a5532"
+            "sha256": "7866ba0bff5c8a99a0e4ca2a9475704162bb762d1139ec03613a46428832d7c0"
         },
         {
             "path": "packages/core/src/Messages/Data/DeleteMessage.php",
@@ -2027,6 +2027,16 @@
         },
         {
             "path": "packages/core/src/Messages/Data/MessageView.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Data/SearchQuery.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Data/SearchResult.php",
             "package": "core",
             "zone": "general"
         },

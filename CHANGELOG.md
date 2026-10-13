@@ -172,6 +172,15 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   commit stays and clears the mark, and a rescore that fails leaves the topic for the next `chatom:forum:rerank`.
 - **core:** **Breaking:** `CompileContext::$unsafePipelineReplacements` is removed (chatom's own test overrides are an internal
   compile input), and `OutboxWriter::completeLocked()` is `@internal` (the core outbox relay calls it).
+- **core, search, forum, attachments:** **Breaking:** `MessageContributor` loses `eagerLoads()`, `viewFields()` and `resourceFields()` and
+  gains `hydrate(Space, list<Message>)`: core calls it once per space and page with the messages whose content is shown, and the
+  contributor returns `messageId => its fields` (no relation on a core model; a field named like a core field is refused, and a
+  contributor `key()` that is one fails the plugin graph compile). `SearchDriver` loses `indexMessage()` and `deleteMessage()`;
+  `search(SearchQuery): SearchResult` takes a `SpaceId`, a channel id, the text, a limit and a cursor and returns ids with the
+  next cursor. Core reads the ids back in the space of the channel and shows only what `MessageVisibility::forViewer()` allows (a
+  moderator also finds withheld messages, nobody a deleted one), so an id of another space or a stale index entry reveals
+  nothing; one search examines at most 8 times the maximum page size, past it the page is shorter. Forum search shows a
+  moderator the withheld posts of the topic channels they moderate.
 
 ### Security
 

@@ -6,9 +6,7 @@ namespace Chatom\Attachments\Internal\Plugin;
 
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Messages\Contracts\MessageContributor;
-use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Space;
-use Illuminate\Http\Request;
 use TypeError;
 
 /** @internal */
@@ -64,18 +62,8 @@ final readonly class AttachmentMessageContribution implements MessageContributor
         return $items;
     }
 
-    /** The files of a message come from the core hydration through AttachmentFileSource, not from a relation. */
-    public function eagerLoads(Space $space): array
-    {
-        return [];
-    }
-
-    public function resourceFields(Message $message, Request $request): array
-    {
-        return [];
-    }
-
-    public function viewFields(Message $message): array
+    /** The files of a message come from the core hydration through AttachmentFileSource, so there is nothing to add. */
+    public function hydrate(Space $space, array $messages): array
     {
         return [];
     }
