@@ -58,7 +58,10 @@ export const AVATARS: Record<string, string> = {
 
 /** `@handle` → actor resolver for mention chips in the playground. */
 export const MENTIONS: MentionResolver = {
-  idFor: (handle) => PEERS.find((p) => p.handle === handle)?.id,
+  actorFor: (handle) => {
+    const peer = PEERS.find((p) => p.handle === handle);
+    return peer ? { type: "user", id: peer.id } : undefined;
+  },
   nameFor: (handle) => PEERS.find((p) => p.handle === handle)?.name ?? handle,
 };
 

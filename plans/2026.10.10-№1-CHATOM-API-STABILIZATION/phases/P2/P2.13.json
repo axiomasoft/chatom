@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P2.13",
   "title": "ActorRef везде: member targeting, mention actorType/actorId, structured MentionTrigger и TextMentionTrigger (T07, F16, F19)",
-  "status": "in_progress",
+  "status": "done",
   "summary": "Member REST targeting принимает `ActorRef {type,id}` (shorthand = default actor type, документирован); mention nodes — `actorType`/`actorId` (legacy `userId` читается как исторический `user`, без переписывания rows); default `MentionTrigger` работает по structured mention set; `TextMentionTrigger` — явный opt-in; JS callbacks и типы — `ActorRef`.",
   "why": "F16/F19, api-spi#wire/js, design-detail#contract-evolution. Сейчас callback(id) теряет type, одинаковые id разных actor types неразличимы; MentionTrigger regex по body запускает агента из обычного текста. Риск: legacy документы, опасный upgrade через current default_type, дубль агентского ответа при replay.",
   "scope": {
@@ -195,12 +195,60 @@
   },
   "result": {
     "started_at": "2026-10-13T18:01:07Z",
+    "finished_at": "2026-10-13T20:58:54Z",
     "executor": {
       "provider": "anthropic",
       "model": "claude-sonnet-5-5",
       "effort": "high",
       "session": "9ce6f9df-1482-4d53-9baa-107038dca88b"
-    }
+    },
+    "notes": "V3 был красен: apps/playground использовал снятый MentionResolver.idFor — переведён на actorFor; перепрогон V3=0. V5 с временно отодвинутым gitignored bench/results/dbg.php.",
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-13T20:58:54Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.13/V1.json"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-13T20:58:54Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.13/V2.json"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-13T20:58:54Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.13/V3.json"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-13T20:58:54Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.13/V4.json"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-13T20:58:54Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.13/V5.json"
+      },
+      {
+        "id": "V6",
+        "exit": 0,
+        "at": "2026-10-13T20:58:54Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.13/V6.json"
+      }
+    ],
+    "evidence": [
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.13/V1.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.13/V2.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.13/V3.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.13/V4.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.13/V5.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.13/V6.json"
+    ]
   },
-  "updated_at": "2026-10-13T18:01:07Z"
+  "updated_at": "2026-10-13T20:58:54Z"
 }
