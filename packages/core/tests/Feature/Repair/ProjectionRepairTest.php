@@ -245,9 +245,11 @@ it('rebuilds the activity of a channel whose stream shows nothing as created, no
     DB::table('chatom_channels')->where('id', $id)->update(['last_message_id' => null, 'last_message_at' => null]);
 
     $activity = repairService()->dryRun(repairScope(ProjectionCode::Activity, [$id]));
+    expect($activity->drifted)->toBe(1);
     repairService()->apply(repairScope(ProjectionCode::Activity, [$id], $activity->digest));
 
-    expect(DB::table('chatom_channels')->where('id', $id)->value('last_message_at'))
+    expect(repairService()->dryRun(repairScope(ProjectionCode::Activity, [$id]))->drifted)->toBe(0)
+        ->and(DB::table('chatom_channels')->where('id', $id)->value('last_message_at'))
         ->toBe(DB::table('chatom_channels')->where('id', $id)->value('created_at'));
 });
 
