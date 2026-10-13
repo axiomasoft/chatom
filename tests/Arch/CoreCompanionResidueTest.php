@@ -176,6 +176,11 @@ test('residue terminology renames preserve the inventory and reject larger limit
     unset($entry);
     $base = json_encode($previous, JSON_THROW_ON_ERROR);
     expect(coreCompanionResidueProblems($root, $manifest, $base))->toBe([]);
+
+    // An inventory with nothing left has no limit to raise or pattern to widen.
+    if ($data['entries'] === []) {
+        return;
+    }
     $temporary = tempnam(sys_get_temp_dir(), 'chatom-residue-');
 
     try {

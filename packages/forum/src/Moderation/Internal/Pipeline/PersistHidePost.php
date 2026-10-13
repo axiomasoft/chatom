@@ -24,6 +24,8 @@ use Chatom\Messages\Exceptions\MessageTransitionException;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
+use Chatom\Outbox\Contracts\OutboundEventSink;
+use Chatom\Outbox\Enums\OutboxEvent;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Validation\ValidationException;
 
@@ -53,6 +55,7 @@ final readonly class PersistHidePost implements Stage
         private ActorDirectory $actors,
         private RecomputeTopicScoresService $scores,
         private ForumTopicReadRepository $topics,
+        private OutboundEventSink $events,
     ) {}
 
     public function handle(OperationContext $context): void
@@ -136,6 +139,10 @@ final readonly class PersistHidePost implements Stage
         // reader is shown, and its drop afterwards would tell that it existed (ranks are of the stream).
         $this->scores->recompute($this->topics->ofChannel($channelId), current: true);
 
+        if (! $prevStatus->isHiddenFromStream()) {
+            $this->announce($result->message, $context, OutboxEvent::MessageHidden, $channelId);
+        }
+
         $context->put(new ModeratedPost($result->message));
         $context->put(new ForumAuditEntry(
             action: AuditAction::Moderate,
@@ -147,6 +154,24 @@ final readonly class PersistHidePost implements Stage
                 'reason_code' => $command->reasonCode ?? '',
             ],
         ));
+    }
+
+    /**
+     * The shared fact of the transition, in the operation's transaction: ids, status, revision and position — never
+     * what the post says. A post that was already withheld before a hide was never in the stream, so it is not announced.
+     */
+    private function announce(Message $message, OperationContext $context, OutboxEvent $event, string $channelId): void
+    {
+        $id = StoredValue::string($message->getKey());
+        $revision = StoredValue::integer($message->getAttribute('revision'));
+        $this->events->dispatch($event, [
+            'id' => $id,
+            'channel_id' => $channelId,
+            'status' => $this->currentStatus($message)->value,
+            'event_id' => $event->value.':'.$id.':'.$revision,
+            '__resource_revision' => $revision,
+            '__channel_position' => StoredValue::integer($message->getAttribute('position')),
+        ], $context->space()->value);
     }
 
     private function currentStatus(Message $message): MessageStatus

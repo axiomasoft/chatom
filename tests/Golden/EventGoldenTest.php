@@ -40,6 +40,8 @@ it('preserves all registered wire event contracts', function (): void {
     app(ChannelService::class)->updateRole($channel, $world->actor('bob'), MemberRole::Moderator, (int) $membership->revision, $world->actor('alice'));
     $world->request('chatom.channels.members.destroy', ['channel' => $world->channel, 'member' => fakeId('bob')])->assertSuccessful();
     $world->request('chatom.channels.archive', ['channel' => $world->channel], ['revision' => $world->channelRevision()])->assertSuccessful();
+    $world->request('chatom.forum.messages.hide', ['id' => $world->posts[1]], ['revision' => $world->messageRevision($world->posts[1])])->assertSuccessful();
+    $world->request('chatom.forum.messages.restore', ['id' => $world->posts[1]], ['revision' => $world->messageRevision($world->posts[1])])->assertSuccessful();
     foreach (WebhookDelivery::query()->orderBy('id')->get() as $delivery) {
         (new DeliverWebhook((string) $delivery->getKey()))->handle(app(WebhookDispatcher::class));
     }
@@ -51,7 +53,7 @@ it('preserves all registered wire event contracts', function (): void {
     app(TypingService::class)->start($channel, $world->actor('alice'));
     app(TypingService::class)->stop($channel, $world->actor('alice'));
     app(PresenceService::class)->heartbeat($world->actor('alice'));
-    expect(app(EventFamilyRegistry::class)->all())->toHaveCount(20);
+    expect(app(EventFamilyRegistry::class)->all())->toHaveCount(22);
     foreach (app(EventFamilyRegistry::class)->all() as $family) {
         $key = $family->wireKey;
 

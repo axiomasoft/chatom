@@ -236,13 +236,13 @@ Facts on the context are typed and write-once. A stage definition stores class n
 ```php
 ->eventFamily(new EventFamily(
     family: BadgeAwarded::FAMILY, wireKey: BadgeAwarded::FAMILY,
-    kind: EventKind::InProcess, audience: EventAudience::Process, webhook: false,
+    kind: EventKind::InProcess, audience: EventAudience::Process,
     schema: BadgeAwarded::FAMILY,
     revisionScope: 'message', recovery: 'none', owner: 'acme.badge',
 ))
 ```
 
-The family is `acme.badge.awarded`, an in-process event with `webhook: false`. Its schema is `resources/contracts/events/acme.badge.awarded.json`. Registering a family describes its contract; it does not enqueue the event or send it to clients. The example has no durable delivery for badge events. If you need it, implement an explicitly supported outbox integration.
+The family is `acme.badge.awarded`, an in-process event: its audience is `Process`, so it is neither sent to clients nor offered to webhook endpoints (only a `Shared` family is). Its schema is `resources/contracts/events/acme.badge.awarded.json`. Registering a family describes its contract; it does not enqueue the event or send it to clients. The example has no durable delivery for badge events. If you need it, implement an explicitly supported outbox integration.
 
 ### Step 9 — The route: `routes/api.php`, `src/Http/BadgeController.php`
 
@@ -418,7 +418,7 @@ mandatory. Receipt replay skips the projection and prevents a second award row.
 
 `badge.announce` runs after `core.dispatch-events` in `Phase::AfterCommit`, with `Effects::External`.
 It dispatches `BadgeAwarded` to Laravel listeners once per award. Its registered event family is
-`acme.badge.awarded`, `EventKind::InProcess`, `EventAudience::Process`, with `webhook: false`.
+`acme.badge.awarded`, `EventKind::InProcess`, `EventAudience::Process`.
 The declaration sets `owner: 'acme.badge'` and `schema: BadgeAwarded::FAMILY`;
 its schema lives at `resources/contracts/events/acme.badge.awarded.json` in the plugin package.
 Registering a family describes its contract; it does not enqueue it or send it to clients. This

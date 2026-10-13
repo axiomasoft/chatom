@@ -17,6 +17,9 @@ use Chatom\Outbox\Enums\OutboxEvent;
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class EventFamilyRegistry
 {
+    /** Data keys that are private to one reader on every core fact: the viewer projections carry them, a shared copy never. */
+    private const array VIEWER_FIELDS = ['unread_count', 'viewer_state', 'notifications', 'muted_until', 'last_read_at', 'last_read_position', 'viewer'];
+
     /** @var array<string, EventFamily> */
     private array $byWire;
 
@@ -81,12 +84,13 @@ final readonly class EventFamilyRegistry
             self::fact('message.pinned', OutboxEvent::MessagePinned->value, 'pin', 'snapshot'),
             self::fact('message.unpinned', OutboxEvent::MessageUnpinned->value, 'pin', 'snapshot'),
             self::fact('extension.updated', OutboxEvent::ExtensionUpdated->value, 'extension', 'snapshot'),
+            self::fact('message.hidden', OutboxEvent::MessageHidden->value, 'message', 'snapshot'),
+            self::fact('message.restored', OutboxEvent::MessageRestored->value, 'message', 'snapshot'),
             new EventFamily(
                 family: 'viewer.read',
                 wireKey: 'viewer.read',
                 kind: EventKind::ViewerProjection,
                 audience: EventAudience::Viewer,
-                webhook: false,
                 schema: 'viewer.read',
                 revisionScope: 'read_mark',
                 recovery: 'snapshot',
@@ -96,7 +100,6 @@ final readonly class EventFamilyRegistry
                 wireKey: 'viewer.extension_state',
                 kind: EventKind::ViewerProjection,
                 audience: EventAudience::Viewer,
-                webhook: false,
                 schema: 'viewer.extension_state',
                 revisionScope: 'extension',
                 recovery: 'snapshot',
@@ -106,7 +109,6 @@ final readonly class EventFamilyRegistry
                 wireKey: 'presence.changed',
                 kind: EventKind::Ephemeral,
                 audience: EventAudience::Presence,
-                webhook: false,
                 schema: 'presence.changed',
                 revisionScope: 'none',
                 recovery: 'none',
@@ -116,7 +118,6 @@ final readonly class EventFamilyRegistry
                 wireKey: 'typing.started',
                 kind: EventKind::Ephemeral,
                 audience: EventAudience::Presence,
-                webhook: false,
                 schema: 'typing.started',
                 revisionScope: 'none',
                 recovery: 'none',
@@ -126,7 +127,6 @@ final readonly class EventFamilyRegistry
                 wireKey: 'typing.stopped',
                 kind: EventKind::Ephemeral,
                 audience: EventAudience::Presence,
-                webhook: false,
                 schema: 'typing.stopped',
                 revisionScope: 'none',
                 recovery: 'none',
@@ -142,7 +142,7 @@ final readonly class EventFamilyRegistry
             wireKey: $wireKey,
             kind: EventKind::DomainFact,
             audience: EventAudience::Shared,
-            webhook: true,
+            viewerFields: self::VIEWER_FIELDS,
             schema: $wireKey,
             revisionScope: $scope,
             recovery: $recovery,

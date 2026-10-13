@@ -84,6 +84,12 @@ export interface MessageDeletedData {
   scope: string;
 }
 
+export interface MessageHiddenData {
+  channel_id: string;
+  id: string;
+  status: string;
+}
+
 export interface MessagePinnedData {
   channel_id: string;
   message_id: string;
@@ -94,6 +100,12 @@ export interface MessageReadData {
   channel_id: string;
   last_read_message_id?: string | null;
   reader: ActorRef;
+}
+
+export interface MessageRestoredData {
+  channel_id: string;
+  id: string;
+  status: string;
 }
 
 export interface MessageUnpinnedData {
@@ -175,8 +187,10 @@ export type ChatomEvent =
   | Envelope<"chatom.member.role_changed", MemberRoleChangedData>
   | Envelope<"chatom.message.created", MessageCreatedData>
   | Envelope<"chatom.message.deleted", MessageDeletedData>
+  | Envelope<"chatom.message.hidden", MessageHiddenData>
   | Envelope<"chatom.message.pinned", MessagePinnedData>
   | Envelope<"chatom.message.read", MessageReadData>
+  | Envelope<"chatom.message.restored", MessageRestoredData>
   | Envelope<"chatom.message.unpinned", MessageUnpinnedData>
   | Envelope<"chatom.message.updated", MessageUpdatedData>
   | Envelope<"chatom.presence.changed", PresenceChangedData>
@@ -197,8 +211,10 @@ export const KNOWN_EVENT_TYPES = [
   "chatom.member.role_changed",
   "chatom.message.created",
   "chatom.message.deleted",
+  "chatom.message.hidden",
   "chatom.message.pinned",
   "chatom.message.read",
+  "chatom.message.restored",
   "chatom.message.unpinned",
   "chatom.message.updated",
   "chatom.presence.changed",

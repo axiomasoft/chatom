@@ -1887,11 +1887,10 @@
                 "final"
             ],
             "constants": {
-                "ENVELOPE_KEYS": "['specversion', 'id', 'source', 'type', 'time', 'datacontenttype', 'dataschema', 'subject', 'chatomspace', 'chatomactor', 'chatomorigin', 'chatomrevision', 'chatomposition', 'data']",
-                "VIEWER_KEYS": "['unread_count', 'viewer_state', 'voted', 'notifications', 'muted_until', 'last_read_at', 'last_read_position']"
+                "ENVELOPE_KEYS": "['specversion', 'id', 'source', 'type', 'time', 'datacontenttype', 'dataschema', 'subject', 'chatomspace', 'chatomactor', 'chatomorigin', 'chatomrevision', 'chatomposition', 'data']"
             },
             "methods": {
-                "sharedData": "static sharedData(array $data): array",
+                "sharedData": "static sharedData(\\Chatom\\Events\\EventFamily $family, array $data): array",
                 "wrap": "static wrap(\\Chatom\\Events\\EventFamily|string $wireKey, string $id, array $data, string $space, ?\\Chatom\\Actors\\Data\\ActorRef $actor, ?string $subject = null, ?string $time = null, ?int $revision = null, ?int $position = null, bool $shared = true): array"
             }
         },
@@ -1913,12 +1912,13 @@
                 "revisionScope": "readonly string",
                 "schema": "readonly string",
                 "schemaVersion": "readonly int",
-                "webhook": "readonly bool",
+                "viewerFields": "readonly array",
                 "wireKey": "readonly string"
             },
             "methods": {
-                "__construct": "__construct(string $family, string $wireKey, \\Chatom\\Events\\Enums\\EventKind $kind, \\Chatom\\Events\\Enums\\EventAudience $audience, bool $webhook, string $schema, string $revisionScope, string $recovery, int $schemaVersion = 1, string $owner = 'core')",
+                "__construct": "__construct(string $family, string $wireKey, \\Chatom\\Events\\Enums\\EventKind $kind, \\Chatom\\Events\\Enums\\EventAudience $audience, string $schema, string $revisionScope, string $recovery, int $schemaVersion = 1, string $owner = 'core', array $viewerFields = [])",
                 "dataschema": "dataschema(): string",
+                "shared": "shared(): bool",
                 "toArray": "toArray(): array",
                 "type": "type(): string"
             }
@@ -3679,7 +3679,9 @@
                 "MessageUnpinned": "message.unpinned",
                 "ChannelArchived": "channel.archived",
                 "MemberRoleChanged": "member.role_changed",
-                "ExtensionUpdated": "extension.updated"
+                "ExtensionUpdated": "extension.updated",
+                "MessageHidden": "message.hidden",
+                "MessageRestored": "message.restored"
             }
         },
         "Chatom\\Outbox\\OutboxRelay": {

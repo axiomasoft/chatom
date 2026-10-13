@@ -1,0 +1,19 @@
+{
+    "chatomorigin": "system",
+    "chatomposition": 2,
+    "chatomrevision": 3,
+    "chatomspace": "forum",
+    "data": {
+        "channel_id": "<id:1>",
+        "id": "<id:2>",
+        "status": "sent"
+    },
+    "datacontenttype": "application/json",
+    "dataschema": "urn:chatom:event:chatom.message.restored:1",
+    "id": "message.restored:<id:2>:3",
+    "source": "chatom://laravel/spaces/forum",
+    "specversion": "1.0",
+    "subject": "channels/<id:1>",
+    "time": "<ts>",
+    "type": "chatom.message.restored"
+}

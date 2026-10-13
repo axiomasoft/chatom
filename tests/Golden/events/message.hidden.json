@@ -1,0 +1,19 @@
+{
+    "chatomorigin": "system",
+    "chatomposition": 2,
+    "chatomrevision": 2,
+    "chatomspace": "forum",
+    "data": {
+        "channel_id": "<id:1>",
+        "id": "<id:2>",
+        "status": "hidden"
+    },
+    "datacontenttype": "application/json",
+    "dataschema": "urn:chatom:event:chatom.message.hidden:1",
+    "id": "message.hidden:<id:2>:2",
+    "source": "chatom://laravel/spaces/forum",
+    "specversion": "1.0",
+    "subject": "channels/<id:1>",
+    "time": "<ts>",
+    "type": "chatom.message.hidden"
+}

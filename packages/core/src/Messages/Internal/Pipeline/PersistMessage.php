@@ -10,6 +10,7 @@ use Chatom\Messages\Events\MessageSent;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Views\MessageViewMapper;
+use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\Pipeline\SentMessage;
 use Chatom\Operations\Exceptions\PipelineViolationException;
@@ -48,20 +49,24 @@ final readonly class PersistMessage implements Stage
         }
         $context->put(new SentMessage($message));
         $eventId = 'message.created:'.Values::string($message->getKey());
-        OutboxIntents::of($context)->add(
-            event: OutboxEvent::MessageCreated,
-            eventId: $eventId,
-            payload: [
-                'id' => Values::string($message->getKey()),
-                'channel_id' => $data->channelId,
-                'sender' => get_object_vars($context->actor()),
-                'type' => $message->type->value,
-                'body' => $message->body,
-                'client_message_id' => $message->client_message_id,
-                '__resource_revision' => Values::integer($message->revision),
-                '__channel_position' => Values::integer($message->position),
-            ],
-        );
+
+        // An outbound copy is shared by every receiver: a message the stream withholds (pending) is not staged for delivery.
+        if (MessageVisibility::stream()->shows($message)) {
+            OutboxIntents::of($context)->add(
+                event: OutboxEvent::MessageCreated,
+                eventId: $eventId,
+                payload: [
+                    'id' => Values::string($message->getKey()),
+                    'channel_id' => $data->channelId,
+                    'sender' => get_object_vars($context->actor()),
+                    'type' => $message->type->value,
+                    'body' => $message->body,
+                    'client_message_id' => $message->client_message_id,
+                    '__resource_revision' => Values::integer($message->revision),
+                    '__channel_position' => Values::integer($message->position),
+                ],
+            );
+        }
         PendingEvents::of($context)->add(fn (): MessageSent => new MessageSent(
             space: $context->space(),
             message: $this->views->map($message, $this->spaces->get($context->space())),

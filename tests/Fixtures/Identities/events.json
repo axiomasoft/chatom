@@ -84,7 +84,10 @@
                     "dataschema": "urn:chatom:event:chatom.viewer.read:1"
                 }
             },
-            "unfrozen": {}
+            "unfrozen": {
+                "message.hidden": "new P2: a message left the stream, ids and status only (D22)",
+                "message.restored": "new P2: a message rejoined the stream, ids and status only (D22)"
+            }
         },
         "envelope_keys": {
             "frozen": [
@@ -130,7 +133,10 @@
                 "reaction.added",
                 "reaction.removed"
             ],
-            "unfrozen": {}
+            "unfrozen": {
+                "message.hidden": "new P2: shared core family (D22)",
+                "message.restored": "new P2: shared core family (D22)"
+            }
         }
     }
 }

@@ -1,23 +1,4 @@
 {
   "schema": "chatom-core-residue/v1",
-  "entries": [
-    {
-      "path": "packages/core/src/Events/EventFamily.php",
-      "pattern": "~^(?:'webhook' \\=\\> \\$this\\-\\>webhook,|public bool \\$webhook,)$~",
-      "max": 2,
-      "owner": "PLAN3.P10.1"
-    },
-    {
-      "path": "packages/core/src/Events/EventFamilyRegistry.php",
-      "pattern": "~^(?:\\* Exactly one row per P06 family\\. Wire keys stay the live WebhookEvent names\\.|webhook\\: false,|webhook\\: true,)$~",
-      "max": 7,
-      "owner": "PLAN3.P10.1"
-    },
-    {
-      "path": "packages/core/src/Events/EventEnvelope.php",
-      "pattern": "~^(?:if \\(\\$shared && \\! \\$family\\-\\>webhook && \\$family\\-\\>kind \\!\\=\\= EventKind\\:\\:Ephemeral && \\$family\\-\\>audience \\!\\=\\= EventAudience\\:\\:Viewer\\) \\{)$~",
-      "max": 1,
-      "owner": "PLAN3.P10.1"
-    }
-  ]
+  "entries": []
 }

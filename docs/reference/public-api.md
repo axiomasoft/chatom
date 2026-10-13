@@ -3674,11 +3674,10 @@ final class
 Constants:
 
 - `const ENVELOPE_KEYS = ['specversion', 'id', 'source', 'type', 'time', 'datacontenttype', 'dataschema', 'subject', 'chatomspace', 'chatomactor', 'chatomorigin', 'chatomrevision', 'chatomposition', 'data']`
-- `const VIEWER_KEYS = ['unread_count', 'viewer_state', 'voted', 'notifications', 'muted_until', 'last_read_at', 'last_read_position']`
 
 Methods:
 
-- `static sharedData(array $data): array`
+- `static sharedData(\Chatom\Events\EventFamily $family, array $data): array`
 - `static wrap(\Chatom\Events\EventFamily|string $wireKey, string $id, array $data, string $space, ?\Chatom\Actors\Data\ActorRef $actor, ?string $subject = null, ?string $time = null, ?int $revision = null, ?int $position = null, bool $shared = true): array`
 
 ### `Chatom\Events\EventFamily` <Badge text="since 1.0" />
@@ -3695,13 +3694,14 @@ Properties:
 - `readonly string $revisionScope`
 - `readonly string $schema`
 - `readonly int $schemaVersion`
-- `readonly bool $webhook`
+- `readonly array $viewerFields`
 - `readonly string $wireKey`
 
 Methods:
 
-- `__construct(string $family, string $wireKey, \Chatom\Events\Enums\EventKind $kind, \Chatom\Events\Enums\EventAudience $audience, bool $webhook, string $schema, string $revisionScope, string $recovery, int $schemaVersion = 1, string $owner = 'core')`
+- `__construct(string $family, string $wireKey, \Chatom\Events\Enums\EventKind $kind, \Chatom\Events\Enums\EventAudience $audience, string $schema, string $revisionScope, string $recovery, int $schemaVersion = 1, string $owner = 'core', array $viewerFields = [])`
 - `dataschema(): string`
+- `shared(): bool`
 - `toArray(): array`
 - `type(): string`
 
@@ -4139,6 +4139,8 @@ Enum cases:
 - `ChannelArchived = 'channel.archived'`
 - `MemberRoleChanged = 'member.role_changed'`
 - `ExtensionUpdated = 'extension.updated'`
+- `MessageHidden = 'message.hidden'`
+- `MessageRestored = 'message.restored'`
 
 ### `Chatom\Outbox\OutboxRelay` <Badge text="since 1.0" />
 
@@ -5469,6 +5471,8 @@ Enum cases:
 - `ChannelArchived = 'channel.archived'`
 - `MemberRoleChanged = 'member.role_changed'`
 - `ExtensionUpdated = 'extension.updated'`
+- `MessageHidden = 'message.hidden'`
+- `MessageRestored = 'message.restored'`
 
 ### `Chatom\Webhooks\Exceptions\UnknownWebhookEndpointException` <Badge text="since 1.0" />
 

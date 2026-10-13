@@ -11,6 +11,7 @@ use Chatom\Broadcasting\Internal\Drivers\RedisDriverFactory;
 use Chatom\Broadcasting\Internal\Pipeline\PublishMessageCreated;
 use Chatom\Broadcasting\Internal\Pipeline\PublishMutation;
 use Chatom\Broadcasting\Internal\Sections\BroadcastingSection;
+use Chatom\Broadcasting\Internal\Services\RealtimeOutboxFanout;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
@@ -37,7 +38,8 @@ final class BroadcastingPlugin implements Plugin
         $registrar
             ->config(...self::CONFIG_SECTIONS)
             ->driver(DriverKind::Broadcast, 'echo', EchoDriverFactory::class)
-            ->driver(DriverKind::Broadcast, 'redis', RedisDriverFactory::class);
+            ->driver(DriverKind::Broadcast, 'redis', RedisDriverFactory::class)
+            ->outboxConsumer(RealtimeOutboxFanout::class);
 
         foreach (self::stages() as $stage) {
             $registrar->stage($stage);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Webhooks\Internal\Services;
 
 use Chatom\Errors\Exceptions\InvalidCommandException;
+use Chatom\Events\EventFamilyRegistry;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Webhooks\Contracts\WebhookEndpoints;
@@ -39,11 +40,13 @@ final readonly class WebhookEndpointsApi implements WebhookEndpoints
     public function register(RegisterWebhookEndpoint $command): IssuedWebhookSecret
     {
         $secret = $command->secret ?? $this->generateSecret(self::FIRST_SECRET_VERSION);
+        $events = array_map(static fn (WebhookEvent|string $event): string => $event instanceof WebhookEvent ? $event->value : $event, $command->events);
+        $this->assertSubscribable($events);
 
         try {
             $endpoint = $this->audience->create(
                 url: $command->url,
-                events: array_map(static fn (WebhookEvent $event): string => $event->value, $command->events),
+                events: $events,
                 secret: $secret->reveal(),
                 space: $this->space($command->space)->value,
                 dataAllowlist: $command->dataAllowlist,
@@ -94,6 +97,23 @@ final readonly class WebhookEndpointsApi implements WebhookEndpoints
         return $this->view($this->audience->revoke($endpoint));
     }
 
+    /**
+     * Only a shared family of the event catalog can be subscribed: a viewer projection, an ephemeral or an in-process
+     * family has no payload that is the same for every recipient.
+     *
+     * @param  list<string>  $events
+     */
+    private function assertSubscribable(array $events): void
+    {
+        $catalog = resolve(EventFamilyRegistry::class);
+
+        foreach ($events as $event) {
+            if (! ($catalog->findWire($event)?->shared() ?? false)) {
+                throw InvalidCommandException::field(RegisterWebhookEndpoint::class, 'events', "[{$event}] is not a shared event family of the catalog");
+            }
+        }
+    }
+
     private function existing(WebhookEndpointId $id, ?SpaceId $space): WebhookEndpoint
     {
         return $this->lookup($id, $space) ?? throw new UnknownWebhookEndpointException;
@@ -120,7 +140,7 @@ final readonly class WebhookEndpointsApi implements WebhookEndpoints
     {
         $events = [];
         foreach ($endpoint->events as $event) {
-            $events[] = WebhookEvent::from($event);
+            $events[] = WebhookEvent::tryFrom($event) ?? $event;
         }
 
         return new WebhookEndpointView(

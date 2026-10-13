@@ -7,6 +7,7 @@ namespace Chatom\Broadcasting\Internal\Pipeline;
 use Chatom\Broadcasting\Internal\Services\PayloadBudget;
 use Chatom\ChatManager;
 use Chatom\Events\EventEnvelope;
+use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Pipeline\SentMessage;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
@@ -20,7 +21,8 @@ final readonly class PublishMessageCreated implements Stage
     {
         $message = $context->get(SentMessage::class)->message;
 
-        if ($message->silent) {
+        // A message the stream withholds (pending) is no live event for the channel: it joins the stream when it is restored.
+        if ($message->silent || ! MessageVisibility::stream()->shows($message)) {
             return;
         }
 

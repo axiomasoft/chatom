@@ -138,7 +138,7 @@ it('derives origin from the typed actor and orders optional CloudEvents attribut
 });
 
 it('versions the type and schema URI together without changing v1 names', function (): void {
-    $family = new EventFamily('acme.event', 'acme.event', EventKind::DomainFact, EventAudience::Shared, true, 'acme.event', 'message', 'snapshot', schemaVersion: 2, owner: 'acme');
+    $family = new EventFamily('acme.event', 'acme.event', EventKind::DomainFact, EventAudience::Shared, 'acme.event', 'message', 'snapshot', schemaVersion: 2, owner: 'acme');
     expect($family->type())->toBe('chatom.acme.event.v2')
         ->and($family->dataschema())->toBe('urn:chatom:event:chatom.acme.event.v2:2');
 });

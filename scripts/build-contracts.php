@@ -251,7 +251,7 @@ foreach ($families as $family) {
     $reference = ['$ref' => '#/components/messages/'.$key];
     $asyncapi['channels'][$family->audience->value]['messages'][$key] = $reference;
 
-    if ($family->webhook) {
+    if ($family->shared()) {
         $webhookKey = $key.'_webhook';
         $asyncapi['channels']['webhook']['messages'][$webhookKey] = ['$ref' => '#/components/messages/'.$webhookKey];
         $asyncapi['components']['messages'][$webhookKey] = $asyncapi['components']['messages'][$key];

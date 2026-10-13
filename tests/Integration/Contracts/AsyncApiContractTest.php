@@ -18,7 +18,7 @@ it('projects each compiled family onto its Echo audience and eligible webhook ch
             ->and($message['payload']['schema']['properties']['dataschema']['const'])->toBe($family->dataschema())
             ->and($message)->not->toHaveKey('headers');
 
-        if ($family->webhook) {
+        if ($family->shared()) {
             $webhook = $document['components']['messages'][$key.'_webhook'];
             expect($document['channels']['webhook']['messages'][$key.'_webhook']['$ref'])->toBe('#/components/messages/'.$key.'_webhook')
                 ->and($webhook['headers']['required'])->toBe(['webhook-id', 'webhook-timestamp', 'webhook-signature']);

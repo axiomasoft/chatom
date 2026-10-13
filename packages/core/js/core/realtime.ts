@@ -9,6 +9,8 @@
  *   message.created  → reconcileMessage (dedup vs optimistic by client_message_id)
  *   message.updated  → applyMessageEdited
  *   message.deleted  → removeMessage
+ *   message.hidden   → removeMessage (the stream withholds it; a moderator's view is refetched on demand)
+ *   message.restored → requireRecovery (a fact of ids and status only: the message is read back)
  *   reaction.added   → applyReactionAdded
  *   reaction.removed → applyReactionRemoved
  *   extension.updated→ applyExtensionUpdated (skip own actor-tagged echo)
@@ -94,7 +96,9 @@ export function applyEvent(
   switch (event.type) {
     case "chatom.message.created": onMessageCreated(store, payload); return;
     case "chatom.message.updated": onMessageUpdated(store, payload); return;
-    case "chatom.message.deleted": onMessageDeleted(store, payload); return;
+    case "chatom.message.deleted":
+    case "chatom.message.hidden": onMessageDeleted(store, payload); return;
+    case "chatom.message.restored": store.requireRecovery(channelId); return;
     case "chatom.reaction.added": onReaction(store, payload, "add"); return;
     case "chatom.reaction.removed": onReaction(store, payload, "remove"); return;
     case "chatom.extension.updated": onExtensionUpdated(store, payload); return;
@@ -142,6 +146,8 @@ function validKnownData(type: ChatomEvent["type"], d: Record<string, unknown>): 
     case "chatom.message.created": return isString(d.id) && isString(d.channel_id) && isActorRef(d.sender) && isString(d.type) && optionalString(d, "body") && optionalString(d, "client_message_id") && validDelivery(d);
     case "chatom.message.updated": return isString(d.id) && isString(d.channel_id) && isString(d.type) && optionalString(d, "body") && optionalString(d, "edited_at") && validDelivery(d);
     case "chatom.message.deleted": return isString(d.id) && isString(d.channel_id) && isString(d.scope);
+    case "chatom.message.hidden":
+    case "chatom.message.restored": return isString(d.id) && isString(d.channel_id) && isString(d.status);
     case "chatom.reaction.added":
     case "chatom.reaction.removed": return isString(d.message_id) && isString(d.channel_id) && isString(d.emoji) && isActorRef(d.reactor);
     case "chatom.extension.updated": return isString(d.message_id) && isString(d.channel_id) && isString(d.instance_id) && isString(d.type) &&

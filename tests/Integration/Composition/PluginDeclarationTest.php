@@ -41,7 +41,7 @@ it('finds the contracts of a plugin outside any packages directory through its r
     file_put_contents($directory.'/resources/contracts/events/acme.a.created.json', '{}');
 
     try {
-        $family = new EventFamily('acme.a.created', 'acme.a.created', EventKind::DomainFact, EventAudience::Shared, true, 'acme.a.created', 'message', 'snapshot', owner: 'acme.a');
+        $family = new EventFamily('acme.a.created', 'acme.a.created', EventKind::DomainFact, EventAudience::Shared, 'acme.a.created', 'message', 'snapshot', owner: 'acme.a');
         $plugin = APlugin::define(new PluginManifest('acme.a', resourceRoot: $directory.'/resources'), static fn (PluginRegistrar $registrar) => $registrar->eventFamily($family));
 
         $graph = (new PluginGraphCompiler)->compile([$plugin], [], 'fixture');

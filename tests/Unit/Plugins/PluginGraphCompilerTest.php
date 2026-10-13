@@ -256,7 +256,7 @@ it('changes the graph cache key when a plugin class file changes', function (): 
 it('rejects foreign event prefixes missing package schemas and schema path escapes', function (): void {
     foreach ([['message.created', 'acme.a', 'message.created'], ['acme.a.created', 'core', 'acme.a.created'], ['acme.a.created', 'acme.a', '../events/acme.a.created'], ['acme.a.created', 'acme.a', 'acme.a.created']] as [$wire, $owner, $schema]) {
         $plugin = APlugin::define(new PluginManifest('acme.a'), static fn (PluginRegistrar $registrar) => $registrar->eventFamily(new EventFamily(
-            'acme.a.created', $wire, EventKind::DomainFact, EventAudience::Shared, true,
+            'acme.a.created', $wire, EventKind::DomainFact, EventAudience::Shared,
             $schema, 'message', 'snapshot', owner: $owner,
         )));
         expect(fn () => graphOf([$plugin]))->toThrow(InvalidPluginGraphException::class, 'eventFamily');
@@ -270,7 +270,7 @@ it('resolves a plugin schema through the resource root of its compiled owner', f
     file_put_contents($file, json_encode(['$schema' => 'https://json-schema.org/draft/2020-12/schema', '$id' => 'urn:chatom:schema:acme.a:events/acme.a.created', 'type' => 'object', 'properties' => ['id' => ['type' => 'string']]], JSON_THROW_ON_ERROR));
 
     try {
-        $family = new EventFamily('acme.a.created', 'acme.a.created', EventKind::DomainFact, EventAudience::Shared, true, 'acme.a.created', 'message', 'snapshot', owner: 'acme.a');
+        $family = new EventFamily('acme.a.created', 'acme.a.created', EventKind::DomainFact, EventAudience::Shared, 'acme.a.created', 'message', 'snapshot', owner: 'acme.a');
         $plugin = APlugin::define(new PluginManifest('acme.a', resourceRoot: $directory.'/resources'), static fn (PluginRegistrar $registrar) => $registrar->eventFamily($family));
         $graph = graphOf([$plugin]);
         expect($graph->eventFamilies)->toBe([$family]);

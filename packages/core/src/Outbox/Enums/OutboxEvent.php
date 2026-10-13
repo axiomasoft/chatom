@@ -29,4 +29,6 @@ enum OutboxEvent: string
     case ChannelArchived = 'channel.archived';
     case MemberRoleChanged = 'member.role_changed';
     case ExtensionUpdated = 'extension.updated';
+    case MessageHidden = 'message.hidden';
+    case MessageRestored = 'message.restored';
 }

@@ -10,23 +10,31 @@ use Chatom\Events\Enums\EventAudience;
 use Chatom\Events\Enums\EventKind;
 
 /**
- * One event family, one wire key, one schema. Schema version is not an entity revision.
+ * One event family, one wire key, one schema. Schema version is not an entity revision. Privacy belongs to the
+ * schema: $viewerFields are the data keys that are private to a recipient and never leave a shared envelope.
  */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class EventFamily
 {
+    /** @param list<string> $viewerFields data keys that are recipient-private; never leave a shared envelope */
     public function __construct(
         public string $family,
         public string $wireKey,
         public EventKind $kind,
         public EventAudience $audience,
-        public bool $webhook,
         public string $schema,
         public string $revisionScope,
         public string $recovery,
         public int $schemaVersion = 1,
         public string $owner = 'core',
+        public array $viewerFields = [],
     ) {}
+
+    /** Whether the same bytes reach every recipient — realtime channel, outbound endpoint: audience Shared and not ephemeral. */
+    public function shared(): bool
+    {
+        return $this->audience === EventAudience::Shared && $this->kind !== EventKind::Ephemeral;
+    }
 
     public function type(): string
     {
@@ -38,7 +46,7 @@ final readonly class EventFamily
         return 'urn:chatom:event:'.$this->type().':'.$this->schemaVersion;
     }
 
-    /** @return array<string, bool|int|string> */
+    /** @return array<string, int|string|list<string>> */
     public function toArray(): array
     {
         return [
@@ -46,10 +54,10 @@ final readonly class EventFamily
             'wire_key' => $this->wireKey,
             'kind' => $this->kind->value,
             'audience' => $this->audience->value,
-            'webhook' => $this->webhook,
             'schema' => $this->schema,
             'schema_version' => $this->schemaVersion,
             'owner' => $this->owner,
+            'viewer_fields' => $this->viewerFields,
             'type' => $this->type(),
             'dataschema' => $this->dataschema(),
             'revision_scope' => $this->revisionScope,

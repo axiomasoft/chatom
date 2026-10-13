@@ -52,11 +52,17 @@
                 "chatom_message_deleted": {
                     "$ref": "#/components/messages/chatom_message_deleted"
                 },
+                "chatom_message_hidden": {
+                    "$ref": "#/components/messages/chatom_message_hidden"
+                },
                 "chatom_message_pinned": {
                     "$ref": "#/components/messages/chatom_message_pinned"
                 },
                 "chatom_message_read": {
                     "$ref": "#/components/messages/chatom_message_read"
+                },
+                "chatom_message_restored": {
+                    "$ref": "#/components/messages/chatom_message_restored"
                 },
                 "chatom_message_unpinned": {
                     "$ref": "#/components/messages/chatom_message_unpinned"
@@ -125,11 +131,17 @@
                 "chatom_message_deleted_webhook": {
                     "$ref": "#/components/messages/chatom_message_deleted_webhook"
                 },
+                "chatom_message_hidden_webhook": {
+                    "$ref": "#/components/messages/chatom_message_hidden_webhook"
+                },
                 "chatom_message_pinned_webhook": {
                     "$ref": "#/components/messages/chatom_message_pinned_webhook"
                 },
                 "chatom_message_read_webhook": {
                     "$ref": "#/components/messages/chatom_message_read_webhook"
+                },
+                "chatom_message_restored_webhook": {
+                    "$ref": "#/components/messages/chatom_message_restored_webhook"
                 },
                 "chatom_message_unpinned_webhook": {
                     "$ref": "#/components/messages/chatom_message_unpinned_webhook"
@@ -2551,6 +2563,267 @@
                     "schemaFormat": "application/schema+json;version=draft-07"
                 }
             },
+            "chatom_message_hidden": {
+                "contentType": "application/cloudevents+json",
+                "name": "chatom.message.hidden",
+                "payload": {
+                    "schema": {
+                        "allOf": [
+                            {
+                                "else": {
+                                    "required": [
+                                        "chatomactor"
+                                    ]
+                                },
+                                "if": {
+                                    "properties": {
+                                        "chatomorigin": {
+                                            "const": "system"
+                                        }
+                                    }
+                                },
+                                "then": {
+                                    "not": {
+                                        "required": [
+                                            "chatomactor"
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "properties": {
+                            "chatomactor": {
+                                "pattern": "^[a-z][a-z0-9_-]{0,31}:.+$",
+                                "type": "string"
+                            },
+                            "chatomorigin": {
+                                "enum": [
+                                    "human",
+                                    "agent",
+                                    "system"
+                                ]
+                            },
+                            "chatomposition": {
+                                "minimum": 0,
+                                "type": "integer"
+                            },
+                            "chatomrevision": {
+                                "minimum": 0,
+                                "type": "integer"
+                            },
+                            "chatomspace": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "data": {
+                                "properties": {
+                                    "channel_id": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "id": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "status": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "channel_id",
+                                    "status"
+                                ],
+                                "type": "object"
+                            },
+                            "datacontenttype": {
+                                "const": "application/json"
+                            },
+                            "dataschema": {
+                                "const": "urn:chatom:event:chatom.message.hidden:1"
+                            },
+                            "id": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "source": {
+                                "format": "uri",
+                                "pattern": "^chatom://[a-z0-9][a-z0-9-]*/spaces/",
+                                "type": "string"
+                            },
+                            "specversion": {
+                                "const": "1.0"
+                            },
+                            "subject": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "time": {
+                                "format": "date-time",
+                                "type": "string"
+                            },
+                            "type": {
+                                "const": "chatom.message.hidden"
+                            }
+                        },
+                        "required": [
+                            "specversion",
+                            "id",
+                            "source",
+                            "type",
+                            "time",
+                            "datacontenttype",
+                            "dataschema",
+                            "chatomspace",
+                            "chatomorigin",
+                            "data"
+                        ],
+                        "type": "object"
+                    },
+                    "schemaFormat": "application/schema+json;version=draft-07"
+                }
+            },
+            "chatom_message_hidden_webhook": {
+                "contentType": "application/cloudevents+json",
+                "headers": {
+                    "properties": {
+                        "webhook-id": {
+                            "type": "string"
+                        },
+                        "webhook-signature": {
+                            "type": "string"
+                        },
+                        "webhook-timestamp": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "webhook-id",
+                        "webhook-timestamp",
+                        "webhook-signature"
+                    ],
+                    "type": "object"
+                },
+                "name": "chatom.message.hidden",
+                "payload": {
+                    "schema": {
+                        "allOf": [
+                            {
+                                "else": {
+                                    "required": [
+                                        "chatomactor"
+                                    ]
+                                },
+                                "if": {
+                                    "properties": {
+                                        "chatomorigin": {
+                                            "const": "system"
+                                        }
+                                    }
+                                },
+                                "then": {
+                                    "not": {
+                                        "required": [
+                                            "chatomactor"
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "properties": {
+                            "chatomactor": {
+                                "pattern": "^[a-z][a-z0-9_-]{0,31}:.+$",
+                                "type": "string"
+                            },
+                            "chatomorigin": {
+                                "enum": [
+                                    "human",
+                                    "agent",
+                                    "system"
+                                ]
+                            },
+                            "chatomposition": {
+                                "minimum": 0,
+                                "type": "integer"
+                            },
+                            "chatomrevision": {
+                                "minimum": 0,
+                                "type": "integer"
+                            },
+                            "chatomspace": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "data": {
+                                "properties": {
+                                    "channel_id": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "id": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "status": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "channel_id",
+                                    "status"
+                                ],
+                                "type": "object"
+                            },
+                            "datacontenttype": {
+                                "const": "application/json"
+                            },
+                            "dataschema": {
+                                "const": "urn:chatom:event:chatom.message.hidden:1"
+                            },
+                            "id": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "source": {
+                                "format": "uri",
+                                "pattern": "^chatom://[a-z0-9][a-z0-9-]*/spaces/",
+                                "type": "string"
+                            },
+                            "specversion": {
+                                "const": "1.0"
+                            },
+                            "subject": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "time": {
+                                "format": "date-time",
+                                "type": "string"
+                            },
+                            "type": {
+                                "const": "chatom.message.hidden"
+                            }
+                        },
+                        "required": [
+                            "specversion",
+                            "id",
+                            "source",
+                            "type",
+                            "time",
+                            "datacontenttype",
+                            "dataschema",
+                            "chatomspace",
+                            "chatomorigin",
+                            "data"
+                        ],
+                        "type": "object"
+                    },
+                    "schemaFormat": "application/schema+json;version=draft-07"
+                }
+            },
             "chatom_message_pinned": {
                 "contentType": "application/cloudevents+json",
                 "name": "chatom.message.pinned",
@@ -3050,6 +3323,267 @@
                             },
                             "type": {
                                 "const": "chatom.message.read"
+                            }
+                        },
+                        "required": [
+                            "specversion",
+                            "id",
+                            "source",
+                            "type",
+                            "time",
+                            "datacontenttype",
+                            "dataschema",
+                            "chatomspace",
+                            "chatomorigin",
+                            "data"
+                        ],
+                        "type": "object"
+                    },
+                    "schemaFormat": "application/schema+json;version=draft-07"
+                }
+            },
+            "chatom_message_restored": {
+                "contentType": "application/cloudevents+json",
+                "name": "chatom.message.restored",
+                "payload": {
+                    "schema": {
+                        "allOf": [
+                            {
+                                "else": {
+                                    "required": [
+                                        "chatomactor"
+                                    ]
+                                },
+                                "if": {
+                                    "properties": {
+                                        "chatomorigin": {
+                                            "const": "system"
+                                        }
+                                    }
+                                },
+                                "then": {
+                                    "not": {
+                                        "required": [
+                                            "chatomactor"
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "properties": {
+                            "chatomactor": {
+                                "pattern": "^[a-z][a-z0-9_-]{0,31}:.+$",
+                                "type": "string"
+                            },
+                            "chatomorigin": {
+                                "enum": [
+                                    "human",
+                                    "agent",
+                                    "system"
+                                ]
+                            },
+                            "chatomposition": {
+                                "minimum": 0,
+                                "type": "integer"
+                            },
+                            "chatomrevision": {
+                                "minimum": 0,
+                                "type": "integer"
+                            },
+                            "chatomspace": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "data": {
+                                "properties": {
+                                    "channel_id": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "id": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "status": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "channel_id",
+                                    "status"
+                                ],
+                                "type": "object"
+                            },
+                            "datacontenttype": {
+                                "const": "application/json"
+                            },
+                            "dataschema": {
+                                "const": "urn:chatom:event:chatom.message.restored:1"
+                            },
+                            "id": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "source": {
+                                "format": "uri",
+                                "pattern": "^chatom://[a-z0-9][a-z0-9-]*/spaces/",
+                                "type": "string"
+                            },
+                            "specversion": {
+                                "const": "1.0"
+                            },
+                            "subject": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "time": {
+                                "format": "date-time",
+                                "type": "string"
+                            },
+                            "type": {
+                                "const": "chatom.message.restored"
+                            }
+                        },
+                        "required": [
+                            "specversion",
+                            "id",
+                            "source",
+                            "type",
+                            "time",
+                            "datacontenttype",
+                            "dataschema",
+                            "chatomspace",
+                            "chatomorigin",
+                            "data"
+                        ],
+                        "type": "object"
+                    },
+                    "schemaFormat": "application/schema+json;version=draft-07"
+                }
+            },
+            "chatom_message_restored_webhook": {
+                "contentType": "application/cloudevents+json",
+                "headers": {
+                    "properties": {
+                        "webhook-id": {
+                            "type": "string"
+                        },
+                        "webhook-signature": {
+                            "type": "string"
+                        },
+                        "webhook-timestamp": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "webhook-id",
+                        "webhook-timestamp",
+                        "webhook-signature"
+                    ],
+                    "type": "object"
+                },
+                "name": "chatom.message.restored",
+                "payload": {
+                    "schema": {
+                        "allOf": [
+                            {
+                                "else": {
+                                    "required": [
+                                        "chatomactor"
+                                    ]
+                                },
+                                "if": {
+                                    "properties": {
+                                        "chatomorigin": {
+                                            "const": "system"
+                                        }
+                                    }
+                                },
+                                "then": {
+                                    "not": {
+                                        "required": [
+                                            "chatomactor"
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "properties": {
+                            "chatomactor": {
+                                "pattern": "^[a-z][a-z0-9_-]{0,31}:.+$",
+                                "type": "string"
+                            },
+                            "chatomorigin": {
+                                "enum": [
+                                    "human",
+                                    "agent",
+                                    "system"
+                                ]
+                            },
+                            "chatomposition": {
+                                "minimum": 0,
+                                "type": "integer"
+                            },
+                            "chatomrevision": {
+                                "minimum": 0,
+                                "type": "integer"
+                            },
+                            "chatomspace": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "data": {
+                                "properties": {
+                                    "channel_id": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "id": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "status": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "channel_id",
+                                    "status"
+                                ],
+                                "type": "object"
+                            },
+                            "datacontenttype": {
+                                "const": "application/json"
+                            },
+                            "dataschema": {
+                                "const": "urn:chatom:event:chatom.message.restored:1"
+                            },
+                            "id": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "source": {
+                                "format": "uri",
+                                "pattern": "^chatom://[a-z0-9][a-z0-9-]*/spaces/",
+                                "type": "string"
+                            },
+                            "specversion": {
+                                "const": "1.0"
+                            },
+                            "subject": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "time": {
+                                "format": "date-time",
+                                "type": "string"
+                            },
+                            "type": {
+                                "const": "chatom.message.restored"
                             }
                         },
                         "required": [

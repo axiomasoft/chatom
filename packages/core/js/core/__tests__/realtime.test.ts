@@ -83,6 +83,38 @@ describe("realtime → store (each event maps to a mutation)", () => {
     expect(store.messages("c")).toHaveLength(0);
   });
 
+  it("message.hidden withdraws a message and message.restored asks for an authoritative read", () => {
+    const { store, transport } = setup();
+    transport.emit(channelName("c"), "message.created", eventEnvelope("message.created", {
+      id: "m1",
+      channel_id: "c",
+      sender: { type: "user", id: "7" },
+      type: "regular",
+      body: "hi",
+    }));
+    transport.emit(channelName("c"), "message.hidden", eventEnvelope("message.hidden", {
+      id: "m1",
+      channel_id: "c",
+      status: "hidden",
+    }));
+    expect(store.messages("c")).toHaveLength(0);
+    expect(store.recovery("c")).toBe("current");
+    transport.emit(channelName("c"), "message.restored", eventEnvelope("message.restored", {
+      id: "m1",
+      channel_id: "c",
+      status: "sent",
+    }));
+    expect(store.recovery("c")).toBe("gap");
+  });
+
+  it("reports a hide or restore fact without ids as malformed and keeps the stream", () => {
+    const store = new ChatomStore();
+    const notices: string[] = [];
+    applyEvent(store, "c", "message.hidden", eventEnvelope("message.hidden", { id: "m1", channel_id: "c" }), (event) => notices.push(event));
+    applyEvent(store, "c", "message.restored", eventEnvelope("message.restored", { channel_id: "c", status: "sent" }), (event) => notices.push(event));
+    expect(notices).toEqual(["malformed", "malformed"]);
+  });
+
   it("reaction.added / reaction.removed adjust the summary", () => {
     const { store, transport } = setup();
     transport.emit(channelName("c"), "message.created", eventEnvelope("message.created", {

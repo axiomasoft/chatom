@@ -18,7 +18,7 @@ use SensitiveParameter;
 final readonly class RegisterWebhookEndpoint
 {
     /**
-     * @param  list<WebhookEvent>  $events
+     * @param  list<WebhookEvent|string>  $events  a core family, or the wire key of a shared family of a plugin
      * @param  list<string>|null  $dataAllowlist  payload data keys to deliver; null delivers the full payload
      */
     public function __construct(
@@ -29,10 +29,16 @@ final readonly class RegisterWebhookEndpoint
         public ?array $dataAllowlist = null,
     ) {
         if ($events === []) {
-            throw InvalidCommandException::field(self::class, 'events', 'must be a non-empty list of WebhookEvent');
+            throw InvalidCommandException::field(self::class, 'events', 'must be a non-empty list of WebhookEvent or event wire keys');
         }
 
-        if (count(array_unique(array_map(static fn (WebhookEvent $event): string => $event->value, $events))) !== count($events)) {
+        foreach ($events as $event) {
+            if ($event === '') {
+                throw InvalidCommandException::field(self::class, 'events', 'must not contain an empty event key');
+            }
+        }
+
+        if (count(array_unique(array_map(static fn (WebhookEvent|string $event): string => $event instanceof WebhookEvent ? $event->value : $event, $events))) !== count($events)) {
             throw InvalidCommandException::field(self::class, 'events', 'must not repeat an event');
         }
 

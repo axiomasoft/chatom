@@ -8,6 +8,7 @@ use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\ChatManager;
 use Chatom\Messages\Internal\Data\SendMessageInput;
+use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Pipeline\SentMessage;
 use Chatom\Notifications\Data\PushNotificationData;
 use Chatom\Notifications\Internal\Drivers\NullPushDriver;
@@ -31,7 +32,8 @@ final readonly class NotifyOfflineMembers implements Stage
         $data = $context->command();
         assert($data instanceof SendMessageInput);
 
-        if ($data->silent) {
+        // A silent message and one the stream withholds (pending) notify nobody.
+        if ($data->silent || ! MessageVisibility::stream()->shows($context->get(SentMessage::class)->message)) {
             return;
         }
 

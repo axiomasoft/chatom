@@ -147,7 +147,9 @@
                 "MessageUnpinned": "message.unpinned",
                 "ChannelArchived": "channel.archived",
                 "MemberRoleChanged": "member.role_changed",
-                "ExtensionUpdated": "extension.updated"
+                "ExtensionUpdated": "extension.updated",
+                "MessageHidden": "message.hidden",
+                "MessageRestored": "message.restored"
             }
         },
         "Chatom\\Webhooks\\Exceptions\\UnknownWebhookEndpointException": {

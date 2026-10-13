@@ -53,7 +53,7 @@ final class BadgePlugin implements Plugin
                 ->after('core.dispatch-events')->effects(Effects::External)->handledBy(AnnounceBadges::class))
             ->eventFamily(new EventFamily(
                 family: BadgeAwarded::FAMILY, wireKey: BadgeAwarded::FAMILY,
-                kind: EventKind::InProcess, audience: EventAudience::Process, webhook: false,
+                kind: EventKind::InProcess, audience: EventAudience::Process,
                 schema: BadgeAwarded::FAMILY,
                 revisionScope: 'message', recovery: 'none', owner: 'acme.badge',
             ))

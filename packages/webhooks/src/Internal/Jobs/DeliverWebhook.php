@@ -6,6 +6,7 @@ namespace Chatom\Webhooks\Internal\Jobs;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Events\EventEnvelope;
+use Chatom\Events\EventFamilyRegistry;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Webhooks\Contracts\WebhookSecretStore;
@@ -169,13 +170,15 @@ final class DeliverWebhook implements ShouldQueue
         $time = is_string($payload['__time'] ?? null) ? $payload['__time'] : $delivery->created_at?->toISOString();
         $subject = isset($payload['channel_id']) ? 'channels/'.StoredValue::string($payload['channel_id']) : null;
         unset($payload['__resource_revision'], $payload['__channel_position'], $payload['__actor'], $payload['__time'], $payload['event_id']);
+        $family = resolve(EventFamilyRegistry::class)->requireWire($delivery->event);
         $projected = resolve(PayloadAudience::class)->project(
+            family: $family,
             payload: $payload,
             allowlist: is_array($endpoint->data_allowlist) ? $endpoint->data_allowlist : null,
         );
 
         return json_encode(EventEnvelope::wrap(
-            wireKey: $delivery->event,
+            wireKey: $family,
             id: ($delivery->event_id ?? ''),
             data: $projected,
             space: $this->spaceId,

@@ -14,7 +14,7 @@ use DateTimeImmutable;
 final readonly class WebhookEndpointView
 {
     /**
-     * @param  list<WebhookEvent>  $events
+     * @param  list<WebhookEvent|string>  $events  a core family, or the wire key of a plugin family
      * @param  list<string>|null  $dataAllowlist
      */
     public function __construct(

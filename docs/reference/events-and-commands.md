@@ -191,6 +191,10 @@ Webhooks use the transactional outbox and retry delivery to subscribed endpoints
 | `MessagePinned` | `message.pinned` |
 | `MessageUnpinned` | `message.unpinned` |
 | `ExtensionUpdated` | `extension.updated` |
+| `MessageHidden` | `message.hidden` |
+| `MessageRestored` | `message.restored` |
+
+`message.hidden` and `message.restored` are shared facts of a message leaving or rejoining the stream (a module's moderation, a held message approved): `id`, `channel_id` and `status`, with the revision and position in the envelope, never the content and never who moderated. Whether a family reaches webhook endpoints is decided by its schema: only an event family with audience `Shared` can be subscribed, a plugin family by its wire key.
 
 Built-in operations stage supported intents in the space transaction; installed consumers expand those intents and dispatch delivery after commit. Use the declared [operation pipeline extension points](/advanced/pipelines) to extend that path. An after-commit Laravel listener is not a way to atomically stage an event with the original write. There is no public webhook-dispatcher facade.
 

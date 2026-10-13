@@ -181,6 +181,13 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   moderator also finds withheld messages, nobody a deleted one), so an id of another space or a stale index entry reveals
   nothing; one search examines at most 8 times the maximum page size, past it the page is shorter. Forum search shows a
   moderator the withheld posts of the topic channels they moderate.
+- **core, webhooks, forum, broadcasting:** **Breaking:** event privacy is a property of the family schema. `EventFamily` loses `bool $webhook` and
+  gains `viewerFields` (and `shared()`); `EventEnvelope::VIEWER_KEYS` is removed and `EventEnvelope::sharedData(EventFamily, array)` drops the
+  viewer fields of the family from a shared copy. A shared envelope that still carries one fails closed instead of being stripped. Webhook
+  endpoints subscribe only to shared families: `WebhookEvent` lists the shared core families and `RegisterWebhookEndpoint::$events` also takes
+  the wire key of a shared plugin family from the event catalog. New shared core facts `message.hidden` and `message.restored` (ids, status,
+  revision and position, no content, no actor) are published to the channel and to webhooks when forum hides or restores a post. A message
+  the stream withholds at send (pending) is not staged for webhooks, not published, does not notify offline members and triggers no agent.
 
 ### Security
 

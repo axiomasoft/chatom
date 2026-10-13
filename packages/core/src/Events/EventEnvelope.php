@@ -11,8 +11,8 @@ use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
 use Chatom\Configuration\Internal\Settings\WireSettings;
 use Chatom\Events\Enums\EventAudience;
-use Chatom\Events\Enums\EventKind;
 use Chatom\Events\Exceptions\UnknownEventException;
+use LogicException;
 use stdClass;
 
 /**
@@ -21,17 +21,6 @@ use stdClass;
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final class EventEnvelope
 {
-    /** @var list<string> */
-    public const array VIEWER_KEYS = [
-        'unread_count',
-        'viewer_state',
-        'voted',
-        'notifications',
-        'muted_until',
-        'last_read_at',
-        'last_read_position',
-    ];
-
     /** @var list<string> */
     public const array ENVELOPE_KEYS = [
         'specversion', 'id', 'source', 'type', 'time', 'datacontenttype', 'dataschema',
@@ -56,11 +45,21 @@ final class EventEnvelope
     ): array {
         $family = $wireKey instanceof EventFamily ? $wireKey : resolve(EventFamilyRegistry::class)->requireWire($wireKey);
 
-        if ($shared && ! $family->webhook && $family->kind !== EventKind::Ephemeral && $family->audience !== EventAudience::Viewer) {
+        if ($shared && $family->audience === EventAudience::Process) {
             throw UnknownEventException::forWireKey($family->wireKey);
         }
 
-        $payload = $shared ? self::sharedData($data) : $data;
+        // A shared envelope reaches every recipient: a recipient-private field in it is a schema violation, never
+        // silently stripped. Whoever holds a full payload makes the shared copy first with sharedData().
+        if ($shared && $family->shared()) {
+            $leaked = array_values(array_intersect(array_keys($data), $family->viewerFields));
+
+            if ($leaked !== []) {
+                throw new LogicException("Shared envelope of [{$family->wireKey}] carries the viewer field [{$leaked[0]}].");
+            }
+        }
+
+        $payload = $data;
         unset($payload['event_id'], $payload['checkpoint'], $payload['space']);
 
         return [
@@ -82,15 +81,17 @@ final class EventEnvelope
     }
 
     /**
+     * The shared copy of a full payload: the viewer fields of the family are dropped.
+     *
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
-    public static function sharedData(array $data): array
+    public static function sharedData(EventFamily $family, array $data): array
     {
         $shared = [];
 
         foreach ($data as $key => $value) {
-            if (in_array($key, self::VIEWER_KEYS, true)) {
+            if (in_array($key, $family->viewerFields, true)) {
                 continue;
             }
 
