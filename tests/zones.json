@@ -1,0 +1,406 @@
+{
+    "_comment": "Test zone map: one source for the Pest groups (tests/Pest.php), `scripts/t --changed` (scripts/test-changed.php) and tests/Arch/ZonesMapTest.php; read through scripts/quality/ZoneMap.php. `src` lists the paths a zone owns, `tests` the tests that cover it; the most specific path wins, so a directory can be carved out of its parent zone. `uses` lists the zones whose code the zone depends on: a change there re-runs this zone too (ZonesMapTest requires `uses` to cover every package a zone's files import). `tail` zones are skipped by `--quick`, `always` zones run with any change. `database` lists the test paths whose result depends on the database engine (group `database`): everything that boots the Chatom TestCase. `global` lists the test harness: a change there selects nothing and only the full suite is a safe answer. `ignore` lists paths no test reads. The map finds the tests a change can affect by file ownership and package imports; it does not see container bindings, events, configuration or the shared schema, so it is a fast feedback aid, never the evidence for a plan or a release.",
+    "zones": {
+        "core": {
+            "src": [
+                "packages/core"
+            ],
+            "tests": [
+                "packages/core/tests"
+            ],
+            "uses": [
+                "testkit"
+            ]
+        },
+        "testkit": {
+            "src": [
+                "packages/testkit"
+            ],
+            "tests": [
+                "packages/testkit/tests"
+            ],
+            "uses": [
+                "core",
+                "attachments",
+                "poll"
+            ]
+        },
+        "testkit-root": {
+            "src": [],
+            "tests": [
+                "tests/Unit/Testkit",
+                "tests/Feature/Testkit"
+            ],
+            "uses": [
+                "core",
+                "testkit",
+                "attachments",
+                "webhooks"
+            ]
+        },
+        "attachments": {
+            "src": [
+                "packages/attachments"
+            ],
+            "tests": [
+                "packages/attachments/tests"
+            ],
+            "uses": [
+                "core",
+                "testkit"
+            ]
+        },
+        "broadcasting": {
+            "src": [
+                "packages/broadcasting"
+            ],
+            "tests": [
+                "packages/broadcasting/tests"
+            ],
+            "uses": [
+                "core",
+                "testkit"
+            ]
+        },
+        "forum": {
+            "src": [
+                "packages/forum"
+            ],
+            "tests": [
+                "packages/forum/tests"
+            ],
+            "uses": [
+                "core",
+                "testkit",
+                "attachments"
+            ]
+        },
+        "poll": {
+            "src": [
+                "packages/poll"
+            ],
+            "tests": [
+                "packages/poll/tests"
+            ],
+            "uses": [
+                "core",
+                "testkit"
+            ]
+        },
+        "presence": {
+            "src": [
+                "packages/presence"
+            ],
+            "tests": [
+                "packages/presence/tests"
+            ],
+            "uses": [
+                "core",
+                "testkit"
+            ]
+        },
+        "search": {
+            "src": [
+                "packages/search"
+            ],
+            "tests": [
+                "packages/search/tests"
+            ],
+            "uses": [
+                "core",
+                "testkit"
+            ]
+        },
+        "voice-message": {
+            "src": [
+                "packages/voice-message"
+            ],
+            "tests": [
+                "packages/voice-message/tests"
+            ],
+            "uses": [
+                "core",
+                "testkit",
+                "attachments"
+            ]
+        },
+        "webhooks": {
+            "src": [
+                "packages/webhooks"
+            ],
+            "tests": [
+                "packages/webhooks/tests"
+            ],
+            "uses": [
+                "core",
+                "testkit"
+            ]
+        },
+        "unit": {
+            "src": [],
+            "tests": [
+                "tests/Unit"
+            ],
+            "uses": [
+                "core",
+                "testkit",
+                "attachments",
+                "forum",
+                "voice-message",
+                "webhooks"
+            ]
+        },
+        "feature": {
+            "src": [],
+            "tests": [
+                "tests/Feature"
+            ],
+            "uses": [
+                "core",
+                "testkit",
+                "attachments",
+                "webhooks"
+            ]
+        },
+        "integration": {
+            "src": [],
+            "tests": [
+                "tests/Integration"
+            ],
+            "uses": [
+                "core",
+                "testkit",
+                "attachments",
+                "broadcasting",
+                "forum",
+                "poll",
+                "presence",
+                "search",
+                "voice-message",
+                "webhooks"
+            ]
+        },
+        "schema": {
+            "src": [],
+            "tests": [
+                "tests/Integration/Schema"
+            ],
+            "uses": [
+                "core",
+                "testkit",
+                "attachments",
+                "forum",
+                "poll",
+                "webhooks"
+            ]
+        },
+        "security": {
+            "src": [],
+            "tests": [
+                "tests/Integration/Security"
+            ],
+            "uses": [
+                "core",
+                "testkit",
+                "forum",
+                "webhooks"
+            ]
+        },
+        "bench": {
+            "src": [
+                "bench"
+            ],
+            "tests": [
+                "tests/Unit/Bench",
+                "tests/Integration/Bench"
+            ],
+            "uses": [
+                "core",
+                "testkit",
+                "attachments"
+            ]
+        },
+        "quality": {
+            "src": [
+                "scripts",
+                "tools",
+                ".github",
+                "phpstan.neon",
+                "phpstan-baseline.neon",
+                "phpstan-baseline-renames.json",
+                "phpstan.public.neon.php",
+                "phpstan.rules.neon",
+                "phpstan.strict.neon",
+                "pint.json",
+                "rector.php",
+                "tests/Quality"
+            ],
+            "tests": [
+                "tests/Unit/Quality"
+            ],
+            "uses": [
+                "attachments",
+                "forum",
+                "poll",
+                "webhooks"
+            ]
+        },
+        "regression": {
+            "src": [],
+            "tests": [
+                "tests/Regression"
+            ],
+            "uses": [
+                "core",
+                "testkit",
+                "broadcasting",
+                "webhooks"
+            ],
+            "tail": true,
+            "standalone": "bash scripts/test-regression-baseline.sh"
+        },
+        "performance": {
+            "src": [],
+            "tests": [
+                "tests/Performance"
+            ],
+            "uses": [
+                "core",
+                "testkit",
+                "forum",
+                "poll",
+                "search"
+            ],
+            "tail": true
+        },
+        "golden": {
+            "src": [],
+            "tests": [
+                "tests/Golden"
+            ],
+            "uses": [
+                "core",
+                "attachments",
+                "webhooks"
+            ],
+            "tail": true
+        },
+        "consumers": {
+            "src": [
+                "docs",
+                "examples",
+                "apps",
+                "tests/Consumer",
+                "package.json",
+                "pnpm-lock.yaml",
+                "pnpm-workspace.yaml",
+                "eslint.config.js",
+                "knip.config.ts",
+                "tsconfig.eslint.json"
+            ],
+            "tests": [
+                "tests/Consumers"
+            ],
+            "uses": [
+                "core"
+            ],
+            "tail": true
+        },
+        "arch": {
+            "src": [
+                "README.md",
+                "CHANGELOG.md",
+                "UPGRADING.md",
+                "ROADMAP.md",
+                "CONTRIBUTING.md",
+                "SECURITY.md",
+                "SUPPORT.md",
+                "CODE_OF_CONDUCT.md"
+            ],
+            "tests": [
+                "tests/Arch"
+            ],
+            "uses": [
+                "core",
+                "testkit",
+                "attachments",
+                "broadcasting",
+                "forum",
+                "poll",
+                "presence",
+                "search",
+                "voice-message",
+                "webhooks"
+            ],
+            "always": true,
+            "tail": true
+        }
+    },
+    "database": [
+        "tests/Feature",
+        "tests/Integration",
+        "tests/Regression",
+        "tests/Performance",
+        "tests/Golden",
+        "tests/Arch/ApiManifestTest.php",
+        "tests/Arch/ContainerLifecycleTest.php",
+        "tests/Arch/FrozenIdentitiesTest.php",
+        "tests/Arch/LogicalOwnershipTest.php",
+        "tests/Arch/OwnershipGateTest.php",
+        "tests/Arch/ProviderRegistrationTest.php",
+        "tests/Arch/SchemaJsonColumnsTest.php",
+        "tests/Consumers/Docs/CommandsReferenceTest.php",
+        "packages/core/tests",
+        "packages/testkit/tests",
+        "packages/attachments/tests",
+        "packages/broadcasting/tests",
+        "packages/forum/tests",
+        "packages/poll/tests",
+        "packages/presence/tests",
+        "packages/search/tests",
+        "packages/voice-message/tests",
+        "packages/webhooks/tests"
+    ],
+    "global": [
+        "tests/Pest.php",
+        "tests/TestCase.php",
+        "tests/Support",
+        "tests/Fixtures",
+        "tests/zones.json",
+        "tests/README.md",
+        "phpunit.xml",
+        "composer.json",
+        "composer.lock",
+        "testbench.yaml",
+        "packages/*/composer.json",
+        "packages/*/phpunit.xml",
+        "packages/*/tests/Pest.php",
+        "packages/*/tests/TestCase.php",
+        "packages/*/tests/Support",
+        "packages/*/tests/Fixtures",
+        "scripts/t",
+        "scripts/test-changed.php",
+        "scripts/test-db.sh",
+        "scripts/db-test-env.sh",
+        "scripts/db-preflight.php",
+        "scripts/test-packages.sh",
+        "scripts/test-quality-packages.sh",
+        "scripts/with-clean-testbench.php",
+        "scripts/quality/ZoneMap.php",
+        "scripts/slowest-tests.php"
+    ],
+    "ignore": [
+        "plans",
+        "art",
+        "audits",
+        "var",
+        "coverage",
+        "node_modules",
+        "packages/full",
+        "LICENSE",
+        ".gitattributes",
+        ".gitignore",
+        ".gitleaks.toml",
+        ".size-limit.json"
+    ]
+}

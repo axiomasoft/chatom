@@ -10,7 +10,13 @@
 #   --stop      remove the kept containers and network, then exit
 #   -j N        worker processes (default: sqlite 8, mysql/pgsql 12; 0 = one process)
 #   -p NAME     run the package packages/NAME with its own suite and vendor/ (instead of the repository suite)
-#   --changed   only the tests next to the files changed against HEAD (a test file itself, or its subject by name)
+#   --changed   only the zones the changes touch, and the zones that use them (tests/zones.json; scripts/test-changed.php).
+#               Besides the engine it takes: --base=REF (changes since the merge base with REF), --quick (skip the tail
+#               zones), --dry-run (print the selection and the commands), --db[=mysql,pgsql] (after the selection on
+#               SQLite, run its database slice on the server engines), --files=a,b. A change to the test harness, or a
+#               file in no zone, exits 2: only the full suite is a safe answer there.
+#   --near      the quick guess instead: the tests next to the files changed against HEAD (a test file itself, or its
+#               subject by name). It cannot see what else a change reaches.
 #
 # Everything else is Pest: a path (`tests/Integration/Security`), `--filter=Name`, `--group=name`, `--testsuite=Unit`.
 # A package suite: `scripts/t sqlite packages/forum/tests`. Logs of DB runs go to var/quality/test-db (TEST_LOG_DIR).
@@ -27,6 +33,8 @@ esac
 
 keep=0
 changed=0
+near=0
+selector_args=()
 workers=''
 package=''
 pest_args=()
@@ -39,6 +47,8 @@ while (($#)); do
             exit 0
             ;;
         --changed) changed=1 ;;
+        --near) near=1 ;;
+        --base=* | --files=* | --quick | --dry-run | --db | --db=*) selector_args+=("$1") ;;
         -p | --package) package="$2"; shift ;;
         -j) workers="$2"; shift ;;
         -j*) workers="${1#-j}" ;;
@@ -47,7 +57,25 @@ while (($#)); do
     shift
 done
 
+if ((changed && near)); then
+    printf 'scripts/t: --changed and --near are two ways to choose tests; pick one.\n' >&2
+    exit 2
+fi
+
 if ((changed)); then
+    [[ -z "$package" ]] || { printf 'scripts/t: --changed chooses its own packages; drop -p.\n' >&2; exit 2; }
+    selector=(php scripts/test-changed.php --engine="$engine" "${selector_args[@]}")
+    [[ -z "$workers" ]] || selector+=(-j "$workers")
+    ((keep == 0)) || selector+=(--keep)
+    exec "${selector[@]}" -- "${pest_args[@]}"
+fi
+
+if ((${#selector_args[@]})); then
+    printf 'scripts/t: %s belongs to --changed.\n' "${selector_args[*]}" >&2
+    exit 2
+fi
+
+if ((near)); then
     # Changed test files run as they are; a changed source file brings the tests whose name contains its class name.
     mapfile -t files < <({ git diff --name-only HEAD; git ls-files --others --exclude-standard; } | sort -u)
     selected=()
@@ -62,11 +90,11 @@ if ((changed)); then
         esac
     done
     if ((${#selected[@]} == 0)); then
-        printf 'scripts/t --changed: no test maps to the changed files; run a path or the full suite.\n' >&2
+        printf 'scripts/t --near: no test maps to the changed files; run a path or the full suite.\n' >&2
         exit 3
     fi
     mapfile -t selected < <(printf '%s\n' "${selected[@]}" | sort -u)
-    printf 'changed: %s\n' "${selected[*]}" >&2
+    printf 'near: %s\n' "${selected[*]}" >&2
     pest_args+=("${selected[@]}")
 fi
 

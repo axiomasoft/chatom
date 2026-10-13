@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 use Chatom\Support\Internal\CanonicalJson;
 use Chatom\Tests\TestCase;
+use ChatomTooling\Quality\ZoneMap;
 use Pest\Expectation;
 
 require_once dirname(__DIR__).'/packages/core/tests/Support/ConfigurationFixtures.php';
+require_once dirname(__DIR__).'/scripts/quality/ZoneMap.php';
 
 uses(TestCase::class)->in('Integration', 'Regression', 'Performance', 'Golden');
 uses(TestCase::class)->in('Feature');
@@ -17,3 +19,31 @@ expect()->extend('toBeSameJson', function (array $expected): Expectation {
 
     return $this;
 });
+
+/*
+ * Zone groups from tests/zones.json: `zone:<name>` for the zone a test file belongs to, `database` for the files whose
+ * result depends on the database engine, and `database:<name>` for that slice of one zone. `scripts/t --changed` selects
+ * by these groups. The groups only label tests; they never change which tests exist.
+ */
+$zoneMap = ZoneMap::load(dirname(__DIR__));
+$testFiles = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__, FilesystemIterator::SKIP_DOTS));
+
+foreach ($testFiles as $testFile) {
+    $relative = 'tests/'.substr($testFile->getPathname(), strlen(__DIR__) + 1);
+
+    if (! str_ends_with($relative, 'Test.php')) {
+        continue;
+    }
+
+    $zone = $zoneMap->zoneOfTest($relative);
+
+    if ($zone === null) {
+        continue;
+    }
+
+    pest()->group("zone:{$zone}")->in(substr($relative, strlen('tests/')));
+
+    if ($zoneMap->isDatabase($relative)) {
+        pest()->group('database', "database:{$zone}")->in(substr($relative, strlen('tests/')));
+    }
+}

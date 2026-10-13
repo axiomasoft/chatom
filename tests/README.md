@@ -1,0 +1,82 @@
+# Tests
+
+Two kinds of suites: the root suite in `tests/` (Pest, Testbench, all packages booted together) and the own suite of each
+package in `packages/<package>/tests` (own `vendor/`, own `composer test`). `scripts/t` is the one entry point
+(`CONTRIBUTING.md`, "Running tests").
+
+## Zones
+
+`tests/zones.json` is the single map from source paths to the tests that cover them. Three things read it, through
+`scripts/quality/ZoneMap.php`: the Pest groups (`tests/Pest.php`), `scripts/t --changed` (`scripts/test-changed.php`)
+and the checks in `tests/Arch/ZonesMapTest.php`. Do not copy it into shell or YAML.
+
+| Zone | Owns (`src`) | Tests |
+| --- | --- | --- |
+| `core` | `packages/core` | `packages/core/tests` |
+| `testkit` | `packages/testkit` | `packages/testkit/tests` |
+| `testkit-root` | | `tests/Unit/Testkit`, `tests/Feature/Testkit` |
+| `attachments`, `broadcasting`, `forum`, `poll`, `presence`, `search`, `voice-message`, `webhooks` | `packages/<name>` | `packages/<name>/tests` |
+| `unit` | | `tests/Unit` (Configuration, Documents, Errors, Operations, Plugins, Schema, Spaces, Support) |
+| `feature` | | `tests/Feature` |
+| `integration` | | `tests/Integration` (top-level files, Http, Contracts, Pipelines, Repair, Realtime, Configuration, Forum) |
+| `schema` | | `tests/Integration/Schema` |
+| `security` | | `tests/Integration/Security` |
+| `bench` | `bench` | `tests/Unit/Bench`, `tests/Integration/Bench` |
+| `quality` | `scripts`, `tools`, `.github`, lint configuration | `tests/Unit/Quality` |
+| `regression` (tail) | | `tests/Regression` (outside the default Pest run: `scripts/test-regression-baseline.sh`) |
+| `performance` (tail) | | `tests/Performance` |
+| `golden` (tail) | | `tests/Golden` |
+| `consumers` (tail) | `docs`, `examples`, `apps`, `tests/Consumer`, the JS toolchain files | `tests/Consumers` |
+| `arch` (tail, always) | the root `*.md` files | `tests/Arch` |
+
+A path of the map is a file or a directory and the most specific one wins: `tests/Integration/Schema` is carved out of
+`tests/Integration`. `uses` lists the zones a zone depends on; `ZonesMapTest` requires it to cover every package whose
+namespace the zone's files import, so the map cannot understate an import. `core` is one strongly connected component
+(every source directory of `packages/core/src` imports another and is imported back), so the map does not split it: a
+change under `packages/core` selects everything that uses core, which is every zone. Splitting it would need declared
+dependencies that no import proves.
+
+What the map cannot see: container bindings, events, configuration and the shared database schema couple zones without
+an import. A zone is chosen by file ownership and imports only. The map is a fast feedback aid; the evidence for a plan
+or a release is the full run on every engine (`scripts/t all`, no path).
+
+## Groups
+
+| Group | Tests |
+| --- | --- |
+| `zone:<name>` | the tests of one zone in the root suite |
+| `database` | the root tests whose result can depend on the database engine: everything that boots the Chatom `TestCase` (`tests/Feature`, `Integration`, `Regression`, `Performance`, `Golden`, and the `Arch`/`Consumers` files that use it) and every package suite |
+| `database:<name>` | the `database` slice of one zone |
+| `database-free` | a file that never touches the database (it skips the schema work) |
+| `shared-baseline`, `committed-baseline` | isolation modes of `TestCase` for MySQL (see its comments) |
+
+Groups label tests; they never change which tests exist. `pest --list-tests` is the same with and without them.
+`tests/Unit` has no Chatom `TestCase`, so it is not in `database`; the `Arch` tests that boot it are.
+
+## Commands
+
+| Need | Command |
+| --- | --- |
+| Zones a change touches, on SQLite | `scripts/t --changed` |
+| The same against a branch point | `scripts/t --changed --base=main` |
+| Without the tail zones | `scripts/t --changed --quick` |
+| What would run and why | `scripts/t --changed --dry-run` |
+| The selection plus its `database` slice on the servers | `scripts/t --changed --db` (or `--db=pgsql`) |
+| The selection on one server engine | `scripts/t pgsql --changed` |
+| The old name-based guess | `scripts/t --near` |
+| One zone | `scripts/t --group=zone:security` |
+
+`--changed` exits 2, runs nothing and says why when the change touches the test harness (`tests/Pest.php`,
+`tests/TestCase.php`, fixtures, composer files, the runners) or a file that no zone, harness or ignore path of the map
+classifies. Only the full suite is a safe answer there. When every changed path is ignored (plans, notes) it says so;
+"nothing selected" is never reported as a pass.
+
+## Writing a test
+
+1. Put it in the directory of its subject. The zone follows from the path; a new top-level directory or package needs a
+   zone in `tests/zones.json`, and `ZonesMapTest` fails until it has one.
+2. A test that boots the Chatom `TestCase` belongs to the `database` slice automatically when it lives in a covered
+   directory. A file that does not touch the database says `pest()->group('database-free')`.
+3. A new package imports other packages only through zones it lists in `uses`.
+4. A dataset that multiplies factors must say why each factor can change the outcome. Do not repeat a case that cannot
+   catch a different defect; a matrix over a security decision is not reduced by size.

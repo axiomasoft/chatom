@@ -73,7 +73,8 @@ Running tests: `scripts/t [sqlite|mysql|pgsql|all] [options] [pest arguments]` i
 | One path, filter or group on MySQL | `scripts/t mysql tests/Integration/Security`, `--filter=Name`, `--group=name` |
 | A package's own suite on a server engine | `scripts/t mysql -p forum` |
 | Repeated runs without paying container start-up | add `--keep`; remove the containers with `scripts/t --stop` |
-| Only tests next to the files changed against HEAD | `scripts/t --changed` (exits 3 if nothing maps; it is a shortcut, not evidence) |
+| The zones the changes touch and the zones that use them | `scripts/t --changed` (`--base=REF`, `--quick`, `--dry-run`, `--db`; exits 2 when only the full suite is safe; a shortcut, not evidence; `tests/README.md`) |
+| Only tests next to the files changed against HEAD | `scripts/t --near` (exits 3 if nothing maps) |
 | Full run on every engine at once (evidence for a plan) | `scripts/t all`, no path (8 workers per engine) |
 
 Server engines start a disposable container (`scripts/test-db.sh`) with one database per worker. Workers: `-j N`
