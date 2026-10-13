@@ -12,12 +12,14 @@ use Chatom\Messages\Contracts\SearchDriver;
 use Chatom\Messages\Internal\Drivers\NullSearchDriver;
 use Chatom\Notifications\Contracts\PushDriver;
 use Chatom\Notifications\Internal\Drivers\NullPushDriver;
+use Chatom\Plugins\Contracts\DriverFactory;
+use Chatom\Plugins\Enums\DriverKind;
 use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Realtime\Contracts\PresenceStore;
 use Chatom\Realtime\Internal\Drivers\ArrayPresenceStore;
 use Chatom\Realtime\Internal\Drivers\NullBroadcastDriver;
-use Chatom\Storage\Contracts\DriverFactory;
 use Chatom\Storage\Contracts\StorageDriver;
+use Chatom\Storage\Exceptions\StorageDriverUnavailableException;
 use Chatom\Storage\Internal\Drivers\NullStorageDriver;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Container\Container;
@@ -68,7 +70,7 @@ final class ChatManager
     public function broadcastDriver(?string $name = null): BroadcastDriver
     {
         /** @var BroadcastDriver $driver */
-        $driver = $this->resolve(type: 'broadcast', name: $name);
+        $driver = $this->resolve(kind: DriverKind::Broadcast, name: $name);
 
         return $driver;
     }
@@ -76,7 +78,7 @@ final class ChatManager
     public function storageDriver(?string $name = null): StorageDriver
     {
         /** @var StorageDriver $driver */
-        $driver = $this->resolve(type: 'storage', name: $name);
+        $driver = $this->resolve(kind: DriverKind::Storage, name: $name);
 
         return $driver;
     }
@@ -84,7 +86,7 @@ final class ChatManager
     public function pushDriver(?string $name = null): PushDriver
     {
         /** @var PushDriver $driver */
-        $driver = $this->resolve(type: 'push', name: $name);
+        $driver = $this->resolve(kind: DriverKind::Push, name: $name);
 
         return $driver;
     }
@@ -92,7 +94,7 @@ final class ChatManager
     public function searchDriver(?string $name = null): SearchDriver
     {
         /** @var SearchDriver $driver */
-        $driver = $this->resolve(type: 'search', name: $name);
+        $driver = $this->resolve(kind: DriverKind::Search, name: $name);
 
         return $driver;
     }
@@ -100,7 +102,7 @@ final class ChatManager
     public function presenceStore(?string $name = null): PresenceStore
     {
         /** @var PresenceStore $store */
-        $store = $this->resolve(type: 'presence', name: $name);
+        $store = $this->resolve(kind: DriverKind::Presence, name: $name);
 
         return $store;
     }
@@ -110,22 +112,23 @@ final class ChatManager
         return $driver instanceof $contract;
     }
 
-    private function resolve(string $type, ?string $name): object
+    private function resolve(DriverKind $kind, ?string $name): object
     {
-        $name ??= $this->configuredName(type: $type);
+        $type = $kind->value;
+        $name ??= $this->configuredName(kind: $kind);
 
         if (isset($this->resolved[$type][$name])) {
             return $this->resolved[$type][$name];
         }
 
-        $plugin = $this->pluginFactory(type: $type, name: $name);
+        $plugin = $this->pluginFactory(kind: $kind, name: $name);
 
         if ($plugin !== null) {
-            $driver = Values::makeAs($this->container, $plugin, DriverFactory::class)->make($this->container, $name);
+            $driver = Values::makeAs($this->container, $plugin, DriverFactory::class)->make($this->container, $kind, $name);
             $contract = self::TYPE_CONTRACTS[$type];
 
             if (! $this->matchesContract($driver, $contract)) {
-                throw new InvalidArgumentException("Chatom [{$type}] driver [{$name}] from {$plugin} does not implement {$contract}.");
+                throw StorageDriverUnavailableException::forMessage("Chatom [{$type}] driver [{$name}] from {$plugin} does not implement {$contract}.", ['kind' => $type, 'driver' => $name]);
             }
 
             return $this->resolved[$type][$name] = $driver;
@@ -147,18 +150,19 @@ final class ChatManager
      *
      * @return class-string<DriverFactory>|null
      */
-    private function pluginFactory(string $type, string $name): ?string
+    private function pluginFactory(DriverKind $kind, string $name): ?string
     {
         if (! $this->container->bound(RuntimeDefinitions::class)) {
             return null;
         }
 
         /** @var class-string<DriverFactory>|null */
-        return $this->container->make(RuntimeDefinitions::class)->plugins->driver($type, $name);
+        return $this->container->make(RuntimeDefinitions::class)->plugins->driver($kind->value, $name);
     }
 
-    private function configuredName(string $type): string
+    private function configuredName(DriverKind $kind): string
     {
+        $type = $kind->value;
         $name = $this->drivers->for($type);
 
         if ($name === '') {

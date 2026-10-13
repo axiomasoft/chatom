@@ -9,32 +9,28 @@ use Chatom\Attributes\SpiKind;
 use Chatom\Plugins\Exceptions\InvalidPluginException;
 
 /**
- * Identity and dependencies of a plugin. Versions are not declared here: Composer is the version authority.
+ * Identity of a plugin and where its resources live. Versions are not declared here: Composer is the version
+ * authority. A plugin never names another plugin: what it needs from a sibling it asks as a capability.
  */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class PluginManifest
 {
     public const string ID_PATTERN = '/^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)+$/';
 
-    private const string PACKAGE_PATTERN = '/^[a-z0-9]([_.-]?[a-z0-9]+)*\/[a-z0-9](([_.]|-{1,2})?[a-z0-9]+)*$/';
-
     /** @var list<string> */
-    public const array DATABASES = ['pgsql', 'mysql', 'mariadb', 'sqlite'];
+    public const array DATABASES = ['pgsql', 'mysql', 'sqlite'];
 
     /**
      * @param  string  $id  e.g. 'chatom.voice-message', 'acme.badge'
-     * @param  string  $package  Composer name, e.g. 'axiomasoft/chatom-voice-message'
-     * @param  list<string>  $requires  plugin ids that must be registered and enabled
-     * @param  list<string>  $optional  plugin ids integrated when present (ordering only)
-     * @param  list<string>  $databases  'pgsql', 'mysql', 'mariadb', 'sqlite'; empty = every supported driver
+     * @param  ?string  $resourceRoot  absolute `resources` directory of the plugin (contracts live in `contracts/`),
+     *                                 e.g. `dirname(__DIR__).'/resources'`; null = the plugin ships no resources
+     * @param  list<string>  $databases  'pgsql', 'mysql', 'sqlite'; empty = every supported driver
      *
      * @throws InvalidPluginException
      */
     public function __construct(
         public string $id,
-        public string $package,
-        public array $requires = [],
-        public array $optional = [],
+        public ?string $resourceRoot = null,
         public array $databases = [],
     ) {
         $problems = [];
@@ -43,22 +39,8 @@ final readonly class PluginManifest
             $problems[] = "PLUGIN_INVALID_ID [{$id}] must be dot-separated lowercase kebab-case segments, e.g. 'acme.badge'";
         }
 
-        if (preg_match(self::PACKAGE_PATTERN, $package) !== 1) {
-            $problems[] = "PLUGIN_INVALID_PACKAGE [{$id}] package [{$package}] is not a Composer package name";
-        }
-
-        foreach (['requires' => $requires, 'optional' => $optional] as $field => $ids) {
-            foreach ($ids as $other) {
-                if (preg_match(self::ID_PATTERN, $other) !== 1) {
-                    $problems[] = "PLUGIN_INVALID_ID [{$id}] {$field} names an invalid plugin id";
-                } elseif ($other === $id) {
-                    $problems[] = "PLUGIN_SELF_REFERENCE [{$id}] {$field} names the plugin itself";
-                }
-            }
-        }
-
-        foreach (array_intersect($requires, $optional) as $both) {
-            $problems[] = "PLUGIN_REQUIRES_OPTIONAL [{$id}] [{$both}] is both required and optional";
+        if ($resourceRoot !== null && (preg_match('#^(?:/|[A-Za-z]:[\\\\/])#', $resourceRoot) !== 1 || in_array('..', self::segments($resourceRoot), true))) {
+            $problems[] = "PLUGIN_INVALID_RESOURCE_ROOT [{$id}] resourceRoot must be an absolute path without '..' segments";
         }
 
         foreach ($databases as $database) {
@@ -70,5 +52,13 @@ final readonly class PluginManifest
         if ($problems !== []) {
             throw InvalidPluginException::fromProblems($problems);
         }
+    }
+
+    /** @return list<string> */
+    private static function segments(string $path): array
+    {
+        $segments = preg_split('#[\\\\/]#', $path);
+
+        return $segments === false ? [$path] : $segments;
     }
 }

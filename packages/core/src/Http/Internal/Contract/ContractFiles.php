@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Http\Internal\Contract;
 
 use Chatom\Plugins\Internal\PluginContributions;
-use Composer\InstalledVersions;
+use Illuminate\Contracts\Container\BindingResolutionException;
 use RuntimeException;
 
-/** On-disk contracts are resolved through their registered package owner. */
+/** On-disk contracts are resolved through the resource root their owning plugin declares. */
 final class ContractFiles
 {
     public static function directory(string $owner = 'core'): string
@@ -16,12 +16,34 @@ final class ContractFiles
         if ($owner === 'core') {
             return dirname(__DIR__, 4).'/resources/contracts';
         }
-        $package = resolve(PluginContributions::class)->graph()->packages[$owner]
+        $root = resolve(PluginContributions::class)->graph()->resourceRoot($owner)
             ?? throw new RuntimeException('Unknown contract owner: '.$owner);
-        $root = InstalledVersions::getInstallPath($package);
 
-        return $root === null ? throw new RuntimeException('Missing contract package: '.$package)
-            : $root.'/resources/contracts';
+        return $root.'/contracts';
+    }
+
+    /**
+     * The contract directories of core and of every enabled plugin that ships resources.
+     *
+     * @return list<string>
+     */
+    public static function directories(): array
+    {
+        $directories = [self::directory()];
+
+        try {
+            $roots = resolve(PluginContributions::class)->graph()->resourceRoots;
+        } catch (BindingResolutionException) {
+            $roots = []; // no application: core contracts only
+        }
+
+        foreach ($roots as $root) {
+            if ($root !== null && is_dir($root.'/contracts')) {
+                $directories[] = $root.'/contracts';
+            }
+        }
+
+        return $directories;
     }
 
     public static function schema(string $name, string $owner = 'core'): string

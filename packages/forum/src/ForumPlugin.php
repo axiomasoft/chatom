@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Forum;
 
-use Chatom\Attachments\AttachmentsPlugin;
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
 use Chatom\Channels\Data\ChannelTypeDefinition;
@@ -98,7 +97,7 @@ final class ForumPlugin implements Plugin
 
     public function manifest(): PluginManifest
     {
-        return new PluginManifest(id: self::ID, package: 'axiomasoft/chatom-forum', requires: [AttachmentsPlugin::ID]);
+        return new PluginManifest(id: self::ID, resourceRoot: dirname(__DIR__).'/resources');
     }
 
     public function register(PluginRegistrar $registrar): void

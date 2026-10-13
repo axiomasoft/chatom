@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Moderation\Internal\Models;
 
-use Chatom\Support\Models\Concerns\HasChatomKey;
+use Chatom\Spaces\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -38,8 +38,8 @@ use Illuminate\Support\Carbon;
 final class ForumFlag extends Model
 {
     use HasChatomKey, UsesForumSpace {
-        UsesForumSpace::getConnectionName insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
-        UsesForumSpace::chatomIdStrategyKey insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
+        UsesForumSpace::getConnectionName insteadof \Chatom\Spaces\Models\Concerns\HasChatomKey;
+        UsesForumSpace::chatomIdStrategyKey insteadof \Chatom\Spaces\Models\Concerns\HasChatomKey;
     }
 
     protected string $forumTable = 'flags';

@@ -7,6 +7,7 @@ namespace Chatom\Presence;
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
 use Chatom\Plugins\Contracts\Plugin;
+use Chatom\Plugins\Enums\DriverKind;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Presence\Internal\Drivers\CacheDriverFactory;
@@ -20,14 +21,14 @@ final class PresencePlugin implements Plugin
 
     public function manifest(): PluginManifest
     {
-        return new PluginManifest(id: self::ID, package: 'axiomasoft/chatom-presence');
+        return new PluginManifest(id: self::ID, resourceRoot: dirname(__DIR__).'/resources');
     }
 
     public function register(PluginRegistrar $registrar): void
     {
         $registrar
-            ->driver('presence', 'cache', CacheDriverFactory::class, default: true)
-            ->driver('presence', 'redis', RedisDriverFactory::class)
+            ->driver(DriverKind::Presence, 'cache', CacheDriverFactory::class, default: true)
+            ->driver(DriverKind::Presence, 'redis', RedisDriverFactory::class)
             ->routes(__DIR__.'/../routes/api.php');
     }
 }

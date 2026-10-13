@@ -6,7 +6,7 @@ namespace Chatom\Testkit\Internal\Services;
 
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Messages\Models\Message;
-use Chatom\Support\Models\Concerns\HasChatomKey;
+use Chatom\Spaces\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;

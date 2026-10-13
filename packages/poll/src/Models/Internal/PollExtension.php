@@ -13,7 +13,7 @@ use Chatom\Schema\Contracts\SchemaSpaceResolver;
 use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
-use Chatom\Support\Models\Concerns\HasChatomKey;
+use Chatom\Spaces\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;

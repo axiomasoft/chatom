@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Events\EventFamily;
 use Chatom\Events\EventFamilyRegistry;
-use Composer\InstalledVersions;
 use Illuminate\Contracts\Console\Kernel;
 use Orchestra\Testbench\Foundation\Application;
 
@@ -13,10 +12,8 @@ require __DIR__.'/../vendor/autoload.php';
 
 $root = dirname(__DIR__);
 $providers = [];
-$directories = [];
 foreach (glob($root.'/packages/*/composer.json') ?: [] as $file) {
     $manifest = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
-    $directories[$manifest['name']] = dirname($file);
     $providers = [...$providers, ...($manifest['extra']['laravel']['providers'] ?? [])];
 }
 $providers = array_values(array_unique($providers));
@@ -48,7 +45,7 @@ $decode = static function (string $file): array {
 
     return $convert(json_decode((string) file_get_contents($file), false, flags: JSON_THROW_ON_ERROR));
 };
-$owners = ['core' => 'axiomasoft/chatom', ...$app->make(RuntimeDefinitions::class)->plugins->packages];
+$owners = ['core' => $root.'/packages/core/resources', ...array_filter($app->make(RuntimeDefinitions::class)->plugins->resourceRoots, is_string(...))];
 ksort($owners);
 
 $document = [
@@ -96,9 +93,8 @@ $rewrite = function (mixed $value, string $owner, string $directory) use (&$rewr
     return $value;
 };
 
-foreach ($owners as $owner => $package) {
-    $packageRoot = $directories[$package] ?? InstalledVersions::getInstallPath($package) ?? throw new RuntimeException('Missing contract package: '.$package);
-    $directory = $packageRoot.'/resources/contracts';
+foreach ($owners as $owner => $resourceRoot) {
+    $directory = $resourceRoot.'/contracts';
 
     if (is_dir($directory.'/json-schema')) {
         $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory.'/json-schema', FilesystemIterator::SKIP_DOTS));
@@ -234,14 +230,13 @@ foreach ($channels as $name => $channel) {
         $asyncapi['channels'][$name]['parameters'][$channel['parameter']] = ['description' => 'Resource identifier.'];
     }
 }
-$envelope = $decode($directories['axiomasoft/chatom'].'/resources/contracts/events/envelope.json');
+$envelope = $decode($owners['core'].'/contracts/events/envelope.json');
 foreach ($families as $family) {
-    $data = $decode($directories[$owners[$family->owner]].'/resources/contracts/events/'.$family->schema.'.json');
+    $data = $decode($owners[$family->owner].'/contracts/events/'.$family->schema.'.json');
     $schemasById[$data['$id']] = $data;
 }
 foreach ($families as $family) {
-    $packageRoot = $directories[$owners[$family->owner]];
-    $data = $decode($packageRoot.'/resources/contracts/events/'.$family->schema.'.json');
+    $data = $decode($owners[$family->owner].'/contracts/events/'.$family->schema.'.json');
     $schema = $envelope;
     $schema['properties']['type'] = ['const' => $family->type()];
     $schema['properties']['dataschema'] = ['const' => $family->dataschema()];

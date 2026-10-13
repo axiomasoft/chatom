@@ -25,6 +25,7 @@ use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\Contracts\Plugin;
+use Chatom\Plugins\Enums\DriverKind;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 
@@ -38,7 +39,7 @@ final class AttachmentsPlugin implements Plugin
 
     public function manifest(): PluginManifest
     {
-        return new PluginManifest(id: self::ID, package: 'axiomasoft/chatom-attachments');
+        return new PluginManifest(id: self::ID, resourceRoot: dirname(__DIR__).'/resources');
     }
 
     public function register(PluginRegistrar $registrar): void
@@ -63,7 +64,7 @@ final class AttachmentsPlugin implements Plugin
             ->stage(StageDefinition::make('attachments.persist')->for('message.send')->in(Phase::Project)->effects(Effects::Db)
                 ->after('core.persist-mentions')->before('core.attach-nodes')->requires('attachments')->handledBy(PersistAttachments::class))
             ->node(ImageNode::definition())
-            ->driver('storage', 'flysystem', FlysystemDriverFactory::class, default: true)
+            ->driver(DriverKind::Storage, 'flysystem', FlysystemDriverFactory::class, default: true)
             ->routes(__DIR__.'/../routes/api.php')
             ->healthCheck(AttachmentsSignedUrlCheck::class)
             ->commands(SweepAttachmentsCommand::class);

@@ -7,7 +7,6 @@ namespace Chatom\Testkit;
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
 use Chatom\Http\Internal\Contract\ContractFiles;
-use Composer\InstalledVersions;
 use FilesystemIterator;
 use Opis\JsonSchema\Errors\ErrorFormatter;
 use Opis\JsonSchema\Schema;
@@ -87,17 +86,7 @@ final class ContractSchema
     private static function validator(): Validator
     {
         $validator = new Validator;
-        foreach (InstalledVersions::getInstalledPackages() as $package) {
-            $root = InstalledVersions::getInstallPath($package);
-
-            if ($root === null) {
-                continue;
-            }
-            $directory = $root.'/resources/contracts';
-
-            if (! is_dir($directory)) {
-                continue;
-            }
+        foreach (ContractFiles::directories() as $directory) {
             $files = [];
             foreach (['events', 'json-schema'] as $group) {
                 if (! is_dir($directory.'/'.$group)) {

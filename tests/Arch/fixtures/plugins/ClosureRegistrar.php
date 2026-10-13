@@ -13,7 +13,7 @@ final class ClosureRegistrar implements Plugin
 {
     public function manifest(): PluginManifest
     {
-        return new PluginManifest('acme.closure', 'acme/closure');
+        return new PluginManifest('acme.closure');
     }
 
     public function register(PluginRegistrar $registrar): void

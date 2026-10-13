@@ -6,10 +6,9 @@ namespace Chatom\Http\Internal\Contract;
 
 use Chatom\Events\EventFamily;
 use Chatom\Plugins\Internal\PluginContributions;
-use Composer\InstalledVersions;
 use RuntimeException;
 
-/** Schemas belong to the package registering the event family. */
+/** Schemas belong to the resource root of the plugin registering the event family. */
 final class EventContractFiles
 {
     public static function directory(): string
@@ -27,11 +26,9 @@ final class EventContractFiles
             return self::directory().'/'.$name->schema.'.json';
         }
 
-        $packages = resolve(PluginContributions::class)->graph()->packages;
-        $package = $packages[$name->owner] ?? throw new RuntimeException('Unknown event schema owner: '.$name->owner);
-        $path = InstalledVersions::getInstallPath($package);
+        $root = resolve(PluginContributions::class)->graph()->resourceRoot($name->owner)
+            ?? throw new RuntimeException('Unknown event schema owner: '.$name->owner);
 
-        return $path === null ? throw new RuntimeException('Missing event schema package: '.$package)
-            : $path.'/resources/contracts/events/'.$name->schema.'.json';
+        return $root.'/contracts/events/'.$name->schema.'.json';
     }
 }

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Support\Models\Concerns;
+namespace Chatom\Spaces\Models\Concerns;
 
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;

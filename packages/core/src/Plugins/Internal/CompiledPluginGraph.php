@@ -28,8 +28,8 @@ final readonly class CompiledPluginGraph
     /**
      * @param  array<string, AgentDefinition>  $agents  actor type => definition
      * @param  string  $key  fingerprint of the compiler inputs (registered classes, disabled ids)
-     * @param  list<string>  $order  enabled plugin ids, dependencies first
-     * @param  array<string, string>  $packages  enabled plugin id => Composer package
+     * @param  list<string>  $order  enabled plugin ids, by id
+     * @param  array<string, ?string>  $resourceRoots  enabled plugin id => absolute resource root (null = no resources)
      * @param  array<string, list<string>>  $databases  enabled plugin id => supported database drivers (empty = all)
      * @param  list<string>  $disabled
      * @param  list<class-string<ConfigSection>>  $sections
@@ -65,7 +65,7 @@ final readonly class CompiledPluginGraph
     public function __construct(
         public string $key = '',
         public array $order = [],
-        public array $packages = [],
+        public array $resourceRoots = [],
         public array $databases = [],
         public array $disabled = [],
         public array $sections = [],
@@ -115,6 +115,12 @@ final readonly class CompiledPluginGraph
         }
 
         return null;
+    }
+
+    /** Absolute `resources` directory of an enabled plugin, or null when it ships none. */
+    public function resourceRoot(string $owner): ?string
+    {
+        return $this->resourceRoots[$owner] ?? null;
     }
 
     /** @return class-string|null */

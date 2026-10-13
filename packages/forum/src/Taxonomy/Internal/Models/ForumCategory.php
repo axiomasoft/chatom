@@ -7,7 +7,7 @@ namespace Chatom\Forum\Taxonomy\Internal\Models;
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Moderation\Internal\Models\UsesForumSpace;
 use Chatom\Forum\Taxonomy\Internal\Services\ForumTaxonomyGraph;
-use Chatom\Support\Models\Concerns\HasChatomKey;
+use Chatom\Spaces\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -37,8 +37,8 @@ use Illuminate\Support\Carbon;
 final class ForumCategory extends Model
 {
     use HasChatomKey, UsesForumSpace {
-        UsesForumSpace::getConnectionName insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
-        UsesForumSpace::chatomIdStrategyKey insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
+        UsesForumSpace::getConnectionName insteadof \Chatom\Spaces\Models\Concerns\HasChatomKey;
+        UsesForumSpace::chatomIdStrategyKey insteadof \Chatom\Spaces\Models\Concerns\HasChatomKey;
     }
 
     protected string $forumTable = 'categories';

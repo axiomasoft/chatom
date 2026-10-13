@@ -3822,6 +3822,15 @@
                 "usesGeneratedStringKey": "protected usesGeneratedStringKey(): bool"
             }
         },
+        "Chatom\\Plugins\\Contracts\\DriverFactory": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "make": "make(\\Illuminate\\Contracts\\Container\\Container $container, \\Chatom\\Plugins\\Enums\\DriverKind $kind, string $name): object"
+            }
+        },
         "Chatom\\Plugins\\Contracts\\Plugin": {
             "kind": "interface",
             "layer": "spi",
@@ -3830,6 +3839,18 @@
             "methods": {
                 "manifest": "manifest(): \\Chatom\\Plugins\\PluginManifest",
                 "register": "register(\\Chatom\\Plugins\\PluginRegistrar $registrar): void"
+            }
+        },
+        "Chatom\\Plugins\\Enums\\DriverKind": {
+            "kind": "enum",
+            "layer": "api",
+            "since": "1.0",
+            "cases": {
+                "Storage": "storage",
+                "Push": "push",
+                "Search": "search",
+                "Presence": "presence",
+                "Broadcast": "broadcast"
             }
         },
         "Chatom\\Plugins\\Exceptions\\InvalidPluginException": {
@@ -3879,18 +3900,16 @@
                 "readonly"
             ],
             "constants": {
-                "DATABASES": "['pgsql', 'mysql', 'mariadb', 'sqlite']",
+                "DATABASES": "['pgsql', 'mysql', 'sqlite']",
                 "ID_PATTERN": "'/^[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$/'"
             },
             "properties": {
                 "databases": "readonly array",
                 "id": "readonly string",
-                "optional": "readonly array",
-                "package": "readonly string",
-                "requires": "readonly array"
+                "resourceRoot": "readonly ?string"
             },
             "methods": {
-                "__construct": "__construct(string $id, string $package, array $requires = [], array $optional = [], array $databases = [])"
+                "__construct": "__construct(string $id, ?string $resourceRoot = null, array $databases = [])"
             }
         },
         "Chatom\\Plugins\\PluginRegistrar": {
@@ -3913,7 +3932,7 @@
                 "commands": "commands(string ...$commands): \\self",
                 "config": "config(string ...$sections): \\self",
                 "declarations": "declarations(): array",
-                "driver": "driver(string $type, string $name, string $factory, bool $default = false): \\self",
+                "driver": "driver(\\Chatom\\Plugins\\Enums\\DriverKind $kind, string $name, string $factory, bool $default = false): \\self",
                 "eventFamily": "eventFamily(\\Chatom\\Events\\EventFamily $family): \\self",
                 "healthCheck": "healthCheck(string $check): \\self",
                 "mediaProbe": "mediaProbe(\\Chatom\\Storage\\Enums\\MediaKind $kind, string $probe): \\self",
@@ -4974,6 +4993,24 @@
                 "forMessage": "static forMessage(string $message, array $context = []): \\self"
             }
         },
+        "Chatom\\Spaces\\Models\\Concerns\\HasChatomKey": {
+            "kind": "trait",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "acceptsChatomKey": "acceptsChatomKey(string $id): bool",
+                "bootHasChatomKey": "static bootHasChatomKey(): void",
+                "chatomIdStrategyKey": "protected chatomIdStrategyKey(): string",
+                "chatomRelatedModel": "protected chatomRelatedModel(string $entity): string",
+                "chatomSettings": "protected static chatomSettings(string $class): object",
+                "chatomSpaceId": "chatomSpaceId(): string",
+                "getConnectionName": "getConnectionName(): ?string",
+                "initializeHasChatomKey": "initializeHasChatomKey(): void",
+                "newChatomKey": "protected newChatomKey(): string",
+                "usesGeneratedStringKey": "protected usesGeneratedStringKey(): bool"
+            }
+        },
         "Chatom\\Spaces\\Models\\Concerns\\HasChatomSpace": {
             "kind": "trait",
             "layer": "spi",
@@ -4986,6 +5023,23 @@
                 "chatomSpaceName": "protected chatomSpaceName(): string",
                 "getConnectionName": "getConnectionName(): ?string",
                 "getTable": "getTable(): string"
+            }
+        },
+        "Chatom\\Spaces\\Models\\Concerns\\ResolvesConfiguredModel": {
+            "kind": "trait",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "modifiers": [
+                "abstract"
+            ],
+            "methods": {
+                "__callStatic": "static __callStatic($method, $parameters)",
+                "concreteModelClass": "protected static concreteModelClass(): string",
+                "configuredModelClass": "protected static abstract configuredModelClass(): string",
+                "destroy": "static destroy(mixed $ids): int",
+                "on": "static on(mixed $connection = null): \\Illuminate\\Database\\Eloquent\\Builder",
+                "query": "static query(): \\Illuminate\\Database\\Eloquent\\Builder"
             }
         },
         "Chatom\\Spaces\\Space": {
@@ -5055,15 +5109,6 @@
             "methods": {
                 "locator": "locator(string $key): string",
                 "storeAt": "storeAt(\\Illuminate\\Http\\UploadedFile $file, string $key): void"
-            }
-        },
-        "Chatom\\Storage\\Contracts\\DriverFactory": {
-            "kind": "interface",
-            "layer": "spi",
-            "spiKind": "implement",
-            "since": "1.0",
-            "methods": {
-                "make": "make(\\Illuminate\\Contracts\\Container\\Container $container, string $name): object"
             }
         },
         "Chatom\\Storage\\Contracts\\MediaProbe": {
@@ -5175,41 +5220,6 @@
             "methods": {
                 "__construct": "__construct(array $items, ?string $nextCursor = null)",
                 "hasMore": "hasMore(): bool"
-            }
-        },
-        "Chatom\\Support\\Models\\Concerns\\HasChatomKey": {
-            "kind": "trait",
-            "layer": "spi",
-            "spiKind": "implement",
-            "since": "1.0",
-            "methods": {
-                "acceptsChatomKey": "acceptsChatomKey(string $id): bool",
-                "bootHasChatomKey": "static bootHasChatomKey(): void",
-                "chatomIdStrategyKey": "protected chatomIdStrategyKey(): string",
-                "chatomRelatedModel": "protected chatomRelatedModel(string $entity): string",
-                "chatomSettings": "protected static chatomSettings(string $class): object",
-                "chatomSpaceId": "chatomSpaceId(): string",
-                "getConnectionName": "getConnectionName(): ?string",
-                "initializeHasChatomKey": "initializeHasChatomKey(): void",
-                "newChatomKey": "protected newChatomKey(): string",
-                "usesGeneratedStringKey": "protected usesGeneratedStringKey(): bool"
-            }
-        },
-        "Chatom\\Support\\Models\\Concerns\\ResolvesConfiguredModel": {
-            "kind": "trait",
-            "layer": "spi",
-            "spiKind": "implement",
-            "since": "1.0",
-            "modifiers": [
-                "abstract"
-            ],
-            "methods": {
-                "__callStatic": "static __callStatic($method, $parameters)",
-                "concreteModelClass": "protected static concreteModelClass(): string",
-                "configuredModelClass": "protected static abstract configuredModelClass(): string",
-                "destroy": "static destroy(mixed $ids): int",
-                "on": "static on(mixed $connection = null): \\Illuminate\\Database\\Eloquent\\Builder",
-                "query": "static query(): \\Illuminate\\Database\\Eloquent\\Builder"
             }
         },
         "Chatom\\Telemetry\\Contracts\\SignalRecorder": {

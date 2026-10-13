@@ -19,11 +19,12 @@ use Chatom\Messages\Contracts\MessagePurgeMember;
 use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Contracts\OutboxConsumer;
+use Chatom\Plugins\Contracts\DriverFactory;
+use Chatom\Plugins\Enums\DriverKind;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
 use Chatom\Retention\Contracts\RetentionPruner;
 use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Spaces\ChatSpaceProvider;
-use Chatom\Storage\Contracts\DriverFactory;
 use Chatom\Storage\Contracts\MediaProbe;
 use Chatom\Storage\Contracts\MessageFileSource;
 use Chatom\Storage\Enums\MediaKind;
@@ -124,13 +125,15 @@ final class PluginRegistrar
     }
 
     /**
-     * @param  'storage'|'push'|'search'|'presence'|'broadcast'  $type
+     * A second driver of the same kind and name is a compile error, whoever declares it; the host picks the name
+     * with `chatom.drivers.<kind>`.
+     *
      * @param  class-string<DriverFactory>  $factory
-     * @param  bool  $default  use this driver while the host keeps the core fallback of `chatom.drivers.<type>`
+     * @param  bool  $default  use this driver while the host keeps the core fallback of `chatom.drivers.<kind>`
      */
-    public function driver(string $type, string $name, string $factory, bool $default = false): self
+    public function driver(DriverKind $kind, string $name, string $factory, bool $default = false): self
     {
-        $this->declarations['drivers'][] = [$type, $name, $factory, $default];
+        $this->declarations['drivers'][] = [$kind->value, $name, $factory, $default];
 
         return $this;
     }

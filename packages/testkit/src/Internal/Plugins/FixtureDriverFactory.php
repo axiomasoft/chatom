@@ -6,9 +6,10 @@ namespace Chatom\Testkit\Internal\Plugins;
 
 use Chatom\Messages\Contracts\SearchDriver;
 use Chatom\Notifications\Contracts\PushDriver;
+use Chatom\Plugins\Contracts\DriverFactory;
+use Chatom\Plugins\Enums\DriverKind;
 use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Realtime\Contracts\PresenceStore;
-use Chatom\Storage\Contracts\DriverFactory;
 use Chatom\Storage\Contracts\StorageDriver;
 use Illuminate\Contracts\Container\Container;
 use InvalidArgumentException;
@@ -29,7 +30,7 @@ abstract class FixtureDriverFactory implements DriverFactory
         };
     }
 
-    public function make(Container $container, string $name): object
+    public function make(Container $container, DriverKind $kind, string $name): object
     {
         $factory = $container->make(static::class.':'.$name);
 

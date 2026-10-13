@@ -11,11 +11,9 @@ require __DIR__.'/../vendor/autoload.php';
 $root = dirname(__DIR__);
 $check = in_array('--check', $argv, true);
 $providers = [];
-$directories = [];
 
 foreach (glob($root.'/packages/*/composer.json') ?: [] as $path) {
     $manifest = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
-    $directories[$manifest['name']] = dirname($path);
     // The full metapackage duplicates providers; registration is deduplicated below.
     $providers = [...$providers, ...($manifest['extra']['laravel']['providers'] ?? [])];
 }
@@ -29,10 +27,10 @@ $app = Application::create(options: ['extra' => [
 ]]);
 $app->make(Kernel::class)->bootstrap();
 $graph = $app->make(RuntimeDefinitions::class)->plugins;
-$owners = ['core' => 'axiomasoft/chatom', ...$graph->packages];
+$owners = ['core' => $root.'/packages/core/resources', ...array_filter($graph->resourceRoots, is_string(...))];
 $stale = false;
 
-foreach ($owners as $id => $package) {
+foreach ($owners as $id => $resourceRoot) {
     $nodes = [];
 
     foreach ($graph->nodes as $slug => $node) {
@@ -41,7 +39,7 @@ foreach ($owners as $id => $package) {
         }
     }
     usort($nodes, static fn (array $left, array $right): int => strcmp($left['slug'], $right['slug']));
-    $path = $directories[$package].'/resources/contracts/nodes.json';
+    $path = $resourceRoot.'/contracts/nodes.json';
     $content = json_encode(['schema' => 'chatom-nodes/v1', 'plugin' => $id, 'nodes' => $nodes], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n";
 
     if (is_file($path) && file_get_contents($path) === $content) {

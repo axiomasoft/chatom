@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Webhooks\Models\Internal;
 
 use Chatom\Configuration\Data\StorageSettings;
-use Chatom\Support\Models\Concerns\HasChatomKey;
+use Chatom\Spaces\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;

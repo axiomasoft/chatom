@@ -27,7 +27,7 @@ final class BadgePlugin implements Plugin
 {
     public function manifest(): PluginManifest
     {
-        return new PluginManifest(id: 'acme.badge', package: 'acme/chatom-badge');
+        return new PluginManifest(id: 'acme.badge', resourceRoot: dirname(__DIR__).'/resources');
     }
 
     public static function node(): NodeDefinition

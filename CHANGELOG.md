@@ -128,6 +128,20 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   `Chatom\Attachments\Testing\StagedAttachment`; testkit no longer suggests the attachments package.
 - **core:** **Breaking:** `#[Spi]` takes a `Chatom\Attributes\SpiKind` (`Call`, `Implement`); the string constants
   `Spi::CALL` and `Spi::IMPLEMENT` are removed. The wire values (`call`, `implement`) are unchanged.
+- **core, all packages:** **Breaking:** `PluginManifest(id, resourceRoot, databases)` replaces `(id, package, requires, optional,
+  databases)`. A plugin names no other plugin (what it needs from a sibling it asks as a capability), the plugins of a graph
+  are ordered by id, and the codes `PLUGIN_REQUIRES_MISSING`, `PLUGIN_REQUIRES_DISABLED`, `PLUGIN_CYCLE`,
+  `PLUGIN_INVALID_PACKAGE`, `PLUGIN_SELF_REFERENCE` and `PLUGIN_REQUIRES_OPTIONAL` are gone; a relative or `..` resource root is
+  `PLUGIN_INVALID_RESOURCE_ROOT`. Contracts, schemas and event schemas are found through `resourceRoot`, never through the
+  Composer package name (`InstalledVersions::getInstallPath()` is no longer used). `mariadb` is no longer an accepted
+  `databases` value.
+- **core, broadcasting, presence, search, attachments, testkit:** **Breaking:** drivers are registered by kind.
+  `PluginRegistrar::driver(Chatom\Plugins\Enums\DriverKind $kind, ...)` replaces the string type;
+  `Chatom\Storage\Contracts\DriverFactory` moved to `Chatom\Plugins\Contracts\DriverFactory` and
+  `make(Container, DriverKind, string $name)` receives the kind. The same kind and name from two plugins, or twice from one, is
+  a compile error; a factory that returns the port of another kind fails with `StorageDriverUnavailableException`.
+- **core, attachments, poll, webhooks, forum:** **Breaking:** `Chatom\Support\Models\Concerns\HasChatomKey` and
+  `ResolvesConfiguredModel` moved to `Chatom\Spaces\Models\Concerns` (no alias).
 
 ### Security
 

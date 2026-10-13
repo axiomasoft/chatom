@@ -24,7 +24,9 @@ use Chatom\Messages\Contracts\MessageContributor;
 use Chatom\Messages\Contracts\MessagePurgeMember;
 use Chatom\Operations\Contracts\ReceiptPolicy;
 use Chatom\Outbox\Contracts\OutboxConsumer;
+use Chatom\Plugins\Contracts\DriverFactory;
 use Chatom\Plugins\Contracts\Plugin;
+use Chatom\Plugins\Enums\DriverKind;
 use Chatom\Plugins\Exceptions\InvalidPluginException;
 use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Plugins\PluginManifest;
@@ -35,11 +37,9 @@ use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Schema\Internal\Components\AuditSchemaComponent;
 use Chatom\Schema\Internal\Components\CoreSchemaComponent;
 use Chatom\Spaces\ChatSpaceProvider;
-use Chatom\Storage\Contracts\DriverFactory;
 use Chatom\Storage\Contracts\MediaProbe;
 use Chatom\Storage\Contracts\MessageFileSource;
 use Chatom\Storage\Enums\MediaKind;
-use Composer\InstalledVersions;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
 use ReflectionClass;
@@ -49,21 +49,18 @@ use ReflectionEnum;
  * Compiles the registered plugins into one CompiledPluginGraph:
  *
  *   1. instantiate each class with `new $class()` and collect manifest + registrar declarations;
- *   2. validate ids, disabled ids, requires/optional edges, namespaces and contribution keys — every problem
+ *   2. validate ids, disabled ids, namespaces and contribution keys — every problem
  *      of every plugin is reported in one InvalidPluginGraphException, sorted;
- *   3. order the enabled plugins topologically (requires ∪ present optional), ties broken by id;
+ *   3. order the enabled plugins by id (plugins never name each other, so there are no edges);
  *   4. merge their contributions in that order.
  *
- * No container or config access; checks schema files in installed package roots.
+ * No container or config access; checks schema files under the resource root of each manifest.
  * The registration order never matters.
  *
  * @phpstan-import-type Declarations from PluginRegistrar
  */
 final class PluginGraphCompiler
 {
-    /** @var list<string> */
-    public const array DRIVER_TYPES = ['storage', 'push', 'search', 'presence', 'broadcast'];
-
     /** Core contributions compiled into every graph; not a plugin. @var list<class-string<SchemaComponent>> */
     public const array CORE_SCHEMA_COMPONENTS = [CoreSchemaComponent::class, AuditSchemaComponent::class];
 
@@ -120,8 +117,8 @@ final class PluginGraphCompiler
         }
 
         $enabled = array_diff_key($nodes, array_flip($disabled));
-        $dependencies = $this->dependencies($nodes, $enabled, $disabled);
-        $order = $this->order($dependencies);
+        $order = array_keys($enabled);
+        sort($order, SORT_STRING);
 
         foreach ($enabled as $id => $node) {
             $this->checkContributions($id, $node);
@@ -271,104 +268,6 @@ final class PluginGraphCompiler
         return new $class;
     }
 
-    /**
-     * Edges of the enabled plugins: requires (must be registered and enabled) ∪ optional present and enabled.
-     *
-     * @param  array<string, array{class: string, manifest: PluginManifest, declarations: Declarations}>  $nodes
-     * @param  array<string, array{class: string, manifest: PluginManifest, declarations: Declarations}>  $enabled
-     * @param  list<string>  $disabled
-     * @return array<string, list<string>> plugin id => ids it depends on
-     */
-    private function dependencies(array $nodes, array $enabled, array $disabled): array
-    {
-        $dependencies = [];
-        foreach ($enabled as $id => $node) {
-            $dependencies[$id] = [];
-            foreach ($node['manifest']->requires as $required) {
-                if (! isset($nodes[$required])) {
-                    $this->problems[] = "PLUGIN_REQUIRES_MISSING {$id} → {$required}";
-                } elseif (in_array($required, $disabled, true)) {
-                    $this->problems[] = "PLUGIN_REQUIRES_DISABLED {$id} → {$required}";
-                } else {
-                    $dependencies[$id][] = $required;
-                }
-            }
-            foreach ($node['manifest']->optional as $optional) {
-                if (isset($enabled[$optional])) {
-                    $dependencies[$id][] = $optional;
-                }
-            }
-            $dependencies[$id] = array_values(array_unique($dependencies[$id]));
-            sort($dependencies[$id], SORT_STRING);
-        }
-
-        return $dependencies;
-    }
-
-    /**
-     * Kahn's algorithm, dependencies first, ready ids taken in strcmp order.
-     *
-     * @param  array<string, list<string>>  $dependencies
-     * @return list<string>
-     */
-    private function order(array $dependencies): array
-    {
-        $remaining = $dependencies;
-        $order = [];
-
-        while ($remaining !== []) {
-            $ready = array_keys(array_filter(
-                $remaining,
-                static fn (array $deps): bool => array_diff($deps, $order) === [],
-            ));
-
-            if ($ready === []) {
-                $this->problems[] = 'PLUGIN_CYCLE '.implode(' → ', $this->cycle($remaining));
-
-                break;
-            }
-            sort($ready, SORT_STRING);
-            $order[] = $ready[0];
-            unset($remaining[$ready[0]]);
-        }
-
-        return $order;
-    }
-
-    /**
-     * The first cycle reached from the smallest blocked id, e.g. [acme.a, acme.b, acme.a].
-     *
-     * @param  array<string, list<string>>  $remaining
-     * @return list<string>
-     */
-    private function cycle(array $remaining): array
-    {
-        $ids = array_keys($remaining);
-        sort($ids, SORT_STRING);
-        $path = [$ids[0]];
-
-        while (true) {
-            $next = null;
-            foreach ($remaining[end($path)] ?? [] as $dependency) {
-                if (isset($remaining[$dependency])) {
-                    $next = $dependency;
-
-                    break;
-                }
-            }
-
-            if ($next === null) {
-                return $path;
-            }
-            $seen = array_search($next, $path, true);
-
-            if ($seen !== false) {
-                return [...array_slice($path, $seen), $next];
-            }
-            $path[] = $next;
-        }
-    }
-
     /** @param  array{class: string, manifest: PluginManifest, declarations: Declarations}  $node */
     private function checkContributions(string $id, array $node): void
     {
@@ -449,12 +348,20 @@ final class PluginGraphCompiler
             }
         }
 
+        $seenDrivers = [];
         foreach ($declarations['drivers'] ?? [] as [$type, $name, $factory]) {
-            if (! in_array($type, self::DRIVER_TYPES, true) || preg_match('/^[a-z][a-z0-9_-]*$/', $name) !== 1) {
+            if (DriverKind::tryFrom($type) === null || preg_match('/^[a-z][a-z0-9_-]*$/', $name) !== 1) {
                 $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} driver {$type}:{$name}";
 
                 continue;
             }
+
+            if (isset($seenDrivers["{$type}:{$name}"])) {
+                $this->problems[] = "PLUGIN_DUPLICATE_CONTRIBUTION driver {$type}:{$name} ({$id}, {$id})";
+
+                continue;
+            }
+            $seenDrivers["{$type}:{$name}"] = true;
             $this->checkClass($id, $node, 'driver', $factory, DriverFactory::class);
         }
 
@@ -489,12 +396,11 @@ final class PluginGraphCompiler
 
                 continue;
             }
-            $package = $node['manifest']->package;
-            $path = InstalledVersions::isInstalled($package) ? InstalledVersions::getInstallPath($package) : null;
-            $file = $path === null ? null : $path.'/resources/contracts/events/'.$family->schema.'.json';
+            $resourceRoot = $node['manifest']->resourceRoot;
+            $file = $resourceRoot === null ? null : $resourceRoot.'/contracts/events/'.$family->schema.'.json';
 
             if ($file === null || ! is_file($file)) {
-                $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} eventFamily schema is missing from {$package}";
+                $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} eventFamily schema is missing from the resource root of the plugin";
             }
         }
     }
@@ -705,7 +611,7 @@ final class PluginGraphCompiler
             $nodes[$core->slug] = $core;
             $nodeOwners[$core->slug] = 'core';
         }
-        $drivers = $driverDefaults = $spaceEntities = $models = $eventFamilies = $telemetry = $packages = $databases = [];
+        $drivers = $driverDefaults = $spaceEntities = $models = $eventFamilies = $telemetry = $resourceRoots = $databases = [];
         $messageFiles = null;
         $mediaProbes = $ownMediaProbes = $ownMessageFiles = [];
 
@@ -713,7 +619,7 @@ final class PluginGraphCompiler
             $node = $enabled[$id];
             $declarations = $node['declarations'];
 
-            $packages[$id] = $node['manifest']->package;
+            $resourceRoots[$id] = $node['manifest']->resourceRoot;
             $databases[$id] = $node['manifest']->databases;
 
             foreach ($listKinds as $kind => $field) {
@@ -880,7 +786,7 @@ final class PluginGraphCompiler
         return new CompiledPluginGraph(
             key: $key,
             order: $order,
-            packages: $packages,
+            resourceRoots: $resourceRoots,
             databases: $databases,
             disabled: $disabled,
             sections: array_values(array_filter($lists['sections'], static fn (string $class): bool => is_a($class, ConfigSection::class, true))),

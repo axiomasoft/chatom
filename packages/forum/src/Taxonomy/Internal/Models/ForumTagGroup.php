@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Taxonomy\Internal\Models;
 
 use Chatom\Forum\Moderation\Internal\Models\UsesForumSpace;
-use Chatom\Support\Models\Concerns\HasChatomKey;
+use Chatom\Spaces\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -28,8 +28,8 @@ use Illuminate\Support\Carbon;
 final class ForumTagGroup extends Model
 {
     use HasChatomKey, UsesForumSpace {
-        UsesForumSpace::getConnectionName insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
-        UsesForumSpace::chatomIdStrategyKey insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
+        UsesForumSpace::getConnectionName insteadof \Chatom\Spaces\Models\Concerns\HasChatomKey;
+        UsesForumSpace::chatomIdStrategyKey insteadof \Chatom\Spaces\Models\Concerns\HasChatomKey;
     }
 
     protected string $forumTable = 'tag_groups';

@@ -15,7 +15,7 @@ final class TypedRegistrar implements Plugin
 {
     public function manifest(): PluginManifest
     {
-        return new PluginManifest('acme.typed', 'acme/typed');
+        return new PluginManifest('acme.typed');
     }
 
     public function register(PluginRegistrar $registrar): void

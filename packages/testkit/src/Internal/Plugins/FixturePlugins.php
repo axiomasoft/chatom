@@ -47,7 +47,7 @@ final class {{class}} implements \Chatom\Plugins\Contracts\Plugin
 {
     public function manifest(): \Chatom\Plugins\PluginManifest
     {
-        return new \Chatom\Plugins\PluginManifest({{id}}, 'chatom/test-fixtures');
+        return new \Chatom\Plugins\PluginManifest({{id}});
     }
 
     public function register(\Chatom\Plugins\PluginRegistrar $registrar): void

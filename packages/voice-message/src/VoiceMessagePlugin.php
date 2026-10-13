@@ -26,7 +26,7 @@ final class VoiceMessagePlugin implements Plugin
 
     public function manifest(): PluginManifest
     {
-        return new PluginManifest(id: self::ID, package: 'axiomasoft/chatom-voice-message');
+        return new PluginManifest(id: self::ID, resourceRoot: dirname(__DIR__).'/resources');
     }
 
     public function register(PluginRegistrar $registrar): void

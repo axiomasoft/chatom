@@ -15,6 +15,7 @@ use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\Contracts\Plugin;
+use Chatom\Plugins\Enums\DriverKind;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 
@@ -28,15 +29,15 @@ final class BroadcastingPlugin implements Plugin
 
     public function manifest(): PluginManifest
     {
-        return new PluginManifest(id: self::ID, package: 'axiomasoft/chatom-broadcasting');
+        return new PluginManifest(id: self::ID, resourceRoot: dirname(__DIR__).'/resources');
     }
 
     public function register(PluginRegistrar $registrar): void
     {
         $registrar
             ->config(...self::CONFIG_SECTIONS)
-            ->driver('broadcast', 'echo', EchoDriverFactory::class)
-            ->driver('broadcast', 'redis', RedisDriverFactory::class);
+            ->driver(DriverKind::Broadcast, 'echo', EchoDriverFactory::class)
+            ->driver(DriverKind::Broadcast, 'redis', RedisDriverFactory::class);
 
         foreach (self::stages() as $stage) {
             $registrar->stage($stage);

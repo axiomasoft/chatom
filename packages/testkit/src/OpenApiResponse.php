@@ -6,7 +6,7 @@ namespace Chatom\Testkit;
 
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
-use Composer\InstalledVersions;
+use Chatom\Http\Internal\Contract\ContractFiles;
 use Illuminate\Testing\TestResponse;
 use RuntimeException;
 use stdClass;
@@ -104,12 +104,9 @@ final class OpenApiResponse
             return;
         }
         self::$operations = [];
-        foreach (InstalledVersions::getInstalledPackages() as $package) {
-            $root = InstalledVersions::getInstallPath($package);
-            $path = $root.'/resources/contracts/openapi.json';
-
-            if ($root !== null && is_file($path)) {
-                self::addDocument($path);
+        foreach (ContractFiles::directories() as $directory) {
+            if (is_file($directory.'/openapi.json')) {
+                self::addDocument($directory.'/openapi.json');
             }
         }
     }

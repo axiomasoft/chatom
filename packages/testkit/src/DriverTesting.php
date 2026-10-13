@@ -7,6 +7,7 @@ namespace Chatom\Testkit;
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
 use Chatom\ChatManager;
+use Chatom\Plugins\Enums\DriverKind;
 use Chatom\Testkit\Internal\Plugins\FixtureDriverFactory;
 use Chatom\Testkit\Internal\Plugins\FixturePlugins;
 use Closure;
@@ -22,7 +23,7 @@ final class DriverTesting
     public static function register(Application $app, string $type, string $name, Closure $factory): void
     {
         $factoryClass = FixtureDriverFactory::forType($type);
-        FixturePlugins::add($app, __NAMESPACE__, [['driver', [$type, $name, $factoryClass]]], 'driver');
+        FixturePlugins::add($app, __NAMESPACE__, [['driver', [DriverKind::from($type), $name, $factoryClass]]], 'driver');
         $app->instance($factoryClass.':'.$name, $factory);
 
         if (! $app instanceof \Illuminate\Container\Container) {

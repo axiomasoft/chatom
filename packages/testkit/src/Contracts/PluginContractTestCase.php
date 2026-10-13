@@ -58,7 +58,7 @@ abstract class PluginContractTestCase extends PackageTestCase
         $manifest = (new $plugin)->manifest();
         $graph = $this->graph();
         self::assertContains($manifest->id, $graph->order);
-        self::assertSame($manifest->package, $graph->packages[$manifest->id]);
+        self::assertSame($manifest->resourceRoot, $graph->resourceRoot($manifest->id));
     }
 
     public function test_namespace_boundary(): void
