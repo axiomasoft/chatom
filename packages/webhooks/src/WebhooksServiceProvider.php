@@ -20,17 +20,29 @@ final class WebhooksServiceProvider extends ServiceProvider
 {
     public const array CONFIG_SECTIONS = WebhooksPlugin::CONFIG_SECTIONS;
 
+    /** Whether `chatom.modules` lists this module; an inactive module registers and boots nothing. */
+    private bool $active = false;
+
     public function register(): void
     {
+        $this->active = Plugins::module($this->app, WebhooksPlugin::class);
+
+        if (! $this->active) {
+            return;
+        }
+
         $this->mergeConfigFrom(__DIR__.'/../config/chatom-webhooks.php', 'chatom-webhooks');
         $this->app->bind(DnsResolver::class, SystemDnsResolver::class);
         $this->app->bindIf(WebhookSecretStore::class, EncryptedColumnSecretStore::class);
         $this->app->bind(WebhookEndpoints::class, WebhookEndpointsApi::class);
-        Plugins::add($this->app, WebhooksPlugin::class);
     }
 
     public function boot(): void
     {
+        if (! $this->active) {
+            return;
+        }
+
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
 
         if ($this->app->runningInConsole()) {

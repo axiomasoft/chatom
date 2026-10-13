@@ -39,7 +39,6 @@ final class WebhooksSection implements ConfigSection
         }
 
         return new WebhookDeliveryPolicy(
-            enabled: $config->bool('enabled', true, doc: 'Fan outbox events out to webhook endpoints.'),
             timeout: $timeout,
             leaseSeconds: $lease,
             maxAttempts: $config->int('max_attempts', 5, 1, 100, doc: 'Delivery attempts before a delivery is marked dead.'),

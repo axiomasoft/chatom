@@ -37,7 +37,7 @@ final class WebhooksSchemaComponent implements RetiresSteps, SchemaComponent
 
     public function appliesTo(SchemaSpace $space): bool
     {
-        return true;
+        return $space->feature('webhooks');
     }
 
     /** Pre-release step ids folded or renamed at the 1.0 schema freeze. */

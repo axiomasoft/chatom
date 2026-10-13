@@ -1023,6 +1023,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Configuration/Internal/Sections/ModulesSection.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Configuration/Internal/Sections/OperationsSection.php",
             "package": "core",
             "zone": "general"
@@ -1144,6 +1149,11 @@
         },
         {
             "path": "packages/core/src/Configuration/Internal/Settings/MigrationSettings.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Configuration/Internal/Settings/ModuleSettings.php",
             "package": "core",
             "zone": "general"
         },
@@ -2983,6 +2993,11 @@
         },
         {
             "path": "packages/core/src/Plugins/Internal/CompiledPluginGraph.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Plugins/Internal/ModuleActivation.php",
             "package": "core",
             "zone": "consistency"
         },

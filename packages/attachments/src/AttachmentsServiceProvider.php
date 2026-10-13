@@ -16,16 +16,28 @@ final class AttachmentsServiceProvider extends ServiceProvider
 {
     public const array CONFIG_SECTIONS = AttachmentsPlugin::CONFIG_SECTIONS;
 
+    /** Whether `chatom.modules` lists this module; an inactive module registers and boots nothing. */
+    private bool $active = false;
+
     public function register(): void
     {
+        $this->active = Plugins::module($this->app, AttachmentsPlugin::class);
+
+        if (! $this->active) {
+            return;
+        }
+
         $this->mergeConfigFrom(__DIR__.'/../config/chatom-attachments.php', 'chatom-attachments');
-        Plugins::add($this->app, AttachmentsPlugin::class);
 
         $this->app->bind(AttachmentStoreRepository::class, EloquentAttachmentStoreRepository::class);
     }
 
     public function boot(): void
     {
+        if (! $this->active) {
+            return;
+        }
+
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
 
         if ($this->app->runningInConsole()) {

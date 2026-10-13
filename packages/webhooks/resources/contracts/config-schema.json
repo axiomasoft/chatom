@@ -32,12 +32,6 @@
             "doc": "Named operator-managed private egress profiles; public is implicit and reserved."
         },
         {
-            "path": "chatom-webhooks.enabled",
-            "type": "bool",
-            "default": true,
-            "doc": "Fan outbox events out to webhook endpoints."
-        },
-        {
             "path": "chatom-webhooks.lease_seconds",
             "type": "int",
             "default": 40,

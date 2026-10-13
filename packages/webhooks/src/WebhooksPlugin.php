@@ -6,6 +6,7 @@ namespace Chatom\Webhooks;
 
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
+use Chatom\Capabilities\Data\CapabilityDefinition;
 use Chatom\Plugins\Contracts\Plugin;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
@@ -42,6 +43,7 @@ final class WebhooksPlugin implements Plugin
         $registrar
             ->config(...self::CONFIG_SECTIONS)
             ->schema(WebhooksSchemaComponent::class)
+            ->capability(new CapabilityDefinition('webhooks', defaultEnabled: true))
             ->spaceEntity('webhook_endpoint', 'WebhookEndpoint', WebhookStorageSection::MODEL_DEFAULTS['webhook_endpoint'])
             ->spaceEntity('webhook_delivery', 'WebhookDelivery', WebhookStorageSection::MODEL_DEFAULTS['webhook_delivery'])
             ->outboxConsumer(WebhookFanout::class)

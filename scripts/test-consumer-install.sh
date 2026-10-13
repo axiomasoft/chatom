@@ -115,6 +115,19 @@ profile_providers() {
   esac
 }
 
+# Plugin ids of the modules a profile installs: a module runs only when chatom.modules lists it (D8).
+profile_modules() {
+  local providers ids=()
+  providers="$(profile_providers "$1")"
+  [[ "$providers" == *'Attachments\AttachmentsServiceProvider'* ]] && ids+=("chatom.attachments")
+  [[ "$providers" == *'Forum\ForumServiceProvider'* ]] && ids+=("chatom.forum")
+  [[ "$providers" == *'Poll\PollServiceProvider'* ]] && ids+=("chatom.poll")
+  [[ "$providers" == *'VoiceMessage\VoiceMessageServiceProvider'* ]] && ids+=("chatom.voice-message")
+  [[ "$providers" == *'Webhooks\WebhooksServiceProvider'* ]] && ids+=("chatom.webhooks")
+  local IFS=,
+  echo "${ids[*]:-}"
+}
+
 write_receipt() {
   local row_file="$1"
   local app_dir="$2"
@@ -208,6 +221,9 @@ run_row() {
     cp "$SMOKE_SRC" ./smoke.php
 
     export CHATOM_SMOKE_PROVIDERS="$(profile_providers "$profile")"
+    # An installed module stays off until chatom.modules lists it; the artifact consumer lists the profile's modules.
+    export CHATOM_MODULES="$(profile_modules "$profile")"
+    printf '%s\n' '<?php' '' "return ['modules' => array_values(array_filter(explode(',', (string) env('CHATOM_MODULES', '')))), ];" > config/chatom.php
     php smoke.php > smoke-uncached.txt
     check_smoke_output smoke-uncached.txt
     php artisan optimize --no-interaction

@@ -44,6 +44,7 @@ use Chatom\Configuration\Internal\Sections\ExtraDataSection;
 use Chatom\Configuration\Internal\Sections\IdsSection;
 use Chatom\Configuration\Internal\Sections\MessagesSection;
 use Chatom\Configuration\Internal\Sections\MigrationsSection;
+use Chatom\Configuration\Internal\Sections\ModulesSection;
 use Chatom\Configuration\Internal\Sections\OperationsSection;
 use Chatom\Configuration\Internal\Sections\PaginationSection;
 use Chatom\Configuration\Internal\Sections\PluginsSection;
@@ -210,6 +211,7 @@ final class ChatomServiceProvider extends ServiceProvider
         ChannelTypesSection::class,
         OperationsSection::class,
         PluginsSection::class,
+        ModulesSection::class,
     ];
 
     public function register(): void

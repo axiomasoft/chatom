@@ -8,7 +8,6 @@ final readonly class WebhookDeliveryPolicy
 {
     /** @param non-empty-list<int> $backoff */
     public function __construct(
-        public bool $enabled,
         public int $timeout,
         public int $leaseSeconds,
         public int $maxAttempts,

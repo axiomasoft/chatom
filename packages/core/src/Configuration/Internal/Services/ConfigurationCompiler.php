@@ -105,7 +105,7 @@ final class ConfigurationCompiler
         if ($components === []) {
             $compiledSchema = new CompiledSchema(components: [], spaces: [], applicable: []);
         } else {
-            [$schemaSpaces, $problems] = SchemaSpaces::from($spaces->all(), $context->connectionPrefixes);
+            [$schemaSpaces, $problems] = SchemaSpaces::from($spaces->all(), $context->connectionPrefixes, $plugins->capabilityIds());
 
             if ($problems !== []) {
                 throw InvalidSchemaException::fromProblems($problems);

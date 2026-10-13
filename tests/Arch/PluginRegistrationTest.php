@@ -17,6 +17,11 @@ function foreignConfigWrites(string $root): array
             if ($file->getExtension() !== 'php' || str_starts_with($src, $root.'/packages/core/')) {
                 continue;
             }
+
+            // The test harness lists the modules a test application runs: the one chatom.* write outside core.
+            if ($file->getPathname() === $root.'/packages/testkit/src/PackageTestCase.php') {
+                continue;
+            }
             $code = (string) file_get_contents($file->getPathname());
 
             if (preg_match('/(->set\(|config\(\[|Config::set\()\s*[\'"]chatom\./', $code) === 1) {

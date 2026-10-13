@@ -45,6 +45,51 @@ abstract class PackageTestCase extends Orchestra
         return $this->chatomProviders();
     }
 
+    /**
+     * Module providers of the chatom packages and the plugin id each one offers. The providers a test case lists run
+     * only when `chatom.modules` names them, so the case switches on every module it installs.
+     */
+    private const array MODULE_PROVIDERS = [
+        'Chatom\\Attachments\\AttachmentsServiceProvider' => 'chatom.attachments',
+        'Chatom\\VoiceMessage\\VoiceMessageServiceProvider' => 'chatom.voice-message',
+        'Chatom\\Poll\\PollServiceProvider' => 'chatom.poll',
+        'Chatom\\Webhooks\\WebhooksServiceProvider' => 'chatom.webhooks',
+        'Chatom\\Forum\\ForumServiceProvider' => 'chatom.forum',
+    ];
+
+    /**
+     * Plugin ids of the modules this case runs: the module providers among the package providers.
+     *
+     * @param  list<class-string>  $providers
+     * @return list<string>
+     */
+    private function chatomModules(array $providers): array
+    {
+        $modules = [];
+
+        foreach ($providers as $provider) {
+            if (isset(self::MODULE_PROVIDERS[$provider])) {
+                $modules[] = self::MODULE_PROVIDERS[$provider];
+            }
+        }
+
+        return $modules;
+    }
+
+    /**
+     * Providers register right after the configuration loads, before defineEnvironment(): a module provider reads
+     * `chatom.modules` while registering, so the list is set here.
+     *
+     * @param  Application  $app
+     */
+    protected function resolveApplicationConfiguration($app): void
+    {
+        parent::resolveApplicationConfiguration($app); // @phpstan-ignore method.internal (the hook Testbench documents for early configuration)
+        /** @var list<class-string> $providers */
+        $providers = $this->getPackageProviders($app);
+        $app['config']->set('chatom.modules', $this->chatomModules($providers));
+    }
+
     /** @param Application $app */
     protected function defineEnvironment($app): void
     {

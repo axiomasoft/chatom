@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Illuminate\Contracts\Console\Kernel;
-use Orchestra\Testbench\Foundation\Application;
 
 require __DIR__.'/../vendor/autoload.php';
 
@@ -20,11 +19,7 @@ foreach (glob($root.'/packages/*/composer.json') ?: [] as $path) {
 $providers = array_values(array_unique($providers));
 sort($providers);
 
-$app = Application::create(options: ['extra' => [
-    'providers' => $providers,
-    'env' => ['APP_ENV=testing', 'DB_CONNECTION=sqlite', 'DB_DATABASE=:memory:'],
-    'dont-discover' => ['*'],
-]]);
+$app = (require __DIR__.'/all-modules-application.php')($providers);
 $app->make(Kernel::class)->bootstrap();
 $graph = $app->make(RuntimeDefinitions::class)->plugins;
 $owners = ['core' => $root.'/packages/core/resources', ...array_filter($graph->resourceRoots, is_string(...))];

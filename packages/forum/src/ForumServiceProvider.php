@@ -28,8 +28,17 @@ final class ForumServiceProvider extends ServiceProvider
 
     public const array CONFIG_SECTIONS = ForumPlugin::CONFIG_SECTIONS;
 
+    /** Whether `chatom.modules` lists this module; an inactive module registers and boots nothing. */
+    private bool $active = false;
+
     public function register(): void
     {
+        $this->active = Plugins::module($this->app, ForumPlugin::class);
+
+        if (! $this->active) {
+            return;
+        }
+
         $this->mergeConfigFrom(__DIR__.'/../config/chatom-forum.php', 'chatom-forum');
         // The schema component is built from the compiled sections (definitions compile before any container service).
         $this->app->bind(static function (Application $app, array $parameters): ForumSchemaComponent {
@@ -41,11 +50,14 @@ final class ForumServiceProvider extends ServiceProvider
 
             return new ForumSchemaComponent($sections->get(ForumSettings::class)->space);
         });
-        Plugins::add($this->app, ForumPlugin::class);
     }
 
     public function boot(): void
     {
+        if (! $this->active) {
+            return;
+        }
+
         if ($this->app->runningInConsole()) {
             $this->publishes([__DIR__.'/../config/chatom-forum.php' => config_path('chatom-forum.php')], 'chatom-forum-config');
         }

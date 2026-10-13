@@ -6,7 +6,6 @@ use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Events\EventFamily;
 use Chatom\Events\EventFamilyRegistry;
 use Illuminate\Contracts\Console\Kernel;
-use Orchestra\Testbench\Foundation\Application;
 
 require __DIR__.'/../vendor/autoload.php';
 
@@ -18,11 +17,7 @@ foreach (glob($root.'/packages/*/composer.json') ?: [] as $file) {
 }
 $providers = array_values(array_unique($providers));
 sort($providers);
-$app = Application::create(options: ['extra' => [
-    'providers' => $providers,
-    'env' => ['APP_ENV=testing', 'DB_CONNECTION=sqlite', 'DB_DATABASE=:memory:'],
-    'dont-discover' => ['*'],
-]]);
+$app = (require __DIR__.'/all-modules-application.php')($providers);
 $app->make(Kernel::class)->bootstrap();
 $families = $app->make(EventFamilyRegistry::class)->all();
 usort($families, static fn ($left, $right): int => strcmp($left->type(), $right->type()));

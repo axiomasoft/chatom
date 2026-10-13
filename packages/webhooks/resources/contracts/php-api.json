@@ -218,7 +218,6 @@
             ],
             "chatom-webhooks.disable_after_failures": 10,
             "chatom-webhooks.egress.profiles": [],
-            "chatom-webhooks.enabled": true,
             "chatom-webhooks.lease_seconds": 40,
             "chatom-webhooks.max_attempts": 5,
             "chatom-webhooks.max_body_bytes": 262144,

@@ -9,7 +9,6 @@ use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
-use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
 use Chatom\Webhooks\Internal\Support\StoredValue;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -18,7 +17,7 @@ use Illuminate\Support\Str;
 
 final class WebhookFanout implements OutboxConsumer
 {
-    public function __construct(private readonly WebhookDeliveryPolicy $policy, private readonly SpaceTransactions $transactions) {}
+    public function __construct(private readonly SpaceTransactions $transactions) {}
 
     public function key(): string
     {
@@ -27,9 +26,6 @@ final class WebhookFanout implements OutboxConsumer
 
     public function consume(Space $space, OutboxRecord $record): bool
     {
-        if (! $this->policy->enabled) {
-            return false;
-        }
         $eligible = $this->eligibleEndpoints(space: $space, event: $record->event);
         $deliveryIds = [];
         foreach ($eligible as $endpoint) {
