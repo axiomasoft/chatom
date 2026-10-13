@@ -99,6 +99,7 @@ Enum cases:
 
 - `Reactions = 'reactions'`
 - `Pins = 'pins'`
+- `Attachments = 'attachments'`
 - `ExtensionChildStorage = 'extension_child_storage'`
 
 ### `Chatom\Capabilities\Enums\CapabilityState` <Badge text="since 1.0" />
@@ -1142,6 +1143,7 @@ final readonly class
 
 Properties:
 
+- `readonly ?array $attachments`
 - `readonly string $body`
 - `readonly \Chatom\Channels\Data\ChannelId $channel`
 - `readonly ?string $clientMessageId`
@@ -1168,7 +1170,7 @@ Properties:
 
 Methods:
 
-- `__construct(\Chatom\Messages\Data\MessageId $id, \Chatom\Channels\Data\ChannelId $channel, \Chatom\Actors\Data\ActorRef $sender, \Chatom\Messages\Enums\MessageType $type, \Chatom\Messages\Enums\MessageStatus $status, \Chatom\Documents\Data\MessageDocument $content, string $body, bool $silent, ?\Chatom\Messages\Data\MessageId $replyTo, ?\Chatom\Messages\Data\MessageId $parent, array $reactions, ?string $clientMessageId, int $position, int $revision, ?array $extraData, array $nodes, array $contributions, array $extra, ?\DateTimeImmutable $editedAt, \DateTimeImmutable $createdAt, \DateTimeImmutable $updatedAt, ?array $reactionSummary = null, ?\Chatom\Actors\Enums\ActorKind $senderKind = null)`
+- `__construct(\Chatom\Messages\Data\MessageId $id, \Chatom\Channels\Data\ChannelId $channel, \Chatom\Actors\Data\ActorRef $sender, \Chatom\Messages\Enums\MessageType $type, \Chatom\Messages\Enums\MessageStatus $status, \Chatom\Documents\Data\MessageDocument $content, string $body, bool $silent, ?\Chatom\Messages\Data\MessageId $replyTo, ?\Chatom\Messages\Data\MessageId $parent, array $reactions, ?string $clientMessageId, int $position, int $revision, ?array $extraData, array $nodes, array $contributions, array $extra, ?\DateTimeImmutable $editedAt, \DateTimeImmutable $createdAt, \DateTimeImmutable $updatedAt, ?array $reactionSummary = null, ?\Chatom\Actors\Enums\ActorKind $senderKind = null, ?array $attachments = null)`
 
 ### `Chatom\Messages\Data\SendMessage` <Badge text="since 1.0" />
 
@@ -2128,6 +2130,35 @@ Methods:
 
 - `static forMessage(string $message, array $context = []): \self`
 
+### `Chatom\Storage\Data\FileReference` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly int $index`
+- `readonly \Chatom\Storage\Enums\MediaKind $kind`
+- `readonly array $meta`
+- `readonly ?string $name`
+- `readonly int $sizeBytes`
+- `readonly string $url`
+
+Methods:
+
+- `__construct(int $index, \Chatom\Storage\Enums\MediaKind $kind, string $url, int $sizeBytes, ?string $name = null, array $meta = [])`
+- `toArray(): array`
+
+### `Chatom\Storage\Enums\MediaKind` <Badge text="since 1.0" />
+
+enum
+
+Enum cases:
+
+- `Image = 'image'`
+- `Document = 'document'`
+- `Voice = 'voice'`
+- `Video = 'video'`
+
 ### `Chatom\Storage\Exceptions\StorageDriverUnavailableException` <Badge text="since 1.0" />
 
 final class
@@ -2857,6 +2888,22 @@ interface
 Methods:
 
 - `make(\Illuminate\Contracts\Container\Container $container, string $name): object`
+
+### `Chatom\Storage\Contracts\MediaProbe` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `probe(\Illuminate\Http\UploadedFile $file, \Chatom\Storage\Enums\MediaKind $kind, \Chatom\Storage\Data\MediaProbeResult $current): \Chatom\Storage\Data\MediaProbeResult`
+
+### `Chatom\Storage\Contracts\MessageFileSource` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `files(\Chatom\Spaces\Space $space, array $messageIds): array`
 
 ### `Chatom\Storage\Contracts\StorageDriver` <Badge text="since 1.0" />
 
@@ -4070,7 +4117,9 @@ Methods:
 - `driver(string $type, string $name, string $factory, bool $default = false): \self`
 - `eventFamily(\Chatom\Events\EventFamily $family): \self`
 - `healthCheck(string $check): \self`
+- `mediaProbe(\Chatom\Storage\Enums\MediaKind $kind, string $probe): \self`
 - `messageContributor(string $contributor): \self`
+- `messageFiles(string $source): \self`
 - `model(string $key, string $model): \self`
 - `node(\Chatom\Documents\NodeDefinition $node): \self`
 - `operation(\Chatom\Operations\Pipeline\OperationDefinition $operation): \self`
@@ -4324,6 +4373,19 @@ Methods:
 - `tables(array $map): \self`
 - `withoutMembers(): \self`
 
+### `Chatom\Storage\Data\MediaProbeResult` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly array $facts`
+
+Methods:
+
+- `__construct(array $facts = [])`
+- `with(string $key, bool|float|int|string|null $value): \self`
+
 ### `Chatom\Telemetry\Enums\MetricOperation` <Badge text="since 1.0" />
 
 enum
@@ -4462,14 +4524,6 @@ Methods:
 
 ## axiomasoft/chatom-attachments — Extension SPI (implement)
 
-### `Chatom\Attachments\Contracts\AttachmentProbe` <Badge text="since 1.0" />
-
-interface
-
-Methods:
-
-- `enrich(\Illuminate\Http\UploadedFile $file, \Chatom\Attachments\Enums\AttachmentType $type, array $meta): array`
-
 ### `Chatom\Attachments\Models\Attachment` <Badge text="since 1.0" />
 
 abstract class
@@ -4547,12 +4601,12 @@ Properties:
 - `readonly array $meta`
 - `readonly ?string $name`
 - `readonly int $sizeBytes`
-- `readonly \Chatom\Attachments\Enums\AttachmentType $type`
+- `readonly \Chatom\Storage\Enums\MediaKind $type`
 - `readonly string $url`
 
 Methods:
 
-- `__construct(\Chatom\Attachments\Enums\AttachmentType $type, string $url, int $sizeBytes, ?string $name = null, array $meta = [])`
+- `__construct(\Chatom\Storage\Enums\MediaKind $type, string $url, int $sizeBytes, ?string $name = null, array $meta = [])`
 - `static from(array $attributes): \self`
 
 ### `Chatom\Attachments\Data\ImageData` <Badge text="since 1.0" />
@@ -4573,17 +4627,6 @@ Methods:
 - `rules(): array`
 - `toArray(): array`
 
-### `Chatom\Attachments\Enums\AttachmentType` <Badge text="since 1.0" />
-
-enum
-
-Enum cases:
-
-- `Image = 'image'`
-- `Document = 'document'`
-- `Voice = 'voice'`
-- `Video = 'video'`
-
 ### `Chatom\Attachments\Enums\MediaState` <Badge text="since 1.0" />
 
 enum
@@ -4595,6 +4638,14 @@ Enum cases:
 - `Finalized = 'finalized'`
 - `Failed = 'failed'`
 - `Deleted = 'deleted'`
+
+### `Chatom\Attachments\Testing\StagedAttachment` <Badge text="since 1.0" />
+
+final class
+
+Methods:
+
+- `static forSend(\Chatom\Attachments\Data\AttachmentData $data, \Chatom\Actors\Contracts\Actor $sender, \Chatom\Channels\Models\Channel $channel, ?string $space = null): \Chatom\Attachments\Data\AttachmentData`
 
 ## axiomasoft/chatom-broadcasting — Extension SPI (call)
 
@@ -5111,14 +5162,6 @@ Methods:
 - `rollback(\Chatom\Spaces\Space $space): void`
 - `table(\Chatom\Spaces\Space $space, string $entity): void`
 
-### `Chatom\Testkit\StagedAttachment` <Badge text="since 1.0" />
-
-final class
-
-Methods:
-
-- `static forSend(\Chatom\Attachments\Data\AttachmentData $data, \Chatom\Actors\Contracts\Actor $sender, \Chatom\Channels\Models\Channel $channel, ?string $space = null): \Chatom\Attachments\Data\AttachmentData`
-
 ## axiomasoft/chatom-voice-message — Application API
 
 ### `Chatom\VoiceMessage\Enums\VoiceMessageErrorCode` <Badge text="since 1.0" />
@@ -5166,11 +5209,11 @@ Methods:
 - `rules(): array`
 - `toArray(): array`
 
-### `Chatom\VoiceMessage\Testing\FakeAttachmentProbe` <Badge text="since 1.0" />
+### `Chatom\VoiceMessage\Testing\FakeMediaProbe` <Badge text="since 1.0" />
 
 class
 
-Implements `Chatom\Attachments\Contracts\AttachmentProbe`.
+Implements `Chatom\Storage\Contracts\MediaProbe`.
 
 Constants:
 
@@ -5180,7 +5223,7 @@ Constants:
 
 Methods:
 
-- `enrich(\Illuminate\Http\UploadedFile $file, \Chatom\Attachments\Enums\AttachmentType $type, array $meta): array`
+- `probe(\Illuminate\Http\UploadedFile $file, \Chatom\Storage\Enums\MediaKind $kind, \Chatom\Storage\Data\MediaProbeResult $current): \Chatom\Storage\Data\MediaProbeResult`
 
 ## axiomasoft/chatom-voice-message — Extension SPI (call)
 

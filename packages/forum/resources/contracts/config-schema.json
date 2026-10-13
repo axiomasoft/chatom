@@ -28,6 +28,12 @@
             ]
         },
         {
+            "path": "chatom-forum.features",
+            "type": "array",
+            "default": [],
+            "doc": "Feature switches of the forum space over its defaults (reactions, threads, pins; attachments when a model is bound)."
+        },
+        {
             "path": "chatom-forum.forum_mode",
             "type": "enum",
             "default": "flat",
@@ -49,6 +55,12 @@
                 "flat",
                 "flat_with_reply_refs"
             ]
+        },
+        {
+            "path": "chatom-forum.models",
+            "type": "map<string,string>",
+            "default": [],
+            "doc": "Host models added to the forum space, keyed by entity (e.g. attachment => App\\Chatom\\Models\\ForumAttachment); scaffold them with chatom:make-space --entities-only."
         },
         {
             "path": "chatom-forum.moderation.content_limits.below_trust_level",

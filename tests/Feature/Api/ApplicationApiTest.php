@@ -9,7 +9,7 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
 use Chatom\Actors\Internal\Services\ActorRegistry;
 use Chatom\Attachments\Data\AttachmentData;
-use Chatom\Attachments\Enums\AttachmentType;
+use Chatom\Attachments\Testing\StagedAttachment;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Data\ChannelView;
 use Chatom\Channels\Data\CreateChannel;
@@ -30,6 +30,7 @@ use Chatom\Mentions\Data\ListMentions;
 use Chatom\Messages\Data\FindMessage;
 use Chatom\Messages\Data\MessageHistory;
 use Chatom\Messages\Data\MessageId;
+use Chatom\Messages\Data\MessageView;
 use Chatom\Messages\Data\SendMessage;
 use Chatom\Pins\Data\ListPins;
 use Chatom\Pins\Data\PinMessage;
@@ -45,9 +46,10 @@ use Chatom\Realtime\Data\StartTyping;
 use Chatom\Realtime\Data\TypingIn;
 use Chatom\Spaces\Data\FindSpace;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Storage\Data\FileReference;
+use Chatom\Storage\Enums\MediaKind;
 use Chatom\Support\Data\Page;
 use Chatom\Testkit\Internal\Actors\TestActor;
-use Chatom\Testkit\StagedAttachment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -195,7 +197,7 @@ it('includes attachment contributions in sent, found, and history message views'
     $actor = app(ActorDirectory::class)->resolve($owner);
     $channelModel = Channel::query()->findOrFail($channel->id->value);
     $attachment = StagedAttachment::forSend(new AttachmentData(
-        type: AttachmentType::Image,
+        type: MediaKind::Image,
         url: 'https://cdn.test/api-image.png',
         sizeBytes: 2048,
         name: 'api-image.png',
@@ -222,11 +224,13 @@ it('includes attachment contributions in sent, found, and history message views'
         'size_bytes' => 2048,
         'name' => 'api-image.png',
         'meta' => ['width' => 640],
+        'index' => 0,
     ]];
+    $files = static fn (MessageView $view): array => array_map(static fn (FileReference $file): array => $file->toArray(), $view->attachments ?? []);
 
-    expect($sent->message->contributions['attachments'])->toBe($expected)
-        ->and($found->contributions['attachments'])->toBe($expected)
-        ->and($history->items[1]->contributions['attachments'])->toBe($expected)
+    expect($files($sent->message))->toBe($expected)
+        ->and($files($found))->toBe($expected)
+        ->and($files($history->items[1]))->toBe($expected)
         ->and($attachmentQueries)->toHaveCount(1);
 });
 

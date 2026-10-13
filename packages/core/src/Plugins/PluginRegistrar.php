@@ -23,6 +23,9 @@ use Chatom\Retention\Contracts\RetentionPruner;
 use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Storage\Contracts\DriverFactory;
+use Chatom\Storage\Contracts\MediaProbe;
+use Chatom\Storage\Contracts\MessageFileSource;
+use Chatom\Storage\Enums\MediaKind;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
 
@@ -38,7 +41,7 @@ use Illuminate\Database\Eloquent\Model;
  * routes?: list<string>, commands?: list<class-string<Command>>, rebuilders?: list<class-string<ProjectionRebuilder>>,
  * healthChecks?: list<class-string<HealthCheck>>, pruners?: list<class-string<RetentionPruner>>,
  * purgeMembers?: list<class-string<MessagePurgeMember>>, outboxConsumers?: list<class-string<OutboxConsumer>>,
- * messageContributors?: list<class-string<MessageContributor>>, spaceEntities?: list<array{string, string, class-string<Model>}>,
+ * messageContributors?: list<class-string<MessageContributor>>, messageFiles?: list<class-string<MessageFileSource>>, mediaProbes?: list<array{string, class-string<MediaProbe>}>, spaceEntities?: list<array{string, string, class-string<Model>}>,
  * models?: list<array{string, class-string<Model>}>, agents?: list<AgentDefinition>, nodes?: list<NodeDefinition>,
  * eventFamilies?: list<EventFamily>, telemetryLabels?: list<array{string, list<string>}>
  * }
@@ -185,6 +188,31 @@ final class PluginRegistrar
     public function outboxConsumer(string $consumer): self
     {
         $this->declarations['outboxConsumers'][] = $consumer;
+
+        return $this;
+    }
+
+    /**
+     * The probe of the uploads of one MediaKind. At most one probe per kind: a second one is a compile error.
+     *
+     * @param  class-string<MediaProbe>  $probe
+     */
+    public function mediaProbe(MediaKind $kind, string $probe): self
+    {
+        $this->declarations['mediaProbes'][] = [$kind->value, $probe];
+
+        return $this;
+    }
+
+    /**
+     * The provider of the files of messages (`MessageView::$attachments`). At most one plugin may register it:
+     * a second provider is a compile error, the last one never wins.
+     *
+     * @param  class-string<MessageFileSource>  $source
+     */
+    public function messageFiles(string $source): self
+    {
+        $this->declarations['messageFiles'][] = $source;
 
         return $this;
     }

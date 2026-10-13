@@ -36,6 +36,9 @@ use Chatom\Schema\Internal\Components\AuditSchemaComponent;
 use Chatom\Schema\Internal\Components\CoreSchemaComponent;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Storage\Contracts\DriverFactory;
+use Chatom\Storage\Contracts\MediaProbe;
+use Chatom\Storage\Contracts\MessageFileSource;
+use Chatom\Storage\Enums\MediaKind;
 use Composer\InstalledVersions;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
@@ -79,6 +82,7 @@ final class PluginGraphCompiler
         'purgeMembers' => MessagePurgeMember::class,
         'outboxConsumers' => OutboxConsumer::class,
         'messageContributors' => MessageContributor::class,
+        'messageFiles' => MessageFileSource::class,
         'channelActions' => GrantableAction::class,
     ];
 
@@ -702,6 +706,8 @@ final class PluginGraphCompiler
             $nodeOwners[$core->slug] = 'core';
         }
         $drivers = $driverDefaults = $spaceEntities = $models = $eventFamilies = $telemetry = $packages = $databases = [];
+        $messageFiles = null;
+        $mediaProbes = $ownMediaProbes = $ownMessageFiles = [];
 
         foreach ($order as $id) {
             $node = $enabled[$id];
@@ -723,6 +729,40 @@ final class PluginGraphCompiler
                     if (class_exists($value)) {
                         $lists[$field][] = $value;
                     }
+                }
+            }
+
+            foreach ($declarations['mediaProbes'] ?? [] as [$kind, $probe]) {
+                if (MediaKind::tryFrom($kind) === null || ! is_subclass_of($probe, MediaProbe::class)) {
+                    $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} media probe {$kind}";
+
+                    continue;
+                }
+
+                // One probe per kind: a second claim, also from the same plugin, is a compile error; the last never wins.
+                if (isset($ownMediaProbes[$id][$kind])) {
+                    $this->problems[] = "PLUGIN_DUPLICATE_CONTRIBUTION media probe {$kind} ({$id}, {$id})";
+
+                    continue;
+                }
+                $ownMediaProbes[$id][$kind] = true;
+
+                if ($claim('media probe', $kind, $id)) {
+                    $mediaProbes[$kind] = $probe;
+                }
+            }
+
+            foreach ($declarations['messageFiles'] ?? [] as $source) {
+                // One provider of message files: a second claim, also from the same plugin, is a compile error.
+                if (isset($ownMessageFiles[$id])) {
+                    $this->problems[] = "PLUGIN_DUPLICATE_CONTRIBUTION message file provider ({$id}, {$id})";
+
+                    continue;
+                }
+                $ownMessageFiles[$id] = true;
+
+                if ($claim('message file provider', 'message-files', $id) && class_exists($source)) {
+                    $messageFiles = $source;
                 }
             }
 
@@ -863,6 +903,8 @@ final class PluginGraphCompiler
             purgeMembers: $lists['purgeMembers'],
             outboxConsumers: $lists['outboxConsumers'],
             messageContributors: $lists['messageContributors'],
+            messageFiles: $messageFiles,
+            mediaProbes: $mediaProbes,
             spaceEntities: $spaceEntities,
             models: $models,
             eventFamilies: $eventFamilies,

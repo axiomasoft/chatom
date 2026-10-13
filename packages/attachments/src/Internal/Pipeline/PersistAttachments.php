@@ -13,7 +13,6 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Pipeline\SentMessage;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
-use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Persists the attachment rows for the just-stored message. Runs
@@ -50,14 +49,5 @@ final readonly class PersistAttachments implements Stage
                 space: $data->space(),
             );
         }
-
-        if ($items === [] && $message->wasRecentlyCreated) {
-            // A message this run created without attachments has none: skip the query that would prove it.
-            $message->setRelation('attachments', new Collection);
-
-            return;
-        }
-
-        $message->load('attachments');
     }
 }

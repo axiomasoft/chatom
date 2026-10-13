@@ -12,6 +12,8 @@ use Chatom\Outbox\Contracts\OutboxConsumer;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
 use Chatom\Retention\Contracts\RetentionPruner;
 use Chatom\Spaces\Space;
+use Chatom\Storage\Contracts\MessageFileSource;
+use Chatom\Storage\Internal\MediaProbes;
 use Illuminate\Contracts\Container\Container;
 use LogicException;
 
@@ -43,6 +45,20 @@ final readonly class PluginContributions
         }
 
         return array_values(array_unique($relations));
+    }
+
+    /** The registered provider of message files, or null when no plugin provides files. */
+    public function messageFileSource(): ?MessageFileSource
+    {
+        $class = $this->graph()->messageFiles;
+
+        return $class === null ? null : $this->make([$class], MessageFileSource::class)[0] ?? null;
+    }
+
+    /** The probes plugins registered, one per MediaKind. */
+    public function mediaProbes(): MediaProbes
+    {
+        return new MediaProbes($this->container, $this->graph()->mediaProbes);
     }
 
     /** @return list<MessagePurgeMember> */

@@ -7,7 +7,7 @@
             "path": "chatom-attachments.allowed_types",
             "type": "list<string>",
             "default": [],
-            "doc": "Allow-list of AttachmentType values; empty allows every type.",
+            "doc": "Allow-list of MediaKind values; empty allows every type.",
             "allowed": [
                 "image",
                 "document",

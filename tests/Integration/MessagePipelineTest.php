@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Attachments\Data\AttachmentData;
-use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelTypeDefinition;
@@ -40,6 +39,7 @@ use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Internal\Models\OutboxMessage;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Storage\Enums\MediaKind;
 use Chatom\Testkit\PipelineTesting;
 use Chatom\Webhooks\Internal\Services\WebhookDispatcher;
 use Illuminate\Contracts\Pagination\CursorPaginator;
@@ -327,7 +327,7 @@ it('rejects an attachment over the configured size limit', function (): void {
         body: 'see attachment',
         contributions: ['attachments' => [
             new AttachmentData(
-                type: AttachmentType::Image,
+                type: MediaKind::Image,
                 url: 'https://example.test/big.png',
                 sizeBytes: 2048,
             ),

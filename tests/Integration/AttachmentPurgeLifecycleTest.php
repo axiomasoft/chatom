@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Channels\Models\Channel;
@@ -10,6 +9,7 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Storage\Contracts\StorageDriver;
+use Chatom\Storage\Enums\MediaKind;
 use Chatom\Testkit\DriverTesting;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
@@ -31,7 +31,7 @@ function purgeMessageWithAttachment(string $driver): Message
     ]);
     Attachment::query()->create([
         'message_id' => $message->getKey(),
-        'type' => AttachmentType::Document,
+        'type' => MediaKind::Document,
         'url' => 'memory://blob',
         'storage_key' => 'memory://blob',
         'storage_driver' => $driver,

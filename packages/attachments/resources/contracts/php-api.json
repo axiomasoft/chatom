@@ -39,15 +39,6 @@
                 "register": "register(): void"
             }
         },
-        "Chatom\\Attachments\\Contracts\\AttachmentProbe": {
-            "kind": "interface",
-            "layer": "spi",
-            "spiKind": "implement",
-            "since": "1.0",
-            "methods": {
-                "enrich": "enrich(\\Illuminate\\Http\\UploadedFile $file, \\Chatom\\Attachments\\Enums\\AttachmentType $type, array $meta): array"
-            }
-        },
         "Chatom\\Attachments\\Data\\AttachmentData": {
             "kind": "class",
             "layer": "spi",
@@ -61,11 +52,11 @@
                 "meta": "readonly array",
                 "name": "readonly ?string",
                 "sizeBytes": "readonly int",
-                "type": "readonly \\Chatom\\Attachments\\Enums\\AttachmentType",
+                "type": "readonly \\Chatom\\Storage\\Enums\\MediaKind",
                 "url": "readonly string"
             },
             "methods": {
-                "__construct": "__construct(\\Chatom\\Attachments\\Enums\\AttachmentType $type, string $url, int $sizeBytes, ?string $name = null, array $meta = [])",
+                "__construct": "__construct(\\Chatom\\Storage\\Enums\\MediaKind $type, string $url, int $sizeBytes, ?string $name = null, array $meta = [])",
                 "from": "static from(array $attributes): \\self"
             }
         },
@@ -90,18 +81,6 @@
                 "fromArray": "static fromArray(array $data): \\self",
                 "rules": "rules(): array",
                 "toArray": "toArray(): array"
-            }
-        },
-        "Chatom\\Attachments\\Enums\\AttachmentType": {
-            "kind": "enum",
-            "layer": "spi",
-            "spiKind": "call",
-            "since": "1.0",
-            "cases": {
-                "Image": "image",
-                "Document": "document",
-                "Voice": "voice",
-                "Video": "video"
             }
         },
         "Chatom\\Attachments\\Enums\\AttachmentsErrorCode": {
@@ -207,6 +186,18 @@
                 "on": "static on(mixed $connection = null): \\Illuminate\\Database\\Eloquent\\Builder",
                 "query": "static query(): \\Illuminate\\Database\\Eloquent\\Builder",
                 "usesGeneratedStringKey": "protected usesGeneratedStringKey(): bool"
+            }
+        },
+        "Chatom\\Attachments\\Testing\\StagedAttachment": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "methods": {
+                "forSend": "static forSend(\\Chatom\\Attachments\\Data\\AttachmentData $data, \\Chatom\\Actors\\Contracts\\Actor $sender, \\Chatom\\Channels\\Models\\Channel $channel, ?string $space = null): \\Chatom\\Attachments\\Data\\AttachmentData"
             }
         }
     },

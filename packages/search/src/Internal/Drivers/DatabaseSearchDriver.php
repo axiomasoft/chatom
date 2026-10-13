@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Search\Internal\Drivers;
 
-use Chatom\Capabilities\Contracts\Capabilities;
 use Chatom\Messages\Contracts\SearchDriver;
 use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
-use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Support\Collection;
 
 /**
@@ -34,10 +32,7 @@ use Illuminate\Support\Collection;
  */
 final readonly class DatabaseSearchDriver implements SearchDriver
 {
-    public function __construct(
-        private SpaceDefinitions $spaces,
-        private Capabilities $capabilities,
-    ) {}
+    public function __construct(private SpaceDefinitions $spaces) {}
 
     public function indexMessage(string $channelId, string $messageId, string $body, array $meta = []): void
     {
@@ -83,10 +78,6 @@ final readonly class DatabaseSearchDriver implements SearchDriver
             ->latest('created_at')
             ->orderByDesc($model->getKeyName())
             ->limit($limit);
-
-        if ($this->capabilities->enabled(SpaceId::from('default'), 'attachments')) {
-            $query->with('attachments');
-        }
 
         /** @var Collection<int, Message> $results */
         $results = $query->get();

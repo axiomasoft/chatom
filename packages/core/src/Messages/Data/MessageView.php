@@ -13,6 +13,7 @@ use Chatom\Documents\Data\ResolvedExtension;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Reactions\Data\ReactionView;
+use Chatom\Storage\Data\FileReference;
 use DateTimeImmutable;
 
 #[Api(since: '1.0')]
@@ -25,6 +26,7 @@ final readonly class MessageView
      * @param  array<string, mixed>  $contributions
      * @param  array<string, mixed>  $extra
      * @param  array<string, int|array{count?: int, me?: bool}>|null  $reactionSummary
+     * @param  list<FileReference>|null  $attachments  null = the message files capability is off or has no provider
      */
     public function __construct(
         public MessageId $id,
@@ -50,5 +52,6 @@ final readonly class MessageView
         public DateTimeImmutable $updatedAt,
         public ?array $reactionSummary = null,
         public ?ActorKind $senderKind = null,
+        public ?array $attachments = null,
     ) {}
 }

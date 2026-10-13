@@ -14,5 +14,6 @@ enum Capability: string
 {
     case Reactions = 'reactions';
     case Pins = 'pins';
+    case Attachments = 'attachments';
     case ExtensionChildStorage = 'extension_child_storage';
 }

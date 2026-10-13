@@ -5,25 +5,15 @@ declare(strict_types=1);
 namespace Chatom\Attachments\Internal\Plugin;
 
 use Chatom\Attachments\Data\AttachmentData;
-use Chatom\Attachments\Internal\Http\Resources\AttachmentResource;
-use Chatom\Attachments\Internal\Views\AttachmentViewMapper;
-use Chatom\Attachments\Models\Attachment;
-use Chatom\Capabilities\Contracts\Capabilities;
 use Chatom\Messages\Contracts\MessageContributor;
 use Chatom\Messages\Models\Message;
-use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\MissingValue;
 use TypeError;
 
 /** @internal */
 final readonly class AttachmentMessageContribution implements MessageContributor
 {
-    public function __construct(private Capabilities $capabilities) {}
-
     public function key(): string
     {
         return 'attachments';
@@ -74,37 +64,19 @@ final readonly class AttachmentMessageContribution implements MessageContributor
         return $items;
     }
 
+    /** The files of a message come from the core hydration through AttachmentFileSource, not from a relation. */
     public function eagerLoads(Space $space): array
     {
-        return $this->capabilities->enabled(SpaceId::from($space->getId()), 'attachments') ? ['attachments'] : [];
+        return [];
     }
 
     public function resourceFields(Message $message, Request $request): array
     {
-        return ['attachments' => AttachmentResource::collection($message->relationLoaded('attachments') ? $message->getRelation('attachments') : new MissingValue)];
+        return [];
     }
 
     public function viewFields(Message $message): array
     {
-        if (! $message->relationLoaded('attachments')) {
-            return [];
-        }
-
-        $attachments = $message->getRelation('attachments');
-
-        if (! $attachments instanceof Collection) {
-            throw new TypeError('Attachments relation must be an Eloquent collection.');
-        }
-
-        return ['attachments' => $attachments
-            ->map(static function (Model $attachment): array {
-                if (! $attachment instanceof Attachment) {
-                    throw new TypeError('Invalid attachment relation member.');
-                }
-
-                return AttachmentViewMapper::map($attachment);
-            })
-            ->values()
-            ->all()];
+        return [];
     }
 }

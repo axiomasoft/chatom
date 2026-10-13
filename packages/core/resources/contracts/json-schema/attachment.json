@@ -27,6 +27,11 @@
         "null"
       ]
     },
+    "index": {
+      "description": "Position in the message's ordered file list; present on files of a message, absent in an upload response.",
+      "type": "integer",
+      "minimum": 0
+    },
     "meta": {
       "anyOf": [
         {

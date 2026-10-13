@@ -9,6 +9,7 @@
  * changing it. Framework bindings (Vue/React) live in sibling packages.
  */
 
+import type { Attachment as WireAttachment } from "../generated/resources.js";
 import { ChatomClient, type ChatomClientOptions } from "./client.js";
 
 export { ChatomClient } from "./client.js";
@@ -180,3 +181,9 @@ export {
 } from "./plugins.js";
 
 export { KNOWN_EVENT_TYPES } from "../generated/events.js";
+
+/**
+ * A file of a message as the core hands it out: `type`, `url`, `size_bytes`, `name`, `meta` and the `index` of the file
+ * in the message's ordered list (a voice-message node points at it with `attachmentIndex`). A renderer slot takes this type.
+ */
+export type FileReference = WireAttachment;

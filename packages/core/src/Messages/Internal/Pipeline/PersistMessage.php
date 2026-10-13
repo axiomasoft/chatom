@@ -41,6 +41,11 @@ final readonly class PersistMessage implements Stage
         }
 
         $message = $this->store(data: $data);
+
+        // Files reach a message only through its send command: one without files has none, so reading it back asks no provider.
+        if (($data->contributions['attachments'] ?? []) === []) {
+            $this->views->markFileless($message);
+        }
         $context->put(new SentMessage($message));
         $eventId = 'message.created:'.Values::string($message->getKey());
         OutboxIntents::of($context)->add(

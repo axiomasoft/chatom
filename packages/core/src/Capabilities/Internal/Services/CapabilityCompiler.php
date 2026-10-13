@@ -70,6 +70,8 @@ final class CapabilityCompiler
                 config: $config,
             ),
             Capability::ExtensionChildStorage->value => self::extensionChildStorage(nodes: $nodes),
+            // The files of messages are core vocabulary; without a provider the capability is absent (a plugin definition decides it).
+            Capability::Attachments->value => self::evaluated(Capability::Attachments, $space, $config),
         ];
         $plugins = [];
         foreach ($definitions as $definition) {

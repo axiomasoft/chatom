@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Http\Requests;
 
+use Chatom\Capabilities\Enums\Capability;
+use Chatom\Capabilities\Enums\CapabilityState;
+use Chatom\Capabilities\Exceptions\CapabilityAbsentException;
 use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Http\Requests\ChatomFormRequest;
@@ -27,6 +30,19 @@ final class SendMessageRequest extends ChatomFormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    /**
+     * Files in the body need a provider of message files: without one the `attachments` capability is absent, which is
+     * its own error, not an unknown field.
+     */
+    protected function prepareForValidation(): void
+    {
+        $files = $this->input('attachments');
+
+        if ($files !== null && $files !== [] && resolve(PluginContributions::class)->messageFileSource() === null) {
+            throw new CapabilityAbsentException(Capability::Attachments, CapabilityState::Absent);
+        }
     }
 
     /**

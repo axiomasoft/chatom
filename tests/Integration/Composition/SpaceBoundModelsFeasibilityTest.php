@@ -168,7 +168,7 @@ it('keeps the space through newQuery, hydration, newInstance, relations, refresh
         ->and($related->getTable())->toBe($channels)
         ->and($related->getConnectionName())->toBe($connection);
 
-    $files = $loaded->attachments;
+    $files = $attachment::query()->where('message_id', $loaded->getKey())->get();
     expect($files)->toHaveCount(1)
         ->and($files->first())->toBeInstanceOf($attachment)
         ->and($files->first()->getTable())->toBe($attachments)
@@ -202,8 +202,8 @@ it('does not let one space see or change the rows of the other with the same ids
     AlphaMessage::query()->find(1)->update(['body' => 'alpha only']);
 
     expect(BetaMessage::query()->find(1)->body)->toBe('beta')
-        ->and(AlphaMessage::query()->find(1)->attachments->first()->name)->toBe('alpha')
-        ->and(BetaMessage::query()->find(1)->attachments->first()->name)->toBe('beta')
+        ->and(AlphaAttachment::query()->where('message_id', 1)->first()->name)->toBe('alpha')
+        ->and(BetaAttachment::query()->where('message_id', 1)->first()->name)->toBe('beta')
         ->and(Schema::connection('space_alpha')->hasTable('beta_posts'))->toBeFalse()
         ->and(Schema::connection('space_beta')->hasTable('alpha_chat_messages'))->toBeFalse();
 });
@@ -330,7 +330,7 @@ it('runs the forum with files through a host-scaffolded model and reports a miss
     ]);
     $host::query()->create(['message_id' => $message->getKey(), 'channel_id' => $channel->getKey(), 'type' => 'document', 'size_bytes' => 10, 'url' => 'https://files.example/a', 'name' => 'a']);
 
-    $files = $message->attachments;
+    $files = $host::query()->where('message_id', $message->getKey())->get();
     expect($files)->toHaveCount(1)
         ->and($files->first())->toBeInstanceOf($host)
         ->and(DB::table('chatom_forum_attachments')->count())->toBe(1)

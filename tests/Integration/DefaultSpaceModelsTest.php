@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\StorageSettings;
@@ -17,6 +16,7 @@ use Chatom\Outbox\Internal\Models\OutboxMessage;
 use Chatom\Pins\Models\Pin;
 use Chatom\Reactions\Models\Reaction;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Storage\Enums\MediaKind;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use Illuminate\Database\Eloquent\Model;
@@ -195,21 +195,21 @@ it('casts Message.type and Message.status to their enums', function (): void {
         ->and($message->status)->toBe(MessageStatus::Delivered);
 });
 
-it('casts Attachment.type to the AttachmentType enum', function (): void {
+it('casts Attachment.type to the MediaKind enum', function (): void {
     $channel = makeChannel();
     $message = makeMessage($channel);
 
     $attachment = Attachment::query()->create([
         'message_id' => $message->getKey(),
-        'type' => AttachmentType::Image,
+        'type' => MediaKind::Image,
         'url' => 'https://example.test/a.png',
         'size_bytes' => 1024,
     ]);
 
     $attachment->refresh();
 
-    expect($attachment->type)->toBeInstanceOf(AttachmentType::class)
-        ->and($attachment->type)->toBe(AttachmentType::Image);
+    expect($attachment->type)->toBeInstanceOf(MediaKind::class)
+        ->and($attachment->type)->toBe(MediaKind::Image);
 });
 
 // ---------------------------------------------------------------------------
@@ -239,7 +239,7 @@ it('round-trips the meta json array on Attachment', function (): void {
 
     $attachment = Attachment::query()->create([
         'message_id' => $message->getKey(),
-        'type' => AttachmentType::Document,
+        'type' => MediaKind::Document,
         'url' => 'https://example.test/doc.pdf',
         'size_bytes' => 2048,
         'meta' => ['pages' => 12, 'ocr' => true],
@@ -422,7 +422,7 @@ it('resolves ChannelMember belongsTo channel', function (): void {
         ->and($member->channel->getKey())->toBe($channel->getKey());
 });
 
-it('resolves Message belongsTo channel, hasMany reactions/attachments and the replyTo self-relation', function (): void {
+it('resolves Message belongsTo channel, hasMany reactions and the replyTo self-relation', function (): void {
     $channel = makeChannel();
 
     $root = makeMessage($channel);
@@ -437,7 +437,7 @@ it('resolves Message belongsTo channel, hasMany reactions/attachments and the re
 
     Attachment::query()->create([
         'message_id' => $root->getKey(),
-        'type' => AttachmentType::Image,
+        'type' => MediaKind::Image,
         'url' => 'https://example.test/a.png',
         'size_bytes' => 10,
     ]);
@@ -449,8 +449,7 @@ it('resolves Message belongsTo channel, hasMany reactions/attachments and the re
         ->and($root->channel->getKey())->toBe($channel->getKey())
         ->and($root->reactions)->toHaveCount(1)
         ->and($root->reactions->first())->toBeInstanceOf(Reaction::class)
-        ->and($root->attachments)->toHaveCount(1)
-        ->and($root->attachments->first())->toBeInstanceOf(Attachment::class)
+        ->and(Attachment::query()->where('message_id', $root->getKey())->get())->toHaveCount(1)
         ->and($reply->replyTo)->toBeInstanceOf(Message::class)
         ->and($reply->replyTo->getKey())->toBe($root->getKey());
 });

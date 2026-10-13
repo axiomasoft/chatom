@@ -6,7 +6,6 @@ namespace Chatom\Tests\Arch\Support;
 
 use BackedEnum;
 use Chatom\Attachments\Enums\AttachmentsErrorCode;
-use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Broadcasting\Internal\Drivers\LaravelEchoBroadcastDriver;
 use Chatom\Broadcasting\Internal\Drivers\RedisBroadcastDriver;
@@ -28,6 +27,7 @@ use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Internal\Enums\PositionSource;
 use Chatom\Schema\Internal\Data\PlannedStep;
 use Chatom\Spaces\Internal\Console\MakeSpaceCommand;
+use Chatom\Storage\Enums\MediaKind;
 use Chatom\VoiceMessage\Data\VoiceMessageData;
 use Chatom\VoiceMessage\Enums\VoiceMessageErrorCode;
 use Chatom\Webhooks\Enums\WebhookEvent;
@@ -300,7 +300,7 @@ final class IdentityExtractor
         sort($storage);
 
         return [
-            'attachments.type' => self::list(AttachmentType::class),
+            'attachments.type' => self::list(MediaKind::class),
             'attachments.state' => self::list(MediaState::class),
             'attachments.storage_driver' => $storage,
             'members.channel_role' => self::list(MemberRole::class),

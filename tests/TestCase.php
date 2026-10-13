@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Chatom\Tests;
 
 use Chatom\Attachments\AttachmentsServiceProvider;
-use Chatom\Attachments\Contracts\AttachmentProbe;
 use Chatom\Broadcasting\BroadcastingServiceProvider;
 use Chatom\ChatomServiceProvider;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
@@ -19,11 +18,13 @@ use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Data\SchemaPaths;
 use Chatom\Schema\Internal\Services\SchemaMigrationFiles;
 use Chatom\Search\SearchServiceProvider;
+use Chatom\Storage\Enums\MediaKind;
+use Chatom\Storage\Internal\MediaProbes;
 use Chatom\Testkit\Internal\Providers\TestActorProvider;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 use Chatom\Testkit\PackageTestCase;
 use Chatom\Tests\Support\Schema\MysqlBaseline;
-use Chatom\VoiceMessage\Testing\FakeAttachmentProbe;
+use Chatom\VoiceMessage\Testing\FakeMediaProbe;
 use Chatom\VoiceMessage\VoiceMessageServiceProvider;
 use Chatom\Webhooks\WebhooksServiceProvider;
 use Composer\Autoload\ClassLoader;
@@ -122,9 +123,8 @@ abstract class TestCase extends PackageTestCase
      *
      * VoiceMessageServiceProvider joins on the extension axis like PollServiceProvider: its
      * register() declares the chatom.voice-message node through the legacy bridge and binds
-     * a real AttachmentProbe (FfprobeAttachmentProbe) over core's Null default. It
-     * ships no migration; suites that upload voice re-bind FakeAttachmentProbe so no
-     * ffprobe binary is needed.
+     * the real MediaProbe (FfprobeMediaProbe) of MediaKind::Voice. It ships no migration;
+     * the harness resolves FakeMediaProbe for voice-message uploads so no ffprobe binary is needed.
      *
      * @param  Application  $app
      * @return array<int, class-string>
@@ -173,12 +173,11 @@ abstract class TestCase extends PackageTestCase
             }
         });
 
-        // VoiceMessageServiceProvider binds the real FfprobeAttachmentProbe app-wide, which
-        // would need an ffprobe binary (and real audio bytes) to run. The suite has
-        // neither, so swap in the deterministic FakeAttachmentProbe: a Voice upload
-        // gets a canned duration_ms and any other type passes through untouched —
-        // keeping the whole suite (including the core attachment path) hermetic.
-        $app->bind(AttachmentProbe::class, FakeAttachmentProbe::class);
+        // The voice-message plugin registers the real FfprobeMediaProbe for MediaKind::Voice, which would need an
+        // ffprobe binary (and real audio bytes) to run. The suite has neither, so the probe registry resolves the
+        // deterministic FakeMediaProbe instead: a Voice upload gets a canned duration_ms and any other kind passes
+        // through untouched — keeping the whole suite (including the core attachment path) hermetic.
+        $app->bind(MediaProbes::class, static fn (Application $app): MediaProbes => new MediaProbes($app, [MediaKind::Voice->value => FakeMediaProbe::class]));
     }
 
     /**

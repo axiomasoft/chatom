@@ -109,6 +109,23 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   (`CAP-ATT-001`). Rows in `chatom_forum_attachments` are not touched, but until a model is bound a forum post that still
   has such rows cannot be purged (`attachment_purge_blocked`) and `chatom:attachments:sweep` skips the forum space. New config keys `chatom-forum.models` and
   `chatom-forum.features`; new option `chatom:make-space --entities-only`.
+- **core, attachments:** **Breaking:** the files of a message are core vocabulary. `Chatom\Storage\Enums\MediaKind`
+  (`image`, `document`, `voice`, `video`; the stored `attachments.type` values are unchanged) replaces
+  `Chatom\Attachments\Enums\AttachmentType`, `Chatom\Storage\Data\FileReference` and
+  `Chatom\Storage\Contracts\MessageFileSource` are new, `Capability::Attachments` is a core case, and
+  `PluginRegistrar::messageFiles()` registers the one provider of message files (a second one is a compile error).
+  `MessageView::$attachments` is `list<FileReference>|null` (`null` while the capability is off or no plugin provides
+  files); the attachments module provides it with `AttachmentFileSource`. The dynamic relation `Message::attachments`
+  is gone: read files from `MessageView::$attachments` (it replaces `MessageView::$contributions['attachments']`), or query the space's attachment model. The wire `attachments` items keep
+  `type`, `url`, `size_bytes`, `name`, `meta` and gain `index`. A message with `attachments` and no provider fails with
+  `CapabilityAbsentException` (capability `attachments`).
+- **core, attachments, voice-message, testkit:** **Breaking:** upload probing is per kind. `Chatom\Storage\Contracts\MediaProbe`
+  and `MediaProbeResult` are new and `PluginRegistrar::mediaProbe(MediaKind, class)` registers the one probe of a kind
+  (a second one is a compile error, the last never wins). `Chatom\Attachments\Contracts\AttachmentProbe` and
+  `NullAttachmentProbe` are removed; `AttachmentData::$type` is a `MediaKind`. voice-message registers
+  `FfprobeMediaProbe` for `MediaKind::Voice` (was `FfprobeAttachmentProbe`; `Testing\FakeAttachmentProbe` is now
+  `Testing\FakeMediaProbe`) and no longer requires the attachments plugin. `Chatom\Testkit\StagedAttachment` moved to
+  `Chatom\Attachments\Testing\StagedAttachment`; testkit no longer suggests the attachments package.
 
 ### Security
 

@@ -26,6 +26,23 @@ function coreCompanionResidueReaderRenames(): array
     ];
 }
 
+/** Core owns the file vocabulary of a message: these files may name attachments, the `webhook` term stays residue. */
+function coreCompanionResidueFileVocabulary(): array
+{
+    return [
+        'packages/core/src/Capabilities/Enums/Capability.php',
+        'packages/core/src/Capabilities/Internal/Services/CapabilityCompiler.php',
+        'packages/core/src/Messages/Data/MessageView.php',
+        'packages/core/src/Messages/Http/Resources/MessageResource.php',
+        'packages/core/src/Messages/Internal/Http/Requests/SendMessageRequest.php',
+        'packages/core/src/Messages/Internal/Pipeline/PersistMessage.php',
+        'packages/core/src/Messages/Internal/Views/MessageViewMapper.php',
+        'packages/core/src/Plugins/PluginRegistrar.php',
+        'packages/core/src/Storage/Contracts/MessageFileSource.php',
+        'packages/core/src/Storage/Enums/MediaKind.php',
+    ];
+}
+
 /** @return list<string> */
 function coreCompanionResidueProblems(string $root, string $manifest, ?string $base = null): array
 {
@@ -50,7 +67,7 @@ function coreCompanionResidueProblems(string $root, string $manifest, ?string $b
         }
         $path = substr($file->getPathname(), strlen($root) + 1);
         foreach (file($file->getPathname(), FILE_IGNORE_NEW_LINES) ?: [] as $number => $line) {
-            if (preg_match('/attachment|webhook/i', $line) !== 1) {
+            if (preg_match(in_array($path, coreCompanionResidueFileVocabulary(), true) ? '/webhook/i' : '/attachment|webhook/i', $line) !== 1) {
                 continue;
             }
             $matched = false;

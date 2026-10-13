@@ -47,10 +47,8 @@ final class AttachmentPurgeMember implements MessagePurgeMember
             return;
         }
 
-        $message->loadMissing('attachments');
-
         /** @var Collection<int,Attachment> $items */
-        $items = $message->getRelation('attachments');
+        $items = $attachmentModel::query()->where('message_id', $message->getKey())->get();
         foreach ($items as $attachment) {
             if ($attachment->state !== MediaState::Deleted) {
                 $locator = (! in_array($attachment->storage_key, [null, '', '0'], true) ? $attachment->storage_key : null) ?? $attachment->url;

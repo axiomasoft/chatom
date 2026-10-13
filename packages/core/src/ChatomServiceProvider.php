@@ -90,6 +90,7 @@ use Chatom\Messages\Internal\Persistence\EloquentRecoveryReader;
 use Chatom\Messages\Internal\Services\MessagesApi;
 use Chatom\Messages\Internal\Services\RepositoryMessageLookup;
 use Chatom\Messages\Internal\Services\RepositoryMessageTransitions;
+use Chatom\Messages\Internal\Views\FilelessMessages;
 use Chatom\Messages\Models\Message;
 use Chatom\Notifications\Contracts\PushDriver;
 use Chatom\Operations\Contracts\Operations;
@@ -148,6 +149,8 @@ use Chatom\Spaces\Internal\Services\ConnectionSpaceTransactions;
 use Chatom\Spaces\Internal\Services\RegistrySpaceDefinitions;
 use Chatom\Spaces\Internal\Services\SpacesApi;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Storage\Contracts\MediaProbe;
+use Chatom\Storage\Internal\MediaProbes;
 use Chatom\Support\Internal\Values;
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\ProjectionCode;
@@ -327,6 +330,9 @@ final class ChatomServiceProvider extends ServiceProvider
             ...$app->make(RuntimeDefinitions::class)->plugins->eventFamilies,
         ]));
         $this->app->bind(PluginContributions::class, static fn (Application $app): PluginContributions => new PluginContributions($app));
+        $this->app->bind(MediaProbes::class, static fn (Application $app): MediaProbes => $app->make(PluginContributions::class)->mediaProbes());
+        $this->app->singleton(FilelessMessages::class);
+        $this->app->bind(MediaProbe::class, static fn (Application $app): MediaProbe => $app->make(MediaProbes::class));
         // One registry per definitions snapshot, like every settings object: resetting the snapshot resets it.
         $this->app->bind(static function (Application $app): NodeRegistry {
             /** @var WeakMap<RuntimeDefinitions, NodeRegistry> $registries */

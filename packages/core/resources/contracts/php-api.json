@@ -454,6 +454,7 @@
             "cases": {
                 "Reactions": "reactions",
                 "Pins": "pins",
+                "Attachments": "attachments",
                 "ExtensionChildStorage": "extension_child_storage"
             }
         },
@@ -2693,6 +2694,7 @@
                 "readonly"
             ],
             "properties": {
+                "attachments": "readonly ?array",
                 "body": "readonly string",
                 "channel": "readonly \\Chatom\\Channels\\Data\\ChannelId",
                 "clientMessageId": "readonly ?string",
@@ -2718,7 +2720,7 @@
                 "updatedAt": "readonly \\DateTimeImmutable"
             },
             "methods": {
-                "__construct": "__construct(\\Chatom\\Messages\\Data\\MessageId $id, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $sender, \\Chatom\\Messages\\Enums\\MessageType $type, \\Chatom\\Messages\\Enums\\MessageStatus $status, \\Chatom\\Documents\\Data\\MessageDocument $content, string $body, bool $silent, ?\\Chatom\\Messages\\Data\\MessageId $replyTo, ?\\Chatom\\Messages\\Data\\MessageId $parent, array $reactions, ?string $clientMessageId, int $position, int $revision, ?array $extraData, array $nodes, array $contributions, array $extra, ?\\DateTimeImmutable $editedAt, \\DateTimeImmutable $createdAt, \\DateTimeImmutable $updatedAt, ?array $reactionSummary = null, ?\\Chatom\\Actors\\Enums\\ActorKind $senderKind = null)"
+                "__construct": "__construct(\\Chatom\\Messages\\Data\\MessageId $id, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $sender, \\Chatom\\Messages\\Enums\\MessageType $type, \\Chatom\\Messages\\Enums\\MessageStatus $status, \\Chatom\\Documents\\Data\\MessageDocument $content, string $body, bool $silent, ?\\Chatom\\Messages\\Data\\MessageId $replyTo, ?\\Chatom\\Messages\\Data\\MessageId $parent, array $reactions, ?string $clientMessageId, int $position, int $revision, ?array $extraData, array $nodes, array $contributions, array $extra, ?\\DateTimeImmutable $editedAt, \\DateTimeImmutable $createdAt, \\DateTimeImmutable $updatedAt, ?array $reactionSummary = null, ?\\Chatom\\Actors\\Enums\\ActorKind $senderKind = null, ?array $attachments = null)"
             }
         },
         "Chatom\\Messages\\Data\\SendMessage": {
@@ -3908,7 +3910,9 @@
                 "driver": "driver(string $type, string $name, string $factory, bool $default = false): \\self",
                 "eventFamily": "eventFamily(\\Chatom\\Events\\EventFamily $family): \\self",
                 "healthCheck": "healthCheck(string $check): \\self",
+                "mediaProbe": "mediaProbe(\\Chatom\\Storage\\Enums\\MediaKind $kind, string $probe): \\self",
                 "messageContributor": "messageContributor(string $contributor): \\self",
+                "messageFiles": "messageFiles(string $source): \\self",
                 "model": "model(string $key, string $model): \\self",
                 "node": "node(\\Chatom\\Documents\\NodeDefinition $node): \\self",
                 "operation": "operation(\\Chatom\\Operations\\Pipeline\\OperationDefinition $operation): \\self",
@@ -5056,6 +5060,24 @@
                 "make": "make(\\Illuminate\\Contracts\\Container\\Container $container, string $name): object"
             }
         },
+        "Chatom\\Storage\\Contracts\\MediaProbe": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "probe": "probe(\\Illuminate\\Http\\UploadedFile $file, \\Chatom\\Storage\\Enums\\MediaKind $kind, \\Chatom\\Storage\\Data\\MediaProbeResult $current): \\Chatom\\Storage\\Data\\MediaProbeResult"
+            }
+        },
+        "Chatom\\Storage\\Contracts\\MessageFileSource": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "files": "files(\\Chatom\\Spaces\\Space $space, array $messageIds): array"
+            }
+        },
         "Chatom\\Storage\\Contracts\\StorageDriver": {
             "kind": "interface",
             "layer": "spi",
@@ -5065,6 +5087,55 @@
                 "delete": "delete(string $url): bool",
                 "store": "store(\\Illuminate\\Http\\UploadedFile $file, string $path): string",
                 "temporaryUrl": "temporaryUrl(string $url, int $ttlSeconds = 3600): string"
+            }
+        },
+        "Chatom\\Storage\\Data\\FileReference": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "index": "readonly int",
+                "kind": "readonly \\Chatom\\Storage\\Enums\\MediaKind",
+                "meta": "readonly array",
+                "name": "readonly ?string",
+                "sizeBytes": "readonly int",
+                "url": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(int $index, \\Chatom\\Storage\\Enums\\MediaKind $kind, string $url, int $sizeBytes, ?string $name = null, array $meta = [])",
+                "toArray": "toArray(): array"
+            }
+        },
+        "Chatom\\Storage\\Data\\MediaProbeResult": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "facts": "readonly array"
+            },
+            "methods": {
+                "__construct": "__construct(array $facts = [])",
+                "with": "with(string $key, bool|float|int|string|null $value): \\self"
+            }
+        },
+        "Chatom\\Storage\\Enums\\MediaKind": {
+            "kind": "enum",
+            "layer": "api",
+            "since": "1.0",
+            "cases": {
+                "Image": "image",
+                "Document": "document",
+                "Voice": "voice",
+                "Video": "video"
             }
         },
         "Chatom\\Storage\\Exceptions\\StorageDriverUnavailableException": {

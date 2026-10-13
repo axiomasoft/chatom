@@ -67,9 +67,19 @@ namespace Acme\A {
     use Chatom\Channels\Contracts\GrantableAction;
     use Chatom\Operations\Pipeline\OperationContext;
     use Chatom\Operations\Pipeline\Stage;
+    use Chatom\Spaces\Space;
+    use Chatom\Storage\Contracts\MessageFileSource;
     use Chatom\Tests\Unit\Plugins\Support\FixturePlugin;
 
     final class APlugin extends FixturePlugin {}
+
+    final class FileSource implements MessageFileSource
+    {
+        public function files(Space $space, array $messageIds): array
+        {
+            return [];
+        }
+    }
 
     enum Actions: string implements GrantableAction
     {
@@ -91,9 +101,19 @@ namespace Acme\B {
     use Chatom\Channels\Contracts\GrantableAction;
     use Chatom\Operations\Pipeline\OperationContext;
     use Chatom\Operations\Pipeline\Stage;
+    use Chatom\Spaces\Space;
+    use Chatom\Storage\Contracts\MessageFileSource;
     use Chatom\Tests\Unit\Plugins\Support\FixturePlugin;
 
     final class BPlugin extends FixturePlugin {}
+
+    final class FileSource implements MessageFileSource
+    {
+        public function files(Space $space, array $messageIds): array
+        {
+            return [];
+        }
+    }
 
     enum Actions: string implements GrantableAction
     {

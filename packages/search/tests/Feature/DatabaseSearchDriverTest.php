@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Chatom\Capabilities\Contracts\Capabilities;
 use Chatom\Channels\Models\Channel;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
@@ -23,10 +22,7 @@ uses(RefreshDatabase::class);
 
 function searchDriver(): DatabaseSearchDriver
 {
-    return new DatabaseSearchDriver(
-        spaces: app(SpaceDefinitions::class),
-        capabilities: app(Capabilities::class),
-    );
+    return new DatabaseSearchDriver(spaces: app(SpaceDefinitions::class));
 }
 
 function searchChannel(): Channel

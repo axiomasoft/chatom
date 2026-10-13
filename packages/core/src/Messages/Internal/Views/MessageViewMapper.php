@@ -9,6 +9,8 @@ use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
 use Chatom\Actors\Exceptions\UnknownActorTypeException;
+use Chatom\Capabilities\Contracts\Capabilities;
+use Chatom\Capabilities\Enums\Capability;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Data\ResolvedExtension;
@@ -19,7 +21,9 @@ use Chatom\Messages\Internal\MessageExtensionResolver;
 use Chatom\Messages\Models\Message;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Reactions\Internal\Views\ReactionViewMapper;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
+use Chatom\Storage\Data\FileReference;
 use Chatom\Support\Internal\Values;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -27,11 +31,22 @@ use Illuminate\Database\Eloquent\Collection;
 
 final readonly class MessageViewMapper
 {
+    /** Set on a message whose content a replay frame withheld: its files are not read back either. */
+    public const string WITHHELD_RELATION = 'chatom_withheld';
+
     public function __construct(
         private ReactionViewMapper $reactions,
         private MessageExtensionResolver $nodes,
         private ActorDirectory $actors,
+        private Capabilities $capabilities,
+        private FilelessMessages $fileless,
     ) {}
+
+    /** A message this run created without files in its command has none, so reading it back asks no provider. */
+    public function markFileless(Message $message): void
+    {
+        $this->fileless->mark($message);
+    }
 
     /** @param list<ResolvedExtension>|null $resolvedNodes */
     public function map(Message $message, Space $space, ?array $resolvedNodes = null, bool $loadContributions = true): MessageView
@@ -46,14 +61,16 @@ final readonly class MessageViewMapper
             message: $message,
             nodes: $resolvedNodes ?? $this->nodes->resolve(message: $message, space: $space->getId()),
             contributors: $plugins->messageContributors(),
+            files: $loadContributions ? $this->files($space, [$message]) : null,
         );
     }
 
     /**
      * @param  list<ResolvedExtension>  $nodes
      * @param  list<MessageContributor>  $contributors
+     * @param  array<string, list<FileReference>>|null  $files  null = no files capability or provider for the space
      */
-    private function view(Message $message, array $nodes, array $contributors): MessageView
+    private function view(Message $message, array $nodes, array $contributors, ?array $files): MessageView
     {
         $content = $message->content;
         $summary = $this->reactionSummary($message->reaction_summary);
@@ -83,6 +100,7 @@ final readonly class MessageViewMapper
             updatedAt: $this->date($message->getAttribute('updated_at')) ?? new DateTimeImmutable('@0'),
             reactionSummary: is_array($summary) ? $summary : null,
             senderKind: $this->senderKind($sender),
+            attachments: $files === null ? null : ($files[Values::string($message->getKey())] ?? []),
         );
     }
 
@@ -111,13 +129,45 @@ final readonly class MessageViewMapper
         }
         $nodes = $this->nodes->resolveMany(messages: $messages, space: $space->getId());
         $contributors = $plugins->messageContributors();
+        // One provider call per space and page, never one per message.
+        $files = $loadContributions ? $this->files($space, array_values($messages)) : null;
         $views = [];
         foreach ($messages as $message) {
             $id = Values::string($message->getKey());
-            $views[$id] = $this->view(message: $message, nodes: $nodes[$id] ?? [], contributors: $contributors);
+            $views[$id] = $this->view(message: $message, nodes: $nodes[$id] ?? [], contributors: $contributors, files: $files);
         }
 
         return $views;
+    }
+
+    /**
+     * The files of the messages from the registered provider, or null when the space has no files capability or no
+     * plugin provides files. A withheld message and one created without files are not asked.
+     *
+     * @param  list<Message>  $messages
+     * @return array<string, list<FileReference>>|null
+     */
+    private function files(Space $space, array $messages): ?array
+    {
+        $source = resolve(PluginContributions::class)->messageFileSource();
+
+        if ($source === null || ! $this->capabilities->enabled(SpaceId::from($space->getId()), Capability::Attachments)) {
+            return null;
+        }
+        $ids = [];
+
+        foreach ($messages as $message) {
+            if (! $this->withheld($message) && ! $this->fileless->has($message)) {
+                $ids[] = Values::string($message->getKey());
+            }
+        }
+
+        return $ids === [] ? [] : $source->files($space, $ids);
+    }
+
+    private function withheld(Message $message): bool
+    {
+        return $message->relationLoaded(self::WITHHELD_RELATION);
     }
 
     private function id(mixed $value): ?MessageId

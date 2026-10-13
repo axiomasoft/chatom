@@ -13,7 +13,6 @@ declare(strict_types=1);
 return [
     'reads' => [
         // Model, relation and storage definitions: no row is read here.
-        'Chatom\\Attachments\\AttachmentsServiceProvider::register' => 'model: defines the attachments relation of Message',
         'Chatom\\Attachments\\Models\\Attachment::message' => 'model: relation definition',
         'Chatom\\Messages\\Models\\Message::configuredModelClass' => 'model: resolves the configured model class',
         'Chatom\\Messages\\Models\\Message::getTable' => 'model: resolves the space table name',

@@ -9,6 +9,7 @@ use Chatom\Documents\Internal\Http\Resources\ExtensionResource;
 use Chatom\Http\Internal\Resources\Concerns\SendsRevisionTag;
 use Chatom\Http\Resources\Concerns\CollectsCursorPages;
 use Chatom\Messages\Data\MessageView;
+use Chatom\Storage\Data\FileReference;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -60,6 +61,7 @@ final class MessageResource extends JsonResource
             'status' => $view->status->value,
             'content' => $view->content->toArray(),
             ...$view->contributions,
+            ...($view->attachments === null ? [] : ['attachments' => array_map(static fn (FileReference $file): array => $file->toArray(), $view->attachments)]),
             'sender_kind' => $view->senderKind?->value,
             'nodes' => ExtensionResource::collection($view->nodes),
             'body' => $view->body,

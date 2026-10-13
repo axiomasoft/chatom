@@ -6,7 +6,6 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Attachments\Data\AttachmentData;
-use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Channels\Models\Channel;
@@ -21,8 +20,9 @@ use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Internal\ScopeResolver;
+use Chatom\Storage\Enums\MediaKind;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
-use Chatom\VoiceMessage\Testing\FakeAttachmentProbe;
+use Chatom\VoiceMessage\Testing\FakeMediaProbe;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -37,7 +37,7 @@ use Illuminate\Support\Facades\DB;
  *
  * Runs on the default-space SQLite schema with the Null broadcast driver, exactly
  * like SendContentDocumentTest / SendExtensionContentTest. The harness binds
- * FakeAttachmentProbe (canned duration_ms 18342) app-wide.
+ * FakeMediaProbe (canned duration_ms 18342) app-wide.
  */
 uses(RefreshDatabase::class);
 
@@ -159,7 +159,6 @@ function attachStaged(AttachmentData $data, Actor $sender, Channel $channel): At
 function attachReadBack(Message $message): array
 {
     $fresh = $message->fresh();
-    $fresh->load('attachments');
 
     // Resolve through the resource's JSON response so nested resource collections
     // (attachments[], nodes[]) are fully materialised into arrays — a raw
@@ -184,7 +183,7 @@ it('persists one attachment row per AttachmentData linked by message_id', functi
         body: 'with a file',
         contributions: ['attachments' => [
             attachStaged(new AttachmentData(
-                type: AttachmentType::Image,
+                type: MediaKind::Image,
                 url: 'https://cdn.test/p.jpg',
                 sizeBytes: 2048,
                 name: 'p.jpg',
@@ -201,7 +200,7 @@ it('persists one attachment row per AttachmentData linked by message_id', functi
 
     $row = $rows->first();
 
-    expect($row->type)->toBe(AttachmentType::Image)
+    expect($row->type)->toBe(MediaKind::Image)
         ->and($row->url)->toBe('https://cdn.test/p.jpg')
         ->and($row->size_bytes)->toBe(2048)
         ->and($row->name)->toBe('p.jpg')
@@ -218,13 +217,13 @@ it('persists two attachments preserving order (index 0/1 map to the right rows)'
         body: 'two files',
         contributions: ['attachments' => [
             attachStaged(new AttachmentData(
-                type: AttachmentType::Image,
+                type: MediaKind::Image,
                 url: 'https://cdn.test/first.jpg',
                 sizeBytes: 1024,
                 name: 'first.jpg',
             ), $sender, $channel),
             attachStaged(new AttachmentData(
-                type: AttachmentType::Document,
+                type: MediaKind::Document,
                 url: 'https://cdn.test/second.pdf',
                 sizeBytes: 4096,
                 name: 'second.pdf',
@@ -234,13 +233,13 @@ it('persists two attachments preserving order (index 0/1 map to the right rows)'
 
     // Order preserved: the message's HasMany (insertion order on the auto id) maps
     // index 0 -> first.jpg, index 1 -> second.pdf.
-    $rows = $message->fresh()->attachments->values();
+    $rows = Attachment::query()->where('message_id', $message->getKey())->orderBy('created_at')->orderBy('id')->get()->values();
 
     expect($rows)->toHaveCount(2)
         ->and($rows[0]->url)->toBe('https://cdn.test/first.jpg')
-        ->and($rows[0]->type)->toBe(AttachmentType::Image)
+        ->and($rows[0]->type)->toBe(MediaKind::Image)
         ->and($rows[1]->url)->toBe('https://cdn.test/second.pdf')
-        ->and($rows[1]->type)->toBe(AttachmentType::Document);
+        ->and($rows[1]->type)->toBe(MediaKind::Document);
 });
 
 // ===========================================================================
@@ -257,14 +256,14 @@ it('exposes the persisted attachments[] in the read-back MessageResource', funct
         body: 'with files',
         contributions: ['attachments' => [
             attachStaged(new AttachmentData(
-                type: AttachmentType::Image,
+                type: MediaKind::Image,
                 url: 'https://cdn.test/a.jpg',
                 sizeBytes: 111,
                 name: 'a.jpg',
                 meta: ['width' => 10],
             ), $sender, $channel),
             attachStaged(new AttachmentData(
-                type: AttachmentType::Voice,
+                type: MediaKind::Voice,
                 url: 'https://cdn.test/b.ogg',
                 sizeBytes: 222,
                 name: 'b.ogg',
@@ -282,6 +281,7 @@ it('exposes the persisted attachments[] in the read-back MessageResource', funct
             'size_bytes' => 111,
             'name' => 'a.jpg',
             'meta' => ['width' => 10],
+            'index' => 0,
         ])
         ->and($payload['attachments'][1])->toBe([
             'type' => 'voice',
@@ -289,6 +289,7 @@ it('exposes the persisted attachments[] in the read-back MessageResource', funct
             'size_bytes' => 222,
             'name' => 'b.ogg',
             'meta' => ['duration_ms' => 18342],
+            'index' => 1,
         ]);
 });
 
@@ -304,7 +305,7 @@ it('carries attachments[] identically on the send response as on a read-back', f
         body: 'echo',
         contributions: ['attachments' => [
             attachStaged(new AttachmentData(
-                type: AttachmentType::Document,
+                type: MediaKind::Document,
                 url: 'https://cdn.test/doc.pdf',
                 sizeBytes: 999,
                 name: 'doc.pdf',
@@ -325,6 +326,7 @@ it('carries attachments[] identically on the send response as on a read-back', f
             'size_bytes' => 999,
             'name' => 'doc.pdf',
             'meta' => ['pages' => 3],
+            'index' => 0,
         ]]);
 });
 
@@ -379,13 +381,13 @@ it('resolves a chatom.voice-message node attachmentIndex to the persisted voice 
         content: $document,
         contributions: ['attachments' => [
             attachStaged(new AttachmentData(
-                type: AttachmentType::Voice,
+                type: MediaKind::Voice,
                 url: 'https://cdn.test/note.ogg',
                 sizeBytes: 4096,
                 name: 'note.ogg',
                 // The upload path filled duration_ms from the server-side probe
-                // (FakeAttachmentProbe canned value) — persisted AS-IS here.
-                meta: ['duration_ms' => FakeAttachmentProbe::DURATION_MS],
+                // (FakeMediaProbe canned value) — persisted AS-IS here.
+                meta: ['duration_ms' => FakeMediaProbe::DURATION_MS],
             ), $sender, $channel),
         ]],
     ));
@@ -404,7 +406,7 @@ it('resolves a chatom.voice-message node attachmentIndex to the persisted voice 
     $referenced = $payload['attachments'][$voiceNode['data']['attachmentIndex']];
 
     expect($referenced['type'])->toBe('voice')
-        ->and($referenced['meta']['duration_ms'])->toBe(FakeAttachmentProbe::DURATION_MS);
+        ->and($referenced['meta']['duration_ms'])->toBe(FakeMediaProbe::DURATION_MS);
 });
 
 it('resolves a chatom.image node attachmentIndex to the persisted image attachment on read-back', function (): void {
@@ -434,7 +436,7 @@ it('resolves a chatom.image node attachmentIndex to the persisted image attachme
         content: $document,
         contributions: ['attachments' => [
             attachStaged(new AttachmentData(
-                type: AttachmentType::Image,
+                type: MediaKind::Image,
                 url: 'https://cdn.test/cat.jpg',
                 sizeBytes: 3210,
                 name: 'cat.jpg',
@@ -472,7 +474,7 @@ it('persists an empty meta as null (matching the extra_data convention)', functi
         body: 'meta empty',
         contributions: ['attachments' => [
             attachStaged(new AttachmentData(
-                type: AttachmentType::Document,
+                type: MediaKind::Document,
                 url: 'https://cdn.test/x.pdf',
                 sizeBytes: 12,
                 name: 'x.pdf',
@@ -504,7 +506,7 @@ it('round-trips a populated meta intact', function (): void {
         body: 'meta full',
         contributions: ['attachments' => [
             attachStaged(new AttachmentData(
-                type: AttachmentType::Video,
+                type: MediaKind::Video,
                 url: 'https://cdn.test/clip.mp4',
                 sizeBytes: 500000,
                 name: 'clip.mp4',
@@ -538,13 +540,13 @@ it('eager-loads attachments across a history page without N+1', function (): voi
             body: "m{$i}",
             contributions: ['attachments' => [
                 attachStaged(new AttachmentData(
-                    type: AttachmentType::Image,
+                    type: MediaKind::Image,
                     url: "https://cdn.test/{$i}-a.jpg",
                     sizeBytes: 100 + $i,
                     name: "{$i}-a.jpg",
                 ), $sender, $channel),
                 attachStaged(new AttachmentData(
-                    type: AttachmentType::Document,
+                    type: MediaKind::Document,
                     url: "https://cdn.test/{$i}-b.pdf",
                     sizeBytes: 200 + $i,
                     name: "{$i}-b.pdf",
@@ -604,7 +606,7 @@ it('leaves no attachment rows when the send is rejected before the boundary', fu
         content: $document,
         contributions: ['attachments' => [
             new AttachmentData(
-                type: AttachmentType::Image,
+                type: MediaKind::Image,
                 url: 'https://cdn.test/orphan.jpg',
                 sizeBytes: 128,
                 name: 'orphan.jpg',
@@ -634,10 +636,7 @@ it('exposes an empty attachments[] on the send response itself (no re-read)', fu
         body: 'no files, but the key must be present',
     ));
 
-    // The RETURNED model (send-response path) — not a fresh re-read — must already
-    // carry the loaded (empty) relation so MessageResource emits the key.
-    expect($message->relationLoaded('attachments'))->toBeTrue();
-
+    // The RETURNED model (send-response path) — not a fresh re-read — must map to a view that emits the key.
     /** @var array<string, mixed> $sendResponse */
     $sendResponse = MessageResource::make(app(MessageViewMapper::class)->map($message, app(ScopeResolver::class)->spaceFromModel($message)))->response(Request::create('/'))->getData(true)['data'];
 
@@ -662,7 +661,7 @@ it('does not duplicate attachment rows for an idempotent resend with the same pa
         'clientMessageId' => 'cmid-attach-1',
         'contributions' => ['attachments' => [
             attachStaged(new AttachmentData(
-                type: AttachmentType::Image,
+                type: MediaKind::Image,
                 url: 'https://cdn.test/dup.jpg',
                 sizeBytes: 321,
                 name: 'dup.jpg',
@@ -695,7 +694,7 @@ it('does not wipe persisted attachments on an idempotent resend carrying an empt
         ...$base,
         contributions: ['attachments' => [
             attachStaged(new AttachmentData(
-                type: AttachmentType::Voice,
+                type: MediaKind::Voice,
                 url: 'https://cdn.test/keep.ogg',
                 sizeBytes: 654,
                 name: 'keep.ogg',
@@ -731,7 +730,7 @@ it('includes attachments[] on search hits', function (): void {
         body: 'a searchable needle body',
         contributions: ['attachments' => [
             attachStaged(new AttachmentData(
-                type: AttachmentType::Image,
+                type: MediaKind::Image,
                 url: 'https://cdn.test/found.jpg',
                 sizeBytes: 777,
                 name: 'found.jpg',
@@ -755,6 +754,7 @@ it('includes attachments[] on search hits', function (): void {
             'size_bytes' => 777,
             'name' => 'found.jpg',
             'meta' => ['width' => 12],
+            'index' => 0,
         ]);
 });
 
@@ -766,7 +766,7 @@ it('rejects an arbitrary attachment URL and rolls the message back', function ()
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'unvalidated reference',
-        contributions: ['attachments' => [new AttachmentData(AttachmentType::Image, 'https://untrusted.test/fake.png', 1)]],
+        contributions: ['attachments' => [new AttachmentData(MediaKind::Image, 'https://untrusted.test/fake.png', 1)]],
     )))->toThrow(MessageRejectedException::class);
 
     expect(Message::query()->count())->toBe(0)
@@ -785,7 +785,7 @@ it('binds a staged token to the uploader and channel', function (): void {
         'joined_at' => now(),
         'notifications' => true,
     ]);
-    $staged = attachStaged(new AttachmentData(AttachmentType::Image, 'https://cdn.test/owned.png', 10), $owner, $channel);
+    $staged = attachStaged(new AttachmentData(MediaKind::Image, 'https://cdn.test/owned.png', 10), $owner, $channel);
 
     foreach ([[$other, $channel], [$owner, $otherChannel]] as [$sender, $target]) {
         expect(fn () => attachService()->send(new SendMessageInput(
@@ -804,7 +804,7 @@ it('uses server-owned attachment metadata and rejects a changed type or size', f
     $sender = attachSender();
     $channel = attachChannel($sender);
     $staged = attachStaged(new AttachmentData(
-        AttachmentType::Image,
+        MediaKind::Image,
         'https://cdn.test/verified.png',
         10,
         'verified.png',
@@ -815,17 +815,17 @@ it('uses server-owned attachment metadata and rejects a changed type or size', f
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'wrong size',
-        contributions: ['attachments' => [new AttachmentData(AttachmentType::Image, $staged->url, 1)]],
+        contributions: ['attachments' => [new AttachmentData(MediaKind::Image, $staged->url, 1)]],
     )))->toThrow(MessageRejectedException::class);
 
     $message = attachService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'server metadata wins',
-        contributions: ['attachments' => [new AttachmentData(AttachmentType::Image, $staged->url, 10, 'spoofed.png', ['width' => 999])]],
+        contributions: ['attachments' => [new AttachmentData(MediaKind::Image, $staged->url, 10, 'spoofed.png', ['width' => 999])]],
     ));
 
-    $row = $message->attachments->sole();
+    $row = Attachment::query()->where('message_id', $message->getKey())->sole();
     expect($row->name)->toBe('verified.png')
         ->and($row->meta)->toBe(['width' => 40]);
 

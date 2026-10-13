@@ -11,6 +11,7 @@ use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
+use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Models\IdempotencyReceipt;
@@ -82,6 +83,9 @@ final readonly class MessageReplayGuard
 
         $copy->exists = true;
         $copy->syncOriginal();
+
+        // The files of a message are read by key, not through a relation: mark the copy so the mapper skips them.
+        $copy->setRelation(MessageViewMapper::WITHHELD_RELATION, new Collection);
 
         // What plugins contribute to a view is loaded by key: an empty relation keeps the mapper
         // from reading it back for a message whose content the frame has just withheld.

@@ -10,6 +10,7 @@ use Chatom\Attachments\Internal\ImageNode;
 use Chatom\Attachments\Internal\Models\DefaultAttachment;
 use Chatom\Attachments\Internal\Pipeline\PersistAttachments;
 use Chatom\Attachments\Internal\Pipeline\ValidateAttachments;
+use Chatom\Attachments\Internal\Plugin\AttachmentFileSource;
 use Chatom\Attachments\Internal\Plugin\AttachmentMessageContribution;
 use Chatom\Attachments\Internal\Plugin\AttachmentPurgeMember;
 use Chatom\Attachments\Internal\Plugin\AttachmentsCapabilityEvaluator;
@@ -54,6 +55,7 @@ final class AttachmentsPlugin implements Plugin
             ->model('attachment', DefaultAttachment::class)
             ->spaceEntity('attachment', 'Attachment', Attachment::class)
             ->messageContributor(AttachmentMessageContribution::class)
+            ->messageFiles(AttachmentFileSource::class)
             ->purgeMember(AttachmentPurgeMember::class)
             ->stage(StageDefinition::make('attachments.validate')->for('message.send')->in(Phase::Validate)
                 ->after('core.parse-mentions')->before('core.content-filters')->handledBy(ValidateAttachments::class))

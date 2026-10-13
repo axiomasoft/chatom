@@ -14,6 +14,8 @@ use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Spaces\ChatSpaceProvider;
+use Chatom\Storage\Contracts\MediaProbe;
+use Chatom\Storage\Contracts\MessageFileSource;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -50,6 +52,8 @@ final readonly class CompiledPluginGraph
      * @param  list<class-string>  $purgeMembers
      * @param  list<class-string>  $outboxConsumers
      * @param  list<class-string>  $messageContributors
+     * @param  class-string<MessageFileSource>|null  $messageFiles  the one provider of message files
+     * @param  array<string, class-string<MediaProbe>>  $mediaProbes  MediaKind value => the one probe of the kind
      * @param  array<string, array{0: string, 1: class-string<Model>}>  $spaceEntities  key => [table suffix, model] (chatom:make-space)
      * @param  array<string, class-string<Model>>  $models  default `chatom.models` of plugin space entities (host config wins)
      * @param  list<EventFamily>  $eventFamilies
@@ -92,6 +96,8 @@ final readonly class CompiledPluginGraph
         public array $nodeOwners = [],
         public array $schemaOwners = [],
         public array $agents = [],
+        public ?string $messageFiles = null,
+        public array $mediaProbes = [],
     ) {}
 
     /** @return list<string> capability ids contributed by the enabled plugins */

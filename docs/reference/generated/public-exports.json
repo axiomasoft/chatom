@@ -109,7 +109,6 @@
             "Chatom\\Actors\\Contracts\\ActorProvider",
             "Chatom\\Agents\\Contracts\\Agent",
             "Chatom\\Agents\\Contracts\\AgentHandler",
-            "Chatom\\Attachments\\Contracts\\AttachmentProbe",
             "Chatom\\Audit\\Contracts\\AuditRecorder",
             "Chatom\\Documents\\Contracts\\ExtensionHandler",
             "Chatom\\Documents\\Contracts\\MessageNodePayload",
@@ -122,6 +121,8 @@
             "Chatom\\Realtime\\Contracts\\PresenceStore",
             "Chatom\\Repair\\Contracts\\ProjectionRebuilder",
             "Chatom\\Storage\\Contracts\\AddressableStorageDriver",
+            "Chatom\\Storage\\Contracts\\MediaProbe",
+            "Chatom\\Storage\\Contracts\\MessageFileSource",
             "Chatom\\Storage\\Contracts\\StorageDriver",
             "Chatom\\Telemetry\\Contracts\\SignalRecorder"
         ],

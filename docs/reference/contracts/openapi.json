@@ -1634,6 +1634,11 @@
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
                 "additionalProperties": true,
                 "properties": {
+                    "index": {
+                        "description": "Position in the message's ordered file list; present on files of a message, absent in an upload response.",
+                        "minimum": 0,
+                        "type": "integer"
+                    },
                     "meta": {
                         "anyOf": [
                             {

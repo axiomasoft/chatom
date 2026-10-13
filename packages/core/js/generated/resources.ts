@@ -6,6 +6,10 @@ export interface ActorRef {
 }
 
 export interface Attachment {
+  /**
+   * Position in the message's ordered file list; present on files of a message, absent in an upload response.
+   */
+  index?: number;
   meta:
     | {
         [k: string]: unknown;
