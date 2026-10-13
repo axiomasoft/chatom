@@ -159,6 +159,13 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   whose codes start with its plugin id (`acme.badge.empty`); a code without the prefix of an enabled plugin, or one equal to a
   core reason, is a `PipelineViolationException` (`REJECTION_REASON_UNREGISTERED`) in a stage and a `500 internal_error`
   elsewhere, never a rejection.
+- **core, forum:** operation locks follow one order: rows shared by many channels (forum categories and tags), the channel
+  row, the operation's target rows, seats last; `LockOrderTest` checks it for every registered operation. Reauthorize and a
+  receipt replay run in a decision frame: every seat read there — by a stage, a space policy or the `Authorizer` — locks the
+  seat once and decides on it as committed now (unchanged behavior, now explicit; a locked seat read outside a frame is a
+  `LogicException`). A plugin operation on a channel locks the channel row in its Reauthorize stage before it asks the
+  `Authorizer`. Forum hide and restore rescore the topic from vote stats read with a lock, so a vote committed after a host
+  transaction began is no longer left out of the stored score.
 - **core:** **Breaking:** `CompileContext::$unsafePipelineReplacements` is removed (chatom's own test overrides are an internal
   compile input), and `OutboxWriter::completeLocked()` is `@internal` (the core outbox relay calls it).
 

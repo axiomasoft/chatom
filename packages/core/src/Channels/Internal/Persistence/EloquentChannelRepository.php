@@ -310,7 +310,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         return $member;
     }
 
-    public function lockMemberForReadMark(
+    public function lockActiveMember(
         string $channelId,
         ActorRef $userId,
         ?string $space = null,

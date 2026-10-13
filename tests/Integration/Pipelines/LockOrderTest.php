@@ -3,19 +3,34 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
+use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
+use Chatom\Operations\Contracts\Operations;
 use Chatom\ReadState\Internal\Services\ReadReceiptService;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Data\SpaceId;
+use Chatom\Tests\Fixtures\Plugins\SeatOps\SeatOpsPlugin;
+use Chatom\Tests\Fixtures\Plugins\SeatOps\SeatPostCommand;
+use Chatom\Tests\Fixtures\Plugins\SeatOps\WithSeatOpsPlugin;
+use Chatom\Tests\Support\Security\MatrixFixture;
+use Chatom\Tests\Support\Security\MatrixRows;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+
+uses(WithSeatOpsPlugin::class);
 
 /**
  * Every operation takes the channel row first (read.mark shared, the others exclusive), so operations on one channel
@@ -128,6 +143,71 @@ it('locks the channel before any seat or message in every operation', function (
         expect($tables)->not->toBe([], $operation)
             ->and($tables[0])->toBe('chatom_channels', $operation.' locks '.implode(' → ', $tables));
     }
+});
+
+/**
+ * The locks one compiled operation takes when an allowed actor runs it, in order: the scenario of its authorization
+ * matrix row (every compiled operation has one), or the plugin fixture `seat-ops.post`.
+ *
+ * @return array{tables: list<string>, channel: string, seats: string}
+ */
+function lockOrderRun(string $operation): array
+{
+    if ($operation === SeatOpsPlugin::OPERATION) {
+        [$channel] = lockOrderFixture();
+        $tables = lockOrderOf(static fn () => app(Operations::class)->run(
+            $operation, SpaceId::from('default'), ActorRef::of('user', lockOrderActor()->getChatomId()), new SeatPostCommand(ChannelId::from((string) $channel->getKey())),
+        ));
+
+        return ['tables' => $tables, 'channel' => 'chatom_channels', 'seats' => 'chatom_members'];
+    }
+
+    $row = array_find(MatrixRows::all(), static fn (array $row): bool => $row['op'] === $operation && ! isset($row['scenario']))
+        ?? throw new LogicException("No authorization matrix row runs [{$operation}].");
+    $role = array_find(['owner', 'moderator', 'member'], static fn (string $role): bool => ($row['expect'][$role] ?? null) === 'allow')
+        ?? throw new LogicException("No role may run [{$operation}].");
+    $fixture = new MatrixFixture($row, $role);
+    $definition = app(SpaceDefinitions::class)->get(SpaceId::from($row['space']));
+    $table = static fn (string $model): string => (new ($definition->model($model)))->getTable();
+
+    return ['tables' => lockOrderOf(static fn () => $fixture->php()), 'channel' => $table('channel'), 'seats' => $table('member')];
+}
+
+/**
+ * I1 of the stage/operation SPI (D25): rows shared by many channels (forum categories and tags) first, then the channel
+ * row, then target rows (message, topic, votes, node state), seats last. Receipts and the outbox are bookkeeping of the
+ * write and follow the decision.
+ */
+it('locks channel, then target rows, then seats in every registered operation', function (): void {
+    $operations = array_keys(app(RuntimeDefinitions::class)->pipelines->pipelines);
+    $taxonomy = [(new ForumCategory)->getTable(), (new ForumTag)->getTable()];
+    $violations = [];
+
+    expect($operations)->toContain('message.send', 'read.mark', 'forum.cast-vote', SeatOpsPlugin::OPERATION);
+
+    foreach ($operations as $operation) {
+        lockOrderClean();
+        ['tables' => $tables, 'channel' => $channel, 'seats' => $seats] = lockOrderRun($operation);
+        $decisive = array_values(array_filter($tables, static fn (string $table): bool => preg_match('/_(?:receipts|outbox)$/', $table) !== 1));
+        $firstSeat = array_search($seats, $decisive, true);
+
+        if ((in_array($seats, $decisive, true) || in_array($channel, $decisive, true)) && $decisive[0] !== $channel) {
+            $violations[] = $operation.': locks '.implode(' → ', $tables).' (the channel row is not first)';
+        }
+
+        if ($firstSeat !== false && array_values(array_unique(array_slice($decisive, (int) $firstSeat))) !== [$seats]) {
+            $violations[] = $operation.': locks '.implode(' → ', $tables).' (a target row after a seat)';
+        }
+
+        // D25: rows shared by many channels (forum categories and tags) come before any channel row.
+        $firstChannel = array_search($channel, $decisive, true);
+
+        if ($firstChannel !== false && array_intersect(array_slice($decisive, (int) $firstChannel), $taxonomy) !== []) {
+            $violations[] = $operation.': locks '.implode(' → ', $tables).' (taxonomy after the channel row)';
+        }
+    }
+
+    expect($violations)->toBe([]);
 });
 
 it('lets a member mark a message read while an edit of it holds the message and asks for the seat', function (): void {

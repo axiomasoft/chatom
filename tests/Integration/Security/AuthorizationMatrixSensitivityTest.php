@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Authorization\Contracts\Authorizer;
+use Chatom\Authorization\Internal\SenderAuthorization;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Internal\Views\MemberViewMapper;
@@ -82,6 +83,7 @@ it('AuthorizationMatrix detects authorization removed from each gated operation'
             receipts: $app->make(ReceiptGate::class),
             observer: $app->make(SignalsOperationObserver::class),
             reasons: $app->make(RejectionReasons::class),
+            currentReads: static fn (Closure $work): mixed => $app->make(SenderAuthorization::class)->deciding($work),
         ));
     }
     $beforeMutation = $fixture->snapshot();

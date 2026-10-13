@@ -38,8 +38,8 @@ final readonly class OperationRunner
         private ?ReceiptGate $receipts,
         private OperationObserver $observer,
         private RejectionReasons $reasons,
-        /** @var (Closure(Closure(): mixed): mixed)|null runs Reauthorize with every seat read current (SenderAuthorization::current) */
-        private ?Closure $currentReads = null,
+        /** @var Closure(Closure(): mixed): mixed runs Reauthorize in a decision frame: every seat read is locked and current (SenderAuthorization::deciding) */
+        private Closure $currentReads,
     ) {}
 
     public function run(OperationStart $start): RunningOperation
@@ -64,8 +64,7 @@ final readonly class OperationRunner
                 // Before the receipt claim: a refusal rolls back the whole transaction and leaves no receipt row, as an
                 // Authorize refusal does. A replay is admitted against the current state either way: its seat reads lock
                 // the row, as committed now, never an older snapshot of a transaction the host opened before.
-                $reauthorize = fn () => $this->runPhase($pipeline, Phase::Reauthorize, $operation);
-                $this->currentReads instanceof Closure ? ($this->currentReads)($reauthorize) : $reauthorize();
+                ($this->currentReads)(fn () => $this->runPhase($pipeline, Phase::Reauthorize, $operation));
                 $work = function () use ($pipeline, $operation): void {
                     $this->runPhase($pipeline, Phase::Persist, $operation);
 

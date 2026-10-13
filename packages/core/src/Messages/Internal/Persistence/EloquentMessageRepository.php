@@ -16,11 +16,13 @@ use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Data\MessageTransitionContext;
 use Chatom\Operations\Internal\Data\MessageTransitionResult;
 use Chatom\Plugins\Internal\PluginContributions;
+use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\Cursor;
 
 /**
@@ -182,6 +184,18 @@ final readonly class EloquentMessageRepository implements MessageRepository
         $query = $message->newQuery()->withTrashed()->whereKey($message->getKey());
 
         return ($shared ? $query->sharedLock() : $query->lockForUpdate())->first();
+    }
+
+    public function nodeStateRow(string $stateModel, string $messageId, string $instanceId, string $space): ?Model
+    {
+        $model = Values::model(method_exists($stateModel, 'forSpace')
+            ? $stateModel::forSpace(resolve(CompiledSchema::class)->space(resolve(SpaceRegistry::class)->get($space)->aliasOfId() ?? $space))
+            : new $stateModel);
+        $query = $model->newQuery();
+        $query->getQuery()->where('message_id', $messageId)->where('instance_id', $instanceId);
+        $row = $query->first();
+
+        return $row instanceof Model ? $row : null;
     }
 
     public function lockMessageTransition(

@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
@@ -14,6 +16,11 @@ use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
+use Chatom\Operations\Contracts\Operations;
+use Chatom\Spaces\Data\SpaceId;
+use Chatom\Tests\Fixtures\Plugins\SeatOps\SeatOpsPlugin;
+use Chatom\Tests\Fixtures\Plugins\SeatOps\SeatPostCommand;
+use Chatom\Tests\Fixtures\Plugins\SeatOps\WithSeatOpsPlugin;
 use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -26,6 +33,8 @@ use Illuminate\Support\Facades\Schema;
  * revoked sender is refused and nothing is written. On PostgreSQL (READ COMMITTED) the same scenario must hold too.
  * Two sessions on PostgreSQL or MySQL; SQLite has a single writer and skips.
  */
+uses(WithSeatOpsPlugin::class);
+
 beforeEach(function (): void {
     if (! in_array(DB::connection()->getDriverName(), ['pgsql', 'mysql'], true)) {
         $this->markTestSkipped('An enclosing snapshot needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer.');
@@ -200,5 +209,18 @@ it('refuses a send of a sender muted after the host transaction read the seat', 
     snapshotInHostTransaction($channel, $mute, function () use ($channel): void {
         expect(fn () => snapshotSend($channel, 'while muted'))->toThrow(MessageRejectedException::class, 'muted')
             ->and(Message::query()->count())->toBe(0);
+    });
+});
+
+it('refuses a contributed operation of an actor revoked after the host transaction read the seat', function (): void {
+    $channel = snapshotChannel();
+    $post = static fn () => app(Operations::class)->run(
+        SeatOpsPlugin::OPERATION, SpaceId::from('default'), ActorRef::of('user', snapshotSender()->getChatomId()), new SeatPostCommand(ChannelId::from((string) $channel->getKey())),
+    );
+
+    snapshotInHostTransaction($channel, snapshotRevoke(...), function () use ($post): void {
+        // Authorize ran on the host's snapshot and admitted the actor; the plugin's Reauthorize asks the Authorizer in the
+        // runner's decision frame, which reads the seat as committed now.
+        expect($post)->toThrow(RuntimeException::class, 'Not allowed to post.');
     });
 });

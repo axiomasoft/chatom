@@ -120,7 +120,7 @@ function runReadWatermarkRaceActor(array $payload): array
 
     $code = $role === 'A'
         ? app(SpaceTransactions::class)->run(app(SpaceRegistry::class)->get('default')->spaceId(), static function () use ($channelId, $readerId, $payload, $perform): string {
-            app(ChannelRepository::class)->lockMemberForReadMark(channelId: $channelId, userId: ActorRef::of('user', $readerId));
+            app(ChannelRepository::class)->lockActiveMember(channelId: $channelId, userId: ActorRef::of('user', $readerId));
             signalReadWatermarkGate($payload);
 
             return $perform();

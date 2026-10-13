@@ -321,7 +321,7 @@ function compile(array $plugins, array $unsafe = []): CompiledPipelines
 
 function run(CompiledPipelines $pipelines, FakeDb $db, FakeReceipts $receipts, SendInput $input, string $opId, ?string $channelType = 'messaging', string $space = 'default'): void
 {
-    $runner = new OperationRunner($pipelines, new Resolver, $db, $receipts, new Observer, new RejectionReasons([]));
+    $runner = new OperationRunner($pipelines, new Resolver, $db, $receipts, new Observer, new RejectionReasons([]), static fn (Closure $work): mixed => $work());
 
     try {
         $runner->run(new OperationStart(

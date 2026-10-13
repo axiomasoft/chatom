@@ -9,6 +9,7 @@ use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Data\MessageTransitionContext;
 use Chatom\Operations\Internal\Data\MessageTransitionResult;
 use Illuminate\Contracts\Pagination\CursorPaginator;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Read/store access to messages, resolved space-aware: the concrete
@@ -79,6 +80,14 @@ interface MessageRepository
      * delete or purge committed since; null when the row is gone.
      */
     public function lockCurrent(Message $message, bool $shared = false): ?Message;
+
+    /**
+     * The stored state row of an interactive node instance, keyed by (message_id, instance_id), in the space's table of
+     * the kind's state model; null when the send or edit that placed the node left no row.
+     *
+     * @param  class-string<Model>  $stateModel
+     */
+    public function nodeStateRow(string $stateModel, string $messageId, string $instanceId, string $space): ?Model;
 
     /**
      * Lock the channel and message rows for an intent-changing mutation.

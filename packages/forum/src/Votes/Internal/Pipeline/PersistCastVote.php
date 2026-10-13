@@ -13,7 +13,6 @@ use Chatom\Forum\Votes\Internal\Data\CastVoteCommand;
 use Chatom\Forum\Votes\Internal\Data\ForumVoteProjection;
 use Chatom\Forum\Votes\Internal\Data\ForumVoteTally;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
-use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
 use Chatom\Forum\Votes\Internal\Persistence\ForumVoteReadRepository;
 use Chatom\Forum\Votes\Internal\Persistence\ForumVoteStoreRepository;
 use Chatom\Forum\Votes\Internal\Services\WilsonScore;
@@ -65,8 +64,7 @@ final readonly class PersistCastVote implements Stage
         $memberId = $this->actors->refOf($command->voter);
         $channelId = StoredValue::string($command->channel->getKey());
 
-        ForumMessageVoteStat::query()->firstOrCreate(['message_id' => $messageId]);
-        ForumMessageVoteStat::query()->whereKey($messageId)->lockForUpdate()->first();
+        $this->store->lockStats($messageId);
 
         if ($this->reads->myVote(messageId: $messageId, memberId: $memberId) === $value) {
             $context->markUnchanged();

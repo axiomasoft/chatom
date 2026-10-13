@@ -701,12 +701,12 @@ final class ChatomServiceProvider extends ServiceProvider
     }
 
     /**
-     * Runs work with every seat read current, on the request's SenderAuthorization.
+     * Runs work in a decision frame of the request's SenderAuthorization: every seat read there is locked and current.
      *
      * @return Closure(Closure(): mixed): mixed
      */
     private static function currentReads(Application $app): Closure
     {
-        return static fn (Closure $work): mixed => $app->make(SenderAuthorization::class)->current($work);
+        return static fn (Closure $work): mixed => $app->make(SenderAuthorization::class)->deciding($work);
     }
 }

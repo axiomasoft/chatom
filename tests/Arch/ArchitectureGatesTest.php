@@ -110,16 +110,8 @@ test('L4 mutation: injected foreign-table write is detected, then core stays cle
 });
 
 test('pipeline stages leave locks and model queries to repositories', function (): void {
-    $repo = p09ArchitectureRepo();
-    // Pre-existing stages that still query a model: carried to P2 as C13.
-    $carried = [
-        'packages/core/src/Documents/Internal/Pipeline/NodeActions.php',
-        'packages/forum/src/Topics/Internal/Pipeline/PersistAcceptAnswer.php',
-        'packages/forum/src/Votes/Internal/Pipeline/PersistCastVote.php',
-    ];
-    $hits = ArchitectureGateScanner::stagePersistence($repo.'/packages', array_map(static fn (string $path): string => substr($path, strlen('packages/')), $carried));
-
-    expect($hits)->toBe([]);
+    // No allowlist: a stage that needs a lock or a query asks its repository (C13).
+    expect(ArchitectureGateScanner::stagePersistence(p09ArchitectureRepo().'/packages'))->toBe([]);
 });
 
 test('stage-persistence mutation: an injected lock in a stage is detected', function (): void {

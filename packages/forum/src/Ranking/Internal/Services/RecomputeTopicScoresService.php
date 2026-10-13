@@ -42,9 +42,11 @@ final readonly class RecomputeTopicScoresService
      * with the same $scoredAt so a single sweep is internally consistent. Returns the
      * number of topics rescored. An empty batch is a zero no-op.
      *
+     * $current reads the vote signal as committed now (a rescore inside a moderation transaction).
+     *
      * @param  Collection<int, ForumTopic>  $topics
      */
-    public function recompute(Collection $topics, ?Carbon $scoredAt = null): int
+    public function recompute(Collection $topics, ?Carbon $scoredAt = null, bool $current = false): int
     {
         if ($topics->isEmpty()) {
             return 0;
@@ -56,7 +58,7 @@ final readonly class RecomputeTopicScoresService
             ->map(static fn (ForumTopic $topic): string => StoredValue::string($topic->getKey()))
             ->all();
 
-        $signals = $this->reads->signalsFor(channelIds: $channelIds);
+        $signals = $this->reads->signalsFor(channelIds: $channelIds, current: $current);
 
         // An accepted answer that is deleted, pending or hidden earns no bonus (it stays accepted, so a restore
         // brings the bonus back on the next rerank).

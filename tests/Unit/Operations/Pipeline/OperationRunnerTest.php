@@ -151,7 +151,7 @@ it('continues after-commit stages even when reporting and completion telemetry t
             throw new RuntimeException('reporter down');
         }
     };
-    $runner = new OperationRunner(compile(plugins()), new Resolver, $db, $receipts, $observer, new RejectionReasons([]));
+    $runner = new OperationRunner(compile(plugins()), new Resolver, $db, $receipts, $observer, new RejectionReasons([]), static fn (Closure $work): mixed => $work());
     $actual = trace(fn () => $runner->run(new OperationStart('message.send', 'reporting', SpaceId::from('default'), 'main', ActorRef::of('user', 7), ActorKind::Human, new SendInput(null, 'value'), 'messaging', ['attachments'])));
     expect($actual)->toContain('after_commit: core--notify-offline', 'after_commit: core--dispatch-events', 'network: sent')
         ->and($db->rows)->toHaveCount(3)->and($db->level('main'))->toBe(0);

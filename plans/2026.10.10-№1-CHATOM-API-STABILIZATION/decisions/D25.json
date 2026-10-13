@@ -1,0 +1,35 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D25",
+  "title": "Порядок блокировок: space-level taxonomy до канала (уточнение I1, C11)",
+  "date": "2026-10-13",
+  "status": "accepted",
+  "question": "C11: create-topic Reauthorize блокирует taxonomy (категория, теги в порядке ключей), а replay ключа после этого блокирует уже существующий канал темы — порядок taxonomy → channel. I1 (p2-lock-model) относит taxonomy к target rows после канала. Кто прав и что делать с replay?",
+  "options": [
+    {
+      "id": "A",
+      "text": "Уточнить I1: общие для многих каналов строки уровня space (forum категории и теги) блокируются до любой строки канала; канальная операция taxonomy не блокирует. Порядок: space-level (taxonomy) → channel → target rows → seats. create-topic и его replay ему уже следуют; LockOrderTest проверяет, что ни одна операция не блокирует taxonomy после канала."
+    },
+    {
+      "id": "B",
+      "text": "Replay берёт channel первым: Reauthorize create-topic должен знать о replay до receipt claim (нет публичного доступа к receipt store из модуля) либо перенести блокировку taxonomy в Persist — тогда отказ по ограниченному тегу случится после receipt claim (ломает «not even a receipt»)."
+    }
+  ],
+  "context": "Ни одна зарегистрированная операция не блокирует taxonomy после канала (forum: только create-topic блокирует taxonomy, на новом канале). Иерархия coarse → fine (общий ресурс → строка канала) — стандартный способ исключить циклы. Делегирование владельца (brief M3/B14).",
+  "decision": "A — I1 уточнён: space-level строки (forum категории/теги) → channel → target rows → seats. Replay create-topic не меняется; TopicReplayLockOrderTest (pgsql/mysql) показывает, что канальная операция над темой не ждёт replay, держащий теги; LockOrderTest запрещает taxonomy после строки канала для всех операций.",
+  "rationale": "B требует нового публичного доступа к receipts или ослабляет инвариант «отказ Reauthorize не оставляет receipt». A не меняет код и закрывает класс дедлоков проверкой для всех будущих операций.",
+  "consequences": [
+    "knowledge/p2-lock-model I1 и docs/advanced/pipelines.md: порядок space-level → channel → target rows → seats",
+    "LockOrderTest: taxonomy-таблицы никогда после таблицы канала",
+    "packages/forum/tests/Feature/TopicReplayLockOrderTest.php"
+  ],
+  "applies_to": [
+    "P2.8"
+  ],
+  "actor": {
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "effort": "high"
+  },
+  "answered_by": "agent"
+}

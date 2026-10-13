@@ -17,6 +17,7 @@ use Chatom\Support\Internal\Values;
 use Closure;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Carbon;
+use LogicException;
 
 /**
  * Read-only evaluator of "may this actor do this action in this channel" — the
@@ -32,44 +33,69 @@ use Illuminate\Support\Carbon;
  */
 final class SenderAuthorization
 {
-    /** Inside current(): seat reads lock the row and read it as committed now. */
-    private bool $current = false;
+    /**
+     * The decision frames open now, innermost last: the seats each frame holds locked, keyed by space, channel and
+     * actor (null = no active seat). Only the runner (Reauthorize) and the receipt gate (replay) open a frame.
+     *
+     * @var list<array<string, ?ChannelMember>>
+     */
+    private array $frames = [];
 
     /** Collaborators are resolved per call: one instance serves a whole request or job (scoped), while registries may be rebuilt. */
     public function __construct(private readonly Container $app) {}
 
     /**
-     * The active membership of the actor, or null when they are not a member. Inside current() the seat is read with
-     * a lock, as committed now.
+     * The active membership of the actor, or null when they are not a member. Outside a decision frame a plain read;
+     * inside one the seat the frame holds, locked on first use — so a policy, the Authorizer or a module that reads the
+     * seat while an operation decides sees the same current row as the stage that decides.
      */
     public function memberOf(string $channelId, ActorRef $userId, ?string $space = null): ?ChannelMember
     {
-        return $this->current
-            ? $this->channels()->lockMemberForReadMark(channelId: $channelId, userId: $userId, space: $space)
-            : $this->channels()->memberOf(channelId: $channelId, userId: $userId, space: $space);
+        return $this->frames === []
+            ? $this->channels()->memberOf(channelId: $channelId, userId: $userId, space: $space)
+            : $this->lockedMemberOf(channelId: $channelId, userId: $userId, space: $space);
     }
 
     /**
-     * Run $work with every seat read current: the runner wraps the Reauthorize phase and a receipt replay in it, so
-     * every membership, role and mute decision there — by a stage, a policy or the Authorizer — reads the seat with a
-     * lock (after the operation's channel lock: channel, then seat). A plain read inside a transaction the host opened
-     * before could answer from that transaction's snapshot (MySQL repeatable read) and miss a revoke, demotion or mute
-     * committed since.
+     * The actor's active seat read with a lock, as committed now, and held by the open decision frame: Reauthorize and
+     * a receipt replay decide on it. A plain read inside a transaction the host opened before could answer from that
+     * transaction's snapshot (MySQL repeatable read) and miss a revoke, demotion or mute committed since. The frame is
+     * opened after the operation's channel lock, so seats are locked last (channel, target rows, seats).
+     *
+     * @throws LogicException outside a decision frame
+     */
+    public function lockedMemberOf(string $channelId, ActorRef $userId, ?string $space = null): ?ChannelMember
+    {
+        $frame = array_key_last($this->frames) ?? throw new LogicException('A locked seat read needs an open decision frame (Reauthorize or a receipt replay).');
+        $key = ($space ?? '').'|'.$channelId.'|'.$userId->type.'|'.$userId->id;
+
+        foreach ($this->frames as $held) {
+            if (array_key_exists($key, $held)) {
+                return $held[$key];
+            }
+        }
+
+        return $this->frames[$frame][$key] = $this->channels()->lockActiveMember(channelId: $channelId, userId: $userId, space: $space);
+    }
+
+    /**
+     * Run $work in a decision frame: the runner wraps the Reauthorize phase in one and the receipt gate a replay, so
+     * every seat read there is a read of a seat the frame holds locked. Frames nest (an operation inside another
+     * one's transaction); a seat an outer frame holds stays locked and current for the inner one.
      *
      * @template T
      *
      * @param  Closure(): T  $work
      * @return T
      */
-    public function current(Closure $work): mixed
+    public function deciding(Closure $work): mixed
     {
-        $previous = $this->current;
-        $this->current = true;
+        $this->frames[] = [];
 
         try {
             return $work();
         } finally {
-            $this->current = $previous;
+            array_pop($this->frames);
         }
     }
 

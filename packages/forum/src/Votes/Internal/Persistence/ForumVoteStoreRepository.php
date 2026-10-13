@@ -34,6 +34,16 @@ final readonly class ForumVoteStoreRepository
      * (it would key on a single missing `id`). The query-builder upsert sidesteps that
      * by naming the unique-by columns explicitly.
      */
+    /**
+     * Ensure the post's stat row exists and lock it: concurrent ballots on one post queue here, so the desired-state
+     * check and the tally recompute after it see every committed ballot. Runs inside the operation's transaction.
+     */
+    public function lockStats(string $messageId): void
+    {
+        ForumMessageVoteStat::query()->firstOrCreate(['message_id' => $messageId]);
+        ForumMessageVoteStat::query()->whereKey($messageId)->lockForUpdate()->first();
+    }
+
     public function setVote(string $messageId, ActorRef $memberId, int $value): void
     {
         $now = Date::now();

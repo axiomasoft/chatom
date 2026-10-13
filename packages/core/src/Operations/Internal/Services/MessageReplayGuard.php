@@ -42,7 +42,8 @@ final readonly class MessageReplayGuard
         ?Message $message,
         IdempotencyReceipt $receipt,
     ): Message {
-        $member = $this->authorization->memberOf(
+        // The receipt gate replays in a decision frame: the seat is read locked, as committed now.
+        $member = $this->authorization->lockedMemberOf(
             channelId: $channelId,
             userId: resolve(ActorDirectory::class)->refOf($actor),
             space: $space->getId(),

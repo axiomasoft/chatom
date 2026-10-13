@@ -7,7 +7,6 @@ namespace Chatom\Forum\Topics\Internal\Pipeline;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Audit\Enums\AuditAction;
-use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Internal\Pipeline\Facts\ForumAuditEntry;
 use Chatom\Forum\Internal\Services\ForumActorGuard;
 use Chatom\Forum\Internal\Support\StoredValue;
@@ -59,17 +58,11 @@ final readonly class PersistAcceptAnswer implements Stage
             ?? throw MessageNotFoundException::forMessage("Unknown chatom message [{$command->messageId}].");
         $this->transactions->assertSame($context->space(), $found);
 
-        $topic = ForumTopic::query()
-            ->whereKey($command->topic->getKey())
-            ->lockForUpdate()
-            ->firstOrFail();
+        $topic = $this->store->lockTopic($command->topic);
         // The locked topic, right before the write by its key: no stage after Reauthorize retargets the answer.
         $this->guard->assertInChannel($context, $topic, 'channel_id', $command->channel);
 
-        $message = $found->newQuery()
-            ->whereKey($found->getKey())
-            ->lockForUpdate()
-            ->firstOrFail();
+        $message = $this->store->lockPost($found);
 
         $acceptor = $this->actors->refOf($command->acceptor);
 
@@ -116,13 +109,7 @@ final readonly class PersistAcceptAnswer implements Stage
     private function assertActorKey(ForumTopic $topic, ActorRef $acceptorId): void
     {
         // Actor ids belong to their provider and need not be UUID/ULID keys of membership rows.
-        $membership = new ForumMember;
-
-        if (! $membership->acceptsChatomKey($acceptorId->id)) {
-            return;
-        }
-
-        $member = $membership->newQuery()->whereKey($acceptorId->id)->first();
+        $member = $this->store->membershipRow($acceptorId->id);
 
         if ($member === null) {
             return;

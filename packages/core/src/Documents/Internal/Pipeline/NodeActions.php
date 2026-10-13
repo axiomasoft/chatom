@@ -19,8 +19,6 @@ use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\ReceiptIntentException;
-use Chatom\Schema\Internal\Data\CompiledSchema;
-use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Model;
@@ -134,11 +132,7 @@ final readonly class NodeActions
     {
         /** @var class-string<Model> $class */
         $class = $definition->stateModel;
-
-        $model = Values::model(method_exists($class, 'forSpace') ? $class::forSpace(resolve(CompiledSchema::class)->space(resolve(SpaceRegistry::class)->get($space)->aliasOfId() ?? $space)) : new $class);
-        $query = $model->newQuery();
-        $query->getQuery()->where('message_id', $messageId)->where('instance_id', $instanceId);
-        $instance = $query->first();
+        $instance = $this->messages->nodeStateRow(stateModel: $class, messageId: $messageId, instanceId: $instanceId, space: $space);
 
         if (! $instance instanceof Model) {
             throw ExtensionInstanceNotFoundException::forMessage(

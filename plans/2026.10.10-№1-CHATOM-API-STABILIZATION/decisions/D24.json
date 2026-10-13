@@ -1,0 +1,40 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D24",
+  "title": "SenderAuthorization: кадр решения с удерживаемыми seat вместо флага $current (C1, A4)",
+  "date": "2026-10-13",
+  "status": "accepted",
+  "question": "P2.8/C1 (аудит A4): как убрать изменяемый режим `$current` из scoped `SenderAuthorization`, сохранив D20 — внутри Reauthorize и replay решения политик (core ChannelPolicy/MessagePolicy, политики хоста), публичного Authorizer и модулей (forum CreateTopicReceipts::replay → ChannelPolicies) читают seat как он есть сейчас, а не из снимка транзакции хоста? Эти пути не принимают параметра режима, а их сигнатуры публичные.",
+  "options": [
+    {
+      "id": "A",
+      "text": "Явный кадр решения: runner (Reauthorize) и receipt gate (replay) открывают кадр через обязательный `currentReads` (`SenderAuthorization::deciding(Closure)`); `lockedMemberOf()` — явное блокирующее чтение seat, допустимое только в кадре (вне кадра LogicException), удерживаемая строка запоминается в кадре; `memberOf()` вне кадра — простое чтение, в кадре — та же удерживаемая строка (одна блокировка на seat за кадр, все стадии и политики решают по одной строке). Core стадии Reauthorize и replay вызывают `lockedMemberOf()` явно. Нового типа нет."
+    },
+    {
+      "id": "B",
+      "text": "Только явный API без кадра: политики, Authorizer и модули внутри Reauthorize читают простым чтением — регрессия D20 для политик хоста, contributed Reauthorize и forum replay (EnclosingSnapshotReauthorizeTest edit/replay красные на MySQL)."
+    },
+    {
+      "id": "C",
+      "text": "Режим через параметр/тип LockedSeat в публичных Authorizer и политиках — изменение публичных сигнатур вне upgrade-map."
+    }
+  ],
+  "context": "P2.8 scope C1 одновременно требует убрать `$current` и оставить `currentReads` обязательным (R9); D20(A) обещает текущие чтения политик. Делегирование владельца (brief M3/B14).",
+  "decision": "A — `SenderAuthorization` без булева режима: стек кадров решения с удерживаемыми seat-строками. `deciding(Closure)` открывает кадр (только runner и receipt gate через обязательный `currentReads`); `lockedMemberOf(channelId, actor, space)` — явное блокирующее чтение (`ChannelRepository::lockActiveMember`, бывший `lockMemberForReadMark`), вне кадра — LogicException; `memberOf()` вне кадра — простое чтение, в кадре — удерживаемая строка этого кадра (заблокированная при первом обращении). Core Reauthorize/replay (AuthorizeSender, MessageReplayGuard) вызывают `lockedMemberOf()` явно. Порядок I1 сохраняется: кадр открывается после Lock-фазы (channel → target rows → seats).",
+  "rationale": "Единственный вариант без изменения публичных сигнатур, сохраняющий D20 для кода третьих сторон. Отличие от флага: кадр явно принадлежит runner/gate и вложен корректно; блокирующее чтение вне кадра невозможно (структурный I2, мутант R6 «gate без currentReads» падает уже на sqlite); одна блокировка на seat за кадр и согласованное решение всех стадий и политик по одной строке.",
+  "consequences": [
+    "SenderAuthorization: deciding(), lockedMemberOf(); удалены $current/current()",
+    "ChannelRepository::lockMemberForReadMark → lockActiveMember (internal; FOR UPDATE как прежде)",
+    "OperationRunner/StoreReceiptGate: currentReads без null default",
+    "ReceiptReplayCurrentSeatTest: replay вне кадра невозможен; replay внутри транзакции хоста видит текущий seat"
+  ],
+  "applies_to": [
+    "P2.8"
+  ],
+  "actor": {
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "effort": "high"
+  },
+  "answered_by": "agent"
+}

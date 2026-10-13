@@ -78,12 +78,14 @@ final readonly class ForumRankingReadRepository
     /**
      * The raw ranking signal for each of the given topic channel ids, keyed by
      * channel id. A channel with no matching row defaults to zero signal (the caller
-     * still writes a deterministic score for it).
+     * still writes a deterministic score for it). $current reads the vote stats with a lock, as committed now: a
+     * rescore inside a hide or restore transaction (which holds the channel row every vote also locks) must not answer
+     * from the snapshot of a transaction the host opened before a vote committed (MySQL repeatable read).
      *
      * @param  array<int, string>  $channelIds
      * @return array<string, TopicSignal>
      */
-    public function signalsFor(array $channelIds): array
+    public function signalsFor(array $channelIds, bool $current = false): array
     {
         $channelIds = array_values(array_unique(array_filter(
             $channelIds,
@@ -94,7 +96,7 @@ final readonly class ForumRankingReadRepository
             return [];
         }
 
-        $voteScores = $this->voteScoreByChannel(channelIds: $channelIds);
+        $voteScores = $current ? $this->currentVoteScoreByChannel(channelIds: $channelIds) : $this->voteScoreByChannel(channelIds: $channelIds);
         $replyCounts = $this->replyCountByChannel(channelIds: $channelIds);
 
         $signals = [];
@@ -135,6 +137,37 @@ final readonly class ForumRankingReadRepository
         }
 
         return $visible;
+    }
+
+    /**
+     * voteScoreByChannel() from the stat rows read with a shared lock and summed here: PostgreSQL takes no row lock
+     * together with GROUP BY, and a locked read is the only one MySQL answers as committed now inside an older snapshot.
+     *
+     * @param  array<int, string>  $channelIds
+     * @return array<string, int>
+     */
+    private function currentVoteScoreByChannel(array $channelIds): array
+    {
+        $messages = $this->spaceTable('messages');
+        $stats = (new ForumMessageVoteStat)->getTable();
+
+        $query = ForumMessageVoteStat::query()
+            ->join($messages, "{$messages}.id", '=', "{$stats}.message_id")
+            ->whereIn("{$messages}.channel_id", $channelIds);
+        MessageVisibility::stream()->constrain($query, $messages);
+        $rows = $query->toBase()
+            ->select("{$messages}.channel_id as channel_id", "{$stats}.score as score")
+            ->sharedLock()
+            ->get();
+
+        $scores = [];
+
+        foreach ($rows as $row) {
+            $channelId = StoredValue::string($row->channel_id);
+            $scores[$channelId] = ($scores[$channelId] ?? 0) + StoredValue::integer($row->score);
+        }
+
+        return $scores;
     }
 
     /**

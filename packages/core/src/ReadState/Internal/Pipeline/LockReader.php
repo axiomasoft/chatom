@@ -24,6 +24,6 @@ final readonly class LockReader implements Stage
         // two deadlock on one member's seat and message. Taking the channel row first, shared so that readers still
         // run side by side, makes every operation meet the others there before it touches a seat or a message.
         $this->channels->lockChannelShared(channelId: $input->channelId, space: $input->space);
-        $context->put(new LockedReader($this->channels->lockMemberForReadMark(channelId: $input->channelId, userId: resolve(ActorDirectory::class)->refOf($input->reader), space: $input->space)));
+        $context->put(new LockedReader($this->channels->lockActiveMember(channelId: $input->channelId, userId: resolve(ActorDirectory::class)->refOf($input->reader), space: $input->space)));
     }
 }
