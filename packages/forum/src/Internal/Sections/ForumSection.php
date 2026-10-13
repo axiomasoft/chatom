@@ -10,6 +10,7 @@ use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 use Illuminate\Database\Eloquent\Model;
+use ReflectionClass;
 
 final class ForumSection implements ConfigSection
 {
@@ -50,9 +51,11 @@ final class ForumSection implements ConfigSection
                 continue;
             }
 
-            // A global model would read and write the default space's tables, not the forum's.
-            if (! in_array(HasChatomSpace::class, class_uses_recursive($class), true)) {
-                $config->fail("models.{$entity}", "models.{$entity} [{$class}] must be a per-space model that uses HasChatomSpace (chatom:make-space {$space} --entities-only).");
+            // A global model would read and write the default space's tables, not the forum's: the model must use
+            // HasChatomSpace and declare this very space.
+            if (! in_array(HasChatomSpace::class, class_uses_recursive($class), true)
+                || (new ReflectionClass($class)->getDefaultProperties()['chatomSpace'] ?? '') !== $space) {
+                $config->fail("models.{$entity}", "models.{$entity} [{$class}] must be a per-space model that uses HasChatomSpace and declares \$chatomSpace = '{$space}' (chatom:make-space {$space} --entities-only).");
 
                 continue;
             }
