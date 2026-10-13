@@ -80,3 +80,24 @@ classifies. Only the full suite is a safe answer there. When every changed path 
 3. A new package imports other packages only through zones it lists in `uses`.
 4. A dataset that multiplies factors must say why each factor can change the outcome. Do not repeat a case that cannot
    catch a different defect; a matrix over a security decision is not reduced by size.
+
+## Seeded properties
+
+The fuzz properties (`Integration/Security/EgressFuzzTest.php`, `DocumentLimitsFuzzTest.php`) draw their examples from one
+fixed seed (`CHATOM_FUZZ_SEED`, default `20261003`), so a run replays the same examples everywhere and a failure prints
+its seed and case. A pull request replays the first 100 cases (`Seed::PR_CASES`); the weekly run and a `v*` tag set
+`CHATOM_FULL_SEEDS=1` and replay all 300, the same sequence extended (`FuzzSeedTest` proves the 100 are a prefix of the
+300). `CHATOM_FUZZ_CASES=N` overrides both. A test that compares its result with a frozen snapshot of every seed must
+not run on a part of the seeds.
+
+## CI layers
+
+| Run | What | Why |
+| --- | --- | --- |
+| Pull request | SQLite on PHP 8.4/8.5 x Laravel 12/13; PostgreSQL 17/18 and MySQL 8.4/9.7 with the full root suite and every package suite; quality, consumer and security jobs | the evidence before a merge |
+| `ci-gate` | one job that needs every other job of the workflow and checks how each ended | one status to require; a job that silently stops running cannot turn it green |
+| Weekly schedule, `v*` tag | the same workflow with `CHATOM_FULL_SEEDS=1`; a red schedule opens or updates one issue | depth that adds no wait to a pull request; the release is proven on the exact tagged commit |
+| Local | `scripts/t --changed`, `scripts/t all` | feedback, and the evidence for a plan |
+
+`scripts/t --changed` never replaces the pull-request run: the zones are chosen from file ownership and imports, and the
+server engines run the whole suite there.
