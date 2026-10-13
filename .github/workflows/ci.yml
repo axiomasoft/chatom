@@ -28,6 +28,7 @@ jobs:
   lint:
     name: Lint & static analysis
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -101,6 +102,7 @@ jobs:
     if: ${{ github.event_name == 'pull_request' }}
     name: Conventional commit messages
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -116,6 +118,7 @@ jobs:
     if: ${{ !inputs.quality_only }}
     name: PHP ${{ matrix.php }} · Laravel ${{ matrix.laravel }} (SQLite)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -178,6 +181,7 @@ jobs:
     if: ${{ !inputs.quality_only }}
     name: Code coverage gate
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -218,6 +222,7 @@ jobs:
     if: ${{ !inputs.quality_only }}
     name: Artifact consumer matrix (SQLite)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -257,6 +262,7 @@ jobs:
     if: ${{ !inputs.quality_only }}
     name: Artifact consumer · PHP ${{ matrix.php }} · Laravel ${{ matrix.laravel }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -287,6 +293,7 @@ jobs:
     if: ${{ !inputs.quality_only }}
     name: Artifact consumer · Postgres 18
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     services:
       postgres:
         image: postgres:18
@@ -334,6 +341,7 @@ jobs:
     if: ${{ !inputs.quality_only }}
     name: Packed Laravel comments consumer
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -374,6 +382,7 @@ jobs:
     if: ${{ !inputs.quality_only }}
     name: Packed TypeScript and forum consumers
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -407,6 +416,7 @@ jobs:
     if: ${{ !inputs.quality_only }}
     name: PHP 8.4 · PostgreSQL ${{ matrix.postgres }}
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     # The suite runs against a real Postgres 18 service: tests/TestCase reads
     # DB_CONNECTION=pgsql from this job's env and wires the `testing` connection
     # to the `chatom_test` database (SQLite stays the default for every other
@@ -476,7 +486,16 @@ jobs:
       - name: Run tests (Pest, Postgres)
         run: |
           composer test:packages
-          php -d memory_limit=1G vendor/bin/pest --colors=always
+          mkdir -p var/ci
+          php -d memory_limit=1G vendor/bin/pest --colors=always --log-junit=var/ci/postgres-junit.xml
+
+      - name: Keep the run evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: junit-postgres-${{ matrix.postgres }}
+          path: var/ci/
+          if-no-files-found: ignore
 
       - name: PostgreSQL schema golden
         run: php scripts/db-preflight.php && composer test:golden
@@ -505,6 +524,7 @@ jobs:
     if: ${{ !inputs.quality_only }}
     name: Gate sensitivity controls
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -541,6 +561,7 @@ jobs:
     if: ${{ !inputs.quality_only }}
     name: Isolated package · ${{ matrix.package }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -565,6 +586,7 @@ jobs:
     if: ${{ !inputs.quality_only }}
     name: PHP 8.4 · MySQL ${{ matrix.mysql }}
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -613,11 +635,19 @@ jobs:
         run: composer test:packages
       - run: mkdir -p var && (php -d memory_limit=1G vendor/bin/pest --log-junit=var/mysql-junit.xml || true)
       - run: php scripts/db-known-red.php --junit=var/mysql-junit.xml --catalog=tests/Support/db-known-red/mysql.json --version=${{ matrix.mysql }}
+      - name: Keep the run evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: junit-mysql-${{ matrix.mysql }}
+          path: var/mysql-junit.xml
+          if-no-files-found: ignore
 
   security:
     if: ${{ !inputs.quality_only }}
     name: Security
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -655,6 +685,7 @@ jobs:
     if: ${{ !inputs.quality_only || !inputs.skip_js }}
     name: JS clients · Node ${{ matrix.node }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       matrix:
         node: ['22', '24']
@@ -683,3 +714,40 @@ jobs:
           name: js-quality-${{ matrix.node }}
           path: coverage/
           if-no-files-found: error
+
+  # The one check a pull request needs. It fails when any job failed, was cancelled, or was skipped where this run
+  # expects it to run, and when a job of this workflow is missing from `needs` (scripts/ci-gate.sh knows the set).
+  ci-gate:
+    name: CI gate
+    if: ${{ always() }}
+    needs:
+      - lint
+      - commits
+      - test
+      - coverage
+      - consumer-install
+      - consumer-install-floor
+      - consumer-install-postgres
+      - laravel-reference-consumer
+      - typescript-reference-consumer
+      - test-postgres
+      - gate-sensitivity
+      - packages
+      - test-mysql
+      - security
+      - js
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/ci-gate.sh
+      - name: Require every job to end as this run expects
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+          EVENT_NAME: ${{ github.event_name }}
+          QUALITY_ONLY: ${{ inputs.quality_only }}
+          SKIP_JS: ${{ inputs.skip_js }}
+        run: bash scripts/ci-gate.sh

@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# CI gate: the one status a pull request needs, whatever jobs a run skips.
+#
+# Reads the `needs` context of the gate job (JSON) and fails unless every job ended the way this run expects:
+# `success` always, or `skipped` only where the workflow's own conditions skip it. A `failure`, `cancelled` or an
+# unexpected `skipped` fails the gate, so a job that silently stops running cannot turn the check green.
+#
+#   NEEDS_JSON   toJSON(needs) of the gate job
+#   EVENT_NAME   github.event_name
+#   QUALITY_ONLY 'true' when the manual run defers product qualification (jobs `if: !inputs.quality_only` are skipped)
+#   SKIP_JS      'true' when the manual run reuses qualified JS evidence
+set -euo pipefail
+
+needs="${NEEDS_JSON:?NEEDS_JSON is required}"
+event="${EVENT_NAME:-}"
+quality_only="${QUALITY_ONLY:-false}"
+skip_js="${SKIP_JS:-false}"
+
+# Jobs that exist only on pull requests.
+pull_request_only=(commits)
+# Jobs the workflow skips when the manual run is quality-only.
+product=(test coverage consumer-install consumer-install-floor consumer-install-postgres laravel-reference-consumer typescript-reference-consumer test-postgres gate-sensitivity packages test-mysql security)
+
+contains() {
+    local needle="$1" item
+    shift
+    for item in "$@"; do [[ "$item" == "$needle" ]] && return 0; done
+    return 1
+}
+
+# Every job of the workflow the gate stands for. A job missing from `needs` would never be checked.
+expected=(lint commits "${product[@]}" js)
+mapfile -t received < <(jq -r 'keys[]' <<<"$needs")
+status=0
+for job in "${expected[@]}"; do
+    contains "$job" "${received[@]}" || { printf 'FAILED  %-34s not among the jobs the gate needs\n' "$job"; status=1; }
+done
+for job in "${received[@]}"; do
+    contains "$job" "${expected[@]}" || { printf 'FAILED  %-34s unknown job: add it to scripts/ci-gate.sh\n' "$job"; status=1; }
+done
+
+while IFS=$'\t' read -r job result; do
+    allowed_skip=0
+    if contains "$job" "${pull_request_only[@]}" && [[ "$event" != pull_request ]]; then allowed_skip=1; fi
+    if contains "$job" "${product[@]}" && [[ "$quality_only" == true ]]; then allowed_skip=1; fi
+    if [[ "$job" == js && "$quality_only" == true && "$skip_js" == true ]]; then allowed_skip=1; fi
+
+    if [[ "$result" == success ]] || [[ "$result" == skipped && "$allowed_skip" == 1 ]]; then
+        printf 'ok      %-34s %s\n' "$job" "$result"
+    else
+        printf 'FAILED  %-34s %s\n' "$job" "$result"
+        status=1
+    fi
+done < <(jq -r 'to_entries[] | [.key, .value.result] | @tsv' <<<"$needs")
+
+[[ "$(jq 'length' <<<"$needs")" -gt 0 ]] || { printf 'FAILED  the gate received no jobs\n'; status=1; }
+
+exit "$status"
