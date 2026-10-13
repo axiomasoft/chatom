@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Webhooks;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Plugins\Plugins;
 use Chatom\Webhooks\Contracts\Internal\DnsResolver;
 use Chatom\Webhooks\Contracts\WebhookEndpoints;
@@ -14,7 +15,7 @@ use Chatom\Webhooks\Internal\Services\SystemDnsResolver;
 use Chatom\Webhooks\Internal\Services\WebhookEndpointsApi;
 use Illuminate\Support\ServiceProvider;
 
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final class WebhooksServiceProvider extends ServiceProvider
 {
     public const array CONFIG_SECTIONS = WebhooksPlugin::CONFIG_SECTIONS;

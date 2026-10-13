@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Chatom\Capabilities\Contracts;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Spaces\Data\SpaceId;
 
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 interface Capabilities
 {
     /** @param  Capability|string  $capability  a core capability or a plugin capability id */

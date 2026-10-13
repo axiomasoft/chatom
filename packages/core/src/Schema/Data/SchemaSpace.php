@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Schema\Data;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Schema\Enums\IdStrategy;
 
 /**
@@ -14,7 +15,7 @@ use Chatom\Schema\Enums\IdStrategy;
  * Physical table of a logical name: tables[logical] ?? "{tablePrefix}_{logical}". Laravel prepends the connection's
  * own `prefix` in SQL, so every identifier SpaceSchema derives starts with connectionPrefix.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class SchemaSpace
 {
     /**

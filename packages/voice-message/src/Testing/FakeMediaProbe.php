@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\VoiceMessage\Testing;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Storage\Contracts\MediaProbe;
 use Chatom\Storage\Data\MediaProbeResult;
 use Chatom\Storage\Enums\MediaKind;
@@ -22,7 +23,7 @@ use Illuminate\Http\UploadedFile;
  * Lives in src/ (not tests/) on purpose: the root test harness must be able to
  * bind it without depending on the package's own dev autoload.
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 class FakeMediaProbe implements MediaProbe
 {
     /**

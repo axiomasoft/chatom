@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Schema;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Schema\Internal\Contracts\SchemaWriter;
@@ -28,7 +29,7 @@ use LogicException;
  *  - every foreign key's columns are the leading columns of an index, unique or the primary key (else MySQL adds an
  *    implicit index the expected schema does not know).
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final class SpaceSchema
 {
     // Literals equal SchemaObject::FUNCTION/TRIGGER: Pint 1.32 breaks a keyword-named constant that aliases a class constant.

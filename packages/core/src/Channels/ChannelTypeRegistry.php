@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Channels;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Exceptions\InvalidChannelTypeException;
 use Chatom\Channels\Internal\ChannelTypePresets;
@@ -13,7 +14,7 @@ use Chatom\Channels\Internal\ChannelTypePresets;
  * Immutable registry of channel-type definitions, built from typed
  * definitions or compiled config overrides over the core presets.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final class ChannelTypeRegistry
 {
     /**

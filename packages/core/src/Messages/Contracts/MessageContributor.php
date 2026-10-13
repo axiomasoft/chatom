@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Chatom\Messages\Contracts;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Space;
 use Illuminate\Http\Request;
 
 /** Contributes send rules, payload objects, eager loads and wire fields of a plugin to messages.
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface MessageContributor
 {
     public function key(): string;

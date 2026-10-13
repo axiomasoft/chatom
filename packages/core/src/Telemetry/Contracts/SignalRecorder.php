@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Chatom\Telemetry\Contracts;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Telemetry\Enums\SignalName;
 
 /**
  * Transport-neutral optional telemetry (E-SIGNAL). The default is no-op.
  * Metric labels must be closed enums. Correlation belongs in traces, not labels.
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface SignalRecorder
 {
     /**

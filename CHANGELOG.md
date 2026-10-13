@@ -126,6 +126,8 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   `FfprobeMediaProbe` for `MediaKind::Voice` (was `FfprobeAttachmentProbe`; `Testing\FakeAttachmentProbe` is now
   `Testing\FakeMediaProbe`) and no longer requires the attachments plugin. `Chatom\Testkit\StagedAttachment` moved to
   `Chatom\Attachments\Testing\StagedAttachment`; testkit no longer suggests the attachments package.
+- **core:** **Breaking:** `#[Spi]` takes a `Chatom\Attributes\SpiKind` (`Call`, `Implement`); the string constants
+  `Spi::CALL` and `Spi::IMPLEMENT` are removed. The wire values (`call`, `implement`) are unchanged.
 
 ### Security
 

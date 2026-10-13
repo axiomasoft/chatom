@@ -6,13 +6,14 @@ namespace Chatom\Actors\Contracts;
 
 use Chatom\Actors\Enums\ActorKind;
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Illuminate\Http\Request;
 
 /**
  * Resolves the acting Actor for headless setups, where chatom does not own
  * authentication. Implemented by the consumer against its own auth layer.
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface ActorProvider
 {
     public function type(): string;

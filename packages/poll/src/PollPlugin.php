@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Poll;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Plugins\Contracts\Plugin;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
@@ -13,7 +14,7 @@ use Chatom\Poll\Internal\Repair\PollTallyRebuilder;
 use Chatom\Poll\Internal\Schema\PollSchemaComponent;
 
 /** The `chatom.poll` node, its tables and the tally rebuilder. */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final class PollPlugin implements Plugin
 {
     public const string ID = 'chatom.poll';

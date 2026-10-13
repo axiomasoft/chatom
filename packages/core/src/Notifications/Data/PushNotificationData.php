@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Chatom\Notifications\Data;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 
 /**
  * Payload handed to a PushDriver for delivery to one or many recipients.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class PushNotificationData
 {
     /**

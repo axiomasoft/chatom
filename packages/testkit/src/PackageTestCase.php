@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Testkit;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Schema\Internal\Console\MigrationJournal;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Data\SchemaPaths;
@@ -20,7 +21,7 @@ use Orchestra\Testbench\TestCase as Orchestra;
 
 use function Orchestra\Testbench\load_migration_paths;
 
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 abstract class PackageTestCase extends Orchestra
 {
     /** Fingerprint of the schema this process migrated for RefreshDatabase suites. */

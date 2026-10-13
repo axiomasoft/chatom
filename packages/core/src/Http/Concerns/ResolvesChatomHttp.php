@@ -8,6 +8,7 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Internal\Http\Middleware\ResolveChatomUser;
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Authorization\Contracts\ChannelPolicies;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Policies\ChannelPolicy;
@@ -35,7 +36,7 @@ use ReflectionMethod;
  * optional space selector, cursor pagination and the visibility gate. Access decisions stay in the
  * policies; this trait only turns a boolean into the matching domain exception.
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 trait ResolvesChatomHttp
 {
     protected function actor(Request $request): Actor

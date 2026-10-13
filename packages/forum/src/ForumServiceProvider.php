@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Configuration\Contracts\SettingsLookup;
 use Chatom\Forum\Internal\Schema\ForumSchemaComponent;
 use Chatom\Forum\Internal\Settings\ForumSettings;
@@ -17,7 +18,7 @@ use UnexpectedValueException;
  * Registers the forum plugin and the Laravel resources of its own config key; every contribution to chatom — config
  * sections, schema, channel type, space, stages, operations, routes, commands — is the plugin's declaration.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final class ForumServiceProvider extends ServiceProvider
 {
     /**

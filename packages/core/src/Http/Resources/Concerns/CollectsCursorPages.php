@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Http\Resources\Concerns;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Http\Resources\CursorResourceCollection;
 use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Support\Collection;
@@ -16,7 +17,7 @@ use UnexpectedValueException;
  * Every resource that serves a cursor-paginated list must use it: clients echo
  * those values back and unsigned cursors are rejected.
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 trait CollectsCursorPages
 {
     /**

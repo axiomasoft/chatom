@@ -6,12 +6,13 @@ namespace Chatom\Realtime\Contracts;
 
 use Carbon\CarbonInterface;
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 
 /**
  * Ephemeral, TTL-based store for presence and typing state. Backed by
  * Redis/Cache/Array — never the database.
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface PresenceStore
 {
     public function touch(string $key, int $ttlSeconds): void;

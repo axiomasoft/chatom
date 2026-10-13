@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Spaces;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Configuration\Contracts\SettingsLookup;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use LogicException;
@@ -15,7 +16,7 @@ use LogicException;
  * central SpaceRegistry by its id. Per-space behavior goes through the Space builder (pipeline stages, policies,
  * drivers, settings); validate() is the only hook.
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 abstract class ChatSpaceProvider
 {
     private ?SettingsLookup $settings = null;

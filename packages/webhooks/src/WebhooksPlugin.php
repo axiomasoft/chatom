@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Webhooks;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Plugins\Contracts\Plugin;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
@@ -24,7 +25,7 @@ use Chatom\Webhooks\Internal\Services\EgressProfileDoctorSlice;
 use Chatom\Webhooks\Internal\Services\WebhookFanout;
 
 /** Webhook schema, durable fanout, retention, diagnostics and bounded telemetry labels. */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final class WebhooksPlugin implements Plugin
 {
     public const string ID = 'chatom.webhooks';

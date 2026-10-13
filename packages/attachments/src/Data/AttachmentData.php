@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Attachments\Data;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Storage\Enums\MediaKind;
 use TypeError;
 
@@ -12,7 +13,7 @@ use TypeError;
  * Metadata of a single attachment. The binary lives behind StorageDriver; only
  * the resolved url and descriptive metadata travel through the domain.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class AttachmentData
 {
     /**

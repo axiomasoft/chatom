@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Storage\Contracts;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Illuminate\Http\UploadedFile;
 
 /**
@@ -15,7 +16,7 @@ use Illuminate\Http\UploadedFile;
  * key given to {@see AddressableStorageDriver::storeAt()}, or the value returned
  * by {@see store()}. An implementation must accept the locator it persisted.
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface StorageDriver
 {
     public function store(UploadedFile $file, string $path): string;

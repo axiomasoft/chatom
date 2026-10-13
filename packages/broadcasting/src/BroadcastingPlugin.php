@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Broadcasting;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Broadcasting\Internal\Drivers\EchoDriverFactory;
 use Chatom\Broadcasting\Internal\Drivers\RedisDriverFactory;
 use Chatom\Broadcasting\Internal\Pipeline\PublishMessageCreated;
@@ -18,7 +19,7 @@ use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 
 /** Realtime publication stages and the Echo and Redis broadcast drivers. */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final class BroadcastingPlugin implements Plugin
 {
     public const string ID = 'chatom.broadcasting';

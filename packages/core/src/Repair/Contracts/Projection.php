@@ -6,6 +6,7 @@ namespace Chatom\Repair\Contracts;
 
 use BackedEnum;
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 
 /**
  * A derived value chatom can verify and rebuild (PRJ-*), implemented by string-backed enums: core's ProjectionCode
@@ -14,5 +15,5 @@ use Chatom\Attributes\Spi;
  *
  * @property-read string $value
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface Projection extends BackedEnum {}

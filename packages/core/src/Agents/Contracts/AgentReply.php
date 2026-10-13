@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Agents\Contracts;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Messages\Data\MessageId;
 
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 interface AgentReply
 {
     public function send(string $body): MessageId;

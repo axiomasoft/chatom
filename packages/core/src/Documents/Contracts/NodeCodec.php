@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Chatom\Documents\Contracts;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Documents\Exceptions\NodePayloadException;
 
 /**
  * Turns the `data` of a node into its typed payload and back. A codec is instantiated with `new` (no container, no
  * constructor arguments) and must be a pure function of its input.
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface NodeCodec
 {
     /**

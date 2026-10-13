@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Telemetry;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Repair\Contracts\Projection;
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\SignalName;
@@ -12,7 +13,7 @@ use Chatom\Telemetry\Enums\SignalName;
 /**
  * Thin helper around the optional recorder. Callers never pass deny labels.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class Signals
 {
     public function __construct(

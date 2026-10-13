@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Documents;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\NodeCodec;
 use Chatom\Documents\Contracts\NodeUpgrader;
@@ -26,7 +27,7 @@ use Illuminate\Database\Eloquent\Model;
  * `upgraders` lists one step per past version in order (v1→v2, v2→v3 …). Old stored data is upgraded lazily when it
  * is read or edited; `chatom:nodes:upgrade` upgrades it eagerly.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class NodeDefinition
 {
     /**

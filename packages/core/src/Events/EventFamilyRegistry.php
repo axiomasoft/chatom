@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Events;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Events\Enums\EventAudience;
 use Chatom\Events\Enums\EventKind;
 use Chatom\Events\Exceptions\UnknownEventException;
@@ -13,7 +14,7 @@ use Chatom\Outbox\Enums\OutboxEvent;
 /**
  * One row per event family; wire keys remain stable across delivery transports.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class EventFamilyRegistry
 {
     /** @var array<string, EventFamily> */

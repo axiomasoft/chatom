@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Testkit;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Composer\InstalledVersions;
 use Illuminate\Testing\TestResponse;
 use RuntimeException;
@@ -12,7 +13,7 @@ use stdClass;
 use Symfony\Component\HttpFoundation\Response;
 
 /** Validates actual HTTP responses and records successful operation coverage. */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final class OpenApiResponse
 {
     /** @var array<string, array{operation: stdClass, document: stdClass}>|null */

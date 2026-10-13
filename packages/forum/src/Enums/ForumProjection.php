@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Chatom\Forum\Enums;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Repair\Contracts\Projection;
 
 /** The derived values the forum can verify and rebuild with chatom:repair. */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 enum ForumProjection: string implements Projection
 {
     /** Per-post vote totals. */

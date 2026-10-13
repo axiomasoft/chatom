@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Chatom\Outbox\Enums;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 
 /**
  * Domain events staged for durable consumers. The backing value is the wire
  * name carried in the delivery payload and matched against endpoint subscriptions.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 enum OutboxEvent: string
 {
     case MessageCreated = 'message.created';

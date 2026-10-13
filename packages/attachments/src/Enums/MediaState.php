@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Chatom\Attachments\Enums;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 
 /**
  * Attachment blob lifecycle (MEDIA-STATE). A message-visible reference
  * exists only in {@see self::Finalized}.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 enum MediaState: string
 {
     case Staging = 'staging';

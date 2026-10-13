@@ -7,8 +7,9 @@ namespace Chatom\Agents\Triggers;
 use Chatom\Agents\Contracts\AgentTrigger;
 use Chatom\Agents\Contracts\TriggerPolicy;
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class DirectChannelTrigger implements TriggerPolicy
 {
     public function shouldTrigger(AgentTrigger $trigger): bool

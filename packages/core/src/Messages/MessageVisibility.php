@@ -7,6 +7,7 @@ namespace Chatom\Messages;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
@@ -32,7 +33,7 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  * decides the moderator exception for one reader in one channel, or decided(), for a decision already taken on rows
  * locked by a Reauthorize stage.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class MessageVisibility
 {
     private function __construct(public bool $includesWithheld) {}

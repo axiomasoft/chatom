@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Chatom\Operations\Data;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use InvalidArgumentException;
 
 /**
  * The idempotency key of one plugin operation run. The receipt is unique per (space, actor, operation, target key,
  * client key); the intent is hashed (canonical JSON,  version 1) so a retry with another intent conflicts.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class ReceiptRequest
 {
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Http\Requests;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Http\Internal\Contract\HttpError;
 use Illuminate\Contracts\Validation\Validator;
@@ -16,7 +17,7 @@ use Illuminate\Foundation\Http\FormRequest;
  * rules() name (plus the `space` selector every endpoint reads): an unknown or
  * misspelled field is a 422 at its pointer, never silently dropped.
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 abstract class ChatomFormRequest extends FormRequest
 {
     public const string UNKNOWN_FIELD = 'The field is not accepted by this endpoint.';

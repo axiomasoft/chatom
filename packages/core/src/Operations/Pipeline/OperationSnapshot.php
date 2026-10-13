@@ -6,12 +6,13 @@ namespace Chatom\Operations\Pipeline;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 
 /**
  * Immutable facts for one mutating operation. Nested sends get a new
  * instance. Never holds Request, Container, query builders or live connections.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class OperationSnapshot
 {
     /**

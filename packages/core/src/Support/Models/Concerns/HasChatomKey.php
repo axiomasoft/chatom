@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Support\Models\Concerns;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Configuration\Data\IdStrategySettings;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Schema\Enums\IdStrategy;
@@ -26,7 +27,7 @@ use Illuminate\Support\Str;
  *
  * @mixin Model
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 trait HasChatomKey
 {
     /**

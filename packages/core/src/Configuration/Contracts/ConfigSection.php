@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Configuration\Contracts;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 
 /**
  * One typed slice of a package's configuration. compile() turns the raw array under key() into one
@@ -12,7 +13,7 @@ use Chatom\Attributes\Spi;
  * dependencies and performs no I/O: it may only read through the ConfigReader, so the result is a pure
  * function of the config tree and the CompileContext (which is what makes the definitions cache sound).
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface ConfigSection
 {
     /**

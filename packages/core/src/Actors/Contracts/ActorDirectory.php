@@ -7,9 +7,10 @@ namespace Chatom\Actors\Contracts;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Illuminate\Http\Request;
 
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 interface ActorDirectory
 {
     public function resolve(ActorRef $ref): Actor;

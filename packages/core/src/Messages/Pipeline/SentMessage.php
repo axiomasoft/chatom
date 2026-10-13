@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Messages\Pipeline;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Messages\Models\Message;
 
 /**
@@ -13,7 +14,7 @@ use Chatom\Messages\Models\Message;
  * Companions still write only their own tables. Replay restores the result without running Project
  * or AfterCommit stages. Every operation owns a distinct, write-once fact.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class SentMessage
 {
     public function __construct(public Message $message) {}

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Http\Resources\Concerns;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Support\Internal\Values;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -15,7 +16,7 @@ use Illuminate\Support\Carbon;
  * framework-managed created_at/updated_at) still serialises cleanly without
  * tripping static analysis on a magic property access.
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 trait FormatsTimestamps
 {
     protected function isoAttribute(string $key): ?string

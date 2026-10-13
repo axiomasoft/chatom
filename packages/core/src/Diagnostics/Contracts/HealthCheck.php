@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Chatom\Diagnostics\Contracts;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Spaces\Space;
 
 /** A plugin health check: one `chatom:doctor` slice of findings and facts for a space.
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface HealthCheck
 {
     /** @return array{0: list<DoctorFinding>, 1: array<string, mixed>} */

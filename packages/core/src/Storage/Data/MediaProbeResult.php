@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Storage\Data;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 
 /** The server-authoritative facts a media probe found about an upload (e.g. `duration_ms` of a voice-message file). */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class MediaProbeResult
 {
     /** @param array<string, mixed> $facts server-authoritative facts; a probe may add structured ones (e.g. a waveform's peaks) */

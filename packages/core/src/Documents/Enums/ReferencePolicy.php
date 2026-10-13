@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Documents\Enums;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 
 /** How a node refers to the consumer's own source object. */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 enum ReferencePolicy: string
 {
     /** A self-contained frozen copy of the source travels in the node. */

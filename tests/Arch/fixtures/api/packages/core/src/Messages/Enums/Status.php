@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Tests\Fixtures\Api\Messages\Enums;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 enum Status: string
 {
     case Sent = 'sent';

@@ -6,6 +6,7 @@ namespace Chatom\Operations\Contracts;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Operations\Data\OperationResult;
 use Chatom\Spaces\Data\SpaceId;
 use Throwable;
@@ -13,7 +14,7 @@ use Throwable;
 /**
  * Runs a plugin operation through its compiled pipeline (the same runner as message.send).
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 interface Operations
 {
     /**

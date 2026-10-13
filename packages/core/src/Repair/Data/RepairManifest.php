@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Chatom\Repair\Data;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Repair\Contracts\Projection;
 use Chatom\Repair\Enums\RepairOutcome;
 
 /**
  * Write-free dry-run receipt. Bodies and row contents are never included.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class RepairManifest
 {
     public const string SCHEMA = 'chatom-repair-manifest/v1';

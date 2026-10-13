@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Chatom\VoiceMessage;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Plugins\Plugins;
 use Illuminate\Support\ServiceProvider;
 
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final class VoiceMessageServiceProvider extends ServiceProvider
 {
     /**

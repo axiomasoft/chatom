@@ -13,8 +13,8 @@ page lists every classified type with its signatures, grouped by Composer packag
 | Layer | Marker | Used by | Promise |
 | --- | --- | --- | --- |
 | Application API | `#[Api]` | Your application: the `Chatom` facade, its module interfaces, commands, queries, views, enums and exceptions | Callers' code keeps working within a major |
-| Extension SPI, implement | `#[Spi(kind: Spi::IMPLEMENT)]` | Code you write for chatom to call: actor providers, space providers, plugins, document node codecs, drivers | No new abstract method within a major; a new capability is a new interface |
-| Extension SPI, call | `#[Spi(kind: Spi::CALL)]` | Services a plugin may call: the plugin registrar, operation stages, the testkit | Same as Application API, with its own changelog section |
+| Extension SPI, implement | `#[Spi(kind: SpiKind::Implement)]` | Code you write for chatom to call: actor providers, space providers, plugins, document node codecs, drivers | No new abstract method within a major; a new capability is a new interface |
+| Extension SPI, call | `#[Spi(kind: SpiKind::Call)]` | Services a plugin may call: the plugin registrar, operation stages, the testkit | Same as Application API, with its own changelog section |
 | Internal | namespace contains `\Internal\` | chatom itself | None. Repositories, Eloquent models, pipelines and adapters are internal even when PHP lets you load them |
 
 ## Application API
@@ -29,12 +29,12 @@ names its package.
 
 ## Extension SPI
 
-`IMPLEMENT` types are contracts you implement and register through config or the owning package's registrar,
+`SpiKind::Implement` types are contracts you implement and register through config or the owning package's registrar,
 for example `actors.providers`, `spaces` or `PluginRegistrar::node()`. Adding even an optional parameter to such
 an interface breaks every implementation, so chatom does not do it within a major. New behaviour arrives as a
 separate optional interface that the core checks with `instanceof`.
 
-`CALL` types are services an extension may call. Their compatibility follows the Application API rules.
+`SpiKind::Call` types are services an extension may call. Their compatibility follows the Application API rules.
 
 ### Operation stages
 

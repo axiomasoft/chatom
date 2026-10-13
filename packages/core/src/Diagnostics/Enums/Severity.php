@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Diagnostics\Enums;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 
 /** How serious a doctor finding is. Only an error fails `chatom:doctor`. */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 enum Severity: string
 {
     /** Something is broken: a write or a read can fail or go wrong. */

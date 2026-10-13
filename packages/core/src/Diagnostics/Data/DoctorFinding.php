@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Chatom\Diagnostics\Data;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Diagnostics\Enums\Severity;
 
 /**
  * One `chatom:doctor` finding: a stable code, how serious it is, the slice that found it, what is wrong and how to
  * fix it. Messages are plain sentences for an operator and never carry secrets or row ids.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class DoctorFinding
 {
     public function __construct(

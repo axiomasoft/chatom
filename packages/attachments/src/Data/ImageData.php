@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Attachments\Data;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Documents\Contracts\MessageNodePayload;
 
 /**
@@ -16,7 +17,7 @@ use Chatom\Documents\Contracts\MessageNodePayload;
  * Optional `alt` text rides along for accessibility. Hand-rolled `final readonly`
  * DTO like AttachmentData — core stays illuminate/* only.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class ImageData implements MessageNodePayload
 {
     public function __construct(

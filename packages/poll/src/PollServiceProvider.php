@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Poll;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Plugins\Plugins;
 use Chatom\Poll\Internal\PollNode;
 use Illuminate\Support\ServiceProvider;
@@ -12,7 +13,7 @@ use Illuminate\Support\ServiceProvider;
 /**
  * Registers the poll plugin; the node, tables and rebuilder are the plugin's declarations.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final class PollServiceProvider extends ServiceProvider
 {
     /**

@@ -169,7 +169,7 @@ test('public type policy rejects untyped trait members and unbounded mixed PHPDo
     [<<<'PHP'
 <?php
 namespace Chatom\Fixture;
-#[\Chatom\Attributes\Spi(kind: \Chatom\Attributes\Spi::IMPLEMENT, since: '1.0')]
+#[\Chatom\Attributes\Spi(kind: \Chatom\Attributes\SpiKind::Implement, since: '1.0')]
 trait PublicSurface
 {
     public function apply(\Chatom\Spaces\Data\SpaceId $id, $value): void {}

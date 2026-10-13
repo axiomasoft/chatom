@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Outbox;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Outbox\Contracts\OutboundEventSink;
 use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Outbox\Data\OutboxStageResult;
@@ -21,7 +22,7 @@ use RuntimeException;
 
 /** Stages and consumes events atomically on the space connection.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class OutboxWriter implements OutboundEventSink
 {
     public function __construct(

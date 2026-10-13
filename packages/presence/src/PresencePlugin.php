@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Presence;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Plugins\Contracts\Plugin;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
@@ -12,7 +13,7 @@ use Chatom\Presence\Internal\Drivers\CacheDriverFactory;
 use Chatom\Presence\Internal\Drivers\RedisDriverFactory;
 
 /** The presence drivers and HTTP routes. */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final class PresencePlugin implements Plugin
 {
     public const string ID = 'chatom.presence';

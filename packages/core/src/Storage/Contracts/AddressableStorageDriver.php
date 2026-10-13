@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Storage\Contracts;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Illuminate\Http\UploadedFile;
 
 /**
@@ -15,7 +16,7 @@ use Illuminate\Http\UploadedFile;
  * to {@see delete()} and {@see temporaryUrl()}. {@see locator()} is the public
  * address of a key, derived on demand for the wire; it is not an identity.
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface AddressableStorageDriver extends StorageDriver
 {
     public function locator(string $key): string;

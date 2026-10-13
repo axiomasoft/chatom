@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Schema\Contracts;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Schema\SpaceSchema;
 
 /**
@@ -16,7 +17,7 @@ use Chatom\Schema\SpaceSchema;
  *
  * down() exists for development and tests (rollback, uninstall); production recovers forward.
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface SchemaStep
 {
     public function up(SpaceSchema $schema): void;

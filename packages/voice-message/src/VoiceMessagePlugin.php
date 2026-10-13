@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\VoiceMessage;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Plugins\Contracts\Plugin;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
@@ -16,7 +17,7 @@ use Chatom\VoiceMessage\Internal\Sections\VoiceWaveformSection;
 use Chatom\VoiceMessage\Internal\VoiceMessageNode;
 
 /** Voice messages: the `chatom.voice-message` node and the probe settings of voice-message uploads. */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final class VoiceMessagePlugin implements Plugin
 {
     public const string ID = 'chatom.voice-message';

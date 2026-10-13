@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Operations\Pipeline;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 
 /**
  * One step of an operation. The runner calls every applicable stage in compiled order; a stage cannot skip
@@ -12,7 +13,7 @@ use Chatom\Attributes\Spi;
  * per operation, so constructor dependencies are fine; per-operation state lives in the context, never on
  * the stage.
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface Stage
 {
     public function handle(OperationContext $context): void;

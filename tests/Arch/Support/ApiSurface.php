@@ -6,6 +6,7 @@ namespace Chatom\Tests\Arch\Support;
 
 use Chatom\Attributes\Api;
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use FilesystemIterator;
 use PhpParser\Node;
 use PhpParser\NodeFinder;
@@ -145,7 +146,7 @@ final class ApiSurface
             if ($spi !== []) {
                 $attr = $spi[0]->newInstance();
 
-                return ['layer' => 'spi', 'kind' => $attr->kind, 'since' => $attr->since, 'error' => null];
+                return ['layer' => 'spi', 'kind' => $attr->kind->value, 'since' => $attr->since, 'error' => null];
             }
         } catch (Throwable $e) {
             return ['layer' => 'none', 'kind' => null, 'since' => null, 'error' => 'invalid-marker: '.$e->getMessage()];
@@ -236,11 +237,11 @@ final class ApiSurface
             }
         }
 
-        if ($c['layer'] === 'spi' && $c['kind'] === Spi::IMPLEMENT && ($ref->isEnum() || ($isClass && $ref->isFinal()))) {
+        if ($c['layer'] === 'spi' && $c['kind'] === SpiKind::Implement->value && ($ref->isEnum() || ($isClass && $ref->isFinal()))) {
             $out[] = "R4 {$fqcn} #[Spi(IMPLEMENT)] on a final class or enum cannot be implemented";
         }
 
-        if ($c['layer'] === 'spi' && $c['kind'] === Spi::CALL && $ref->isTrait()) {
+        if ($c['layer'] === 'spi' && $c['kind'] === SpiKind::Call->value && $ref->isTrait()) {
             $out[] = "R4 {$fqcn} #[Spi(CALL)] trait (use IMPLEMENT: a trait is mixed into the plugin's class)";
         }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Plugins;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Plugins\Contracts\Plugin;
 use Chatom\Plugins\Exceptions\InvalidPluginException;
@@ -15,7 +16,7 @@ use LogicException;
  * Registration entry for plugin service providers: `Plugins::add($this->app, AcmeBadgePlugin::class)` from
  * ServiceProvider::register(). Only class names are stored; the graph compiler instantiates them.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final class Plugins
 {
     private const string KEY = 'chatom.plugins';

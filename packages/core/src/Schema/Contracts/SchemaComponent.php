@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Schema\Contracts;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Schema\Data\SchemaSpace;
 
 /**
@@ -18,7 +19,7 @@ use Chatom\Schema\Data\SchemaSpace;
  * (foreign key) only these and the tables of components in dependsOn(). Logical names are space-relative
  * (`messages`, `poll_votes`); the space maps them to physical names.
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface SchemaComponent
 {
     /** Stable id, `^[a-z][a-z0-9_]{0,23}$`: the package slug, e.g. 'core'. Part of every migration name — never renamed. */

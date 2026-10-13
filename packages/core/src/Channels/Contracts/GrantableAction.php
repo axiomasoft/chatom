@@ -6,6 +6,7 @@ namespace Chatom\Channels\Contracts;
 
 use BackedEnum;
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 
 /**
  * An action a channel type can grant to a member role. Implemented by string-backed enums: core's ChannelAction and
@@ -14,5 +15,5 @@ use Chatom\Attributes\Spi;
  *
  * @property-read string $value
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface GrantableAction extends BackedEnum {}

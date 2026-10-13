@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Configuration\Data\IdStrategySettings;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Forum\Internal\Models\ForumChannel;
@@ -45,7 +46,7 @@ use Chatom\Spaces\Space;
  * 'default': the forum requires its own space, and sharing the default messenger space
  * is unsupported in v1 (rejected fail-fast below), not a silent UnknownSpaceException.
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 class ForumSpaceProvider extends ChatSpaceProvider
 {
     /** Optional forum features backed by an entity the forum does not declare: feature => model key. */

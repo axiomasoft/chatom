@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Chatom\Operations\Data;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Operations\Enums\ReceiptCode;
 
 /**
  * The result of Operations::run(): created (committed a change), unchanged (idempotent no-op) or replayed (an
  * earlier run with the same client key), plus the facts the stages put on the blackboard.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class OperationResult
 {
     /** @param  array<class-string, object>  $facts */

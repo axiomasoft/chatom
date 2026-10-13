@@ -6,12 +6,13 @@ namespace Chatom\Repair\Data;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Repair\Contracts\Projection;
 
 /**
  * Finite space + projection + id range. Apply is refused when ids are empty.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class RepairScope
 {
     /**

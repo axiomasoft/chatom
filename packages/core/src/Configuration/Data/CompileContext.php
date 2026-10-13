@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Configuration\Data;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Operations\Pipeline\StageDefinition;
 
@@ -12,7 +13,7 @@ use Chatom\Operations\Pipeline\StageDefinition;
  * The application facts compilation may depend on besides the chatom config tree. Sections read these
  * instead of the framework config; all of them are part of the definitions cache fingerprint.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class CompileContext
 {
     /**

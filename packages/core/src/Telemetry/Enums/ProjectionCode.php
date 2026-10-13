@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Telemetry\Enums;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Repair\Contracts\Projection;
 
 /**
@@ -12,7 +13,7 @@ use Chatom\Repair\Contracts\Projection;
  *
  * @api
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 enum ProjectionCode: string implements Projection
 {
     case Position = 'PRJ-POSITION';

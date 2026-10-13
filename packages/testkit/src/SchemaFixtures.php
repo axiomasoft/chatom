@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Testkit;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Configuration\Data\IdStrategySettings;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Schema\Contracts\SchemaComponent;
@@ -23,7 +24,7 @@ use Chatom\Testkit\Internal\Support\StoredValue;
 use LogicException;
 
 /** Applies the real baseline to an isolated, ad hoc test space. */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final class SchemaFixtures
 {
     public function migrate(Space $space): void

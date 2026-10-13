@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Testkit\Contracts;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\ChatomServiceProvider;
 use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Chatom\Documents\Data\MessageDocument;
@@ -17,7 +18,7 @@ use Chatom\Testkit\Internal\Support\StoredValue;
 use Chatom\Testkit\PackageTestCase;
 use Generator;
 
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 abstract class NodeContractTestCase extends PackageTestCase
 {
     abstract protected function definition(): NodeDefinition;

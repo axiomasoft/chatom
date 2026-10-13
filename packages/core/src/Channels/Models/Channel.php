@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Channels\Models;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Models\Message;
@@ -43,7 +44,7 @@ use Illuminate\Support\Carbon;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 abstract class Channel extends Model
 {
     use HasChatomKey;

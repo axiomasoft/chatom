@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Configuration\Contracts;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Configuration\Data\CompileContext;
 
 /**
@@ -13,7 +14,7 @@ use Chatom\Configuration\Data\CompileContext;
  * of its problems in one pass. A missing key or an explicit null (an unset env()) yields the default.
  * Every key a section may read must be read through this reader: keys nobody reads are reported as unknown.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 interface ConfigReader
 {
     /** Full dotted path of this subtree, e.g. 'chatom.messages'. */

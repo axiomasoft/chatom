@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Repair\Contracts;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Spaces\Space;
@@ -12,7 +13,7 @@ use Chatom\Spaces\Space;
 /**
  * One PRJ-* owner. Dry-run writes nothing. Apply writes only that projection.
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface ProjectionRebuilder
 {
     public function projection(): Projection;

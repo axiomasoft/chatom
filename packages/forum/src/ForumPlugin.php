@@ -6,6 +6,7 @@ namespace Chatom\Forum;
 
 use Chatom\Attachments\AttachmentsPlugin;
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Forum\Internal\Console\RerankTopicsCommand;
@@ -65,7 +66,7 @@ use Chatom\Plugins\PluginRegistrar;
  * moderation, and the ten forum operations (every write the HTTP API makes). It requires the attachments plugin, but the
  * forum space keeps files off until the host binds a file model (`chatom-forum.models`).
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final class ForumPlugin implements Plugin
 {
     public const string ID = 'chatom.forum';

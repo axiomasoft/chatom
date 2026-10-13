@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Chatom\Telemetry\Enums;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 
 /**
  * Closed signal catalog (SIG-*). Metric labels are the allow list per case.
  *
  * @api
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 enum SignalName: string
 {
     case SendOutcome = 'SIG-SEND-OUTCOME';

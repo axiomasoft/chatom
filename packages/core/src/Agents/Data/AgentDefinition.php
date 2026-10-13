@@ -7,8 +7,9 @@ namespace Chatom\Agents\Data;
 use Chatom\Agents\Contracts\AgentHandler;
 use Chatom\Agents\Contracts\TriggerPolicy;
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class AgentDefinition
 {
     /**

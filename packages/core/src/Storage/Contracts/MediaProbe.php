@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Storage\Contracts;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Storage\Data\MediaProbeResult;
 use Chatom\Storage\Enums\MediaKind;
 use Illuminate\Http\UploadedFile;
@@ -14,7 +15,7 @@ use Illuminate\Http\UploadedFile;
  * exists per kind. An implementation must never invent a value it cannot measure: it throws an owner exception, which
  * rejects the upload.
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface MediaProbe
 {
     /** Called by the file provider for the registered kind only; throws an owner exception to reject the upload. */

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Schema\Migrations;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Illuminate\Container\Container;
 use Illuminate\Database\Migrations\Migration;
@@ -20,7 +21,7 @@ use Illuminate\Database\Migrations\Migration;
  *         protected string $step = '2026_10_01_000002_create_channels';
  *     };
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 abstract class StepMigration extends Migration
 {
     protected string $space = '';

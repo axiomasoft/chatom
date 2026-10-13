@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Operations\Contracts;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Operations\Data\ReceiptReplay;
 use Chatom\Operations\Data\ReceiptRequest;
 use Chatom\Operations\Data\ReceiptResource;
@@ -15,7 +16,7 @@ use Chatom\Operations\Pipeline\OperationContext;
  * transaction (the same store as message.send): a retry with the same key and intent replays, a different intent
  * conflicts, and a failed run leaves nothing behind.
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface ReceiptPolicy
 {
     /** The receipt key and fingerprint intent; null when the command carries no client key (no receipt). */

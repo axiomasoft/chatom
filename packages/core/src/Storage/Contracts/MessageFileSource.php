@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Chatom\Storage\Contracts;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Spaces\Space;
 use Chatom\Storage\Data\FileReference;
 
 /** The one provider of the files of messages; registered with PluginRegistrar::messageFiles(). */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface MessageFileSource
 {
     /**

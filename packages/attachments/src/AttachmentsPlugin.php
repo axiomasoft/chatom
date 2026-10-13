@@ -19,6 +19,7 @@ use Chatom\Attachments\Internal\Sections\AttachmentsSection;
 use Chatom\Attachments\Internal\Services\AttachmentsSignedUrlCheck;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Capabilities\Data\CapabilityDefinition;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
@@ -28,7 +29,7 @@ use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 
 /** Uploads, message attachments, the `attachments` capability and the `chatom.image` node. */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final class AttachmentsPlugin implements Plugin
 {
     public const string ID = 'chatom.attachments';

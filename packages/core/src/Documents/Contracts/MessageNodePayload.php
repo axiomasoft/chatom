@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Documents\Contracts;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 
 /**
  * The typed input contract for an extension node's `data` payload.
@@ -22,7 +23,7 @@ use Chatom\Attributes\Spi;
  * SEPARATE from this payload shape: the payload describes content, the handler
  * describes interaction.
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface MessageNodePayload
 {
     /**

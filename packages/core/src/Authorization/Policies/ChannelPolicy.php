@@ -7,6 +7,7 @@ namespace Chatom\Authorization\Policies;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
@@ -30,7 +31,7 @@ use Chatom\Support\Internal\Values;
  * subclass must itself be `readonly` (PHP only lets a readonly class be extended
  * by another readonly class).
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 readonly class ChannelPolicy
 {
     public function __construct(

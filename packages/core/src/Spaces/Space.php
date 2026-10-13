@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Spaces;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Configuration\Exceptions\FrozenDefinitionException;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Operations\Pipeline\StageDefinition;
@@ -21,7 +22,7 @@ use Chatom\Spaces\Internal\Services\SpaceStorage;
  * Compiler input stays mutable. `materialize()` returns a frozen clone whose
  * table/model/id-strategy getters no longer read live config.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final class Space
 {
     /**

@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Chatom\Channels\Enums;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Channels\Contracts\GrantableAction;
 
 /**
  * The actions core grants within a channel. The matrix of which MemberRole may perform which action is declared per
  * channel type in a ChannelTypeDefinition. Plugins add their own actions as a separate GrantableAction enum.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 enum ChannelAction: string implements GrantableAction
 {
     case SendMessage = 'send_message';

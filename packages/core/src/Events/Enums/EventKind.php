@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Chatom\Events\Enums;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 
 /**
  * How a wire family is recovered. Viewer projections are not domain facts.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 enum EventKind: string
 {
     case DomainFact = 'domain_fact';

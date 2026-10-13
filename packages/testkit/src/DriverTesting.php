@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Testkit;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\ChatManager;
 use Chatom\Testkit\Internal\Plugins\FixtureDriverFactory;
 use Chatom\Testkit\Internal\Plugins\FixturePlugins;
@@ -14,7 +15,7 @@ use Illuminate\Contracts\Foundation\Application;
 use LogicException;
 
 /** Install a test driver factory through the plugin graph; runtime resolution still checks its contract. */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final class DriverTesting
 {
     /** @param  Closure(Container): object  $factory */

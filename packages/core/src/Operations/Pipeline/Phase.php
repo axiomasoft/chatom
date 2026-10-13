@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Operations\Pipeline;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 
 /**
  * The fixed skeleton every operation runs through, in declaration order. Lock..Record run inside one space
@@ -13,7 +14,7 @@ use Chatom\Attributes\Spi;
  * A throw before Lock writes nothing; a throw in Lock..Record rolls the whole operation back;
  * a throw in AfterCommit is reported and never undoes the committed operation.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 enum Phase: string
 {
     case Prepare = 'prepare';

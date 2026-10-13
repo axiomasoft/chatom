@@ -3059,19 +3059,23 @@ Methods:
 
 final readonly class
 
-Constants:
-
-- `const CALL = 'call'`
-- `const IMPLEMENT = 'implement'`
-
 Properties:
 
-- `readonly string $kind`
+- `readonly \Chatom\Attributes\SpiKind $kind`
 - `readonly string $since`
 
 Methods:
 
-- `__construct(string $kind, string $since)`
+- `__construct(\Chatom\Attributes\SpiKind $kind, string $since)`
+
+### `Chatom\Attributes\SpiKind` <Badge text="since 1.0" />
+
+enum
+
+Enum cases:
+
+- `Call = 'call'`
+- `Implement = 'implement'`
 
 ### `Chatom\Audit\Audits` <Badge text="since 1.0" />
 

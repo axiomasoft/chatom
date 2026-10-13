@@ -7,9 +7,10 @@ namespace Chatom\Agents\Triggers;
 use Chatom\Agents\Contracts\AgentTrigger;
 use Chatom\Agents\Contracts\TriggerPolicy;
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 
 /** Bind this policy with a command including its prefix, e.g. /echo. */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class CommandTrigger implements TriggerPolicy
 {
     public function __construct(private string $command) {}

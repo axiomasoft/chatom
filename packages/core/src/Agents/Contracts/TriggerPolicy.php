@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Agents\Contracts;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface TriggerPolicy
 {
     public function shouldTrigger(AgentTrigger $trigger): bool;

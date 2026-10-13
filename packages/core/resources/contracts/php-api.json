@@ -279,16 +279,22 @@
                 "final",
                 "readonly"
             ],
-            "constants": {
-                "CALL": "'call'",
-                "IMPLEMENT": "'implement'"
-            },
             "properties": {
-                "kind": "readonly string",
+                "kind": "readonly \\Chatom\\Attributes\\SpiKind",
                 "since": "readonly string"
             },
             "methods": {
-                "__construct": "__construct(string $kind, string $since)"
+                "__construct": "__construct(\\Chatom\\Attributes\\SpiKind $kind, string $since)"
+            }
+        },
+        "Chatom\\Attributes\\SpiKind": {
+            "kind": "enum",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "cases": {
+                "Call": "call",
+                "Implement": "implement"
             }
         },
         "Chatom\\Audit\\Audits": {

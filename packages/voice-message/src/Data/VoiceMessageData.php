@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\VoiceMessage\Data;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Documents\Contracts\MessageNodePayload;
 
 /**
@@ -20,7 +21,7 @@ use Chatom\Documents\Contracts\MessageNodePayload;
  * server-authoritative probe (never the client). Hand-rolled `final readonly` DTO
  * like ImageData / AttachmentData — the package stays illuminate/* only.
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 readonly class VoiceMessageData implements MessageNodePayload
 {
     public function __construct(

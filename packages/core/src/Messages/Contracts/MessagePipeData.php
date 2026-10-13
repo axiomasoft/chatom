@@ -6,13 +6,14 @@ namespace Chatom\Messages\Contracts;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Messages\Enums\MessageType;
 
 /**
  * Read-only message data exposed to application-defined send pipeline stages.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 interface MessagePipeData
 {
     public function channelId(): string;

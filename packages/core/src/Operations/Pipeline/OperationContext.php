@@ -7,6 +7,7 @@ namespace Chatom\Operations\Pipeline;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Operations\Exceptions\PipelineViolationException;
 use Chatom\Spaces\Data\SpaceId;
 
@@ -15,7 +16,7 @@ use Chatom\Spaces\Data\SpaceId;
  * typed blackboard keyed by class name. Nothing here is bound in the container, so nested operations never
  * share a context. The target — space and connection — cannot change after the operation starts.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 interface OperationContext
 {
     /** Operation id, e.g. "message.send". */

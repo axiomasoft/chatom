@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Chatom\Plugins;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Plugins\Exceptions\InvalidPluginException;
 
 /**
  * Identity and dependencies of a plugin. Versions are not declared here: Composer is the version authority.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class PluginManifest
 {
     public const string ID_PATTERN = '/^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)+$/';

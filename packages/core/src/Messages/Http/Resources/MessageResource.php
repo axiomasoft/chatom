@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Messages\Http\Resources;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Documents\Internal\Http\Resources\ExtensionResource;
 use Chatom\Http\Internal\Resources\Concerns\SendsRevisionTag;
 use Chatom\Http\Resources\Concerns\CollectsCursorPages;
@@ -15,7 +16,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /** Serializes an immutable message projection; performs no reads.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final class MessageResource extends JsonResource
 {
     use CollectsCursorPages;

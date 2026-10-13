@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Configuration\Internal\Settings\WireSettings;
 use Chatom\Events\Enums\EventAudience;
 use Chatom\Events\Enums\EventKind;
@@ -17,7 +18,7 @@ use stdClass;
 /**
  * CloudEvents 1.0 structured JSON. Actor identity and origin share one trusted ActorRef.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final class EventEnvelope
 {
     /** @var list<string> */

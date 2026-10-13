@@ -6,6 +6,7 @@ namespace Chatom\Plugins;
 
 use Chatom\Agents\Data\AgentDefinition;
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Capabilities\Data\CapabilityDefinition;
 use Chatom\Channels\Contracts\GrantableAction;
 use Chatom\Channels\Data\ChannelTypeDefinition;
@@ -46,7 +47,7 @@ use Illuminate\Database\Eloquent\Model;
  * eventFamilies?: list<EventFamily>, telemetryLabels?: list<array{string, list<string>}>
  * }
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final class PluginRegistrar
 {
     /** @var Declarations */

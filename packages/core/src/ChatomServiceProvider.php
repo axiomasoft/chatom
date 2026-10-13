@@ -10,6 +10,7 @@ use Chatom\Actors\Internal\Http\Middleware\ResolveChatomUser;
 use Chatom\Actors\Internal\Providers\EloquentUserProvider;
 use Chatom\Actors\Internal\Services\ActorRegistry;
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Audit\Audits;
 use Chatom\Audit\Contracts\AuditRecorder;
 use Chatom\Audit\Internal\DatabaseAuditRecorder;
@@ -188,7 +189,7 @@ use WeakMap;
  * bindings, ChatManager scoped binding, space + channel-type registries, routes,
  * commands, gate/policies) is implemented in the dedicated provider phase.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final class ChatomServiceProvider extends ServiceProvider
 {
     public const array CONFIG_SECTIONS = [

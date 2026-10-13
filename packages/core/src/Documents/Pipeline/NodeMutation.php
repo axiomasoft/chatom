@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Documents\Pipeline;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class NodeMutation
 {
     /** @param array<string, mixed> $data

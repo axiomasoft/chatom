@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Documents\Enums;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 
 /** Where the state of a document node lives. */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 enum NodeStorage: string
 {
     /** The whole payload lives in the node attrs: no row, no join. */

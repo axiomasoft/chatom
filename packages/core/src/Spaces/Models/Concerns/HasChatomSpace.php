@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Spaces\Models\Concerns;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Illuminate\Database\Eloquent\Model;
@@ -44,7 +45,7 @@ use UnexpectedValueException;
  * @property string $chatomSpace
  * @property string $chatomEntity
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 trait HasChatomSpace
 {
     /**

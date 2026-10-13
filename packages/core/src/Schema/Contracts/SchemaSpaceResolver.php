@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Schema\Contracts;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Schema\Data\SchemaSpace;
 
 /**
@@ -12,7 +13,7 @@ use Chatom\Schema\Data\SchemaSpace;
  * alias resolves to the space that owns its tables; null is the default space. Companion packages use it to place
  * their own models in the right tables without reading core internals.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 interface SchemaSpaceResolver
 {
     public function resolve(?string $spaceId = null): SchemaSpace;

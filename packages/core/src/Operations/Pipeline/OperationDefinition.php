@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Operations\Pipeline;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Operations\Contracts\ReceiptPolicy;
 
 /**
@@ -16,7 +17,7 @@ use Chatom\Operations\Contracts\ReceiptPolicy;
  *         ->receipts(ForumReceiptPolicy::class)
  *         ->command(CreateTopicCommand::class);
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class OperationDefinition
 {
     /**

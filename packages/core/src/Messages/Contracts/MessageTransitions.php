@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Chatom\Messages\Contracts;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Operations\Data\MessageTransition;
 use Chatom\Operations\Data\MessageTransitionOutcome;
 
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 interface MessageTransitions
 {
     public function lock(string $channelId, string $messageId, ?string $space = null): MessageTransition;

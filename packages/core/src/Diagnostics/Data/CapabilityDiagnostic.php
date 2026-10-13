@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Chatom\Diagnostics\Data;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Diagnostics\Enums\Severity;
 
 /**
  * Stable, config-cache-safe diagnostic row for the operator doctor.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class CapabilityDiagnostic
 {
     public function __construct(

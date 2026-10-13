@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Operations\Pipeline;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 
 /**
  * Declaration of one stage: scalars and class names only, so it survives the definitions cache. Nothing is
@@ -19,7 +20,7 @@ use Chatom\Attributes\Spi;
  *
  * Without after()/before() a stage runs after the last core stage of its phase.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class StageDefinition
 {
     /**

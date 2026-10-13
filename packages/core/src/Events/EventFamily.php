@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Chatom\Events;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Events\Enums\EventAudience;
 use Chatom\Events\Enums\EventKind;
 
 /**
  * One event family, one wire key, one schema. Schema version is not an entity revision.
  */
-#[Spi(kind: Spi::CALL, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class EventFamily
 {
     public function __construct(

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Support\Models\Concerns;
 
 use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -18,7 +19,7 @@ use LogicException;
  *
  * @phpstan-require-extends Model
  */
-#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 trait ResolvesConfiguredModel
 {
     /**
