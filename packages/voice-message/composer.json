@@ -26,7 +26,6 @@
         "php": "^8.4",
         "ext-fileinfo": "*",
         "axiomasoft/chatom": "self.version",
-        "axiomasoft/chatom-attachments": "self.version",
         "illuminate/http": "^12.0|^13.0",
         "illuminate/support": "^12.0|^13.0",
         "symfony/process": "^7.0|^8.1"
@@ -64,7 +63,11 @@
         "orchestra/testbench-core": "^10.12|^11.3",
         "pestphp/pest": "^5.0",
         "shipmonk/composer-dependency-analyser": "^1.8",
+        "axiomasoft/chatom-attachments": "self.version",
         "axiomasoft/chatom-testkit": "self.version"
+    },
+    "suggest": {
+        "axiomasoft/chatom-attachments": "Provides the upload route and file storage that voice-message uploads ride on; any other message file provider works too."
     },
     "autoload-dev": {
         "psr-4": {

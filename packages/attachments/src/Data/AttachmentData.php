@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments\Data;
 
-use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attributes\Spi;
+use Chatom\Storage\Enums\MediaKind;
 use TypeError;
 
 /**
@@ -19,7 +19,7 @@ final readonly class AttachmentData
      * @param  array<string, mixed>  $meta  width/height/duration/waveform, etc.
      */
     public function __construct(
-        public AttachmentType $type,
+        public MediaKind $type,
         public string $url,
         public int $sizeBytes,
         public ?string $name = null,
@@ -37,7 +37,7 @@ final readonly class AttachmentData
         $name = $attributes['name'] ?? null;
         $meta = $attributes['meta'] ?? [];
 
-        if ((! $type instanceof AttachmentType && ! is_string($type) && ! is_int($type))
+        if ((! $type instanceof MediaKind && ! is_string($type) && ! is_int($type))
             || ! is_string($url) || ! is_int($size)
             || ($name !== null && ! is_string($name)) || ! is_array($meta)) {
             throw new TypeError('Invalid attachment metadata types.');
@@ -51,7 +51,7 @@ final readonly class AttachmentData
         }
 
         return new self(
-            type: $type instanceof AttachmentType ? $type : AttachmentType::from($type),
+            type: $type instanceof MediaKind ? $type : MediaKind::from($type),
             url: $url,
             sizeBytes: $size,
             name: $name,

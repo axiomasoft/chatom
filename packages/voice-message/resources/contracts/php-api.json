@@ -52,13 +52,13 @@
                 "probeFailed": "static probeFailed(string $reason): \\self"
             }
         },
-        "Chatom\\VoiceMessage\\Testing\\FakeAttachmentProbe": {
+        "Chatom\\VoiceMessage\\Testing\\FakeMediaProbe": {
             "kind": "class",
             "layer": "spi",
             "spiKind": "implement",
             "since": "1.0",
             "implements": [
-                "Chatom\\Attachments\\Contracts\\AttachmentProbe"
+                "Chatom\\Storage\\Contracts\\MediaProbe"
             ],
             "constants": {
                 "DURATION_MS": "18342",
@@ -66,7 +66,7 @@
                 "WAVEFORM_VERSION": "1"
             },
             "methods": {
-                "enrich": "enrich(\\Illuminate\\Http\\UploadedFile $file, \\Chatom\\Attachments\\Enums\\AttachmentType $type, array $meta): array"
+                "probe": "probe(\\Illuminate\\Http\\UploadedFile $file, \\Chatom\\Storage\\Enums\\MediaKind $kind, \\Chatom\\Storage\\Data\\MediaProbeResult $current): \\Chatom\\Storage\\Data\\MediaProbeResult"
             }
         },
         "Chatom\\VoiceMessage\\VoiceMessagePlugin": {

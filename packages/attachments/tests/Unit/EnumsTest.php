@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Outbox\Enums\OutboxEvent;
+use Chatom\Storage\Enums\MediaKind;
 
 it('backs every MemberRole case with its wire value', function (): void {
     expect(MemberRole::Owner->value)->toBe('owner')
@@ -62,9 +62,9 @@ it('backs every MessageStatus case with its wire value', function (): void {
         ->and(MessageStatus::Read->value)->toBe('read');
 });
 
-it('backs every AttachmentType case with its wire value', function (): void {
-    expect(AttachmentType::Image->value)->toBe('image')
-        ->and(AttachmentType::Document->value)->toBe('document')
-        ->and(AttachmentType::Voice->value)->toBe('voice')
-        ->and(AttachmentType::Video->value)->toBe('video');
+it('backs every MediaKind case with its wire value', function (): void {
+    expect(MediaKind::Image->value)->toBe('image')
+        ->and(MediaKind::Document->value)->toBe('document')
+        ->and(MediaKind::Voice->value)->toBe('voice')
+        ->and(MediaKind::Video->value)->toBe('video');
 });

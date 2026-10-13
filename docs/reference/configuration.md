@@ -368,8 +368,8 @@ return [
 | Key | Default | Purpose |
 | --- | --- | --- |
 | `chatom-attachments.disk` | `null` → app default disk (`filesystems.default`) | Filesystem disk for binaries. Env: `CHATOM_ATTACHMENTS_DISK`. |
-| `chatom-attachments.allowed_types` | `[]` (allow all) | Allow-list of `AttachmentType` values (`image`, `voice`, `video`, `document`). |
-| `chatom-attachments.max_size` | `{ default: 26214400 }` | Max size in **bytes**, keyed by `AttachmentType` value plus a `default`. Every value must be 1..10737418240; `default` is required. Only `unsafe_unbounded=true` lifts the bound. |
+| `chatom-attachments.allowed_types` | `[]` (allow all) | Allow-list of `MediaKind` values (`image`, `voice`, `video`, `document`). |
+| `chatom-attachments.max_size` | `{ default: 26214400 }` | Max size in **bytes**, keyed by `MediaKind` value plus a `default`. Every value must be 1..10737418240; `default` is required. Only `unsafe_unbounded=true` lifts the bound. |
 
 A null disk uses the app default disk. A configured disk must be a nonempty string. Per-type caps override the `default`:
 

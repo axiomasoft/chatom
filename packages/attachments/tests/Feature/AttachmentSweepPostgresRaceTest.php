@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Storage\Enums\MediaKind;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -31,7 +31,7 @@ it('rechecks a locked staging row before deleting its blob', function (): void {
     $key = 'chatom/default/sweep-race/blob';
     $disk->put($key, 'blob');
     $row = Attachment::query()->create([
-        'type' => AttachmentType::Image,
+        'type' => MediaKind::Image,
         'url' => 'staging-token',
         'size_bytes' => 4,
         'state' => MediaState::Staging,

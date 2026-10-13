@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments\Models;
 
-use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attributes\Spi;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Messages\Models\Message;
+use Chatom\Storage\Enums\MediaKind;
 use Chatom\Support\Models\Concerns\HasChatomKey;
 use Chatom\Support\Models\Concerns\ResolvesConfiguredModel;
 use Illuminate\Database\Eloquent\Model;
@@ -21,7 +21,7 @@ use Illuminate\Support\Carbon;
  *
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property AttachmentType $type
+ * @property MediaKind $type
  * @property string $url
  * @property int $size_bytes
  * @property string|null $name
@@ -93,7 +93,7 @@ abstract class Attachment extends Model
     protected function casts(): array
     {
         return [
-            'type' => AttachmentType::class,
+            'type' => MediaKind::class,
             'size_bytes' => 'integer',
             'meta' => 'array',
             'state' => MediaState::class,

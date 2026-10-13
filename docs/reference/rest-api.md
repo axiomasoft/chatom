@@ -289,7 +289,7 @@ One message, for example to complete a realtime event that arrived with `partial
 | `silent` | `sometimes, boolean` | Suppresses notifications / unread bump. |
 | `mentions` | `sometimes, array` of `string` | Mentioned actor ids (the pipeline also parses mentions from the body). |
 | `attachments` | `sometimes, array` | Each item references an already-uploaded binary (see [Attachments](#attachments)). |
-| `attachments.*.type` | `required, string` | `AttachmentType`: `image` · `document` · `voice` · `video`. |
+| `attachments.*.type` | `required, string` | `MediaKind`: `image` · `document` · `voice` · `video`. |
 | `attachments.*.url` | `required, string` | The url returned by the upload endpoint. |
 | `attachments.*.size_bytes` | `required, integer, min:0` | |
 | `attachments.*.name` | `sometimes, nullable, string` | |

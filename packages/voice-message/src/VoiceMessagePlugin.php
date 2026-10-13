@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\VoiceMessage;
 
-use Chatom\Attachments\AttachmentsPlugin;
 use Chatom\Attributes\Spi;
 use Chatom\Plugins\Contracts\Plugin;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
+use Chatom\Storage\Enums\MediaKind;
 use Chatom\VoiceMessage\Internal\FfprobeHealthCheck;
+use Chatom\VoiceMessage\Internal\Probes\FfprobeMediaProbe;
 use Chatom\VoiceMessage\Internal\Sections\VoiceProbeSection;
 use Chatom\VoiceMessage\Internal\Sections\VoiceWaveformSection;
 use Chatom\VoiceMessage\Internal\VoiceMessageNode;
@@ -24,13 +25,14 @@ final class VoiceMessagePlugin implements Plugin
 
     public function manifest(): PluginManifest
     {
-        return new PluginManifest(id: self::ID, package: 'axiomasoft/chatom-voice-message', requires: [AttachmentsPlugin::ID]);
+        return new PluginManifest(id: self::ID, package: 'axiomasoft/chatom-voice-message');
     }
 
     public function register(PluginRegistrar $registrar): void
     {
         $registrar
             ->config(...self::CONFIG_SECTIONS)
+            ->mediaProbe(MediaKind::Voice, FfprobeMediaProbe::class)
             ->node(VoiceMessageNode::definition())
             ->healthCheck(FfprobeHealthCheck::class);
     }

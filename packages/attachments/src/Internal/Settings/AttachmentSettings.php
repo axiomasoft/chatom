@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments\Internal\Settings;
 
-use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
+use Chatom\Storage\Enums\MediaKind;
 
 final readonly class AttachmentSettings
 {
@@ -30,7 +30,7 @@ final readonly class AttachmentSettings
             throw InvalidConfigurationException::fromProblems(["{$path}: must be a map of integers"]);
         }
         $validated = [];
-        $allowed = ['default', ...array_column(AttachmentType::cases(), 'value')];
+        $allowed = ['default', ...array_column(MediaKind::cases(), 'value')];
         foreach ($sizes as $key => $value) {
             if (! in_array($key, $allowed, true)) {
                 $problems[] = "{$path}.{$key}: unknown attachment type";
@@ -63,7 +63,7 @@ final readonly class AttachmentSettings
         if (! is_array($types) || ! array_is_list($types)) {
             throw InvalidConfigurationException::fromProblems(["{$path}: must be a list of attachment types"]);
         }
-        $allowed = array_column(AttachmentType::cases(), 'value');
+        $allowed = array_column(MediaKind::cases(), 'value');
         $problems = [];
         $validated = [];
         foreach ($types as $index => $type) {

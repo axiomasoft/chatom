@@ -326,18 +326,6 @@
                 "rollback": "rollback(\\Chatom\\Spaces\\Space $space): void",
                 "table": "table(\\Chatom\\Spaces\\Space $space, string $entity): void"
             }
-        },
-        "Chatom\\Testkit\\StagedAttachment": {
-            "kind": "class",
-            "layer": "spi",
-            "spiKind": "call",
-            "since": "1.0",
-            "modifiers": [
-                "final"
-            ],
-            "methods": {
-                "forSend": "static forSend(\\Chatom\\Attachments\\Data\\AttachmentData $data, \\Chatom\\Actors\\Contracts\\Actor $sender, \\Chatom\\Channels\\Models\\Channel $channel, ?string $space = null): \\Chatom\\Attachments\\Data\\AttachmentData"
-            }
         }
     },
     "platform": {

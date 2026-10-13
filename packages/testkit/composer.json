@@ -78,7 +78,6 @@
         "deps": "vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php"
     },
     "suggest": {
-        "axiomasoft/chatom-attachments": "Required when using StagedAttachment fixtures.",
         "axiomasoft/chatom-poll": "Required when using the poll viewer projection fixtures."
     }
 }

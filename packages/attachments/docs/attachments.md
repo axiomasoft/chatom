@@ -92,7 +92,7 @@ The service is a read-only evaluator over space settings plus the storage driver
 
 **1. Infer the type from the file's MIME.** The client-declared type is never trusted at upload; the type is derived from `UploadedFile::getMimeType()`:
 
-| MIME prefix | `AttachmentType` |
+| MIME prefix | `MediaKind` |
 |-------------|------------------|
 | `image/*` | `image` |
 | `video/*` | `video` |
@@ -100,7 +100,7 @@ The service is a read-only evaluator over space settings plus the storage driver
 | anything else | `document` |
 
 ::: warning Four media kinds
-`AttachmentType` is exactly `image`, `document`, `voice`, `video`. Note `audio/*` maps to **`voice`** (not "audio"), and there is no separate generic `file` case — non-media uploads become `document`.
+`MediaKind` is exactly `image`, `document`, `voice`, `video`. Note `audio/*` maps to **`voice`** (not "audio"), and there is no separate generic `file` case — non-media uploads become `document`.
 :::
 
 **2. Assert the type is allowed.** Against the space's `attachments.allowed_types` list. An empty list (the default) allows all types. A disallowed type throws `MessageRejectedException` → `422 message_rejected` with reason `attachment_type_not_allowed`.
@@ -180,14 +180,14 @@ The active driver is `chatom.drivers.storage` (env `CHATOM_STORAGE`, default `fl
 
 'attachments' => [
     'disk' => env('CHATOM_ATTACHMENTS_DISK'), // null = app default disk
-    'allowed_types' => [],                    // empty = allow all AttachmentType values
+    'allowed_types' => [],                    // empty = allow all MediaKind values
     'max_size' => [
         'default' => 25 * 1024 * 1024,        // 25 MB; per-type keys override
     ],
 ],
 ```
 
-Per-type overrides use the `AttachmentType` value as the key, e.g.:
+Per-type overrides use the `MediaKind` value as the key, e.g.:
 
 ```php
 'max_size' => [

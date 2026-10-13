@@ -53,13 +53,6 @@
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Contracts/AttachmentProbe.php",
-            "package": "attachments",
-            "zone": "security",
-            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "4cea3756bfab8dbc60b9ed46cc094700ef084cb445b2d07454484313607e1a29"
-        },
-        {
             "path": "packages/attachments/src/Contracts/Internal/AttachmentStoreRepository.php",
             "package": "attachments",
             "zone": "general",
@@ -82,13 +75,6 @@
             "path": "packages/attachments/src/Data/ImageData.php",
             "package": "attachments",
             "zone": "general"
-        },
-        {
-            "path": "packages/attachments/src/Enums/AttachmentType.php",
-            "package": "attachments",
-            "zone": "general",
-            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "3ae4c412fb46131d1377534310ced5ad8a2bd266e3275a24bc48290c0a6407d6"
         },
         {
             "path": "packages/attachments/src/Enums/AttachmentsErrorCode.php",
@@ -175,6 +161,26 @@
             "zone": "general"
         },
         {
+            "path": "packages/attachments/src/Internal/Plugin/AttachmentFileSource.php",
+            "package": "attachments",
+            "zone": "general"
+        },
+        {
+            "path": "packages/attachments/src/Internal/Plugin/AttachmentMessageContribution.php",
+            "package": "attachments",
+            "zone": "general"
+        },
+        {
+            "path": "packages/attachments/src/Internal/Plugin/AttachmentPurgeMember.php",
+            "package": "attachments",
+            "zone": "general"
+        },
+        {
+            "path": "packages/attachments/src/Internal/Plugin/AttachmentsCapabilityEvaluator.php",
+            "package": "attachments",
+            "zone": "general"
+        },
+        {
             "path": "packages/attachments/src/Internal/Schema/AttachmentsSchemaComponent.php",
             "package": "attachments",
             "zone": "consistency"
@@ -200,11 +206,6 @@
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Internal/Services/NullAttachmentProbe.php",
-            "package": "attachments",
-            "zone": "security"
-        },
-        {
             "path": "packages/attachments/src/Internal/Settings/AttachmentSettings.php",
             "package": "attachments",
             "zone": "general"
@@ -220,22 +221,12 @@
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Internal/Plugin/AttachmentMessageContribution.php",
-            "package": "attachments",
-            "zone": "general"
-        },
-        {
-            "path": "packages/attachments/src/Internal/Plugin/AttachmentPurgeMember.php",
-            "package": "attachments",
-            "zone": "general"
-        },
-        {
-            "path": "packages/attachments/src/Internal/Plugin/AttachmentsCapabilityEvaluator.php",
-            "package": "attachments",
-            "zone": "general"
-        },
-        {
             "path": "packages/attachments/src/Models/Attachment.php",
+            "package": "attachments",
+            "zone": "general"
+        },
+        {
+            "path": "packages/attachments/src/Testing/StagedAttachment.php",
             "package": "attachments",
             "zone": "general"
         },
@@ -280,17 +271,17 @@
             "zone": "general"
         },
         {
-            "path": "packages/broadcasting/src/Internal/Services/RealtimePublisher.php",
-            "package": "broadcasting",
-            "zone": "general"
-        },
-        {
             "path": "packages/broadcasting/src/Internal/Sections/BroadcastingSection.php",
             "package": "broadcasting",
             "zone": "general"
         },
         {
             "path": "packages/broadcasting/src/Internal/Services/PayloadBudget.php",
+            "package": "broadcasting",
+            "zone": "general"
+        },
+        {
+            "path": "packages/broadcasting/src/Internal/Services/RealtimePublisher.php",
             "package": "broadcasting",
             "zone": "general"
         },
@@ -557,7 +548,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "073bfa7f1a0cb379ec184c909e21de7eac001b703e5c170ddd7ab4a6e6643c5f"
+            "sha256": "9b55912e96fba8afa519a33275f1de32e90524ade951585a8176f243976881a7"
         },
         {
             "path": "packages/core/src/Capabilities/Enums/CapabilityState.php",
@@ -1642,11 +1633,6 @@
             "zone": "general"
         },
         {
-            "path": "packages/core/src/Http/Resources/Concerns/CollectsCursorPages.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
             "path": "packages/core/src/Http/Internal/Resources/Concerns/SendsRevisionTag.php",
             "package": "core",
             "zone": "general"
@@ -1658,6 +1644,11 @@
         },
         {
             "path": "packages/core/src/Http/Requests/ChatomFormRequest.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Http/Resources/Concerns/CollectsCursorPages.php",
             "package": "core",
             "zone": "general"
         },
@@ -2225,11 +2216,6 @@
             "zone": "general"
         },
         {
-            "path": "packages/core/src/Messages/Internal/Pipeline/LockedSendChannel.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
             "path": "packages/core/src/Messages/Internal/Pipeline/LockChannel.php",
             "package": "core",
             "zone": "general"
@@ -2241,6 +2227,11 @@
         },
         {
             "path": "packages/core/src/Messages/Internal/Pipeline/LockedMessage.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Internal/Pipeline/LockedSendChannel.php",
             "package": "core",
             "zone": "general"
         },
@@ -2346,6 +2337,11 @@
         },
         {
             "path": "packages/core/src/Messages/Internal/Services/RepositoryMessageTransitions.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Internal/Views/FilelessMessages.php",
             "package": "core",
             "zone": "general"
         },
@@ -3420,12 +3416,12 @@
             "zone": "consistency"
         },
         {
-            "path": "packages/core/src/Repair/Internal/Services/VerifyOnlyRebuilder.php",
+            "path": "packages/core/src/Repair/Internal/Services/ThreadRootRebuilder.php",
             "package": "core",
             "zone": "consistency"
         },
         {
-            "path": "packages/core/src/Repair/Internal/Services/ThreadRootRebuilder.php",
+            "path": "packages/core/src/Repair/Internal/Services/VerifyOnlyRebuilder.php",
             "package": "core",
             "zone": "consistency"
         },
@@ -3894,11 +3890,42 @@
             "sha256": "8ef84f1dd22b3e7c567c585e78fb67b749b4c30a040dc6978cb8967de27b43dd"
         },
         {
+            "path": "packages/core/src/Storage/Contracts/MediaProbe.php",
+            "package": "core",
+            "zone": "general",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "0fd1025761ffd2c9b1db6d5106c3a95f89f7ccf54127bde8000ca9b48512abfb"
+        },
+        {
+            "path": "packages/core/src/Storage/Contracts/MessageFileSource.php",
+            "package": "core",
+            "zone": "general",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "babdd7b20dc05d646ac16ff4b0a14e075b426456b6c6e5f6f7d45482f64cc19e"
+        },
+        {
             "path": "packages/core/src/Storage/Contracts/StorageDriver.php",
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "7fb16f6d562a574f20406ddc2d6abed83d1042511979dc43e21b938062989657"
+        },
+        {
+            "path": "packages/core/src/Storage/Data/FileReference.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Storage/Data/MediaProbeResult.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Storage/Enums/MediaKind.php",
+            "package": "core",
+            "zone": "general",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "811c0c341ad1444756467279c108582c01d00856f7bd17baa92d40860f90fffd"
         },
         {
             "path": "packages/core/src/Storage/Exceptions/StorageDriverUnavailableException.php",
@@ -3907,6 +3934,11 @@
         },
         {
             "path": "packages/core/src/Storage/Internal/Drivers/NullStorageDriver.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Storage/Internal/MediaProbes.php",
             "package": "core",
             "zone": "general"
         },
@@ -4928,12 +4960,12 @@
             "zone": "consistency"
         },
         {
-            "path": "packages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php",
+            "path": "packages/poll/src/Internal/Schema/Steps/V1/CreatePollVotes.php",
             "package": "poll",
             "zone": "consistency"
         },
         {
-            "path": "packages/poll/src/Internal/Schema/Steps/V1/CreatePollVotes.php",
+            "path": "packages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php",
             "package": "poll",
             "zone": "consistency"
         },
@@ -5292,11 +5324,6 @@
             "zone": "general"
         },
         {
-            "path": "packages/testkit/src/StagedAttachment.php",
-            "package": "testkit",
-            "zone": "general"
-        },
-        {
             "path": "packages/testkit/src/functions.php",
             "package": "testkit",
             "zone": "general"
@@ -5327,7 +5354,7 @@
             "zone": "general"
         },
         {
-            "path": "packages/voice-message/src/Internal/Probes/FfprobeAttachmentProbe.php",
+            "path": "packages/voice-message/src/Internal/Probes/FfprobeMediaProbe.php",
             "package": "voice-message",
             "zone": "security"
         },
@@ -5362,9 +5389,9 @@
             "zone": "general"
         },
         {
-            "path": "packages/voice-message/src/Testing/FakeAttachmentProbe.php",
+            "path": "packages/voice-message/src/Testing/FakeMediaProbe.php",
             "package": "voice-message",
-            "zone": "security"
+            "zone": "general"
         },
         {
             "path": "packages/voice-message/src/VoiceMessagePlugin.php",
@@ -5461,6 +5488,26 @@
         },
         {
             "path": "packages/webhooks/src/Internal/Jobs/DeliverWebhook.php",
+            "package": "webhooks",
+            "zone": "general"
+        },
+        {
+            "path": "packages/webhooks/src/Internal/Plugin/WebhookBacklogDoctorSlice.php",
+            "package": "webhooks",
+            "zone": "general"
+        },
+        {
+            "path": "packages/webhooks/src/Internal/Plugin/WebhookDeliveryPruner.php",
+            "package": "webhooks",
+            "zone": "general"
+        },
+        {
+            "path": "packages/webhooks/src/Internal/Plugin/WebhookPurgeGuard.php",
+            "package": "webhooks",
+            "zone": "general"
+        },
+        {
+            "path": "packages/webhooks/src/Internal/Plugin/WebhookWorkerDoctorSlice.php",
             "package": "webhooks",
             "zone": "general"
         },
@@ -5601,26 +5648,6 @@
         },
         {
             "path": "packages/webhooks/src/Internal/Support/StoredValue.php",
-            "package": "webhooks",
-            "zone": "general"
-        },
-        {
-            "path": "packages/webhooks/src/Internal/Plugin/WebhookBacklogDoctorSlice.php",
-            "package": "webhooks",
-            "zone": "general"
-        },
-        {
-            "path": "packages/webhooks/src/Internal/Plugin/WebhookDeliveryPruner.php",
-            "package": "webhooks",
-            "zone": "general"
-        },
-        {
-            "path": "packages/webhooks/src/Internal/Plugin/WebhookPurgeGuard.php",
-            "package": "webhooks",
-            "zone": "general"
-        },
-        {
-            "path": "packages/webhooks/src/Internal/Plugin/WebhookWorkerDoctorSlice.php",
             "package": "webhooks",
             "zone": "general"
         },

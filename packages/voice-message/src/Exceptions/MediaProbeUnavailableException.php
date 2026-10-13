@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\VoiceMessage\Exceptions;
 
-use Chatom\Attachments\Contracts\AttachmentProbe;
 use Chatom\Attributes\Api;
 use Chatom\Errors\Exceptions\ChatomException;
+use Chatom\Storage\Contracts\MediaProbe;
 use Chatom\VoiceMessage\Enums\VoiceMessageErrorCode;
 
 /**
@@ -14,7 +14,7 @@ use Chatom\VoiceMessage\Enums\VoiceMessageErrorCode;
  * `ffprobe` binary is missing, or it failed to parse the uploaded audio. Voice
  * duration is server-authoritative — the client is never trusted for it — so
  * rather than fabricate a number the upload is rejected outright. Configure a real
- * ffprobe (or bind a different AttachmentProbe) to enable voice uploads.
+ * ffprobe (or register a different MediaProbe for MediaKind::Voice) to enable voice-message uploads.
  */
 #[Api(since: '1.0')]
 final class MediaProbeUnavailableException extends ChatomException
@@ -25,7 +25,7 @@ final class MediaProbeUnavailableException extends ChatomException
             VoiceMessageErrorCode::ProbeUnavailable->value,
             VoiceMessageErrorCode::ProbeUnavailable->category(),
             'Cannot probe voice attachment duration: the `ffprobe` binary was not found. '
-            .'Install ffmpeg/ffprobe or bind a different '.AttachmentProbe::class.'.',
+            .'Install ffmpeg/ffprobe or register a different '.MediaProbe::class.' for MediaKind::Voice.',
         );
     }
 

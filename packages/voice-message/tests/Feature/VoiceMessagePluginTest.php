@@ -5,8 +5,8 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Attachments\AttachmentsPlugin;
 use Chatom\Attachments\Data\AttachmentData;
-use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Internal\Services\AttachmentsSignedUrlCheck;
+use Chatom\Attachments\Testing\StagedAttachment;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Internal\Services\DefinitionsLoader;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
@@ -18,10 +18,10 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Internal\Views\MessageViewMapper;
-use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
-use Chatom\Testkit\StagedAttachment;
+use Chatom\Storage\Enums\MediaKind;
 use Chatom\VoiceMessage\Internal\FfprobeHealthCheck;
+use Chatom\VoiceMessage\Internal\Probes\FfprobeMediaProbe;
 use Chatom\VoiceMessage\Internal\Sections\VoiceProbeSection;
 use Chatom\VoiceMessage\Internal\Sections\VoiceWaveformSection;
 use Chatom\VoiceMessage\VoiceMessagePlugin;
@@ -39,6 +39,7 @@ it('compiles the voice-message plugin: node, health check and the dependency on 
 
     expect($graph->order)->toContain(AttachmentsPlugin::ID, VoiceMessagePlugin::ID)
         ->and(array_search(AttachmentsPlugin::ID, $graph->order, true))->toBeLessThan(array_search(VoiceMessagePlugin::ID, $graph->order, true))
+        ->and($graph->mediaProbes)->toBe([MediaKind::Voice->value => FfprobeMediaProbe::class])
         ->and($graph->packages[VoiceMessagePlugin::ID])->toBe('axiomasoft/chatom-voice-message')
         ->and($graph->nodeOwners['chatom.voice-message'])->toBe(VoiceMessagePlugin::ID)
         ->and($graph->nodes['chatom.voice-message']->storage)->toBe(NodeStorage::External)
@@ -46,11 +47,13 @@ it('compiles the voice-message plugin: node, health check and the dependency on 
         ->and($graph->sections)->toContain(VoiceProbeSection::class, VoiceWaveformSection::class);
 });
 
-it('refuses to compile when attachments is disabled while voice-message is enabled', function (): void {
+it('compiles with attachments disabled: voice-message requires no other plugin', function (): void {
     config(['chatom.plugins.disabled' => [AttachmentsPlugin::ID]]);
 
-    expect(fn () => app(DefinitionsLoader::class)->load())
-        ->toThrow(InvalidPluginGraphException::class, 'PLUGIN_REQUIRES_DISABLED chatom.voice-message → chatom.attachments');
+    $graph = app(DefinitionsLoader::class)->load()->plugins;
+
+    expect($graph->order)->toContain(VoiceMessagePlugin::ID)->not->toContain(AttachmentsPlugin::ID)
+        ->and($graph->mediaProbes)->toBe([MediaKind::Voice->value => FfprobeMediaProbe::class]);
 });
 
 it('reports a missing ffprobe through the voice-message.ffprobe health check', function (): void {
@@ -117,7 +120,7 @@ it('reads a stored voice-message node as unknown once voice-message is disabled,
             'ext' => 'chatom.voice-message', 'instanceId' => 'voice-1', 'version' => 1, 'fallbackText' => '[voice-message]', 'data' => ['attachmentIndex' => 0],
         ]]]]),
         contributions: ['attachments' => [StagedAttachment::forSend(new AttachmentData(
-            type: AttachmentType::Voice, url: 'https://example.test/note.ogg', sizeBytes: 4096, name: 'note.ogg', meta: ['duration_ms' => 18342],
+            type: MediaKind::Voice, url: 'https://example.test/note.ogg', sizeBytes: 4096, name: 'note.ogg', meta: ['duration_ms' => 18342],
         ), $sender, $channel)]],
     ));
 

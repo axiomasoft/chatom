@@ -6,8 +6,6 @@ namespace Chatom\Attachments\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
-use Chatom\Attachments\Contracts\AttachmentProbe;
-use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Exceptions\AttachmentsDisabledException;
 use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
@@ -26,6 +24,9 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Chatom\Storage\Contracts\AddressableStorageDriver;
+use Chatom\Storage\Contracts\MediaProbe;
+use Chatom\Storage\Data\MediaProbeResult;
+use Chatom\Storage\Enums\MediaKind;
 use finfo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
@@ -47,7 +48,7 @@ final readonly class AttachmentService
     public function __construct(
         private ChatManager $manager,
         private SpaceDefinitions $spaces,
-        private AttachmentProbe $probe,
+        private MediaProbe $probes,
         private Authorizer $authorization,
         private ActorDirectory $actors,
         private AttachmentSettings $settings,
@@ -136,7 +137,7 @@ final readonly class AttachmentService
                 $driver->storeAt($file, $key);
 
                 try {
-                    $meta = $this->probe->enrich(file: $file, type: $type, meta: []);
+                    $meta = $this->probes->probe(file: $file, kind: $type, current: new MediaProbeResult)->facts;
                 } catch (Throwable) {
                     throw new MessageRejectedException(reason: 'media_probe_failed');
                 }
@@ -175,7 +176,7 @@ final readonly class AttachmentService
     }
 
     /**
-     * Map the file's MIME type to an AttachmentType: image/* -> Image, video/* ->
+     * Map the file's MIME type to an MediaKind: image/* -> Image, video/* ->
      * Video, audio/* -> Voice, anything else -> Document.
      */
     private function serverMime(UploadedFile $file): string
@@ -200,13 +201,13 @@ final readonly class AttachmentService
         }
     }
 
-    private function typeFromMime(string $mime): AttachmentType
+    private function typeFromMime(string $mime): MediaKind
     {
         return match (true) {
-            str_starts_with($mime, 'image/') => AttachmentType::Image,
-            str_starts_with($mime, 'video/') => AttachmentType::Video,
-            str_starts_with($mime, 'audio/') => AttachmentType::Voice,
-            default => AttachmentType::Document,
+            str_starts_with($mime, 'image/') => MediaKind::Image,
+            str_starts_with($mime, 'video/') => MediaKind::Video,
+            str_starts_with($mime, 'audio/') => MediaKind::Voice,
+            default => MediaKind::Document,
         };
     }
 
@@ -214,7 +215,7 @@ final readonly class AttachmentService
      * Reject a type outside the space's allow-list (empty list = allow all). Same
      * code (attachment_type_not_allowed) the send pipe raises.
      */
-    private function assertTypeAllowed(AttachmentType $type, Space $space): void
+    private function assertTypeAllowed(MediaKind $type, Space $space): void
     {
         /** @var array<int, string> $allowed */
         $allowed = $this->settings->allowedTypesFor($space->settingValue('attachments.allowed_types'), $space->getId());
@@ -228,7 +229,7 @@ final readonly class AttachmentService
      * Reject an oversized upload against the per-type ceiling (explicit unsafe flag lifts the bound).
      * Same exception the send pipe raises, carrying both limits for the 413 body.
      */
-    private function assertWithinSizeLimit(AttachmentType $type, int $sizeBytes, Space $space): void
+    private function assertWithinSizeLimit(MediaKind $type, int $sizeBytes, Space $space): void
     {
         $maxBytes = $this->maxBytes(type: $type->value, space: $space);
 

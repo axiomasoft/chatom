@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Attachments\Data\AttachmentData;
-use Chatom\Attachments\Enums\AttachmentType;
+use Chatom\Attachments\Testing\StagedAttachment;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Chatom\Configuration\Testing\ChatomConfig;
@@ -21,8 +21,8 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
+use Chatom\Storage\Enums\MediaKind;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
-use Chatom\Testkit\StagedAttachment;
 use Chatom\VoiceMessage\Data\VoiceMessageData;
 use Chatom\VoiceMessage\VoiceMessageServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -235,7 +235,7 @@ it('persists a message whose content carries a valid chatom.voice-message node a
         content: $document,
         contributions: ['attachments' => [
             StagedAttachment::forSend(new AttachmentData(
-                type: AttachmentType::Voice,
+                type: MediaKind::Voice,
                 url: 'https://example.test/note.ogg',
                 sizeBytes: 4096,
                 name: 'note.ogg',

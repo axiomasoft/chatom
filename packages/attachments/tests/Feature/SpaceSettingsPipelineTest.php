@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Attachments\Data\AttachmentData;
-use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
+use Chatom\Attachments\Testing\StagedAttachment;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
@@ -20,7 +20,7 @@ use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Internal\DefaultSpaceProvider;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
-use Chatom\Testkit\StagedAttachment;
+use Chatom\Storage\Enums\MediaKind;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 /**
@@ -198,7 +198,7 @@ it('rejects an attachment over the space attachments.max_size override', functio
             body: 'see attachment',
             space: 'tiny',
             contributions: ['attachments' => [
-                new AttachmentData(type: AttachmentType::Image, url: 'https://e.test/big.png', sizeBytes: 2048),
+                new AttachmentData(type: MediaKind::Image, url: 'https://e.test/big.png', sizeBytes: 2048),
             ]],
         ));
     } catch (AttachmentTooLargeException $e) {
@@ -225,7 +225,7 @@ it('accepts an attachment at or under the space attachments.max_size override (b
         body: 'see attachment',
         space: 'tiny',
         contributions: ['attachments' => [
-            StagedAttachment::forSend(new AttachmentData(type: AttachmentType::Image, url: 'https://e.test/ok.png', sizeBytes: 1024), $sender, $channel, 'tiny'),
+            StagedAttachment::forSend(new AttachmentData(type: MediaKind::Image, url: 'https://e.test/ok.png', sizeBytes: 1024), $sender, $channel, 'tiny'),
         ]],
     ));
 
@@ -252,7 +252,7 @@ it('uses the global attachments.max_size for a space with no override (parity)',
             body: 'see attachment',
             space: 'plain',
             contributions: ['attachments' => [
-                new AttachmentData(type: AttachmentType::Image, url: 'https://e.test/big.png', sizeBytes: 1024),
+                new AttachmentData(type: MediaKind::Image, url: 'https://e.test/big.png', sizeBytes: 1024),
             ]],
         ));
     } catch (AttachmentTooLargeException $e) {
@@ -273,7 +273,7 @@ it('rejects a type outside the space attachments.allowed_types allow-list', func
     registerSettingsSpaces(
         (new Space)->id('images-only')->tablePrefix('chatom')
             ->channelType('messaging')
-            ->setting('attachments.allowed_types', [AttachmentType::Image->value]),
+            ->setting('attachments.allowed_types', [MediaKind::Image->value]),
     );
 
     $sender = settingsSender();
@@ -288,7 +288,7 @@ it('rejects a type outside the space attachments.allowed_types allow-list', func
             body: 'see attachment',
             space: 'images-only',
             contributions: ['attachments' => [
-                new AttachmentData(type: AttachmentType::Document, url: 'https://e.test/file.pdf', sizeBytes: 10),
+                new AttachmentData(type: MediaKind::Document, url: 'https://e.test/file.pdf', sizeBytes: 10),
             ]],
         ));
     } catch (MessageRejectedException $e) {
@@ -304,7 +304,7 @@ it('accepts a type inside the space attachments.allowed_types allow-list', funct
     registerSettingsSpaces(
         (new Space)->id('images-only')->tablePrefix('chatom')
             ->channelType('messaging')
-            ->setting('attachments.allowed_types', [AttachmentType::Image->value]),
+            ->setting('attachments.allowed_types', [MediaKind::Image->value]),
     );
 
     $sender = settingsSender();
@@ -316,7 +316,7 @@ it('accepts a type inside the space attachments.allowed_types allow-list', funct
         body: 'see attachment',
         space: 'images-only',
         contributions: ['attachments' => [
-            StagedAttachment::forSend(new AttachmentData(type: AttachmentType::Image, url: 'https://e.test/ok.png', sizeBytes: 10), $sender, $channel, 'images-only'),
+            StagedAttachment::forSend(new AttachmentData(type: MediaKind::Image, url: 'https://e.test/ok.png', sizeBytes: 10), $sender, $channel, 'images-only'),
         ]],
     ));
 

@@ -52,14 +52,6 @@
       "reason": "Trait повторяет framework-compatible Eloquent Model::on connection input без сужения; downstream возвращает типизированный Builder.",
       "test": "tests/Feature/Spaces/ModelEntryPointsTest.php"
     },
-    "Chatom\\Attachments\\Contracts\\AttachmentProbe::enrich#param:meta": {
-      "reason": "Оставляет metadata attachment/probe расширяемой и совместимой с пользовательскими drivers; тест владельца фиксирует enrichment round-trip.",
-      "test": "tests/Integration/SendMessageAttachmentsTest.php"
-    },
-    "Chatom\\Attachments\\Contracts\\AttachmentProbe::enrich#return": {
-      "reason": "Оставляет metadata attachment/probe расширяемой и совместимой с пользовательскими drivers; тест владельца фиксирует enrichment round-trip.",
-      "test": "tests/Integration/SendMessageAttachmentsTest.php"
-    },
     "Chatom\\Attachments\\Data\\AttachmentData::__construct#param:meta": {
       "reason": "Оставляет metadata attachment/probe расширяемой и совместимой с пользовательскими drivers; тест владельца фиксирует enrichment round-trip.",
       "test": "tests/Feature/Api/ApplicationApiTest.php"
@@ -392,14 +384,6 @@
       "reason": "Оставляет metadata attachment/probe расширяемой и совместимой с пользовательскими drivers; тест владельца фиксирует enrichment round-trip.",
       "test": "packages/voice-message/tests/Unit/VoiceDataTest.php"
     },
-    "Chatom\\VoiceMessage\\Testing\\FakeAttachmentProbe::enrich#param:meta": {
-      "reason": "Оставляет metadata attachment/probe расширяемой и совместимой с пользовательскими drivers; тест владельца фиксирует enrichment round-trip.",
-      "test": "tests/Integration/SendMessageAttachmentsTest.php"
-    },
-    "Chatom\\VoiceMessage\\Testing\\FakeAttachmentProbe::enrich#return": {
-      "reason": "Оставляет metadata attachment/probe расширяемой и совместимой с пользовательскими drivers; тест владельца фиксирует enrichment round-trip.",
-      "test": "tests/Integration/SendMessageAttachmentsTest.php"
-    },
     "Chatom\\Webhooks\\Data\\Secret::__set_state#param:properties": {
       "reason": "Сохраняет стандартный PHP serialization contract, передающий map свойств без ограничений типов.",
       "test": "packages/webhooks/tests/Unit/SecretTest.php"
@@ -506,8 +490,8 @@
       "reason": "Declared SPI implementation payload; readonly consumer subclasses preserve the attachment index contract.",
       "test": "tests/Arch/QualityPolicyTest.php"
     },
-    "Chatom\\VoiceMessage\\Testing\\FakeAttachmentProbe": {
-      "reason": "Declared SPI implementation seam; consumers customize attachment enrichment while keeping the probe contract.",
+    "Chatom\\VoiceMessage\\Testing\\FakeMediaProbe": {
+      "reason": "Declared SPI implementation seam; consumers customize media probing while keeping the probe contract.",
       "test": "tests/Arch/QualityPolicyTest.php"
     },
     "Chatom\\Webhooks\\Models\\Internal\\WebhookDelivery": {

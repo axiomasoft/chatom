@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Attachments\Data\AttachmentData;
-use Chatom\Attachments\Enums\AttachmentType;
+use Chatom\Attachments\Testing\StagedAttachment;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
@@ -17,9 +17,9 @@ use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Internal\ScopeResolver;
+use Chatom\Storage\Enums\MediaKind;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
-use Chatom\Testkit\StagedAttachment;
-use Chatom\VoiceMessage\Testing\FakeAttachmentProbe;
+use Chatom\VoiceMessage\Testing\FakeMediaProbe;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 
@@ -35,7 +35,7 @@ use Illuminate\Http\Request;
  * This is the acceptance the slice-2b player depends on: peaks are readable off a
  * read-back message, not only off the live upload response. Mirrors
  * SendMessageAttachmentsTest's harness (SQLite default space + Null broadcast; the
- * harness binds FakeAttachmentProbe app-wide).
+ * harness binds FakeMediaProbe app-wide).
  */
 uses(RefreshDatabase::class);
 
@@ -112,15 +112,14 @@ function waveformService(): MessageService
 }
 
 /**
- * The MessageResource payload for a re-read message (the same whenLoaded('attachments')
- * path a history read-back uses), fully materialised into arrays.
+ * The MessageResource payload for a re-read message (the same core file hydration
+ * a history read-back uses), fully materialised into arrays.
  *
  * @return array<string, mixed>
  */
 function waveformReadBack(Message $message): array
 {
     $fresh = $message->fresh();
-    $fresh->load('attachments');
 
     /** @var array<string, mixed> $data */
     $data = MessageResource::make(app(MessageViewMapper::class)->map($fresh, app(ScopeResolver::class)->spaceFromModel($fresh)))->response(Request::create('/'))->getData(true)['data'];
@@ -160,16 +159,16 @@ it('resolves a chatom.voice-message node on read-back to the persisted attachmen
         content: $document,
         contributions: ['attachments' => [
             StagedAttachment::forSend(new AttachmentData(
-                type: AttachmentType::Voice,
+                type: MediaKind::Voice,
                 url: 'https://cdn.test/note.ogg',
                 sizeBytes: 4096,
                 name: 'note.ogg',
                 // The upload probe filled BOTH the duration and the peak envelope
-                // (FakeAttachmentProbe canned values) — persisted AS-IS here.
+                // (FakeMediaProbe canned values) — persisted AS-IS here.
                 meta: [
-                    'duration_ms' => FakeAttachmentProbe::DURATION_MS,
-                    'waveform_peaks' => FakeAttachmentProbe::WAVEFORM_PEAKS,
-                    'waveform_version' => FakeAttachmentProbe::WAVEFORM_VERSION,
+                    'duration_ms' => FakeMediaProbe::DURATION_MS,
+                    'waveform_peaks' => FakeMediaProbe::WAVEFORM_PEAKS,
+                    'waveform_version' => FakeMediaProbe::WAVEFORM_VERSION,
                 ],
             ), $sender, $channel),
         ]],
@@ -189,9 +188,9 @@ it('resolves a chatom.voice-message node on read-back to the persisted attachmen
     $referenced = $payload['attachments'][$voiceNode['data']['attachmentIndex']];
 
     expect($referenced['type'])->toBe('voice')
-        ->and($referenced['meta']['duration_ms'])->toBe(FakeAttachmentProbe::DURATION_MS)
+        ->and($referenced['meta']['duration_ms'])->toBe(FakeMediaProbe::DURATION_MS)
         ->and($referenced['meta']['waveform_version'])->toBe(1)
-        ->and($referenced['meta']['waveform_peaks'])->toBe(FakeAttachmentProbe::WAVEFORM_PEAKS)
+        ->and($referenced['meta']['waveform_peaks'])->toBe(FakeMediaProbe::WAVEFORM_PEAKS)
         ->and($referenced['meta']['waveform_peaks'])->toHaveCount(64);
 
     // Peaks survive the JSON round-trip as ints in 0..100 (not stringified).
@@ -229,14 +228,14 @@ it('exposes the waveform peaks on a history read-back over HTTP', function (): v
         content: $document,
         contributions: ['attachments' => [
             StagedAttachment::forSend(new AttachmentData(
-                type: AttachmentType::Voice,
+                type: MediaKind::Voice,
                 url: 'https://cdn.test/http.ogg',
                 sizeBytes: 4096,
                 name: 'http.ogg',
                 meta: [
-                    'duration_ms' => FakeAttachmentProbe::DURATION_MS,
-                    'waveform_peaks' => FakeAttachmentProbe::WAVEFORM_PEAKS,
-                    'waveform_version' => FakeAttachmentProbe::WAVEFORM_VERSION,
+                    'duration_ms' => FakeMediaProbe::DURATION_MS,
+                    'waveform_peaks' => FakeMediaProbe::WAVEFORM_PEAKS,
+                    'waveform_version' => FakeMediaProbe::WAVEFORM_VERSION,
                 ],
             ), $sender, $channel),
         ]],
@@ -247,7 +246,7 @@ it('exposes the waveform peaks on a history read-back over HTTP', function (): v
         ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],
     )->assertOk();
 
-    $response->assertJsonPath('data.0.attachments.0.meta.waveform_peaks', FakeAttachmentProbe::WAVEFORM_PEAKS)
+    $response->assertJsonPath('data.0.attachments.0.meta.waveform_peaks', FakeMediaProbe::WAVEFORM_PEAKS)
         ->assertJsonPath('data.0.attachments.0.meta.waveform_version', 1)
-        ->assertJsonPath('data.0.attachments.0.meta.duration_ms', FakeAttachmentProbe::DURATION_MS);
+        ->assertJsonPath('data.0.attachments.0.meta.duration_ms', FakeMediaProbe::DURATION_MS);
 });

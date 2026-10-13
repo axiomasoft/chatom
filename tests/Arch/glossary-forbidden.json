@@ -135,13 +135,13 @@
         {
             "rule": "G09",
             "path": "docs/packages/attachments/attachments.md",
-            "contains": "`AttachmentType` is exactly `image`, `document`, `voice`, `video`. Note `audio/*` maps to **`voice`** (not \"audio\"), and there is no separate generic `file` case — non-media uploads become `document`.",
+            "contains": "`MediaKind` is exactly `image`, `document`, `voice`, `video`. Note `audio/*` maps to **`voice`** (not \"audio\"), and there is no separate generic `file` case — non-media uploads become `document`.",
             "term": "voice"
         },
         {
             "rule": "G09",
             "path": "packages/attachments/docs/attachments.md",
-            "contains": "`AttachmentType` is exactly `image`, `document`, `voice`, `video`. Note `audio/*` maps to **`voice`** (not \"audio\"), and there is no separate generic `file` case — non-media uploads become `document`.",
+            "contains": "`MediaKind` is exactly `image`, `document`, `voice`, `video`. Note `audio/*` maps to **`voice`** (not \"audio\"), and there is no separate generic `file` case — non-media uploads become `document`.",
             "term": "voice"
         },
         {
@@ -171,25 +171,13 @@
         {
             "rule": "G09",
             "path": "docs/packages/voice-message/index.md",
-            "contains": "- [Attachments API](/packages/attachments/attachments) — the upload round trip and the `AttachmentType` MIME mapping (`audio/*` → `voice`).",
+            "contains": "- [Attachments API](/packages/attachments/attachments) — the upload round trip and the `MediaKind` MIME mapping (`audio/*` → `voice`).",
             "term": "voice"
         },
         {
             "rule": "G09",
             "path": "packages/voice-message/docs/index.md",
-            "contains": "- [Attachments API](/packages/attachments/attachments) — the upload round trip and the `AttachmentType` MIME mapping (`audio/*` → `voice`).",
-            "term": "voice"
-        },
-        {
-            "rule": "G09",
-            "path": "docs/packages/voice-message/index.md",
-            "contains": "2. **Binds the real probe** — `FfprobeAttachmentProbe` over core's `NullAttachmentProbe` default, so a voice upload gains a measured `duration_ms`.",
-            "term": "voice"
-        },
-        {
-            "rule": "G09",
-            "path": "packages/voice-message/docs/index.md",
-            "contains": "2. **Binds the real probe** — `FfprobeAttachmentProbe` over core's `NullAttachmentProbe` default, so a voice upload gains a measured `duration_ms`.",
+            "contains": "- [Attachments API](/packages/attachments/attachments) — the upload round trip and the `MediaKind` MIME mapping (`audio/*` → `voice`).",
             "term": "voice"
         },
         {
@@ -202,18 +190,6 @@
             "rule": "G09",
             "path": "packages/voice-message/docs/index.md",
             "contains": "::: warning Synchronous extraction — size-cap your voice notes",
-            "term": "voice"
-        },
-        {
-            "rule": "G09",
-            "path": "docs/packages/voice-message/index.md",
-            "contains": "Bound app-wide, the probe handles **only `AttachmentType::Voice`** — any other type passes through untouched (so it is inert for images/videos/documents). For a voice file it:",
-            "term": "voice"
-        },
-        {
-            "rule": "G09",
-            "path": "packages/voice-message/docs/index.md",
-            "contains": "Bound app-wide, the probe handles **only `AttachmentType::Voice`** — any other type passes through untouched (so it is inert for images/videos/documents). For a voice file it:",
             "term": "voice"
         },
         {
@@ -243,7 +219,7 @@
         {
             "rule": "G09",
             "path": "docs/reference/rest-api.md",
-            "contains": "| `attachments.*.type` | `required, string` | `AttachmentType`: `image` · `document` · `voice` · `video`. |",
+            "contains": "| `attachments.*.type` | `required, string` | `MediaKind`: `image` · `document` · `voice` · `video`. |",
             "term": "voice"
         },
         {
@@ -279,13 +255,13 @@
         {
             "rule": "G09",
             "path": "packages/attachments/tests/Unit/EnumsTest.php",
-            "contains": "->and(AttachmentType::Voice->value)->toBe('voice')",
+            "contains": "->and(MediaKind::Voice->value)->toBe('voice')",
             "term": "voice"
         },
         {
             "rule": "G09",
             "path": "packages/core/js/core/types.ts",
-            "contains": "export type AttachmentType = \"image\" | \"document\" | \"voice\" | \"video\";",
+            "contains": "export type MediaKind = \"image\" | \"document\" | \"voice\" | \"video\";",
             "term": "voice"
         },
         {
@@ -657,7 +633,7 @@
         {
             "rule": "G09",
             "path": "docs/reference/configuration.md",
-            "contains": "`AttachmentType` values (`image`, `voice`, `video`, `document`)",
+            "contains": "`MediaKind` values (`image`, `voice`, `video`, `document`)",
             "term": "voice"
         },
         {
@@ -706,6 +682,42 @@
             "rule": "G09",
             "path": "packages/core/js/core/__tests__/hydration.test.ts",
             "contains": "type: \"voice\",",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/attachments/tests/Unit/EnumsTest.php",
+            "contains": "->and(MediaKind::Voice->value)->toBe('voice')",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/core/resources/contracts/php-api.json",
+            "contains": "\"Voice\": \"voice\",",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/core/src/Storage/Enums/MediaKind.php",
+            "contains": "case Voice = 'voice';",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "tests/Integration/Composition/MediaProbeSlotTest.php",
+            "contains": "expect(RecordingMediaProbe::$kinds)->toBe(['voice'])",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "tests/Integration/Composition/MediaProbeSlotTest.php",
+            "contains": "expect($graph->mediaProbes)->toBe(['image' => RecordingMediaProbe::class, 'voice' => FakeMediaProbe::class])",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "tests/Integration/Composition/MessageFilesSlotTest.php",
+            "contains": "[$first, 'voice', 'b.ogg']",
             "term": "voice"
         }
     ],

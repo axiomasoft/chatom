@@ -2,17 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Testkit;
+namespace Chatom\Attachments\Testing;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Enums\MediaState;
+use Chatom\Attachments\Internal\Support\StoredValue;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Attributes\Spi;
 use Chatom\Channels\Models\Channel;
-use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Testkit\Internal\Support\StoredValue;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Data\SpaceId;
 
 /** Test fixture for send semantics; no bytes are written by this fixture. */
 #[Spi(kind: Spi::CALL, since: '1.0')]
@@ -20,7 +21,7 @@ final class StagedAttachment
 {
     public static function forSend(AttachmentData $data, Actor $sender, Channel $channel, ?string $space = null): AttachmentData
     {
-        $resolved = resolve(SpaceRegistry::class)->get($space ?? 'default');
+        $resolved = resolve(SpaceDefinitions::class)->get(SpaceId::from($space ?? 'default'));
         /** @var class-string<Attachment> $class */
         $class = $resolved->model('attachment');
         $identity = resolve(ActorDirectory::class)->refOf($sender);

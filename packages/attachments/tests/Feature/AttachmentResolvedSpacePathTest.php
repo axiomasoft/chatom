@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
-use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Internal\Services\AttachmentService;
-use Chatom\Attachments\Internal\Services\NullAttachmentProbe;
 use Chatom\Attachments\Internal\Settings\AttachmentSettings;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Channels\Models\Channel;
@@ -21,6 +19,8 @@ use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Storage\Contracts\AddressableStorageDriver;
 use Chatom\Storage\Contracts\StorageDriver;
+use Chatom\Storage\Enums\MediaKind;
+use Chatom\Storage\Internal\MediaProbes;
 use Chatom\Testkit\DriverTesting;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\UploadedFile;
@@ -36,7 +36,7 @@ use Illuminate\Http\UploadedFile;
  * It also wires:
  *   - a ChatManager whose 'storage' driver is a fake that captures the exact
  *     $path AttachmentService::pathFor() hands to StorageDriver::store();
- *   - the NullAttachmentProbe (byte-identical, enriches nothing).
+ *   - an empty MediaProbes registry (byte-identical, enriches nothing).
  *
  * A real persisted Channel supplies the {channelId} tail of the prefix.
  */
@@ -140,7 +140,7 @@ function attachmentServiceWith(array $spacesByLookupKey): array
     $service = new AttachmentService(
         manager: $manager,
         spaces: app(SpaceDefinitions::class),
-        probe: new NullAttachmentProbe,
+        probes: new MediaProbes(app(), []),
         authorization: $authorization,
         actors: app(ActorDirectory::class),
         settings: app(AttachmentSettings::class),
@@ -182,7 +182,7 @@ it('produces the byte-identical default-space prefix', function (): void {
     $data = $service->upload($channel, UploadedFile::fake()->image('p.jpg'), 'default', pathActor());
 
     expect($data)->toBeInstanceOf(Attachment::class)
-        ->and($data->type)->toBe(AttachmentType::Image)
+        ->and($data->type)->toBe(MediaKind::Image)
         ->and($driver->capturedPath)->toBe("chatom/default/{$channel->getKey()}");
 });
 

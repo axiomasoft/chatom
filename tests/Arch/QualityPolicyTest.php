@@ -10,7 +10,7 @@ use Chatom\Operations\Internal\Models\IdempotencyReceipt;
 use Chatom\Outbox\Internal\Models\OutboxMessage;
 use Chatom\Poll\Data\PollData;
 use Chatom\VoiceMessage\Data\VoiceMessageData;
-use Chatom\VoiceMessage\Testing\FakeAttachmentProbe;
+use Chatom\VoiceMessage\Testing\FakeMediaProbe;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use Symfony\Component\Process\Exception\ProcessFailedException;
@@ -337,7 +337,7 @@ test('declared extension roots accept consumer subclasses with matching mutabili
     ForumSpaceProvider::class,
     PollData::class,
     VoiceMessageData::class,
-    FakeAttachmentProbe::class,
+    FakeMediaProbe::class,
     OutboxMessage::class,
     IdempotencyReceipt::class,
     WebhookEndpoint::class,

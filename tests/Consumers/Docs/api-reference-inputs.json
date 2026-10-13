@@ -101,7 +101,8 @@
     "php": {
         "contracts": [
             "Chatom\\Agents\\Contracts\\AgentHandler",
-            "Chatom\\Attachments\\Contracts\\AttachmentProbe",
+            "Chatom\\Storage\\Contracts\\MediaProbe",
+            "Chatom\\Storage\\Contracts\\MessageFileSource",
             "Chatom\\Audit\\Contracts\\AuditRecorder",
             "Chatom\\Agents\\Contracts\\Agent",
             "Chatom\\Actors\\Contracts\\Actor",

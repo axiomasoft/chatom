@@ -2,16 +2,17 @@
 
 declare(strict_types=1);
 
-use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Configuration\Testing\ChatomConfig;
-use Chatom\VoiceMessage\Internal\Probes\FfprobeAttachmentProbe;
+use Chatom\Storage\Data\MediaProbeResult;
+use Chatom\Storage\Enums\MediaKind;
+use Chatom\VoiceMessage\Internal\Probes\FfprobeMediaProbe;
 use Illuminate\Http\UploadedFile;
 use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
 
 /**
- * Direct unit coverage of the REAL FfprobeAttachmentProbe waveform path (voice slice
- * 2a), driven through the public enrich() seam WITHOUT the harness FakeAttachmentProbe.
+ * Direct unit coverage of the REAL FfprobeMediaProbe waveform path (voice-message slice
+ * 2a), driven through the public probe() seam WITHOUT the harness FakeMediaProbe.
  *
  * peaksFromPcm() is a private method with no seam that accepts a captured s16le byte
  * string — it is reachable ONLY by shelling out. On hosts WITH ffmpeg + ffprobe we
@@ -25,7 +26,7 @@ use Symfony\Component\Process\Process;
  *     canned Fake cannot exercise, since it always returns a fixed-length array).
  *
  * The binary-dependent cases are SKIPPED when ffmpeg/ffprobe are absent (mirroring the
- * existing FfprobeAttachmentProbeTest guard), so the suite stays green on lean hosts —
+ * existing FfprobeMediaProbeTest guard), so the suite stays green on lean hosts —
  * see the report's coverage-gap note for the best-effort waveform-OMIT branch (ffmpeg
  * missing while ffprobe present), which cannot be isolated on this host without an
  * app-code seam.
@@ -83,22 +84,22 @@ it('merges voice.waveform.peaks config defaulting to 64', function (): void {
 // non-Voice type → passthrough, no waveform keys, no shell-out
 // ===========================================================================
 
-it('passes a non-Voice type through with no waveform keys (no shell-out)', function (AttachmentType $type): void {
-    $probe = app(FfprobeAttachmentProbe::class);
+it('passes a non-Voice type through with no waveform keys (no shell-out)', function (MediaKind $type): void {
+    $probe = app(FfprobeMediaProbe::class);
 
     $meta = ['width' => 640, 'height' => 480];
     $file = UploadedFile::fake()->create('doc.txt', 1, 'text/plain');
 
-    $result = $probe->enrich(file: $file, type: $type, meta: $meta);
+    $result = $probe->probe(file: $file, kind: $type, current: new MediaProbeResult($meta))->facts;
 
     // Identity passthrough: neither waveform_peaks nor waveform_version is added.
     expect($result)->toBe($meta)
         ->and($result)->not->toHaveKey('waveform_peaks')
         ->and($result)->not->toHaveKey('waveform_version');
 })->with([
-    'image' => [AttachmentType::Image],
-    'video' => [AttachmentType::Video],
-    'document' => [AttachmentType::Document],
+    'image' => [MediaKind::Image],
+    'video' => [MediaKind::Video],
+    'document' => [MediaKind::Document],
 ]);
 
 // ===========================================================================
@@ -106,12 +107,12 @@ it('passes a non-Voice type through with no waveform keys (no shell-out)', funct
 // ===========================================================================
 
 it('produces a waveform envelope of exactly config bucket count for a real Voice clip', function (): void {
-    $probe = app(FfprobeAttachmentProbe::class);
+    $probe = app(FfprobeMediaProbe::class);
     $clip = makeSineClip(1.0);
 
     expect($clip)->not->toBeNull();
 
-    $meta = $probe->enrich(file: $clip, type: AttachmentType::Voice, meta: []);
+    $meta = $probe->probe(file: $clip, kind: MediaKind::Voice, current: new MediaProbeResult)->facts;
 
     // Duration is REQUIRED and present (~1000 ms), never fabricated.
     expect($meta)->toHaveKey('duration_ms')
@@ -146,12 +147,12 @@ it('honors a non-default config bucket count for the real waveform', function ()
     // downsample must yield EXACTLY 32 peaks — proving config drives the bucket count.
     ChatomConfig::set('chatom-voice-message.waveform.peaks', 32);
 
-    $probe = app(FfprobeAttachmentProbe::class);
+    $probe = app(FfprobeMediaProbe::class);
     $clip = makeSineClip(1.0);
 
     expect($clip)->not->toBeNull();
 
-    $meta = $probe->enrich(file: $clip, type: AttachmentType::Voice, meta: []);
+    $meta = $probe->probe(file: $clip, kind: MediaKind::Voice, current: new MediaProbeResult)->facts;
 
     expect($meta['waveform_peaks'])->toHaveCount(32);
 })->skip(ffmpegBinariesMissing(), 'ffmpeg/ffprobe not available — the real waveform path needs both binaries.');
@@ -166,12 +167,12 @@ it('yields fewer peaks than buckets for a clip with fewer samples than buckets',
     // the envelope has FEWER than 64 peaks (one per available sample), not padded zeros.
     ChatomConfig::set('chatom-voice-message.waveform.peaks', 64);
 
-    $probe = app(FfprobeAttachmentProbe::class);
+    $probe = app(FfprobeMediaProbe::class);
     $clip = makeSineClip(0.003);
 
     expect($clip)->not->toBeNull();
 
-    $meta = $probe->enrich(file: $clip, type: AttachmentType::Voice, meta: []);
+    $meta = $probe->probe(file: $clip, kind: MediaKind::Voice, current: new MediaProbeResult)->facts;
 
     // If ffmpeg produced any decodable samples, peaks are present but capped below 64;
     // if the tiny clip decoded to nothing, waveform is OMITTED (best-effort) — both are

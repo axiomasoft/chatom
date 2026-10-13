@@ -163,8 +163,8 @@ return [
     |--------------------------------------------------------------------------
     | Attachment validation (ValidateAttachments pipe)
     |--------------------------------------------------------------------------
-    | allowed_types: AttachmentType values; empty = allow all. max_size: bytes
-    | per AttachmentType value plus a 'default'; 0 = unbounded. disk: the
+    | allowed_types: MediaKind values; empty = allow all. max_size: bytes
+    | per MediaKind value plus a 'default'; 0 = unbounded. disk: the
     | filesystem disk FlysystemStorageDriver writes binaries to; null falls back
     | to the application's default disk (filesystems.default).
     */

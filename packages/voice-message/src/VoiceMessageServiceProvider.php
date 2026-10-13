@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\VoiceMessage;
 
-use Chatom\Attachments\Contracts\AttachmentProbe;
 use Chatom\Attributes\Spi;
 use Chatom\Plugins\Plugins;
-use Chatom\VoiceMessage\Internal\Probes\FfprobeAttachmentProbe;
 use Illuminate\Support\ServiceProvider;
 
 #[Spi(kind: Spi::CALL, since: '1.0')]
@@ -24,10 +22,6 @@ final class VoiceMessageServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(__DIR__.'/../config/chatom-voice-message.php', 'chatom-voice-message');
         Plugins::add($this->app, VoiceMessagePlugin::class);
-
-        // Bind the real duration probe over the NullAttachmentProbe default so a voice-message upload gains a
-        // server-authoritative duration_ms. A host app that binds its own AttachmentProbe after this provider still wins.
-        $this->app->bind(AttachmentProbe::class, FfprobeAttachmentProbe::class);
     }
 
     public function boot(): void

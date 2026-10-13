@@ -593,9 +593,11 @@ final class AttachmentsPlugin implements Plugin
 }
 ```
 
-`chatom.voice-message` lists `chatom.attachments` in `requires`: disabling attachments while voice-message is enabled fails
-with `PLUGIN_REQUIRES_DISABLED chatom.voice-message → chatom.attachments`; disabling voice-message alone leaves
-attachments working and shows stored voice-message nodes as `unknown`.
+`chatom.voice-message` declares no `requires` on attachments: it registers `FfprobeMediaProbe` for `MediaKind::Voice` with
+`PluginRegistrar::mediaProbe()`, and the file provider calls that probe for voice-message uploads. Disabling attachments leaves no
+provider of message files, so a message with `attachments` fails with `CapabilityAbsentException` and stored voice-message
+nodes render without a file; disabling voice-message alone leaves attachments working, uploads of other kinds unchanged,
+and shows stored voice-message nodes as `unknown`.
 
 ## Disabling plugins
 

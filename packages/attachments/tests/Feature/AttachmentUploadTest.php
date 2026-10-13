@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
-use Chatom\Attachments\Contracts\AttachmentProbe;
 use Chatom\Attachments\Data\AttachmentData;
-use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Internal\Persistence\EloquentAttachmentStoreRepository;
 use Chatom\Attachments\Internal\Services\AttachmentService;
@@ -26,7 +24,11 @@ use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Internal\DefaultSpaceProvider;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
+use Chatom\Storage\Contracts\MediaProbe;
 use Chatom\Storage\Contracts\StorageDriver;
+use Chatom\Storage\Data\MediaProbeResult;
+use Chatom\Storage\Enums\MediaKind;
+use Chatom\Storage\Internal\MediaProbes;
 use Chatom\Testkit\DriverTesting;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
@@ -200,7 +202,7 @@ it('lets a member upload an image: 201 with the AttachmentResource shape', funct
 
     $response->assertCreated()
         ->assertJsonStructure(['data' => ['type', 'url', 'size_bytes', 'name', 'meta']])
-        ->assertJsonPath('data.type', AttachmentType::Image->value)
+        ->assertJsonPath('data.type', MediaKind::Image->value)
         ->assertJsonPath('data.name', 'p.jpg')
         ->assertJsonPath('data.meta', []);
 
@@ -276,7 +278,7 @@ it('keeps hostile filenames out of storage paths and never overwrites another up
 });
 
 // ===========================================================================
-// 2. MIME -> type — the inferred AttachmentType follows the file's MIME
+// 2. MIME -> type — the inferred MediaKind follows the file's MIME
 // ===========================================================================
 
 dataset('attachment_mime_to_type', [
@@ -286,7 +288,7 @@ dataset('attachment_mime_to_type', [
     'pdf-labeled bytes -> document' => [fn () => UploadedFile::fake()->create('d.pdf', 8, 'application/pdf'), 'document'],
 ]);
 
-it('infers the AttachmentType from server-identified bytes', function (callable $file, string $expectedType): void {
+it('infers the MediaKind from server-identified bytes', function (callable $file, string $expectedType): void {
     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $this->postJson(
@@ -476,13 +478,15 @@ it('rejects a client image MIME when the bytes are not an image', function (): v
 
 it('keeps a failed voice probe off the public response', function (): void {
     app()->forgetInstance(AttachmentService::class);
-    app()->instance(AttachmentProbe::class, new class implements AttachmentProbe
+    $probe = new class implements MediaProbe
     {
-        public function enrich(UploadedFile $file, AttachmentType $type, array $meta): array
+        public function probe(UploadedFile $file, MediaKind $kind, MediaProbeResult $current): MediaProbeResult
         {
             throw new RuntimeException('probe failed');
         }
-    });
+    };
+    app()->instance($probe::class, $probe);
+    app()->instance(MediaProbes::class, new MediaProbes(app(), [MediaKind::Image->value => $probe::class]));
 
     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
@@ -556,7 +560,7 @@ it('sweeps a blob left after a process stops between storage and validation', fu
     $row = Attachment::query()->create([
         'message_id' => null,
         'channel_id' => (string) $channel->getKey(),
-        'type' => AttachmentType::Image,
+        'type' => MediaKind::Image,
         'url' => 'staging',
         'size_bytes' => 4,
         'state' => MediaState::Staging,
@@ -580,7 +584,7 @@ it('reclaims unused validated uploads only when an expiry policy is supplied', f
     $this->disk->put($key, 'blob');
     $row = Attachment::query()->create([
         'channel_id' => (string) $channel->getKey(),
-        'type' => AttachmentType::Image,
+        'type' => MediaKind::Image,
         'url' => 'unused-token',
         'size_bytes' => 4,
         'state' => MediaState::Validated,
@@ -623,7 +627,7 @@ it('retains an unfinished row when blob deletion fails and retries it later', fu
     $row = Attachment::query()->create([
         'message_id' => null,
         'channel_id' => (string) $channel->getKey(),
-        'type' => AttachmentType::Image,
+        'type' => MediaKind::Image,
         'url' => 'staging',
         'size_bytes' => 4,
         'state' => MediaState::Failed,
@@ -710,7 +714,7 @@ it('never sweeps finalized rows and retains locators outside the attachment name
     $finalKey = 'chatom/default/'.$channel->getKey().'/final';
     $this->disk->put($finalKey, 'final');
     $this->disk->put('system/keep', 'private');
-    $base = ['channel_id' => $channel->getKey(), 'type' => AttachmentType::Image, 'url' => 'token', 'size_bytes' => 5, 'storage_driver' => 'flysystem', 'created_at' => now()->subHours(2)];
+    $base = ['channel_id' => $channel->getKey(), 'type' => MediaKind::Image, 'url' => 'token', 'size_bytes' => 5, 'storage_driver' => 'flysystem', 'created_at' => now()->subHours(2)];
     $final = Attachment::query()->create([...$base, 'state' => MediaState::Finalized, 'storage_key' => $finalKey]);
     $invalid = Attachment::query()->create([...$base, 'state' => MediaState::Staging, 'storage_key' => 'system/keep']);
     $final->forceFill(['created_at' => now()->subHours(2)])->save();
@@ -751,7 +755,7 @@ it('stores the disk-relative key and finalizes to the public url on an S3-like d
     ]);
     app(EloquentAttachmentStoreRepository::class)->finalizeForMessage(
         (string) $message->getKey(),
-        [new AttachmentData(type: AttachmentType::Image, url: $id, sizeBytes: (int) $stored->size_bytes, name: 'p.jpg')],
+        [new AttachmentData(type: MediaKind::Image, url: $id, sizeBytes: (int) $stored->size_bytes, name: 'p.jpg')],
         attachmentActor($actorId),
         (string) $channel->getKey(),
     );
@@ -772,7 +776,7 @@ it('sweeps abandoned staging blobs on an S3-like disk', function (): void {
         $row = Attachment::query()->create([
             'message_id' => null,
             'channel_id' => (string) $channel->getKey(),
-            'type' => AttachmentType::Image,
+            'type' => MediaKind::Image,
             'url' => 'staging',
             'size_bytes' => 4,
             'state' => MediaState::Staging,
@@ -801,7 +805,7 @@ it('sweeps only uploads with a known timestamp at or before the cutoff', functio
     $this->disk->put($key, 'blob');
     $row = Attachment::query()->create([
         'channel_id' => (string) $channel->getKey(),
-        'type' => AttachmentType::Image,
+        'type' => MediaKind::Image,
         'url' => 'staging',
         'size_bytes' => 4,
         'state' => MediaState::Staging,

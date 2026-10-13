@@ -5,13 +5,13 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Attachments\Data\AttachmentData;
-use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Data\QueryChannelsInput;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Notifications\Data\PushNotificationData;
+use Chatom\Storage\Enums\MediaKind;
 
 /**
  * Minimal Actor test double — the send pipeline takes a member object,
@@ -69,7 +69,7 @@ it('builds SendMessageInput from named arguments and applies defaults', function
 
 it('keeps every explicit value passed to SendMessageInput', function (): void {
     $sender = makeActor(id: 7, name: 'Bot');
-    $attachment = new AttachmentData(type: AttachmentType::Image, url: 'https://cdn/x.png', sizeBytes: 10);
+    $attachment = new AttachmentData(type: MediaKind::Image, url: 'https://cdn/x.png', sizeBytes: 10);
 
     $data = new SendMessageInput(
         channelId: 'ch-9',
@@ -99,12 +99,12 @@ it('keeps every explicit value passed to SendMessageInput', function (): void {
 
 it('builds AttachmentData from named arguments with defaults', function (): void {
     $data = new AttachmentData(
-        type: AttachmentType::Document,
+        type: MediaKind::Document,
         url: 'https://cdn/file.pdf',
         sizeBytes: 2048,
     );
 
-    expect($data->type)->toBe(AttachmentType::Document)
+    expect($data->type)->toBe(MediaKind::Document)
         ->and($data->url)->toBe('https://cdn/file.pdf')
         ->and($data->sizeBytes)->toBe(2048)
         ->and($data->name)->toBeNull()
@@ -120,21 +120,21 @@ it('maps a snake_case array through AttachmentData::from', function (): void {
         'meta' => ['duration' => 12],
     ]);
 
-    expect($data->type)->toBe(AttachmentType::Voice)
+    expect($data->type)->toBe(MediaKind::Voice)
         ->and($data->url)->toBe('https://cdn/a.ogg')
         ->and($data->sizeBytes)->toBe(4096)
         ->and($data->name)->toBe('memo.ogg')
         ->and($data->meta)->toBe(['duration' => 12]);
 });
 
-it('accepts an AttachmentType instance and camelCase size in AttachmentData::from', function (): void {
+it('accepts an MediaKind instance and camelCase size in AttachmentData::from', function (): void {
     $data = AttachmentData::from([
-        'type' => AttachmentType::Video,
+        'type' => MediaKind::Video,
         'url' => 'https://cdn/clip.mp4',
         'sizeBytes' => 8192,
     ]);
 
-    expect($data->type)->toBe(AttachmentType::Video)
+    expect($data->type)->toBe(MediaKind::Video)
         ->and($data->sizeBytes)->toBe(8192)
         ->and($data->name)->toBeNull()
         ->and($data->meta)->toBe([]);
