@@ -14,7 +14,15 @@ use Illuminate\Contracts\Encryption\StringEncrypter;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 
-uses(DatabaseMigrations::class);
+// Every test here is skipped unless the suite runs on PostgreSQL with BENCH_EXPLAIN_CATALOG=1. Say so up front: a skipped test still pays its set-up, and
+// DatabaseMigrations alone rebuilds the whole schema before each test (seconds on a server engine).
+$runsOnThisEngine = TestDatabaseGuard::isPostgresProfile() && getenv('BENCH_EXPLAIN_CATALOG') === '1';
+
+if ($runsOnThisEngine) {
+    uses(DatabaseMigrations::class);
+} else {
+    pest()->group('database-free');
+}
 
 it('captures the entire owner catalog on ci cardinalities without planner switches', function (): void {
     // Opt in explicitly: this evidence run belongs to nightly, not every ordinary package test invocation.

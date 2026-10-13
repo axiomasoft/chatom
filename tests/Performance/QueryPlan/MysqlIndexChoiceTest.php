@@ -7,9 +7,21 @@ use Chatom\Tests\Performance\QueryPlan\PlanCatalog;
 use Chatom\Tests\Support\Performance\PlanAssert;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 
-uses(DatabaseMigrations::class);
+// Every test here is skipped unless the suite runs on MySQL. Say so up front: a skipped test still pays its set-up, and
+// DatabaseMigrations alone rebuilds the whole schema before each test (seconds on a server engine).
+$runsOnThisEngine = PlanCatalog::driver() === 'mysql';
 
-beforeEach(function (): void {
+if ($runsOnThisEngine) {
+    uses(DatabaseMigrations::class);
+} else {
+    pest()->group('database-free');
+}
+
+beforeEach(function () use ($runsOnThisEngine): void {
+    if (! $runsOnThisEngine) {
+        return;
+    }
+
     $this->dataset = new PerformanceDataset;
     $this->dataset->seed();
 });
