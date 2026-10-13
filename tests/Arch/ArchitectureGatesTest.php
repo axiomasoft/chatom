@@ -126,6 +126,34 @@ test('stage-persistence mutation: an injected lock in a stage is detected', func
     expect(ArchitectureGateScanner::stagePersistence(p09ArchitectureFixtures().'/stage-persistence'))->not->toBe([]);
 });
 
+test('stage-persistence mutation: each way a stage can lock a row or reach a table is detected', function (string $statement): void {
+    $directory = sys_get_temp_dir().'/chatom-stage-persistence-'.bin2hex(random_bytes(4));
+    mkdir($directory.'/Internal/Pipeline', recursive: true);
+    file_put_contents($directory.'/Internal/Pipeline/Stage.php', "<?php\nfinal class Stage\n{\n    public function handle(string \$class, object \$db): void\n    {\n        {$statement}\n    }\n}\n");
+
+    try {
+        expect(ArchitectureGateScanner::stagePersistence($directory))->toHaveCount(1);
+    } finally {
+        unlink($directory.'/Internal/Pipeline/Stage.php');
+        rmdir($directory.'/Internal/Pipeline');
+        rmdir($directory.'/Internal');
+        rmdir($directory);
+    }
+})->with([
+    'lockForUpdate' => '$db->table(\'t\')->lockForUpdate()->first();',
+    'sharedLock' => '$db->table(\'t\')->sharedLock()->first();',
+    'lock(true)' => '$db->table(\'t\')->lock(true)->first();',
+    "lock('for update')" => '$db->table(\'t\')->lock(\'for update\')->first();',
+    'raw for update' => '$db->select(\'select * from t where id = 1 for update\');',
+    'Model::query' => 'Message::query()->first();',
+    'class-string query' => '$class::query()->first();',
+    'static where' => 'Message::where(\'id\', 1)->first();',
+    'self find' => 'self::find(1);',
+    'newQuery' => '$db->newQuery()->first();',
+    'instance query' => '$db->query()->first();',
+    'DB facade' => 'DB::table(\'t\')->first();',
+]);
+
 test('resources do not query or persist', function (): void {
     expect(ArchitectureGateScanner::resourceIo(p09ArchitectureCoreSrc()))->toBe([]);
 });

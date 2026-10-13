@@ -77,9 +77,13 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         $channel->delete();
     }
 
-    public function lockCurrent(Channel $channel): ?Channel
+    public function lockChannelShared(string $channelId, ?string $space = null): ?Channel
     {
-        return $channel->newQuery()->whereKey($channel->getKey())->lockForUpdate()->first();
+        return $this->channel(space: $space)->newQuery()
+            ->withTrashed()
+            ->whereKey($channelId)
+            ->sharedLock()
+            ->first();
     }
 
     public function lockChannelTransition(string $channelId, ?string $space = null): Channel

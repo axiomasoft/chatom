@@ -80,8 +80,8 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   pending or hidden post answers a caller who cannot moderate its channel with the `404` of a missing flag (was `403`).
   `ResolvesChatomHttp::visibleMessageOrFail()` takes `bool $moderation` instead of a `?Closure $seesWithheld`; a
   moderator is a member granted `delete_any_message` on the channel.
-  `Chatom\Testkit\Contracts\HandlerContractTestCase::test_unauthorized_writes_nothing()` accepts `404` as well as
-  `403` for the refused action.
+  `Chatom\Testkit\Contracts\HandlerContractTestCase::test_unauthorized_writes_nothing()` expects `403` for a refused
+  caller who can view the channel and `404` for one who cannot (`unauthorizedCallerCanViewChannel()`, default `true`).
 - **core:** **Breaking behavior:** a pending or hidden message is no target of a content operation through any entry
   point, the PHP API included: `Messages::edit()` fails with `MessageNotFoundException`, `Reactions::add()`/`remove()`,
   `Pins::pin()`/`unpin()` and `Documents::act()` are refused, so no body, reaction or node state of a withheld
@@ -96,7 +96,8 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   snapshot of that transaction (MySQL `REPEATABLE READ`): a revoke, mute, demotion, hide or delete committed after the
   host's first read is honoured. A node action replay of a message hidden or deleted since answers like a missing
   node. Forum flag resolution re-reads the post under lock: the flag of a post deleted since answers like a missing
-  flag.
+  flag. Marking a channel read takes the channel row shared before the member's seat and the target message, so a
+  member's read mark and an edit, delete or reaction on the same message cannot deadlock.
 - **search:** A channel search page is filled from visible hits even when an external index ranks more withheld hits
   than `pagination.max_limit` first: the driver is asked again for more until it has no more (up to eight times the
   maximum per request).

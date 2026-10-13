@@ -63,7 +63,7 @@ final readonly class ForumTopicReadRepository
     }
 
     /**
-     * The topics of these channels (at most one per id) — the set a score recompute takes.
+     * The topic of a channel as a set of at most one — the batch a score recompute takes.
      *
      * @return Collection<int, ForumTopic>
      */

@@ -52,10 +52,11 @@ interface ChannelRepository
     public function lockChannelTransition(string $channelId, ?string $space = null): Channel;
 
     /**
-     * The channel row as committed now, read FOR UPDATE: a plain read answers from the transaction's snapshot and may
-     * miss a change committed since. Null when the row is gone.
+     * Lock a channel (a tombstone too) shared, as the first lock of an operation that takes no channel row for update:
+     * every operation meets the others at the channel row before it asks for a seat or a message, so none waits for
+     * rows another holds in the opposite order. Null when the row is gone.
      */
-    public function lockCurrent(Channel $channel): ?Channel;
+    public function lockChannelShared(string $channelId, ?string $space = null): ?Channel;
 
     /**
      * Compare-and-swap mutable columns on an already locked channel.

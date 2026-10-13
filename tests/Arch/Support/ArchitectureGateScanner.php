@@ -226,6 +226,13 @@ final class ArchitectureGateScanner
     }
 
     /**
+     * What a stage must not name: a row lock (`lockForUpdate`, `sharedLock`, `lock(true)`, `lock('for update')`, a raw
+     * `for update`), a model's own query builder (`Model::query()`, `$class::query()`, `static::where()`, `->newQuery()`,
+     * `->query()`) or a static model call that reaches the table, and the `DB` facade.
+     */
+    private const string STAGE_PERSISTENCE = '/->(?:lockForUpdate|sharedLock)\(|->lock\(\s*(?:\)|true|false|[\'"])|[\'"][^\'"\n]*\b(?i:for\s+(?:update|share)|lock\s+in\s+share\s+mode)\b|(?:\b[A-Z][A-Za-z]*|\$[A-Za-z_]\w*|static|self)::(?:query|where|whereKey|whereIn|find|findOrFail|first|firstOrCreate|updateOrCreate|create|insert|upsert|destroy|withTrashed|on)\(|->(?:newQuery|query)\(\)|\bDB::(?:table|select|statement|insert|update|delete|raw|unprepared)\(/';
+
+    /**
      * Persistence reached from a stage: a pipeline stage leaves locks and model queries to its repository (a stage that
      * names `lockForUpdate`, `sharedLock` or a model's own query builder owns SQL it should not know). Files in
      * `$allowed` (paths relative to `$directory`) are the pre-existing carry-over, registered as C13 in P2.
@@ -246,7 +253,7 @@ final class ArchitectureGateScanner
 
             $contents = (string) file_get_contents($file);
 
-            if (preg_match('/->(lockForUpdate|sharedLock)\(|\b[A-Z][A-Za-z]*::query\(\)|->newQuery\(\)/', $contents, $match) === 1) {
+            if (preg_match(self::STAGE_PERSISTENCE, $contents, $match) === 1) {
                 $hits[] = $relative.' contains '.$match[0];
             }
         }

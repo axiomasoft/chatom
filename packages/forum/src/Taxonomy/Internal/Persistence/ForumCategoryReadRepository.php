@@ -29,15 +29,16 @@ final readonly class ForumCategoryReadRepository
             ->get();
     }
 
-    /**
-     * The category for a public slug, or null when absent — the canonical key used
-     * to resolve ?category= and the placement of a new topic.
-     */
+    /** The category row as committed now, read FOR UPDATE; null when it is gone. */
     public function lockCurrent(ForumCategory $category): ?ForumCategory
     {
         return $category->newQuery()->whereKey($category->getKey())->lockForUpdate()->first();
     }
 
+    /**
+     * The category for a public slug, or null when absent — the canonical key used
+     * to resolve ?category= and the placement of a new topic.
+     */
     public function findBySlug(string $slug): ?ForumCategory
     {
         return ForumCategory::query()->withSlug($slug)->first();
