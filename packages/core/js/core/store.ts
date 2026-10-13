@@ -590,7 +590,8 @@ export class ChatomStore {
     const byId: Record<MessageId, StoredMessage> = {};
     const ids: MessageId[] = [];
     for (const row of snapshot.messages) {
-      if (!row.visible || row.deleted) {
+      // A tombstone (deleted, pending, hidden) carries no sender, type or silence: it is only a place in the stream.
+      if (!row.visible || row.deleted || row.sender === null || row.type === null || row.silent === null) {
         this.deletedMessages.add(this.messageKey(channelId, row.id));
         continue;
       }

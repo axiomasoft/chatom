@@ -16,6 +16,8 @@ export interface ForumCategory {
   updated_at: string | null;
 }
 
+export type ForumErrorCode = "forum.space_misconfigured";
+
 export interface ForumFlag {
   created_at: string | null;
   flagger: ActorRef;

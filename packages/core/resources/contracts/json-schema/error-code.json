@@ -6,8 +6,6 @@
     "enum": [
         "action_not_allowed",
         "actor_not_found",
-        "attachments.disabled",
-        "attachments.too_large",
         "capability_absent",
         "channel_archived",
         "channel_not_found",
@@ -18,7 +16,6 @@
         "feature_unavailable",
         "fingerprint_mismatch",
         "fingerprint_version",
-        "forum.space_misconfigured",
         "frozen",
         "frozen_definition",
         "internal_error",
@@ -60,7 +57,6 @@
         "unknown_extension",
         "unknown_space",
         "unknown_space_connection",
-        "validation_failed",
-        "voice_message.probe_unavailable"
+        "validation_failed"
     ]
 }

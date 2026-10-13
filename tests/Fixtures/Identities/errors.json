@@ -117,12 +117,7 @@
                 "unknown_space_connection",
                 "validation_failed"
             ],
-            "unfrozen": {
-                "attachments.disabled": "changed P2: module code moves to its owner schema (F12)",
-                "attachments.too_large": "changed P2: module code moves to its owner schema (F12)",
-                "forum.space_misconfigured": "changed P2: module code moves to its owner schema (F12)",
-                "voice_message.probe_unavailable": "changed P2: module code moves to its owner schema (F12)"
-            }
+            "unfrozen": {}
         },
         "module_codes": {
             "frozen": {

@@ -5,6 +5,8 @@ export type Attachment = CoreAttachment & {
   state?: "staging" | "validated" | "finalized" | "failed" | "deleted";
 };
 
+export type ErrorCode = "attachments.disabled" | "attachments.too_large";
+
 export interface ImageData {
   attachmentIndex: number;
   [k: string]: unknown;

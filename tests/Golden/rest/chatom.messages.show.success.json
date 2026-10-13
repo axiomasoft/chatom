@@ -40,6 +40,7 @@
             "sender_kind": "human",
             "silent": false,
             "status": "sent",
+            "thread_root_id": null,
             "type": "regular",
             "updated_at": "<ts>",
             "viewer_state": {

@@ -95,6 +95,7 @@ final readonly class MessageViewMapper
             reactionSummary: is_array($summary) ? $summary : null,
             senderKind: $this->senderKind($sender),
             attachments: $files === null ? null : ($files[Values::string($message->getKey())] ?? []),
+            threadRoot: $this->id($message->thread_root_id),
         );
     }
 

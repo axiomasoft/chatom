@@ -45,7 +45,6 @@ return [
         'Chatom\\Reactions\\Internal\\Persistence\\EloquentReactionRepository::lockReactionTransition' => 'lock: AuthorizeReaction decides on the locked row',
 
         // Writes, projections, repair, diagnostics and the trusted PHP API: no reader.
-        'Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository::create' => 'write: persists a sent message',
         'Chatom\\Messages\\Internal\\Persistence\\MessageBatchReader::findMany' => 'system: Messages::findMany, the trusted PHP API by id; each view carries its status',
         'Chatom\\Documents\\Internal\\Console\\UpgradeNodesCommand::handle' => 'write: operator console upgrade of stored node documents',
         'Chatom\\Documents\\Internal\\Console\\UpgradeNodesCommand::scan' => 'write: operator console upgrade of stored node documents',

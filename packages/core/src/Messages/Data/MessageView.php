@@ -27,6 +27,7 @@ final readonly class MessageView
      * @param  array<string, mixed>  $extra
      * @param  array<string, int|array{count?: int, me?: bool}>|null  $reactionSummary
      * @param  list<FileReference>|null  $attachments  null = the message files capability is off or has no provider
+     * @param  MessageId|null  $threadRoot  the top-level message of the thread of a reply (null for a message outside a thread)
      */
     public function __construct(
         public MessageId $id,
@@ -53,5 +54,6 @@ final readonly class MessageView
         public ?array $reactionSummary = null,
         public ?ActorKind $senderKind = null,
         public ?array $attachments = null,
+        public ?MessageId $threadRoot = null,
     ) {}
 }

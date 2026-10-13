@@ -188,6 +188,12 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   the wire key of a shared plugin family from the event catalog. New shared core facts `message.hidden` and `message.restored` (ids, status,
   revision and position, no content, no actor) are published to the channel and to webhooks when forum hides or restores a post. A message
   the stream withholds at send (pending) is not staged for webhooks, not published, does not notify offline members and triggers no agent.
+- **core, attachments, forum, voice-message:** **Breaking wire:** a message carries `thread_root_id` (the top-level message of its thread, `null` outside
+  one) in `MessageView::$threadRoot`, `MessageResource`, the `message` schema and the TypeScript `Message`. The error-code schema of core lists only core
+  codes; `attachments.*`, `forum.space_misconfigured` and `voice_message.probe_unavailable` are declared by their owner packages and
+  `composer generate:error-codes` composes `docs/reference/contracts/error-codes.json`; `Problem.code` accepts either. A deleted, pending or hidden row of a
+  recovery snapshot is a tombstone: its sender, kind, type, edit time, silence and references are `null` (as its content already was). A channel's
+  `last_message_id`/`last_message_at` are the latest message the stream shows: hiding, restoring or deleting a message recomputes them in the same transaction.
 
 ### Security
 

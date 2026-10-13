@@ -242,20 +242,21 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
         $visible = MessageVisibility::stream()->shows($message);
         $sender = ActorRef::of(Values::string($message->sender_type), Values::string($message->sender_id));
 
+        // A deleted, pending or hidden row is a tombstone: nothing it carried beyond its place in the stream — not its
+        // sender, kind, type, edit time, silence, references or content.
         return [
             'id' => Values::string($message->getKey()),
             'channel_id' => Values::string($message->channel_id),
-            'sender' => ['type' => $sender->type, 'id' => $sender->id],
-            'sender_kind' => $this->senderKind($sender)?->value,
-            'type' => $message->getAttribute('type') instanceof BackedEnum ? $message->getAttribute('type')->value : Values::string($message->getAttribute('type')),
+            'sender' => $visible ? ['type' => $sender->type, 'id' => $sender->id] : null,
+            'sender_kind' => $visible ? $this->senderKind($sender)?->value : null,
+            'type' => $visible ? ($message->getAttribute('type') instanceof BackedEnum ? $message->getAttribute('type')->value : Values::string($message->getAttribute('type'))) : null,
             'status' => $status?->value,
             'created_at' => $this->timestamp($message, 'created_at'),
             'updated_at' => $this->timestamp($message, 'updated_at'),
-            'edited_at' => $message->edited_at?->toIso8601String(),
-            'silent' => $message->silent,
-            'reply_to_id' => $message->reply_to_id !== null ? Values::string($message->reply_to_id) : null,
-            'parent_id' => $message->parent_id !== null ? Values::string($message->parent_id) : null,
-            // A deleted, pending or hidden row is a tombstone: nothing it carried beyond its place in the stream.
+            'edited_at' => $visible ? $message->edited_at?->toIso8601String() : null,
+            'silent' => $visible ? $message->silent : null,
+            'reply_to_id' => $visible && $message->reply_to_id !== null ? Values::string($message->reply_to_id) : null,
+            'parent_id' => $visible && $message->parent_id !== null ? Values::string($message->parent_id) : null,
             'client_message_id' => $visible ? $message->client_message_id : null,
             'extra_data' => $visible ? $message->getAttribute('extra_data') : null,
             'position' => $message->position,

@@ -581,6 +581,8 @@ Both `hide` and `restore` require a JSON `revision` integer from the current mes
 
 ## Resource shapes
 
+`thread_root_id` is the top-level message of the thread of a reply (`null` outside a thread). The `code` of an error is a core code or a module code (`attachments.too_large`, `forum.space_misconfigured`): core codes are in `json-schema/error-code` of core, the module codes in the same schema of their package, and `docs/reference/contracts/error-codes.json` is the composed index.
+
 Resources serialize immutable read projections. Timestamps are ISO-8601 strings (or `null`). Actor roles use `{ "type": "user", "id": "42" }` references; actor types can reuse the same id. See [REST wire contract](/reference/rest-wire) for schemas, response headers, revision checks, and recovery.
 
 ### Channel resource
@@ -638,6 +640,7 @@ Resources serialize immutable read projections. Timestamps are ISO-8601 strings 
   "silent": false,
   "reply_to_id": null,
   "parent_id": null,
+  "thread_root_id": null,
   "reaction_summary": { "👍": 2 },
   "client_message_id": "c-1001",
   "extra_data": { },

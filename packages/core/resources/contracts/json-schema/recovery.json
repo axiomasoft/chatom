@@ -260,14 +260,19 @@
             "minLength": 1
           },
           "type": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "enum": [
               "regular",
               "system",
               "ephemeral",
               "error",
-              "deleted"
-            ]
+              "deleted",
+              null
+            ],
+            "description": "null on a tombstone: a deleted, pending or hidden row keeps only its place in the stream."
           },
           "status": {
             "type": "string"
@@ -289,7 +294,10 @@
             ]
           },
           "silent": {
-            "type": "boolean"
+            "type": [
+              "boolean",
+              "null"
+            ]
           },
           "reply_to_id": {
             "type": [
@@ -349,7 +357,14 @@
             ]
           },
           "sender": {
-            "$ref": "urn:chatom:schema:core:json-schema/actor-ref"
+            "anyOf": [
+              {
+                "$ref": "urn:chatom:schema:core:json-schema/actor-ref"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "visible": {
             "type": "boolean"
@@ -358,7 +373,7 @@
             "type": "boolean"
           },
           "sender_kind": {
-            "description": "Server-resolved category of the message sender; null when its provider is unavailable.",
+            "description": "Server-resolved category of the message sender; null when its provider is unavailable and on a tombstone.",
             "type": [
               "string",
               "null"

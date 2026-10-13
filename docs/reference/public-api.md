@@ -1173,12 +1173,13 @@ Properties:
 - `readonly ?\Chatom\Actors\Enums\ActorKind $senderKind`
 - `readonly bool $silent`
 - `readonly \Chatom\Messages\Enums\MessageStatus $status`
+- `readonly ?\Chatom\Messages\Data\MessageId $threadRoot`
 - `readonly \Chatom\Messages\Enums\MessageType $type`
 - `readonly \DateTimeImmutable $updatedAt`
 
 Methods:
 
-- `__construct(\Chatom\Messages\Data\MessageId $id, \Chatom\Channels\Data\ChannelId $channel, \Chatom\Actors\Data\ActorRef $sender, \Chatom\Messages\Enums\MessageType $type, \Chatom\Messages\Enums\MessageStatus $status, \Chatom\Documents\Data\MessageDocument $content, string $body, bool $silent, ?\Chatom\Messages\Data\MessageId $replyTo, ?\Chatom\Messages\Data\MessageId $parent, array $reactions, ?string $clientMessageId, int $position, int $revision, ?array $extraData, array $nodes, array $contributions, array $extra, ?\DateTimeImmutable $editedAt, \DateTimeImmutable $createdAt, \DateTimeImmutable $updatedAt, ?array $reactionSummary = null, ?\Chatom\Actors\Enums\ActorKind $senderKind = null, ?array $attachments = null)`
+- `__construct(\Chatom\Messages\Data\MessageId $id, \Chatom\Channels\Data\ChannelId $channel, \Chatom\Actors\Data\ActorRef $sender, \Chatom\Messages\Enums\MessageType $type, \Chatom\Messages\Enums\MessageStatus $status, \Chatom\Documents\Data\MessageDocument $content, string $body, bool $silent, ?\Chatom\Messages\Data\MessageId $replyTo, ?\Chatom\Messages\Data\MessageId $parent, array $reactions, ?string $clientMessageId, int $position, int $revision, ?array $extraData, array $nodes, array $contributions, array $extra, ?\DateTimeImmutable $editedAt, \DateTimeImmutable $createdAt, \DateTimeImmutable $updatedAt, ?array $reactionSummary = null, ?\Chatom\Actors\Enums\ActorKind $senderKind = null, ?array $attachments = null, ?\Chatom\Messages\Data\MessageId $threadRoot = null)`
 
 ### `Chatom\Messages\Data\SearchQuery` <Badge text="since 1.0" />
 

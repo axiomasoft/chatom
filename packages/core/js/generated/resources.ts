@@ -163,8 +163,6 @@ export interface CursorPageWire {
 export type ErrorCode =
   | "action_not_allowed"
   | "actor_not_found"
-  | "attachments.disabled"
-  | "attachments.too_large"
   | "capability_absent"
   | "channel_archived"
   | "channel_not_found"
@@ -175,7 +173,6 @@ export type ErrorCode =
   | "feature_unavailable"
   | "fingerprint_mismatch"
   | "fingerprint_version"
-  | "forum.space_misconfigured"
   | "frozen"
   | "frozen_definition"
   | "internal_error"
@@ -217,8 +214,7 @@ export type ErrorCode =
   | "unknown_extension"
   | "unknown_space"
   | "unknown_space_connection"
-  | "validation_failed"
-  | "voice_message.probe_unavailable";
+  | "validation_failed";
 
 export interface ExtensionActionResult {
   data:
@@ -269,6 +265,7 @@ export interface Message {
   sender_kind?: "human" | "agent" | null;
   silent: boolean;
   status: string;
+  thread_root_id?: string | null;
   type: "regular" | "system" | "ephemeral" | "error" | "deleted";
   updated_at: string;
   viewer_state: {
@@ -325,7 +322,7 @@ export interface Pin {
 }
 
 export interface Problem {
-  code: ErrorCode;
+  code: ErrorCode | string;
   detail: string;
   errors?: {
     detail: string;
@@ -401,14 +398,17 @@ export interface RecoverySnapshot {
     position: number;
     reply_to_id: string | null;
     revision: number;
-    sender: ActorRef;
+    sender: ActorRef | null;
     /**
-     * Server-resolved category of the message sender; null when its provider is unavailable.
+     * Server-resolved category of the message sender; null when its provider is unavailable and on a tombstone.
      */
     sender_kind?: "human" | "agent" | null;
-    silent: boolean;
+    silent: boolean | null;
     status: string;
-    type: "regular" | "system" | "ephemeral" | "error" | "deleted";
+    /**
+     * null on a tombstone: a deleted, pending or hidden row keeps only its place in the stream.
+     */
+    type: "regular" | "system" | "ephemeral" | "error" | "deleted" | null;
     updated_at: string | null;
     visible: boolean;
     [k: string]: unknown;

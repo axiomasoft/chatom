@@ -91,6 +91,12 @@
         "null"
       ]
     },
+    "thread_root_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "reaction_summary": {
       "anyOf": [
         {

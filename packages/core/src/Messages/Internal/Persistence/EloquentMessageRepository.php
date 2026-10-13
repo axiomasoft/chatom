@@ -69,12 +69,15 @@ final readonly class EloquentMessageRepository implements MessageRepository
         ]);
         $message->save();
 
-        // The new position is above every committed one (allocated under the channel lock), so this message is
-        // the channel's latest by construction: one UPDATE advances the counter and the activity projection.
+        // The new position is above every committed one (allocated under the channel lock), so a shown message is
+        // the channel's latest by construction: one UPDATE advances the counter and the activity projection. A
+        // message the stream withholds (pending) moves only the counter: its time is not the channel's activity.
         $channel->forceFill([
             'next_message_position' => $next,
-            'last_message_id' => Values::string($message->getKey()),
-            'last_message_at' => $message->getAttribute('created_at') ?? now(),
+            ...(MessageVisibility::stream()->shows($message) ? [
+                'last_message_id' => Values::string($message->getKey()),
+                'last_message_at' => $message->getAttribute('created_at') ?? now(),
+            ] : []),
         ])->save();
 
         return $message;
@@ -235,6 +238,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
         if ($this->alreadyMatches(message: $message, attributes: $attributes)) {
             return MessageTransitionResult::unchanged($message);
         }
+        $shown = MessageVisibility::stream()->shows($message);
 
         $message->forceFill([
             ...$attributes,
@@ -249,8 +253,14 @@ final readonly class EloquentMessageRepository implements MessageRepository
         if ($updated !== 1) {
             return MessageTransitionResult::rejected(MessageTransitionCode::StaleRevision);
         }
+        $fresh = $message->fresh() ?? $message;
 
-        return MessageTransitionResult::created($message->fresh() ?? $message);
+        // A message that joins or leaves the stream changes the channel's latest shown message.
+        if ($shown !== MessageVisibility::stream()->shows($fresh)) {
+            $this->refreshActivity($context, $fresh);
+        }
+
+        return MessageTransitionResult::created($fresh);
     }
 
     public function transitionMessageDelete(MessageTransitionContext $context, int $expectedRevision): MessageTransitionResult
@@ -268,6 +278,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
         if ($message->revision !== $expectedRevision) {
             return MessageTransitionResult::rejected(MessageTransitionCode::StaleRevision);
         }
+        $shown = MessageVisibility::stream()->shows($message);
 
         $updated = $message->newQuery()
             ->whereKey(Values::string($message->getKey()))
@@ -285,7 +296,37 @@ final readonly class EloquentMessageRepository implements MessageRepository
             return MessageTransitionResult::rejected(MessageTransitionCode::StaleRevision);
         }
 
-        return MessageTransitionResult::created($message->newQuery()->withTrashed()->find(Values::string($message->getKey())) ?? $message);
+        $deleted = $message->newQuery()->withTrashed()->find(Values::string($message->getKey())) ?? $message;
+
+        // A deleted message that was shown is no longer the channel's latest.
+        if ($shown) {
+            $this->refreshActivity($context, $deleted);
+        }
+
+        return MessageTransitionResult::created($deleted);
+    }
+
+    /**
+     * The channel's activity (last message and its time) is the latest message the stream shows, so a message that
+     * leaves or rejoins the stream, or is deleted, recomputes it in the transition's own transaction on the channel row
+     * the transition holds locked. A channel with none shown is as active as it was created.
+     */
+    private function refreshActivity(MessageTransitionContext $context, Message $changed): void
+    {
+        $query = $changed->newQuery()->where('channel_id', Values::string($changed->channel_id));
+        $query->getQuery()->where('position_source', PositionSource::Commit->value);
+        MessageVisibility::stream()->constrain($query);
+        $latest = $query->orderByDesc('position')->orderByDesc($changed->getKeyName())->first();
+        $channel = $context->channel;
+
+        $channel->newQuery()->whereKey($channel->getKey())->update([
+            'last_message_id' => $latest instanceof Message ? Values::string($latest->getKey()) : null,
+            'last_message_at' => $latest instanceof Message ? $latest->getAttribute('created_at') : $channel->getAttribute('created_at'),
+        ]);
+        $channel->forceFill([
+            'last_message_id' => $latest instanceof Message ? Values::string($latest->getKey()) : null,
+            'last_message_at' => $latest instanceof Message ? $latest->getAttribute('created_at') : $channel->getAttribute('created_at'),
+        ])->syncOriginal();
     }
 
     public function getHistory(string $channelId, ?string $cursor = null, int $limit = 50, ?string $space = null): CursorPaginator

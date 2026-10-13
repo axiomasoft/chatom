@@ -354,6 +354,16 @@
                 "title": "Attachment",
                 "type": "object"
             },
+            "chatom.attachments__error-code": {
+                "$id": "urn:chatom:schema:attachments:json-schema/error-code",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "enum": [
+                    "attachments.disabled",
+                    "attachments.too_large"
+                ],
+                "title": "Attachments ErrorCode",
+                "type": "string"
+            },
             "chatom.attachments__image-data": {
                 "$id": "urn:chatom:schema:attachments:json-schema/image-data",
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -464,6 +474,15 @@
                     "updated_at"
                 ],
                 "type": "object"
+            },
+            "chatom.forum__error-code": {
+                "$id": "urn:chatom:schema:forum:json-schema/error-code",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "enum": [
+                    "forum.space_misconfigured"
+                ],
+                "title": "Forum ErrorCode",
+                "type": "string"
             },
             "chatom.forum__flag": {
                 "$id": "urn:chatom:schema:forum:json-schema/flag",
@@ -1575,6 +1594,15 @@
                 "required": [],
                 "type": "object"
             },
+            "chatom.voice-message__error-code": {
+                "$id": "urn:chatom:schema:voice-message:json-schema/error-code",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "enum": [
+                    "voice_message.probe_unavailable"
+                ],
+                "title": "Voice message ErrorCode",
+                "type": "string"
+            },
             "chatom.voice-message__voice-message-data": {
                 "$id": "urn:chatom:schema:voice-message:json-schema/voice-message-data",
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -1812,8 +1840,6 @@
                 "enum": [
                     "action_not_allowed",
                     "actor_not_found",
-                    "attachments.disabled",
-                    "attachments.too_large",
                     "capability_absent",
                     "channel_archived",
                     "channel_not_found",
@@ -1824,7 +1850,6 @@
                     "feature_unavailable",
                     "fingerprint_mismatch",
                     "fingerprint_version",
-                    "forum.space_misconfigured",
                     "frozen",
                     "frozen_definition",
                     "internal_error",
@@ -1866,8 +1891,7 @@
                     "unknown_extension",
                     "unknown_space",
                     "unknown_space_connection",
-                    "validation_failed",
-                    "voice_message.probe_unavailable"
+                    "validation_failed"
                 ],
                 "title": "ErrorCode",
                 "type": "string"
@@ -2294,6 +2318,12 @@
                     "status": {
                         "type": "string"
                     },
+                    "thread_root_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "type": {
                         "enum": [
                             "regular",
@@ -2583,7 +2613,16 @@
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
                 "properties": {
                     "code": {
-                        "$ref": "urn:chatom:schema:core:json-schema/error-code"
+                        "anyOf": [
+                            {
+                                "$ref": "urn:chatom:schema:core:json-schema/error-code"
+                            },
+                            {
+                                "description": "An error code of a module: declared in the json-schema/error-code of its owner.",
+                                "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$",
+                                "type": "string"
+                            }
+                        ]
                     },
                     "detail": {
                         "type": "string"
@@ -2955,10 +2994,17 @@
                                     "type": "integer"
                                 },
                                 "sender": {
-                                    "$ref": "urn:chatom:schema:core:json-schema/actor-ref"
+                                    "anyOf": [
+                                        {
+                                            "$ref": "urn:chatom:schema:core:json-schema/actor-ref"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
                                 },
                                 "sender_kind": {
-                                    "description": "Server-resolved category of the message sender; null when its provider is unavailable.",
+                                    "description": "Server-resolved category of the message sender; null when its provider is unavailable and on a tombstone.",
                                     "enum": [
                                         "human",
                                         "agent",
@@ -2970,20 +3016,28 @@
                                     ]
                                 },
                                 "silent": {
-                                    "type": "boolean"
+                                    "type": [
+                                        "boolean",
+                                        "null"
+                                    ]
                                 },
                                 "status": {
                                     "type": "string"
                                 },
                                 "type": {
+                                    "description": "null on a tombstone: a deleted, pending or hidden row keeps only its place in the stream.",
                                     "enum": [
                                         "regular",
                                         "system",
                                         "ephemeral",
                                         "error",
-                                        "deleted"
+                                        "deleted",
+                                        null
                                     ],
-                                    "type": "string"
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
                                 },
                                 "updated_at": {
                                     "type": [

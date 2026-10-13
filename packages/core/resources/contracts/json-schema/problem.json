@@ -25,7 +25,16 @@
       "type": "string"
     },
     "code": {
-      "$ref": "urn:chatom:schema:core:json-schema/error-code"
+      "anyOf": [
+        {
+          "$ref": "urn:chatom:schema:core:json-schema/error-code"
+        },
+        {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$",
+          "description": "An error code of a module: declared in the json-schema/error-code of its owner."
+        }
+      ]
     },
     "instance": {
       "type": "string"
