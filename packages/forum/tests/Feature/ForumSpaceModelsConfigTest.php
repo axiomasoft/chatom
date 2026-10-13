@@ -3,14 +3,13 @@
 declare(strict_types=1);
 
 use Chatom\Attachments\Internal\Models\DefaultAttachment;
-use Chatom\Attachments\Models\Attachment;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Forum\Tests\Support\DefaultSpaceAttachment;
 use Chatom\Forum\Tests\Support\HostForumAttachment;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
-use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 
 /**
  * chatom-forum.models and chatom-forum.features are laid over the forum space defaults: the forum itself declares
@@ -60,7 +59,7 @@ it('rejects a global model: only a per-space model of the forum writes to the fo
 });
 
 it('rejects a per-space model that declares another space or none', function (): void {
-    ChatomConfig::set('chatom-forum.models', ['attachment' => ForeignSpaceAttachment::class]);
+    ChatomConfig::set('chatom-forum.models', ['attachment' => DefaultSpaceAttachment::class]);
 
     expect(fn () => app(RuntimeDefinitions::class)->settings)->toThrow(InvalidConfigurationException::class, "declares \$chatomSpace = 'forum'");
 });
@@ -76,13 +75,3 @@ it('reports CAP-ATT-001 when files are switched on without a forum model', funct
 
     expect(fn () => app(RuntimeDefinitions::class)->spaces)->toThrow(InvalidConfigurationException::class, 'CAP-ATT-001');
 });
-
-/** Uses the trait but belongs to the default space: it would write to the default attachments table. */
-final class ForeignSpaceAttachment extends Attachment
-{
-    use HasChatomSpace;
-
-    protected string $chatomSpace = 'default';
-
-    protected string $chatomEntity = 'attachments';
-}
