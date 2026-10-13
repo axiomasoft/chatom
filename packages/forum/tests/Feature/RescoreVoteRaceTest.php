@@ -9,8 +9,10 @@ use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\Internal\Models\ForumMember;
+use Chatom\Forum\Internal\Models\ForumMessage;
 use Chatom\Forum\Internal\Services\ForumOperations;
 use Chatom\Forum\Moderation\Internal\Data\HidePostCommand;
+use Chatom\Forum\Ranking\Internal\Persistence\ForumRankingReadRepository;
 use Chatom\Forum\Ranking\Internal\Services\RecomputeTopicScoresService;
 use Chatom\Forum\Topics\Internal\Data\CreateTopicCommand;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
@@ -128,4 +130,33 @@ it('rescores a topic on hide with a vote committed after the host transaction re
     app(RecomputeTopicScoresService::class)->recompute(app(ForumTopicReadRepository::class)->ofChannel((string) $topic->channel_id));
 
     expect(ForumTopic::query()->findOrFail($topic->getKey())->top_score)->toBe($stored);
+});
+
+it('counts the replies as committed now when it rescores inside the host transaction', function (): void {
+    $owner = new TestActor('88888888-8888-4888-8888-888888888888');
+    $member = new TestActor('99999999-9999-4999-8999-999999999999');
+    $topic = app(ForumOperations::class)->runFor(ForumTopic::class, ForumPlugin::CREATE_TOPIC, $owner, new CreateTopicCommand(title: 'Counted', author: $owner, body: 'first post'));
+    ForumMember::query()->create([
+        'channel_id' => $topic->channel_id, 'actor_type' => 'user', 'actor_id' => $member->getChatomId(),
+        'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true,
+    ]);
+    $reply = app(Messages::class)->send(new SendMessage(
+        ChannelId::from((string) $topic->channel_id), ActorRef::of('user', $member->getChatomId()), MessageDocument::fromPlainText('a reply'), space: SpaceId::from('forum'),
+    ))->message;
+    $messages = (new ForumMessage)->getTable();
+    $channelId = (string) $topic->channel_id;
+    $reads = app(ForumRankingReadRepository::class);
+    $db = rescoreRaceDb();
+    $db->beginTransaction();
+
+    try {
+        // The host's first plain read fixes the snapshot under MySQL REPEATABLE READ: the reply counts.
+        expect($reads->signalsFor([$channelId])[$channelId]->replyCount)->toBe(1);
+        // The reply is deleted on the other session and committed.
+        DB::connection('rescore_competitor')->table($messages)->where('id', $reply->id->value)->update(['deleted_at' => now()]);
+
+        expect($reads->signalsFor([$channelId], current: true)[$channelId]->replyCount)->toBe(0);
+    } finally {
+        $db->rollBack();
+    }
 });

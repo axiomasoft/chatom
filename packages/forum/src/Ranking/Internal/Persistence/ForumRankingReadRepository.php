@@ -97,7 +97,7 @@ final readonly class ForumRankingReadRepository
         }
 
         $voteScores = $current ? $this->currentVoteScoreByChannel(channelIds: $channelIds) : $this->voteScoreByChannel(channelIds: $channelIds);
-        $replyCounts = $this->replyCountByChannel(channelIds: $channelIds);
+        $replyCounts = $current ? $this->currentReplyCountByChannel(channelIds: $channelIds) : $this->replyCountByChannel(channelIds: $channelIds);
 
         $signals = [];
 
@@ -115,10 +115,12 @@ final readonly class ForumRankingReadRepository
      * Which of $messageIds are visible posts (not deleted, pending or hidden) — the accepted
      * answers that may still count towards a topic's score.
      *
+     * $current reads them as committed now (a locked read, see currentVoteScoreByChannel()).
+     *
      * @param  array<int, string>  $messageIds
      * @return array<int, string>
      */
-    public function visibleMessageIds(array $messageIds): array
+    public function visibleMessageIds(array $messageIds, bool $current = false): array
     {
         $message = new ForumMessage;
         $messageIds = array_values(array_filter(array_unique($messageIds), $message->acceptsChatomKey(...)));
@@ -131,6 +133,10 @@ final readonly class ForumRankingReadRepository
 
         $query = $this->spaceConnection()->table($this->spaceTable('messages'))->whereIn('id', $messageIds);
         MessageVisibility::stream()->constrain($query);
+
+        if ($current) {
+            $query->sharedLock();
+        }
 
         foreach ($query->pluck('id') as $id) {
             $visible[] = StoredValue::string($id);
@@ -168,6 +174,28 @@ final readonly class ForumRankingReadRepository
         }
 
         return $scores;
+    }
+
+    /**
+     * replyCountByChannel() from the visible posts read with a shared lock and counted here, for the same reason as
+     * currentVoteScoreByChannel(): a reply committed after the host's snapshot must not be missed while the rescore
+     * clears needs_rerank.
+     *
+     * @param  array<int, string>  $channelIds
+     * @return array<string, int>
+     */
+    private function currentReplyCountByChannel(array $channelIds): array
+    {
+        $query = $this->spaceConnection()->table($this->spaceTable('messages'))->whereIn('channel_id', $channelIds);
+        MessageVisibility::stream()->constrain($query);
+        $posts = [];
+
+        foreach ($query->select('channel_id')->sharedLock()->pluck('channel_id') as $channelId) {
+            $key = StoredValue::string($channelId);
+            $posts[$key] = ($posts[$key] ?? 0) + 1;
+        }
+
+        return array_map(static fn (int $postCount): int => max($postCount - 1, 0), $posts);
     }
 
     /**

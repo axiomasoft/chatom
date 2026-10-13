@@ -8,8 +8,10 @@ use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
+use Chatom\Forum\Topics\Internal\Data\CreateTopicCommand;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Internal\Data\EditMessageInput;
@@ -115,18 +117,26 @@ function lockOrderFixture(): array
     return [$channel, app(MessageService::class)->send(new SendMessageInput(channelId: (string) $channel->getKey(), sender: lockOrderActor(), body: 'first'))];
 }
 
-/** @return list<string> the tables whose rows $work locks, in the order it locks them */
-function lockOrderOf(Closure $work): array
+/** @return array{tables: list<string>, modes: array<string, string>} the tables whose rows $work locks, in the order it locks them, and the strongest mode taken on each (update|share) */
+function lockOrderLocks(Closure $work): array
 {
     $tables = [];
-    DB::listen(static function (QueryExecuted $query) use (&$tables): void {
-        if (preg_match('/\b(?:for update|for share|lock in share mode)\b/i', $query->sql) === 1 && preg_match('/\bfrom ["`]?(chatom_[a-z_]+)/i', $query->sql, $match) === 1) {
+    $modes = [];
+    DB::listen(static function (QueryExecuted $query) use (&$tables, &$modes): void {
+        if (preg_match('/\b(for update|for share|lock in share mode)\b/i', $query->sql, $lock) === 1 && preg_match('/\bfrom ["`]?(chatom_[a-z_]+)/i', $query->sql, $match) === 1) {
             $tables[] = $match[1];
+            $modes[$match[1]] = ($modes[$match[1]] ?? null) === 'update' || strtolower($lock[1]) === 'for update' ? 'update' : 'share';
         }
     });
     $work();
 
-    return $tables;
+    return ['tables' => $tables, 'modes' => $modes];
+}
+
+/** @return list<string> the tables whose rows $work locks, in the order it locks them */
+function lockOrderOf(Closure $work): array
+{
+    return lockOrderLocks($work)['tables'];
 }
 
 it('locks the channel before any seat or message in every operation', function (): void {
@@ -149,17 +159,17 @@ it('locks the channel before any seat or message in every operation', function (
  * The locks one compiled operation takes when an allowed actor runs it, in order: the scenario of its authorization
  * matrix row (every compiled operation has one), or the plugin fixture `seat-ops.post`.
  *
- * @return array{tables: list<string>, channel: string, seats: string}
+ * @return array{tables: list<string>, modes: array<string, string>, channel: string, seats: string}
  */
 function lockOrderRun(string $operation): array
 {
     if ($operation === SeatOpsPlugin::OPERATION) {
         [$channel] = lockOrderFixture();
-        $tables = lockOrderOf(static fn () => app(Operations::class)->run(
+        $locks = lockOrderLocks(static fn () => app(Operations::class)->run(
             $operation, SpaceId::from('default'), ActorRef::of('user', lockOrderActor()->getChatomId()), new SeatPostCommand(ChannelId::from((string) $channel->getKey())),
         ));
 
-        return ['tables' => $tables, 'channel' => 'chatom_channels', 'seats' => 'chatom_members'];
+        return [...$locks, 'channel' => 'chatom_channels', 'seats' => 'chatom_members'];
     }
 
     $row = array_find(MatrixRows::all(), static fn (array $row): bool => $row['op'] === $operation && ! isset($row['scenario']))
@@ -170,44 +180,64 @@ function lockOrderRun(string $operation): array
     $definition = app(SpaceDefinitions::class)->get(SpaceId::from($row['space']));
     $table = static fn (string $model): string => (new ($definition->model($model)))->getTable();
 
-    return ['tables' => lockOrderOf(static fn () => $fixture->php()), 'channel' => $table('channel'), 'seats' => $table('member')];
+    return [...lockOrderLocks(static fn () => $fixture->php()), 'channel' => $table('channel'), 'seats' => $table('member')];
 }
 
 /**
- * I1 of the stage/operation SPI (D25): rows shared by many channels (forum categories and tags) first, then the channel
- * row, then target rows (message, topic, votes, node state), seats last. Receipts and the outbox are bookkeeping of the
- * write and follow the decision.
+ * I1 of the stage/operation SPI (D25, D26): rows shared by many channels (forum categories and tags) first, then the
+ * channel row, which every operation takes before any seat or target row and so serialises on: an operation that holds
+ * the channel exclusively cannot meet another on a seat and a target row in opposite orders. The one exception is
+ * `read.mark`, which takes the channel shared so readers run side by side; it is the only operation that may, and it
+ * takes seat then message like every other reader. A new shared-channel operation fails here until it is ordered
+ * against the others. Receipts and the outbox are bookkeeping of the write and follow the decision.
  */
-it('locks channel, then target rows, then seats in every registered operation', function (): void {
+it('locks the channel row before any seat or target row in every registered operation', function (): void {
     $operations = array_keys(app(RuntimeDefinitions::class)->pipelines->pipelines);
     $taxonomy = [(new ForumCategory)->getTable(), (new ForumTag)->getTable()];
     $violations = [];
+    $shared = [];
 
     expect($operations)->toContain('message.send', 'read.mark', 'forum.cast-vote', SeatOpsPlugin::OPERATION);
 
     foreach ($operations as $operation) {
         lockOrderClean();
-        ['tables' => $tables, 'channel' => $channel, 'seats' => $seats] = lockOrderRun($operation);
+        ['tables' => $tables, 'channel' => $channel, 'seats' => $seats, 'modes' => $modes] = lockOrderRun($operation);
         $decisive = array_values(array_filter($tables, static fn (string $table): bool => preg_match('/_(?:receipts|outbox)$/', $table) !== 1));
-        $firstSeat = array_search($seats, $decisive, true);
+        $afterTaxonomy = array_values(array_filter($decisive, static fn (string $table): bool => ! in_array($table, $taxonomy, true)));
 
-        if ((in_array($seats, $decisive, true) || in_array($channel, $decisive, true)) && $decisive[0] !== $channel) {
+        if ((in_array($seats, $decisive, true) || in_array($channel, $decisive, true)) && ($afterTaxonomy[0] ?? null) !== $channel) {
             $violations[] = $operation.': locks '.implode(' → ', $tables).' (the channel row is not first)';
         }
 
-        if ($firstSeat !== false && array_values(array_unique(array_slice($decisive, (int) $firstSeat))) !== [$seats]) {
-            $violations[] = $operation.': locks '.implode(' → ', $tables).' (a target row after a seat)';
-        }
-
-        // D25: rows shared by many channels (forum categories and tags) come before any channel row.
+        // D25: rows shared by many channels come before any channel row.
         $firstChannel = array_search($channel, $decisive, true);
 
         if ($firstChannel !== false && array_intersect(array_slice($decisive, (int) $firstChannel), $taxonomy) !== []) {
             $violations[] = $operation.': locks '.implode(' → ', $tables).' (taxonomy after the channel row)';
         }
+
+        if (($modes[$channel] ?? null) === 'share') {
+            $shared[] = $operation;
+        }
     }
 
-    expect($violations)->toBe([]);
+    expect($violations)->toBe([])->and($shared)->toBe(['read.mark']);
+});
+
+it('locks forum category and tag rows before the channel row when a topic is created with them', function (): void {
+    $row = array_find(MatrixRows::all(), static fn (array $row): bool => $row['op'] === 'forum.create-topic' && ! isset($row['scenario'])) ?? throw new LogicException('No matrix row runs forum.create-topic.');
+    $fixture = new MatrixFixture($row, 'owner');
+    ForumCategory::query()->create(['slug' => 'lock-order', 'title' => 'Lock order', 'position' => 1]);
+    ForumTag::query()->create(['slug' => 'lock-order-tag', 'title' => 'Lock order tag']);
+    [$category, $tag, $channels] = [(new ForumCategory)->getTable(), (new ForumTag)->getTable(), (new ForumChannel)->getTable()];
+
+    $tables = lockOrderOf(static fn () => app(Operations::class)->run(
+        'forum.create-topic', $fixture->space, $fixture->ref, new CreateTopicCommand('Ordered', $fixture->actor, 'Body', categorySlug: 'lock-order', tagSlugs: ['lock-order-tag']),
+    ));
+
+    expect($tables)->toContain($category, $tag, $channels)
+        ->and(array_search($category, $tables, true))->toBeLessThan((int) array_search($channels, $tables, true))
+        ->and(array_search($tag, $tables, true))->toBeLessThan((int) array_search($channels, $tables, true));
 });
 
 it('lets a member mark a message read while an edit of it holds the message and asks for the seat', function (): void {
