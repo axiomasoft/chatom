@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Artisan;
 
+pest()->group('database-free');
+
 it('prints every pipeline: the 20 core operations match the approved catalog and every plugin operation authorizes', function (): void {
     expect(Artisan::call('chatom:pipelines'))->toBe(0);
     $output = Artisan::output();

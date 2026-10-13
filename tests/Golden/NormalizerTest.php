@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Chatom\Tests\Golden\Support\GoldenNormalizer;
 
+pest()->group('database-free');
+
 it('normalizes repeated identities, links and noise while preserving list order and null', function (): void {
     $id = fakeId('normalizer');
     $input = ['z' => [['id' => $id], ['id' => 42]], 'created_at' => '2026-01-01T12:00:00Z', 'actor_id' => $id, 'link' => '/messages/'.$id, 'signature' => 'abc', 'nullable' => null];

@@ -9,6 +9,8 @@ use Chatom\ChatManager;
 use Chatom\Presence\Internal\Drivers\RedisPresenceStore;
 use Chatom\Search\Internal\Drivers\DatabaseSearchDriver;
 
+pest()->group('database-free');
+
 /**
  * Resolution of the real (non-Null) built-in drivers through the ChatManager
  * registry: echo/redis broadcast, flysystem storage, database search,

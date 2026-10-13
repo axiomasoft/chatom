@@ -10,6 +10,8 @@ use Chatom\Actors\Exceptions\UnknownActorTypeException;
 use Chatom\Actors\Internal\Services\ActorRegistry;
 use Illuminate\Http\Request;
 
+pest()->group('database-free');
+
 final readonly class TypedTestActor implements Actor
 {
     public function __construct(public string $type, public string $id) {}

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Chatom\Events\EventFamilyRegistry;
 
+pest()->group('database-free');
+
 it('projects each compiled family onto its Echo audience and eligible webhook channel', function (): void {
     $document = json_decode((string) file_get_contents(__DIR__.'/../../../docs/reference/contracts/asyncapi.json'), true, flags: JSON_THROW_ON_ERROR);
     expect($document['asyncapi'])->toBe('3.0.0');

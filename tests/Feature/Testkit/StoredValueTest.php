@@ -8,6 +8,8 @@ use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 use Chatom\Testkit\Internal\Support\StoredValue as FixtureValue;
 use Chatom\Webhooks\Internal\Support\StoredValue as WebhookValue;
 
+pest()->group('database-free');
+
 it('preserves scalar storage identifiers including null false and zero', function (): void {
     foreach ([AttachmentValue::class, FixtureValue::class, WebhookValue::class] as $values) {
         expect($values::string(null))->toBe('')

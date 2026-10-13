@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Chatom\Tests\Support\Security\MatrixRows;
 
+pest()->group('database-free');
+
 uses()->group('security');
 
 it('AuthorizationMatrix covers the live compiled catalog and mutating registered routes', function (): void {

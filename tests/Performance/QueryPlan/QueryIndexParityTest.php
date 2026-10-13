@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Chatom\Tests\Performance\QueryPlan\PlanCatalog;
 
+pest()->group('database-free');
+
 /**
  * The "Query to index" table of docs/reference/data-model.md as `(query, table, index)` triples, one per index.
  *

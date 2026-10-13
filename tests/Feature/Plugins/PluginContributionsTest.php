@@ -7,6 +7,8 @@ use Chatom\Attachments\Internal\Services\AttachmentsSignedUrlCheck;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Plugins\Internal\PluginContributions;
 
+pest()->group('database-free');
+
 it('serves the companion contributions to core consumers from the graph', function (): void {
     $contributions = app(PluginContributions::class);
 

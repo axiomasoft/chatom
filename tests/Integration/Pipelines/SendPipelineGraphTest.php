@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Artisan;
 
+pest()->group('database-free');
+
 it('prints the approved send graph with all companion contributions', function (): void {
     expect(Artisan::call('chatom:pipelines', ['operation' => 'message.send']))->toBe(0);
     $output = Artisan::output();

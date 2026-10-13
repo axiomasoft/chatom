@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Symfony\Component\Process\Process;
 
+pest()->group('database-free');
+
 test('golden rename maps apply cumulatively and verify the resulting fixtures without writes', function (): void {
     $directory = sys_get_temp_dir().'/chatom-golden-map-'.bin2hex(random_bytes(8));
     mkdir($directory.'/rest', 0777, true);

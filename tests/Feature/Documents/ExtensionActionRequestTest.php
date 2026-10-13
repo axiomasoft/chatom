@@ -6,6 +6,8 @@ use Chatom\Documents\Internal\Http\Requests\ExtensionActionRequest;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
+pest()->group('database-free');
+
 it('preserves decoded JSON action values without coercing null, flags or nested arrays', function (mixed $value): void {
     $request = new ExtensionActionRequest;
     $request->setValidator(Validator::make([

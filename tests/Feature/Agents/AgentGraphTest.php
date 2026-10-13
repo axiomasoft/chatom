@@ -11,6 +11,8 @@ use Chatom\Agents\Triggers\MentionTrigger;
 use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
 
+pest()->group('database-free');
+
 require_once __DIR__.'/Support/AgentFixtures.php';
 
 it('rejects duplicate actor types within and across agent plugins', function (): void {
