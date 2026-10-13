@@ -81,7 +81,8 @@ final readonly class ActivityRebuilder implements ProjectionRebuilder
 
         $connection->table($channels)->where('id', $id)->update([
             'last_message_id' => ($latest === null ? null : (get_object_vars($latest)['id'] ?? null)),
-            'last_message_at' => ($latest === null ? null : (get_object_vars($latest)['created_at'] ?? null)),
+            // A channel the stream shows nothing of is as active as it was created, as the live refresh leaves it.
+            'last_message_at' => ($latest === null ? $locked->created_at : (get_object_vars($latest)['created_at'] ?? null)),
         ]);
     }
 

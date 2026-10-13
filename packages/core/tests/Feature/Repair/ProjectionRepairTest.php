@@ -239,6 +239,18 @@ it('rebuilds reaction, activity, unread and public-read without moving the mark'
         ->and((int) DB::table('chatom_members')->where('channel_id', $id)->where('actor_id', $reader)->value('last_read_position'))->toBe(1);
 });
 
+it('rebuilds the activity of a channel whose stream shows nothing as created, not as never active', function (): void {
+    $channel = repairMessagingChannel(['11111111-1111-7111-8111-111111111111']);
+    $id = (string) $channel->getKey();
+    DB::table('chatom_channels')->where('id', $id)->update(['last_message_id' => null, 'last_message_at' => null]);
+
+    $activity = repairService()->dryRun(repairScope(ProjectionCode::Activity, [$id]));
+    repairService()->apply(repairScope(ProjectionCode::Activity, [$id], $activity->digest));
+
+    expect(DB::table('chatom_channels')->where('id', $id)->value('last_message_at'))
+        ->toBe(DB::table('chatom_channels')->where('id', $id)->value('created_at'));
+});
+
 it('prints a dry-run manifest as JSON and refuses an apply whose digest is missing', function (): void {
     expect(Artisan::call('chatom:repair', [
         'projection' => ProjectionCode::MemberCount->value,
