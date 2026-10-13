@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\VoiceMessage\Internal\Probes;
 
-use Chatom\Attachments\Contracts\AttachmentProbe;
-use Chatom\Attachments\Enums\AttachmentType;
+use Chatom\Storage\Contracts\MediaProbe;
+use Chatom\Storage\Data\MediaProbeResult;
+use Chatom\Storage\Enums\MediaKind;
 use Chatom\VoiceMessage\Exceptions\MediaProbeUnavailableException;
 use Chatom\VoiceMessage\Internal\Settings\VoiceProbeSettings;
 use Chatom\VoiceMessage\Internal\Settings\VoiceWaveformSettings;
@@ -17,14 +18,14 @@ use Symfony\Component\Process\Process;
 use Throwable;
 
 /**
- * Server-authoritative media probe for voice attachments (axiomasoft/chatom-voice-message). It shells
+ * Server-authoritative media probe for voice-message attachments (axiomasoft/chatom-voice-message). It shells
  * out to `ffprobe` on the raw uploaded file for a measured `duration_ms` (plus the
  * detected codec), then to `ffmpeg` to distil a compact WAVEFORM PEAK envelope
  * (`waveform_peaks`) the voice-message renderer scrubs — so both the bubble length and
  * the waveform are facts the client could never have faked.
  *
- * Only AttachmentType::Voice is handled; any other type passes through untouched
- * (the probe is bound app-wide, so it must be inert for images/videos/documents).
+ * Only MediaKind::Voice is handled; any other type passes through untouched
+ * (a probe is only called for its registered kind, but it stays inert for any other).
  *
  * REQUIRED-vs-BEST-EFFORT failure split (config-honesty):
  *   - DURATION is REQUIRED. If ffprobe is absent or fails on a Voice file the probe
@@ -37,7 +38,7 @@ use Throwable;
  * Waveform extraction runs synchronously at upload for short, size-capped
  * audio messages; it uses the uploaded file while that file is still available.
  */
-final class FfprobeAttachmentProbe implements AttachmentProbe
+final class FfprobeMediaProbe implements MediaProbe
 {
     /**
      * How long a single ffprobe/ffmpeg invocation may run before it is failed.
@@ -66,26 +67,22 @@ final class FfprobeAttachmentProbe implements AttachmentProbe
      */
     private const int PCM_S16_MAX = 32768;
 
-    /**
-     * @param  array<string, mixed>  $meta
-     * @return array<string, mixed>
-     */
-    public function enrich(UploadedFile $file, AttachmentType $type, array $meta): array
+    public function probe(UploadedFile $file, MediaKind $kind, MediaProbeResult $current): MediaProbeResult
     {
-        if ($type !== AttachmentType::Voice) {
-            return $meta;
+        if ($kind !== MediaKind::Voice) {
+            return $current;
         }
 
         $path = $this->guard($file);
 
         // REQUIRED: a failed duration probe throws and aborts the upload.
-        $probed = $this->probe(path: $path);
+        $probed = $this->measure(path: $path);
 
         // BEST-EFFORT: peaks are added only when ffmpeg decodes cleanly; on any
         // failure this returns [] and the upload proceeds with duration alone.
         $waveform = $this->waveform(path: $path);
 
-        return [...$meta, ...$probed, ...$waveform];
+        return new MediaProbeResult([...$current->facts, ...$probed, ...$waveform]);
     }
 
     private function guard(UploadedFile $file): string
@@ -137,7 +134,7 @@ final class FfprobeAttachmentProbe implements AttachmentProbe
      *
      * @return array<string, mixed>
      */
-    private function probe(string $path): array
+    private function measure(string $path): array
     {
         $binary = (new ExecutableFinder)->find('ffprobe');
 

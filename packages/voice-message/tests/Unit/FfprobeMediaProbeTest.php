@@ -2,16 +2,17 @@
 
 declare(strict_types=1);
 
-use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Storage\Data\MediaProbeResult;
+use Chatom\Storage\Enums\MediaKind;
 use Chatom\VoiceMessage\Exceptions\MediaProbeUnavailableException;
-use Chatom\VoiceMessage\Internal\Probes\FfprobeAttachmentProbe;
+use Chatom\VoiceMessage\Internal\Probes\FfprobeMediaProbe;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
 use Symfony\Component\Process\ExecutableFinder;
 
 /**
- * Direct unit coverage of the REAL FfprobeAttachmentProbe, WITHOUT
+ * Direct unit coverage of the REAL FfprobeMediaProbe, WITHOUT
  * depending on a canned duration:
  *
  *   - a non-Voice type is a pure passthrough (returns $meta unchanged, never shells out);
@@ -37,8 +38,8 @@ function voiceProbeFile(string $name = 'valid.ogg'): UploadedFile
     return new UploadedFile($path, $name, 'audio/ogg', null, true);
 }
 
-it('passes non-Voice types through untouched without probing', function (AttachmentType $type): void {
-    $probe = app(FfprobeAttachmentProbe::class);
+it('passes non-Voice types through untouched without probing', function (MediaKind $type): void {
+    $probe = app(FfprobeMediaProbe::class);
 
     $meta = ['width' => 640, 'height' => 480];
 
@@ -46,19 +47,19 @@ it('passes non-Voice types through untouched without probing', function (Attachm
     // non-Voice type it would fail — a clean passthrough proves it does not.
     $file = UploadedFile::fake()->create('doc.txt', 1, 'text/plain');
 
-    expect($probe->enrich(file: $file, type: $type, meta: $meta))->toBe($meta);
+    expect($probe->probe(file: $file, kind: $type, current: new MediaProbeResult($meta))->facts)->toBe($meta);
 })->with([
-    'image' => [AttachmentType::Image],
-    'video' => [AttachmentType::Video],
-    'document' => [AttachmentType::Document],
+    'image' => [MediaKind::Image],
+    'video' => [MediaKind::Video],
+    'document' => [MediaKind::Document],
 ]);
 
 it('returns the meta array by identity for a non-Voice type (empty meta)', function (): void {
-    $probe = app(FfprobeAttachmentProbe::class);
+    $probe = app(FfprobeMediaProbe::class);
 
     $file = UploadedFile::fake()->image('p.jpg');
 
-    expect($probe->enrich(file: $file, type: AttachmentType::Image, meta: []))->toBe([]);
+    expect($probe->probe(file: $file, kind: MediaKind::Image, current: new MediaProbeResult)->facts)->toBe([]);
 });
 
 it('rejects unsafe inputs before discovering or executing a binary', function (string $case, string $code): void {
@@ -90,7 +91,7 @@ it('rejects unsafe inputs before discovering or executing a binary', function (s
 
     try {
         putenv('PATH='.$directory);
-        expect(fn () => app(FfprobeAttachmentProbe::class)->enrich($file, AttachmentType::Voice, []))
+        expect(fn () => app(FfprobeMediaProbe::class)->probe($file, MediaKind::Voice, new MediaProbeResult))
             ->toThrow(MediaProbeUnavailableException::class, $code);
         expect(file_exists($marker))->toBeFalse();
     } finally {
@@ -108,7 +109,7 @@ it('rejects unsafe inputs before discovering or executing a binary', function (s
 
 it('measures real audio and bounds a forged two-hour silence duration', function (string $fixture): void {
     $file = voiceProbeFile($fixture);
-    $meta = app(FfprobeAttachmentProbe::class)->enrich($file, AttachmentType::Voice, []);
+    $meta = app(FfprobeMediaProbe::class)->probe($file, MediaKind::Voice, new MediaProbeResult)->facts;
     expect($meta['duration_ms'])->toBeGreaterThan(0)
         ->and(count($meta['waveform_peaks'] ?? []))->toBeLessThanOrEqual(64);
 
@@ -124,7 +125,7 @@ it('removes the input path from a bounded process failure reason', function (): 
     $file = voiceProbeFile('truncated.ogg');
 
     try {
-        app(FfprobeAttachmentProbe::class)->enrich($file, AttachmentType::Voice, []);
+        app(FfprobeMediaProbe::class)->probe($file, MediaKind::Voice, new MediaProbeResult);
         test()->fail('Corrupt audio unexpectedly passed the probe.');
     } catch (MediaProbeUnavailableException $exception) {
         expect($exception->getMessage())->not->toContain($file->getRealPath());
@@ -136,14 +137,14 @@ it('removes the input path from a bounded process failure reason', function (): 
 // ===========================================================================
 
 it('throws MediaProbeUnavailableException when ffprobe fails on an unparsable Voice file', function (): void {
-    $probe = app(FfprobeAttachmentProbe::class);
+    $probe = app(FfprobeMediaProbe::class);
 
     // A fake "audio" file carries no real audio stream, so the real ffprobe exits
     // non-zero (or reports no duration) — either way an honest failure, never a
     // fabricated duration.
     $file = voiceProbeFile('truncated.ogg');
 
-    expect(fn () => $probe->enrich(file: $file, type: AttachmentType::Voice, meta: []))
+    expect(fn () => $probe->probe(file: $file, kind: MediaKind::Voice, current: new MediaProbeResult))
         ->toThrow(MediaProbeUnavailableException::class);
 })->skip(
     (new ExecutableFinder)->find('ffprobe') === null,
@@ -155,7 +156,7 @@ it('throws MediaProbeUnavailableException when ffprobe fails on an unparsable Vo
 // ===========================================================================
 
 it('throws MediaProbeUnavailableException when the ffprobe binary is not on PATH', function (): void {
-    $probe = app(FfprobeAttachmentProbe::class);
+    $probe = app(FfprobeMediaProbe::class);
 
     $file = voiceProbeFile();
 
@@ -166,7 +167,7 @@ it('throws MediaProbeUnavailableException when the ffprobe binary is not on PATH
     try {
         putenv('PATH=');
 
-        expect(fn () => $probe->enrich(file: $file, type: AttachmentType::Voice, meta: []))
+        expect(fn () => $probe->probe(file: $file, kind: MediaKind::Voice, current: new MediaProbeResult))
             ->toThrow(MediaProbeUnavailableException::class);
     } finally {
         putenv($originalPath === false ? 'PATH' : 'PATH='.$originalPath);
@@ -185,7 +186,7 @@ it('rejects oversized ffprobe output before decoding it', function (): void {
         putenv('PATH='.$directory.':'.$originalPath);
         $file = voiceProbeFile();
 
-        expect(fn () => (app(FfprobeAttachmentProbe::class))->enrich($file, AttachmentType::Voice, []))
+        expect(fn () => (app(FfprobeMediaProbe::class))->probe($file, MediaKind::Voice, new MediaProbeResult))
             ->toThrow(MediaProbeUnavailableException::class, 'probe output exceeded its byte limit');
     } finally {
         putenv($originalPath === false ? 'PATH' : 'PATH='.$originalPath);
@@ -207,7 +208,7 @@ it('fails a stalled ffprobe at the configured bounded timeout', function (): voi
         putenv('PATH='.$directory.':'.$originalPath);
         $file = voiceProbeFile();
 
-        expect(fn () => (app(FfprobeAttachmentProbe::class))->enrich($file, AttachmentType::Voice, []))
+        expect(fn () => (app(FfprobeMediaProbe::class))->probe($file, MediaKind::Voice, new MediaProbeResult))
             ->toThrow(MediaProbeUnavailableException::class);
     } finally {
         putenv($originalPath === false ? 'PATH' : 'PATH='.$originalPath);
@@ -231,7 +232,7 @@ it('keeps the measured duration but omits an oversized waveform', function (): v
     try {
         putenv('PATH='.$directory.':'.$originalPath);
         $file = voiceProbeFile();
-        $meta = (app(FfprobeAttachmentProbe::class))->enrich($file, AttachmentType::Voice, []);
+        $meta = (app(FfprobeMediaProbe::class))->probe($file, MediaKind::Voice, new MediaProbeResult)->facts;
 
         expect($meta['duration_ms'])->toBe(1000)
             ->and($meta)->not->toHaveKey('waveform_peaks');

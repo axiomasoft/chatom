@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace Chatom\VoiceMessage\Testing;
 
-use Chatom\Attachments\Contracts\AttachmentProbe;
-use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attributes\Spi;
+use Chatom\Storage\Contracts\MediaProbe;
+use Chatom\Storage\Data\MediaProbeResult;
+use Chatom\Storage\Enums\MediaKind;
+use Chatom\VoiceMessage\Internal\Probes\FfprobeMediaProbe;
 use Illuminate\Http\UploadedFile;
 
 /**
- * Deterministic stand-in for {@see FfprobeAttachmentProbe} so the suite exercises
- * the voice slice WITHOUT ffprobe/ffmpeg binaries. The test harness binds this over
- * the core AttachmentProbe: for a Voice upload it returns a fixed `duration_ms`
+ * Deterministic stand-in for {@see FfprobeMediaProbe} so the suite exercises
+ * the voice-message slice WITHOUT ffprobe/ffmpeg binaries. The test harness registers it as the
+ * MediaProbe of MediaKind::Voice: for a Voice upload it returns a fixed `duration_ms`
  * (18342) plus a canned `waveform_peaks` envelope (+ `waveform_version` 1), for any
  * other type it passes the metadata through untouched — matching the real probe's
  * contract exactly, only with canned measurements.
@@ -21,7 +23,7 @@ use Illuminate\Http\UploadedFile;
  * bind it without depending on the package's own dev autoload.
  */
 #[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
-class FakeAttachmentProbe implements AttachmentProbe
+class FakeMediaProbe implements MediaProbe
 {
     /**
      * The canned duration a faked Voice probe reports, in milliseconds.
@@ -47,21 +49,17 @@ class FakeAttachmentProbe implements AttachmentProbe
         33, 43, 53, 62, 70, 78, 85, 92, 96, 89, 81, 73, 64, 50, 30, 8,
     ];
 
-    /**
-     * @param  array<string, mixed>  $meta
-     * @return array<string, mixed>
-     */
-    public function enrich(UploadedFile $file, AttachmentType $type, array $meta): array
+    public function probe(UploadedFile $file, MediaKind $kind, MediaProbeResult $current): MediaProbeResult
     {
-        if ($type !== AttachmentType::Voice) {
-            return $meta;
+        if ($kind !== MediaKind::Voice) {
+            return $current;
         }
 
-        return [
-            ...$meta,
+        return new MediaProbeResult([
+            ...$current->facts,
             'duration_ms' => self::DURATION_MS,
             'waveform_peaks' => self::WAVEFORM_PEAKS,
             'waveform_version' => self::WAVEFORM_VERSION,
-        ];
+        ]);
     }
 }
