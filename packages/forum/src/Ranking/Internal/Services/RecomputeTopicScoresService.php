@@ -42,7 +42,7 @@ final readonly class RecomputeTopicScoresService
      * with the same $scoredAt so a single sweep is internally consistent. Returns the
      * number of topics rescored. An empty batch is a zero no-op.
      *
-     * $current reads the vote signal as committed now (a rescore inside a moderation transaction).
+     * $current reads the vote, reply and accepted-answer signals as committed now (a rescore inside a moderation transaction).
      *
      * @param  Collection<int, ForumTopic>  $topics
      */
@@ -68,6 +68,7 @@ final readonly class RecomputeTopicScoresService
                 ->filter()
                 ->values()
                 ->all(),
+            current: $current,
         ));
 
         $rescored = 0;
