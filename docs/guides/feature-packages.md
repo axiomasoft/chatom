@@ -36,7 +36,7 @@ The other feature packages work the same way:
 | `axiomasoft/chatom-voice-message` | `chatom.voice-message` | Voice-message node. Requires attachments. |
 | `axiomasoft/chatom-webhooks` | `chatom.webhooks` | Outgoing webhooks. |
 
-A plugin names no other plugin.
+A plugin names no other plugin. Attachments, voice-message, poll, forum and webhooks are modules: they run only when `chatom.modules` lists their plugin id (see [Enabling modules](/advanced/plugins#enabling-modules)).
 
 ## 2. See what a plugin contributes
 

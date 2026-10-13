@@ -12,7 +12,8 @@ use Chatom\Schema\Internal\Data\CompiledSchema;
  * command from hasTable() on the space connection.
  *
  * States: applied · pending (file, no journal) · missing-file (neither; run chatom:schema:sync) ·
- * applied-without-file (journal, file deleted) · orphaned (chatom migration no longer expected).
+ * applied-without-file (journal, file deleted) · installed-inactive (journal, no compiled owner: the module is not
+ * in chatom.modules, its tables and rows stay) · orphaned (a chatom migration file that is no longer expected).
  */
 final class SchemaStatus
 {
@@ -45,12 +46,56 @@ final class SchemaStatus
             sort($names);
 
             foreach ($names as $name) {
-                if (preg_match(self::CHATOM_MIGRATION, $name) === 1 && ! isset($expected[$name])) {
-                    $rows[] = ['space' => '?', 'component' => '?', 'step' => '?', 'migration' => $name, 'state' => 'orphaned'];
+                if (preg_match(self::CHATOM_MIGRATION, $name) !== 1 || isset($expected[$name])) {
+                    continue;
                 }
+                $owner = isset($ran[$name]) ? self::spaceOf($schema, $name) : null;
+                $rows[] = $owner === null
+                    ? ['space' => '?', 'component' => '?', 'step' => '?', 'migration' => $name, 'state' => 'orphaned']
+                    : ['space' => $owner, 'component' => '?', 'step' => '?', 'migration' => $name, 'state' => 'installed-inactive'];
             }
         }
 
         return $rows;
+    }
+
+    /**
+     * Space ids that have installed steps no compiled component owns: an inactive module keeps its journal rows.
+     *
+     * @param  list<string>  $journal
+     * @return list<string>
+     */
+    public function inactiveSpaces(CompiledSchema $schema, array $journal): array
+    {
+        $expected = [];
+
+        foreach ($schema->plan() as $step) {
+            $expected[$step->migration] = true;
+        }
+        $spaces = [];
+
+        foreach ($journal as $name) {
+            if (preg_match(self::CHATOM_MIGRATION, $name) === 1 && ! isset($expected[$name]) && ($owner = self::spaceOf($schema, $name)) !== null) {
+                $spaces[$owner] = true;
+            }
+        }
+
+        return array_keys($spaces);
+    }
+
+    /** The compiled space whose slug starts the name after `chatom_` (the longest slug wins), or null. */
+    private static function spaceOf(CompiledSchema $schema, string $migration): ?string
+    {
+        $best = null;
+
+        foreach (array_keys($schema->spaces) as $id) {
+            $slug = SchemaNames::spaceSlug($id);
+
+            if (preg_match('/^\d{4}_\d{2}_\d{2}_\d{6}_chatom_'.preg_quote($slug, '/').'_/', $migration) === 1 && ($best === null || strlen($slug) > strlen(SchemaNames::spaceSlug($best)))) {
+                $best = $id;
+            }
+        }
+
+        return $best;
     }
 }

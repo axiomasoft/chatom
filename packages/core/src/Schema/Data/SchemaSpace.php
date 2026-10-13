@@ -20,6 +20,8 @@ final readonly class SchemaSpace
 {
     /**
      * @param  array<string, string>  $tables  explicit logical => physical overrides
+     * @param  array<string, bool>|null  $features  space feature flags by key, as compiled; null = every feature on
+     *                                              (the shape of the published default-space migrations)
      */
     public function __construct(
         public string $id,
@@ -29,7 +31,17 @@ final readonly class SchemaSpace
         public IdStrategy $idStrategy,
         public string $tablePrefix,
         public array $tables = [],
+        public ?array $features = null,
     ) {}
+
+    /**
+     * Whether the space has a feature on: what a module's component reads in appliesTo(). Features are decided at
+     * compile time and are not part of the fingerprint, which keeps only the stable storage decisions.
+     */
+    public function feature(string $key): bool
+    {
+        return $this->features === null || ($this->features[$key] ?? false);
+    }
 
     /** Physical name as the application sees it (Laravel adds the connection prefix). */
     public function table(string $logical): string

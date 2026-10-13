@@ -84,7 +84,7 @@ it('keeps the provider on Laravel resources and declares nothing through the leg
 });
 
 it('names no other plugin: disabling attachments leaves the forum graph valid', function (): void {
-    $definitions = app(DefinitionsLoader::class)->compileWith(['chatom.plugins.disabled' => [AttachmentsPlugin::ID]]);
+    $definitions = app(DefinitionsLoader::class)->compileWith(['chatom.modules' => [ForumPlugin::ID], 'chatom.plugins.disabled' => [AttachmentsPlugin::ID]]);
 
     expect($definitions->plugins->order)->toContain(ForumPlugin::ID)
         ->and($definitions->plugins->order)->not->toContain(AttachmentsPlugin::ID);

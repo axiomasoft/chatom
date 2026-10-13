@@ -52,7 +52,7 @@
                 "chatom-broadcasting.max_payload_bytes": "retired P3: chatom.broadcasting.max_payload_bytes (D9)",
                 "chatom-forum.features": "new P2: feature switches of the forum space (D10)",
                 "chatom-forum.models": "new P2: host models of the forum space (D10)",
-                "chatom-webhooks.enabled": "retired P2: activation via chatom.modules (D8)"
+                "chatom.modules": "new P2: activation allowlist of distribution modules (D8)"
             }
         },
         "nested_keys": {

@@ -36,7 +36,7 @@ it('compiles webhook storage and lifecycle contributions into a cacheable plugin
 });
 
 it('removes webhook schema and lifecycle contributions when the plugin is disabled', function (): void {
-    $definitions = app(DefinitionsLoader::class)->compileWith(['chatom.plugins.disabled' => [WebhooksPlugin::ID]]);
+    $definitions = app(DefinitionsLoader::class)->compileWith(['chatom.modules' => [], 'chatom.plugins.disabled' => [WebhooksPlugin::ID]]);
 
     expect($definitions->plugins->order)->not->toContain(WebhooksPlugin::ID)
         ->and($definitions->plugins->schemaComponents)->not->toContain(WebhooksSchemaComponent::class)

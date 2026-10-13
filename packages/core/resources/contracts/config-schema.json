@@ -151,6 +151,12 @@
             "doc": "Default-space model overrides, keyed by singular entity (e.g. message => App\\Models\\ChatMessage); unlisted entities keep the built-in models."
         },
         {
+            "path": "chatom.modules",
+            "type": "list<string>",
+            "default": [],
+            "doc": "Plugin ids of the distribution modules the host runs. A module that is not listed registers nothing; an id no installed module offers fails the compile (MODULE_UNKNOWN). Rebuild config:cache and route:cache after a change."
+        },
+        {
             "path": "chatom.operations.audit_recorder",
             "type": "class-string",
             "default": "Chatom\\Audit\\Internal\\DatabaseAuditRecorder",

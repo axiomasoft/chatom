@@ -39,7 +39,8 @@
                 "reactions"
             ],
             "unfrozen": {
-                "attachments": "changed P2: defined by core Capability enum (D8/F28)"
+                "attachments": "changed P2: defined by core Capability enum (D8/F28)",
+                "webhooks": "new P2: per-space capability of the webhooks module, default on while the module is active (D13)"
             }
         },
         "node_slugs": {

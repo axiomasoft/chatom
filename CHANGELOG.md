@@ -142,6 +142,15 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   a compile error; a factory that returns the port of another kind fails with `StorageDriverUnavailableException`.
 - **core, attachments, poll, webhooks, forum:** **Breaking:** `Chatom\Support\Models\Concerns\HasChatomKey` and
   `ResolvesConfiguredModel` moved to `Chatom\Spaces\Models\Concerns` (no alias).
+- **core, attachments, voice-message, poll, forum, webhooks, testkit:** **Breaking:** the distribution modules are explicit.
+  A module runs only when its plugin id is in `chatom.modules` (default `[]`): `Plugins::module($app, $plugin)` replaces
+  `Plugins::add()` in the providers of attachments, voice-message, poll, forum and webhooks, and an unlisted module
+  registers no config, binding, route, command, listener, migration path or publish. `MODULE_UNKNOWN` and
+  `MODULE_DISABLED_CONFLICT` are compile errors. `chatom-webhooks.enabled` is retired (leave the module out of
+  `chatom.modules`), webhooks gain the per-space capability `webhooks` (on by default), and `SchemaSpace::feature(string)` is the
+  space feature a component reads in `appliesTo()`. The steps of an installed module that is not enabled show as
+  `installed-inactive` in `chatom:schema:status`, are never dropped, and fail with `SchemaStateException::componentUnavailable()`
+  when run. `PackageTestCase` lists the modules of its providers in `chatom.modules`.
 
 ### Security
 

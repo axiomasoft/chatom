@@ -45,6 +45,8 @@ composer require axiomasoft/chatom
 
 The service provider `Chatom\ChatomServiceProvider` is auto-discovered (registered under `extra.laravel.providers` in the package's `composer.json`), so there is nothing to add to `bootstrap/providers.php`.
 
+Attachments, webhooks, poll, forum and voice-message are modules: installing one does not run it. List its plugin id in `config/chatom.php` (`'modules' => ['chatom.attachments']`) and run `config:cache` and `route:cache` again after a change. See [Enabling modules](/advanced/plugins#enabling-modules).
+
 ## Step 2 — Run the installer
 
 ```sh

@@ -12,9 +12,9 @@ use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Illuminate\Console\Command;
 
 /**
- * space × component × step table: applied | pending | missing-file | applied-without-file | orphaned, refined with
+ * space × component × step table: applied | pending | missing-file | applied-without-file | installed-inactive | orphaned, refined with
  * table presence (missing-object: applied but a created table is absent; unexpected-object: pending but present).
- * Exit 1 when anything but applied/pending is found.
+ * Exit 1 when anything but applied, pending or installed-inactive is found.
  */
 final class SchemaStatusCommand extends Command
 {
@@ -53,7 +53,7 @@ final class SchemaStatusCommand extends Command
             $this->table(['space', 'component', 'step', 'state'], array_map(static fn (array $row): array => [$row['space'], $row['component'], $row['step'], $row['state']], $rows));
         }
 
-        $bad = array_filter($rows, static fn (array $row): bool => ! in_array($row['state'], ['applied', 'pending'], true));
+        $bad = array_filter($rows, static fn (array $row): bool => ! in_array($row['state'], ['applied', 'pending', 'installed-inactive'], true));
 
         return $bad === [] ? self::SUCCESS : self::FAILURE;
     }

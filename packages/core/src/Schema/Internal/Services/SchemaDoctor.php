@@ -47,7 +47,15 @@ final readonly class SchemaDoctor
         $all = $this->inspector->tables($connection);
         $actual = $this->inspector->actual($connection, array_values(array_intersect($expected->tableNames(), $all)), $expected);
 
-        return [...$findings, ...$this->comparator->compare($expected, $actual, $connection->getDriverName(), $this->candidates($space, $all))];
+        $compared = $this->comparator->compare($expected, $actual, $connection->getDriverName(), $this->candidates($space, $all));
+
+        // An inactive module keeps its tables: with installed steps no enabled component owns, a table nobody expects is
+        // not a finding (chatom:schema:status reports the steps as installed-inactive).
+        if (in_array($space->id, (new SchemaStatus)->inactiveSpaces($this->schema, $journal), true)) {
+            $compared = array_values(array_filter($compared, static fn (SchemaFinding $finding): bool => $finding->kind !== 'unexpected-table'));
+        }
+
+        return [...$findings, ...$compared];
     }
 
     /**

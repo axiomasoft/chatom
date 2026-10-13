@@ -2021,6 +2021,7 @@ Implements `Stringable`, `Throwable`.
 
 Methods:
 
+- `static componentUnavailable(string $space, string $component, string $step): \self`
 - `static coreMissing(string $space): \self`
 - `static drift(string $space, string $recorded, string $current): \self`
 - `static notApplicable(string $space, string $component): \self`
@@ -3256,7 +3257,7 @@ Extends `Illuminate\Support\ServiceProvider`.
 
 Constants:
 
-- `const CONFIG_SECTIONS = ['Chatom\Configuration\Internal\Sections\UnsafeSection', 'Chatom\Configuration\Internal\Sections\RouteSection', 'Chatom\Configuration\Internal\Sections\ActorsSection', 'Chatom\Configuration\Internal\Sections\StorageSection', 'Chatom\Configuration\Internal\Sections\IdsSection', 'Chatom\Configuration\Internal\Sections\DriversSection', 'Chatom\Configuration\Internal\Sections\PresenceSection', 'Chatom\Configuration\Internal\Sections\WireSection', 'Chatom\Configuration\Internal\Sections\PaginationSection', 'Chatom\Configuration\Internal\Sections\ExtraDataSection', 'Chatom\Configuration\Internal\Sections\MigrationsSection', 'Chatom\Configuration\Internal\Sections\SpacesSection', 'Chatom\Configuration\Internal\Sections\MessagesSection', 'Chatom\Configuration\Internal\Sections\ContentFiltersSection', 'Chatom\Configuration\Internal\Sections\ChannelTypesSection', 'Chatom\Configuration\Internal\Sections\OperationsSection', 'Chatom\Configuration\Internal\Sections\PluginsSection']`
+- `const CONFIG_SECTIONS = ['Chatom\Configuration\Internal\Sections\UnsafeSection', 'Chatom\Configuration\Internal\Sections\RouteSection', 'Chatom\Configuration\Internal\Sections\ActorsSection', 'Chatom\Configuration\Internal\Sections\StorageSection', 'Chatom\Configuration\Internal\Sections\IdsSection', 'Chatom\Configuration\Internal\Sections\DriversSection', 'Chatom\Configuration\Internal\Sections\PresenceSection', 'Chatom\Configuration\Internal\Sections\WireSection', 'Chatom\Configuration\Internal\Sections\PaginationSection', 'Chatom\Configuration\Internal\Sections\ExtraDataSection', 'Chatom\Configuration\Internal\Sections\MigrationsSection', 'Chatom\Configuration\Internal\Sections\SpacesSection', 'Chatom\Configuration\Internal\Sections\MessagesSection', 'Chatom\Configuration\Internal\Sections\ContentFiltersSection', 'Chatom\Configuration\Internal\Sections\ChannelTypesSection', 'Chatom\Configuration\Internal\Sections\OperationsSection', 'Chatom\Configuration\Internal\Sections\PluginsSection', 'Chatom\Configuration\Internal\Sections\ModulesSection']`
 
 Methods:
 
@@ -4154,7 +4155,10 @@ final class
 
 Methods:
 
+- `static activeModules(\Illuminate\Contracts\Foundation\Application $app): array`
 - `static add(\Illuminate\Contracts\Foundation\Application $app, string ...$plugins): void`
+- `static module(\Illuminate\Contracts\Foundation\Application $app, string $plugin): bool`
+- `static offered(\Illuminate\Contracts\Foundation\Application $app): array`
 - `static registered(\Illuminate\Contracts\Foundation\Application $app): array`
 
 ### `Chatom\Reactions\Pipeline\ReactionMutation` <Badge text="since 1.0" />
@@ -4262,6 +4266,7 @@ Properties:
 
 - `readonly string $connection`
 - `readonly string $connectionPrefix`
+- `readonly ?array $features`
 - `readonly string $id`
 - `readonly \Chatom\Schema\Enums\IdStrategy $idStrategy`
 - `readonly bool $isDefault`
@@ -4270,8 +4275,9 @@ Properties:
 
 Methods:
 
-- `__construct(string $id, bool $isDefault, string $connection, string $connectionPrefix, \Chatom\Schema\Enums\IdStrategy $idStrategy, string $tablePrefix, array $tables = [])`
+- `__construct(string $id, bool $isDefault, string $connection, string $connectionPrefix, \Chatom\Schema\Enums\IdStrategy $idStrategy, string $tablePrefix, array $tables = [], ?array $features = null)`
 - `databaseTable(string $logical): string`
+- `feature(string $key): bool`
 - `fingerprint(): string`
 - `stateRow(): array`
 - `table(string $logical): string`
@@ -5133,6 +5139,7 @@ Methods:
 - `protected defineDatabaseMigrations(): void`
 - `protected defineEnvironment($app): void`
 - `protected getPackageProviders($app): array`
+- `protected resolveApplicationConfiguration($app): void`
 - `static supportFile(string $file): string`
 
 ### `Chatom\Testkit\PipelineTesting` <Badge text="since 1.0" />

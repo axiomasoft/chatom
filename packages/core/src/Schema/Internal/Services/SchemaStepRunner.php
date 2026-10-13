@@ -159,6 +159,10 @@ final readonly class SchemaStepRunner
             throw SchemaStateException::unknownSpace($space, "{$component}/{$step}");
         }
 
+        if (! isset($this->schema->components[$component])) {
+            throw SchemaStateException::componentUnavailable($space, $component, $step);
+        }
+
         if (! isset($this->schema->components[$component]['steps'][$step])) {
             $replacement = $this->schema->components[$component]['retired'][$step] ?? null;
 

@@ -19,9 +19,10 @@ final class SchemaSpaces
     /**
      * @param  iterable<Space>  $spaces  frozen compiled spaces
      * @param  array<string, string>  $connectionPrefixes  connection name => config('database.connections.<name>.prefix') ?? ''
+     * @param  list<string>  $featureKeys  space feature keys components may read: capability ids of the plugin graph
      * @return array{0: list<SchemaSpace>, 1: list<string>} [schema spaces, problems]
      */
-    public static function from(iterable $spaces, array $connectionPrefixes): array
+    public static function from(iterable $spaces, array $connectionPrefixes, array $featureKeys = []): array
     {
         $result = [];
         $problems = [];
@@ -58,9 +59,27 @@ final class SchemaSpaces
                 idStrategy: $strategy,
                 tablePrefix: $prefix,
                 tables: $space->tableOverrides(),
+                features: self::features($space, $featureKeys),
             );
         }
 
         return [$result, $problems];
+    }
+
+    /**
+     * @param  list<string>  $keys
+     * @return array<string, bool>
+     */
+    private static function features(Space $space, array $keys): array
+    {
+        $features = [];
+
+        foreach (array_unique([...$keys, 'extension_child_storage']) as $key) {
+            // Stateful nodes live in child tables unless the space opts out of the capability.
+            $features[$key] = $key === 'extension_child_storage' && ! $space->featureIsSet($key) ? true : $space->featureEnabled($key);
+        }
+        ksort($features);
+
+        return $features;
     }
 }

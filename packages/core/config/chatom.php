@@ -232,13 +232,26 @@ return [
     | Plugins
     |--------------------------------------------------------------------------
     | Installed plugins register themselves (Plugins::add). List plugin ids here
-    | to leave them out of the plugin graph; a plugin that requires a disabled
-    | one fails the compile (PLUGIN_REQUIRES_DISABLED). A change recompiles the
-    | plugin graph even when the definitions are cached.
+    | to leave them out of the plugin graph. A change recompiles the plugin
+    | graph even when the definitions are cached.
     */
     'plugins' => [
         'disabled' => [],
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Modules
+    |--------------------------------------------------------------------------
+    | An installed module runs only when its plugin id is listed here, e.g.
+    | ['chatom.attachments', 'chatom.poll']; an unlisted module registers no
+    | service, route, command, listener, migration path or config. An id that no
+    | installed module offers fails the compile (MODULE_UNKNOWN), and an id that
+    | is also in plugins.disabled fails it too (MODULE_DISABLED_CONFLICT).
+    | Disabling a module keeps its tables and rows. Run config:cache and
+    | route:cache again after a change.
+    */
+    'modules' => [],
 
     /*
     |--------------------------------------------------------------------------
