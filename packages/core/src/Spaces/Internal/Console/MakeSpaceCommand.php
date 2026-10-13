@@ -6,12 +6,17 @@ namespace Chatom\Spaces\Internal\Console;
 
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\IdStrategySettings;
+use Chatom\Configuration\Exceptions\FrozenDefinitionException;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Mentions\Models\Mention;
 use Chatom\Messages\Models\Message;
 use Chatom\Pins\Models\Pin;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Reactions\Models\Reaction;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Data\SpaceId;
+use Chatom\Spaces\Models\Concerns\HasChatomSpace;
+use Chatom\Spaces\Space;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
@@ -36,6 +41,7 @@ final class MakeSpaceCommand extends Command
         {--prefix= : Table name prefix (defaults to <name>_chat)}
         {--no-members : Generate a member-less space (no members model)}
         {--id= : Primary key strategy for this space (uuid7|ulid|bigint)}
+        {--entities-only : Generate only the missing per-space models of an existing space (no provider)}
         {--force : Overwrite files that already exist}';
 
     protected $description = 'Scaffold a chatom space provider plus its per-space models';
@@ -72,18 +78,44 @@ final class MakeSpaceCommand extends Command
         $prefix = $this->resolvePrefix(id: $id);
         $withMembers = ! $this->option('no-members');
         $force = $this->option('force');
+        $entitiesOnly = $this->option('entities-only');
 
         $entities = $this->entitiesFor(withMembers: $withMembers);
+
+        if ($entitiesOnly) {
+            $space = $this->existingSpace(id: $id);
+
+            if ($space === null) {
+                $this->components->error("Space [{$id}] is not registered; --entities-only scaffolds models of an existing space. Run without it to scaffold a new one.");
+
+                return self::FAILURE;
+            }
+
+            $entities = array_values(array_filter($entities, fn (string $entity): bool => ! $this->isSpaceBound(space: $space, entity: $entity)));
+
+            if ($entities === []) {
+                $this->components->info("Space [{$id}] already binds a model of its own for every entity.");
+
+                return self::SUCCESS;
+            }
+        }
 
         $models = $this->writeModels(
             studly: $studly,
             id: $id,
             entities: $entities,
             force: $force,
+            skipExisting: $entitiesOnly,
         );
 
         if ($models === null) {
             return self::FAILURE;
+        }
+
+        if ($entitiesOnly) {
+            $this->printEntityNextSteps(id: $id, models: $models);
+
+            return self::SUCCESS;
         }
 
         $provider = $this->writeProvider(
@@ -114,6 +146,32 @@ final class MakeSpaceCommand extends Command
             : "{$id}_chat";
     }
 
+    private function existingSpace(string $id): ?Space
+    {
+        $spaces = resolve(SpaceDefinitions::class);
+
+        return $spaces->has(SpaceId::from($id)) ? $spaces->get(SpaceId::from($id)) : null;
+    }
+
+    /**
+     * Whether the space already binds a per-space model for the entity (a class with HasChatomSpace). A global default
+     * model, which the compiled space falls back to, writes to the default tables and is not a binding.
+     */
+    private function isSpaceBound(Space $space, string $entity): bool
+    {
+        if ($entity === 'member' && ! $space->featureEnabled('members')) {
+            return true;
+        }
+
+        try {
+            $class = $space->model($entity);
+        } catch (FrozenDefinitionException) {
+            return false;
+        }
+
+        return in_array(HasChatomSpace::class, class_uses_recursive($class), true);
+    }
+
     /** @return array<string, array{0: string, 1: class-string, 2: string}> */
     private function entities(): array
     {
@@ -141,12 +199,14 @@ final class MakeSpaceCommand extends Command
 
     /**
      * Scaffold every per-space model and return the model key => model FQCN map for
-     * the provider, or null when a file exists and --force was not passed.
+     * the provider, or null when a file exists and --force was not passed. With
+     * $skipExisting (--entities-only) a file that already exists is kept as it is and
+     * still listed in the map: only the missing models are generated.
      *
      * @param  array<int, string>  $entities
      * @return array<string, string>|null
      */
-    private function writeModels(string $studly, string $id, array $entities, bool $force): ?array
+    private function writeModels(string $studly, string $id, array $entities, bool $force, bool $skipExisting = false): ?array
     {
         $namespace = 'App\\Chatom\\Models';
         $directory = app_path('Chatom/Models');
@@ -161,6 +221,13 @@ final class MakeSpaceCommand extends Command
             [$suffix, $baseModel, $table] = $this->entities()[$entity];
             $class = "{$studly}{$suffix}";
             $path = "{$directory}/{$class}.php";
+
+            if ($skipExisting && ! $force && $this->files->exists($path)) {
+                $this->components->twoColumnDetail("Model app/Chatom/Models/{$class}.php", '<fg=yellow>exists, kept</>');
+                $map[$entity] = "{$namespace}\\{$class}";
+
+                continue;
+            }
 
             if (! $force && $this->files->exists($path)) {
                 $this->components->error("Model [{$namespace}\\{$class}] already exists. Pass --force to overwrite.");
@@ -300,6 +367,23 @@ final class MakeSpaceCommand extends Command
         $this->line('  2. Edit the provider: feature flags, fill/present hooks, pipes.');
         $this->line("  3. Generate the tables: <info>php artisan chatom:schema:sync --space={$id}</info>");
         $this->line('  4. Add your custom domain columns in your own follow-up migration.');
+    }
+
+    /**
+     * @param  array<string, string>  $models
+     */
+    private function printEntityNextSteps(string $id, array $models): void
+    {
+        $this->newLine();
+        $this->components->info("Entity models for space [{$id}] scaffolded.");
+        $this->line('Next steps:');
+        $this->line('  1. Bind the models you need in the space provider (or, for the forum, under <info>chatom-forum.models</info>):');
+
+        foreach ($models as $entity => $class) {
+            $this->line("         '{$entity}' => \\{$class}::class,");
+        }
+
+        $this->line('  2. Turn the matching features on (e.g. <info>chatom-forum.features</info>) — tables are not touched here.');
     }
 
     private function stubPath(string $name): string

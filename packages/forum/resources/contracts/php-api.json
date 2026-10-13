@@ -129,11 +129,13 @@
             "chatom-forum.channel_type": "forum_topic",
             "chatom-forum.connection": null,
             "chatom-forum.creator_role": "member",
+            "chatom-forum.features": [],
             "chatom-forum.forum_mode": "flat",
             "chatom-forum.forum_modes": [
                 "flat",
                 "flat_with_reply_refs"
             ],
+            "chatom-forum.models": [],
             "chatom-forum.moderation.content_limits.below_trust_level": 10,
             "chatom-forum.moderation.content_limits.max_links": null,
             "chatom-forum.moderation.content_limits.max_mentions": null,

@@ -33,12 +33,13 @@ final class AttachmentPurgeMember implements MessagePurgeMember
             return;
         }
 
+        /** @var class-string<Attachment> $attachmentModel */
         $attachmentModel = $space->model('attachment');
 
-        if (! class_exists($attachmentModel)) {
-            // A core-only install has no attachment model or storage driver. A
-            // leftover attachment table from an earlier install must retain its
-            // rows and bytes until the owning package is available to purge them.
+        if (! class_exists($attachmentModel) || new $attachmentModel()->getTable() !== $table) {
+            // A core-only install has no attachment model or storage driver, and a space without a model of its own
+            // would read the default space's attachments table instead. A leftover attachment table from an earlier
+            // install must retain its rows and bytes until a model of the space is available to purge them.
             if ($connection->table($table)->where('message_id', StoredValue::string($message->getKey()))->exists()) {
                 throw new MessageRejectedException(reason: 'attachment_purge_blocked');
             }

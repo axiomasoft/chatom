@@ -229,12 +229,15 @@ php artisan chatom:make-space <name> \
   [--prefix=...] \
   [--no-members] \
   [--id=uuid7|ulid|bigint] \
+  [--entities-only] \
   [--force]
 ```
 
 Scaffolds a [space](/concepts/spaces): a consumer-owned `ChatSpaceProvider` subclass in `app/Chatom/Spaces/{Studly}ChatSpace.php` plus the **concrete per-space models** its tables need in `app/Chatom/Models/`. `channels`, `messages` and `mentions` models are always generated; `reactions`, `attachments` and `pins` follow the space feature defaults (on); the `members` model is dropped with `--no-members`.
 
 It deliberately does **not** touch the published config or generate migrations — registering the provider FQCN in `config('chatom.spaces')` and running [`chatom:schema:sync`](#chatom-space-migrations) are the next steps it prints.
+
+With `--entities-only` the command scaffolds nothing but the per-space models an **already registered** space does not bind yet (no provider, no tables): the entities whose compiled model is a global default, such as `attachment` for the forum space. A model file that already exists is kept; an unknown space is an error.
 
 | Argument / Option | Effect |
 | --- | --- |
@@ -243,6 +246,7 @@ It deliberately does **not** touch the published config or generate migrations �
 | `--prefix=` | Table-name prefix. Defaults to `<name>_chat`. |
 | `--no-members` | Generate a member-less space — no members model, provider gets `->withoutMembers()`. |
 | `--id=` | Primary-key strategy for this space (`uuid7` \| `ulid` \| `bigint`). Falls back to `config('chatom.ids.default')`. |
+| `--entities-only` | Scaffold only the missing per-space models of an existing space; existing files are kept, no provider is written. |
 | `--force` | Overwrite existing model/provider files (otherwise the command errors and aborts on a collision). |
 
 ### `chatom:schema:sync`

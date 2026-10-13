@@ -58,7 +58,7 @@ php artisan chatom:install [--force]
 Scaffold a chatom space provider plus its per-space models
 
 ```sh
-php artisan chatom:make-space [--host [HOST]] [--prefix [PREFIX]] [--no-members] [--id [ID]] [--force] [--] <name>
+php artisan chatom:make-space [--host [HOST]] [--prefix [PREFIX]] [--no-members] [--id [ID]] [--entities-only] [--force] [--] <name>
 ```
 
 | Argument | Required | Description | Default |
@@ -71,6 +71,7 @@ php artisan chatom:make-space [--host [HOST]] [--prefix [PREFIX]] [--no-members]
 | `--prefix=` | Table name prefix (defaults to &lt;name&gt;_chat) | — |
 | `--no-members` | Generate a member-less space (no members model) | — |
 | `--id=` | Primary key strategy for this space (uuid7\|ulid\|bigint) | — |
+| `--entities-only` | Generate only the missing per-space models of an existing space (no provider) | — |
 | `--force` | Overwrite files that already exist | — |
 
 ### `chatom:nodes:upgrade` {#chatom-nodes-upgrade}

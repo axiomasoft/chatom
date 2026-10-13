@@ -18,7 +18,7 @@ It runs on its **own [space](/concepts/spaces)**, so its channels, messages and 
 composer require axiomasoft/chatom-forum
 ```
 
-The `Chatom\Forum\ForumServiceProvider` is auto-discovered and registers one plugin, `Chatom\Forum\ForumPlugin` (`chatom.forum`, see [Plugins](/advanced/plugins)). The plugin requires `chatom.attachments`: forum posts keep their files through the attachments model, so `axiomasoft/chatom-attachments` is installed with it and cannot be disabled while the forum is enabled. Its declarations are compiled once into the plugin graph — config-cache safe — and:
+The `Chatom\Forum\ForumServiceProvider` is auto-discovered and registers one plugin, `Chatom\Forum\ForumPlugin` (`chatom.forum`, see [Plugins](/advanced/plugins)). The plugin requires `chatom.attachments`, so `axiomasoft/chatom-attachments` is installed with it and cannot be disabled while the forum is enabled; the forum space itself keeps files off until the host binds a file model ([Files in the forum space](#files-in-the-forum-space)). Its declarations are compiled once into the plugin graph — config-cache safe — and:
 
 1. **Declare the `forum_topic` channel type** as a readonly `ChannelTypeDefinition` (`ForumPlugin::channelType()`). A host app that pre-declares `forum_topic` under its own `chatom.channel_types` **wins** (an explicit override is never clobbered).
 2. **Declare the forum space provider** (`Chatom\Forum\ForumSpaceProvider`) and the forum schema, config sections and projection rebuilders.
@@ -44,6 +44,22 @@ Publish the forum configuration with `php artisan vendor:publish --tag=chatom-fo
 The forum requires its own space. Sharing the default messenger space is unsupported — the provider throws `ForumSpaceMisconfiguredException` (fail-fast) rather than silently clobbering the default space.
 :::
 
+### Files in the forum space
+
+The forum space declares the core and forum entities only (`channel`, `member`, `message`, `reaction`, `mention`) and has `reactions` and `threads` on, `pins` and `attachments` off. It ships no file model. To keep files on forum posts, scaffold the missing per-space model, bind it and switch the feature on:
+
+```sh
+php artisan chatom:make-space forum --entities-only
+```
+
+```php
+// config/chatom-forum.php
+'models' => ['attachment' => \App\Chatom\Models\ForumAttachment::class],
+'features' => ['attachments' => true],
+```
+
+`--entities-only` writes into `app/Chatom/Models` the per-space models the registered forum space does not bind yet and leaves a file that already exists untouched; it writes no provider and creates no table. `chatom-forum.models` (entity → model class) and `chatom-forum.features` (feature → bool) are laid over the forum defaults. A model must use `HasChatomSpace` (a global model would write to the default space's tables), and switching `attachments` (or `pins`) on without its model fails when the definitions compile (`CAP-ATT-001` for files). Rows already in `chatom_forum_attachments` are not touched; until the host binds a model, deleting a forum post that still has such rows is refused (`attachment_purge_blocked`) and `chatom:attachments:sweep` skips the forum space.
+
 ## The `forum_topic` channel type
 
 The type is declared entirely in `ForumPlugin::channelType()` — one readonly `ChannelTypeDefinition`:
@@ -54,7 +70,6 @@ The type is declared entirely in `ForumPlugin::channelType()` — one readonly `
 | `read_events` | `true` | read receipts fan out |
 | `reactions` | `true` | emoji reactions on |
 | `threads` | `true` | threaded replies |
-| `attachments` | `true` | attachments allowed |
 | `slow_mode_seconds` | `5` | a floor to curb flood posting |
 
 ### The grant matrix

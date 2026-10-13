@@ -106,8 +106,9 @@ it('serves nonempty history without querying the attachments table of a space wi
 it('reports disabled attachments in compiled capability state and diagnostics', function (): void {
     $definitions = app(RuntimeDefinitions::class);
 
-    expect($definitions->capabilities->forSpace('forum')->state('attachments'))
-        ->toBe(CapabilityState::Enabled);
+    // The forum declares no file model, so its files stay off until the host binds one (chatom-forum.models).
+    expect($definitions->capabilities->forSpace('default')->state('attachments'))->toBe(CapabilityState::Enabled)
+        ->and($definitions->capabilities->forSpace('forum')->state('attachments'))->toBe(CapabilityState::Disabled);
 
     $disabledSpace = (new Space)->id('bare')->feature('attachments', false);
     $registry = new SpaceRegistry;

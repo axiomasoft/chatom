@@ -8,7 +8,6 @@ use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\ForumServiceProvider;
 use Chatom\Forum\ForumSpaceProvider;
-use Chatom\Forum\Internal\Models\ForumAttachment;
 use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Internal\Models\ForumMention;
@@ -23,7 +22,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * Pins the forum space: the forum gets its OWN chatom space ('forum') so its
- * channels/posts/members/reactions/mentions/attachments live in isolated forum_*
+ * channels/posts/members/reactions/mentions live in isolated forum_*
  * tables — fully separate from the default chat messenger. Covers the four
  * acceptance criteria:
  *  1. SpaceRegistry resolves a 'forum' space with an explicit table map and a
@@ -62,7 +61,6 @@ it('maps every forum conversational entity to a forum_* table', function (): voi
         ->and($space->table('members'))->toBe('chatom_forum_members')
         ->and($space->table('messages'))->toBe('chatom_forum_messages')
         ->and($space->table('reactions'))->toBe('chatom_forum_reactions')
-        ->and($space->table('attachments'))->toBe('chatom_forum_attachments')
         ->and($space->table('mentions'))->toBe('chatom_forum_mentions');
 });
 
@@ -73,7 +71,6 @@ it('binds CONCRETE per-space models (no runtime $table) to the forum space', fun
         ->and($space->model('member'))->toBe(ForumMember::class)
         ->and($space->model('message'))->toBe(ForumMessage::class)
         ->and($space->model('reaction'))->toBe(ForumReaction::class)
-        ->and($space->model('attachment'))->toBe(ForumAttachment::class)
         ->and($space->model('mention'))->toBe(ForumMention::class);
 
     // The concrete models resolve their table through the space — not a runtime

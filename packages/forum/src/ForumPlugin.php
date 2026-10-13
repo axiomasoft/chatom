@@ -62,8 +62,8 @@ use Chatom\Plugins\PluginRegistrar;
 
 /**
  * Forum topics over the chat core: the `forum_topic` channel type and its space, the forum tables, ranking, search and
- * moderation, and the ten forum operations (every write the HTTP API makes). It builds on the attachments plugin — the
- * forum space stores post attachments in its own table through the attachments model.
+ * moderation, and the ten forum operations (every write the HTTP API makes). It requires the attachments plugin, but the
+ * forum space keeps files off until the host binds a file model (`chatom-forum.models`).
  */
 #[Spi(kind: Spi::CALL, since: '1.0')]
 final class ForumPlugin implements Plugin
@@ -140,7 +140,7 @@ final class ForumPlugin implements Plugin
     }
 
     /**
-     * The threaded, moderated topic: threads on, reactions on, attachments on, a slow-mode floor to curb floods, and
+     * The threaded, moderated topic: threads on, reactions on, a slow-mode floor to curb floods, and
      * a moderation-leaning grant matrix where only owners and moderators delete any message or lock the channel
      * (UpdateChannel). The host may still override it under `chatom.channel_types.forum_topic`.
      */
@@ -151,7 +151,6 @@ final class ForumPlugin implements Plugin
             readEvents: true,
             reactions: true,
             threads: true,
-            features: ['attachments' => true],
             slowModeSeconds: 5,
             grants: self::grants(),
         );

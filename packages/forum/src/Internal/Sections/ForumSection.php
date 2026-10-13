@@ -8,6 +8,8 @@ use Chatom\Configuration\Contracts\ConfigReader;
 use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Members\Enums\MemberRole;
+use Chatom\Spaces\Models\Concerns\HasChatomSpace;
+use Illuminate\Database\Eloquent\Model;
 
 final class ForumSection implements ConfigSection
 {
@@ -39,6 +41,35 @@ final class ForumSection implements ConfigSection
             $config->fail('forum_modes', 'must not be empty');
         }
 
+        $models = [];
+
+        foreach ($config->stringMap('models', [], doc: 'Host models added to the forum space, keyed by entity (e.g. attachment => App\\Chatom\\Models\\ForumAttachment); scaffold them with chatom:make-space --entities-only.') as $entity => $class) {
+            if (! class_exists($class) || ! is_a($class, Model::class, true)) {
+                $config->fail("models.{$entity}", "models.{$entity} names unknown or non-model class [{$class}].");
+
+                continue;
+            }
+
+            // A global model would read and write the default space's tables, not the forum's.
+            if (! in_array(HasChatomSpace::class, class_uses_recursive($class), true)) {
+                $config->fail("models.{$entity}", "models.{$entity} [{$class}] must be a per-space model that uses HasChatomSpace (chatom:make-space {$space} --entities-only).");
+
+                continue;
+            }
+            $models[$entity] = $class;
+        }
+
+        $features = [];
+
+        foreach ($config->subtree('features', doc: 'Feature switches of the forum space over its defaults (reactions, threads, pins; attachments when a model is bound).') as $feature => $on) {
+            if (! is_string($feature) || $feature === '' || ! is_bool($on)) {
+                $config->fail('features', 'must map feature names to booleans');
+
+                continue;
+            }
+            $features[$feature] = $on;
+        }
+
         return new ForumSettings(
             space: $space,
             connection: $connection,
@@ -46,6 +77,8 @@ final class ForumSection implements ConfigSection
             creatorRole: $config->oneOf('creator_role', 'member', array_column(MemberRole::cases(), 'value'), doc: 'Member role a topic author is seated with; the CreateTopic grant is checked against it.'),
             forumModes: $modes,
             forumMode: $config->oneOf('forum_mode', 'flat', $modes === [] ? ['flat'] : $modes, doc: 'Default mode of new topics.'),
+            models: $models,
+            features: $features,
         );
     }
 }

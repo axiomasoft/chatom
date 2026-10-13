@@ -64,6 +64,11 @@ final class SweepAttachmentsCommand extends Command
             /** @var class-string<Attachment> $class */
             $class = $space->model('attachment');
 
+            // A space without a model of its own would sweep the default space's table: its rows stay until one is bound.
+            if (new $class()->getTable() !== $space->table('attachments')) {
+                continue;
+            }
+
             foreach ($class::query()
                 ->tap(static fn (Builder $query) => $query->getQuery()->whereNull('message_id'))
                 ->where(function (Builder $query) use ($cutoff, $validatedCutoff): void {

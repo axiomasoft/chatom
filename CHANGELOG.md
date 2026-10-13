@@ -101,6 +101,14 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
 - **search:** A channel search page is filled from visible hits even when an external index ranks more withheld hits
   than `pagination.max_limit` first: the driver is asked again for more until it has no more (up to eight times the
   maximum per request).
+- **forum, core:** **Breaking:** the forum space no longer declares a file model or the `attachments` feature, and
+  `Chatom\Forum\Internal\Models\ForumAttachment` is gone. A forum with files now binds a per-space model of its own:
+  `php artisan chatom:make-space forum --entities-only` scaffolds the missing models, `chatom-forum.models`
+  (`['attachment' => App\Chatom\Models\ForumAttachment::class]`) binds it and `chatom-forum.features`
+  (`['attachments' => true]`) switches files on; files switched on without a model fail at compile time
+  (`CAP-ATT-001`). Rows in `chatom_forum_attachments` are not touched, but until a model is bound a forum post that still
+  has such rows cannot be purged (`attachment_purge_blocked`) and `chatom:attachments:sweep` skips the forum space. New config keys `chatom-forum.models` and
+  `chatom-forum.features`; new option `chatom:make-space --entities-only`.
 
 ### Security
 

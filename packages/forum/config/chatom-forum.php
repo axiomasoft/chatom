@@ -33,6 +33,21 @@ return [
     'connection' => null,
 
     /*
+    | Host models added to the forum space, keyed by entity => class-string<Model>. The forum
+    | declares only the core and forum entities; a file entity such as `attachment` is the host's
+    | to add, with a per-space model scaffolded by `chatom:make-space forum --entities-only`:
+    |   'models' => ['attachment' => \App\Chatom\Models\ForumAttachment::class],
+    */
+    'models' => [],
+
+    /*
+    | Feature switches of the forum space (feature => bool) over its defaults
+    | (reactions and threads on, pins off). Files stay off until the host turns the
+    | capability on and binds its model:  'features' => ['attachments' => true],
+    */
+    'features' => [],
+
+    /*
     | The channel type name this package owns and registers on
     | chatom.channel_types. Kept here so other forum code references one constant.
     */

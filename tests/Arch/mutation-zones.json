@@ -4052,11 +4052,6 @@
             "zone": "general"
         },
         {
-            "path": "packages/forum/src/Internal/Models/ForumAttachment.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
             "path": "packages/forum/src/Internal/Models/ForumChannel.php",
             "package": "forum",
             "zone": "general"
