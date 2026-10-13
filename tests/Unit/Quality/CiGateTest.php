@@ -5,6 +5,17 @@ declare(strict_types=1);
 use Symfony\Component\Process\Process;
 use Symfony\Component\Yaml\Yaml;
 
+/** The gate script reads its input with jq, which every GitHub runner has; the PHP test images may not. */
+function skipWithoutJq(): void
+{
+    $which = new Process(['sh', '-c', 'command -v jq']);
+    $which->run();
+
+    if (! $which->isSuccessful()) {
+        test()->markTestSkipped('scripts/ci-gate.sh needs jq, which this environment lacks.');
+    }
+}
+
 /** The jobs of ci.yml the gate stands for: all but the gate and the job that reports on it. */
 function ciWorkflowJobs(): array
 {
@@ -29,6 +40,8 @@ function ciGate(array $results, string $event = 'pull_request', string $qualityO
 }
 
 it('needs exactly the jobs of ci.yml', function (): void {
+    skipWithoutJq();
+
     $workflow = Yaml::parseFile(dirname(__DIR__, 3).'/.github/workflows/ci.yml');
     $needs = $workflow['jobs']['ci-gate']['needs'];
 
@@ -38,6 +51,8 @@ it('needs exactly the jobs of ci.yml', function (): void {
 });
 
 it('fails on a failed, cancelled or unexpectedly skipped job', function (string $result): void {
+    skipWithoutJq();
+
     $results = array_fill_keys(ciWorkflowJobs(), 'success');
     $results['test-mysql'] = $result;
 
@@ -45,6 +60,8 @@ it('fails on a failed, cancelled or unexpectedly skipped job', function (string 
 })->with(['failure', 'cancelled', 'skipped']);
 
 it('accepts a skipped job only where the run expects the skip', function (): void {
+    skipWithoutJq();
+
     $results = array_fill_keys(ciWorkflowJobs(), 'success');
 
     // `commits` exists on pull requests only.
@@ -60,6 +77,8 @@ it('accepts a skipped job only where the run expects the skip', function (): voi
 });
 
 it('fails when a job of the workflow is missing from the gate or the gate is unknown to a job', function (): void {
+    skipWithoutJq();
+
     $results = array_fill_keys(ciWorkflowJobs(), 'success');
     $missing = array_diff_key($results, ['test-postgres' => true]);
 
