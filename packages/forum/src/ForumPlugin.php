@@ -134,6 +134,10 @@ final class ForumPlugin implements Plugin
                 ->onlyFor(channelType: self::TYPE)->handledBy(ContentLimitsStage::class),
             StageDefinition::make('forum.mark-rerank')->for('message.send', 'message.delete')->in(Phase::AfterCommit)
                 ->effects(Effects::External)->onlyFor(channelType: self::TYPE)->before('core.dispatch-events')->handledBy(MarkTopicNeedsRerank::class),
+            // The deleted post leaves the stream in the same transaction as the topic's rerank mark (D21): an after-commit
+            // rescore that fails leaves the topic marked for the next rerank.
+            StageDefinition::make('forum.mark-rerank-deleted')->for('message.delete')->in(Phase::Project)
+                ->effects(Effects::Db)->onlyFor(channelType: self::TYPE)->handledBy(MarkTopicNeedsRerank::class),
             StageDefinition::make('forum.project-search')->for('message.send', 'message.edit', 'message.delete')->in(Phase::AfterCommit)
                 ->effects(Effects::External)->onlyFor(channelType: self::TYPE)->before('core.dispatch-events')->handledBy(ProjectSearchDocument::class),
         ];

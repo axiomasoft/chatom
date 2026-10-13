@@ -166,6 +166,10 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   `LogicException`). A plugin operation on a channel locks the channel row in its Reauthorize stage before it asks the
   `Authorizer`. Forum hide and restore rescore the topic from vote stats read with a lock, so a vote committed after a host
   transaction began is no longer left out of the stored score.
+- **core, forum:** `core.lock-message` (edit, delete) also puts the public fact `Chatom\Operations\Data\MessageTransition` with the
+  rows it locked, so a module's Project stage knows the target channel and message inside the transaction. Forum marks the
+  topic of a deleted post `needs_rerank` in the delete's own transaction (`forum.mark-rerank-deleted`); the rescore after the
+  commit stays and clears the mark, and a rescore that fails leaves the topic for the next `chatom:forum:rerank`.
 - **core:** **Breaking:** `CompileContext::$unsafePipelineReplacements` is removed (chatom's own test overrides are an internal
   compile input), and `OutboxWriter::completeLocked()` is `@internal` (the core outbox relay calls it).
 

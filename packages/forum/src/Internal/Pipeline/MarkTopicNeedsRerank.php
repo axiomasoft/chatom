@@ -11,7 +11,9 @@ use Chatom\Forum\Ranking\Internal\Services\RecomputeTopicScoresService;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Messages\Pipeline\MessageMutation;
 use Chatom\Messages\Pipeline\SentMessage;
+use Chatom\Operations\Data\MessageTransition;
 use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
 
 final readonly class MarkTopicNeedsRerank implements Stage
@@ -24,8 +26,16 @@ final readonly class MarkTopicNeedsRerank implements Stage
             return;
         }
 
-        // A deleted post leaves the stream: rescored at once, not at the next rerank, so the score never counts a post
-        // no reader is shown. A new post only adds to the stream and waits for the rerank.
+        // Project of a delete: marked in the transaction that removes the post, from the rows core.lock-message holds.
+        if ($context->phase() === Phase::Project) {
+            $this->ranking->markDirtyByChannel(StoredValue::string($context->get(MessageTransition::class)->channel->getKey()));
+
+            return;
+        }
+
+        // After the commit of a delete the post has left the stream: rescored at once, so the score never counts a post
+        // no reader is shown; the rescore clears the mark, a failure leaves it for the next rerank. A new post only adds
+        // to the stream and waits for the rerank.
         if ($context->operation() === 'message.delete') {
             $this->scores->recompute($this->topics->ofChannel($context->get(MessageMutation::class)->message->channel->value));
 

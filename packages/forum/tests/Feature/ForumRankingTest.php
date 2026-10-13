@@ -21,6 +21,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Cursor;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 
 /**
@@ -724,6 +725,29 @@ it('counts no hidden, pending or deleted reply and none of their votes in the sc
         ->and(rankedTopScore($channelId))->toEqualWithDelta($hot->quality(voteScore: 1, replyCount: 1, hasAcceptedAnswer: false), 1e-6);
 
     expect($firstMessageId)->not->toBe('');
+});
+
+it('keeps a topic marked for rerank when the rescore after a delete fails (C9, D21)', function (): void {
+    [$channelId] = openRankedTopic();
+    $reply = rankReply($channelId, 'reply to delete', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
+    setScores($channelId, 1.0, 1.0);
+    // The after-commit rescore is the only writer of hot_score: fail it, as a crash after the commit would.
+    DB::beforeExecuting(static function (string $query): void {
+        if (preg_match('/^\s*update\b.*\bhot_score\b/i', $query) === 1) {
+            throw new RuntimeException('Rescore is down.');
+        }
+    });
+
+    test()->deleteJson(
+        route('chatom.messages.destroy', ['message' => $reply]),
+        ['revision' => (int) (ForumMessage::query()->findOrFail($reply)->revision ?? 1), 'space' => 'forum'],
+        rankHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
+    )->assertNoContent();
+
+    // Marked in the delete's own transaction (Project), so the failed rescore leaves the topic for the next rerank.
+    expect(ForumMessage::query()->withTrashed()->findOrFail($reply)->trashed())->toBeTrue()
+        ->and(ForumTopic::query()->findOrFail($channelId)->needs_rerank)->toBeTrue()
+        ->and((float) ForumTopic::query()->findOrFail($channelId)->top_score)->toBe(1.0);
 });
 
 it('earns no accepted bonus while the accepted answer is withheld, and again after a restore', function (): void {
