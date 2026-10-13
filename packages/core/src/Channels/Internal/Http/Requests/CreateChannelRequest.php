@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Channels\Internal\Http\Requests;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Http\Requests\ChatomFormRequest;
 
 /**
@@ -28,20 +29,40 @@ final class CreateChannelRequest extends ChatomFormRequest
             'space' => ['sometimes', 'nullable', 'string'],
             'member_ids' => ['sometimes', 'array'],
             'member_ids.*' => ['string'],
+            'members' => ['sometimes', 'array'],
+            'members.*' => ['array:type,id'],
+            'members.*.type' => ['required', 'string', 'regex:'.ActorRef::TYPE_PATTERN],
+            'members.*.id' => ['required', 'string', 'min:1', 'max:64'],
             'settings' => ['sometimes', 'array'],
             'extra_data' => ['sometimes', 'array'],
         ];
     }
 
     /**
-     * @return array<int, string>
+     * The members to seat besides the creator: `members` are ActorRefs, `member_ids` the shorthand for actors of the
+     * default type `user`, in that order and without repeats.
+     *
+     * @return list<ActorRef>
      */
-    public function memberIds(): array
+    public function memberRefs(): array
     {
-        /** @var array<int, string> $members */
-        $members = $this->validated('member_ids', []);
+        $refs = [];
 
-        return array_values($members);
+        /** @var list<array{type: string, id: string}> $members */
+        $members = $this->validated('members', []);
+        foreach ($members as $member) {
+            $ref = ActorRef::of($member['type'], $member['id']);
+            $refs[(string) $ref] = $ref;
+        }
+
+        /** @var list<string> $ids */
+        $ids = $this->validated('member_ids', []);
+        foreach ($ids as $id) {
+            $ref = ActorRef::of(ActorRef::USER, $id);
+            $refs[(string) $ref] ??= $ref;
+        }
+
+        return array_values($refs);
     }
 
     /**

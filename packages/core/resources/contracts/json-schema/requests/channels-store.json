@@ -26,7 +26,15 @@
       "type": "array",
       "items": {
         "type": "string"
-      }
+      },
+      "description": "Shorthand for members of the default actor type `user`."
+    },
+    "members": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:chatom:schema:core:json-schema/actor-ref"
+      },
+      "description": "Members to seat besides the creator, as ActorRefs."
     },
     "settings": {
       "type": [

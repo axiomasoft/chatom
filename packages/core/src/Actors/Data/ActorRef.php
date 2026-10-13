@@ -14,7 +14,8 @@ final readonly class ActorRef implements Stringable
     /** The type of the built-in provider for the application's user model. */
     public const string USER = 'user';
 
-    private const string TYPE_PATTERN = '/^[a-z][a-z0-9_-]{0,31}$/';
+    /** The shape of an actor type alias: a lowercase letter, then lowercase letters, digits, `_` or `-`, at most 32 bytes. */
+    public const string TYPE_PATTERN = '/^[a-z][a-z0-9_-]{0,31}$/';
 
     private function __construct(public string $type, public string $id) {}
 

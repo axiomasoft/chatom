@@ -53,6 +53,8 @@ it('conforms every actually emitted realtime webhook and outbox fact to its owne
     app(ChannelService::class)->updateRole($channel, $world->actor('bob'), MemberRole::Moderator, (int) $membership->revision, $world->actor('alice'));
     $world->request('chatom.channels.members.destroy', ['channel' => $world->channel, 'member' => fakeId('bob')])->assertSuccessful();
     $world->request('chatom.channels.archive', ['channel' => $world->channel], ['revision' => $world->channelRevision()])->assertSuccessful();
+    $world->request('chatom.forum.messages.hide', ['id' => $world->posts[1]], ['revision' => $world->messageRevision($world->posts[1])])->assertSuccessful();
+    $world->request('chatom.forum.messages.restore', ['id' => $world->posts[1]], ['revision' => $world->messageRevision($world->posts[1])])->assertSuccessful();
     foreach (WebhookDelivery::query()->orderBy('id')->get() as $delivery) {
         (new DeliverWebhook((string) $delivery->getKey()))->handle(app(WebhookDispatcher::class));
     }

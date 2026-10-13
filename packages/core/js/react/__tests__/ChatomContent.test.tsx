@@ -27,7 +27,7 @@ describe("ChatomContent", () => {
             text: "<script>x</script>",
             marks: [{ type: "bold" }, { type: "italic" }, { type: "code" }],
           },
-          { type: "mention", attrs: { userId: "42", label: "@Ada" } },
+          { type: "mention", attrs: { actorType: "bot", actorId: "42", label: "@Ada" } },
           { type: "emoji", attrs: { emoji: "😀" } },
           {
             type: "link",
@@ -59,7 +59,33 @@ describe("ChatomContent", () => {
       view.container.querySelector(".chatom-link--unsafe")?.textContent,
     ).toBe("unsafe");
     fireEvent.click(view.getByText("@Ada"));
-    expect(onMentionClick).toHaveBeenCalledWith("42");
+    expect(onMentionClick).toHaveBeenCalledWith({ type: "bot", id: "42" });
+  });
+  it("hands the callback the ActorRef: bot:7 and user:7 are two mentions, and plain text '@bot:7' is none", () => {
+    const onMentionClick = vi.fn();
+    const view = render(
+      <ChatomContent
+        document={doc([
+          {
+            type: "paragraph",
+            content: [
+              { type: "mention", attrs: { actorType: "bot", actorId: "7", label: "@bot" } },
+              { type: "text", text: " @bot:7 " },
+              { type: "mention", attrs: { actorType: "user", actorId: "7", label: "@user" } },
+              { type: "mention", attrs: { userId: "8", label: "@legacy" } },
+            ],
+          },
+        ])}
+        onMentionClick={onMentionClick}
+      />,
+    );
+
+    fireEvent.click(view.getByText("@bot"));
+    fireEvent.click(view.getByText("@user"));
+    fireEvent.click(view.getByText("@legacy"));
+
+    expect(onMentionClick.mock.calls).toEqual([[{ type: "bot", id: "7" }], [{ type: "user", id: "7" }], [{ type: "user", id: "8" }]]);
+    expect(view.container.querySelectorAll(".chatom-mention--link")).toHaveLength(3);
   });
   it("renders link cards, unknown nodes and readable unknown containers", () => {
     const view = render(

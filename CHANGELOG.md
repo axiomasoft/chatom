@@ -194,6 +194,12 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   `composer generate:error-codes` composes `docs/reference/contracts/error-codes.json`; `Problem.code` accepts either. A deleted, pending or hidden row of a
   recovery snapshot is a tombstone: its sender, kind, type, edit time, silence and references are `null` (as its content already was). A channel's
   `last_message_id`/`last_message_at` are the latest message the stream shows: hiding, restoring or deleting a message recomputes them in the same transaction.
+- **core, testkit, js:** **Breaking:** one target — an `ActorRef` — everywhere an actor is named. Members are added by `member: {type, id}` (`channels.members.store`) and
+  `members` (`channels.store`); `user_id`, `member_ids` and a bare `{member}` in the path stay as the shorthand of the default actor type `user`, `type:id` names any
+  other. A `mention` node carries `attrs.actorType` and `attrs.actorId`; a node with `userId` alone is read as a mention of a `user` (never of a configured default
+  type) and is not rewritten. `MentionTrigger` triggers on the structured mention of the agent instead of matching `@type:id` in the text; the text match is the
+  explicit opt-in `Agents\Triggers\TextMentionTrigger` (whole token, not in code or a quote). The mention callbacks of Vue and React (`mention-click`,
+  `onMentionClick`) pass the `ActorRef`, `MentionResolver::idFor` is `actorFor` returning an `ActorRef`, and `mentionActor(attrs)` resolves a node in the same way as the server.
 
 ### Security
 

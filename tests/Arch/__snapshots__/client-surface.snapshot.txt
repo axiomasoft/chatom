@@ -64,6 +64,7 @@ type ExtensionActionOptions
 type ExtensionActionResult
 class FakeTransport
 type FetchLike
+type FileReference
 type HeaderRecord
 class HttpClient
 type HttpClientOptions
@@ -77,6 +78,7 @@ type MarkReadInput
 type Member
 type MemberRole
 type Mention
+function mentionActor
 type Message
 type MessageAttachmentInput
 type MessageDocument

@@ -16,7 +16,7 @@
  */
 
 import { useMemo, type ReactNode } from "react";
-import type { StoredMessage } from "@axiomasoft/chatom";
+import type { ActorRef, StoredMessage } from "@axiomasoft/chatom";
 import type { MentionResolver } from "./mentions.js";
 import { resolveComponent, useComponents } from "./registry.js";
 import { Avatar as DefaultAvatar } from "./Avatar.js";
@@ -40,7 +40,7 @@ export interface MessageItemProps {
   /** Called with the local id when a failed message's retry is invoked. */
   onRetry?: ((localId: string) => void) | undefined;
   /** Called when a resolved mention chip is clicked, with the actor identifier. */
-  onMentionClick?: ((userId: string) => void) | undefined;
+  onMentionClick?: ((actor: ActorRef) => void) | undefined;
 }
 
 /** `HH:MM` from an ISO timestamp; empty when unparseable/absent. */

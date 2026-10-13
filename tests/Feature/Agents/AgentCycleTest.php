@@ -6,6 +6,8 @@ namespace Chatom\Tests\Feature\Agents;
 
 use Acme\EchoBot\Tests\Support\AllowBotServiceProvider;
 use Acme\EchoBot\Tests\Support\EchoFixture;
+use Chatom\Agents\Triggers\MentionTrigger;
+use Chatom\Agents\Triggers\TextMentionTrigger;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatomServiceProvider;
@@ -30,8 +32,24 @@ final class AgentCycleTest extends PackageTestCase
     }
 
     #[Test]
+    public function a_structured_mention_does_not_cascade_through_the_plain_text_of_a_reply(): void
+    {
+        [$human, $first, $second] = $this->createActors();
+        $channel = Channel::query()->create(['type' => 'messaging', 'created_by_type' => $human->type, 'created_by_id' => $human->id]);
+        foreach ([$human, $first, $second] as $actor) {
+            ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'actor_type' => $actor->type, 'actor_id' => $actor->id, 'channel_role' => 'member', 'joined_at' => now(), 'notifications' => true]);
+        }
+        $this->app->make(Messages::class)->send(SendMessage::text(ChannelId::from($channel->getKey()), $human, '@'.$first.' @'.$second));
+
+        self::assertSame(1, Message::query()->count());
+    }
+
+    #[Test]
     public function an_explicit_origin_allowlist_still_stops_at_the_depth_bound(): void
     {
+        // Agents answer in plain text, so only the text opt-in lets one reply summon another: a structured mention
+        // never travels through a reply, which is why this loop needs TextMentionTrigger.
+        $this->app->bind(MentionTrigger::class, TextMentionTrigger::class);
         [$human, $first, $second] = $this->createActors();
         $channel = Channel::query()->create(['type' => 'messaging', 'created_by_type' => $human->type, 'created_by_id' => $human->id]);
         foreach ([$human, $first, $second] as $actor) {

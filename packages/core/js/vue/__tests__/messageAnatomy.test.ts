@@ -39,7 +39,7 @@ function withChat(chat: unknown, inner: () => unknown) {
 describe("parseMentions", () => {
   it("splits a body into text + mention segments and never trusts HTML", () => {
     const segments = parseMentions("hi @anna look at <b>this</b> @ben", {
-      idFor: (h) => (h === "anna" ? "u-anna" : undefined),
+      actorFor: (h) => (h === "anna" ? { type: "user", id: "u-anna" } : undefined),
       nameFor: (h) => (h === "anna" ? "Anna" : h),
     });
 
@@ -49,9 +49,9 @@ describe("parseMentions", () => {
     expect(mentions[0]).toMatchObject({
       handle: "anna",
       label: "@Anna",
-      userId: "u-anna",
+      actor: { type: "user", id: "u-anna" },
     });
-    expect(mentions[1]).toMatchObject({ handle: "ben", userId: undefined });
+    expect(mentions[1]).toMatchObject({ handle: "ben", actor: undefined });
 
     // The raw HTML stays in a TEXT segment — it is never promoted to markup.
     const text = segments
@@ -73,7 +73,7 @@ describe("MessageBody", () => {
     const wrapper = mount(MessageBody, {
       props: {
         message,
-        resolveMention: { idFor: () => "u-anna", nameFor: () => "Anna" },
+        resolveMention: { actorFor: () => ({ type: "user", id: "u-anna" }), nameFor: () => "Anna" },
       },
     });
 

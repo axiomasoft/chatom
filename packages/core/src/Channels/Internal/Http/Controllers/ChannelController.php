@@ -43,8 +43,9 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
 final class ChannelController extends Controller
 {
     /**
-     * The actor type REST member ids (`user_id`, `member_ids`, `{member}`) name:
-     * the type the bundled user provider registers.
+     * The actor type a bare REST member id (`user_id`, `member_ids`, `{member}`) names — the shorthand of the default
+     * type, the one the bundled user provider registers. A member of any other type is an ActorRef: `member` and
+     * `members` in a body, `type:id` in the path.
      */
     private const string MEMBER_TYPE = 'user';
 
@@ -89,7 +90,7 @@ final class ChannelController extends Controller
             createdBy: $this->actors->refOf($this->actor($request)),
             space: $this->space($request),
             name: is_string($request->validated('name')) ? $request->validated('name') : null,
-            memberIds: array_map(static fn (string|int $id): ActorRef => ActorRef::of(self::MEMBER_TYPE, $id), array_values($request->memberIds())),
+            memberIds: $request->memberRefs(),
             extraData: $request->extraDataPayload(),
             settings: $request->settingsPayload(),
         ));
@@ -154,7 +155,7 @@ final class ChannelController extends Controller
     public function storeMember(AddMemberRequest $request, string $channel): JsonResponse
     {
         $model = $this->resolveChannel($request, $channel);
-        $target = $this->member($request->targetUserId());
+        $target = $this->actors->resolve($request->target());
 
         $this->authorizeOrFail(
             $this->policies->forChannel($model)->addMember(
@@ -239,9 +240,9 @@ final class ChannelController extends Controller
      * already visible to the caller (visibleChannelOrFail), so an unknown member id
      * (404) leaks nothing about a channel the caller cannot see.
      */
-    private function member(string $id): Actor
+    private function member(string $member): Actor
     {
-        return $this->actors->resolve(ActorRef::of(self::MEMBER_TYPE, $id));
+        return $this->actors->resolve(str_contains($member, ':') ? ActorRef::parse($member) : ActorRef::of(self::MEMBER_TYPE, $member));
     }
 
     /**

@@ -20,6 +20,7 @@ Implements `Stringable`.
 
 Constants:
 
+- `const TYPE_PATTERN = '/^[a-z][a-z0-9_-]{0,31}$/'`
 - `const USER = 'user'`
 
 Properties:
@@ -3140,6 +3141,16 @@ Methods:
 
 - `shouldTrigger(\Chatom\Agents\Contracts\AgentTrigger $trigger): bool`
 
+### `Chatom\Agents\Triggers\TextMentionTrigger` <Badge text="since 1.0" />
+
+final readonly class
+
+Implements `Chatom\Agents\Contracts\TriggerPolicy`.
+
+Methods:
+
+- `shouldTrigger(\Chatom\Agents\Contracts\AgentTrigger $trigger): bool`
+
 ### `Chatom\Attributes\Spi` <Badge text="since 1.0" />
 
 final readonly class
@@ -5236,10 +5247,12 @@ Methods:
 - `a_direct_channel_triggers_without_a_mention(): void`
 - `a_progressive_reply_revises_its_draft_and_replays_the_send(): void`
 - `a_rollback_does_not_enqueue_and_a_commit_does(): void`
-- `an_unmentioned_bot_stays_silent_and_typed_ids_do_not_prefix_match(): void`
+- `a_text_mention_triggers_only_by_explicit_opt_in_and_only_as_a_whole_token(): void`
+- `an_unmentioned_bot_stays_silent_and_a_mention_is_an_actor_ref_not_an_id_or_text(): void`
 - `protected channel(array $actors, string $type = 'messaging'): \Chatom\Channels\Data\ChannelId`
 - `protected abstract createActors(): array`
 - `definitions_require_an_agent_provider_and_survive_the_cache_round_trip(): void`
+- `protected mention(\Chatom\Channels\Data\ChannelId $channel, \Chatom\Actors\Data\ActorRef $sender, array $actors, string $text = 'hello'): \Chatom\Messages\Data\SendMessage`
 - `queue_serialization_preserves_the_original_trigger_on_retry(): void`
 - `removing_membership_before_a_queued_reply_denies_the_send(): void`
 - `the_depth_limit_stops_a_job_and_records_a_metric(): void`

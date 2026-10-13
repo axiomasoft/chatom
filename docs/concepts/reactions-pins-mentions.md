@@ -97,7 +97,7 @@ Events: `MessagePinned` (the space and the `PinView`) and `MessageUnpinned` (spa
 ## Mentions
 
 A mention is a `mention` node in the message [document](/concepts/documents-and-nodes). There is no separate
-call: when a message is sent, the `core.parse-mentions` stage collects the `attrs.userId` of every `mention` node,
+call: when a message is sent, the `core.parse-mentions` stage collects the actor (`attrs.actorType` and `attrs.actorId`) of every `mention` node,
 and `core.persist-mentions` writes one row per mentioned actor in the same transaction as the message. Each
 mentioned actor reads them from their own mention list.
 
@@ -112,7 +112,7 @@ $content = MessageDocument::fromArray([
         'type' => 'paragraph',
         'content' => [
             ['type' => 'text', 'text' => 'Please check, '],
-            ['type' => 'mention', 'attrs' => ['userId' => (string) $editor->getKey(), 'label' => 'editor']],
+            ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => (string) $editor->getKey(), 'label' => 'editor']],
         ],
     ]],
 ]);
@@ -123,7 +123,8 @@ Chatom::messages()->send(new SendMessage(channel: $channel->id, sender: $adminRe
 Rules:
 
 - Plain text such as `@42` or `@editor` is **not** parsed. Your editor turns a picked person into a `mention` node.
-- `userId` is the chatom id of a `user` actor. Mentions of other actor types are not recorded.
+- A mention names an actor by `actorType` and `actorId` (an `ActorRef`): the same id of two actor types is two mentions. Rows are recorded for `user` actors; a mention of another type (a bot) still triggers an agent through `MentionTrigger`.
+- A node stored with `userId` alone (before `actorType`/`actorId`) is read as a mention of a `user`, whatever default type a host configures, and is never rewritten. A client passes the same `ActorRef` to its mention callback (`(actor: ActorRef) => void`).
 - Rows are unique per message and actor, so an idempotent resend does not duplicate them.
 
 ### Reading mentions

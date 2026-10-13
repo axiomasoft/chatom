@@ -145,12 +145,13 @@ The built-in policies are:
 
 | Policy | Rule |
 | --- | --- |
-| `MentionTrigger` | A typed text mention such as `@bot:1`, with an exact id boundary |
+| `MentionTrigger` | The message mentions the agent with a structured `mention` node: `attrs.actorType` and `attrs.actorId` are the agent's `ActorRef`, so `bot:1` and `user:1` are different mentions (a legacy node with `userId` alone is a `user`). Plain text such as `@bot:1` is not a mention |
+| `TextMentionTrigger` | Explicit opt-in for text: the typed handle `@bot:1` appears as a whole token — not part of a longer id (`@bot:10`, `@bot:1-x`), not preceded by a word character (`mail@bot:1`), and not inside a code span, a fenced block or a quoted (`>`) line |
 | `DirectChannelTrigger` | Channel type is `direct` |
 | `ChannelTypeTrigger` | Channel type matches the configured constructor argument |
 | `CommandTrigger` | The body starts with the configured command, followed by whitespace or end of text |
 
-Bind constructor arguments for `ChannelTypeTrigger` and `CommandTrigger` in your service provider, or implement `TriggerPolicy` to combine rules. The policy receives `AgentTrigger` with space, channel, immutable incoming message, typed agent identity, channel type and depth. Human `userId` document mentions retain their current meaning; bot mentions use explicit typed text. Client/wire changes are separate from this SPI.
+Bind constructor arguments for `ChannelTypeTrigger` and `CommandTrigger` in your service provider, or implement `TriggerPolicy` to combine rules. The policy receives `AgentTrigger` with space, channel, immutable incoming message, typed agent identity, channel type and depth. Whatever the policy says, the stage only asks it for an agent that is an active member of the channel, within the origin allowlist and the depth limit of its definition. An agent answers in plain text, so a structured mention never travels through a reply; a loop of agents that summon each other exists only where `TextMentionTrigger` is chosen, and the depth limit stops it. To opt in, register `TextMentionTrigger::class` as the trigger of the agent definition.
 
 ## Replies and progressive output
 

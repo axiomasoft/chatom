@@ -148,7 +148,8 @@ Cursor-paginated channels the actor belongs to.
 | `type` | `required, string` | Key into the channel-type registry. Unknown type → `422 invalid_channel_type`. |
 | `name` | `sometimes, nullable, string, max:255` | |
 | `space` | `sometimes, nullable, string` | |
-| `member_ids` | `sometimes, array` of `string` | Initial members besides the creator. |
+| `members` | `sometimes, array` of `{type, id}` | Initial members besides the creator, as ActorRefs (`type` is a lowercase actor type alias, `id` 1..64 bytes). |
+| `member_ids` | `sometimes, array` of `string` | Shorthand for `members` of the default actor type `user`. |
 | `settings` | `sometimes, array` | Overrides on the channel-type definition. |
 | `extra_data` | `sometimes, array` | JSONB escape hatch. |
 
@@ -226,7 +227,8 @@ curl -X POST https://app.test/api/v1/chatom/channels \
 
 | Field | Rules | Notes |
 | --- | --- | --- |
-| `user_id` | `required, string` | The target actor identifier (identified purely by id). |
+| `member` | `required_without:user_id`, `{type, id}` | The target actor as an `ActorRef`. Exclusive with `user_id`. |
+| `user_id` | `required_without:member, string` | Shorthand for `member: {"type": "user", "id": user_id}` — the default actor type. |
 | `role` | `sometimes`, `MemberRole` enum | `owner` · `moderator` · `member` · `guest`. Defaults to `member`. |
 
 **Response** `201` — a [Member resource](#member-resource).
@@ -235,7 +237,7 @@ curl -X POST https://app.test/api/v1/chatom/channels \
 
 | | |
 | --- | --- |
-| **Method / path** | `DELETE channels/{channel}/members/{member}` |
+| **Method / path** | `DELETE channels/{channel}/members/{member}` — `{member}` is `type:id` (the canonical `ActorRef` string); a bare id is the shorthand of the default actor type `user` |
 | **Route name** | `chatom.channels.members.destroy` |
 | **Auth** | `removeMember` grant → `403 action_not_allowed` on denial |
 

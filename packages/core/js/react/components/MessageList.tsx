@@ -21,7 +21,7 @@ import {
   useRef,
   type ReactNode,
 } from "react";
-import type { StoredMessage } from "@axiomasoft/chatom";
+import type { ActorRef, StoredMessage } from "@axiomasoft/chatom";
 import { useMessages } from "../hooks/useMessages.js";
 import { useChatom } from "../context.js";
 import type { MentionResolver } from "./mentions.js";
@@ -54,8 +54,8 @@ export interface MessageListProps {
   resolveMention?: MentionResolver | undefined;
   /** Called with the local id when a failed message's retry is invoked. */
   onRetry?: ((localId: string) => void) | undefined;
-  /** Called when a mention chip is clicked, with the actor identifier. */
-  onMentionClick?: ((userId: string) => void) | undefined;
+  /** Called when a mention chip is clicked, with the mentioned ActorRef. */
+  onMentionClick?: ((actor: ActorRef) => void) | undefined;
   /** Override a single row at this call site (wins over the registry). */
   renderMessage?: ((props: MessageRowRenderProps) => ReactNode) | undefined;
 }

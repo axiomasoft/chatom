@@ -9,14 +9,16 @@
  *
  * A mention token is `@` followed by a handle of word characters, dots or
  * hyphens (`@anna`, `@anna.k`, `@release-ops`). An optional `resolve` map turns a
- * handle into a display name + actor identifier, so a click handler can map the chip back
+ * handle into a display name + actor, so a click handler can map the chip back
  * to an actor; unknown handles still render as a (non-actionable) mention chip.
  */
 
-/** A handle → actor mapping, used to resolve `@handle` to a known user. */
+import type { ActorRef } from "@axiomasoft/chatom";
+
+/** A handle → actor mapping, used to resolve `@handle` to a known actor. */
 export interface MentionResolver {
-  /** Map a bare handle (no `@`) to its actor identifier, or `undefined` if unknown. */
-  idFor?: (handle: string) => string | undefined;
+  /** Map a bare handle (no `@`) to its actor (`{ type, id }`), or `undefined` if unknown. */
+  actorFor?: (handle: string) => ActorRef | undefined;
   /** Map a bare handle to a display name; defaults to the handle itself. */
   nameFor?: (handle: string) => string | undefined;
 }
@@ -30,8 +32,8 @@ export type BodySegment =
       handle: string;
       /** The text to display in the chip (`@` + display name). */
       label: string;
-      /** Resolved actor identifier, when the handle maps to a known user. */
-      userId: string | undefined;
+      /** Resolved actor, when the handle maps to a known one. */
+      actor: ActorRef | undefined;
     };
 
 /** Matches `@handle` where handle is word chars, dot or hyphen (min 1 char). */
@@ -65,13 +67,13 @@ export function parseMentions(
       segments.push({ kind: "text", text: body.slice(lastIndex, index) });
     }
 
-    const userId = resolve.idFor?.(handle);
+    const actor = resolve.actorFor?.(handle);
     const name = resolve.nameFor?.(handle) ?? handle;
     segments.push({
       kind: "mention",
       handle,
       label: `@${name}`,
-      userId,
+      actor,
     });
 
     lastIndex = index + whole.length;

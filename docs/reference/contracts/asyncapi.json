@@ -5472,9 +5472,28 @@
                 "properties": {
                     "attrs": {
                         "additionalProperties": true,
+                        "anyOf": [
+                            {
+                                "required": [
+                                    "actorType",
+                                    "actorId"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "userId"
+                                ]
+                            }
+                        ],
                         "properties": {
+                            "actorId": {
+                                "description": "Id of the mentioned actor within its actor type.",
+                                "maxLength": 64,
+                                "minLength": 1,
+                                "type": "string"
+                            },
                             "actorType": {
-                                "description": "Actor type of the mentioned actor; \"user\" when absent.",
+                                "description": "Actor type of the mentioned actor. Required with actorId; with the legacy userId alone the actor is a \"user\".",
                                 "pattern": "^[a-z][a-z0-9_-]{0,31}$",
                                 "type": "string"
                             },
@@ -5482,12 +5501,11 @@
                                 "type": "string"
                             },
                             "userId": {
+                                "deprecated": true,
+                                "description": "Legacy: the id of a mentioned actor of the type \"user\" (or of an explicit actorType). Read as such, never rewritten; new documents carry actorType and actorId.",
                                 "type": "string"
                             }
                         },
-                        "required": [
-                            "userId"
-                        ],
                         "type": "object"
                     },
                     "type": {

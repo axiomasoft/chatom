@@ -10,7 +10,6 @@ use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Exceptions\NodePayloadException;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\NodeDefinition;
-use Chatom\Errors\Exceptions\InvalidCommandException;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Data\ContentRejection;
 use Chatom\Support\Internal\CanonicalJson;
@@ -373,23 +372,19 @@ final class DocumentValidator
     {
         $this->rejectInlineChildren(node: $node, type: 'mention');
 
-        $userId = $this->attrs(node: $node)['userId'] ?? null;
+        $attrs = $this->attrs(node: $node);
 
-        if (! is_string($userId) && ! is_int($userId)) {
+        if (! MentionTarget::names($attrs)) {
             $this->reject(
                 detail: 'mention_missing_user_id',
-                message: 'A mention node requires attrs.userId.',
+                message: 'A mention node requires attrs.actorType and attrs.actorId (a legacy node: attrs.userId).',
             );
         }
 
-        $actorType = $this->attrs(node: $node)['actorType'] ?? ActorRef::USER;
-
-        try {
-            ActorRef::of(is_string($actorType) ? $actorType : '', $userId);
-        } catch (InvalidCommandException) {
+        if (! MentionTarget::of($attrs) instanceof ActorRef) {
             $this->reject(
                 detail: 'mention_invalid_target',
-                message: 'A mention node needs an attrs.userId of 1..64 bytes and, when given, a lowercase attrs.actorType.',
+                message: 'A mention node needs an attrs.actorId of 1..64 bytes with a lowercase attrs.actorType (a legacy attrs.userId alone is a user).',
             );
         }
     }

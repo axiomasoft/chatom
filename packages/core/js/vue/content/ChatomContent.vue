@@ -40,7 +40,9 @@ import {
   type FunctionalComponent,
   type VNode,
 } from "vue";
+import { mentionActor } from "@axiomasoft/chatom";
 import type {
+  ActorRef,
   Attachment,
   MessageDocument,
   ChatomExtensionNode,
@@ -89,7 +91,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits</** Bubbled up from a `mention` node when its chip is clicked. */
-(event: "mention-click", userId: string) => void>();
+(event: "mention-click", actor: ActorRef) => void>();
 
 /**
  * Maximum nesting depth the walker descends. A node deeper than this renders via
@@ -186,7 +188,7 @@ function renderNode(node: ChatomNode, key: number | string, depth: number): VNod
   const childDepth = depth + 1;
   const component = resolve(node, reg);
   const onMention = {
-    onMentionClick: (id: string) => { emit("mention-click", id); },
+    onMentionClick: (actor: ActorRef) => { emit("mention-click", actor); },
   };
 
   switch (node.type) {
@@ -198,7 +200,7 @@ function renderNode(node: ChatomNode, key: number | string, depth: number): VNod
       const attrs = (node as { attrs?: Record<string, unknown> }).attrs ?? {};
       return h(component, {
         key,
-        userId: attrs.userId,
+        actor: mentionActor(attrs),
         label: attrs.label,
         ...onMention,
       });

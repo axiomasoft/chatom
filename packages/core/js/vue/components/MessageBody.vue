@@ -12,13 +12,13 @@
  * an optimistic local message that only has `body`), we fall back to the original
  * plaintext renderer — `body` parsed into text/mention SEGMENTS, each rendered
  * with text interpolation (still no `v-html`). Both paths emit `mention-click`
- * with the actor identifier.
+ * with the mentioned ActorRef.
  *
  * A deleted message (`type === "deleted"`) renders a muted placeholder instead of
  * its (now-empty) body. Override the whole renderer via the `MessageBody` key.
  */
 import { computed } from "vue";
-import type { StoredMessage } from "@axiomasoft/chatom";
+import type { ActorRef, StoredMessage } from "@axiomasoft/chatom";
 import { parseMentions, type MentionResolver } from "./mentions.js";
 import ChatomContent from "../content/ChatomContent.vue";
 
@@ -29,8 +29,8 @@ const props = defineProps<{
   resolveMention?: MentionResolver | undefined;
 }>();
 
-const emit = defineEmits</** Fired when a mention chip is clicked, with the actor identifier. */
-(event: "mention-click", userId: string) => void>();
+const emit = defineEmits</** Fired when a mention chip is clicked, with the mentioned actor. */
+(event: "mention-click", actor: ActorRef) => void>();
 
 const isDeleted = computed(() => props.message.type === "deleted");
 
@@ -78,10 +78,10 @@ const segments = computed(() =>
       :key="i"
     >
       <button
-        v-if="segment.kind === 'mention' && segment.userId !== undefined"
+        v-if="segment.kind === 'mention' && segment.actor !== undefined"
         type="button"
         class="chatom-mention chatom-mention--link"
-        @click="emit('mention-click', segment.userId)"
+        @click="emit('mention-click', segment.actor)"
       >{{ segment.label }}</button>
       <span
         v-else-if="segment.kind === 'mention'"

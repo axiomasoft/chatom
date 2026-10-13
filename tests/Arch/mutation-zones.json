@@ -427,6 +427,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Agents/Triggers/TextMentionTrigger.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Attributes/Api.php",
             "package": "core",
             "zone": "general"
@@ -1493,6 +1498,11 @@
         },
         {
             "path": "packages/core/src/Documents/Internal/Services/ExtensionChildWriter.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Documents/Internal/Services/MentionTarget.php",
             "package": "core",
             "zone": "general"
         },

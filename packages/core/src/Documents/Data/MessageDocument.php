@@ -6,7 +6,7 @@ namespace Chatom\Documents\Data;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Attributes\Api;
-use Chatom\Errors\Exceptions\InvalidCommandException;
+use Chatom\Documents\Internal\Services\MentionTarget;
 use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 
@@ -118,8 +118,9 @@ final readonly class MessageDocument
 
     /**
      * The distinct actors the document mentions, in document order: one per `mention` node, typed by its
-     * `attrs.actorType` (the built-in `user` type when absent) and identified by `attrs.userId`. Mentions come only
-     * from these structured nodes; `@name` text is never parsed. A node without a usable target is skipped here
+     * `attrs.actorType` and identified by `attrs.actorId`; a node stored with `attrs.userId` alone is a mention of a
+     * `user` (the historical meaning, never the host's current default type). Mentions come only from these structured
+     * nodes; `@name` text is never parsed. A node without a usable target is skipped here
      * because the document validator already rejects it on write.
      *
      * @return list<ActorRef>
@@ -141,17 +142,13 @@ final readonly class MessageDocument
     {
         foreach ($nodes as $node) {
             if (($node['type'] ?? null) === 'mention') {
+                /** @var array<string, mixed> $attrs */
                 $attrs = is_array($node['attrs'] ?? null) ? $node['attrs'] : [];
-                $id = $attrs['userId'] ?? null;
-                $type = $attrs['actorType'] ?? ActorRef::USER;
+                $ref = MentionTarget::of($attrs);
 
-                if ((is_string($id) || is_int($id)) && is_string($type)) {
-                    try {
-                        $ref = ActorRef::of($type, $id);
-                        $into[(string) $ref] ??= $ref;
-                    } catch (InvalidCommandException) {
-                        // Not a valid actor reference; the validator refuses such a node on write.
-                    }
+                // A node without a usable target is skipped: the validator refuses it on write.
+                if ($ref instanceof ActorRef) {
+                    $into[(string) $ref] ??= $ref;
                 }
             }
 

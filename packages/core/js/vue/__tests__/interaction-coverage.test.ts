@@ -141,7 +141,7 @@ describe("provider and channel composition", () => {
 
   it("cancels edit drafts on Escape without writing, and forwards reply and mention clicks", async () => {
     const { chat } = makeChat(makeFetch([]).fetch, { userId: "me" });
-    const wrapper = underChat(chat, () => h(MessageItem, { message: serverMessage({ id: "m", sender: { type: "user", id: "me" }, body: "hello @alice" }), allowReply: true, resolveMention: { idFor: () => "alice" } }));
+    const wrapper = underChat(chat, () => h(MessageItem, { message: serverMessage({ id: "m", sender: { type: "user", id: "me" }, body: "hello @alice" }), allowReply: true, resolveMention: { actorFor: () => ({ type: "user", id: "alice" }) } }));
     const item = wrapper.findComponent(MessageItem);
     await item.find('[aria-label="Edit message"]').trigger("click");
     await item.find("textarea").setValue("changed");
@@ -151,6 +151,6 @@ describe("provider and channel composition", () => {
     await item.find('[aria-label="Reply"]').trigger("click");
     expect(item.emitted("reply")).toHaveLength(1);
     await item.find(".chatom-mention--link").trigger("click");
-    expect(item.emitted("mention-click")?.[0]).toEqual(["alice"]);
+    expect(item.emitted("mention-click")?.[0]).toEqual([{ type: "user", id: "alice" }]);
   });
 });

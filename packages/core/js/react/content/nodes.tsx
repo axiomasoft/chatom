@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Attachment, ChatomExtensionNode, ChatomNode, ChatomTextMark } from "@axiomasoft/chatom";
+import type { ActorRef, Attachment, ChatomExtensionNode, ChatomNode, ChatomTextMark } from "@axiomasoft/chatom";
 
 /** Props every plugin renderer receives from ChatomContent. */
 export interface NodeProps {
@@ -9,7 +9,7 @@ export interface NodeProps {
   channelId?: string | undefined;
   messageId?: string | undefined;
   instanceId?: string | undefined;
-  onMentionClick?: ((userId: string) => void) | undefined;
+  onMentionClick?: ((actor: ActorRef) => void) | undefined;
 }
 
 export function safeHref(value: unknown): string | undefined {

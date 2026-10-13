@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react";
-import type { Attachment, ChatomExtensionNode, ChatomNode, ChatomTextNode, MessageDocument, MessageExtension } from "@axiomasoft/chatom";
+import { mentionActor } from "@axiomasoft/chatom";
+import type { ActorRef, Attachment, ChatomExtensionNode, ChatomNode, ChatomTextNode, MessageDocument, MessageExtension } from "@axiomasoft/chatom";
 import { useNodeRenderers } from "../plugins.js";
 import { ExtensionFallbackNode, LinkCardRenderer, TextNode, UnknownNode, safeHref } from "./nodes.js";
 
@@ -9,7 +10,7 @@ export interface ChatomContentProps {
   attachments?: readonly Attachment[] | null | undefined;
   channelId?: string | null | undefined;
   messageId?: string | null | undefined;
-  onMentionClick?: ((userId: string) => void) | undefined;
+  onMentionClick?: ((actor: ActorRef) => void) | undefined;
 }
 
 /** The Vue walker contract, using escaped React children and the same depth cap. */
@@ -30,10 +31,10 @@ export function ChatomContent({ document, nodes, attachments, channelId, message
         return <TextNode text={text.text} marks={text.marks} />;
       }
       case "mention": {
-        const userId = typeof attrs.userId === "string" || typeof attrs.userId === "number" ? String(attrs.userId) : undefined;
-        const label = typeof attrs.label === "string" && attrs.label ? attrs.label : userId ? `@${userId}` : "";
-        return userId
-          ? <button type="button" className="chatom-mention chatom-mention--link" onClick={() => onMentionClick?.(userId)}>{label}</button>
+        const actor = mentionActor(attrs);
+        const label = typeof attrs.label === "string" && attrs.label ? attrs.label : actor ? `@${actor.id}` : "";
+        return actor
+          ? <button type="button" className="chatom-mention chatom-mention--link" onClick={() => onMentionClick?.(actor)}>{label}</button>
           : <span className="chatom-mention">{label}</span>;
       }
       case "emoji": {

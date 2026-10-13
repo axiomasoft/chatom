@@ -2160,9 +2160,28 @@
                 "properties": {
                     "attrs": {
                         "additionalProperties": true,
+                        "anyOf": [
+                            {
+                                "required": [
+                                    "actorType",
+                                    "actorId"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "userId"
+                                ]
+                            }
+                        ],
                         "properties": {
+                            "actorId": {
+                                "description": "Id of the mentioned actor within its actor type.",
+                                "maxLength": 64,
+                                "minLength": 1,
+                                "type": "string"
+                            },
                             "actorType": {
-                                "description": "Actor type of the mentioned actor; \"user\" when absent.",
+                                "description": "Actor type of the mentioned actor. Required with actorId; with the legacy userId alone the actor is a \"user\".",
                                 "pattern": "^[a-z][a-z0-9_-]{0,31}$",
                                 "type": "string"
                             },
@@ -2170,12 +2189,11 @@
                                 "type": "string"
                             },
                             "userId": {
+                                "deprecated": true,
+                                "description": "Legacy: the id of a mentioned actor of the type \"user\" (or of an explicit actorType). Read as such, never rewritten; new documents carry actorType and actorId.",
                                 "type": "string"
                             }
                         },
-                        "required": [
-                            "userId"
-                        ],
                         "type": "object"
                     },
                     "type": {
@@ -3261,7 +3279,22 @@
                 "$id": "urn:chatom:schema:core:json-schema/requests/channels-members-store",
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
                 "additionalProperties": false,
+                "oneOf": [
+                    {
+                        "required": [
+                            "user_id"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "member"
+                        ]
+                    }
+                ],
                 "properties": {
+                    "member": {
+                        "$ref": "urn:chatom:schema:core:json-schema/actor-ref"
+                    },
                     "role": {
                         "enum": [
                             "owner",
@@ -3278,12 +3311,10 @@
                         ]
                     },
                     "user_id": {
+                        "description": "Shorthand for the member {\"type\": \"user\", \"id\": user_id}, the default actor type.",
                         "type": "string"
                     }
                 },
-                "required": [
-                    "user_id"
-                ],
                 "type": "object"
             },
             "core__requests__channels-store": {
@@ -3299,8 +3330,16 @@
                         ]
                     },
                     "member_ids": {
+                        "description": "Shorthand for members of the default actor type `user`.",
                         "items": {
                             "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "members": {
+                        "description": "Members to seat besides the creator, as ActorRefs.",
+                        "items": {
+                            "$ref": "urn:chatom:schema:core:json-schema/actor-ref"
                         },
                         "type": "array"
                     },

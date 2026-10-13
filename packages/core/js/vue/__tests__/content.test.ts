@@ -74,7 +74,7 @@ describe("ChatomContent — base nodes", () => {
 
   it("renders a mention chip with the right attrs and emits mention-click", async () => {
     const doc = paragraphDoc([
-      { type: "mention", attrs: { userId: "u-7", label: "@Anna" } },
+      { type: "mention", attrs: { actorType: "bot", actorId: "u-7", label: "@Anna" } },
     ]);
     const wrapper = mount(ChatomContent, { props: { doc } });
 
@@ -83,7 +83,34 @@ describe("ChatomContent — base nodes", () => {
     expect(chip.text()).toBe("@Anna");
 
     await chip.trigger("click");
-    expect(wrapper.emitted("mention-click")).toEqual([["u-7"]]);
+    expect(wrapper.emitted("mention-click")).toEqual([[{ type: "bot", id: "u-7" }]]);
+  });
+
+  it("emits the ActorRef of the mention: one id of two actor types is two mentions", async () => {
+    const doc = paragraphDoc([
+      { type: "mention", attrs: { actorType: "bot", actorId: "7", label: "@bot" } },
+      { type: "mention", attrs: { actorType: "user", actorId: "7", label: "@user" } },
+    ]);
+    const wrapper = mount(ChatomContent, { props: { doc } });
+    const chips = wrapper.findAll(".chatom-mention--link");
+
+    await chips[0]?.trigger("click");
+    await chips[1]?.trigger("click");
+
+    expect(wrapper.emitted("mention-click")).toEqual([[{ type: "bot", id: "7" }], [{ type: "user", id: "7" }]]);
+  });
+
+  it("reads a legacy userId mention as a user and renders a node with no usable actor as a plain chip", async () => {
+    const doc = paragraphDoc([
+      { type: "mention", attrs: { userId: "u-3", label: "@Legacy" } },
+      { type: "mention", attrs: { actorId: "9", label: "@NoType" } },
+    ]);
+    const wrapper = mount(ChatomContent, { props: { doc } });
+
+    expect(wrapper.findAll(".chatom-mention--link")).toHaveLength(1);
+    expect(wrapper.find(".chatom-mention:not(.chatom-mention--link)").text()).toBe("@NoType");
+    await wrapper.find(".chatom-mention--link").trigger("click");
+    expect(wrapper.emitted("mention-click")).toEqual([[{ type: "user", id: "u-3" }]]);
   });
 
   it("falls back to @userId when a mention has no label", () => {
@@ -109,7 +136,7 @@ describe("ChatomContent — base nodes", () => {
     const chip = wrapper.find(".chatom-mention--link");
     expect(chip.text()).toBe("@42");
     await chip.trigger("click");
-    expect(wrapper.emitted("mention-click")).toEqual([["42"]]);
+    expect(wrapper.emitted("mention-click")).toEqual([[{ type: "user", id: "42" }]]);
   });
 
   it("renders an emoji (unicode, else :shortcode:)", () => {
@@ -449,7 +476,7 @@ describe("MessageBody — document vs plaintext back-compat", () => {
     const wrapper = mount(MessageBody, {
       props: {
         message,
-        resolveMention: { idFor: () => "u-anna", nameFor: () => "Anna" },
+        resolveMention: { actorFor: () => ({ type: "user", id: "u-anna" }), nameFor: () => "Anna" },
       },
     });
 
@@ -460,7 +487,7 @@ describe("MessageBody — document vs plaintext back-compat", () => {
     expect(chip.text()).toBe("@Anna");
 
     await chip.trigger("click");
-    expect(wrapper.emitted("mention-click")).toEqual([["u-anna"]]);
+    expect(wrapper.emitted("mention-click")).toEqual([[{ type: "user", id: "u-anna" }]]);
   });
 
   it("renders the deleted placeholder regardless of content", () => {
@@ -487,6 +514,6 @@ describe("MessageBody — document vs plaintext back-compat", () => {
     const wrapper = mount(MessageBody, { props: { message } });
 
     await wrapper.find(".chatom-mention--link").trigger("click");
-    expect(wrapper.emitted("mention-click")).toEqual([["u-anna"]]);
+    expect(wrapper.emitted("mention-click")).toEqual([[{ type: "user", id: "u-anna" }]]);
   });
 });

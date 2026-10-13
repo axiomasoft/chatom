@@ -14,6 +14,7 @@ use Chatom\Agents\Triggers\ChannelTypeTrigger;
 use Chatom\Agents\Triggers\CommandTrigger;
 use Chatom\Agents\Triggers\DirectChannelTrigger;
 use Chatom\Agents\Triggers\MentionTrigger;
+use Chatom\Agents\Triggers\TextMentionTrigger;
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
 use Chatom\Channels\Data\ChannelId;
@@ -21,6 +22,7 @@ use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Internal\Settings\ActorSettings;
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
@@ -61,8 +63,9 @@ abstract class AgentScenario extends PackageTestCase
         }
         $queue = $this->application()->make('queue');
         $fake = Queue::fake();
-        $body = '@'.$first.' @'.$second.' hello';
-        $sent = $this->application()->make(Messages::class)->send(SendMessage::text(ChannelId::from(StoredValue::string($channel->getKey())), $human, $body));
+        $sent = $this->application()->make(Messages::class)->send($this->mention(ChannelId::from(StoredValue::string($channel->getKey())), $human, [$first, $second]));
+        $body = $sent->message->body;
+        self::assertSame('@'.$first.' @'.$second.' hello', $body);
         Queue::assertPushed(RunAgentHandler::class, 2);
         $jobs = $fake->pushed(RunAgentHandler::class)->all();
         foreach ($jobs as $job) {
@@ -85,6 +88,28 @@ abstract class AgentScenario extends PackageTestCase
         }
         self::assertSame(3, Message::query()->toBase()->count());
         self::assertSame($sent->message->id->value, ($jobs[0] instanceof RunAgentHandler ? $jobs[0]->trigger->message->id->value : null));
+    }
+
+    /**
+     * A message that mentions $actors with structured `mention` nodes (an ActorRef each), then says $text.
+     *
+     * @param  list<ActorRef>  $actors
+     */
+    protected function mention(ChannelId $channel, ActorRef $sender, array $actors, string $text = 'hello'): SendMessage
+    {
+        $inline = [];
+
+        foreach ($actors as $actor) {
+            $inline[] = ['type' => 'mention', 'attrs' => ['actorType' => $actor->type, 'actorId' => $actor->id, 'label' => '@'.$actor]];
+            $inline[] = ['type' => 'text', 'text' => ' '];
+        }
+        $inline[] = ['type' => 'text', 'text' => $text];
+
+        return new SendMessage(
+            channel: $channel,
+            sender: $sender,
+            content: MessageDocument::fromArray(['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => $inline]]]),
+        );
     }
 
     /** @param list<ActorRef> $actors */
@@ -113,16 +138,51 @@ abstract class AgentScenario extends PackageTestCase
     }
 
     #[Test]
-    public function an_unmentioned_bot_stays_silent_and_typed_ids_do_not_prefix_match(): void
+    public function an_unmentioned_bot_stays_silent_and_a_mention_is_an_actor_ref_not_an_id_or_text(): void
     {
         [$human, $bot] = $this->createActors();
         Queue::fake();
         $channel = $this->channel([$human, $bot]);
-        foreach (['hello', '@user:1', '@bot:10', '@bot:1-other'] as $body) {
-            $this->application()->make(Messages::class)->send(SendMessage::text($channel, $human, $body));
+        $messages = $this->application()->make(Messages::class);
+        // Text that looks like a mention of the bot is not one; nor is a mention of another actor, of the same id in
+        // another actor type, of a longer id, or a legacy `userId` node (a user, whatever type the bot has).
+        foreach (['hello', '@'.$bot, '@'.$bot.' please'] as $body) {
+            $messages->send(SendMessage::text($channel, $human, $body));
+        }
+        $messages->send($this->mention($channel, $human, [$human]));
+        $messages->send($this->mention($channel, $human, [ActorRef::of($bot->type, $bot->id.'0')]));
+        $messages->send($this->mention($channel, $human, [ActorRef::of($bot->type, $bot->id.'-other')]));
+        $messages->send(new SendMessage(
+            channel: $channel,
+            sender: $human,
+            content: MessageDocument::fromArray(['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [
+                ['type' => 'mention', 'attrs' => ['userId' => $bot->id, 'label' => '@legacy']],
+            ]]]]),
+        ));
+        Queue::assertNotPushed(RunAgentHandler::class);
+        self::assertSame(7, Message::query()->toBase()->count());
+
+        $messages->send($this->mention($channel, $human, [$bot]));
+        Queue::assertPushed(RunAgentHandler::class, 1);
+    }
+
+    #[Test]
+    public function a_text_mention_triggers_only_by_explicit_opt_in_and_only_as_a_whole_token(): void
+    {
+        [$human, $bot] = $this->createActors();
+        $this->application()->bind(MentionTrigger::class, TextMentionTrigger::class);
+        $fake = Queue::fake();
+        $channel = $this->channel([$human, $bot]);
+        $messages = $this->application()->make(Messages::class);
+
+        foreach (['hello', '@user:'.$human->id, '@'.$bot->type.':'.$bot->id.'0', '@'.$bot.'-other', 'mail@'.$bot, '`@'.$bot.'`', "```\n@".$bot."\n```", '> @'.$bot, '@'.$bot->id] as $body) {
+            $messages->send(SendMessage::text($channel, $human, $body));
         }
         Queue::assertNotPushed(RunAgentHandler::class);
-        self::assertSame(4, Message::query()->toBase()->count());
+
+        $messages->send(SendMessage::text($channel, $human, 'hi @'.$bot.', please'));
+        $messages->send(SendMessage::text($channel, $human, '@'.$bot));
+        self::assertCount(2, $fake->pushed(RunAgentHandler::class));
     }
 
     #[Test]
@@ -131,7 +191,7 @@ abstract class AgentScenario extends PackageTestCase
         [$human, $bot] = $this->createActors();
         $fake = Queue::fake();
         $channel = $this->channel([$human, $bot]);
-        $this->application()->make(Messages::class)->send(SendMessage::text($channel, $human, '@'.$bot));
+        $this->application()->make(Messages::class)->send($this->mention($channel, $human, [$bot]));
         $job = $fake->pushed(RunAgentHandler::class)->first();
         self::assertInstanceOf(RunAgentHandler::class, $job);
         ChannelMember::query()->where('actor_type', $bot->type)->where('actor_id', $bot->id)->delete();
@@ -151,13 +211,13 @@ abstract class AgentScenario extends PackageTestCase
         Queue::fake();
         $channel = $this->channel([$human, $bot]);
         DB::beginTransaction();
-        $this->application()->make(Messages::class)->send(SendMessage::text($channel, $human, '@'.$bot));
+        $this->application()->make(Messages::class)->send($this->mention($channel, $human, [$bot]));
         Queue::assertNotPushed(RunAgentHandler::class);
         DB::rollBack();
         Queue::assertNotPushed(RunAgentHandler::class);
         self::assertSame(0, Message::query()->toBase()->count());
         DB::beginTransaction();
-        $this->application()->make(Messages::class)->send(SendMessage::text($channel, $human, '@'.$bot));
+        $this->application()->make(Messages::class)->send($this->mention($channel, $human, [$bot]));
         Queue::assertNotPushed(RunAgentHandler::class);
         DB::commit();
         Queue::assertPushed(RunAgentHandler::class, 1);
@@ -169,7 +229,7 @@ abstract class AgentScenario extends PackageTestCase
         [$human, $bot] = $this->createActors();
         $fake = Queue::fake();
         $channel = $this->channel([$human, $bot]);
-        $this->application()->make(Messages::class)->send(SendMessage::text($channel, $human, '@'.$bot));
+        $this->application()->make(Messages::class)->send($this->mention($channel, $human, [$bot]));
         $job = $fake->pushed(RunAgentHandler::class)->first();
         self::assertInstanceOf(RunAgentHandler::class, $job);
         $definition = $this->application()->make(RuntimeDefinitions::class)->plugins->agents[$bot->type];
@@ -202,7 +262,7 @@ abstract class AgentScenario extends PackageTestCase
         [$human, $bot] = $this->createActors();
         $fake = Queue::fake();
         $channel = $this->channel([$human, $bot]);
-        $message = $this->application()->make(Messages::class)->send(SendMessage::text($channel, $human, '@'.$bot))->message;
+        $message = $this->application()->make(Messages::class)->send($this->mention($channel, $human, [$bot]))->message;
         $recorder = new class implements SignalRecorder
         {
             public int $stopped = 0;
@@ -233,7 +293,7 @@ abstract class AgentScenario extends PackageTestCase
         [$human, $bot] = $this->createActors();
         $fake = Queue::fake();
         $channel = $this->channel([$human, $bot]);
-        $this->application()->make(Messages::class)->send(SendMessage::text($channel, $human, '@'.$bot));
+        $this->application()->make(Messages::class)->send($this->mention($channel, $human, [$bot]));
         $job = $fake->pushed(RunAgentHandler::class)->first();
         self::assertInstanceOf(RunAgentHandler::class, $job);
         $trigger = $job->trigger;
@@ -272,7 +332,7 @@ abstract class AgentScenario extends PackageTestCase
         [$human, $bot] = $this->createActors();
         $fake = Queue::fake();
         $channel = $this->channel([$human, $bot]);
-        $this->application()->make(Messages::class)->send(SendMessage::text($channel, $human, '@'.$bot));
+        $this->application()->make(Messages::class)->send($this->mention($channel, $human, [$bot]));
         $original = $fake->pushed(RunAgentHandler::class)->first();
         self::assertInstanceOf(RunAgentHandler::class, $original);
         $restored = unserialize(serialize($original));

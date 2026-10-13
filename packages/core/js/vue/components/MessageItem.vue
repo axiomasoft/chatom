@@ -21,7 +21,7 @@
  * same-author messages. `failed` rows emit `retry` with the local id.
  */
 import { computed, nextTick, ref, watch, type Component } from "vue";
-import type { StoredMessage } from "@axiomasoft/chatom";
+import type { ActorRef, StoredMessage } from "@axiomasoft/chatom";
 import { useMessageActions } from "../composables/useMessageActions.js";
 import type { MentionResolver } from "./mentions.js";
 import { resolveComponent, useComponents } from "./registry.js";
@@ -56,7 +56,9 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   /** Fired with the local id when a failed message's retry is invoked. */
-  (event: "retry" | "mention-click", localId: string): void;
+  (event: "retry", localId: string): void;
+  /** Fired with the mentioned actor when a mention chip is clicked. */
+  (event: "mention-click", actor: ActorRef): void;
   /** Fired when the user asks to reply to / quote this message. */
   (event: "reply", message: StoredMessage): void;
   /** Fired when an action (delete/pin/react) is rejected by the server. */

@@ -51,6 +51,7 @@
                 "Stringable"
             ],
             "constants": {
+                "TYPE_PATTERN": "'/^[a-z][a-z0-9_-]{0,31}$/'",
                 "USER": "'user'"
             },
             "properties": {
@@ -240,6 +241,22 @@
             }
         },
         "Chatom\\Agents\\Triggers\\MentionTrigger": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "Chatom\\Agents\\Contracts\\TriggerPolicy"
+            ],
+            "methods": {
+                "shouldTrigger": "shouldTrigger(\\Chatom\\Agents\\Contracts\\AgentTrigger $trigger): bool"
+            }
+        },
+        "Chatom\\Agents\\Triggers\\TextMentionTrigger": {
             "kind": "class",
             "layer": "spi",
             "spiKind": "call",

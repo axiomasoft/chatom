@@ -16,7 +16,7 @@
  * so a parent can wire it to `useSendMessage().retry`.
  */
 import { computed, nextTick, ref, watch, type Component } from "vue";
-import type { StoredMessage } from "@axiomasoft/chatom";
+import type { ActorRef, StoredMessage } from "@axiomasoft/chatom";
 import { useMessages } from "../composables/useMessages.js";
 import { useChatom } from "../composables/useChatom.js";
 import type { MentionResolver } from "./mentions.js";
@@ -34,8 +34,12 @@ const props = defineProps<{
   resolveMention?: MentionResolver | undefined;
 }>();
 
-const emit = defineEmits</** Re-emitted from a message row when its failed-retry is invoked. */
-(event: "retry" | "mention-click", localId: string) => void>();
+const emit = defineEmits<{
+  /** Re-emitted from a message row when its failed-retry is invoked. */
+  (event: "retry", localId: string): void;
+  /** Re-emitted from a message row when a mention chip is clicked, with the mentioned actor. */
+  (event: "mention-click", actor: ActorRef): void;
+}>();
 
 // The message row is a registry override point (`Message`).
 const registry = useComponents();

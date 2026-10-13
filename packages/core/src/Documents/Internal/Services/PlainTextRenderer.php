@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Internal\Services;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Documents\Data\MessageDocument;
 
 /**
@@ -14,7 +15,7 @@ use Chatom\Documents\Data\MessageDocument;
  *
  * Walking rules:
  *   - `text` nodes contribute their text verbatim;
- *   - `mention` nodes render their display label (attrs.label ?? @userId);
+ *   - `mention` nodes render their display label (attrs.label ?? @actorId);
  *   - `emoji` nodes render their unicode emoji (or :shortcode:);
  *   - `link` nodes render their inline text content;
  *   - `extension` nodes render their attrs.fallbackText;
@@ -94,9 +95,9 @@ final class PlainTextRenderer
             return $label;
         }
 
-        $userId = $attrs['userId'] ?? '';
+        $target = MentionTarget::of($attrs);
 
-        return '@'.(is_string($userId) || is_int($userId) ? (string) $userId : '');
+        return '@'.($target instanceof ActorRef ? $target->id : '');
     }
 
     /**

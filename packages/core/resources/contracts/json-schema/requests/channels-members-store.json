@@ -2,12 +2,13 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:chatom:schema:core:json-schema/requests/channels-members-store",
   "type": "object",
-  "required": [
-    "user_id"
-  ],
   "properties": {
     "user_id": {
-      "type": "string"
+      "type": "string",
+      "description": "Shorthand for the member {\"type\": \"user\", \"id\": user_id}, the default actor type."
+    },
+    "member": {
+      "$ref": "urn:chatom:schema:core:json-schema/actor-ref"
     },
     "role": {
       "enum": [
@@ -25,5 +26,17 @@
       ]
     }
   },
-  "additionalProperties": false
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "required": [
+        "user_id"
+      ]
+    },
+    {
+      "required": [
+        "member"
+      ]
+    }
+  ]
 }

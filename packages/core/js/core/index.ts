@@ -36,6 +36,8 @@ export {
   type RequestOptions,
 } from "./http.js";
 
+export { mentionActor } from "./mentions.js";
+
 export type {
   // identifiers
   ChannelId,

@@ -4,19 +4,25 @@ declare(strict_types=1);
 
 namespace Chatom\Agents\Triggers;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Agents\Contracts\AgentTrigger;
 use Chatom\Agents\Contracts\TriggerPolicy;
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
 
-/** Typed text mentions use @type:id; legacy document userId mentions target users only. */
+/**
+ * Triggers an agent the message mentions with a structured `mention` node: the node's target is an ActorRef, so a bot
+ * and a user with the same id are different mentions. A node stored with the legacy `userId` alone names a `user`.
+ * Plain text such as `@bot:1` is not a mention here; {@see TextMentionTrigger} is the explicit opt-in for it.
+ */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class MentionTrigger implements TriggerPolicy
 {
     public function shouldTrigger(AgentTrigger $trigger): bool
     {
-        $target = preg_quote((string) $trigger->agent, '/');
-
-        return preg_match('/(?<![\\w@])@'.$target.'(?![\\w.:-])/u', $trigger->message->body) === 1;
+        return array_any(
+            $trigger->message->content->mentions(),
+            static fn (ActorRef $mentioned): bool => $mentioned->equals($trigger->agent),
+        );
     }
 }
