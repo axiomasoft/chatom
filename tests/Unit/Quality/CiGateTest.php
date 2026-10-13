@@ -5,12 +5,12 @@ declare(strict_types=1);
 use Symfony\Component\Process\Process;
 use Symfony\Component\Yaml\Yaml;
 
-/** The jobs of ci.yml other than the gate itself. */
+/** The jobs of ci.yml the gate stands for: all but the gate and the job that reports on it. */
 function ciWorkflowJobs(): array
 {
     $workflow = Yaml::parseFile(dirname(__DIR__, 3).'/.github/workflows/ci.yml');
 
-    return array_values(array_diff(array_keys($workflow['jobs']), ['ci-gate']));
+    return array_values(array_diff(array_keys($workflow['jobs']), ['ci-gate', 'scheduled-failure']));
 }
 
 /** @param array<string, string> $results */
