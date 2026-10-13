@@ -141,7 +141,7 @@ it('retains mandatory content limits for a space with no contributed stages', fu
     }
 
     expect($reject)->not->toBeNull()
-        ->and($reject->reason())->toBe('message_too_long')
+        ->and($reject->reason()->code())->toBe('message_too_long')
         ->and(Message::query()->count())->toBe(0);
 });
 

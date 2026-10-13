@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Pipeline;
 
 use Chatom\Configuration\Internal\Settings\MessageLimits;
+use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Operations\Pipeline\OperationContext;
@@ -28,7 +29,7 @@ final readonly class ValidateLength implements Stage
         $max = Values::integer($space->settingValue('messages.max_length') ?? $this->limits->maxLength);
 
         if (! $this->limits->unbounded && mb_strlen($data->body) > $max) {
-            throw new MessageRejectedException(reason: 'message_too_long');
+            throw new MessageRejectedException(reason: RejectionCode::MessageTooLong);
         }
 
     }

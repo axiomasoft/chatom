@@ -12,6 +12,7 @@ use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Errors\Exceptions\InvalidCommandException;
 use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Messages\Internal\Data\ContentRejection;
 use Chatom\Support\Internal\CanonicalJson;
 use Chatom\Support\Internal\Values;
 use Illuminate\Support\Facades\Validator;
@@ -706,6 +707,6 @@ final class DocumentValidator
 
     private function reject(string $detail, string $message): never
     {
-        throw new MessageRejectedException(reason: "content_invalid:{$detail}", message: $message);
+        throw new MessageRejectedException(reason: new ContentRejection($detail), message: $message);
     }
 }

@@ -10,6 +10,7 @@ use Chatom\Forum\Internal\Settings\ForumContentLimits;
 use Chatom\Forum\Moderation\Internal\Services\ForumDocumentInventory;
 use Chatom\Forum\Moderation\Internal\Services\ForumTrust;
 use Chatom\Messages\Contracts\MessagePipeData;
+use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
@@ -62,20 +63,20 @@ final readonly class ContentLimitsStage implements Stage
         $this->assertUnderCap(
             actual: $this->inventory->linkCount($document),
             cap: $this->limits->maxLinks,
-            reason: 'too_many_links',
+            reason: RejectionCode::TooManyLinks,
         );
 
         $this->assertUnderCap(
             actual: $this->inventory->mentionCount($document),
             cap: $this->limits->maxMentions,
-            reason: 'too_many_mentions',
+            reason: RejectionCode::TooManyMentions,
         );
     }
 
     /**
      * @throws MessageRejectedException when a set cap is exceeded
      */
-    private function assertUnderCap(int $actual, ?int $cap, string $reason): void
+    private function assertUnderCap(int $actual, ?int $cap, RejectionCode $reason): void
     {
         if ($cap === null) {
             return;

@@ -46,7 +46,11 @@ final readonly class OutboxWriter implements OutboundEventSink
         return $connection->transactionLevel() === 0 ? $this->transactions->run($space->spaceId(), $run) : $run();
     }
 
-    /** @param array<string, mixed> $row */
+    /**
+     * @internal Called by the core outbox relay on a row it holds locked; not part of the supported surface.
+     *
+     * @param  array<string, mixed>  $row
+     */
     public function completeLocked(Space $space, array $row): OutboxStageResult
     {
         $stored = $row['payload'] ?? [];

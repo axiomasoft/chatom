@@ -1,0 +1,242 @@
+{
+    "description": "Baseline of the machine reason strings MessageRejectedException carried before P2.7 (wire field `reason` of the message_rejected problem). Core cases must stay byte-identical (RejectionCode); content_invalid details are refinements of content_invalid; example reasons are not a frozen wire.",
+    "baseline": "26b04bad74d9b10f5b345b3a58f7b00b84cf1486",
+    "core": [
+        {
+            "value": "muted",
+            "case": "Muted",
+            "sites": [
+                "packages/core/src/Messages/Internal/Pipeline/AuthorizeSender.php"
+            ]
+        },
+        {
+            "value": "not_allowed",
+            "case": "NotAllowed",
+            "sites": [
+                "packages/core/src/Messages/Internal/Pipeline/AuthorizeSender.php"
+            ]
+        },
+        {
+            "value": "empty_message",
+            "case": "EmptyMessage",
+            "sites": [
+                "packages/core/src/Messages/Internal/Pipeline/ValidateContent.php"
+            ]
+        },
+        {
+            "value": "reply_to_invalid",
+            "case": "ReplyToInvalid",
+            "sites": [
+                "packages/core/src/Messages/Internal/Pipeline/ValidateReferences.php"
+            ]
+        },
+        {
+            "value": "threads_disabled",
+            "case": "ThreadsDisabled",
+            "sites": [
+                "packages/core/src/Messages/Internal/Pipeline/ValidateReferences.php"
+            ]
+        },
+        {
+            "value": "parent_invalid",
+            "case": "ParentInvalid",
+            "sites": [
+                "packages/core/src/Messages/Internal/Pipeline/ValidateReferences.php"
+            ]
+        },
+        {
+            "value": "blocked_content",
+            "case": "BlockedContent",
+            "sites": [
+                "packages/core/src/Messages/Internal/Pipeline/ApplyContentFilters.php"
+            ]
+        },
+        {
+            "value": "message_too_long",
+            "case": "MessageTooLong",
+            "sites": [
+                "packages/core/src/Messages/Internal/Pipeline/ValidateLength.php"
+            ]
+        },
+        {
+            "value": "content_invalid",
+            "case": "ContentInvalid",
+            "sites": [
+                "packages/core/src/Documents/Data/MessageDocument.php"
+            ]
+        },
+        {
+            "value": "purge_blocked",
+            "case": "PurgeBlocked",
+            "sites": [
+                "packages/core/src/Messages/Internal/Services/MessageService.php"
+            ]
+        },
+        {
+            "value": "too_many_links",
+            "case": "TooManyLinks",
+            "sites": [
+                "packages/forum/src/Internal/Pipeline/ContentLimitsStage.php"
+            ]
+        },
+        {
+            "value": "too_many_mentions",
+            "case": "TooManyMentions",
+            "sites": [
+                "packages/forum/src/Internal/Pipeline/ContentLimitsStage.php"
+            ]
+        },
+        {
+            "value": "attachment_purge_blocked",
+            "case": "AttachmentPurgeBlocked",
+            "sites": [
+                "packages/attachments/src/Internal/Plugin/AttachmentPurgeMember.php",
+                "packages/webhooks/src/Internal/Plugin/WebhookPurgeGuard.php"
+            ]
+        },
+        {
+            "value": "attachment_store_not_secure",
+            "case": "AttachmentStoreNotSecure",
+            "sites": [
+                "packages/attachments/src/Internal/Pipeline/PersistAttachments.php"
+            ]
+        },
+        {
+            "value": "attachment_type_not_allowed",
+            "case": "AttachmentTypeNotAllowed",
+            "sites": [
+                "packages/attachments/src/Internal/Pipeline/ValidateAttachments.php",
+                "packages/attachments/src/Internal/Services/AttachmentService.php"
+            ]
+        },
+        {
+            "value": "attachment_owner_required",
+            "case": "AttachmentOwnerRequired",
+            "sites": [
+                "packages/attachments/src/Internal/Services/AttachmentService.php",
+                "packages/attachments/src/Internal/Persistence/EloquentAttachmentStoreRepository.php"
+            ]
+        },
+        {
+            "value": "attachment_storage_not_addressable",
+            "case": "AttachmentStorageNotAddressable",
+            "sites": [
+                "packages/attachments/src/Internal/Services/AttachmentService.php"
+            ]
+        },
+        {
+            "value": "attachment_upload_in_transaction",
+            "case": "AttachmentUploadInTransaction",
+            "sites": [
+                "packages/attachments/src/Internal/Services/AttachmentService.php"
+            ]
+        },
+        {
+            "value": "attachment_upload_expired",
+            "case": "AttachmentUploadExpired",
+            "sites": [
+                "packages/attachments/src/Internal/Services/AttachmentService.php"
+            ]
+        },
+        {
+            "value": "attachment_mime_spoofed",
+            "case": "AttachmentMimeSpoofed",
+            "sites": [
+                "packages/attachments/src/Internal/Services/AttachmentService.php"
+            ]
+        },
+        {
+            "value": "attachment_storage_key_invalid",
+            "case": "AttachmentStorageKeyInvalid",
+            "sites": [
+                "packages/attachments/src/Internal/Services/AttachmentService.php"
+            ]
+        },
+        {
+            "value": "attachment_locator_invalid",
+            "case": "AttachmentLocatorInvalid",
+            "sites": [
+                "packages/attachments/src/Internal/Drivers/FlysystemStorageDriver.php"
+            ]
+        },
+        {
+            "value": "attachment_delete_failed",
+            "case": "AttachmentDeleteFailed",
+            "sites": [
+                "packages/attachments/src/Internal/Plugin/AttachmentPurgeMember.php"
+            ]
+        },
+        {
+            "value": "attachment_not_validated",
+            "case": "AttachmentNotValidated",
+            "sites": [
+                "packages/attachments/src/Internal/Persistence/EloquentAttachmentStoreRepository.php"
+            ]
+        },
+        {
+            "value": "media_probe_failed",
+            "case": "MediaProbeFailed",
+            "sites": [
+                "packages/attachments/src/Internal/Services/AttachmentService.php"
+            ]
+        }
+    ],
+    "content_invalid_details": {
+        "prefix": "content_invalid:",
+        "static": [
+            "block_node_not_allowed:<type>",
+            "content_not_allowed:<type>",
+            "content_too_large",
+            "emoji_missing_value",
+            "extension_duplicate_instance_id",
+            "extension_invalid_data",
+            "extension_invalid_instance_id",
+            "extension_invalid_source",
+            "extension_missing_ext",
+            "extension_missing_fallback_text",
+            "extension_missing_instance_id",
+            "extension_missing_version",
+            "extension_not_registered:<slug>",
+            "extension_payload_invalid:<slug>:<detail>",
+            "extension_unknown_modified:<slug>",
+            "extension_version_outdated:<slug>:<version>",
+            "extension_version_unsupported:<slug>:<version>",
+            "inline_node_not_allowed:<type>",
+            "link_missing_href",
+            "link_protocol_not_allowed:<scheme>",
+            "max_depth_exceeded",
+            "mention_invalid_target",
+            "mention_missing_user_id",
+            "mention_unknown_actor_type",
+            "node_invalid_child",
+            "node_invalid_content",
+            "text_node_invalid_marks",
+            "text_node_mark_not_allowed",
+            "text_node_missing_text",
+            "too_many_nodes",
+            "unsupported_schema_version"
+        ],
+        "sites": [
+            "packages/core/src/Documents/Internal/Services/DocumentValidator.php",
+            "packages/core/src/Messages/Internal/Pipeline/ParseMentions.php"
+        ]
+    },
+    "examples": [
+        {
+            "value": "badge_empty",
+            "owner": "acme.badge",
+            "target": "acme.badge.empty",
+            "sites": [
+                "examples/acme-badge/src/Stages/RejectEmptyBadge.php"
+            ]
+        },
+        {
+            "value": "blocked_comment",
+            "owner": "host",
+            "target": "blocked_content",
+            "sites": [
+                "examples/laravel-comments/app/Chatom/Pipes/RejectBlankComment.php"
+            ]
+        }
+    ]
+}

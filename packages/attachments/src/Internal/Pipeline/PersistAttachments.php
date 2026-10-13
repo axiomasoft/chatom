@@ -9,6 +9,7 @@ use Chatom\Attachments\Contracts\Internal\FinalizesValidatedAttachments;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Internal\Support\StoredValue;
 use Chatom\Messages\Contracts\MessagePipeData;
+use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Pipeline\SentMessage;
 use Chatom\Operations\Pipeline\OperationContext;
@@ -38,7 +39,7 @@ final readonly class PersistAttachments implements Stage
 
         if ($items !== []) {
             if (! $this->attachments instanceof FinalizesValidatedAttachments) {
-                throw new MessageRejectedException(reason: 'attachment_store_not_secure');
+                throw new MessageRejectedException(reason: RejectionCode::AttachmentStoreNotSecure);
             }
 
             $this->attachments->finalizeForMessage(

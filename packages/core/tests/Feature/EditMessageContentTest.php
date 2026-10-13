@@ -214,7 +214,7 @@ it('rejects an invalid edit document and does not mutate the message', function 
         editService()->edit($message, EditMessageInput::forMessage($message, body: '', content: $document), editSender((string) $message->sender_id));
         $this->fail("Expected MessageRejectedException [{$reason}] for an invalid edit document.");
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe($reason);
+        expect($e->reason()->code())->toBe($reason);
     }
 
     // The message is untouched: body, content and edited_at are all as seeded.
@@ -269,7 +269,7 @@ it('rejects an oversized edit document and does not mutate the message', functio
         editService()->edit($message, EditMessageInput::forMessage($message, body: '', content: $document), editSender((string) $message->sender_id));
         $this->fail('Expected MessageRejectedException for an oversized edit document.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:content_too_large');
+        expect($e->reason()->code())->toBe('content_invalid:content_too_large');
     }
 
     $after = $message->fresh();

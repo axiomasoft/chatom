@@ -1113,11 +1113,10 @@
                 "defaultConnection": "readonly string",
                 "environment": "readonly string",
                 "stages": "readonly array",
-                "unsafePipelineReplacements": "readonly array",
                 "userModelFallback": "readonly ?string"
             },
             "methods": {
-                "__construct": "__construct(string $environment, string $defaultConnection, array $connections, ?string $userModelFallback, bool $allowUnsafe, array $stages = [], array $unsafePipelineReplacements = [], array $connectionIdentities = [], array $connectionPrefixes = [], string $appName = 'Laravel')",
+                "__construct": "__construct(string $environment, string $defaultConnection, array $connections, ?string $userModelFallback, bool $allowUnsafe, array $stages = [], array $connectionIdentities = [], array $connectionPrefixes = [], string $appName = 'Laravel')",
                 "isProduction": "isProduction(): bool",
                 "toArray": "toArray(): array"
             }
@@ -2569,6 +2568,15 @@
                 "send": "send(\\Chatom\\Messages\\Data\\SendMessage $command): \\Chatom\\Messages\\Data\\SendMessageResult"
             }
         },
+        "Chatom\\Messages\\Contracts\\RejectionReason": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "code": "code(): string"
+            }
+        },
         "Chatom\\Messages\\Contracts\\SearchDriver": {
             "kind": "interface",
             "layer": "spi",
@@ -2809,6 +2817,44 @@
                 "Deleted": "deleted"
             }
         },
+        "Chatom\\Messages\\Enums\\RejectionCode": {
+            "kind": "enum",
+            "layer": "api",
+            "since": "1.0",
+            "implements": [
+                "Chatom\\Messages\\Contracts\\RejectionReason"
+            ],
+            "cases": {
+                "Muted": "muted",
+                "NotAllowed": "not_allowed",
+                "EmptyMessage": "empty_message",
+                "ReplyToInvalid": "reply_to_invalid",
+                "ThreadsDisabled": "threads_disabled",
+                "ParentInvalid": "parent_invalid",
+                "BlockedContent": "blocked_content",
+                "MessageTooLong": "message_too_long",
+                "ContentInvalid": "content_invalid",
+                "PurgeBlocked": "purge_blocked",
+                "TooManyLinks": "too_many_links",
+                "TooManyMentions": "too_many_mentions",
+                "AttachmentPurgeBlocked": "attachment_purge_blocked",
+                "AttachmentStoreNotSecure": "attachment_store_not_secure",
+                "AttachmentTypeNotAllowed": "attachment_type_not_allowed",
+                "AttachmentOwnerRequired": "attachment_owner_required",
+                "AttachmentStorageNotAddressable": "attachment_storage_not_addressable",
+                "AttachmentUploadInTransaction": "attachment_upload_in_transaction",
+                "AttachmentUploadExpired": "attachment_upload_expired",
+                "AttachmentMimeSpoofed": "attachment_mime_spoofed",
+                "AttachmentStorageKeyInvalid": "attachment_storage_key_invalid",
+                "AttachmentLocatorInvalid": "attachment_locator_invalid",
+                "AttachmentDeleteFailed": "attachment_delete_failed",
+                "AttachmentNotValidated": "attachment_not_validated",
+                "MediaProbeFailed": "media_probe_failed"
+            },
+            "methods": {
+                "code": "code(): string"
+            }
+        },
         "Chatom\\Messages\\Events\\MessageDeleted": {
             "kind": "class",
             "layer": "api",
@@ -2889,8 +2935,8 @@
                 "Throwable"
             ],
             "methods": {
-                "__construct": "__construct(string $reason, string $message = '')",
-                "reason": "reason(): string"
+                "__construct": "__construct(\\Chatom\\Messages\\Contracts\\RejectionReason $reason, string $message = '')",
+                "reason": "reason(): \\Chatom\\Messages\\Contracts\\RejectionReason"
             }
         },
         "Chatom\\Messages\\Exceptions\\MessageTransitionException": {

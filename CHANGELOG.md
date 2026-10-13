@@ -151,6 +151,16 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   space feature a component reads in `appliesTo()`. The steps of an installed module that is not enabled show as
   `installed-inactive` in `chatom:schema:status`, are never dropped, and fail with `SchemaStateException::componentUnavailable()`
   when run. `PackageTestCase` lists the modules of its providers in `chatom.modules`.
+- **core, attachments, forum, webhooks, testkit:** **Breaking:** message rejections are typed.
+  `new MessageRejectedException(RejectionReason $reason, string $message = '')` replaces the free string and `reason()` returns
+  the `Chatom\Messages\Contracts\RejectionReason`; read the machine string with `reason()->code()`. The core reasons are the
+  cases of `Chatom\Messages\Enums\RejectionCode`, spelled exactly as before (the `reason` of a `422 message_rejected` body is
+  unchanged, `content_invalid:<detail>` included). A plugin declares its own string-backed enum implementing `RejectionReason`
+  whose codes start with its plugin id (`acme.badge.empty`); a code without the prefix of an enabled plugin, or one equal to a
+  core reason, is a `PipelineViolationException` (`REJECTION_REASON_UNREGISTERED`) in a stage and a `500 internal_error`
+  elsewhere, never a rejection.
+- **core:** **Breaking:** `CompileContext::$unsafePipelineReplacements` is removed (chatom's own test overrides are an internal
+  compile input), and `OutboxWriter::completeLocked()` is `@internal` (the core outbox relay calls it).
 
 ### Security
 

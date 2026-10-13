@@ -1247,6 +1247,44 @@ Enum cases:
 - `Error = 'error'`
 - `Deleted = 'deleted'`
 
+### `Chatom\Messages\Enums\RejectionCode` <Badge text="since 1.0" />
+
+enum
+
+Implements `Chatom\Messages\Contracts\RejectionReason`.
+
+Methods:
+
+- `code(): string`
+
+Enum cases:
+
+- `Muted = 'muted'`
+- `NotAllowed = 'not_allowed'`
+- `EmptyMessage = 'empty_message'`
+- `ReplyToInvalid = 'reply_to_invalid'`
+- `ThreadsDisabled = 'threads_disabled'`
+- `ParentInvalid = 'parent_invalid'`
+- `BlockedContent = 'blocked_content'`
+- `MessageTooLong = 'message_too_long'`
+- `ContentInvalid = 'content_invalid'`
+- `PurgeBlocked = 'purge_blocked'`
+- `TooManyLinks = 'too_many_links'`
+- `TooManyMentions = 'too_many_mentions'`
+- `AttachmentPurgeBlocked = 'attachment_purge_blocked'`
+- `AttachmentStoreNotSecure = 'attachment_store_not_secure'`
+- `AttachmentTypeNotAllowed = 'attachment_type_not_allowed'`
+- `AttachmentOwnerRequired = 'attachment_owner_required'`
+- `AttachmentStorageNotAddressable = 'attachment_storage_not_addressable'`
+- `AttachmentUploadInTransaction = 'attachment_upload_in_transaction'`
+- `AttachmentUploadExpired = 'attachment_upload_expired'`
+- `AttachmentMimeSpoofed = 'attachment_mime_spoofed'`
+- `AttachmentStorageKeyInvalid = 'attachment_storage_key_invalid'`
+- `AttachmentLocatorInvalid = 'attachment_locator_invalid'`
+- `AttachmentDeleteFailed = 'attachment_delete_failed'`
+- `AttachmentNotValidated = 'attachment_not_validated'`
+- `MediaProbeFailed = 'media_probe_failed'`
+
 ### `Chatom\Messages\Events\MessageDeleted` <Badge text="since 1.0" />
 
 final readonly class
@@ -1311,8 +1349,8 @@ Implements `Stringable`, `Throwable`.
 
 Methods:
 
-- `__construct(string $reason, string $message = '')`
-- `reason(): string`
+- `__construct(\Chatom\Messages\Contracts\RejectionReason $reason, string $message = '')`
+- `reason(): \Chatom\Messages\Contracts\RejectionReason`
 
 ### `Chatom\Messages\Exceptions\MessageTransitionException` <Badge text="since 1.0" />
 
@@ -2564,6 +2602,14 @@ Methods:
 - `blocksPurge(\Chatom\Spaces\Space $space, string $messageId): bool`
 - `purge(\Chatom\Spaces\Space $space, \Chatom\Messages\Models\Message $message): void`
 
+### `Chatom\Messages\Contracts\RejectionReason` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `code(): string`
+
 ### `Chatom\Messages\Contracts\SearchDriver` <Badge text="since 1.0" />
 
 interface
@@ -3315,12 +3361,11 @@ Properties:
 - `readonly string $defaultConnection`
 - `readonly string $environment`
 - `readonly array $stages`
-- `readonly array $unsafePipelineReplacements`
 - `readonly ?string $userModelFallback`
 
 Methods:
 
-- `__construct(string $environment, string $defaultConnection, array $connections, ?string $userModelFallback, bool $allowUnsafe, array $stages = [], array $unsafePipelineReplacements = [], array $connectionIdentities = [], array $connectionPrefixes = [], string $appName = 'Laravel')`
+- `__construct(string $environment, string $defaultConnection, array $connections, ?string $userModelFallback, bool $allowUnsafe, array $stages = [], array $connectionIdentities = [], array $connectionPrefixes = [], string $appName = 'Laravel')`
 - `isProduction(): bool`
 - `toArray(): array`
 

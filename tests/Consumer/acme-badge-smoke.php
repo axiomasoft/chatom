@@ -175,7 +175,7 @@ try {
 
         throw new RuntimeException('Empty badge was accepted.');
     } catch (MessageRejectedException $exception) {
-        badgeCheck($exception->reason() === 'badge_empty', 'Wrong empty badge rejection reason.');
+        badgeCheck($exception->reason()->code() === 'acme.badge.empty', 'Wrong empty badge rejection reason.');
     }
     badgeCheck($db->table($space->table('messages'))->count() === $before && $awarded === [], 'Rejected badge or upgrade produced events.');
 

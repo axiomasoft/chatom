@@ -7,6 +7,7 @@ namespace Chatom\Documents\Data;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Attributes\Api;
 use Chatom\Errors\Exceptions\InvalidCommandException;
+use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 
 /**
@@ -50,7 +51,7 @@ final readonly class MessageDocument
     {
         if (($document['type'] ?? null) !== 'doc') {
             throw new MessageRejectedException(
-                reason: 'content_invalid',
+                reason: RejectionCode::ContentInvalid,
                 message: 'A chatom document must have a top-level type of "doc".',
             );
         }

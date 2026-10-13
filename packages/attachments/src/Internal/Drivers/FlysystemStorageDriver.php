@@ -6,6 +6,7 @@ namespace Chatom\Attachments\Internal\Drivers;
 
 use Carbon\CarbonImmutable;
 use Chatom\Attachments\Internal\Settings\AttachmentSettings;
+use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Storage\Contracts\AddressableStorageDriver;
 use Illuminate\Filesystem\FilesystemAdapter;
@@ -69,7 +70,7 @@ final readonly class FlysystemStorageDriver implements AddressableStorageDriver
         $path = $this->pathFromLocator($url);
 
         if ($path === null) {
-            throw new MessageRejectedException(reason: 'attachment_locator_invalid');
+            throw new MessageRejectedException(reason: RejectionCode::AttachmentLocatorInvalid);
         }
 
         if (! $disk->providesTemporaryUrls()) {

@@ -6,6 +6,7 @@ use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Internal\Views\MemberViewMapper;
+use Chatom\Messages\Internal\Services\RejectionReasons;
 use Chatom\Operations\Internal\Contracts\OperationTransactions;
 use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptGate;
 use Chatom\Operations\Internal\Pipeline\Contracts\StageResolver;
@@ -80,6 +81,7 @@ it('AuthorizationMatrix detects authorization removed from each gated operation'
             transactions: $app->make(OperationTransactions::class),
             receipts: $app->make(ReceiptGate::class),
             observer: $app->make(SignalsOperationObserver::class),
+            reasons: $app->make(RejectionReasons::class),
         ));
     }
     $beforeMutation = $fixture->snapshot();

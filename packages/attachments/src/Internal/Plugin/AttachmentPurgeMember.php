@@ -9,6 +9,7 @@ use Chatom\Attachments\Internal\Support\StoredValue;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\ChatManager;
 use Chatom\Messages\Contracts\MessagePurgeMember;
+use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Contracts\SpaceTransactions;
@@ -41,7 +42,7 @@ final class AttachmentPurgeMember implements MessagePurgeMember
             // would read the default space's attachments table instead. A leftover attachment table from an earlier
             // install must retain its rows and bytes until a model of the space is available to purge them.
             if ($connection->table($table)->where('message_id', StoredValue::string($message->getKey()))->exists()) {
-                throw new MessageRejectedException(reason: 'attachment_purge_blocked');
+                throw new MessageRejectedException(reason: RejectionCode::AttachmentPurgeBlocked);
             }
 
             return;
@@ -58,7 +59,7 @@ final class AttachmentPurgeMember implements MessagePurgeMember
                     $driver = resolve(ChatManager::class)->storageDriver($name);
 
                     if (! $driver->delete($locator)) {
-                        throw new MessageRejectedException(reason: 'attachment_delete_failed');
+                        throw new MessageRejectedException(reason: RejectionCode::AttachmentDeleteFailed);
                     }
                 }
             }

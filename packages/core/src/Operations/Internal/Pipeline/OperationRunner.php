@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Internal\Pipeline;
 
+use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Messages\Internal\Services\RejectionReasons;
 use Chatom\Operations\Contracts\ReceiptPolicy as PublicReceiptPolicy;
 use Chatom\Operations\Internal\Contracts\OperationTransactions;
 use Chatom\Operations\Internal\Pipeline\Contracts\OperationObserver;
@@ -35,6 +37,7 @@ final readonly class OperationRunner
         private OperationTransactions $transactions,
         private ?ReceiptGate $receipts,
         private OperationObserver $observer,
+        private RejectionReasons $reasons,
         /** @var (Closure(Closure(): mixed): mixed)|null runs Reauthorize with every seat read current (SenderAuthorization::current) */
         private ?Closure $currentReads = null,
     ) {}
@@ -155,7 +158,10 @@ final readonly class OperationRunner
                 $this->transactions->rollBackTo($connection, $level);
             }
 
-            throw $exception;
+            // A reason no enabled plugin owns is the stage author's error, not a rejection the caller can act on.
+            $problem = $exception instanceof MessageRejectedException ? $this->reasons->problem($exception->reason()) : null;
+
+            throw $problem === null ? $exception : $operation->violation($problem);
         }
     }
 

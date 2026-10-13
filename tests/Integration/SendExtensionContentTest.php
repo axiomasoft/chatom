@@ -230,7 +230,7 @@ it('rolls back the whole send when a registered extension payload is invalid', f
         ));
         $this->fail('Expected MessageRejectedException for an invalid extension payload.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:extension_payload_invalid:chatom.link-card:url')
+        expect($e->reason()->code())->toBe('content_invalid:extension_payload_invalid:chatom.link-card:url')
             ->and(Message::query()->count())->toBe(0);
     }
 });
@@ -267,7 +267,7 @@ it('rolls back the whole send when a link-card imageUrl is a javascript: uri', f
         ));
         $this->fail('Expected MessageRejectedException for a javascript: imageUrl.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:extension_payload_invalid:chatom.link-card:imageUrl')
+        expect($e->reason()->code())->toBe('content_invalid:extension_payload_invalid:chatom.link-card:imageUrl')
             ->and(Message::query()->count())->toBe(0);
     }
 });
@@ -304,7 +304,7 @@ it('rolls back the whole send when the message-document is nested past max_depth
         ));
         $this->fail('Expected MessageRejectedException for an over-depth document.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:max_depth_exceeded')
+        expect($e->reason()->code())->toBe('content_invalid:max_depth_exceeded')
             ->and(Message::query()->count())->toBe(0);
     }
 });

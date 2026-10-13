@@ -8,6 +8,7 @@ use Chatom\Channels\Exceptions\InvalidChannelTypeException;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
 use Chatom\Members\Exceptions\NotAMemberException;
+use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Exceptions\MessageTransitionException;
@@ -18,16 +19,16 @@ use Chatom\Operations\Exceptions\ReceiptConflictException;
 use Chatom\Spaces\Exceptions\UnknownSpaceException;
 
 it('exposes the machine-readable reason on MessageRejectedException', function (): void {
-    $exception = new MessageRejectedException(reason: 'blocked_by_pipe');
+    $exception = new MessageRejectedException(reason: RejectionCode::BlockedContent);
 
-    expect($exception->reason())->toBe('blocked_by_pipe')
-        ->and($exception->getMessage())->toBe('blocked_by_pipe');
+    expect($exception->reason())->toBe(RejectionCode::BlockedContent)
+        ->and($exception->getMessage())->toBe('blocked_content');
 });
 
 it('prefers an explicit message over the reason on MessageRejectedException', function (): void {
-    $exception = new MessageRejectedException(reason: 'blocked_by_pipe', message: 'Pipe rejected the message.');
+    $exception = new MessageRejectedException(reason: RejectionCode::BlockedContent, message: 'Pipe rejected the message.');
 
-    expect($exception->reason())->toBe('blocked_by_pipe')
+    expect($exception->reason()->code())->toBe('blocked_content')
         ->and($exception->getMessage())->toBe('Pipe rejected the message.');
 });
 
@@ -73,7 +74,7 @@ it('is a ChatomException for every domain exception', function (string $class): 
 ]);
 
 it('makes the carrier exceptions ChatomException instances too', function (): void {
-    expect(new MessageRejectedException(reason: 'x'))->toBeInstanceOf(ChatomException::class)
+    expect(new MessageRejectedException(reason: RejectionCode::Muted))->toBeInstanceOf(ChatomException::class)
         ->and(new RateLimitExceededException(retryAfter: 1))->toBeInstanceOf(ChatomException::class)
         ->and(new AttachmentTooLargeException(maxBytes: 1, actualBytes: 2))->toBeInstanceOf(ChatomException::class);
 });

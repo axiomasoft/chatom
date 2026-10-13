@@ -69,7 +69,7 @@ abstract class NodeContractTestCase extends PackageTestCase
                 $validator->validate($this->document($data));
                 self::fail('Invalid payload was accepted.');
             } catch (MessageRejectedException $exception) {
-                self::assertSame($reason, $exception->reason());
+                self::assertSame($reason, $exception->reason()->code());
             }
         }
     }

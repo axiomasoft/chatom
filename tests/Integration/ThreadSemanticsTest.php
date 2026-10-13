@@ -99,7 +99,7 @@ function threadRejection(Closure $send): string
     try {
         $send();
     } catch (MessageRejectedException $exception) {
-        return $exception->reason();
+        return $exception->reason()->code();
     }
 
     throw new RuntimeException('Expected the send to be rejected.');

@@ -43,7 +43,7 @@ final class BadgeStageTest extends StageContractTestCase
         $context = $this->badgeContext('   ', 2);
         $context->expects(self::never())->method('put');
         $this->expectException(MessageRejectedException::class);
-        $this->expectExceptionMessage('badge_empty');
+        $this->expectExceptionMessage('acme.badge.empty');
         (new RejectEmptyBadge)->handle($context);
     }
 

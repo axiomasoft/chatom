@@ -65,7 +65,7 @@ it('rejects an extension node whose slug is not registered', function (): void {
 
         throw new RuntimeException('Expected a rejection for an unregistered extension slug.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:extension_not_registered:totally.unregistered-slug');
+        expect($e->reason()->code())->toBe('content_invalid:extension_not_registered:totally.unregistered-slug');
     }
 });
 
@@ -90,7 +90,7 @@ it('rejects a registered chatom.link-card whose data is missing the required url
 
         throw new RuntimeException('Expected a payload rejection for a url-less link card.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:extension_payload_invalid:chatom.link-card:url');
+        expect($e->reason()->code())->toBe('content_invalid:extension_payload_invalid:chatom.link-card:url');
     }
 });
 
@@ -114,7 +114,7 @@ it('rejects a registered chatom.link-card whose imageUrl is a javascript: uri', 
 
         throw new RuntimeException('Expected a payload rejection for a javascript: imageUrl.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:extension_payload_invalid:chatom.link-card:imageUrl');
+        expect($e->reason()->code())->toBe('content_invalid:extension_payload_invalid:chatom.link-card:imageUrl');
     }
 });
 
@@ -234,7 +234,7 @@ it('rejects a document nested beyond messages.max_depth', function (): void {
 
         throw new RuntimeException('Expected a rejection for an over-depth document.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:max_depth_exceeded');
+        expect($e->reason()->code())->toBe('content_invalid:max_depth_exceeded');
     }
 });
 
@@ -301,7 +301,7 @@ it('rejects a document carrying two extension nodes that share one instanceId at
 
         throw new RuntimeException('Expected a rejection for a duplicate instanceId at root level.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:extension_duplicate_instance_id');
+        expect($e->reason()->code())->toBe('content_invalid:extension_duplicate_instance_id');
     }
 });
 
@@ -348,7 +348,7 @@ it('rejects a duplicate instanceId when the second node is nested inside a link 
 
         throw new RuntimeException('Expected a rejection for a duplicate instanceId nested under a link.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:extension_duplicate_instance_id');
+        expect($e->reason()->code())->toBe('content_invalid:extension_duplicate_instance_id');
     }
 });
 
@@ -403,7 +403,7 @@ it('rejects an extension node whose instanceId exceeds 128 chars', function (): 
 
         throw new RuntimeException('Expected a rejection for an over-long instanceId.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:extension_invalid_instance_id');
+        expect($e->reason()->code())->toBe('content_invalid:extension_invalid_instance_id');
     }
 });
 
@@ -427,7 +427,7 @@ it('rejects an extension node whose instanceId carries an out-of-charset charact
 
         throw new RuntimeException("Expected a rejection for an out-of-charset instanceId [{$instanceId}].");
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:extension_invalid_instance_id');
+        expect($e->reason()->code())->toBe('content_invalid:extension_invalid_instance_id');
     }
 })->with([
     'space' => ['inst 1'],
@@ -467,7 +467,7 @@ it('still yields the distinct missing-instance-id reason for an empty or absent 
 
         throw new RuntimeException('Expected the missing-instance-id rejection.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:extension_missing_instance_id');
+        expect($e->reason()->code())->toBe('content_invalid:extension_missing_instance_id');
     }
 })->with([
     'empty string' => [['instanceId' => '']],

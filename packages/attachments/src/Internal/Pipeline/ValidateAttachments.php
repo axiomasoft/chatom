@@ -10,6 +10,7 @@ use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
 use Chatom\Attachments\Internal\Settings\AttachmentSettings;
 use Chatom\Capabilities\Contracts\Capabilities;
 use Chatom\Messages\Contracts\MessagePipeData;
+use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
@@ -54,7 +55,7 @@ final readonly class ValidateAttachments implements Stage
         $allowed = $this->settings->allowedTypesFor($space->settingValue('attachments.allowed_types'), $space->getId());
 
         if ($allowed !== [] && ! in_array($attachment->type->value, $allowed, strict: true)) {
-            throw new MessageRejectedException(reason: 'attachment_type_not_allowed');
+            throw new MessageRejectedException(reason: RejectionCode::AttachmentTypeNotAllowed);
         }
 
         $maxBytes = $this->maxBytes(type: $attachment->type->value, space: $space);

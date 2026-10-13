@@ -24,6 +24,7 @@ use Chatom\Operations\Internal\Pipeline\PipelineCompiler;
 use Chatom\Operations\Internal\Services\FingerprintVersions;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
+use Chatom\Operations\Pipeline\Stage;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\Internal\CompiledPluginGraph;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
@@ -51,8 +52,9 @@ final class ConfigurationCompiler
      * Build stage 2 registries from compiled sections, without opening a database.
      *
      * @param  list<SchemaComponent>  $components
+     * @param  array<string, class-string<Stage>>  $unsafeReplacements  "operation:core.stage" => handler; chatom's own tests only
      */
-    public static function build(CompiledSections $sections, CompileContext $context, array $components = [], CompiledPluginGraph $plugins = new CompiledPluginGraph): RuntimeDefinitions
+    public static function build(CompiledSections $sections, CompileContext $context, array $components = [], CompiledPluginGraph $plugins = new CompiledPluginGraph, array $unsafeReplacements = []): RuntimeDefinitions
     {
         FingerprintVersions::assertSupported(FingerprintVersions::CURRENT);
         $sections = self::withPluginContributions($sections, $plugins);
@@ -97,7 +99,7 @@ final class ConfigurationCompiler
                 ...array_map(static fn (Capability $capability): string => $capability->value, Capability::cases()),
                 ...$plugins->capabilityIds(),
             ])),
-            unsafeReplacements: $context->unsafePipelineReplacements,
+            unsafeReplacements: $unsafeReplacements,
             stageOwners: $plugins->stageOwners,
         );
 

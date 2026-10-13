@@ -268,7 +268,7 @@ it('rejects a normalization that injects an invalid node after the early content
         barrierSend($channel, 'clean');
         test()->fail('The injected node was persisted.');
     } catch (MessageRejectedException $exception) {
-        expect($exception->reason())->toBe('content_invalid:link_protocol_not_allowed:javascript');
+        expect($exception->reason()->code())->toBe('content_invalid:link_protocol_not_allowed:javascript');
     }
 
     expect(barrierWrites())->toBe(['messages' => 0, 'outbox' => 0]);
@@ -290,7 +290,7 @@ it('rejects a normalization that introduces a mention of an unregistered actor t
         barrierSend($channel, 'clean');
         test()->fail('The unregistered mention was persisted.');
     } catch (MessageRejectedException $exception) {
-        expect($exception->reason())->toBe('content_invalid:mention_unknown_actor_type');
+        expect($exception->reason()->code())->toBe('content_invalid:mention_unknown_actor_type');
     }
 
     expect(barrierWrites())->toBe(['messages' => 0, 'outbox' => 0]);
@@ -332,7 +332,7 @@ it('rejects a parent or reply target swapped to another channel after the early 
         barrierSend($channel, 'reply', parent: (string) $root->getKey(), replyTo: (string) $root->getKey());
         test()->fail('The swapped reference was persisted.');
     } catch (MessageRejectedException $exception) {
-        expect($exception->reason())->toBe($reason);
+        expect($exception->reason()->code())->toBe($reason);
     }
 
     expect(barrierWrites())->toBe($before);

@@ -16,6 +16,7 @@ use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Events\MessageDeleted;
 use Chatom\Messages\Events\MessageEdited;
 use Chatom\Messages\Events\MessageSent;
@@ -253,7 +254,7 @@ it('rejects a member whose role is not granted send_message', function (): void 
         messageService()->send($data);
         $this->fail('Expected MessageRejectedException for a member without the send_message grant.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('not_allowed')
+        expect($e->reason()->code())->toBe('not_allowed')
             ->and(Message::query()->count())->toBe(0);
     }
 });
@@ -274,7 +275,7 @@ it('rejects a muted member', function (): void {
         messageService()->send($data);
         $this->fail('Expected MessageRejectedException for a muted member.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('muted')
+        expect($e->reason()->code())->toBe('muted')
             ->and(Message::query()->count())->toBe(0);
     }
 });
@@ -398,7 +399,7 @@ it('rejects the send when a contributed validation stage refuses it', function (
     } catch (MessageRejectedException $e) {
         // Actual behaviour: the veto throws AND nothing is persisted (the veto
         // is checked before the pipeline runs).
-        expect($e->reason())->toBe('cancelled')
+        expect($e->reason())->toBe(RejectionCode::BlockedContent)
             ->and(Message::query()->count())->toBe(0);
     }
 });
@@ -601,7 +602,7 @@ final class RejectSendStage implements Stage
 {
     public function handle(OperationContext $context): void
     {
-        throw new MessageRejectedException(reason: 'cancelled');
+        throw new MessageRejectedException(reason: RejectionCode::BlockedContent);
     }
 }
 

@@ -136,7 +136,7 @@ function rejectionOf(Closure $action): string
     try {
         $action();
     } catch (MessageRejectedException $exception) {
-        return $exception->reason();
+        return $exception->reason()->code();
     }
 
     return 'accepted';

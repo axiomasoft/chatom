@@ -165,7 +165,7 @@ it('rejects an unknown block node type', function (): void {
 
         throw new RuntimeException('Expected a rejection for an unknown block node.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:block_node_not_allowed:heading');
+        expect($e->reason()->code())->toBe('content_invalid:block_node_not_allowed:heading');
     }
 });
 
@@ -177,7 +177,7 @@ it('rejects an unknown inline node type', function (): void {
 
         throw new RuntimeException('Expected a rejection for an unknown inline node.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:inline_node_not_allowed:image');
+        expect($e->reason()->code())->toBe('content_invalid:inline_node_not_allowed:image');
     }
 });
 
@@ -191,7 +191,7 @@ it('rejects a link with a disallowed protocol', function (): void {
 
         throw new RuntimeException('Expected a rejection for a javascript: link.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:link_protocol_not_allowed:javascript');
+        expect($e->reason()->code())->toBe('content_invalid:link_protocol_not_allowed:javascript');
     }
 });
 
@@ -205,7 +205,7 @@ it('rejects a text node mark outside bold|italic|code', function (): void {
 
         throw new RuntimeException('Expected a rejection for a disallowed mark.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:text_node_mark_not_allowed');
+        expect($e->reason()->code())->toBe('content_invalid:text_node_mark_not_allowed');
     }
 });
 
@@ -217,7 +217,7 @@ it('rejects a text node missing its text string', function (): void {
 
         throw new RuntimeException('Expected a rejection for a textless text node.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:text_node_missing_text');
+        expect($e->reason()->code())->toBe('content_invalid:text_node_missing_text');
     }
 });
 
@@ -229,7 +229,7 @@ it('rejects a mention node missing its userId', function (): void {
 
         throw new RuntimeException('Expected a rejection for a userId-less mention.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:mention_missing_user_id');
+        expect($e->reason()->code())->toBe('content_invalid:mention_missing_user_id');
     }
 });
 
@@ -241,7 +241,7 @@ it('rejects an emoji node carrying neither emoji nor shortcode', function (): vo
 
         throw new RuntimeException('Expected a rejection for a valueless emoji.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:emoji_missing_value');
+        expect($e->reason()->code())->toBe('content_invalid:emoji_missing_value');
     }
 });
 
@@ -253,7 +253,7 @@ it('rejects an extension node missing its ext slug', function (): void {
 
         throw new RuntimeException('Expected a rejection for a slug-less extension.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:extension_missing_ext');
+        expect($e->reason()->code())->toBe('content_invalid:extension_missing_ext');
     }
 });
 
@@ -265,7 +265,7 @@ it('rejects an extension node missing its instanceId', function (): void {
 
         throw new RuntimeException('Expected a rejection for an instanceId-less extension.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:extension_missing_instance_id');
+        expect($e->reason()->code())->toBe('content_invalid:extension_missing_instance_id');
     }
 });
 
@@ -277,7 +277,7 @@ it('rejects an extension node missing an integer version', function (): void {
 
         throw new RuntimeException('Expected a rejection for a versionless extension.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:extension_missing_version');
+        expect($e->reason()->code())->toBe('content_invalid:extension_missing_version');
     }
 });
 
@@ -289,7 +289,7 @@ it('rejects an extension node missing its fallbackText', function (): void {
 
         throw new RuntimeException('Expected a rejection for a fallbackText-less extension.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:extension_missing_fallback_text');
+        expect($e->reason()->code())->toBe('content_invalid:extension_missing_fallback_text');
     }
 });
 
@@ -310,7 +310,7 @@ it('rejects a malformed extension node whose data is not an object', function ()
 
         throw new RuntimeException('Expected a rejection for a non-object extension data.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:extension_invalid_data');
+        expect($e->reason()->code())->toBe('content_invalid:extension_invalid_data');
     }
 });
 
@@ -320,7 +320,7 @@ it('rejects a document whose schemaVersion is from the future', function (): voi
 
         throw new RuntimeException('Expected a rejection for an unsupported schemaVersion.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:unsupported_schema_version');
+        expect($e->reason()->code())->toBe('content_invalid:unsupported_schema_version');
     }
 });
 
@@ -330,7 +330,7 @@ it('rejects a node whose content is not a list', function (): void {
 
         throw new RuntimeException('Expected a rejection for a non-list content.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:node_invalid_content');
+        expect($e->reason()->code())->toBe('content_invalid:node_invalid_content');
     }
 });
 
@@ -358,7 +358,7 @@ it('rejects an unknown node nested inside a link content array', function (): vo
 
         throw new RuntimeException('Expected a rejection for an unknown node nested under a link.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:inline_node_not_allowed:evilNode');
+        expect($e->reason()->code())->toBe('content_invalid:inline_node_not_allowed:evilNode');
     }
 });
 
@@ -381,7 +381,7 @@ it('rejects a javascript: link nested inside a link content array', function ():
 
         throw new RuntimeException('Expected a rejection for a nested javascript: link.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:link_protocol_not_allowed:javascript');
+        expect($e->reason()->code())->toBe('content_invalid:link_protocol_not_allowed:javascript');
     }
 });
 
@@ -415,7 +415,7 @@ it('rejects a content array on a leaf/atom inline node', function (string $type,
 
         throw new RuntimeException("Expected a rejection for a content array on a [{$type}] node.");
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe("content_invalid:content_not_allowed:{$type}");
+        expect($e->reason()->code())->toBe("content_invalid:content_not_allowed:{$type}");
     }
 })->with([
     'text' => ['text', ['text' => 'hi']],
@@ -452,7 +452,7 @@ it('rejects a document exceeding the configured node ceiling', function (): void
 
         throw new RuntimeException('Expected a rejection for too many nodes.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:too_many_nodes');
+        expect($e->reason()->code())->toBe('content_invalid:too_many_nodes');
     }
 });
 
@@ -472,7 +472,7 @@ it('rejects a document whose serialized size exceeds the byte ceiling', function
 
         throw new RuntimeException('Expected a rejection for an oversized document.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:content_too_large');
+        expect($e->reason()->code())->toBe('content_invalid:content_too_large');
     }
 });
 
@@ -495,7 +495,7 @@ it('rejects an oversized document on SIZE before walking node types', function (
 
         throw new RuntimeException('Expected a size rejection ahead of the node-type walk.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:content_too_large');
+        expect($e->reason()->code())->toBe('content_invalid:content_too_large');
     }
 });
 

@@ -30,7 +30,7 @@ final class RejectEmptyBadge implements Stage
             $title = (new BadgeCodec)->decode($data)->title;
 
             if (trim($title) === '') {
-                throw new MessageRejectedException(reason: 'badge_empty');
+                throw new MessageRejectedException(reason: BadgeRejection::Empty);
             }
             $titles[$attrs['instanceId']] = $title;
         }

@@ -90,12 +90,14 @@ use Chatom\Messages\Internal\Contracts\RecoveryReader;
 use Chatom\Messages\Internal\Persistence\EloquentMessageRepository;
 use Chatom\Messages\Internal\Persistence\EloquentRecoveryReader;
 use Chatom\Messages\Internal\Services\MessagesApi;
+use Chatom\Messages\Internal\Services\RejectionReasons;
 use Chatom\Messages\Internal\Services\RepositoryMessageLookup;
 use Chatom\Messages\Internal\Services\RepositoryMessageTransitions;
 use Chatom\Messages\Internal\Views\FilelessMessages;
 use Chatom\Messages\Models\Message;
 use Chatom\Notifications\Contracts\PushDriver;
 use Chatom\Operations\Contracts\Operations;
+use Chatom\Operations\Exceptions\PipelineViolationException;
 use Chatom\Operations\Internal\Console\PipelinesCommand;
 use Chatom\Operations\Internal\Contracts\IdempotencyReceiptStore;
 use Chatom\Operations\Internal\Contracts\OperationTransactions;
@@ -304,8 +306,14 @@ final class ChatomServiceProvider extends ServiceProvider
             transactions: $app->make(OperationTransactions::class),
             receipts: $app->make(ReceiptGate::class),
             observer: $app->make(SignalsOperationObserver::class),
+            reasons: $app->make(RejectionReasons::class),
             currentReads: self::currentReads($app),
         ));
+
+        $this->app->bind(
+            RejectionReasons::class,
+            static fn (Application $app): RejectionReasons => new RejectionReasons($app->make(RuntimeDefinitions::class)->plugins->order),
+        );
 
         // Driver factories and resolved instances belong to the current request or job.
         $this->app->scoped(
@@ -672,7 +680,18 @@ final class ChatomServiceProvider extends ServiceProvider
      */
     private static function renderChatomException(ChatomException $exception, Request $request): JsonResponse
     {
-        $extra = $exception instanceof MessageRejectedException ? ['reason' => $exception->reason()] : [];
+        if ($exception instanceof MessageRejectedException) {
+            $problem = app(RejectionReasons::class)->problem($exception->reason());
+
+            if ($problem !== null) {
+                // An unowned reason never reaches the wire: report it and answer like any other server fault.
+                report(PipelineViolationException::because('-', '-', $problem));
+
+                return Problem::json(ErrorCode::InternalError->value, 500, 'An internal error occurred.', [], $request);
+            }
+        }
+
+        $extra = $exception instanceof MessageRejectedException ? ['reason' => $exception->reason()->code()] : [];
         $headers = $exception instanceof RateLimitExceededException ? ['Retry-After' => (string) $exception->retryAfter()] : [];
 
         $status = ErrorStatus::http($exception->category());

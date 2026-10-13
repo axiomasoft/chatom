@@ -9,6 +9,7 @@ use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Messages\Enums\DeleteScope;
+use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Exceptions\MessageTransitionException;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
@@ -156,7 +157,7 @@ final readonly class MessageService
             // Every member vetoes before any member removes irreversible data (stored blobs).
             foreach ($members as $member) {
                 if ($member->blocksPurge($space, $messageId)) {
-                    throw new MessageRejectedException(reason: 'purge_blocked');
+                    throw new MessageRejectedException(reason: RejectionCode::PurgeBlocked);
                 }
             }
 

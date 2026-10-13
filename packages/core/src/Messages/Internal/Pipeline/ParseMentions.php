@@ -8,6 +8,7 @@ use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Exceptions\UnknownActorTypeException;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Messages\Internal\Data\ContentRejection;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
@@ -32,7 +33,7 @@ final readonly class ParseMentions implements Stage
                 $this->actors->kindOf($mention);
             } catch (UnknownActorTypeException) {
                 throw new MessageRejectedException(
-                    reason: 'content_invalid:mention_unknown_actor_type',
+                    reason: new ContentRejection('mention_unknown_actor_type'),
                     message: "A mention node names actor type [{$mention->type}], which no actor provider owns.",
                 );
             }

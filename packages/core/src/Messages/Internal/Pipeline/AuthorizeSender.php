@@ -11,6 +11,7 @@ use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Operations\Pipeline\OperationContext;
@@ -53,11 +54,11 @@ final readonly class AuthorizeSender implements Stage
         }
 
         if ($this->authorization->isMuted($member)) {
-            throw new MessageRejectedException(reason: 'muted');
+            throw new MessageRejectedException(reason: RejectionCode::Muted);
         }
 
         if (! $this->authorization->allows(member: $member, action: ChannelAction::SendMessage, channelType: $channelType)) {
-            throw new MessageRejectedException(reason: 'not_allowed');
+            throw new MessageRejectedException(reason: RejectionCode::NotAllowed);
         }
     }
 }

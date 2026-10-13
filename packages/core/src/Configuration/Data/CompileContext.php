@@ -6,7 +6,6 @@ namespace Chatom\Configuration\Data;
 
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
-use Chatom\Operations\Pipeline\Stage;
 use Chatom\Operations\Pipeline\StageDefinition;
 
 /**
@@ -19,7 +18,6 @@ final readonly class CompileContext
     /**
      * @param  list<string>  $connections  names of the declared database connections
      * @param  list<StageDefinition>  $stages
-     * @param  array<string, class-string<Stage>>  $unsafePipelineReplacements
      * @param  array<string, string>  $connectionIdentities  name => ConnectionIdentity::of()
      * @param  array<string, string>  $connectionPrefixes  name => connection `prefix` ('' when unset)
      */
@@ -30,7 +28,6 @@ final readonly class CompileContext
         public ?string $userModelFallback,
         public bool $allowUnsafe,
         public array $stages = [],
-        public array $unsafePipelineReplacements = [],
         public array $connectionIdentities = [],
         public array $connectionPrefixes = [],
         public string $appName = 'Laravel',
@@ -41,14 +38,13 @@ final readonly class CompileContext
         return $this->environment === 'production';
     }
 
-    /** @return array{environment: string, defaultConnection: string, connections: list<string>, userModelFallback: string|null, allowUnsafe: bool, stages: list<StageDefinition>, unsafePipelineReplacements: array<string, class-string<Stage>>, connectionIdentities: array<string, string>, connectionPrefixes: array<string, string>, appName: string} */
+    /** @return array{environment: string, defaultConnection: string, connections: list<string>, userModelFallback: string|null, allowUnsafe: bool, stages: list<StageDefinition>, connectionIdentities: array<string, string>, connectionPrefixes: array<string, string>, appName: string} */
     public function toArray(): array
     {
         return [
             'environment' => $this->environment, 'defaultConnection' => $this->defaultConnection,
             'connections' => $this->connections, 'userModelFallback' => $this->userModelFallback,
             'allowUnsafe' => $this->allowUnsafe, 'stages' => $this->stages,
-            'unsafePipelineReplacements' => $this->unsafePipelineReplacements,
             'connectionIdentities' => $this->connectionIdentities, 'connectionPrefixes' => $this->connectionPrefixes,
             'appName' => $this->appName,
         ];

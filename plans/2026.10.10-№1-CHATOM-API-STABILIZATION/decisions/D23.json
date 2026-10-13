@@ -1,0 +1,41 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D23",
+  "title": "RejectionCode = текущие wire reason; модульные новые — с префиксом plugin id (поправка contracts#operations)",
+  "date": "2026-10-13",
+  "status": "accepted",
+  "question": "Инвентаризация P2.7: текущие machine reason строки на wire расходятся со списком RejectionCode в contracts#operations (`reply_to_invalid`, а не `reply_target_invalid`; `channel_archived` нигде не бросается; `empty_message`, `blocked_content`, `message_too_long`, `purge_blocked` в контракте отсутствуют; `content_invalid:<detail>` несёт динамическую детализацию). Модули attachments/webhooks/forum бросают строки без owner-префикса (`attachment_*`, `media_probe_failed`, `too_many_links`, `too_many_mentions`). Правило item: machine strings на wire байт-в-байт прежние, переименование без поправки запрещено.",
+  "options": [
+    {
+      "id": "A",
+      "text": "RejectionCode — закрытый core словарь всех reason, которые уже уходят на wire: core cases + файловая лексика (D2: message files — core vocabulary; Capability::Attachments) + общие content caps (too_many_links/too_many_mentions). Значения байт-в-байт прежние; модули бросают core case. Детализация `content_invalid:<detail>` — internal core реализация RejectionReason (не supported тип). Новые модульные reason — owner string-backed enum с кодом `<plugin id>.<reason>`; хост без plugin использует core cases или регистрирует plugin."
+    },
+    {
+      "id": "B",
+      "text": "Модульные строки получают owner-префикс (`chatom.attachments.type_not_allowed`) — изменение wire для клиентов."
+    },
+    {
+      "id": "C",
+      "text": "Owner enum с legacy-кодами без префикса через новый registrar slot (allowlist legacy-кодов на plugin) — новый SPI и ослабленная проверка коллизий."
+    }
+  ],
+  "context": "P2.7 инвентаризация (tests/Fixtures/Contracts/rejection-reasons.json). Делегирование владельца (brief M3/B14). contracts#operations прямо оставляет точный список core cases на сверку P2 с текущими строками.",
+  "decision": "A — `Messages\\Enums\\RejectionCode` (Api) содержит ровно текущие wire значения: muted, not_allowed, empty_message, reply_to_invalid, threads_disabled, parent_invalid, blocked_content, message_too_long, content_invalid, purge_blocked, too_many_links, too_many_mentions, attachment_purge_blocked, attachment_store_not_secure, attachment_type_not_allowed, attachment_owner_required, attachment_storage_not_addressable, attachment_upload_in_transaction, attachment_upload_expired, attachment_mime_spoofed, attachment_storage_key_invalid, attachment_locator_invalid, attachment_delete_failed, attachment_not_validated, media_probe_failed. `reply_target_invalid` и `channel_archived` из контракта убраны (не текущие значения; архив отклоняется отдельным error code). `content_invalid:<detail>` — internal `Messages\\Internal\\Data\\ContentRejection implements RejectionReason`; потребители различают его по `code()` префиксу `content_invalid:`. Non-core reason допустим только с кодом `<enabled plugin id>.<reason>` (самый длинный зарегистрированный префикс), не совпадающим с core значением; проверка — в runtime (OperationRunner для стадий, renderer для остальных путей): нарушение = PipelineViolationException `REJECTION_REASON_UNREGISTERED`, на wire не уходит. Compile-проверки нет: plugin не регистрирует enum отказов (новый registrar slot не вводится).",
+  "rationale": "Единственный вариант без изменения wire и без нового SPI: B ломает клиентов, C добавляет slot и legacy-исключения в проверку коллизий. Файловая лексика уже core (D2, Capability::Attachments), webhooks переиспользует attachment_purge_blocked — общий core case снимает коллизию. Internal ContentRejection не расширяет supported поверхность и сохраняет детализацию байт-в-байт.",
+  "consequences": [
+    "contracts#operations: список RejectionCode заменяется списком D23",
+    "acme-badge: owner enum `Acme\\ChatomBadge\\Stages\\BadgeRejection::Empty = 'acme.badge.empty'` (пример, wire примера меняется: badge_empty → acme.badge.empty; docs/plugins.md, smoke)",
+    "laravel-comments: host stage бросает RejectionCode::BlockedContent (вместо blocked_comment); label receipt не меняется",
+    "Тесты `->reason()` сравнивают `->reason()->code()` или case",
+    "type-map (поправка): новые internal типы core `Chatom\\Messages\\Internal\\Data\\ContentRejection` (content_invalid:<detail>) и `Chatom\\Messages\\Internal\\Services\\RejectionReasons` (runtime проверка non-core кода по enabled plugin ids; используется OperationRunner и renderer)"
+  ],
+  "applies_to": [
+    "P2.7"
+  ],
+  "actor": {
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "effort": "high"
+  },
+  "answered_by": "agent"
+}

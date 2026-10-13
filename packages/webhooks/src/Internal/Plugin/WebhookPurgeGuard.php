@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Webhooks\Internal\Plugin;
 
 use Chatom\Messages\Contracts\MessagePurgeMember;
+use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Contracts\SpaceTransactions;
@@ -46,7 +47,7 @@ final class WebhookPurgeGuard implements MessagePurgeMember
     public function purge(Space $space, Message $message): void
     {
         if ($this->blocksPurge($space, StoredValue::string($message->getKey()))) {
-            throw new MessageRejectedException(reason: 'attachment_purge_blocked');
+            throw new MessageRejectedException(reason: RejectionCode::AttachmentPurgeBlocked);
         }
     }
 }

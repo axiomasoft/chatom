@@ -6,6 +6,7 @@ namespace Chatom\Tests\Unit\Operations\Pipeline\Support;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
+use Chatom\Messages\Internal\Services\RejectionReasons;
 use Chatom\Operations\Internal\Contracts\OperationTransactions;
 use Chatom\Operations\Internal\Data\ReceiptCompletion;
 use Chatom\Operations\Internal\Data\ReceiptIntent;
@@ -320,7 +321,7 @@ function compile(array $plugins, array $unsafe = []): CompiledPipelines
 
 function run(CompiledPipelines $pipelines, FakeDb $db, FakeReceipts $receipts, SendInput $input, string $opId, ?string $channelType = 'messaging', string $space = 'default'): void
 {
-    $runner = new OperationRunner($pipelines, new Resolver, $db, $receipts, new Observer);
+    $runner = new OperationRunner($pipelines, new Resolver, $db, $receipts, new Observer, new RejectionReasons([]));
 
     try {
         $runner->run(new OperationStart(

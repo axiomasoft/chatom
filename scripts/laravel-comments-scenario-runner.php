@@ -29,6 +29,7 @@ use Chatom\Facades\Chatom;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Messages\Data\MessageHistory;
 use Chatom\Messages\Data\SendMessage;
+use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Realtime\Data\StartTyping;
 use Chatom\Spaces\Data\SpaceId;
@@ -249,7 +250,7 @@ try {
         space: SpaceId::from('site_a'),
     ));
 } catch (MessageRejectedException $exception) {
-    $blocked = $exception->reason() === 'blocked_comment';
+    $blocked = $exception->reason() === RejectionCode::BlockedContent;
 }
 $assert($blocked, 'UX05 extra pipe did not reject BLOCKED');
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Pipeline;
 
 use Chatom\Configuration\Internal\Settings\ContentFilterSettings;
+use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Operations\Pipeline\OperationContext;
@@ -29,7 +30,7 @@ final readonly class ApplyContentFilters implements Stage
 
         foreach ($blocklist as $term) {
             if ($term !== '' && str_contains($haystack, mb_strtolower($term))) {
-                throw new MessageRejectedException(reason: 'blocked_content');
+                throw new MessageRejectedException(reason: RejectionCode::BlockedContent);
             }
         }
 

@@ -203,11 +203,11 @@ php artisan chatom:schema:doctor
 
 A stage is a small class run by the operation pipeline. The example adds three, in three phases. Inspect the result with `php artisan chatom:pipelines message.send`.
 
-`badge.reject-empty` (`src/Stages/RejectEmptyBadge.php`) runs in `Phase::Validate`, after `core.validate-content`. It reads the document, upgrades a v1 node on the fly, rejects a blank title and puts a typed fact on the context:
+`badge.reject-empty` (`src/Stages/RejectEmptyBadge.php`) runs in `Phase::Validate`, after `core.validate-content`. It reads the document, upgrades a v1 node on the fly, rejects a blank title and puts a typed fact on the context. The reason is the plugin's own string-backed enum implementing `RejectionReason`; its code starts with the plugin id (`acme.badge.empty`), and a code without the prefix of an enabled plugin, or one equal to a core `RejectionCode`, is a pipeline violation instead of a rejection:
 
 ```php
 if (trim($title) === '') {
-    throw new MessageRejectedException(reason: 'badge_empty');
+    throw new MessageRejectedException(reason: BadgeRejection::Empty); // 'acme.badge.empty'
 }
 $titles[$attrs['instanceId']] = $title;
 // …
@@ -407,7 +407,7 @@ Run it with `Chatom\Operations\Contracts\Operations::run($operation, $space, $ac
 
 The badge example contributes `badge.reject-empty` to `message.send` in `Phase::Validate`, with
 `->after('core.validate-content')`. It sees `MessagePipeData` through `OperationContext::command()`,
-rejects whitespace-only titles with `MessageRejectedException('badge_empty')`, and puts a
+rejects whitespace-only titles with `MessageRejectedException(BadgeRejection::Empty)` (`acme.badge.empty`), and puts a
 `ValidatedBadges` fact on the context. Facts are typed and write-once. The definition stores class
 names and scalars; the resolved stage may receive dependencies through its constructor.
 

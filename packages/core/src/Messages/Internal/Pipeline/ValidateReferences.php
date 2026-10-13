@@ -7,6 +7,7 @@ namespace Chatom\Messages\Internal\Pipeline;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
+use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\SendMessageInput;
@@ -46,7 +47,7 @@ final readonly class ValidateReferences implements Stage
         assert($data instanceof SendMessageInput);
 
         if ($data->replyToId !== null && ! $this->inChannel($this->target($data->replyToId, $data), $data->channelId, $data)) {
-            throw new MessageRejectedException(reason: 'reply_to_invalid');
+            throw new MessageRejectedException(reason: RejectionCode::ReplyToInvalid);
         }
 
         $root = $data->parentId === null ? null : $this->threadRoot($context, $data, $data->parentId);
@@ -59,13 +60,13 @@ final readonly class ValidateReferences implements Stage
     private function threadRoot(OperationContext $context, SendMessageInput $data, string $parentId): string
     {
         if (! $this->threadsEnabled($context)) {
-            throw new MessageRejectedException(reason: 'threads_disabled');
+            throw new MessageRejectedException(reason: RejectionCode::ThreadsDisabled);
         }
 
         $parent = $this->target($parentId, $data);
 
         if (! $parent instanceof Message || ! $this->inChannel($parent, $data->channelId, $data)) {
-            throw new MessageRejectedException(reason: 'parent_invalid');
+            throw new MessageRejectedException(reason: RejectionCode::ParentInvalid);
         }
 
         if ($parent->parent_id === null) {
@@ -75,7 +76,7 @@ final readonly class ValidateReferences implements Stage
         // A reply written before thread roots were stored has none yet: derive it from its chain instead.
         $root = $parent->thread_root_id ?? $this->messages->threadRootOf(reply: $parent, space: $data->space);
 
-        return $root === null ? throw new MessageRejectedException(reason: 'parent_invalid') : Values::string($root);
+        return $root === null ? throw new MessageRejectedException(reason: RejectionCode::ParentInvalid) : Values::string($root);
     }
 
     private function threadsEnabled(OperationContext $context): bool

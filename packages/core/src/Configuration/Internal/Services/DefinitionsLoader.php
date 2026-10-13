@@ -10,6 +10,7 @@ use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Configuration\Data\CompileContext;
 use Chatom\Configuration\Internal\Settings\ActorSettings;
 use Chatom\Operations\Internal\Pipeline\UnsafePipelineOverrides;
+use Chatom\Operations\Pipeline\Stage;
 use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Plugins\Internal\CompiledPluginGraph;
 use Chatom\Plugins\Internal\ModuleActivation;
@@ -44,7 +45,7 @@ final readonly class DefinitionsLoader
         [$compiled, , $context, $components, $fingerprint, $graph] = $this->prepare(cache: $cache);
 
         if ($this->app->bound(UnsafePipelineOverrides::class)) {
-            return ConfigurationCompiler::build($compiled, $context, $components, $graph);
+            return ConfigurationCompiler::build($compiled, $context, $components, $graph, $this->unsafeReplacements());
         }
 
         return $cache->read($fingerprint) ?? ConfigurationCompiler::build($compiled, $context, $components, $graph);
@@ -59,7 +60,7 @@ final readonly class DefinitionsLoader
     {
         [$compiled, , $context, $components, , $graph] = $this->prepare($overrides);
 
-        return ConfigurationCompiler::build($compiled, $context, $components, $graph);
+        return ConfigurationCompiler::build($compiled, $context, $components, $graph, $this->unsafeReplacements());
     }
 
     /** Compile from the live config and write the cache (chatom:optimize). */
@@ -73,6 +74,16 @@ final readonly class DefinitionsLoader
         $this->cache()->write($definitions, $fingerprint);
 
         return $definitions;
+    }
+
+    /**
+     * Core stage handlers replaced by chatom's own tests; never part of CompileContext or the cache fingerprint.
+     *
+     * @return array<string, class-string<Stage>>
+     */
+    private function unsafeReplacements(): array
+    {
+        return $this->app->bound(UnsafePipelineOverrides::class) ? $this->app->make(UnsafePipelineOverrides::class)->replacements() : [];
     }
 
     public function cache(): DefinitionsCache
@@ -206,7 +217,6 @@ final readonly class DefinitionsLoader
             userModelFallback: is_string($model = $config->get('auth.providers.users.model')) ? $model : null,
             allowUnsafe: filter_var($config->get('chatom.unsafe.allow_in_production', false), FILTER_VALIDATE_BOOL),
             stages: $graph->stages,
-            unsafePipelineReplacements: $this->app->bound(UnsafePipelineOverrides::class) ? $this->app->make(UnsafePipelineOverrides::class)->replacements() : [],
             connectionIdentities: $identities,
             connectionPrefixes: $prefixes,
             appName: Values::string($config->get('app.name', 'Laravel')),

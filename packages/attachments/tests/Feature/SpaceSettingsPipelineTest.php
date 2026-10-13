@@ -132,7 +132,7 @@ it('rejects a body over the space messages.max_length override', function (): vo
     }
 
     expect($reject)->not->toBeNull()
-        ->and($reject->reason())->toBe('message_too_long')
+        ->and($reject->reason()->code())->toBe('message_too_long')
         ->and(Message::query()->count())->toBe(0);
 });
 
@@ -172,7 +172,7 @@ it('uses the global messages.max_length for a space with no override (parity)', 
     }
 
     expect($reject)->not->toBeNull()
-        ->and($reject->reason())->toBe('message_too_long')
+        ->and($reject->reason()->code())->toBe('message_too_long')
         ->and(Message::query()->count())->toBe(0);
 });
 
@@ -296,7 +296,7 @@ it('rejects a type outside the space attachments.allowed_types allow-list', func
     }
 
     expect($reject)->not->toBeNull()
-        ->and($reject->reason())->toBe('attachment_type_not_allowed')
+        ->and($reject->reason()->code())->toBe('attachment_type_not_allowed')
         ->and(Message::query()->count())->toBe(0);
 });
 

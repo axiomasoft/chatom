@@ -9,6 +9,7 @@ use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\Internal\Services\DocumentValidator;
 use Chatom\Documents\Internal\Services\PlainTextRenderer;
+use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Operations\Pipeline\OperationContext;
@@ -42,7 +43,7 @@ final readonly class ValidateContent implements Stage
         $body = $this->renderer->render(document: $document);
 
         if ($body === '' && $document->isEmpty() && ! $data->hasContributions()) {
-            throw new MessageRejectedException(reason: 'empty_message');
+            throw new MessageRejectedException(reason: RejectionCode::EmptyMessage);
         }
 
         $context->replaceCommand($data->with(body: $body, content: $document));

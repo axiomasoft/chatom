@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
+use Chatom\Messages\Internal\Services\RejectionReasons;
 use Chatom\Operations\Exceptions\PipelineViolationException;
 use Chatom\Operations\Internal\Pipeline\Contracts\OperationObserver;
 use Chatom\Operations\Internal\Pipeline\OperationRunner;
@@ -150,7 +151,7 @@ it('continues after-commit stages even when reporting and completion telemetry t
             throw new RuntimeException('reporter down');
         }
     };
-    $runner = new OperationRunner(compile(plugins()), new Resolver, $db, $receipts, $observer);
+    $runner = new OperationRunner(compile(plugins()), new Resolver, $db, $receipts, $observer, new RejectionReasons([]));
     $actual = trace(fn () => $runner->run(new OperationStart('message.send', 'reporting', SpaceId::from('default'), 'main', ActorRef::of('user', 7), ActorKind::Human, new SendInput(null, 'value'), 'messaging', ['attachments'])));
     expect($actual)->toContain('after_commit: core--notify-offline', 'after_commit: core--dispatch-events', 'network: sent')
         ->and($db->rows)->toHaveCount(3)->and($db->level('main'))->toBe(0);

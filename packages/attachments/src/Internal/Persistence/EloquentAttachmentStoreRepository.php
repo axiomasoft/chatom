@@ -11,6 +11,7 @@ use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Internal\Support\StoredValue;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\ChatManager;
+use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
@@ -41,7 +42,7 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
     public function storeForMessage(string $messageId, array $attachments, ?string $space = null): void
     {
         if ($attachments !== []) {
-            throw new MessageRejectedException(reason: 'attachment_owner_required');
+            throw new MessageRejectedException(reason: RejectionCode::AttachmentOwnerRequired);
         }
     }
 
@@ -61,7 +62,7 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
         }
 
         if ($channelId === '') {
-            throw new MessageRejectedException(reason: 'attachment_owner_required');
+            throw new MessageRejectedException(reason: RejectionCode::AttachmentOwnerRequired);
         }
 
         $identity = $this->actors->refOf($actor);
@@ -70,7 +71,7 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
 
         foreach ($attachments as $attachment) {
             if (! $this->validToken($attachment->url, $strategy)) {
-                throw new MessageRejectedException(reason: 'attachment_not_validated');
+                throw new MessageRejectedException(reason: RejectionCode::AttachmentNotValidated);
             }
 
             $staged = $model->newQuery()
@@ -88,7 +89,7 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
                 || $staged->storage_key === ''
                 || ($staged->state !== MediaState::Validated
                     && ($staged->state !== MediaState::Finalized || $staged->message_id !== $messageId))) {
-                throw new MessageRejectedException(reason: 'attachment_not_validated');
+                throw new MessageRejectedException(reason: RejectionCode::AttachmentNotValidated);
             }
 
             if ($staged->state === MediaState::Validated) {

@@ -18,6 +18,7 @@ use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
 use Chatom\Configuration\Data\DriverSettings;
+use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
@@ -64,7 +65,7 @@ final readonly class AttachmentService
     public function upload(Channel $channel, UploadedFile $file, ?string $space = null, ?Actor $actor = null): Attachment
     {
         if (! $actor instanceof Actor) {
-            throw new MessageRejectedException(reason: 'attachment_owner_required');
+            throw new MessageRejectedException(reason: RejectionCode::AttachmentOwnerRequired);
         }
 
         $spaceId = SpaceId::from($space ?? 'default');
@@ -90,13 +91,13 @@ final readonly class AttachmentService
         $driver = $this->manager->storageDriver($driverName);
 
         if (! $driver instanceof AddressableStorageDriver) {
-            throw new MessageRejectedException(reason: 'attachment_storage_not_addressable');
+            throw new MessageRejectedException(reason: RejectionCode::AttachmentStorageNotAddressable);
         }
 
         // The staging row must commit before bytes are written. An enclosing
         // transaction could roll that row back after the driver persisted bytes.
         if (resolve(SpaceTransactions::class)->connection($spaceId)->transactionLevel() > 0) {
-            throw new MessageRejectedException(reason: 'attachment_upload_in_transaction');
+            throw new MessageRejectedException(reason: RejectionCode::AttachmentUploadInTransaction);
         }
 
         $identity = $this->actors->refOf($actor);
@@ -131,7 +132,7 @@ final readonly class AttachmentService
                 $locked = $row->newQuery()->whereKey($row->getKey())->tap(static fn (Builder $query) => $query->getQuery()->lockForUpdate())->firstOrFail();
 
                 if ($locked->state !== MediaState::Staging) {
-                    throw new MessageRejectedException(reason: 'attachment_upload_expired');
+                    throw new MessageRejectedException(reason: RejectionCode::AttachmentUploadExpired);
                 }
 
                 $driver->storeAt($file, $key);
@@ -139,7 +140,7 @@ final readonly class AttachmentService
                 try {
                     $meta = $this->probes->probe(file: $file, kind: $type, current: new MediaProbeResult)->facts;
                 } catch (Throwable) {
-                    throw new MessageRejectedException(reason: 'media_probe_failed');
+                    throw new MessageRejectedException(reason: RejectionCode::MediaProbeFailed);
                 }
 
                 $locked->fill([
@@ -197,7 +198,7 @@ final readonly class AttachmentService
         $client = strtolower($file->getClientMimeType());
 
         if (str_starts_with($client, 'image/') && ! str_starts_with($serverMime, 'image/')) {
-            throw new MessageRejectedException(reason: 'attachment_mime_spoofed');
+            throw new MessageRejectedException(reason: RejectionCode::AttachmentMimeSpoofed);
         }
     }
 
@@ -221,7 +222,7 @@ final readonly class AttachmentService
         $allowed = $this->settings->allowedTypesFor($space->settingValue('attachments.allowed_types'), $space->getId());
 
         if ($allowed !== [] && ! in_array($type->value, $allowed, strict: true)) {
-            throw new MessageRejectedException(reason: 'attachment_type_not_allowed');
+            throw new MessageRejectedException(reason: RejectionCode::AttachmentTypeNotAllowed);
         }
     }
 
@@ -257,7 +258,7 @@ final readonly class AttachmentService
         $channelId = StoredValue::string($channel->getKey());
         foreach ([$segment, $channelId] as $key) {
             if (preg_match('/^[A-Za-z0-9_-]{1,128}$/D', $key) !== 1) {
-                throw new MessageRejectedException(reason: 'attachment_storage_key_invalid');
+                throw new MessageRejectedException(reason: RejectionCode::AttachmentStorageKeyInvalid);
             }
         }
 

@@ -38,7 +38,7 @@ it('DocumentLimitsFuzz accepts the limit and rejects one past it with a stable c
         $reason = null;
     } catch (MessageRejectedException $exception) {
         $document = null;
-        $reason = $exception->reason();
+        $reason = $exception->reason()->code();
     } catch (Throwable $exception) {
         documentFuzzReport($example);
 

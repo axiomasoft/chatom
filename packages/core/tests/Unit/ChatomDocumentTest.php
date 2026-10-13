@@ -115,7 +115,7 @@ it('rejects a missing top-level type with a content_invalid reason', function ()
 
         throw new RuntimeException('Expected fromArray to reject a typeless envelope.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid');
+        expect($e->reason()->code())->toBe('content_invalid');
     }
 });
 

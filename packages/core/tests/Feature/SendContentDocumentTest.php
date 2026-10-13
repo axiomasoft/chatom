@@ -250,7 +250,7 @@ it('rolls back the whole send when the message-document is invalid', function ()
         ));
         $this->fail('Expected MessageRejectedException for an invalid message-document.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:link_protocol_not_allowed:javascript')
+        expect($e->reason()->code())->toBe('content_invalid:link_protocol_not_allowed:javascript')
             // nothing persisted — the reject fires before the PersistMessage boundary
             ->and(Message::query()->count())->toBe(0);
     }
@@ -276,7 +276,7 @@ it('rejects an unknown node type before persisting anything', function (): void 
         ));
         $this->fail('Expected MessageRejectedException for an unknown block node.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:block_node_not_allowed:heading')
+        expect($e->reason()->code())->toBe('content_invalid:block_node_not_allowed:heading')
             ->and(Message::query()->count())->toBe(0);
     }
 });
@@ -300,7 +300,7 @@ it('rejects an empty message-document with no attachments as empty_message', fun
         ));
         $this->fail('Expected MessageRejectedException for an empty document.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('empty_message')
+        expect($e->reason()->code())->toBe('empty_message')
             ->and(Message::query()->count())->toBe(0);
     }
 });
@@ -448,7 +448,7 @@ it('rolls back the send when an unknown node is nested under a link', function (
         ));
         $this->fail('Expected MessageRejectedException for an unknown node nested under a link.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:inline_node_not_allowed:evilNode')
+        expect($e->reason()->code())->toBe('content_invalid:inline_node_not_allowed:evilNode')
             ->and(Message::query()->count())->toBe(0);
     }
 });
@@ -477,7 +477,7 @@ it('rolls back the send when a content array sits on a leaf inline node', functi
         ));
         $this->fail('Expected MessageRejectedException for a content array on a text node.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason())->toBe('content_invalid:content_not_allowed:text')
+        expect($e->reason()->code())->toBe('content_invalid:content_not_allowed:text')
             ->and(Message::query()->count())->toBe(0);
     }
 });
