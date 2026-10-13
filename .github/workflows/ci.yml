@@ -431,6 +431,14 @@ jobs:
       fail-fast: false
       matrix:
         postgres: ['17', '18']
+        # The data directory lives on tmpfs: the database is disposable, and on disk the fsyncs of schema builds and
+        # commits decide the run time (emulated 4-vCPU runner, root suite, 4 workers: 712 s on disk, 323 s here).
+        # PostgreSQL 18 moved the data directory (PGDATA) under /var/lib/postgresql/18.
+        include:
+          - postgres: '17'
+            pgdata: /var/lib/postgresql/data
+          - postgres: '18'
+            pgdata: /var/lib/postgresql
     services:
       postgres:
         image: postgres:${{ matrix.postgres }}
@@ -441,6 +449,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
+          --tmpfs ${{ matrix.pgdata }}:rw,mode=1777
           --health-cmd "pg_isready -U chatom -d chatom_test"
           --health-interval 10s
           --health-timeout 5s
@@ -483,17 +492,29 @@ jobs:
             *) echo "::error::DB_DATABASE='${DB_DATABASE}' must end with _test" && exit 1 ;;
           esac
 
+      # Disposable server on tmpfs: nothing to protect on a crash, so skip the flushes (what DB_FAST=1 does locally).
+      - name: Relax durability of the disposable PostgreSQL
+        run: |
+          PGPASSWORD="${DB_PASSWORD}" psql -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USERNAME}" -d "${DB_DATABASE}" -v ON_ERROR_STOP=1 -q \
+            -c "ALTER SYSTEM SET fsync = off" -c "ALTER SYSTEM SET synchronous_commit = off" -c "ALTER SYSTEM SET full_page_writes = off" \
+            -c "SELECT pg_reload_conf()"
+
       - name: Verify actual disposable database identity
         run: php scripts/db-preflight.php
 
       - name: Install the BC checker tool (tests/Unit/Quality/BcSnapshotsTest)
         run: composer --working-dir=tools/bc-check install --prefer-dist --no-interaction --no-progress
 
+      # The root suite runs in parallel on the 4 vCPUs of the runner, each worker on its own database
+      # (TestDatabaseGuard: CHATOM_TEST_DB_PER_PROCESS=1 names it <database>_wN_test). The package suites stay serial.
+      - name: Create the databases of the parallel workers
+        run: bash scripts/ci-db-workers.sh pgsql 4
+
       - name: Run tests (Pest, Postgres)
         run: |
           composer test:packages
           mkdir -p var/ci
-          php -d memory_limit=1G vendor/bin/pest --colors=always --log-junit=var/ci/postgres-junit.xml
+          CHATOM_TEST_DB_PER_PROCESS=1 php -d memory_limit=1G vendor/bin/pest --colors=always --parallel --processes=4 --log-junit=var/ci/postgres-junit.xml
 
       - name: Keep the run evidence
         if: ${{ always() }}
@@ -606,7 +627,9 @@ jobs:
           MYSQL_USER: chatom
           MYSQL_PASSWORD: secret
         ports: ['3306:3306']
+        # Data on tmpfs: the database is disposable and on disk the fsyncs of schema builds and commits decide the run time.
         options: >-
+          --tmpfs /var/lib/mysql:rw,mode=1777
           --health-cmd "mysqladmin ping -h 127.0.0.1 -uchatom -psecret"
           --health-interval 10s --health-timeout 5s --health-retries 20
     env:
@@ -627,19 +650,25 @@ jobs:
           coverage: none
           tools: composer:v2
       - run: composer install --prefer-dist --no-interaction --no-progress
-      - name: Permit integrity triggers on the disposable MySQL service
+      - name: Permit integrity triggers and relax durability on the disposable MySQL service
         env:
           MYSQL_TEST_ROOT_PASSWORD: secret
         run: |
           # shellcheck disable=SC2016
           php -r '$pdo = new PDO("mysql:host=".getenv("DB_HOST").";port=".getenv("DB_PORT"), "root", getenv("MYSQL_TEST_ROOT_PASSWORD"));
-          $pdo->exec("SET GLOBAL log_bin_trust_function_creators = 1");'
+          $pdo->exec("SET GLOBAL log_bin_trust_function_creators = 1");
+          $pdo->exec("SET GLOBAL innodb_flush_log_at_trx_commit = 0");
+          $pdo->exec("SET GLOBAL sync_binlog = 0");'
       - name: Verify actual disposable database identity before suite
         run: php scripts/db-preflight.php
       - run: composer --working-dir=tools/bc-check install --prefer-dist --no-interaction --no-progress
       - name: Run every owning package suite on MySQL
         run: composer test:packages
-      - run: mkdir -p var && (php -d memory_limit=1G vendor/bin/pest --log-junit=var/mysql-junit.xml || true)
+      - name: Create the databases of the parallel workers
+        env:
+          MYSQL_TEST_ROOT_PASSWORD: secret
+        run: bash scripts/ci-db-workers.sh mysql 4
+      - run: mkdir -p var && (CHATOM_TEST_DB_PER_PROCESS=1 php -d memory_limit=1G vendor/bin/pest --parallel --processes=4 --log-junit=var/mysql-junit.xml || true)
       - run: php scripts/db-known-red.php --junit=var/mysql-junit.xml --catalog=tests/Support/db-known-red/mysql.json --version=${{ matrix.mysql }}
       - name: Keep the run evidence
         if: ${{ always() }}
