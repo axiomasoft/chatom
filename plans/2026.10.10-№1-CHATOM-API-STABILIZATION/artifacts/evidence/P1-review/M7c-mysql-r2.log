@@ -1,0 +1,23 @@
+Own network ID: 6c0789ea4cf13038d7278592ffd36f744d7cc368d012382d3177423153251b59; own container IDs: 0690a1478f770abfca8da99426862b74b294a33e040f201820c8db6774a96367
+engine=mysql workers=4 output=var/quality/rv2-M7c-mysql-r2/mysql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"mysql","host":"mysql","port":"3306","configured_database":"chatom_1791834533_1771414_20788_test","actual_database":"chatom_1791834533_1771414_20788_test","configured_user":"chatom","select1":true}
+
+
+  Tests:    16 passed (37 assertions)
+  Duration: 5.81s
+  Random Order Seed: 1791834543
+
+  Parallel: 4 processes
+
+engine=mysql exit=0 seconds=7
+slowest test files (seconds, summed over their tests):
+     3.5  tests/Integration/ThreadSemanticsTest.php::it stores no thread root on a top-level message
+     0.2  tests/Integration/ThreadSemanticsTest.php::it drops the thread of an edit stage that tries to move a message, before the update
+     0.2  tests/Integration/ThreadSemanticsTest.php::it keeps reply_to independent of threads
+     0.2  tests/Integration/ThreadSemanticsTest.php::it ignores a thread root a caller puts on the command
+     0.2  tests/Integration/ThreadSemanticsTest.php::it derives the root through a reply stored before roots were written
+     0.2  tests/Integration/ThreadSemanticsTest.php::it refuses a deleted parent or reply target like a missing one (D19)
+     0.1  tests/Integration/ThreadSemanticsTest.php::it keeps parent and root when a reply is edited
+     0.1  tests/Integration/ThreadSemanticsTest.php::it keeps the root of a thread whose ancestors are soft-deleted
+     0.1  tests/Integration/ThreadSemanticsTest.php::it roots a reply at its top-level parent and a nested reply at the same root
+     0.1  tests/Integration/ThreadSemanticsTest.php::it refuses to persist an edit whose attributes carry a thread

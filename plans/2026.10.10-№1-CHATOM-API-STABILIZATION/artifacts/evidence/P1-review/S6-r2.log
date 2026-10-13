@@ -1,0 +1,29 @@
+{
+    "ok": true,
+    "errors": []
+}
+> AUTH_MODEL='Illuminate\Foundation\Auth\User' php scripts/with-clean-testbench.php vendor/bin/pest tests/Arch/ApiManifestTest.php
+
+   PASS  Tests\Arch\ApiManifestTest
+  ✓ it preserves declared self separately from an explicit class return… 1.02s  
+  ✓ it identifies package ownership below a parent directory also named… 0.64s  
+  ✓ it keeps every php-api.json manifest in sync with the code           8.42s  
+
+  Tests:    3 passed (25 assertions)
+  Duration: 10.26s
+  Random Order Seed: 1791834453
+
+> @php scripts/build-contracts.php --check
+> node scripts/validate-asyncapi.mjs docs/reference/contracts/asyncapi.json
+AsyncAPI: 0 errors
+(node:1738530) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+> @php scripts/generate-pipelines-doc.php --check
+pipelines-doc: current
+> php scripts/docs-claim-gate.php
+{
+    "ok": true,
+    "errors": [],
+    "fences": 404,
+    "claims": 14
+}

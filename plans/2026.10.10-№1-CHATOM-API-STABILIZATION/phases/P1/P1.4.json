@@ -183,7 +183,7 @@
       "session": "bfaa87ea-3fa7-4d70-95fc-3c17412fda7e"
     },
     "attempt_id": "p14-finish-1",
-    "notes": "replaceCommand identity equality (PIPELINE_IDENTITY_CHANGED); core.validate-final-content/length/references terminal before rate-limit, core.validate-final-edit; compiler rejects stages after/between final checks; PLUGIN_OPERATION_UNLOCKED; all 10 forum operations reauthorize under channel->seat lock; NormalizationBarrierTest (16) and ForumReauthorizeRaceTest (14, pgsql+mysql).",
+    "notes": "replaceCommand identity equality (PIPELINE_IDENTITY_CHANGED); core.validate-final-content/length/references terminal before rate-limit, core.validate-final-edit; compiler rejects stages after/between final checks; PLUGIN_OPERATION_UNLOCKED; all 10 forum operations reauthorize under channel->seat lock; NormalizationBarrierTest (16) and ForumReauthorizeRaceTest (14, pgsql+mysql). Post-close (A1): D19/D20 landed after this record; P1 audit 2026-10-12 (knowledge/audit-p1-2026-10-12.json, evidence P1-final) and independent review (knowledge/review-p1-2026-10-12.json, evidence P1-review) found R1 (major): read.mark took seat before message and deadlocked with edit/delete/reaction/pin/node.act on one member and message (pgsql 40P01, mysql 1213). Fixed in f3a69a5f: LockReader takes the channel row shared first; LockOrderTest and the stage-persistence gate (R2) hold it. Open and carried to P2: R6 (StoreReceiptGate currentReads mutant survives), R9 (currentReads optional), see P2 C1/C14.",
     "deviations": [
       "V3/V4 run the forum race test in the forum package context inside the disposable DB containers (root pest cannot load the forum TestCase); V5 with memory_limit=1G (128M OOM). plan-work facade unusable for layout v4; plan.py used."
     ],
@@ -234,7 +234,11 @@
       "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.4/V3.json",
       "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.4/V4.json",
       "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.4/V5.json",
-      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.4/V6.json"
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.4/V6.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/knowledge/review-p1-2026-10-12.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/knowledge/audit-p1-2026-10-12.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1-final/",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1-review/"
     ]
   },
   "updated_at": "2026-10-11T12:22:29Z"

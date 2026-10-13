@@ -1,0 +1,23 @@
+Own network ID: d5de035d853f8aa818bbcc62cbe006fe86ffecf00d83b23179d4fe7632f295ec; own container IDs: b7c6a39c8fbc0bf1f04cb50bf9827877d83ca4fddc3c76d53797617fb0d59c4b
+engine=mysql workers=4 output=var/quality/rv-M7b-mysql/mysql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"mysql","host":"mysql","port":"3306","configured_database":"chatom_1791833309_1379838_9846_test","actual_database":"chatom_1791833309_1379838_9846_test","configured_user":"chatom","select1":true}
+
+
+  Tests:    11 skipped, 113 passed (425 assertions)
+  Duration: 88.92s
+  Random Order Seed: 1791833320
+
+  Parallel: 4 processes
+
+engine=mysql exit=0 seconds=90
+slowest test files (seconds, summed over their tests):
+    10.4  tests/Integration/Schema/FreshUpgradedTest.php::it gives the same schema when everything is installed at once and when components are added later
+     6.9  tests/Integration/Schema/PopulatedBaselineTest.php::it changes no row, DDL, journal entry or wrapper file on a no-op reinstall
+     6.4  tests/Integration/Schema/BaselineCapabilitiesTest.php::it proves the complete installed V1 baseline clean
+     5.9  tests/Integration/Schema/PopulatedBaselineTest.php::it sees a changed row, schema object and journal entry in the snapshot
+     5.6  tests/Integration/Schema/UninstallTest.php::it removes the tables of a real component without leftovers and restores them with the next migrate with data set "dataset "forum""
+     5.4  tests/Integration/Schema/PopulatedBaselineTest.php::it holds the populated rows it is compared on
+     4.9  tests/Integration/Schema/InstalledInventoryTest.php::it reads the installed components and steps of every space from the journal
+     4.8  tests/Integration/Schema/InstalledInventoryTest.php::it recognises each retired step of the journal as retired by its component
+     4.5  tests/Integration/Schema/SchemaSyncCommandTest.php::it makes a newly created migration directory visible to migrate in the same process
+     4.5  tests/Integration/Schema/InstalledInventoryTest.php::it refuses a journal row that has more than one reading

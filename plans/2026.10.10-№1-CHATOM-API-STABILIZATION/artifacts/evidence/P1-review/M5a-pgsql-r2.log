@@ -1,0 +1,23 @@
+Own network ID: 8956d8e146cc394bb053c3b3df1c5a3ff4c4e9bf0d84ffc45b805628bdc6229d; own container IDs: 296ab913e4dc3f45173d9fe2a9e83396925b0d6792bedaf077d16d10acc6c628
+engine=pgsql workers=4 output=var/quality/rv2-M5a-pgsql-r2/pgsql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791834341_1693722_20422_test","actual_database":"chatom_1791834341_1693722_20422_test","configured_user":"chatom","select1":true}
+
+
+  Tests:    1504 passed (3569 assertions)
+  Duration: 76.43s
+  Random Order Seed: 1791834346
+
+  Parallel: 4 processes
+
+engine=pgsql exit=0 seconds=78
+slowest test files (seconds, summed over their tests):
+     2.6  tests/Integration/Security/AuthorizationMatrixUploadShard2Test.php::it AuthorizationMatrix applies the declared upload policy without unauthorized side effects with data set "dataset "attachments.upload × php × owner""
+     2.6  tests/Integration/Security/AuthorizationMatrixUploadShard2Test.php::it AuthorizationMatrix applies the declared upload policy without unauthorized side effects with data set "dataset "attachments.upload × http × channels.attachments × member""
+     2.6  tests/Integration/Security/AuthorizationMatrixUploadShard2Test.php::it AuthorizationMatrix applies the declared upload policy without unauthorized side effects with data set "dataset "attachments.upload × php × member""
+     2.6  tests/Integration/Security/AuthorizationMatrixUploadShard3Test.php::it AuthorizationMatrix applies the declared upload policy without unauthorized side effects with data set "dataset "attachments.upload × php × muted""
+     2.6  tests/Integration/Security/AuthorizationMatrixUploadShard3Test.php::it AuthorizationMatrix applies the declared upload policy without unauthorized side effects with data set "dataset "attachments.upload × http × channels.attachments × muted""
+     2.6  tests/Integration/Security/AuthorizationMatrixUploadShard1Test.php::it AuthorizationMatrix applies the declared upload policy without unauthorized side effects with data set "dataset "attachments.upload × http × channels.attachments × guest""
+     2.5  tests/Integration/Security/AuthorizationMatrixUploadShard1Test.php::it AuthorizationMatrix applies the declared upload policy without unauthorized side effects with data set "dataset "attachments.upload × php × moderator""
+     2.5  tests/Integration/Security/AuthorizationMatrixUploadTest.php::it AuthorizationMatrix applies the declared upload policy without unauthorized side effects with data set "dataset "attachments.upload × php × outsider""
+     2.5  tests/Integration/Security/AuthorizationMatrixUploadTest.php::it AuthorizationMatrix applies the declared upload policy without unauthorized side effects with data set "dataset "attachments.upload × http × channels.attachments × outsider""
+     2.4  tests/Integration/Security/AuthorizationMatrixUploadTest.php::it AuthorizationMatrix detects a permissive public Authorizer at the upload caller

@@ -1,0 +1,18 @@
+Own network ID: d7daff2dffc2c9c532d13c171ca7ee1d2dcf3210fbc6a21df5e2b8ba431241c9; own container IDs: ea0b241ec180de26340ba3ed91007c2189944cb24bdd81aa5558d9bcf1fdc83e
+engine=pgsql workers=0 output=var/quality/rv-M1b-pgsql17/pgsql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791833565_1486964_27934_test","actual_database":"chatom_1791833565_1486964_27934_test","configured_user":"chatom","select1":true}
+
+   PASS  Tests\Integration\Schema\InstalledInventoryTest
+  ✓ it recognises each retired step of the journal as retired by its co… 2.15s  
+  ✓ it refuses a journal row that has more than one reading              1.97s  
+  ✓ it reads the installed components and steps of every space from the… 2.07s  
+
+  Tests:    3 passed (7 assertions)
+  Duration: 6.39s
+  Random Order Seed: 1791833569
+
+engine=pgsql exit=0 seconds=8
+slowest test files (seconds, summed over their tests):
+     2.1  tests/Integration/Schema/InstalledInventoryTest.php::it recognises each retired step of the journal as retired by its component
+     2.1  tests/Integration/Schema/InstalledInventoryTest.php::it reads the installed components and steps of every space from the journal
+     2.0  tests/Integration/Schema/InstalledInventoryTest.php::it refuses a journal row that has more than one reading

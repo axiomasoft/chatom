@@ -1,0 +1,24 @@
+Own network ID: e93eda2c1f7d859e23f40b198bb584a111c4fdd0f44434858939f58f9765c60c; own container IDs: 2080aaa91aaa9c772cfd3168b6b87d282bf5968873af5db640eea0e27f72678a
+engine=pgsql workers=0 output=var/quality/rv-M2-pgsql18/pgsql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791833576_1490351_29155_test","actual_database":"chatom_1791833576_1490351_29155_test","configured_user":"chatom","select1":true}
+
+   WARN  Tests\Integration\Schema\PopulatedBaselineTest
+  - it proves the definitions the doctor marks unverified → This databa… 3.02s  
+  ✓ it holds the populated rows it is compared on                        4.69s  
+  ✓ it matches the introspected DDL of every space to the generated ste… 3.95s  
+  ✓ it reports every planned step of every space as applied              3.32s  
+  ✓ it changes no row, DDL, journal entry or wrapper file on a no-op re… 9.78s  
+  ✓ it sees a changed row, schema object and journal entry in the snap… 10.32s  
+
+  Tests:    1 skipped, 5 passed (27 assertions)
+  Duration: 35.29s
+  Random Order Seed: 1791833580
+
+engine=pgsql exit=0 seconds=36
+slowest test files (seconds, summed over their tests):
+    10.3  tests/Integration/Schema/PopulatedBaselineTest.php::it sees a changed row, schema object and journal entry in the snapshot
+     9.8  tests/Integration/Schema/PopulatedBaselineTest.php::it changes no row, DDL, journal entry or wrapper file on a no-op reinstall
+     4.7  tests/Integration/Schema/PopulatedBaselineTest.php::it holds the populated rows it is compared on
+     4.0  tests/Integration/Schema/PopulatedBaselineTest.php::it matches the introspected DDL of every space to the generated step output
+     3.3  tests/Integration/Schema/PopulatedBaselineTest.php::it reports every planned step of every space as applied
+     3.0  tests/Integration/Schema/PopulatedBaselineTest.php::it proves the definitions the doctor marks unverified

@@ -1,0 +1,23 @@
+Own network ID: 6775d5cf2c72843919f0f4ed5fb0342efe112d5557ab013bb0d658ade4443213; own container IDs: da241df24f6bd302e9b365e761bddd63767737f35a4aa9578f83fc88610232c1
+engine=mysql workers=4 output=var/quality/rv2-M9-mysql-r2/mysql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"mysql","host":"mysql","port":"3306","configured_database":"chatom_1791834684_1829821_31632_test","actual_database":"chatom_1791834684_1829821_31632_test","configured_user":"chatom","select1":true}
+
+
+  Tests:    21 skipped, 39 passed (177 assertions)
+  Duration: 124.48s
+  Random Order Seed: 1791834695
+
+  Parallel: 4 processes
+
+engine=mysql exit=0 seconds=126
+slowest test files (seconds, summed over their tests):
+     7.7  tests/Performance/QueryPlan/MysqlIndexChoiceTest.php::it lets the MySQL optimizer choose the documented index for every cataloged owner query with data set "dataset "Deliveries to retry or lease [status_next_retry_idx]""
+     7.7  tests/Performance/QueryPlan/MysqlIndexChoiceTest.php::it lets the MySQL optimizer choose the documented index for every cataloged owner query with data set "dataset "Deliveries to retry or lease [status_lease_idx]""
+     7.7  tests/Performance/QueryPlan/MysqlIndexChoiceTest.php::it lets the MySQL optimizer choose the documented index for every cataloged owner query with data set "dataset "QRY-UNREAD total unread [channel_position_unique]""
+     7.6  tests/Performance/QueryPlan/MysqlIndexChoiceTest.php::it lets the MySQL optimizer choose the documented index for every cataloged owner query with data set "dataset "Channels of a user [actor_left_at_idx]""
+     7.5  tests/Performance/QueryPlan/MysqlIndexChoiceTest.php::it lets the MySQL optimizer choose the documented index for every cataloged owner query with data set "dataset "Outbox rows due [status_available_at_idx]""
+     7.5  tests/Performance/QueryPlan/MysqlIndexChoiceTest.php::it lets the MySQL optimizer choose the documented index for every cataloged owner query with data set "dataset "Attachment staging cleanup [state_created_at_idx]""
+     7.4  tests/Performance/QueryPlan/MysqlIndexChoiceTest.php::it lets the MySQL optimizer choose the documented index for every cataloged owner query with data set "dataset "Pins of a channel [channel_message_unique]""
+     7.2  tests/Performance/PostgresContentionTest.php::it records independent-session lock wait on OPS-SEND and none on QRY-HISTORY
+     7.2  tests/Performance/QueryPlan/PostgresIndexUsabilityTest.php::it serves every cataloged owner query through its documented index on PostgreSQL with data set "dataset "Forum search within a channel [recent_idx]""
+     7.1  tests/Performance/QueryPlan/MysqlIndexChoiceTest.php::it lets the MySQL optimizer choose the documented index for every cataloged owner query with data set "dataset "Channel history by position [channel_position_unique]""

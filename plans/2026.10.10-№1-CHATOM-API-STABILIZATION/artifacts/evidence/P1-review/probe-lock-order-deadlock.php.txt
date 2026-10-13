@@ -1,0 +1,173 @@
+<?php
+
+declare(strict_types=1);
+
+// THROWAWAY reviewer probe (P1 review 2026-10-12): lock order of read.mark vs message.edit under D20. Delete after use.
+
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Internal\Data\EditMessageInput;
+use Chatom\Messages\Internal\Data\SendMessageInput;
+use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Messages\Models\Message;
+use Chatom\ReadState\Internal\Services\ReadReceiptService;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+beforeEach(function (): void {
+    if (! in_array(DB::connection()->getDriverName(), ['pgsql', 'mysql'], true)) {
+        $this->markTestSkipped('two sessions needed');
+    }
+
+    if (! Schema::hasTable('chatom_channels')) {
+        expect(Artisan::call('migrate', ['--force' => true]))->toBe(0);
+    }
+
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
+    probeClean();
+    config()->set('database.connections.probe_competitor', config('database.connections.'.DB::getDefaultConnection()));
+});
+
+afterEach(function (): void {
+    if (in_array(DB::connection()->getDriverName(), ['pgsql', 'mysql'], true)) {
+        DB::purge('probe_competitor');
+        probeClean();
+    }
+});
+
+function probeClean(): void
+{
+    $db = DB::connection();
+    $schema = $db->getDriverName() === 'mysql' ? $db->getDatabaseName() : null;
+    $tables = array_values(array_diff($db->getSchemaBuilder()->getTableListing($schema, schemaQualified: false), ['migrations']));
+
+    if ($tables === []) {
+        return;
+    }
+
+    if ($db->getDriverName() === 'pgsql') {
+        $db->statement('TRUNCATE TABLE '.implode(', ', array_map(static fn (string $table): string => '"'.$table.'"', $tables)).' CASCADE');
+
+        return;
+    }
+
+    $db->getSchemaBuilder()->withoutForeignKeyConstraints(static function () use ($db, $tables): void {
+        foreach ($tables as $table) {
+            $db->table($table)->delete();
+        }
+    });
+}
+
+function probeActor(): Actor
+{
+    return new class implements Actor
+    {
+        public function getChatomId(): string
+        {
+            return '7d1e2f30-4a5b-7c6d-8e9f-a0b1c2d3e4f5';
+        }
+
+        public function getChatomName(): string
+        {
+            return 'Probe';
+        }
+
+        public function getChatomAvatar(): ?string
+        {
+            return null;
+        }
+    };
+}
+
+/** @return array{0: Channel, 1: Message} */
+function probeFixture(): array
+{
+    $channel = Channel::query()->create(['type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => probeActor()->getChatomId()]);
+    ChannelMember::query()->create([
+        'channel_id' => $channel->getKey(), 'actor_type' => 'user', 'actor_id' => probeActor()->getChatomId(),
+        'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true,
+    ]);
+    $message = app(MessageService::class)->send(new SendMessageInput(channelId: (string) $channel->getKey(), sender: probeActor(), body: 'probe'));
+
+    return [$channel, $message];
+}
+
+function probeLocks(Closure $work): array
+{
+    $log = [];
+    DB::listen(static function ($query) use (&$log): void {
+        if (preg_match('/for update|for share|lock in share mode/i', $query->sql) === 1) {
+            $log[] = preg_replace('/\s+/', ' ', $query->sql);
+        }
+    });
+    $work();
+
+    return $log;
+}
+
+it('PROBE 1: statement order of lock acquisition', function (): void {
+    [$channel, $message] = probeFixture();
+    $edit = probeLocks(fn () => app(MessageService::class)->edit($message, EditMessageInput::forMessage($message, body: 'edited'), probeActor()));
+    $mark = probeLocks(fn () => app(ReadReceiptService::class)->markRead($channel, probeActor(), $message));
+    fwrite(STDERR, "\n=== EDIT LOCK ORDER\n".implode("\n", $edit)."\n=== READ-MARK LOCK ORDER\n".implode("\n", $mark)."\n");
+    expect(true)->toBeTrue();
+});
+
+it('PROBE 2: edit and read-mark of the same user on the same message deadlock', function (): void {
+    [$channel, $message] = probeFixture();
+    $competitor = DB::connection('probe_competitor');
+    $driver = $competitor->getDriverName();
+    $resultFile = sys_get_temp_dir().'/probe-child-'.bin2hex(random_bytes(3)).'.json';
+
+    // The edit session (child) blocks on the seat that the read-mark session (parent) holds, after it locked channel + message.
+    $competitor->beginTransaction();
+    $competitor->table('chatom_members')->where('channel_id', $channel->getKey())->where('actor_id', probeActor()->getChatomId())->whereNull('left_at')->lockForUpdate()->first();
+
+    $pid = pcntl_fork();
+
+    if ($pid === 0) {
+        $out = ['status' => 'ok'];
+
+        try {
+            $driver === 'pgsql' ? DB::statement("set lock_timeout = '20s'") : DB::statement('set session innodb_lock_wait_timeout = 20');
+            app(MessageService::class)->edit($message, EditMessageInput::forMessage($message, body: 'edited'), probeActor());
+        } catch (Throwable $e) {
+            $out = ['status' => 'failed', 'class' => $e::class, 'message' => substr($e->getMessage(), 0, 300)];
+        }
+        file_put_contents($resultFile, json_encode($out));
+        posix_kill(getmypid(), SIGKILL);
+        exit(0);
+    }
+
+    sleep(3); // the edit holds channel + message and waits for the seat
+
+    $parent = ['status' => 'ok'];
+    $started = microtime(true);
+
+    try {
+        $driver === 'pgsql' ? $competitor->statement("set lock_timeout = '20s'") : $competitor->statement('set session innodb_lock_wait_timeout = 20');
+        // AdvanceReadWatermark: the target message under a shared lock, after the seat lock.
+        $competitor->table('chatom_messages')->where('id', $message->getKey())->sharedLock()->first();
+    } catch (Throwable $e) {
+        $parent = ['status' => 'failed', 'class' => $e::class, 'message' => substr($e->getMessage(), 0, 300)];
+    }
+    $waited = round(microtime(true) - $started, 2);
+
+    while ($competitor->transactionLevel() > 0) {
+        try {
+            $competitor->rollBack();
+        } catch (Throwable) {
+            break;
+        }
+    }
+
+    pcntl_waitpid($pid, $status);
+    $child = is_file($resultFile) ? json_decode((string) file_get_contents($resultFile), true) : ['status' => 'no result'];
+    @unlink($resultFile);
+    fwrite(STDERR, "\n=== DEADLOCK PROBE ({$driver}) waited={$waited}s\nread-mark session: ".json_encode($parent)."\nedit session: ".json_encode($child)."\n");
+    expect(true)->toBeTrue();
+});

@@ -1,0 +1,363 @@
+{
+ "head": "2eda5c1ffdc30c97c2f96ff6a250c97bebcd97e5",
+ "note": "before-fix runs are on the clean HEAD; after-fix runs are on the working tree with the review fixes (uncommitted)",
+ "runs": [
+  {
+   "id": "S1",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "php8.4 vendor/bin/pint --test",
+   "exit": 1,
+   "log": "artifacts/evidence/P1-review/S1.log"
+  },
+  {
+   "id": "S2",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "php8.4 vendor/bin/phpstan analyse --memory-limit=1G --no-progress",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/S2.log"
+  },
+  {
+   "id": "S2b",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "git diff --exit-code phpstan-baseline.neon",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/S2b.log"
+  },
+  {
+   "id": "S3",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "php8.4 $(command -v composer) test:arch",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/S3.log"
+  },
+  {
+   "id": "S6",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "php8.4 scripts/generate-api-reference.php --check && php8.4 $(command -v composer) test:api-manifest && php8.4 $(command -v composer) test:contracts && php8.4 $(command -v composer) test:pipelines-doc",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/S6.log"
+  },
+  {
+   "id": "S4",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "php8.4 $(command -v composer) test",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/S4.log"
+  },
+  {
+   "id": "S5",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "php8.4 $(command -v composer) test:packages",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/S5.log"
+  },
+  {
+   "id": "M7a-mysql",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "bash scripts/test-db.sh mysql tests/Integration/Pipelines",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M7a-mysql.log"
+  },
+  {
+   "id": "M5a-pgsql",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "bash scripts/test-db.sh pgsql tests/Integration/Security",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M5a-pgsql.log"
+  },
+  {
+   "id": "M5b-pgsql",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "bash scripts/test-db.sh pgsql tests/Integration/Pipelines",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M5b-pgsql.log"
+  },
+  {
+   "id": "M7b-mysql",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "bash scripts/test-db.sh mysql tests/Integration/Schema",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M7b-mysql.log"
+  },
+  {
+   "id": "M7c-mysql",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "bash scripts/test-db.sh mysql tests/Integration/ThreadSemanticsTest.php",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M7c-mysql.log"
+  },
+  {
+   "id": "M5c-pgsql",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "bash scripts/test-db.sh pgsql tests/Integration/Schema",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M5c-pgsql.log"
+  },
+  {
+   "id": "M5d-pgsql",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "bash scripts/test-db.sh pgsql tests/Integration/ThreadSemanticsTest.php",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M5d-pgsql.log"
+  },
+  {
+   "id": "M7d-mysql",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "bash scripts/test-db.sh mysql tests/Integration/Repair/ThreadRootRebuilderTest.php",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M7d-mysql.log"
+  },
+  {
+   "id": "M5e-pgsql",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "bash scripts/test-db.sh pgsql tests/Integration/Repair/ThreadRootRebuilderTest.php",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M5e-pgsql.log"
+  },
+  {
+   "id": "M8-pgsql",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "TEST_DB_DIR=packages/forum bash scripts/test-db.sh pgsql",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M8-pgsql.log"
+  },
+  {
+   "id": "M8-mysql",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "TEST_DB_DIR=packages/forum bash scripts/test-db.sh mysql",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M8-mysql.log"
+  },
+  {
+   "id": "M1-pgsql17",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "DB_PARALLEL=0 PG_IMAGE=postgres:17 bash scripts/test-db.sh pgsql tests/Integration/Schema/PopulatedBaselineTest.php",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M1-pgsql17.log"
+  },
+  {
+   "id": "M1b-pgsql17",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "DB_PARALLEL=0 PG_IMAGE=postgres:17 bash scripts/test-db.sh pgsql tests/Integration/Schema/InstalledInventoryTest.php",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M1b-pgsql17.log"
+  },
+  {
+   "id": "M3-mysql84",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "DB_PARALLEL=0 MYSQL_IMAGE=mysql:8.4 bash scripts/test-db.sh mysql tests/Integration/Schema/PopulatedBaselineTest.php",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M3-mysql84.log"
+  },
+  {
+   "id": "M2-pgsql18",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "DB_PARALLEL=0 DB_FAST=0 PG_IMAGE=postgres:18 bash scripts/test-db.sh pgsql tests/Integration/Schema/PopulatedBaselineTest.php",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M2-pgsql18.log"
+  },
+  {
+   "id": "M3b-mysql84",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "DB_PARALLEL=0 MYSQL_IMAGE=mysql:8.4 bash scripts/test-db.sh mysql tests/Integration/Schema/InstalledInventoryTest.php",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M3b-mysql84.log"
+  },
+  {
+   "id": "M2b-pgsql18",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "DB_PARALLEL=0 DB_FAST=0 PG_IMAGE=postgres:18 bash scripts/test-db.sh pgsql tests/Integration/Schema/InstalledInventoryTest.php",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M2b-pgsql18.log"
+  },
+  {
+   "id": "M4-mysql97",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "DB_PARALLEL=0 MYSQL_IMAGE=mysql:9.7 bash scripts/test-db.sh mysql tests/Integration/Schema/PopulatedBaselineTest.php",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M4-mysql97.log"
+  },
+  {
+   "id": "M4b-mysql97",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "DB_PARALLEL=0 MYSQL_IMAGE=mysql:9.7 bash scripts/test-db.sh mysql tests/Integration/Schema/InstalledInventoryTest.php",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M4b-mysql97.log"
+  },
+  {
+   "id": "M9-pgsql",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "bash scripts/test-db.sh pgsql --testsuite=Performance",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M9-pgsql.log"
+  },
+  {
+   "id": "M9-mysql",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "bash scripts/test-db.sh mysql --testsuite=Performance",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M9-mysql.log"
+  },
+  {
+   "id": "S2-r2",
+   "pass": "after-fix (working tree)",
+   "cmd": "php8.4 vendor/bin/phpstan analyse --memory-limit=1G --no-progress",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/S2-r2.log"
+  },
+  {
+   "id": "S2b-r2",
+   "pass": "after-fix (working tree)",
+   "cmd": "git diff --exit-code phpstan-baseline.neon",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/S2b-r2.log"
+  },
+  {
+   "id": "S3-r2",
+   "pass": "after-fix (working tree)",
+   "cmd": "php8.4 $(command -v composer) test:arch",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/S3-r2.log"
+  },
+  {
+   "id": "S6-r2",
+   "pass": "after-fix (working tree)",
+   "cmd": "php8.4 scripts/generate-api-reference.php --check && php8.4 $(command -v composer) test:api-manifest && php8.4 $(command -v composer) test:contracts && php8.4 $(command -v composer) test:pipelines-doc && php8.4 $(command -v composer) test:docs-claims",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/S6-r2.log"
+  },
+  {
+   "id": "S5-r2",
+   "pass": "after-fix (working tree)",
+   "cmd": "php8.4 $(command -v composer) test:packages",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/S5-r2.log"
+  },
+  {
+   "id": "S4-r3",
+   "pass": "after-fix (working tree)",
+   "cmd": "php8.4 $(command -v composer) test",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/S4-r3.log"
+  },
+  {
+   "id": "S4-r2-failed",
+   "pass": "after-fix, before mutation-zones hash refresh",
+   "cmd": "php8.4 $(command -v composer) test",
+   "exit": 2,
+   "log": "artifacts/evidence/P1-review/S4-r2-failed.log"
+  },
+  {
+   "id": "M6-mysql-r2",
+   "pass": "after-fix (working tree)",
+   "cmd": "bash scripts/test-db.sh mysql tests/Integration/Security",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M6-mysql-r2.log"
+  },
+  {
+   "id": "M5a-pgsql-r2",
+   "pass": "after-fix (working tree)",
+   "cmd": "bash scripts/test-db.sh pgsql tests/Integration/Security",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M5a-pgsql-r2.log"
+  },
+  {
+   "id": "M7a-mysql-r2",
+   "pass": "after-fix (working tree)",
+   "cmd": "bash scripts/test-db.sh mysql tests/Integration/Pipelines",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M7a-mysql-r2.log"
+  },
+  {
+   "id": "M5b-pgsql-r2",
+   "pass": "after-fix (working tree)",
+   "cmd": "bash scripts/test-db.sh pgsql tests/Integration/Pipelines",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M5b-pgsql-r2.log"
+  },
+  {
+   "id": "M5c-pgsql-r2",
+   "pass": "after-fix (working tree)",
+   "cmd": "bash scripts/test-db.sh pgsql tests/Integration/Schema",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M5c-pgsql-r2.log"
+  },
+  {
+   "id": "M5d-pgsql-r2",
+   "pass": "after-fix (working tree)",
+   "cmd": "bash scripts/test-db.sh pgsql tests/Integration/ThreadSemanticsTest.php",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M5d-pgsql-r2.log"
+  },
+  {
+   "id": "M7b-mysql-r2",
+   "pass": "after-fix (working tree)",
+   "cmd": "bash scripts/test-db.sh mysql tests/Integration/Schema",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M7b-mysql-r2.log"
+  },
+  {
+   "id": "M5e-pgsql-r2",
+   "pass": "after-fix (working tree)",
+   "cmd": "bash scripts/test-db.sh pgsql tests/Integration/Repair/ThreadRootRebuilderTest.php",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M5e-pgsql-r2.log"
+  },
+  {
+   "id": "M7c-mysql-r2",
+   "pass": "after-fix (working tree)",
+   "cmd": "bash scripts/test-db.sh mysql tests/Integration/ThreadSemanticsTest.php",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M7c-mysql-r2.log"
+  },
+  {
+   "id": "M7d-mysql-r2",
+   "pass": "after-fix (working tree)",
+   "cmd": "bash scripts/test-db.sh mysql tests/Integration/Repair/ThreadRootRebuilderTest.php",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M7d-mysql-r2.log"
+  },
+  {
+   "id": "M8-pgsql-r2",
+   "pass": "after-fix (working tree)",
+   "cmd": "TEST_DB_DIR=packages/forum bash scripts/test-db.sh pgsql",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M8-pgsql-r2.log"
+  },
+  {
+   "id": "M9-pgsql-r2",
+   "pass": "after-fix (working tree)",
+   "cmd": "bash scripts/test-db.sh pgsql --testsuite=Performance",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M9-pgsql-r2.log"
+  },
+  {
+   "id": "M8-mysql-r2",
+   "pass": "after-fix (working tree)",
+   "cmd": "TEST_DB_DIR=packages/forum bash scripts/test-db.sh mysql",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M8-mysql-r2.log"
+  },
+  {
+   "id": "M9-mysql-r2",
+   "pass": "after-fix (working tree)",
+   "cmd": "bash scripts/test-db.sh mysql --testsuite=Performance",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M9-mysql-r2.log"
+  },
+  {
+   "id": "M6-mysql",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "bash scripts/test-db.sh mysql tests/Integration/Security",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M6-mysql.log"
+  },
+  {
+   "id": "M10",
+   "pass": "before-fix (HEAD 2eda5c1f)",
+   "cmd": "DB_FAST=0 bash -c 'source scripts/db-test-env.sh; db_setup; db_use pgsql; PHP84 bash scripts/test-regression-baseline.sh'",
+   "exit": 0,
+   "log": "artifacts/evidence/P1-review/M10.log"
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+Own network ID: a55bc4d8761f12b80ac9736981c56a2faf6048878e46497949fc650ff9147b0a; own container IDs: af6b95cb5792b0f2546dd69335273e6b6d0ac103b5210db143b6addc1f87d762
+engine=pgsql workers=4 output=var/quality/rv-M5e-pgsql/pgsql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791833451_1438030_24728_test","actual_database":"chatom_1791833451_1438030_24728_test","configured_user":"chatom","select1":true}
+
+
+  Tests:    12 passed (131 assertions)
+  Duration: 21.51s
+  Random Order Seed: 1791833456
+
+  Parallel: 4 processes
+
+engine=pgsql exit=0 seconds=23
+slowest test files (seconds, summed over their tests):
+    18.2  tests/Integration/Repair/ThreadRootRebuilderTest.php::it continues a chain deeper than the walk budget from the stored root of the last ancestor it reaches
+     1.6  tests/Integration/Repair/ThreadRootRebuilderTest.php::it dry-runs the legacy replies of a thread without writing
+     0.3  tests/Integration/Repair/ThreadRootRebuilderTest.php::it refuses a cycle that closes right after the walk budget even when the last ancestor stores a root
+     0.1  tests/Integration/Repair/ThreadRootRebuilderTest.php::it applies the derived root to replies only, after the digest of the dry run
+     0.1  tests/Integration/Repair/ThreadRootRebuilderTest.php::it lists an underivable chain as unresolved and stops apply at it with data set "('purged')"
+     0.1  tests/Integration/Repair/ThreadRootRebuilderTest.php::it lists an underivable chain as unresolved and stops apply at it with data set "('foreign')"
+     0.1  tests/Integration/Repair/ThreadRootRebuilderTest.php::it follows soft-deleted ancestors
+     0.1  tests/Integration/Repair/ThreadRootRebuilderTest.php::it corrects a stored root that is not the derived one and never touches a top-level row
+     0.1  tests/Integration/Repair/ThreadRootRebuilderTest.php::it lists an underivable chain as unresolved and stops apply at it with data set "('cycle')"
+     0.1  tests/Integration/Repair/ThreadRootRebuilderTest.php::it runs through chatom:repair PRJ-THREAD-ROOT

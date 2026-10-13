@@ -1,0 +1,10 @@
+> Composer\Config::disableProcessTimeout
+> @php -d memory_limit=1G vendor/bin/pest --parallel --processes=8 --passthru-php="'-d' 'memory_limit=1G'"
+
+
+  Tests:    75 skipped, 3188 passed (11382 assertions)
+  Duration: 301.65s
+  Random Order Seed: 1791835208
+
+  Parallel: 8 processes
+

@@ -1,0 +1,2218 @@
+> bash scripts/test-packages.sh
+[packages] attachments
+> @php -d memory_limit=1G vendor/bin/pest
+
+   PASS  Tests\Feature\SpaceWorkerRehydrationTest
+  ✓ it fails closed when a queued payload names an unknown space         0.36s  
+  ✓ it re-authorizes a job against the reloaded channel                  0.15s  
+  ✓ it fails closed when the serialized actor cannot be resolved         0.14s  
+  ✓ it fails closed when serialized scope is missing required fields     0.12s  
+  ✓ it does not keep a prior actor from leftover request state           0.13s  
+  ✓ it rehydrates serialized scope from ids and the definition digest    0.14s  
+  ✓ it fails closed when the serialized digest does not match            0.13s  
+  ✓ it 404s a job that carries an overlapping id for the wrong space     1.18s  
+  ✓ it 403s a job whose reloaded actor is not a member                   0.18s  
+
+   PASS  Tests\Feature\MigrationTest
+  ✓ it runs the package migrations on a fresh database                   0.16s  
+
+   PASS  Tests\Feature\AttachmentsPluginTest
+  ✓ it rejects a missing core anchor when compiling a contribution       0.04s  
+  ✓ it places attachment stages around their mandatory core anchors      0.03s  
+  ✓ it serves the upload route and the sweep command from the plugin gr… 0.05s  
+  ✓ it resolves the flysystem storage driver from the graph factory      0.02s  
+  ✓ it registers the attachments plugin and compiles every contribution… 0.02s  
+
+   PASS  Tests\Feature\BootTest
+  ✓ it registers the package provider                                    0.13s  
+  ✓ it registers the package routes                                      0.12s  
+
+   PASS  Tests\Feature\Evidence\SpaceTransactionConnectionTest
+  ✓ it opens the send transaction on the space connection and shares it… 0.70s  
+  ✓ it binds after-commit callbacks to the space connection, not the de… 0.22s  
+  ✓ it cannot let a default-connection failure commit or roll back a cu… 0.86s  
+  ✓ it rolls back declared space writes when a post-persist pipe fails   0.75s  
+
+   PASS  Tests\Feature\SpaceSettingsPipelineTest
+  ✓ it falls back to the channel type slowModeSeconds for a space with…  0.20s  
+  ✓ it uses the global messages.max_length for a space with no override… 0.17s  
+  ✓ it enforces a space slow_mode override even when the channel type h… 0.24s  
+  ✓ it accepts a type inside the space attachments.allowed_types allow-… 0.25s  
+  ✓ it uses the global attachments.max_size for a space with no overrid… 0.20s  
+  ✓ it rejects a body over the space messages.max_length override        0.18s  
+  ✓ it does not rate-limit a space with no slow_mode override when the…  0.23s  
+  ✓ it rejects an attachment over the space attachments.max_size overri… 0.16s  
+  ✓ it rejects a type outside the space attachments.allowed_types allow… 0.15s  
+  ✓ it keeps an idempotent retry (same client_message_id) passing throu… 0.18s  
+  ✓ it accepts a body exactly at the space messages.max_length override… 0.17s  
+  ✓ it accepts an attachment at or under the space attachments.max_size… 0.17s  
+
+   PASS  Tests\Feature\AttachmentResolvedSpacePathTest
+  ✓ it maps an empty canonical id to the default segment (guard preserv… 0.21s  
+  ✓ it segments by the RESOLVED canonical id, not the raw request strin… 0.19s  
+  ✓ it slugs a mixed-case/whitespace canonical id via spaceSegment       0.20s  
+  ✓ it produces the default prefix when no space is passed (null -> def… 0.22s  
+  ✓ it produces the byte-identical default-space prefix                  0.24s  
+
+   PASS  Tests\Feature\FlysystemStorageDriverTest
+  ✓ it round-trips keys and legacy URLs when local CDN or S3 bases cont… 0.05s  
+  ✓ it round-trips keys and legacy URLs when local CDN or S3 bases cont… 0.04s  
+  ✓ it round-trips keys and legacy URLs when local CDN or S3 bases cont… 0.04s  
+  ✓ it round-trips keys and legacy URLs when local CDN or S3 bases cont… 0.04s  
+  ✓ it round-trips keys and legacy URLs when local CDN or S3 bases cont… 0.05s  
+  ✓ it round-trips keys and legacy URLs when local CDN or S3 bases cont… 0.04s  
+  ✓ it round-trips keys and legacy URLs when local CDN or S3 bases cont… 0.04s  
+  ✓ it round-trips keys and legacy URLs when local CDN or S3 bases cont… 0.04s  
+  ✓ on an S3-like disk whose url("") fails → it deletes a blob by its o… 0.06s  
+  ✓ it deletes a stored file by its url locator                          0.05s  
+  ✓ it refuses an ambiguous URL when distinct safe suffix keys round-tr… 0.05s  
+  ✓ it refuses hostile locators for deletion and URL generation with ('… 0.04s  
+  ✓ it refuses hostile locators for deletion and URL generation with ('… 0.04s  
+  ✓ it refuses hostile locators for deletion and URL generation with ('… 0.04s  
+  ✓ it refuses hostile locators for deletion and URL generation with ('… 0.04s  
+  ✓ it refuses hostile locators for deletion and URL generation with ('… 0.04s  
+  ✓ it refuses hostile locators for deletion and URL generation with (B… 0.06s  
+  ✓ it refuses hostile locators for deletion and URL generation with ('… 0.04s  
+  ✓ it refuses hostile locators for deletion and URL generation with ('… 0.05s  
+  ✓ it refuses hostile locators for deletion and URL generation with ('… 0.04s  
+  ✓ it returns an addressable temporary url without throwing on a local… 0.05s  
+  ✓ it reports unsigned attachment disks as a doctor warning             0.04s  
+  ✓ on an S3-like disk whose url("") fails → it refuses locators that d… 0.04s  
+  ✓ on an S3-like disk whose url("") fails → it refuses locators that d… 0.04s  
+  ✓ on an S3-like disk whose url("") fails → it refuses locators that d… 0.04s  
+  ✓ on an S3-like disk whose url("") fails → it refuses locators that d… 0.05s  
+  ✓ on an S3-like disk whose url("") fails → it refuses locators that d… 0.04s  
+  ✓ on an S3-like disk whose url("") fails → it refuses locators that d… 0.04s  
+  ✓ on an S3-like disk whose url("") fails → it refuses locators that d… 0.04s  
+  ✓ it preserves every blob on hostile nested-base locators with ('{bas… 0.04s  
+  ✓ it preserves every blob on hostile nested-base locators with ('http… 0.04s  
+  ✓ it preserves every blob on hostile nested-base locators with ('{bas… 0.04s  
+  ✓ it preserves every blob on hostile nested-base locators with ('{bas… 0.06s  
+  ✓ it preserves every blob on hostile nested-base locators with ('{bas… 0.04s  
+  ✓ it preserves every blob on hostile nested-base locators with ('{bas… 0.04s  
+  ✓ it preserves every blob on hostile nested-base locators with ('{bas… 0.04s  
+  ✓ it preserves every blob on hostile nested-base locators with ('chat… 0.04s  
+  ✓ it preserves every blob on hostile nested-base locators with ('{bas… 0.04s  
+  ✓ it preserves every blob on hostile nested-base locators with ('{bas… 0.04s  
+  ✓ it preserves every blob on hostile nested-base locators with ('{bas… 0.05s  
+  ✓ it uses an opaque stored name independent of the uploaded filename   0.04s  
+  ✓ it does not throw when deleting an unknown locator                   0.04s  
+  ✓ it reads the disk to write to from the chatom attachments config     0.04s  
+  ✓ on an S3-like disk whose url("") fails → it signs a temporary url f… 0.04s  
+  ✓ on an S3-like disk whose url("") fails → it deletes a blob by its d… 0.04s  
+  ✓ it stores an uploaded file on the configured disk and returns its u… 0.04s  
+
+   PASS  Tests\Feature\MakeSpaceCommandTest
+  ✓ it prints the next-step guidance after scaffolding                   0.09s  
+  ✓ it maps the members model onto the ChannelMember base with the memb… 0.04s  
+  ✓ it omits the host call and withoutMembers for a plain space          0.04s  
+  ✓ it studly-cases a kebab space name and lowercases the id             0.04s  
+  ✓ it studly-cases a multi-word snake space name into class names       0.04s  
+  ✓ it embeds the chosen id strategy into the provider via --id          0.04s  
+  ✓ it renders the full provider body with id, prefix and the entity mo… 0.04s  
+  ✓ it scaffolds a per-space model for every base entity extending the…  0.04s  
+  ✓ it drops the members entity from the model map and files for --no-m… 0.04s  
+  ✓ it injects the host model into the provider via --host               0.04s  
+  ✓ it overwrites existing files when --force is passed                  0.05s  
+  ✓ it defaults the table prefix to <name>_chat when none is given             0.04s  
+
+   PASS  Tests\Feature\AttachmentUploadTest
+  ✓ it keeps a failed voice probe off the public response                0.23s  
+  ✓ it accepts a file under the per-type ceiling (boundary control)      0.18s  
+  ✓ it never sweeps finalized rows and retains locators outside the att… 0.17s  
+  ✓ it accepts an allowed type under the same allow-list (control)       0.17s  
+  ✓ it rejects a client image MIME when the bytes are not an image       0.18s  
+  ✓ it 422s an upload with no file (FormRequest validation)              0.18s  
+  ✓ it keeps hostile filenames out of storage paths and never overwrite… 0.28s  
+  ✓ it lets a member upload an image: 201 with the AttachmentResource s… 0.27s  
+  ✓ it refuses a channel id containing traversal before staging          0.25s  
+  ✓ it sweeps a blob left after a process stops between storage and val… 0.19s  
+  ✓ it 404s channel_not_found when uploading to an unknown channel       0.17s  
+  ✓ it reclaims unused validated uploads only when an expiry policy is…  0.18s  
+  ✓ it 422s a type outside the configured allow-list and stores nothing  0.18s  
+  ✓ it 401s the upload route when no actor can be resolved               0.26s  
+  ✓ it refuses upload for muted members and guests lacking SendMessage…  0.17s  
+  ✓ it refuses upload for muted members and guests lacking SendMessage…  0.19s  
+  ✓ it refuses upload for muted members and guests lacking SendMessage…  0.20s  
+  ✓ it refuses upload for muted members and guests lacking SendMessage…  0.19s  
+  ✓ it applies channel membership to direct PHP uploads as well as HTTP… 0.17s  
+  ✓ it 404s channel_not_found when an outsider uploads to a private cha… 0.22s  
+  ✓ it retains an unfinished row when blob deletion fails and retries i… 0.19s  
+  ✓ it sweeps only uploads with a known timestamp at or before the cuto… 0.18s  
+  ✓ it sweeps only uploads with a known timestamp at or before the cuto… 0.22s  
+  ✓ it sweeps only uploads with a known timestamp at or before the cuto… 0.17s  
+  ✓ it sweeps only uploads with a known timestamp at or before the cuto… 0.17s  
+  ✓ it sweeps abandoned staging blobs on an S3-like disk                 0.20s  
+  ✓ it refuses an upload inside a database transaction before any bytes… 0.23s  
+  ✓ it replays a hidden message without its attachments, as a read of i… 0.30s  
+  ✓ it 422s attachments.disabled when the space has attachments turned…  0.18s  
+  ✓ it stores the disk-relative key and finalizes to the public url on…  0.20s  
+  ✓ it rejects an unstaged attachment URL on the HTTP send path          0.20s  
+  ✓ it stores the binary under a space- and channel-namespaced prefix    0.19s  
+  ✓ it 413s a file over the per-type size ceiling                        0.19s  
+  ✓ it infers the AttachmentType from server-identified bytes with data… 0.19s  
+  ✓ it infers the AttachmentType from server-identified bytes with data… 0.18s  
+  ✓ it infers the AttachmentType from server-identified bytes with data… 0.18s  
+  ✓ it infers the AttachmentType from server-identified bytes with data… 0.18s  
+  ✓ it uploads on the default space where attachments are enabled (cont… 0.20s  
+
+   WARN  Tests\Feature\AttachmentSweepPostgresRaceTest
+  - it rechecks a locked staging row before deleting its blob → Require… 0.06s  
+
+   PASS  Tests\Unit\DataTest
+  ✓ it builds EditMessageInput from named arguments with default null e… 0.03s  
+  ✓ it keeps every explicit value passed to QueryChannelsInput           0.03s  
+  ✓ it maps a snake_case array through AttachmentData::from              0.02s  
+  ✓ it builds CreateChannelInput from named arguments with defaults      0.02s  
+  ✓ it builds QueryChannelsInput from named arguments with defaults      0.02s  
+  ✓ it builds SendMessageInput from named arguments and applies default… 0.02s  
+  ✓ it keeps every explicit value passed to CreateChannelInput           0.03s  
+  ✓ it accepts an AttachmentType instance and camelCase size in Attachm… 0.03s  
+  ✓ it maps camelCase extraData through EditMessageInput::from           0.02s  
+  ✓ it rejects malformed attachment metadata before constructing the da… 0.03s  
+  ✓ it rejects malformed attachment metadata before constructing the da… 0.02s  
+  ✓ it rejects malformed attachment metadata before constructing the da… 0.02s  
+  ✓ it rejects malformed attachment metadata before constructing the da… 0.02s  
+  ✓ it rejects malformed attachment metadata before constructing the da… 0.02s  
+  ✓ it rejects malformed attachment metadata before constructing the da… 0.03s  
+  ✓ it builds AttachmentData from named arguments with defaults          0.03s  
+  ✓ it builds PushNotificationData from named arguments with default da… 0.03s  
+  ✓ it maps an array through PushNotificationData::from                  0.02s  
+  ✓ it keeps every explicit value passed to SendMessageInput             0.03s  
+  ✓ it leaves extra data null when EditMessageInput::from omits it       0.03s  
+  ✓ it maps snake_case extra_data through EditMessageInput::from         0.03s  
+  ✓ it defaults custom data to empty array in PushNotificationData::fro… 0.03s  
+
+   PASS  Tests\Unit\DocumentValidatorRegistryTest
+  ✓ it rejects a document carrying two extension nodes that share one i… 0.05s  
+  ✓ it rejects a document nested beyond messages.max_depth               0.04s  
+  ✓ it accepts a deeply nested document with explicit unsafe_unbounded   0.03s  
+  ✓ it accepts a registered chatom.image with a well-formed payload      0.03s  
+  ✓ it rejects an extension node whose instanceId exceeds 128 chars      0.02s  
+  ✓ it rejects a registered chatom.link-card whose imageUrl is a javasc… 0.03s  
+  ✓ it rejects an extension node whose slug is not registered            0.02s  
+  ✓ it accepts a shallow document within the default depth ceiling       0.03s  
+  ✓ it accepts a registered chatom.link-card with a well-formed payload  0.03s  
+  ✓ it accepts a slug-like instanceId of the allowed charset (positive…  0.02s  
+  ✓ it accepts a slug-like instanceId of the allowed charset (positive…  0.02s  
+  ✓ it rejects an extension node whose instanceId carries an out-of-cha… 0.02s  
+  ✓ it rejects an extension node whose instanceId carries an out-of-cha… 0.02s  
+  ✓ it rejects an extension node whose instanceId carries an out-of-cha… 0.02s  
+  ✓ it rejects an extension node whose instanceId carries an out-of-cha… 0.03s  
+  ✓ it accepts two extension nodes that carry DISTINCT instanceIds (pos… 0.03s  
+  ✓ it does not run payload rules() on the unbound path even for a know… 0.02s  
+  ✓ it degrades to shape-only when constructed without a registry (unbo… 0.03s  
+  ✓ it rejects a duplicate instanceId when the second node is nested in… 0.03s  
+  ✓ it degrades to shape-only when handed an EMPTY registry              0.02s  
+  ✓ it still yields the distinct missing-instance-id reason for an empt… 0.03s  
+  ✓ it still yields the distinct missing-instance-id reason for an empt… 0.03s  
+  ✓ it rejects a registered chatom.link-card whose data is missing the…  0.03s  
+
+   PASS  Tests\Unit\ExtensionDataTest
+  ✓ it requires url on LinkCardData                                      0.05s  
+  ✓ it rejects a non-http(s) url protocol on LinkCardData with dataset…  0.02s  
+  ✓ it rejects a non-http(s) url protocol on LinkCardData with dataset…  0.02s  
+  ✓ it rejects a non-http(s) url protocol on LinkCardData with dataset…  0.02s  
+  ✓ it fills optional LinkCardData fields with null when absent          0.02s  
+  ✓ it rejects a javascript: imageUrl on LinkCardData                    0.03s  
+  ✓ it round-trips LinkCardData through fromArray()->toArray()           0.02s  
+  ✓ it treats alt as an optional string on ImageData                     0.03s  
+  ✓ it requires a non-negative integer attachmentIndex on ImageData wit… 0.02s  
+  ✓ it requires a non-negative integer attachmentIndex on ImageData wit… 0.03s  
+  ✓ it requires a non-negative integer attachmentIndex on ImageData wit… 0.02s  
+  ✓ it requires a non-negative integer attachmentIndex on ImageData wit… 0.02s  
+  ✓ it round-trips ImageData through fromArray()->toArray()              0.02s  
+  ✓ it defaults ImageData attachmentIndex to 0 and alt to null when abs… 0.02s  
+  ✓ it accepts an http(s) url on LinkCardData with dataset "https"       0.03s  
+  ✓ it accepts an http(s) url on LinkCardData with dataset "http"        0.03s  
+  ✓ it accepts a well-formed LinkCardData with an http(s) imageUrl       0.03s  
+
+   PASS  Tests\Unit\NodeRegistryTest
+  ✓ it shapes chatom.image as a render-only attachment-backed block nod… 0.04s  
+  ✓ it lists every registered definition via all()                       0.02s  
+  ✓ it reports emptiness via isEmpty()                                   0.02s  
+  ✓ it reports membership via has()                                      0.03s  
+  ✓ it yields the core link card and the attachments image in the app r… 0.02s  
+  ✓ it throws UnknownExtensionException for an unknown slug              0.02s  
+  ✓ it round-trips a registered definition through get()                 0.02s  
+  ✓ it shapes chatom.link-card as a render-only inline-payload block no… 0.02s  
+  ✓ it ships only render-only built-ins (none interactive, none child s… 0.02s  
+  ✓ it ships only render-only built-ins (none interactive, none child s… 0.03s  
+  ✓ it builds a replacement snapshot with with() and leaves the origina… 0.02s  
+
+   PASS  Tests\Unit\ExceptionsTest
+  ✓ it prefers an explicit message over the reason on MessageRejectedEx… 0.03s  
+  ✓ it maps transition and receipt rejections to product codes, not cla… 0.02s  
+  ✓ it prefers an explicit message over the default on RateLimitExceede… 0.03s  
+  ✓ it roots ChatomException at RuntimeException                         0.02s  
+  ✓ it exposes both sizes on AttachmentTooLargeException                 0.02s  
+  ✓ it is a ChatomException for every domain exception with ('Chatom\Sp… 0.02s  
+  ✓ it is a ChatomException for every domain exception with ('Chatom\Me… 0.02s  
+  ✓ it is a ChatomException for every domain exception with ('Chatom\Ch… 0.02s  
+  ✓ it is a ChatomException for every domain exception with ('Chatom\Ch… 0.02s  
+  ✓ it prefers an explicit message over the default on AttachmentTooLar… 0.02s  
+  ✓ it keeps a stable error code independent of the exception class bas… 0.02s  
+  ✓ it makes the carrier exceptions ChatomException instances too        0.02s  
+  ✓ it exposes the cooldown on RateLimitExceededException                0.02s  
+  ✓ it exposes the machine-readable reason on MessageRejectedException   0.02s  
+
+   PASS  Tests\Unit\NullDriversTest
+  ✓ it reports deletion as a no-op false                                 0.04s  
+  ✓ it returns the locator unchanged from temporaryUrl                   0.02s  
+  ✓ it returns an empty collection from search                           0.02s  
+  ✓ it swallows every broadcast fan-out without throwing                 0.02s  
+  ✓ it drops every push notification without throwing                    0.02s  
+  ✓ it drops search indexing without throwing                            0.02s  
+  ✓ it throws StorageDriverUnavailableException when asked to store byt… 0.03s  
+
+   PASS  Tests\Unit\EnumsTest
+  ✓ it marks Member and Guest as not privileged with dataset "member"    0.03s  
+  ✓ it marks Member and Guest as not privileged with dataset "guest"     0.02s  
+  ✓ it marks Owner and Moderator as privileged with dataset "moderator"  0.02s  
+  ✓ it marks Owner and Moderator as privileged with dataset "owner"      0.03s  
+  ✓ it backs every MemberRole case with its wire value                   0.02s  
+  ✓ it backs every AttachmentType case with its wire value               0.02s  
+  ✓ it backs every MessageStatus case with its wire value                0.03s  
+  ✓ it backs every DeleteScope case with its wire value                  0.02s  
+  ✓ it backs every MessageType case with its wire value                  0.02s  
+  ✓ it backs every WebhookEvent case with its dotted wire name           0.02s  
+
+   PASS  Chatom\Attachments\Tests\Contract\ImageNodeContractTest
+  ✓ invalid rejected                                                     0.04s  
+  ✓ upgrade chain                                                        0.02s  
+  ✓ unknown safe                                                         0.02s  
+  ✓ round trip                                                           0.02s  
+
+   PASS  Chatom\Attachments\Tests\Contract\AttachmentsPluginContractTest
+  ✓ plugin graph compiles                                                0.03s  
+  ✓ schema two spaces up down doctor clean                               0.24s  
+  ✓ config cache round trip                                              0.07s  
+  ✓ namespace boundary                                                   0.02s  
+
+  Tests:    1 skipped, 246 passed (814 assertions)
+  Duration: 22.58s
+  Random Order Seed: 1791833315
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/attachments/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 63 files in 0.064 s)
+
+[packages] broadcasting
+Warning: The lock file is not up to date with the latest changes in composer.json. You may be getting outdated dependencies. It is recommended that you run `composer update` or `composer update <package name>`.
+> @php -d memory_limit=1G vendor/bin/pest
+
+   PASS  Tests\Unit\RedisBroadcastDriverTest
+  ✓ it publishes on the configured named connection                      0.20s  
+  ✓ it publishes toChannel as a JSON envelope on the private channel na… 0.04s  
+  ✓ it publishes toUser as a JSON envelope on the private user channel…  0.02s  
+  ✓ it publishes toPresence as a JSON envelope on the presence channel…  0.02s  
+
+   PASS  Chatom\Broadcasting\Tests\Contract\BroadcastingPluginContractTest
+  ✓ plugin graph compiles                                                0.04s  
+  ✓ namespace boundary                                                   0.03s  
+  ✓ schema two spaces up down doctor clean                               0.22s  
+  ✓ config cache round trip                                              0.13s  
+
+   PASS  Tests\Feature\MigrationTest
+  ✓ it runs the package migrations on a fresh database                   0.14s  
+
+   PASS  Tests\Feature\LaravelEchoBroadcastDriverTest
+  ✓ it broadcasts toPresence on a presence chatom channel                0.04s  
+  ✓ it does not throw when fanning out on the null broadcast connection  0.03s  
+  ✓ it broadcasts toChannel on a private chatom channel with the event…  0.02s  
+  ✓ it broadcasts toUser on a private chatom user channel                0.02s  
+
+   PASS  Tests\Feature\BroadcastingPluginTest
+  ✓ it removes publication stages and drivers when broadcasting is disa… 0.04s  
+  ✓ it compiles publication stages and resolves both plugin drivers      0.02s  
+
+   PASS  Tests\Feature\BootTest
+  ✓ it registers the package provider                                    0.11s  
+
+  Tests:    16 passed (68 assertions)
+  Duration: 1.27s
+  Random Order Seed: 1791833341
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/broadcasting/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 20 files in 0.008 s)
+
+[packages] core
+Warning: The lock file is not up to date with the latest changes in composer.json. You may be getting outdated dependencies. It is recommended that you run `composer update` or `composer update <package name>`.
+> @php -d memory_limit=1G vendor/bin/pest
+
+   PASS  Tests\Unit\PlainTextRendererTest
+  ✓ it trims the final projection and drops empty blocks                 0.19s  
+  ✓ it renders an empty document as an empty string                      0.02s  
+  ✓ it renders a rich multi-block document end-to-end                    0.02s  
+  ✓ it renders an emoji as :shortcode: when only a shortcode is present  0.03s  
+  ✓ it renders an emoji as its unicode value                             0.02s  
+  ✓ it PRESERVES inner whitespace verbatim (does not collapse runs)      0.02s  
+  ✓ it renders a mention as @userId when no label is present             0.03s  
+  ✓ it renders a link as its inline text content                         0.02s  
+  ✓ it joins blocks with a blank line                                    0.02s  
+  ✓ it concatenates text nodes within a block                            0.04s  
+  ✓ it renders an extension node as its fallbackText                     0.02s  
+  ✓ it renders a mention as attrs.label when present                     0.03s  
+
+   PASS  Tests\Unit\Telemetry\RedactorTest
+  ✓ it redacts nested bodies, secrets, tokens, URLs, fingerprints and v… 0.06s  
+
+   PASS  Tests\Unit\OperationFingerprintTest
+  ✓ it rejects a non-canonical digest and a version below 1              0.03s  
+  ✓ it sorts object keys and keeps array order in version 1              0.02s  
+  ✓ it treats a missing field as different from null and does not trim…  0.02s  
+
+   PASS  Tests\Unit\DocumentValidatorTest
+  ✓ it accepts a large node count when the node bound is explicitly dis… 0.04s  
+  ✓ it rejects a content array on a leaf/atom inline node with dataset…  0.02s  
+  ✓ it rejects a content array on a leaf/atom inline node with dataset…  0.02s  
+  ✓ it rejects a content array on a leaf/atom inline node with dataset…  0.02s  
+  ✓ it rejects a content array on a leaf/atom inline node with dataset…  0.03s  
+  ✓ it rejects a malformed extension node whose data is not an object    0.02s  
+  ✓ it rejects an extension node missing its instanceId                  0.02s  
+  ✓ it rejects a mention node missing its userId                         0.02s  
+  ✓ it currently accepts an arbitrary extension slug (shape-only; slug…  0.02s  
+  ✓ it rejects an unknown inline node type                               0.02s  
+  ✓ it rejects an unknown node nested inside a link content array        0.02s  
+  ✓ it rejects a document whose serialized size exceeds the byte ceilin… 0.03s  
+  ✓ it rejects an unknown block node type                                0.02s  
+  ✓ it rejects a text node mark outside bold|italic|code                 0.02s  
+  ✓ it rejects an extension node missing its fallbackText                0.02s  
+  ✓ it accepts a paragraph of text with the allowed marks                0.02s  
+  ✓ it rejects an extension node missing its ext slug                    0.02s  
+  ✓ it rejects a link with a disallowed protocol                         0.02s  
+  ✓ it rejects a node whose content is not a list                        0.02s  
+  ✓ it accepts an extension node with an optional source object          0.02s  
+  ✓ it rejects a javascript: link nested inside a link content array     0.02s  
+  ✓ it accepts a valid link carrying a text child (does not over-reject… 0.02s  
+  ✓ it accepts mention, link and emoji inline nodes                      0.03s  
+  ✓ it accepts an empty document                                         0.03s  
+  ✓ it accepts an oversized document when the byte bound is explicitly…  0.03s  
+  ✓ it accepts an inline extension node inside a paragraph               0.02s  
+  ✓ it rejects a text node missing its text string                       0.03s  
+  ✓ it rejects an extension node missing an integer version              0.02s  
+  ✓ it accepts a well-shaped block extension node                        0.03s  
+  ✓ it rejects a document whose schemaVersion is from the future         0.02s  
+  ✓ it rejects an oversized document on SIZE before walking node types   0.03s  
+  ✓ it rejects an emoji node carrying neither emoji nor shortcode        0.03s  
+  ✓ it rejects a document exceeding the configured node ceiling          0.04s  
+  ✓ it accepts an emoji node carrying a unicode value OR a shortcode     0.03s  
+
+   PASS  Tests\Unit\Telemetry\LabelGuardTest
+  ✓ it keeps only closed metric labels and coerces unknown operations t… 0.12s  
+  ✓ it drops a projection label no installed rebuilder owns              0.03s  
+  ✓ it accepts PRJ-* projection codes and drops row ids                  0.03s  
+
+   PASS  Tests\Unit\SmokeTest
+  ✓ it merges the chatom config defaults                                 0.03s  
+
+   PASS  Tests\Unit\ChannelTypesTest
+  ✓ it reports membership via has()                                      0.03s  
+  ✓ it backs every ChannelAction case with its wire value                0.02s  
+  ✓ it rejects a features map whose values are not booleans              0.02s  
+  ✓ it does not mutate the source definition on with()                   0.02s  
+  ✓ it lets messaging guests talk and react but not pin                  0.02s  
+  ✓ it lets team members invite teammates while messaging members canno… 0.02s  
+  ✓ it applies the documented constructor defaults                       0.02s  
+  ✓ it builds a registry from the config presets map                     0.02s  
+  ✓ it hydrates every field from a snake_case config array               0.02s  
+  ✓ it round-trips a registered definition through get()                 0.02s  
+  ✓ it returns an immutable copy with overridden fields                  0.02s  
+  ✓ it lists every registered type via all()                             0.02s  
+  ✓ it grants moderators moderation powers in the messaging preset       0.02s  
+  ✓ it denies every action for a role with no grant entry                0.02s  
+  ✓ it falls back to constructor defaults for omitted config keys        0.02s  
+  ✓ it treats an enum action and its string value identically            0.02s  
+  ✓ it shapes the support preset as a throttled, reaction-free channel   0.02s  
+  ✓ it names exactly the eleven core channel actions and no module acti… 0.02s  
+  ✓ it withholds delete_any_message from messaging members               0.02s  
+  ✓ it honours the hydrated grant matrix through allows()                0.02s  
+  ✓ it grants an action listed for the role with dataset "member -> sen… 0.02s  
+  ✓ it grants an action listed for the role with dataset "owner -> send… 0.02s  
+  ✓ it grants an action listed for the role with dataset "owner -> dele… 0.02s  
+  ✓ it denies every action when the grant matrix is empty with dataset…  0.02s  
+  ✓ it denies every action when the grant matrix is empty with dataset…  0.02s  
+  ✓ it denies every action when the grant matrix is empty with dataset…  0.02s  
+  ✓ it denies every action when the grant matrix is empty with dataset…  0.02s  
+  ✓ it denies an action not listed for the role with dataset "owner ->…  0.02s  
+  ✓ it denies an action not listed for the role with dataset "member ->… 0.02s  
+  ✓ it denies an action not listed for the role with dataset "member ->… 0.02s  
+  ✓ it throws InvalidChannelTypeException for an unknown type            0.02s  
+
+   PASS  Tests\Unit\SpacesTest
+  ✓ it prefers an explicit id strategy over the config default           0.11s  
+  ✓ it delegates table resolution to the registry                        0.03s  
+  ✓ it builds custom spaces from a config provider list                  0.03s  
+  ✓ it resolves the default prefix table name for the default space wit… 0.02s  
+  ✓ it derives a table name from the space prefix when no explicit map…  0.02s  
+  ✓ it falls back to the configured auth user model for members          0.02s  
+  ✓ it prefers the space model map over the config default               0.02s  
+  ✓ it exposes the default space via default()                           0.03s  
+  ✓ it names a database connection and includes it in the storage finge… 0.02s  
+  ✓ it prefers an explicit table map over a prefix or the config defaul… 0.02s  
+  ✓ it lets a single feature toggle override the default                 0.02s  
+  ✓ it resolves the built-in default space                               0.02s  
+  ✓ it registers only the default space from an empty config list        0.03s  
+  ✓ it returns the documented per-feature defaults with dataset "reads"  0.04s  
+  ✓ it returns the documented per-feature defaults with dataset "unknow… 0.02s  
+  ✓ it returns the documented per-feature defaults with dataset "reacti… 0.02s  
+  ✓ it returns the documented per-feature defaults with dataset "extra_… 0.02s  
+  ✓ it returns the documented per-feature defaults with dataset "pins"   0.02s  
+  ✓ it returns the documented per-feature defaults with dataset "plugin… 0.02s  
+  ✓ it returns the documented per-feature defaults with dataset "member… 0.03s  
+  ✓ it returns the documented per-feature defaults with dataset "mixed_… 0.02s  
+  ✓ it returns the documented per-feature defaults with dataset "thread… 0.02s  
+  ✓ it round-trips the host model through hostModel()                    0.02s  
+  ✓ it prefers an explicit member model over the auth user model         0.02s  
+  ✓ it resolves the compiled default connection when no connection is n… 0.02s  
+  ✓ it throws UnknownSpaceException for an unknown space                 0.02s  
+  ✓ it applies the documented builder defaults                           0.02s  
+  ✓ it round-trips the channel type through channelTypeKey()             0.02s  
+  ✓ it ties the members feature flag to withoutMembers()                 0.02s  
+  ✓ it reports membership via has()                                      0.03s  
+  ✓ it resolves a directly registered space through the table resolver   0.03s  
+  ✓ it round-trips a registered space through get()                      0.02s  
+  ✓ it registers a space from its provider                               0.02s  
+  ✓ it returns null for the member model when members are disabled       0.03s  
+  ✓ it lets a features map override the defaults                         0.02s  
+  ✓ it lets an explicit features map override the members flag           0.03s  
+  ✓ it resolves the compiled global model when the space has no overrid… 0.02s  
+  ✓ it resolves the compiled default id strategy                         0.03s  
+  ✓ it lists every registered space via all()                            0.02s  
+  ✓ it returns the same instance from every fluent setter with dataset…  0.02s  
+  ✓ it returns the same instance from every fluent setter with dataset…  0.03s  
+  ✓ it returns the same instance from every fluent setter with dataset…  0.03s  
+  ✓ it returns the same instance from every fluent setter with dataset…  0.03s  
+  ✓ it returns the same instance from every fluent setter with dataset…  0.03s  
+  ✓ it returns the same instance from every fluent setter with dataset…  0.03s  
+  ✓ it returns the same instance from every fluent setter with dataset…  0.03s  
+  ✓ it returns the same instance from every fluent setter with dataset…  0.03s  
+  ✓ it returns the same instance from every fluent setter with dataset…  0.03s  
+  ✓ it returns the same instance from every fluent setter with dataset…  0.03s  
+  ✓ it returns the same instance from every fluent setter with dataset…  0.03s  
+  ✓ it returns the same instance from every fluent setter with dataset…  0.03s  
+
+   PASS  Tests\Unit\SpaceSettingsTest
+  ✓ it merges settings() on top of earlier setting()/settings() calls w… 0.18s  
+  ✓ it merges multiple keys via settings() and keeps both readable       0.03s  
+  ✓ it returns null rather than reading global config when no override…  0.03s  
+  ✓ it lets a space setting win over the global config value             0.03s  
+  ✓ it lets a later settings() merge override an earlier key value       0.03s  
+  ✓ it returns the same instance from settings fluent setters with data… 0.02s  
+  ✓ it returns the same instance from settings fluent setters with data… 0.02s  
+  ✓ it resolves an array setting value (e.g. attachments.max_size) thro… 0.02s  
+  ✓ it allows callers to choose a typed fallback for an absent override  0.02s  
+  ✓ it returns null from settingValue() when nothing resolves and no de… 0.02s  
+  ✓ it returns the space value for a key set via setting()               0.02s  
+
+   PASS  Tests\Unit\ChatomDocumentTest
+  ✓ it round-trips a document through toArray losslessly                 0.06s  
+  ✓ it rejects an envelope whose top-level type is not "doc"             0.02s  
+  ✓ it trims the wrapped text but does not collapse inner whitespace     0.03s  
+  ✓ it extracts the userId of every mention node in document order, ded… 0.03s  
+  ✓ it hydrates a doc envelope and defaults the schema version           0.03s  
+  ✓ it ignores a mention node missing a usable userId                    0.04s  
+  ✓ it coerces an integer mention userId to a string                     0.04s  
+  ✓ it wraps an empty/blank string into an empty doc                     0.04s  
+  ✓ it re-indexes the content list with array_values (string keys dropp… 0.03s  
+  ✓ it wraps a plain string into a single-paragraph document             0.03s  
+  ✓ it types a mention node by attrs.actorType and keeps the same id un… 0.02s  
+  ✓ it returns no mention ids for a document with no mention nodes       0.02s  
+  ✓ it reports an empty document as empty and a content-bearing one as…  0.02s  
+  ✓ it PRESERVES unknown node types losslessly (never drops them)        0.02s  
+  ✓ it rejects a missing top-level type with a content_invalid reason    0.02s  
+  ✓ it keeps an explicit schemaVersion from the envelope                 0.02s  
+  ✓ it treats a missing or non-list content as an empty doc              0.02s  
+
+   PASS  Tests\Unit\SpaceDriverScopeTest
+  ✓ it sets multiple driver overrides at once via drivers()              0.08s  
+  ✓ it merges drivers() on top of the existing driver map without dropp… 0.03s  
+  ✓ it replaces the channel-type scope on a second channelTypes() call   0.02s  
+  ✓ it returns the same instance from driver()/drivers()/channelTypes()… 0.02s  
+  ✓ it returns the same instance from driver()/drivers()/channelTypes()… 0.03s  
+  ✓ it returns the same instance from driver()/drivers()/channelTypes()… 0.02s  
+  ✓ it returns null for allowedChannelTypes() when the space sets no sc… 0.02s  
+  ✓ it keeps an empty channel-type scope as an empty list, not null      0.02s  
+  ✓ it round-trips a channel-type scope through allowedChannelTypes()    0.03s  
+  ✓ it lets a later driver() call override the same kind set earlier     0.02s  
+  ✓ it round-trips a single push driver override through driverOverride… 0.02s  
+  ✓ it returns null for an unset kind even when another kind is overrid… 0.03s  
+  ✓ it returns null for a driver kind the space does not override        0.03s  
+  ✓ it lets a later drivers() entry override the same kind set earlier   0.02s  
+  ✓ it round-trips a single broadcast driver override through driverOve… 0.04s  
+
+   PASS  Tests\Unit\SpacePolicyResolverTest
+  ✓ it throws when the channel space is not registered                   0.08s  
+  ✓ it throws when the message space is not registered                   0.03s  
+  ✓ it resolves the default ChannelPolicy for a registered space with n… 0.03s  
+  ✓ it ignores a channel-only override when resolving the message polic… 0.03s  
+  ✓ it resolves the space override class for a message whose space decl… 0.02s  
+  ✓ it throws when a channel space override does not extend the default… 0.03s  
+  ✓ it resolves the default MessagePolicy for a registered space with n… 0.03s  
+  ✓ it resolves the space override class for a channel whose space decl… 0.04s  
+  ✓ it ignores a message-only override when resolving the channel polic… 0.03s  
+  ✓ it resolves both overrides independently when a space declares chan… 0.03s  
+  ✓ it does not throw for a valid channel override that extends the def… 0.03s  
+  ✓ it honours a channel override only on its own space, default policy… 0.03s  
+  ✓ it does not throw for a valid message override that extends the def… 0.02s  
+  ✓ it throws when a message space override does not extend the default… 0.02s  
+
+   PASS  Tests\Unit\ChannelTypePresetsTest
+  ✓ it resolves allows() through the enum on a typed support preset      0.06s  
+  ✓ it leaves untouched types as their typed defaults during a per-type… 0.02s  
+  ✓ it marks the messaging preset as a flat, reaction-friendly channel   0.02s  
+  ✓ it yields exactly the three typed defaults for an empty config       0.02s  
+  ✓ it exposes exactly the three built-in types as ChannelTypeDefinitio… 0.03s  
+  ✓ it replaces a per-type preset wholesale rather than merging it       0.02s  
+  ✓ it adds a custom config-only type alongside the three typed default… 0.02s  
+  ✓ it grants the owner every ChannelAction case in each preset with da… 0.02s  
+  ✓ it grants the owner every ChannelAction case in each preset with da… 0.02s  
+  ✓ it grants the owner every ChannelAction case in each preset with da… 0.02s  
+  ✓ it marks the team preset as threaded with members able to add membe… 0.02s  
+  ✓ it marks the support preset as throttled, reaction-free, guests sen… 0.03s  
+
+   PASS  Tests\Feature\HttpErrorBoundaryTest
+  ✓ it preserves repeated exception response headers                     0.08s  
+  ✓ it preserves the default detail for a falsy validation message       0.04s  
+
+   PASS  Tests\Feature\SpaceChannelTypesScopeTest
+  ✓ it creates any valid type on the default space, which carries no sc… 0.23s  
+  ✓ it creates any valid type on a space without a channel-type scope (… 0.16s  
+  ✓ it creates any valid type on a space without a channel-type scope (… 0.14s  
+  ✓ it creates any valid type on a space without a channel-type scope (… 0.12s  
+  ✓ it allows every type a multi-type scope lists with dataset "messagi… 0.13s  
+  ✓ it allows every type a multi-type scope lists with dataset "team"    0.12s  
+  ✓ it rejects creating a channel of a type outside the space scope      0.11s  
+  ✓ it lets direct() create a DM on a scoped space even when the scope…  0.13s  
+  ✓ it does not persist anything when the scope rejects the type (guard… 0.11s  
+  ✓ it creates a channel whose type IS within the space scope            0.12s  
+
+   PASS  Tests\Feature\Operations\AgentSenderTest
+  ✓ it runs an agent through the same send authorization and records it… 0.17s  
+
+   PASS  Tests\Feature\SpaceConsoleCommandsTest
+  ✓ it publishes the config when installing                              0.06s  
+  ✓ it confirms migrations when the operator accepts                     0.13s  
+  ✓ it prints the next-step embed guidance after install                 0.05s  
+  ✓ it runs the installer, asks for the id strategy and declines migrat… 0.05s  
+  ✓ it resolves the registry binding the generator depends on (sanity)   0.03s  
+
+   PASS  Tests\Feature\MembershipQueryShapeTest
+  ✓ it lists an actor channel page with exists rather than an unbounded… 0.17s  
+  ✓ it does not grow total-unread query count with memberships           0.15s  
+
+   PASS  Tests\Feature\HasChatomSpaceTest
+  ✓ it configures the key type from the space id strategy, not the glob… 0.03s  
+  ✓ it keeps an auto-increment integer key under a bigint space strateg… 0.04s  
+  ✓ it generates a ulid key on create under an explicit ulid space stra… 0.15s  
+  ✓ it generates a uuid7 key on create when the space inherits the glob… 0.14s  
+  ✓ it resolves getTable() through the declared space for a per-space M… 0.02s  
+  ✓ it falls back to parent resolution when the concern declares no spa… 0.05s  
+  ✓ it leaves the base Message and Channel on the shared default-space…  0.03s  
+
+   PASS  Tests\Feature\Repair\ProjectionRepairTest
+  ✓ it prints a dry-run manifest as JSON and refuses an apply whose dig… 0.12s  
+  ✓ it applies member_count from live seats and catches up after a conc… 0.12s  
+  ✓ it rejects an unknown projection and lists the known ones            0.12s  
+  ✓ it dry-runs member_count without writing projections and audits A24  0.12s  
+  ✓ it rebuilds reaction, activity, unread and public-read without movi… 0.15s  
+  ✓ it rejects the projection of a plugin that is not installed          0.12s  
+  ✓ it prints a human summary with the digest and the apply command whe… 0.13s  
+  ✓ it refuses an empty range on the service dry-run as well as on appl… 0.12s  
+  ✓ it resumes member_count from a checkpoint and refuses verify-only p… 0.12s  
+  ✓ it refuses a resume checkpoint outside the approved range            0.12s  
+  ✓ it refuses a run without ids instead of reporting zero checked with… 0.12s  
+  ✓ it refuses a run without ids instead of reporting zero checked with… 0.12s  
+
+   PASS  Tests\Feature\EventSchemaContractTest
+  ✓ it rejects a numeric id and a breaking shape                         0.06s  
+  ✓ it compiles the source app id from app.name and rejects invalid exp… 0.05s  
+  ✓ it registers every event family once and validates a string-id fixt… 0.17s  
+  ✓ it versions the type and schema URI together without changing v1 na… 0.02s  
+  ✓ it derives origin from the typed actor and orders optional CloudEve… 0.03s  
+
+   WARN  Tests\Feature\Evidence\PostgresReactionPinRaceTest
+  - it linearizes concurrent duplicate pin as one created and one uncha… 0.03s  
+  - it linearizes concurrent pin and unpin on the same message → Postgr… 0.02s  
+  - it linearizes concurrent duplicate reaction add as one created and…  0.02s  
+  - it linearizes concurrent remove and add on the same reaction key →…  0.02s  
+
+   PASS  Tests\Feature\IdempotencyReceiptRetentionTest
+  ✓ it does not put client keys, actor ids or fingerprints on receipt d… 0.11s  
+  ✓ it keeps in-flight and committed receipts when prune runs twice      0.18s  
+
+   WARN  Tests\Feature\Evidence\PostgresReadWatermarkRaceTest
+  - it linearizes concurrent duplicate mark as one created and one unch… 0.03s  
+  - it keeps the greater watermark when low and high marks race → Postg… 0.02s  
+
+   WARN  Tests\Feature\Evidence\PostgresMessageRevisionRaceTest
+  - it rejects a concurrent edit at the same expected revision → Postgr… 0.02s  
+
+   PASS  Tests\Feature\SpaceRecoverySnapshotTest
+  ✓ it reads a registered non-default space on its own connection and c… 0.77s  
+
+   PASS  Tests\Feature\SpaceAwareSendTest
+  ✓ it sends a message into the space-prefixed messages table, not the…  0.27s  
+
+   PASS  Tests\Feature\OperationReplayAuthorizationTest
+  ✓ it does not disclose a soft-deleted message and does not restore it  0.17s  
+  ✓ it returns the same message when the sender may still see it         0.16s  
+  ✓ it does not project an action after the message is deleted           0.19s  
+  ✓ it does not project an action after the actor loses membership       0.16s  
+  ✓ it replays a hidden or pending message content-free and as sent, li… 0.17s  
+  ✓ it replays a hidden or pending message content-free and as sent, li… 0.16s  
+  ✓ it does not return another actor's message for the same client key   0.16s  
+  ✓ it withholds the body after delete-for-self and delete-for-everyone… 0.17s  
+  ✓ it withholds the body after delete-for-self and delete-for-everyone… 0.18s  
+  ✓ it does not return the body after membership is revoked and does no… 0.15s  
+  ✓ it answers not_found after purge and does not create another messag… 0.16s  
+
+   WARN  Tests\Feature\Evidence\PostgresDirectChannelRaceTest
+  - it converges on one direct channel after two concurrent inserts con… 0.03s  
+
+   PASS  Tests\Feature\MySqlReceiptKeyTest
+  ✓ it preserves full utf8 receipt keys and replays only the exact rece… 0.13s  
+
+   PASS  Tests\Feature\HttpConcurrencyContractTest
+  ✓ it accepts If-Match as the same revision clock and returns 412 when… 0.23s  
+  ✓ it returns 409 fingerprint_mismatch when the same client key carrie… 0.17s  
+  ✓ it rejects a missing revision and a mismatched If-Match/body pair    0.17s  
+
+   PASS  Tests\Feature\SpaceAwareModelTest
+  ✓ it follows an explicit per-space id strategy regardless of the glob… 0.15s  
+  ✓ it resolves getTable() through the space for a per-space model       0.14s  
+  ✓ it persists a per-space model into the prefixed table                0.14s  
+  ✓ it leaves the base default-space models on the shared schema         0.14s  
+
+   PASS  Tests\Feature\MessagePipelineAtomicityTest
+  ✓ it rolls back the message and delivery intent when a later pipe fai… 0.16s  
+  ✓ it rechecks membership after the channel lock before persisting a s… 0.14s  
+  ✓ it does not keep a receipt when authorization fails before the clai… 0.14s  
+
+   PASS  Tests\Feature\SendContentDocumentTest
+  ✓ it persists mention rows extracted from the message-document         0.15s  
+  ✓ it rolls back the send when an unknown node is nested under a link   0.13s  
+  ✓ it rejects an empty message-document with no attachments as empty_m… 0.13s  
+  ✓ it persists the message-document and its derived plaintext body      0.15s  
+  ✓ it persists a content doc carrying a registered built-in extension…  0.15s  
+  ✓ it flattens a nested-child rejection to message_rejected at the HTT… 0.14s  
+  ✓ it 422s an oversized content payload at the HTTP edge (request vali… 0.14s  
+  ✓ it emits the message-document in the MessageResource payload         0.17s  
+  ✓ it lets a content payload under the HTTP-edge size bound through (2… 0.22s  
+  ✓ it rolls back the send when a content array sits on a leaf inline n… 0.14s  
+  ✓ it rejects an unknown node type before persisting anything           0.13s  
+  ✓ it rejects an extension node whose slug is not registered (registry… 0.13s  
+  ✓ it rolls back the whole send when the message-document is invalid    0.14s  
+  ✓ it wraps a plain-string body into a document and persists content +… 0.18s  
+
+   WARN  Tests\Feature\Evidence\PostgresMessageIdempotencyRaceTest
+  - it gives one session the message and the other a replay without a s… 0.03s  
+
+   PASS  Tests\Feature\Repair\RestoreRehearseTest
+  ✓ it inventories a disposable connection and never migrates down       0.14s  
+  ✓ it refuses the live space connection                                 0.13s  
+
+   PASS  Tests\Feature\MigrationTest
+  ✓ it runs the package migrations on a fresh database                   0.12s  
+
+   PASS  Tests\Feature\RecoverySnapshotTest
+  ✓ it replaces a bounded window and keeps history, read mark, and chec… 0.16s  
+  ✓ it clears local state when membership is revoked or the channel is…  0.13s  
+  ✓ it rejects a foreign space and a stale or wrong checkpoint without…  0.13s  
+
+   WARN  Tests\Feature\Evidence\PostgresMessageOrderRaceTest
+  - it orders concurrent sends by commit position even when the later-s… 0.02s  
+
+   PASS  Tests\Feature\EloquentMentionRepositoryTest
+  ✓ it cursor-paginates the mentions with the requested limit            0.13s  
+  ✓ it orders the mentions newest first by created_at                    0.15s  
+  ✓ it returns only the given user mentions                              0.17s  
+  ✓ it clamps the per-page limit to the configured maximum               0.16s  
+  ✓ it walks to the next page via the encoded cursor without overlap     0.14s  
+  ✓ it eager-loads the mentioning message                                0.12s  
+
+   PASS  Tests\Feature\MessageOperationContextTest
+  ✓ it keeps each context and persisted fact separate when a stage send… 0.18s  
+  ✓ it does not install OperationContext on the container during a send  0.14s  
+
+   PASS  Tests\Feature\MentionsHttpTest
+  ✓ it 401s the mentions inbox when no actor can be resolved             0.13s  
+  ✓ it does not surface another user mentions in the actor inbox         0.18s  
+  ✓ it lists no mention of a message in a channel the actor may not vie… 0.15s  
+  ✓ it lists the actor mentions newest first with the message included,… 0.14s  
+  ✓ it lists no mention of a hidden, pending or deleted message, and st… 0.14s  
+  ✓ it returns a 200 empty collection for an actor with no mentions      0.17s  
+
+   PASS  Tests\Feature\EventAudienceContractTest
+  ✓ it keeps viewer fields off shared and webhook families               0.03s  
+
+   PASS  Tests\Feature\MemberRoleAuthorizationTest
+  ✓ it never grants owner rights through a similar actor identity with…  0.18s  
+  ✓ it never grants owner rights through a similar actor identity with…  0.15s  
+  ✓ it never grants owner rights through a similar actor identity with…  0.13s  
+  ✓ it never grants owner rights through a similar actor identity with…  0.12s  
+  ✓ it denies a moderator raising itself to owner with ('team')          0.15s  
+  ✓ it denies a moderator raising itself to owner with ('support')       0.14s  
+  ✓ it denies a moderator raising itself to owner with ('messaging')     0.14s  
+  ✓ it denies a moderator removing or muting the owner                   0.16s  
+  ✓ it denies a member raising its own role with ('support') / (Chatom</>… 0.14s  
+  ✓ it denies a member raising its own role with ('messaging') / (Chato… 0.15s  
+  ✓ it denies a member raising its own role with ('team') / (Chatom\Mem… 0.14s  
+  ✓ it denies a member raising its own role with ('team') / (Chatom\Mem… 0.14s  
+  ✓ it denies a member raising its own role with ('messaging') / (Chato… 0.14s  
+  ✓ it denies a member raising its own role with ('support') / (Chatom</>… 0.14s  
+  ✓ it treats an actor of another type with the same id as someone else  0.14s  
+  ✓ it denies a moderator removing or muting a peer moderator and lets…  0.19s  
+  ✓ it denies a moderator removing or muting a peer moderator and lets…  0.20s  
+  ✓ it denies a moderator removing or muting a peer moderator and lets…  0.28s  
+  ✓ it lets a member with the AddMembers grant seat a member or guest,…  0.22s  
+  ✓ it lets a member with the AddMembers grant seat a member or guest,…  0.19s  
+  ✓ it denies a plain member changing anyone else, even with the AddMem… 0.16s  
+  ✓ it denies a plain member changing anyone else, even with the AddMem… 0.14s  
+  ✓ it denies a plain member changing anyone else, even with the AddMem… 0.16s  
+  ✓ it denies a plain member changing anyone else, even with the AddMem… 0.18s  
+  ✓ it denies a plain member changing anyone else, even with the AddMem… 0.15s  
+  ✓ it denies a plain member changing anyone else, even with the AddMem… 0.16s  
+  ✓ it denies a plain member changing anyone else, even with the AddMem… 0.14s  
+  ✓ it denies a plain member changing anyone else, even with the AddMem… 0.14s  
+  ✓ it denies a plain member changing anyone else, even with the AddMem… 0.15s  
+  ✓ it lets a member lower its own role with ('team')                    0.16s  
+  ✓ it lets a member lower its own role with ('messaging')               0.15s  
+  ✓ it lets a member lower its own role with ('support')                 0.15s  
+  ✓ it lets the owner change any role with ('messaging')                 0.16s  
+  ✓ it lets the owner change any role with ('team')                      0.16s  
+  ✓ it lets the owner change any role with ('support')                   0.16s  
+  ✓ it keeps case, accent and space distinct actor seats in the same ch… 0.13s  
+  ✓ it lets a team moderator promote a member up to its own rank         0.16s  
+  ✓ it lets a moderator seat up to its own rank and only an owner seat…  0.22s  
+  ✓ it denies a moderator demoting the owner or promoting past its own…  0.19s  
+
+   PASS  Tests\Feature\RecoveryAuthorizationTest
+  ✓ it checks authorization at snapshot time and omits hidden or delete… 0.20s  
+  ✓ it returns the same canonical messages to two devices and a private… 0.15s  
+
+   WARN  Tests\Feature\Evidence\PostgresExtensionActionRaceTest
+  - it uses the committed document when a node action waits behind a me… 0.03s  
+  - it gives one session the extension transition and the other a repla… 0.02s  
+  - it rejects a node action that waited for a concurrently removed mem… 0.02s  
+
+   WARN  Tests\Feature\IdempotencyReceiptStoreTest
+  ✓ it stores the named receipt key on the space connection              0.14s  
+  ✓ it reads the winner through the write PDO                            0.14s  
+  ✓ it states the sqlite isolation limit instead of claiming a postgres… 0.14s  
+  ✓ it does not write when the fingerprint or its version differs        0.15s  
+  ✓ it keeps two space ids and two connections from sharing a receipt    0.48s  
+  ✓ it lets a fully rolled-back winner be claimed again                  0.15s  
+  ✓ it rolls a domain failure back to one rolled_back row and allows a…  0.14s  
+  ✓ it rejects an empty caller key before writing a row                  0.13s  
+  ✓ it rethrows another unique, foreign-key or check failure with ('fk'… 0.32s  
+  ✓ it rethrows another unique, foreign-key or check failure with ('uni… 0.19s  
+  - it rethrows another unique, foreign-key or check failure with ('che… 0.17s  
+  ✓ it commits the receipt and the business row together and replays wi… 0.15s  
+
+   PASS  Tests\Feature\CachedConfigurationBootTest
+  ✓ it boots the compiled snapshot before the first container consumer…  0.04s  
+  ✓ it resolves the same compiled digest after forgetting container sin… 0.03s  
+
+   PASS  Tests\Feature\PersistMentionsTest
+  ✓ it persists a mention row per mention node when a message is sent    0.18s  
+  ✓ it does not duplicate mention rows for an idempotent resend          0.16s  
+  ✓ it persists one row per mention node with the actor type it names    0.15s  
+  ✓ it writes no mention rows when the message mentions nobody           0.14s  
+  ✓ it rejects a mention node whose actor type no provider owns with da… 0.13s  
+  ✓ it rejects a mention node whose actor type no provider owns with da… 0.13s  
+  ✓ it surfaces a persisted mention in the mentioned actor inbox read    0.20s  
+  ✓ it ignores mentions passed on the command: only mention nodes count  0.15s  
+  ✓ it does not extract mentions from a plain @-string when no document… 0.14s  
+
+   PASS  Tests\Feature\EditMessageContentTest
+  ✓ it rejects an invalid edit document and does not mutate the message… 0.15s  
+  ✓ it rejects an invalid edit document and does not mutate the message… 0.16s  
+  ✓ it rejects an invalid edit document and does not mutate the message… 0.22s  
+  ✓ it edits with a structural content doc and updates content + the re… 0.23s  
+  ✓ it 422s an oversized edit content payload at the HTTP edge (request… 0.18s  
+  ✓ it keeps content and body consistent after an edit (regression for…  0.20s  
+  ✓ it wraps a plain-string edit into a single-paragraph doc and update… 0.15s  
+  ✓ it rejects an oversized edit document and does not mutate the messa… 0.19s  
+  ✓ it edits content + body through the real PATCH route                 0.17s  
+
+   PASS  Tests\Feature\PublicPhpContractTest
+  ✓ it reads mention node ids as typed actor references with string ids  0.03s  
+  ✓ it keeps facade @method lines identical to the manager public proxi… 0.02s  
+  ✓ it rejects an unknown MessageType at the PHP boundary                0.02s  
+  ✓ it returns an explicit absence outcome instead of a missing class    0.02s  
+  ✓ it exposes Actor implementer ids without closing them to string-onl… 0.02s  
+
+   PASS  Tests\Feature\PinServiceTest
+  ✓ it is idempotent on channel+message: a repeated pin returns the sam… 0.15s  
+  ✓ it unpins a pin and dispatches MessageUnpinned after the transactio… 0.14s  
+  ✓ it pins a message and returns the Pin row stamped with the actor     0.13s  
+  ✓ it scopes pinsFor to the given channel only                          0.12s  
+  ✓ it throws ChannelNotFoundException when the message channel is gone  0.13s  
+  ✓ it dispatches MessagePinned only after the pin transaction closes    0.15s  
+  ✓ it paginates channel pins newest-first with the message eager-loade… 0.12s  
+  ✓ it rejects a pin from a non-member with NotAMemberException and wri… 0.12s  
+  ✓ it treats an unpin of a non-pin as a no-op: succeeds but fires NO e… 0.13s  
+  ✓ it rejects a pin from a seated member without the grant with Action… 0.13s  
+  ✓ it fires MessagePinned exactly once on the transition, not on the i… 0.14s  
+  ✓ it rejects an unpin from a member without the grant with ActionNotA… 0.15s  
+
+   PASS  Tests\Feature\MutationTransitionSafetyTest
+  ✓ it rechecks the actor after loading a channel or message for mutati… 0.17s  
+  ✓ it linearizes channel changes, ignores repeated intent and rejects…  0.19s  
+  ✓ it deletes a message once and rejects an edit based on an old revis… 0.19s  
+
+   PASS  Tests\Feature\AbsentContributionTest
+  ✓ it knows no media field: without a contributor a send needs a body…  0.02s  
+
+   PASS  Tests\Feature\Audit\MembershipAuditTest
+  ✓ it audits role change and remove without bodies or secrets           0.16s  
+
+   WARN  Tests\Feature\Evidence\PostgresIdempotencyReceiptRaceTest
+  - it gives one session the receipt and the other a replay without 25P… 0.02s  
+  - it gives one session the receipt and the other a replay without 25P… 0.02s  
+  - it gives one session the receipt and the other a replay without 25P… 0.02s  
+
+   PASS  Tests\Feature\SpacePolicyOverrideTest
+  ✓ it lets the same member view an equivalent channel on the default s… 0.14s  
+  ✓ it lets a non-member view a channel on a space whose ChannelPolicy…  0.13s  
+  ✓ it 404s a member viewing a channel on a space whose ChannelPolicy d… 0.14s  
+  ✓ it lets the owner edit their message on the default space (parity)   0.15s  
+  ✓ it hides a channel from its member through recovery, the channel li… 0.14s  
+  ✓ it 403s the owner editing their message on a space whose MessagePol… 0.15s  
+  ✓ it 404s the same non-member on an equivalent channel on the default… 0.14s  
+
+   PASS  Tests\Feature\SpaceDriverOverrideTest
+  ✓ it does NOT route the broadcast into the spy on the default space (… 0.17s  
+  ✓ it falls back to the configured default broadcast driver when the s… 0.16s  
+  ✓ it leaves broadcast delivery to the broadcasting package             0.17s  
+  ✓ it falls back to the configured default push driver when the space…  0.15s  
+  ✓ it routes the offline push fan-out into the spy driver named by the… 0.15s  
+  ✓ it does NOT route the push into the spy on the default space (parit… 0.20s  
+
+   PASS  Tests\Feature\MessageRepositoriesTest
+  ✓ it looks up a message by client_message_id for idempotency, scoped…  0.16s  
+  ✓ it finds and creates channels via the repository                     0.12s  
+  ✓ it returns null when finding a missing message                       0.12s  
+  ✓ it lists notifiable member ids, excluding the sender and opted-out…  0.12s  
+  ✓ it returns a cursor-paginated history newest-first, clamped to the…  0.15s  
+  ✓ it reports a member role, or null for a non-member                   0.15s  
+  ✓ it creates a message via the repository with the given attributes    0.13s  
+  ✓ it updates a message and returns it refreshed                        0.16s  
+  ✓ it soft-deletes a message through the repository                     0.16s  
+  ✓ it resolves an active membership and ignores a member who has left   0.14s  
+
+   PASS  Tests\Feature\ChannelServiceUnit9bTest
+  ✓ it increments member_count by one when a new member is added         0.15s  
+  ✓ it rejects direct() on a ulid-keyed space with DirectChannelsUnsupp… 0.11s  
+  ✓ it restores a soft-deleted channel back into the default scope       0.13s  
+  ✓ it leaves member_count unchanged when an active member only changes… 0.14s  
+  ✓ it counts the creator plus the seated roster in member_count on cre… 0.13s  
+  ✓ it lists a single message-less channel on its own (degenerate curso… 0.12s  
+  ✓ it does not double-count the creator in member_count when they appe… 0.12s  
+  ✓ it decrements member_count by one when an active member is removed   0.13s  
+  ✓ it allows direct() on the default uuid7 space and yields exactly on… 0.13s  
+  ✓ it soft-deletes via delete(): trashed() true, deleted_at set, defau… 0.13s  
+  ✓ it cursor-paginates message-less channels created via the service w… 0.13s  
+  ✓ it reports a failing ChannelCreated listener and returns the commit… 0.13s  
+  ✓ it seeds last_message_at on create so a message-less channel has a…  0.12s  
+  ✓ it rejects direct() on a bigint-keyed space with DirectChannelsUnsu… 0.15s  
+  ✓ it re-increments member_count when a previously-removed member rejo… 0.16s  
+  ✓ it clamps member_count at zero: a double remove never drives it neg… 0.14s  
+
+   PASS  Tests\Feature\ReactionServiceTest
+  ✓ it annotates the summary with me for the emojis the actor reacted w… 0.16s  
+  ✓ it nulls the message summary when the last reaction is removed       0.15s  
+  ✓ it projects real reaction transitions without recounting the entire… 0.17s  
+  ✓ it rejects a reaction from a non-member                              0.12s  
+  ✓ it is idempotent on the same message+user+emoji: no duplicate row,…  0.14s  
+  ✓ it removing a reaction that was never there is a no-op: fires NO Re… 0.15s  
+  ✓ it rejects a reaction on a channel type with reactions disabled      0.16s  
+  ✓ it treats a lost insert race on the reaction identity as unchanged,… 0.17s  
+  ✓ it aggregates distinct emojis and counts in the message summary      0.18s  
+  ✓ it removes a reaction, refreshes the summary and fires ReactionRemo… 0.18s  
+  ✓ it fires ReactionAdded exactly once on the transition, not on the i… 0.20s  
+  ✓ it returns the emoji counts as a summary collection                  0.22s  
+  ✓ it adds a reaction, refreshes the message summary and fires Reactio… 0.18s  
+
+   PASS  Tests\Feature\ChannelGrantKeysTest
+  ✓ it accepts a core action granted in config                           0.04s  
+  ✓ it rejects a module action when no plugin registers it               0.02s  
+
+   WARN  Tests\Feature\Evidence\PostgresMembershipTransitionRaceTest
+  - it rejects removing the last owner under concurrency → PostgreSQL-o… 0.02s  
+  - it linearizes add after remove as a single active rejoin seat → Pos… 0.02s  
+  - it linearizes concurrent duplicate add as one created and one uncha… 0.02s  
+  - it rejects role change on a seat removed under lock ordering → Post… 0.02s  
+  - it linearizes concurrent rejoin so member_count matches the active…  0.02s  
+
+   PASS  Tests\Feature\BootTest
+  ✓ it merges the package configuration                                  0.11s  
+  ✓ it registers the package routes                                      0.11s  
+  ✓ it registers the package provider                                    0.11s  
+
+   PASS  Tests\Feature\MakeSpaceCommandSmokeTest
+  ✓ it omits the members model for a member-less space                   0.03s  
+  ✓ it generates a provider whose models resolve to the space tables     0.04s  
+  ✓ it scaffolds a space provider and per-space models                   0.03s  
+  ✓ it refuses a space model key the runtime does not read               0.03s  
+  ✓ it refuses to overwrite without force                                0.03s  
+
+   PASS  Tests\Feature\ForumChannelColumnsTest
+  ✓ it persists and reads title and locked_at through the Channel model  0.12s  
+  ✓ it renders a null locked_at on an open channel resource              0.12s  
+  ✓ it exposes title and locked_at on the ChannelResource                0.12s  
+  ✓ it adds title and locked_at to the channels table                    0.12s  
+  ✓ it leaves title and locked_at null on an ordinary channel            0.11s  
+
+   PASS  Tests\Feature\RecoveryHttpTest
+  ✓ it carries a deleted, pending or hidden message only as a tombstone… 0.23s  
+  ✓ it reports registered agent kind in history and recovery without tr… 0.19s  
+  ✓ it exposes a bounded, schema-valid snapshot and clears on revoked m… 0.25s  
+
+   PASS  Tests\Feature\SpacePipelineOverrideTest
+  ✓ it places channel-scoped and space-owned stages around the fixed co… 0.20s  
+  ✓ it retains mandatory content limits for a space with no contributed… 0.13s  
+
+   PASS  Tests\Feature\PinHttpTest
+  ✓ it lets an owner pin a message: 201 with the PinResource shape and…  0.15s  
+  ✓ it lets a moderator pin a message: 201 (moderator holds the PinMess… 0.15s  
+  ✓ it 403s action_not_allowed when a member without the PinMessage gra… 0.14s  
+  ✓ it 403s action_not_allowed when a member without the grant unpins    0.14s  
+  ✓ it dispatches MessagePinned once on the transition and not again on… 0.16s  
+  ✓ it 404s channel_not_found listing pins of an unknown channel         0.13s  
+  ✓ it 404s channel_not_found listing channel pins as an outsider        0.13s  
+  ✓ it lists a channel pins for a member: 200, pinned_at desc, with the… 0.14s  
+  ✓ it unpins an unpinned message as a no-op: 204, no rows touched, no…  0.15s  
+  ✓ it 404s message_not_found when an outsider pins a message of a chan… 0.15s  
+  ✓ it 404s message_not_found when pinning an unknown message            0.16s  
+  ✓ it lets an owner unpin a pin: 204 and the pin row is removed         0.18s  
+  ✓ it is idempotent: a repeated pin of the same message keeps a single… 0.22s  
+  ✓ it dispatches MessagePinned when a message is pinned                 0.16s  
+  ✓ it dispatches MessageUnpinned when a message is unpinned             0.17s  
+  ✓ it lists no pin of a hidden, pending or deleted message, as history… 0.15s  
+
+   PASS  Tests\Feature\ExtensionActionIdempotencyTest
+  ✓ it discards node state, receipt, outbox and event when an outer tra… 0.20s  
+  ✓ it writes no receipt when the action has no client key               0.17s  
+  ✓ it publishes a node action only after the outer transaction commits  0.17s  
+  ✓ it conflicts when the same message key changes the action value      0.17s  
+  ✓ it does not let the same client key collide across messages that sh… 0.19s  
+
+   PASS  Tests\Feature\MessageModerationGateTest
+  ✓ it persists a message under the Hidden gate status without altering… 0.13s  
+  ✓ it exposes additive Pending and Hidden moderation-gate statuses      0.11s  
+  ✓ it marks Pending and Hidden as hidden-from-stream and the rest as v… 0.11s  
+  ✓ it keeps every pre-existing message status intact (none renamed or…  0.11s  
+
+   PASS  Tests\Feature\ProviderTest
+  ✓ it registers the chatom service provider                             0.03s  
+
+   PASS  Tests\Feature\BigintKeyStrategyModelsTest
+  ✓ it resolves a bigint key only by its canonical spelling on every dr… 0.22s  
+  ✓ it keeps an auto-incrementing integer key on the models under bigin… 0.21s  
+  ✓ it assigns an auto-increment integer key on create under bigint      0.21s  
+
+   PASS  Tests\Feature\Evidence\RealtimeRecoveryTraceTest
+  ✓ it refetch equals the converged projection after a missed delete     0.14s  
+  ✓ it drops older, duplicate, and reordered notices and keeps a newer…  0.14s  
+  ✓ it ignores a buffered create already inside the snapshot window and… 0.14s  
+
+   WARN  Tests\Feature\Evidence\ConcurrencyHarnessTest
+  ✓ it rejects the default sqlite profile before destructive work        0.03s  
+  ✓ it skips PostgreSQL concurrency proof on the default sqlite profile… 0.02s  
+  ✓ it rejects a missing test-only opt-in even when the database name e… 0.02s  
+  ✓ it rejects an unsafe host even when the database name looks like a…  0.02s  
+  ✓ it rejects a non-testing application environment before connecting   0.02s  
+  - it a deliberately unreleased barrier times out, cleans up and fails… 0.02s  
+  - it detects a negative control that reuses one physical connection →… 0.03s  
+  - it a killed worker leaves no hanging child or open test transaction… 0.02s  
+  - it a staged insert and controlled release select the unique-winner…  0.02s  
+  ✓ it rejects a system database whose name does not prove test identit… 0.02s  
+  - it two process actors expose distinct backend PIDs and meet a named… 0.03s  
+
+   PASS  Tests\Feature\OutboxWriterTest
+  ✓ it stages a settled event with only the core provider installed      0.13s  
+
+   PASS  Tests\Feature\OperationFingerprintVersionTest
+  ✓ it replays a stored version 1 digest and rejects an unknown version… 0.12s  
+
+   PASS  Tests\Feature\HttpPaginationContractTest
+  ✓ it rejects malformed, oversized and cross-scope cursors              0.20s  
+  ✓ it renders package errors on chatom routes for JSON Accept and igno… 0.13s  
+  ✓ it rejects non-integer and out-of-range limits instead of coercing…  0.16s  
+
+   PASS  Tests\Feature\ReadReceiptServiceTest
+  ✓ it sums unread across every channel the actor is an active member o… 0.14s  
+  ✓ it fires MessagesRead exactly once on a forward cursor advance       0.14s  
+  ✓ it counts only messages created after the cursor                     0.13s  
+  ✓ it is a no-op when the channel has no messages                       0.12s  
+  ✓ it is a no-op when the reader is not an active member                0.12s  
+  ✓ it advances the cursor and fires MessagesRead                        0.12s  
+  ✓ it excludes silent messages from the unread count                    0.12s  
+  ✓ it reports the active members who have read a message, excluding th… 0.13s  
+  ✓ it counts unread messages after the cursor, excluding the reader ow… 0.12s  
+  ✓ it marks read up to an explicit message rather than the latest       0.13s  
+  ✓ it does not rewind the watermark when marking an older message afte… 0.13s  
+  ✓ it excludes soft-deleted messages from the unread count              0.12s  
+  ✓ it rejects a read target deleted after the caller loaded it          0.14s  
+  ✓ it excludes moderation-hidden messages from history, unread and rea… 0.16s  
+  ✓ it does NOT fire MessagesRead when re-marking the position the curs… 0.12s  
+  ✓ it returns zero unread for a non-member                              0.12s  
+
+   PASS  Tests\Feature\MessageIdempotencyOutcomeTest
+  ✓ it rolls the message and delivery intent back with the receipt, the… 0.18s  
+  ✓ it does not write a receipt when validation rejects the send         0.13s  
+  ✓ it keeps sends without a client key as separate messages and writes… 0.16s  
+  ✓ it keeps the same client key independent across channels             0.16s  
+  ✓ it creates two messages for different keys with the same body        0.16s  
+  ✓ it does not let two actors share a client key in one channel         0.17s  
+  ✓ it conflicts when the same key changes a meaning-bearing flag        0.15s  
+  ✓ it conflicts when the same key carries a different body and writes…  0.16s  
+  ✓ it persists one mention row when the same keyed send is retried      0.16s  
+  ✓ it does not dispatch MessageSent again on replay                     0.15s  
+  ✓ it replays the same key and intent without a second message, child,… 0.16s  
+
+   PASS  Tests\Feature\ChannelServiceTest
+  ✓ it unarchives a channel (clears archived_at) and fires ChannelArchi… 0.15s  
+  ✓ it fires ChannelCreated once and one MemberAdded per seated member…  0.12s  
+  ✓ it updates a member role and fires MemberRoleChanged with the previ… 0.13s  
+  ✓ it resolves the same direct channel regardless of member order (a,b… 0.16s  
+  ✓ it soft-deletes a channel via delete() (deleted_at stamped, row rec… 0.16s  
+  ✓ it soft-removes a member (left_at stamped) and fires MemberRemoved   0.14s  
+  ✓ it archives a channel (archived_at) and fires ChannelArchived(true)  0.13s  
+  ✓ it returns a cursor paginator of the channels the actor belongs to   0.15s  
+  ✓ it does not fire MemberAdded when the same seat is added again unch… 0.14s  
+  ✓ it is idempotent on direct(): a second call returns the same channe… 0.12s  
+  ✓ it creates a channel, seats the creator as Owner plus the member ro… 0.12s  
+  ✓ it rejects add with a different role for an already-active seat      0.13s  
+  ✓ it excludes archived channels from query() unless includeArchived i… 0.14s  
+  ✓ it does not seat the creator twice when they appear in memberIds     0.12s  
+  ✓ it creates a frozen direct channel with both members seated          0.12s  
+  ✓ it mutes a member until a given time and clears it on unmute         0.14s  
+  ✓ it adds a member and fires MemberAdded                               0.14s  
+
+   PASS  Tests\Feature\OperationParityTest
+  ✓ it sends the same message through PHP, HTTP and a queued job         0.21s  
+  ✓ it cannot bypass MessageType rules through PHP and rejects the same… 0.13s  
+  ✓ it does not treat the configured route prefix as part of the PHP op… 0.12s  
+  ✓ it returns stale_revision from PHP and HTTP for the same expected r… 0.18s  
+
+   PASS  Tests\Feature\RetiredSchemaStepTest
+  ✓ it names a step retired at the schema freeze and how to recover      0.12s  
+  ✓ it keeps the older-package message for a step no build ever had      0.13s  
+
+   PASS  Chatom\Core\Tests\Contract\LinkCardNodeContractTest
+  ✓ round trip                                                           0.02s  
+  ✓ invalid rejected                                                     0.02s  
+  ✓ upgrade chain                                                        0.02s  
+  ✓ unknown safe                                                         0.02s  
+
+  Tests:    27 skipped, 573 passed (1904 assertions)
+  Duration: 59.13s
+  Random Order Seed: 1791833346
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/core/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 799 files in 0.335 s)
+
+[packages] forum
+> @php -d memory_limit=1G vendor/bin/pest
+
+   PASS  Chatom\Forum\Tests\Contract\ForumPluginContractTest
+  ✓ namespace boundary                                                   0.81s  
+  ✓ plugin graph compiles                                                0.56s  
+  ✓ schema two spaces up down doctor clean                               1.47s  
+  ✓ config cache round trip                                              0.63s  
+
+   PASS  Chatom\Forum\Tests\Contract\CreateTopicOperationContractTest
+  ✓ unauthorized writes nothing                                          0.61s  
+
+   PASS  Tests\Unit\ForumPostVoteTest
+  ✓ it defaults absent stats to zero and preserves stored zero and null… 0.58s  
+
+   PASS  Tests\Unit\ForumResourceTypesTest
+  ✓ it serializes bigint taxonomy identities as strings and preserves n… 0.57s  
+  ✓ it preserves bigint topic pointers and sparse viewer state           0.56s  
+
+   PASS  Tests\Unit\StoredValueTest
+  ✓ it refuses nonscalar driver data rather than creating an identifier… 0.61s  
+  ✓ it refuses nonscalar driver data rather than creating an identifier… 0.56s  
+  ✓ it preserves scalar driver coercions including zero false and null…  0.56s  
+  ✓ it preserves scalar driver coercions including zero false and null…  0.56s  
+  ✓ it preserves scalar driver coercions including zero false and null…  0.55s  
+  ✓ it preserves scalar driver coercions including zero false and null…  0.55s  
+  ✓ it preserves scalar driver coercions including zero false and null…  0.56s  
+  ✓ it preserves scalar driver coercions including zero false and null…  0.57s  
+  ✓ it preserves scalar driver coercions including zero false and null…  0.58s  
+  ✓ it preserves scalar driver coercions including zero false and null…  0.56s  
+  ✓ it retains the native model key type when building typed identifier… 0.64s  
+  ✓ it preserves stringable identifiers                                  0.62s  
+
+   PASS  Tests\Unit\WilsonScoreTest
+  ✓ it exposes the 80% z-score as the single-source constant             0.57s  
+  ✓ it returns the exact 80% lower bound for a fixed 9/1 case            0.56s  
+  // reference 0.717555698609624 from the Wilson formula at z=1.281551565545
+  ✓ it ranks strong evidence above a single up-vote (the plan invariant… 0.56s  
+  ✓ it returns the exact 80% lower bound for a fixed 50/3 case           0.55s  
+  // reference 0.887847873439325 from the Wilson formula at z=1.281551565545
+  ✓ it returns 0.0 with no evidence (n = 0)                              0.55s  
+
+   PASS  Tests\Feature\ForumReadStateTest
+  ✓ it 404s a read from a non-member of the topic channel, like an unkn… 0.64s  
+  ✓ it deletes a subscription (204) and it disappears from the list      0.62s  
+  ✓ it 422s a subscription on an unknown tag target with dataset "not a… 0.54s  
+  ✓ it 422s a subscription on an unknown tag target with dataset "absen… 0.54s  
+  ✓ it updates the level via PUT keyed on the unique target (200)        0.65s  
+  ✓ it is idempotent on delete: removing an absent subscription still 2… 0.60s  
+  ✓ it 422s a subscription on an unknown topic target                    0.54s  
+  ✓ it creates a tag subscription                                        0.54s  
+  ✓ it 401s the subscription routes when no actor can be resolved        0.60s  
+  ✓ it is correct per DISTINCT viewer on the same page                   0.68s  
+  ✓ it 401s the read route when no actor can be resolved                 0.59s  
+  ✓ it suppresses the unread indicator for a MUTED topic subscription    0.67s  
+  ✓ it is UNIQUE per (member, target): a second create updates rather t… 0.63s  
+  ✓ it creates a category subscription                                   0.54s  
+  ✓ it refuses noncanonical read targets before issuing a message looku… 0.59s  
+  ✓ it 422s a topic subscription from a non-member of the topic channel  0.60s  
+  ✓ it marks a never-opened topic as new-since for the viewer            0.64s  
+  ✓ it 422s a subscription on an unknown category target with dataset "… 0.54s  
+  ✓ it 422s a subscription on an unknown category target with dataset "… 0.54s  
+  ✓ it batches the unread read-state queries — query count does not sca… 0.83s  
+  ✓ it 422s an unknown level value at validation                         0.59s  
+  ✓ it scopes the subscription list to the acting member                 0.62s  
+  ✓ it clears the unread indicator once the viewer reads to the latest…  0.65s  
+  ✓ it upserts the read watermark with last_seen_post_number and last_r… 0.64s  
+  ✓ it surfaces unread in viewer_state when posts exist past the viewer… 0.75s  
+  ✓ it writes a SINGLE watermark row per topic — never a row per post    0.82s  
+  ✓ it 422s a message_id that does not belong to the topics channel      0.80s  
+  ✓ it does not fan out subscription rows on a read — reading writes no… 0.67s  
+  ✓ it lets a seated member advance their own watermark                  0.64s  
+  ✓ it creates a topic subscription with a level (201) and lists it      0.61s  
+  ✓ it keeps exactly one row per (member, channel) across two sequentia… 0.65s  
+  ✓ it counts no pending or hidden post in post numbers, and refuses on… 0.80s  
+  ✓ it registers the read-tracking and subscription routes under the ch… 0.53s  
+  ✓ it is idempotent: re-reading the same post keeps one row and the sa… 0.66s  
+  ✓ it 422s an invalid read message key without changing the watermark   0.60s  
+  ✓ it clamps an over-large post_number to the topics latest post        0.65s  
+  ✓ it never moves the watermark backwards — a lower post_number keeps…  0.70s  
+  ✓ it resolves a message_id to its post ordinal within the topic        0.65s  
+
+   PASS  Tests\Feature\ForumSpaceRenameTest
+  ✓ it resolves the forum space from the registry by whatever config na… 1.24s  
+  ✓ it re-points the forum space provider id and table map to the confi… 1.33s  
+  ✓ it builds the renamed space schema and persists a post round-trip i… 1.22s  
+  ✓ it re-points the concrete per-space models getTable() to the config… 1.20s  
+
+   PASS  Tests\Feature\ForumVoteTest
+  ✓ it projects each viewers own vote on the read path, correct per dis… 0.74s  
+  ✓ it 401s the vote route when no actor can be resolved                 0.59s  
+  ✓ it persists wilson equal to the WilsonScore service output for the…  0.97s  
+  ✓ it keeps the post list in flat newest-first order regardless of vot… 0.72s  
+  ✓ it 422s an out-of-range vote value                                   0.58s  
+  ✓ it allows the author to vote on their own post (self-vote)           0.62s  
+  ✓ it 404s a vote from a non-member of the topic channel, like an unkn… 0.60s  
+  ✓ it clears a vote when value=0 is sent                                0.67s  
+  ✓ it records one up-vote and returns the correct per-viewer projectio… 0.62s  
+  ✓ it registers the forum vote route under the chatom prefix            0.51s  
+  ✓ it stores wilson 0 for a single down-vote (no positive evidence)     0.61s  
+  ✓ it raises needs_rerank and writes the stat row in the same vote wri… 0.66s  
+  ✓ it keeps a vote when the same desired value is re-sent               0.64s  
+  ✓ it 404s a vote on an unknown message                                 0.54s  
+  ✓ it guarantees one ballot per voter via the composite primary key     0.65s  
+  ✓ it switches a vote from up to down keeping exactly one row and flip… 0.65s  
+
+   PASS  Tests\Feature\ForumPollIntegrityTest
+  ✓ it keeps the rank key identical to the formatted score               0.51s  
+  ✓ it rejects a tag parent cycle                                        0.51s  
+  ✓ it rejects a tag-rule bound that is negative or inverted             0.51s  
+  ✓ it fails closed when two dedicated spaces claim the forum topic tab… 0.51s  
+  ✓ it rejects a self-parent and a taxonomy cycle                        0.51s  
+  ✓ it allows the same companion table name on a distinct connection     0.50s  
+
+   PASS  Tests\Feature\BootTest
+  ✓ it registers the package provider                                    0.52s  
+  ✓ it merges the package configuration                                  0.51s  
+  ✓ it registers the package routes                                      0.52s  
+
+   PASS  Tests\Feature\ForumPublishGateTest
+  ✓ it never caps a low-trust message with many links (gate is forum-sp… 0.60s  
+  ✓ it never caps a member AT/ABOVE the trust threshold posting the sam… 0.71s  
+  ✓ it never caps a member AT/ABOVE the trust threshold posting the sam… 0.73s  
+  ✓ it lets a below-threshold member AT the cap through (boundary is in… 0.66s  
+  ✓ it lets a below-threshold member AT the cap through (boundary is in… 0.64s  
+  ✓ it publishes a normal member post as Sent and lists it with the shi… 0.70s  
+  ✓ it does not cap when a cap is null even for a below-threshold membe… 0.66s  
+  ✓ it honours a lowered config default_trust_level for an unseeded mem… 0.54s  
+  ✓ it counts links, images and mentions from the document (the parse b… 0.52s  
+  ✓ it persists a stored trust level and reads it back through the Foru… 0.54s  
+  ✓ it upserts the same single band row on a subsequent setLevel         0.53s  
+  ✓ it 422s a below-threshold member over the cap and persists nothing…  0.61s  
+  ✓ it 422s a below-threshold member over the cap and persists nothing…  0.64s  
+
+   WARN  Tests\Feature\MySqlParentGuardTest
+  - it rejects raw self-parent inserts and updates while preserving par… 1.13s  
+
+   PASS  Tests\Feature\ForumTaxonomyTest
+  ✓ it 422s when an EXCLUSIVE group gets more than one tag               0.60s  
+  ✓ it returns an empty page (not a 404) for an unknown filter slug      0.63s  
+  ✓ it 422s when FEWER than min_count tags from a group are applied      0.59s  
+  ✓ it 422s when MORE than max_count tags from a group are applied       0.57s  
+  ✓ it succeeds applying a restricted tag WITH the ManageTags grant      0.61s  
+  ✓ it creates the topic when an EXCLUSIVE group gets exactly one tag    0.63s  
+  ✓ it lets the author see their own tagged topic regardless of tags     0.64s  
+  ✓ it 403s applying a restricted tag without the ManageTags grant (no…  0.68s  
+  ✓ it filters the topic list by ?category= slug                         0.76s  
+  ✓ it applies all six taxonomy tables on SQLite                         0.63s  
+  ✓ it 422s when a REQUIRED tag-group has no applied tag                 0.56s  
+  ✓ it returns the tag list from GET /forum/tags                         0.59s  
+  ✓ it returns the category tree from GET /forum/categories in position… 0.73s  
+  ✓ it 422s an unknown category slug on create (no topic created)        0.58s  
+  ✓ it filters the topic list by ?tag= slug                              0.71s  
+  ✓ it creates the topic when the REQUIRED tag-group is satisfied        0.64s  
+  ✓ it creates a topic in a category carrying unrestricted tags          0.63s  
+  ✓ it lists topics in latest order (newest first) with the applied tag… 0.69s  
+  ✓ it combines ?category= and ?tag= filters                             0.86s  
+  ✓ it allows any tag set in a category with no rules                    0.62s  
+  ✓ it still 404s a NON-member regardless of the topic tags (category A… 0.79s  
+  ✓ it does NOT consult the ManageTags grant for unrestricted tags       0.61s  
+  ✓ it 422s an unknown tag slug on create                                0.58s  
+
+   WARN  Tests\Feature\ForumNamedPostgresTest
+  - it keeps forum writes, lock contention and populated upgrades on it… 0.57s  
+
+   PASS  Tests\Feature\ForumCanAcceptCapabilityTest
+  ✓ it gives a grant-lacking member no can_accept and a 403 at the acce… 0.71s  
+  ✓ it confirms a granted members can_accept true implies POST accept s… 0.71s  
+  ✓ it sets can_accept true for a plain member holding the AcceptAnswer… 0.64s  
+  ✓ it keeps the show query count flat as the page grows (can_accept is… 1.06s  
+  ✓ it carries can_edit/can_delete on forum posts matching the forum_to… 0.79s  
+  ✓ it sets can_accept true on every post for a member granted AcceptAn… 0.73s  
+  ✓ it hides the topic from a non-member: read and accept both 404 — pa… 0.66s  
+
+   PASS  Tests\Feature\ForumProviderBootTest
+  ✓ it contributes forum_topic through the plugin graph without clobber… 0.65s  
+  ✓ it encodes a moderation-leaning grant matrix on forum_topic          0.59s  
+  ✓ it resolves the forum_topic channel type from the registry           0.60s  
+  ✓ it lets a host app pre-declaring forum_topic win over the plugin de… 0.59s  
+  ✓ it boots the ForumServiceProvider in the test app                    0.56s  
+  ✓ it refuses schema construction without compiled settings with datas… 0.62s  
+  ✓ it refuses schema construction without compiled settings with datas… 0.56s  
+
+   PASS  Tests\Feature\ForumOperationsTest
+  ✓ it forum.create-topic opens the topic, its channel and its first po… 0.63s  
+  ✓ it registers the ten forum operations, each with an Authorize and e… 0.53s  
+  ✓ it refuses a vote, flag or flag resolution whose target a stage ret… 0.81s  
+  ✓ it refuses a vote, flag or flag resolution whose target a stage ret… 0.78s  
+  ✓ it refuses a vote, flag or flag resolution whose target a stage ret… 0.76s  
+  ✓ it refuses a vote, flag or flag resolution whose target a stage ret… 0.73s  
+  ✓ it refuses a vote, flag or flag resolution whose target a stage ret… 0.71s  
+  ✓ it refuses a vote, flag or flag resolution whose target a stage ret… 0.72s  
+  ✓ it refuses a vote, flag or flag resolution whose target a stage ret… 0.74s  
+  ✓ it refuses a vote, flag or flag resolution whose target a stage ret… 0.70s  
+  ✓ it retains refusal of a topic subscription without an explicit spac… 0.59s  
+  ✓ it forum.cast-vote refuses a command that names another voter than…  0.63s  
+  ✓ it forum.set-subscription subscribes a member and writes nothing fo… 0.69s  
+  ✓ it refuses a forum command whose channel carries the same id in ano… 0.64s  
+  ✓ it refuses votes and accepted answers in an archived topic but stil… 0.61s  
+  ✓ it refuses a forum command replaced by a stage of another plugin     0.66s  
+  ✓ it refuses an accepted answer whose topic is not the topic of the a… 0.68s  
+  ✓ it forum.create-topic replays a retry with the same idempotency key… 0.65s  
+  ✓ it forum.cast-vote writes the ballot for a member and nothing for a… 0.63s  
+  ✓ it refuses a topic whose resolved taxonomy a stage alters in place…  0.56s  
+  ✓ it refuses a topic whose resolved taxonomy a stage alters in place…  0.56s  
+  ✓ it forum.flag-post records a flag for a member and nothing for an o… 0.64s  
+  ✓ it refuses a mark-read whose channel a stage swaps in place after R… 0.69s  
+  ✓ it forum.accept-answer stamps the pointer for a member and writes n… 0.60s  
+  ✓ it forum.create-topic writes nothing for an unknown category and ro… 0.57s  
+  ✓ it refuses to resolve a flag of another channel under the rights of… 0.70s  
+  ✓ it forum.resolve-flag resolves an open flag for a moderator and wri… 0.69s  
+  ✓ it refuses a forum operation started on another space than the foru… 0.59s  
+  ✓ it forum.mark-read advances the watermark of a member and writes no… 0.59s  
+  ✓ it forum.delete-subscription removes the actor's own row and nothin… 0.63s  
+  ✓ it refuses a topic subscription a channel policy hides from the mem… 0.66s  
+  ✓ it refuses a vote or a flag on a post of another channel than the o… 0.63s  
+  ✓ it forum.create-topic refuses to replay a topic whose channel the a… 0.58s  
+  ✓ it forum.hide-post and forum.restore-post move the post and record…  0.65s  
+
+   PASS  Tests\Feature\ForumRankingTest
+  ✓ it marks the topic dirty when a new reply lands via the MessageSent… 0.69s  
+  ✓ it orders ?sort=latest by recent activity (updated_at desc)          0.75s  
+  ✓ it counts no hidden, pending or deleted reply and none of their vot… 0.92s  
+  ✓ it falls back to the default order for an unknown ?sort value        0.68s  
+  ✓ it composes ?sort=hot with the ?category= filter                     0.80s  
+  ✓ it keeps the default (newest-first) order when ?sort is absent       0.66s  
+  ✓ it recomputes dirty topics, clears the flag and stamps score_update… 0.67s  
+  ✓ it earns no accepted bonus while the accepted answer is withheld, a… 0.82s  
+  ✓ it preserves a negative sign and floors the log at 1 for the hot sc… 0.55s  
+  ✓ it is idempotent: a second immediate rerank changes nothing new      0.71s  
+  ✓ it computes quality as vote_score + 1.2*ln(1+replies) + accepted bo… 0.54s  
+  ✓ it orders ?sort=top by top_score desc and cursor-paginates stably (… 0.73s  
+  ✓ it leaves a non-dirty, already-scored topic untouched                0.61s  
+  ✓ it orders ?sort=new by created_at desc and cursor-paginates stably   0.74s  
+  ✓ it flips needs_rerank on a vote WITHOUT recomputing hot_score inlin… 0.64s  
+  ✓ it composes ?sort=hot with the ?tag= filter                          0.74s  
+  ✓ it orders ?sort=hot by hot_score desc and cursor-paginates stably (… 0.76s  
+  ✓ it computes hot as sign(quality)*log10(max(|quality|,1)) + age term  0.54s  
+
+   WARN  Tests\Feature\ForumReauthorizeRaceTest
+  - it makes a revoke wait for an operation that holds the lock, which then commits first → Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer.
+  - it refuses an operation whose actor is revoked after Authorize, leaving nothing with dataset "accept-answer" → Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer.
+  - it refuses an operation whose actor is revoked after Authorize, leaving nothing with dataset "hide-post" → Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer.
+  - it refuses an operation whose actor is revoked after Authorize, leaving nothing with dataset "flag-post" → Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer.
+  - it refuses an operation whose actor is revoked after Authorize, leaving nothing with dataset "set-subscription" → Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer.
+  - it refuses an operation whose actor is revoked after Authorize, leaving nothing with dataset "cast-vote" → Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer.
+  - it refuses an operation whose actor is revoked after Authorize, leaving nothing with dataset "mark-read" → Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer.
+  - it decides on the locked seat even inside a transaction that read the seat before a demotion committed → Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer.
+  - it refuses a vote or a flag on a post hidden or deleted after Authorize like a missing post, leaving nothing with dataset "vote, hidden" → Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer.
+  - it refuses a vote or a flag on a post hidden or deleted after Authorize like a missing post, leaving nothing with dataset "vote, pending" → Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer.
+  - it refuses a vote or a flag on a post hidden or deleted after Authorize like a missing post, leaving nothing with dataset "flag, deleted" → Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer.
+  - it refuses a vote or a flag on a post hidden or deleted after Authorize like a missing post, leaving nothing with dataset "vote, deleted" → Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer.
+  - it refuses a vote or a flag on a post hidden or deleted after Authorize like a missing post, leaving nothing with dataset "flag, hidden" → Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer.
+  - it holds an operation behind a revoke in flight, then refuses it once the revoke commits with dataset "set-subscription" → Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer.
+  - it holds an operation behind a revoke in flight, then refuses it once the revoke commits with dataset "flag-post" → Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer.
+  - it holds an operation behind a revoke in flight, then refuses it once the revoke commits with dataset "mark-read" → Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer.
+  - it holds an operation behind a revoke in flight, then refuses it once the revoke commits with dataset "accept-answer" → Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer.
+  - it holds an operation behind a revoke in flight, then refuses it once the revoke commits with dataset "hide-post" → Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer.
+  - it holds an operation behind a revoke in flight, then refuses it once the revoke commits with dataset "cast-vote" → Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer.
+  - it refuses a vote whose topic is archived after Authorize, leaving nothing → Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer.
+  - it still lets a moderator flag a post hidden after Authorize → Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer.
+  - it refuses a topic whose tag became restricted after Authorize, leaving nothing — not even a receipt with dataset "without a client key" → Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer.
+  - it refuses a topic whose tag became restricted after Authorize, leaving nothing — not even a receipt with dataset "with a client key" → Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer.
+
+   PASS  Tests\Feature\MigrationTest
+  ✓ it runs the package migrations on a fresh database                   1.49s  
+
+   PASS  Tests\Feature\ForumSpaceRegistrationTest
+  ✓ it maps every forum conversational entity to a forum_* table         0.65s  
+  ✓ it registers the forum space once through the plugin graph (idempot… 0.50s  
+  ✓ it resolves the forum space from the registry by its config name     0.52s  
+  ✓ it binds CONCRETE per-space models (no runtime $table) to the forum… 0.52s  
+  ✓ it creates the forum space conversational tables via the migration…  0.51s  
+  ✓ it persists a forum post round-trip through the isolated forum_* sc… 0.52s  
+  ✓ it creates the same table set for a space with the pins feature off… 0.51s  
+  ✓ it keeps the default space resolving alongside the forum space       0.52s  
+  ✓ it carries the canonical space schema on the forum tables            0.52s  
+  ✓ it uses the uuid7 id strategy matching the channels key type         0.53s  
+  ✓ it exposes the forum space name via config as the single source      0.53s  
+
+   PASS  Tests\Feature\ForumAcceptAnswerTest
+  ✓ it 404s an accept from a non-member of the topic channel, like an u… 0.67s  
+  ✓ it 401s the accept route when no actor can be resolved               0.65s  
+  ✓ it 404s accepting a wholly unknown message id                        0.63s  
+  ✓ it registers the forum accept-answer route under the chatom prefix   0.53s  
+  ✓ it 404s accepting a message of another topic exactly like an unknow… 0.73s  
+  ✓ it stamps the accepted-answer pointer, timestamp and accepter on a…  0.68s  
+  ✓ it flags the accepted post with extra.is_accepted on the read path…  0.70s  
+  ✓ it moves the single pointer from A to B when a different post is ac… 0.75s  
+  ✓ it accepts an answer from an actor whose id is not a membership row… 0.66s  
+  ✓ it accepts an answer from an actor whose id is not a membership row… 0.65s  
+  ✓ it keeps extra.vote and extra.is_accepted co-resident on a post (th… 0.70s  
+  ✓ it re-accepting the same post is a no-op re-stamp keeping the one p… 0.71s  
+  ✓ it raises needs_rerank on the topic when an answer is accepted       0.68s  
+  ✓ it 403s an accept from a member whose role lacks the AcceptAnswer g… 0.67s  
+  ✓ it lets a seated member (holding the AcceptAnswer grant) accept an…  0.68s  
+
+   PASS  Tests\Feature\ForumModerationTest
+  ✓ it does not resurface a flag auto-resolved by a hide                 0.78s  
+  ✓ it surfaces a flag on the OLDEST post even when it falls off the po… 0.73s  
+  ✓ it two distinct members flagging the same post record two separate…  0.67s  
+  ✓ it rejects a stale restore revision without changing the post or it… 0.67s  
+  ✓ it 422s resolving an already-resolved flag                           0.70s  
+  ✓ it 422s re-hiding an already-hidden post                             0.67s  
+  ✓ it 422s restoring a post that is not hidden                          0.63s  
+  ✓ it 403s the flag queue for a non-moderator member                    0.61s  
+  ✓ it registers the forum moderation routes under the chatom prefix     0.56s  
+  ✓ it rejects unknown fields before resolving a flag                    0.66s  
+  ✓ it 403s a hide from a member without the DeleteAnyMessage grant      0.63s  
+  ✓ it 404s a flag on a wholly unknown message                           0.57s  
+  ✓ it 422s a flag with no reason                                        0.62s  
+  ✓ it drops a resolved flag out of the cursor-paged queue while older…  0.85s  
+  ✓ it reaches open flags on posts across queue pages via the cursor (o… 0.84s  
+  ✓ it hides a post as a moderator: status Hidden, audit row, open flag… 0.68s  
+  ✓ it records a privacy-safe A24 moderate row without the hide note     0.68s  
+  ✓ it 401s the flag route when no actor can be resolved                 0.62s  
+  ✓ it 404s the flag queue for a non-member, like an unknown topic       0.61s  
+  ✓ it lists only open flags in the topic queue for a moderator          0.79s  
+  ✓ it nulls the first and accepted post pointers of a hidden post for…  0.97s  
+  ✓ it 404s a restore from a member without the DeleteAnyMessage grant,… 0.70s  
+  ✓ it 404s a flag from a non-member of the topic channel, like an unkn… 0.61s  
+  ✓ it 403s resolving a flag as a non-moderator member                   0.68s  
+  ✓ it allows a seated Moderator (holding DeleteAnyMessage) to hide a p… 0.63s  
+  ✓ it 422s flagging a message that does not belong to a forum topic     0.56s  
+  ✓ it restores a hidden post to its prior visible status and appends a… 0.68s  
+  ✓ it resolves a topic subscription target only by its canonical chann… 0.59s  
+  ✓ it treats a second flag by the same member as an idempotent refresh… 0.64s  
+  ✓ it records a forum_flags row when a seated member flags a post       0.62s  
+  ✓ it keeps cursor pagination stable across a now-hidden post for a no… 0.79s  
+  ✓ it 404s a hide from a non-member, like an unknown post               0.60s  
+  ✓ it resolves a single open flag as a moderator                        0.66s  
+  ✓ it nulls the pointers of a pending post for a non-moderator and of…  0.77s  
+  ✓ it excludes a hidden post from a non-moderator page but includes it… 0.73s  
+  ✓ it re-opens a resolved flag when the same member re-flags the post   0.68s  
+
+   PASS  Tests\Feature\ForumSpaceFailFastTest
+  ✓ it cannot publish a partially compiled registry for invalid forum c… 0.63s  
+  ✓ it builds a valid dedicated space with the configured table names    0.59s  
+  ✓ it throws during compilation when the forum names the default space  0.58s  
+
+   PASS  Tests\Feature\ForumTopicCrudTest
+  ✓ it rolls back the channel AND the topic row when the first-post sen… 0.61s  
+  // rollback modelled via a pipe appended after PersistMessage that throws inside the send transaction nested in CreateTopicAction::open
+  ✓ it 422s a POST with a blank title                                    0.55s  
+  ✓ it 422s a POST with an unknown forum_mode                            0.54s  
+  ✓ it 422s a POST with neither body nor content (topic never opened em… 0.56s  
+  ✓ it seats the topic author as Owner on the new channel                0.59s  
+  ✓ it carries the title on channel CREATE and emits ChannelCreated onc… 0.60s  
+  ✓ it opens a topic: 201 with the topic and its derived slug            0.62s  
+  ✓ it 404s a read for a non-member of the topic channel (visibility),…  0.60s  
+  ✓ it 403s a POST when the creator role lacks the CreateTopic grant     0.55s  
+  ✓ it shows a topic with its flat post list nested under posts          0.61s  
+  ✓ it 422s a POST with a missing title                                  0.55s  
+  ✓ it atomically creates a forum_topic channel, a topic row and the fi… 0.59s  
+  ✓ it confirms the default creator role IS granted CreateTopic on foru… 0.53s  
+  ✓ it registers the forum topic routes under the chatom prefix          0.51s  
+  ✓ it returns posts in stable newest-first sequence order on one page   0.70s  
+  ✓ it sends the first post THROUGH the send pipeline, staging the outb… 0.59s  
+  ✓ it 401s the write route when no actor can be resolved                0.54s  
+  ✓ it disambiguates duplicate titles into unique slugs                  0.74s  
+  ✓ it 404s a read for an unknown slug                                   0.54s  
+  ✓ it paginates the post list by cursor with no overlap and no gap (re… 0.85s  
+
+   PASS  Tests\Feature\SupportConfigTest
+  ✓ it allows a bounded byte ceiling override and rejects zero           0.63s  
+  ✓ it reads the heartbeat presence TTL                                  0.60s  
+  ✓ it returns the default-space provider FQCN                           0.66s  
+  ✓ it reads the default message-document byte ceiling                   0.58s  
+  ✓ it exposes only the forum companion space on the spaces list         0.58s  
+  ✓ it reads the API route prefix                                        0.58s  
+  ✓ it reads the default message-document node ceiling                   0.58s  
+  ✓ it reads the typing presence TTL                                     0.60s  
+  ✓ it reads the max pagination page size                                0.58s  
+  ✓ it reads the default pagination page size                            0.58s  
+  ✓ it allows a bounded node ceiling override and rejects zero           0.61s  
+  ✓ it includes the api middleware in the route stack                    0.60s  
+  ✓ it adds the forum companion type to the compiled core presets        0.58s  
+
+   PASS  Tests\Feature\ForumPluginTest
+  ✓ it requires the attachments plugin: disabling it fails the graph wi… 0.62s  
+  ✓ it serves the forum routes under the core group and the rerank comm… 0.58s  
+  ✓ it fails closed at compile time with FORUM_MULTIPLE_CONTEXTS when a… 0.59s  
+  ✓ it does not hide the forum channel type behind the host config and…  0.59s  
+  ✓ it registers the forum plugin and compiles every contribution into…  0.57s  
+  ✓ it compiles when the peer space lives on another connection          0.59s  
+  ✓ it keeps the provider on Laravel resources and declares nothing thr… 0.57s  
+  ✓ it lists the ten forum operations with an Authorize stage in chatom… 0.58s  
+  ✓ it lets a host grant forum actions in config and rejects an unknown… 0.63s  
+  ✓ it reports a clean forum.context doctor slice, and FORUM_MULTIPLE_C… 0.59s  
+
+  Tests:    25 skipped, 303 passed (1613 assertions)
+  Duration: 211.47s
+  Random Order Seed: 1791833409
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/forum/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 210 files in 0.107 s)
+
+[packages] full: N/A (no source)
+[packages] poll
+Warning: The lock file is not up to date with the latest changes in composer.json. You may be getting outdated dependencies. It is recommended that you run `composer update` or `composer update <package name>`.
+> @php -d memory_limit=1G vendor/bin/pest
+
+   PASS  Tests\Unit\PollInputTest
+  ✓ nested vote values are rejected without coercing arrays into option… 0.16s  
+  ✓ vote normalization preserves scalar identifiers with (true, ['1'])   0.02s  
+  ✓ vote normalization preserves scalar identifiers with (1, ['1'])      0.02s  
+  ✓ vote normalization preserves scalar identifiers with (0, ['0'])      0.02s  
+  ✓ vote normalization preserves scalar identifiers with ([0, '1', 0],…  0.02s  
+  ✓ empty scalar votes retain validation refusal with ('')               0.02s  
+  ✓ empty scalar votes retain validation refusal with (false)            0.02s  
+  ✓ empty scalar votes retain validation refusal with (null)             0.02s  
+  ✓ poll models normalize Laravel enum connections with ('Chatom\Poll\I… 0.02s  
+  ✓ poll models normalize Laravel enum connections with ('Chatom\Poll\M… 0.02s  
+  ✓ poll models normalize Laravel enum connections with ('Chatom\Poll\M… 0.03s  
+  ✓ poll models normalize Laravel enum connections with ('Chatom\Poll\I… 0.02s  
+
+   PASS  Chatom\Poll\Tests\Contract\PollHandlerContractTest
+  ✓ unauthorized writes nothing                                          0.33s  
+  ✓ nested vote values return 422 without vote or outbox writes          0.18s  
+  ✓ receipt points to a bounded unique outbox id                         0.21s  
+  ✓ same action key replays                                              0.21s  
+
+   PASS  Chatom\Poll\Tests\Contract\PollNodeContractTest
+  ✓ round trip                                                           0.02s  
+  ✓ upgrade chain                                                        0.02s  
+  ✓ unknown safe                                                         0.02s  
+  ✓ invalid rejected                                                     0.02s  
+
+   PASS  Chatom\Poll\Tests\Contract\PollProjectionContractTest
+  ✓ viewer projection hides foreign state                                0.15s  
+
+   PASS  Chatom\Poll\Tests\Contract\PollPluginContractTest
+  ✓ schema two spaces up down doctor clean                               0.26s  
+  ✓ plugin graph compiles                                                0.02s  
+  ✓ namespace boundary                                                   0.02s  
+  ✓ config cache round trip                                              0.06s  
+
+   WARN  Tests\Feature\PollPostgresRaceTest
+  - it serializes poll votes and close on a populated PostgreSQL instan… 0.03s  
+
+   PASS  Tests\Feature\PollPluginTest
+  ✓ it declares nothing through the legacy seams                         0.03s  
+  ✓ it registers the poll plugin and compiles its contributions into th… 0.02s  
+  ✓ it keeps the provider slug equal to the node slug                    0.02s  
+  ✓ it round-trips a poll payload through the codec                      0.02s  
+
+   PASS  Tests\Feature\BootTest
+  ✓ it registers the package provider                                    0.14s  
+
+   PASS  Tests\Feature\PollMigrationsTest
+  ✓ it blocks a duplicate ballot via the unique(poll_instance_id, actor… 0.14s  
+  ✓ it applies the chatom_polls instance table on SQLite                 0.13s  
+  ✓ it applies the chatom_poll_votes ballots table on SQLite             0.14s  
+
+   PASS  Tests\Feature\MigrationTest
+  ✓ it runs the package migrations on a fresh database                   0.15s  
+
+   PASS  Tests\Feature\PollTallyRebuilderTest
+  ✓ poll repair compares unordered and scalar tallies without rewriting… 0.15s  
+  ✓ poll repair compares unordered and scalar tallies without rewriting… 0.14s  
+  ✓ poll repair compares unordered and scalar tallies without rewriting… 0.19s  
+  ✓ poll repair compares unordered and scalar tallies without rewriting… 0.15s  
+  ✓ poll repair compares unordered and scalar tallies without rewriting… 0.14s  
+  ✓ poll repair compares unordered and scalar tallies without rewriting… 0.15s  
+  ✓ poll repair compares unordered and scalar tallies without rewriting… 0.15s  
+  ✓ poll repair compares unordered and scalar tallies without rewriting… 0.16s  
+
+   PASS  Tests\Feature\PollDefinitionRegistrationTest
+  ✓ it keeps the in-core built-ins next to the poll node                 0.03s  
+  ✓ it resolves the chatom.poll definition from the node registry        0.02s  
+
+  Tests:    1 skipped, 44 passed (144 assertions)
+  Duration: 4.23s
+  Random Order Seed: 1791833624
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/poll/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 29 files in 0.013 s)
+
+[packages] presence
+> @php -d memory_limit=1G vendor/bin/pest
+
+   PASS  Chatom\Presence\Tests\Contract\PresencePluginContractTest
+  ✓ config cache round trip                                              0.27s  
+  ✓ namespace boundary                                                   0.02s  
+  ✓ schema two spaces up down doctor clean                               0.22s  
+  ✓ plugin graph compiles                                                0.02s  
+
+   PASS  Tests\Unit\RedisPresenceStoreTest
+  ✓ it touch issues a namespaced SET with an EX ttl carrying the touche… 0.03s  
+  ✓ it exists reports a miss as absent                                   0.03s  
+  ✓ it routes commands to the configured named connection                0.02s  
+  ✓ it lastTouchedAt issues a namespaced GET and parses the stored time… 0.02s  
+  ✓ it exists issues a namespaced EXISTS and reports a hit as present    0.02s  
+  ✓ it lastTouchedAt returns null when the key is absent                 0.02s  
+  ✓ it resolves the connection lazily and only when a command runs       0.02s  
+  ✓ it keys issues a namespaced KEYS and strips the namespace from the…  0.02s  
+  ✓ it forget issues a namespaced DEL                                    0.02s  
+
+   PASS  Tests\Unit\PresenceStoresTest
+  ✓ it touches a key and reports it as present                           0.03s  
+  ✓ it reports an untouched key as absent on the cache store             0.02s  
+  ✓ it returns the touch timestamp as a CarbonInterface on the array st… 0.02s  
+  ✓ it touches a key and reports it as present on the cache store        0.02s  
+  ✓ it drops forgotten keys from the index on the cache store            0.02s  
+  ✓ it returns the touch timestamp as a CarbonInterface on the cache st… 0.02s  
+  ✓ it forgets a key on the cache store                                  0.02s  
+  ✓ it reports an untouched key as absent                                0.02s  
+  ✓ it forgets a key on the array store                                  0.02s  
+  ✓ it selects live keys by pattern through the index on the cache stor… 0.02s  
+  ✓ it selects live keys by pattern on the array store                   0.02s  
+  ✓ it returns null lastTouchedAt for an absent key on the cache store   0.02s  
+  ✓ it prunes store-expired members from the index on the cache store    0.03s  
+  ✓ it expires a key past its TTL on the array store                     0.02s  
+  ✓ it returns null lastTouchedAt for an absent key on the array store   0.02s  
+  ✓ it expires a key past its TTL on the cache store                     0.02s  
+  ✓ it keeps a key alive until exactly its TTL boundary on the array st… 0.02s  
+  ✓ it omits expired keys from a pattern match on the array store        0.02s  
+  ✓ it returns null lastTouchedAt for an expired key on the array store  0.02s  
+
+   PASS  Tests\Unit\ChatManagerTest
+  ✓ it resolves the null storage driver by explicit name                 0.04s  
+  ✓ it caches a resolved driver and returns the same instance for the s… 0.02s  
+  ✓ it fails fast when the configured driver name is not registered      0.03s  
+  ✓ it resolves the null broadcast driver by explicit name               0.02s  
+  ✓ it resolves the null search driver by explicit name                  0.02s  
+  ✓ it uses the companion default while the host keeps the core fallbac… 0.03s  
+  ✓ it fails fast when an unknown driver name is requested               0.02s  
+  ✓ it fails fast when no driver is configured for the type              0.02s  
+  ✓ it resolves the configured driver name when none is passed explicit… 0.03s  
+  ✓ it fails fast for an unknown storage driver name                     0.02s  
+  ✓ it prefers an explicit name over the configured driver               0.03s  
+  ✓ it resolves the cache presence store by explicit name                0.02s  
+  ✓ it registers and resolves a custom driver through a plugin           0.04s  
+  ✓ it caches each type+name pair independently                          0.02s  
+  ✓ it resolves the array presence store by explicit name                0.03s  
+  ✓ it resolves the null push driver by explicit name                    0.03s  
+
+   PASS  Tests\Feature\TypingServiceTest
+  ✓ it broadcasts typing over the Null driver without throwing           0.17s  
+  ✓ it stops an actor typing so typingIn no longer contains them and fi… 0.11s  
+  ✓ it lists every actor currently typing in a channel                   0.11s  
+  ✓ it expires a typing key after the configured typing TTL              0.11s  
+  ✓ it scopes typingIn to the given channel                              0.11s  
+  ✓ it marks an actor typing so typingIn contains them and fires Typing… 0.13s  
+
+   PASS  Tests\Feature\BootTest
+  ✓ it registers the package provider                                    0.03s  
+  ✓ it registers the package routes                                      0.02s  
+
+   PASS  Tests\Feature\ContainerBindingsTest
+  ✓ it resolves the compiled immutable id strategy                       0.02s  
+  ✓ it resolves ChannelTypeRegistry from immutable definitions           0.02s  
+  ✓ it resolves the cache presence store via the container-bound manage… 0.03s  
+  ✓ it exposes channel-type definitions through the container registry   0.02s  
+  ✓ it resolves SpaceTableResolver from the container                    0.02s  
+  ✓ it hydrates the channel-type registry from the config presets        0.02s  
+  ✓ it resolves SpaceRegistry as a singleton                             0.02s  
+  ✓ it resolves the null broadcast driver via the container-bound manag… 0.02s  
+  ✓ it resolves ChatManager once per scope                               0.03s  
+
+   PASS  Tests\Feature\PresenceServiceTest
+  ✓ it goes offline once the heartbeat key passes the configured heartb… 0.13s  
+  ✓ it returns the last-seen time as a CarbonInterface after a heartbea… 0.12s  
+  ✓ it marks an actor offline and fires PresenceChanged(offline) when t… 0.12s  
+  ✓ it fires PresenceChanged(online) exactly once on the offline->onlin… 0.11s  
+  ✓ it marks an actor online on heartbeat                                0.11s  
+  ✓ it markOffline is a no-op (no event) for an already-offline actor    0.11s  
+  ✓ it returns null lastSeen for an actor that was never seen            0.11s  
+  ✓ it lists a channel active members who are currently online           0.12s  
+  ✓ it re-fires PresenceChanged(online) when a heartbeat follows TTL ex… 0.12s  
+
+   PASS  Tests\Feature\PresencePluginTest
+  ✓ it keeps an explicit host presence driver                            0.04s  
+  ✓ it selects the plugin default and keeps presence routes in one core… 0.02s  
+  ✓ it restores the core default and drops routes when the presence plu… 0.03s  
+
+  Tests:    77 passed (145 assertions)
+  Duration: 3.95s
+  Random Order Seed: 1791833632
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/presence/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 20 files in 0.01 s)
+
+[packages] search
+> @php -d memory_limit=1G vendor/bin/pest
+
+   PASS  Chatom\Search\Tests\Contract\SearchPluginContractTest
+  ✓ plugin graph compiles                                                0.16s  
+  ✓ schema two spaces up down doctor clean                               0.22s  
+  ✓ config cache round trip                                              0.12s  
+  ✓ namespace boundary                                                   0.02s  
+
+   PASS  Tests\Feature\DatabaseSearchDriverTest
+  ✓ it returns the messages whose body matches the substring query       0.14s  
+  ✓ it returns an empty collection for a blank query                     0.11s  
+  ✓ it skips messages with a null body                                   0.11s  
+  ✓ it does not let a bare percent wildcard term match every row (accep… 0.11s  
+  ✓ it finds a body containing a literal percent sign                    0.12s  
+  ✓ it excludes messages that do not match the query                     0.12s  
+  ✓ it scopes the search to the given channel and ignores other channel… 0.12s  
+  ✓ it finds a body containing a literal underscore without treating it… 0.11s  
+  ✓ it skips pending and hidden messages, as history does                0.12s  
+  ✓ it still finds a plain substring term after the escaping change      0.11s  
+  ✓ it clamps the result set to the requested limit                      0.12s  
+  ✓ it matches case-insensitively so a lowercase term hits a mixed-case… 0.11s  
+
+   PASS  Tests\Feature\BootTest
+  ✓ it registers the package routes                                      0.03s  
+  ✓ it registers the package provider                                    0.02s  
+
+   PASS  Tests\Feature\SearchPluginTest
+  ✓ it restores core search and drops the route when the plugin is disa… 0.03s  
+  ✓ it selects database search and keeps its route in one core group     0.02s  
+
+   PASS  Tests\Feature\SearchHttpTest
+  ✓ it 401s search when no actor can be resolved                         0.15s  
+  ✓ it looks each ranked hit up once however often it refills, within t… 0.74s  
+  ✓ it treats a literal percent sign in the query as itself, not a wild… 0.14s  
+  ✓ it matches case-insensitively so a lowercase term hits a mixed-case… 0.14s  
+  ✓ it returns an empty 200 collection when the q parameter is absent    0.13s  
+  ✓ it 404s channel_not_found searching an unknown channel               0.14s  
+  ✓ it returns an empty 200 collection for a blank query                 0.13s  
+  ✓ it 404s channel_not_found searching a channel the actor is not in,…  0.13s  
+  ✓ it scopes the search to the channel and ignores hits in other chann… 0.14s  
+  ✓ it returns only the matching messages as a MessageResource collecti… 0.14s  
+  ✓ it returns no hidden or pending message, as history shows none of t… 0.14s  
+  ✓ it fills a full page past the configured maximum of withheld hits r… 0.43s  
+  ✓ it treats a literal underscore in the query as itself, not a single… 0.14s  
+  ✓ it fills the page from visible hits when an external index ranks a…  0.14s  
+
+  Tests:    34 passed (109 assertions)
+  Duration: 4.99s
+  Random Order Seed: 1791833639
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/search/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 13 files in 0.009 s)
+
+[packages] testkit
+
+   PASS  Chatom\Tests\Feature\Testkit\NodeContractSmokeTest
+  ✓ round trip                                                           0.16s  
+  ✓ invalid rejected                                                     0.03s  
+  ✓ unknown safe                                                         0.02s  
+  ✓ upgrade chain                                                        0.02s  
+
+   PASS  Tests\Feature\Testkit\StoredValueTest
+  ✓ it preserves scalar storage identifiers including null false and ze… 0.69s  
+  ✓ it refuses a compound database identity before connecting            0.60s  
+  ✓ it keeps scalar integer coercion and refuses compound counters       0.61s  
+  ✓ it refuses compound storage values without leaking their content     0.59s  
+
+   PASS  Packages\testkit\tests\Unit\StoredValueTest
+  ✓ it keeps scalar identifiers and refuses compound storage input
+
+   PASS  Tests\Feature\Testkit\ContractSensitivityTest
+  ✓ it rejects a deliberately broken contract with dataset "child table… 1.27s  
+  ✓ it rejects a deliberately broken contract with dataset "handler hid… 1.12s  
+  ✓ it rejects a deliberately broken contract with dataset "config cach… 1.24s  
+  ✓ it rejects a deliberately broken contract with dataset "viewer proj… 1.14s  
+  ✓ it rejects a deliberately broken contract with dataset "upgrade cha… 1.07s  
+  ✓ it rejects a deliberately broken contract with dataset "invalid rej… 1.13s  
+  ✓ it rejects a deliberately broken contract with dataset "unauthorize… 1.09s  
+  ✓ it rejects a deliberately broken contract with dataset "unauthorize… 1.15s  
+  ✓ it rejects a deliberately broken contract with dataset "compile"     1.13s  
+  ✓ it rejects a deliberately broken contract with dataset "round-trip"  1.06s  
+  ✓ it rejects a deliberately broken contract with dataset "stage fact"  1.12s  
+  ✓ it rejects a deliberately broken contract with dataset "idempotent…  1.09s  
+  ✓ it rejects a deliberately broken contract with dataset "namespace b… 1.05s  
+
+   PASS  Chatom\Tests\Feature\Testkit\StageContractSmokeTest
+  ✓ stage handles context                                                0.04s  
+
+  Tests:    23 passed (89 assertions)
+  Duration: 17.61s
+  Random Order Seed: 1791833647
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/testkit/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 53 files in 0.027 s)
+
+[packages] voice-message
+> @php -d memory_limit=1G vendor/bin/pest
+
+   PASS  Tests\Feature\BootTest
+  ✓ it merges the package configuration                                  0.17s  
+  ✓ it registers the package provider                                    0.03s  
+
+   PASS  Tests\Feature\VoiceDefinitionRegistrationTest
+  ✓ it keeps the in-core built-ins next to the voice-message node        0.22s  
+  ✓ it accepts a valid chatom.voice-message node over HTTP (201)         0.23s  
+  ✓ it resolves the chatom.voice-message definition from the node regis… 0.14s  
+  ✓ it shapes chatom.voice-message as a render-only attachment-backed k… 0.14s  
+  ✓ it rejects a chatom.voice-message node whose attachmentIndex is neg… 0.14s  
+  ✓ it accepts a chatom.voice-message block node through the registry-a… 0.14s  
+  ✓ it persists a message whose content carries a valid chatom.voice-me… 0.16s  
+
+   PASS  Tests\Feature\VoiceAttachmentProbeSeamTest
+  ✓ it surfaces the probed duration_ms through the AttachmentResource m… 0.20s  
+  ✓ it enriches an audio upload with meta.duration_ms under the FakeAtt… 0.17s  
+  ✓ it leaves meta empty on an audio upload under the default NullAttac… 0.17s  
+  ✓ it leaves a non-audio upload meta untouched even under the FakeAtta… 0.18s  
+  ✓ it leaves a non-audio upload meta untouched even under the FakeAtta… 0.17s  
+  ✓ it leaves a non-audio upload meta untouched even under the FakeAtta… 0.17s  
+  ✓ it enriches an audio upload with the waveform peak envelope under t… 0.18s  
+
+   PASS  Tests\Feature\VoiceWaveformReadBackTest
+  ✓ it resolves a chatom.voice-message node on read-back to the persist… 0.17s  
+  ✓ it exposes the waveform peaks on a history read-back over HTTP       0.17s  
+
+   PASS  Tests\Feature\VoiceMessagePluginTest
+  ✓ it checks executable health and reports best-effort ffmpeg separate… 0.15s  
+  ✓ it refuses to compile when attachments is disabled while voice-mess… 0.12s  
+  ✓ it compiles the voice-message plugin: node, health check and the de… 0.15s  
+  ✓ it reports a missing ffprobe through the voice-message.ffprobe heal… 0.15s  
+  ✓ it reads a stored voice-message node as unknown once voice-message…  0.22s  
+
+   PASS  Chatom\VoiceMessage\Tests\Contract\VoiceMessagePluginContractTest
+  ✓ plugin graph compiles                                                0.05s  
+  ✓ schema two spaces up down doctor clean                               0.27s  
+  ✓ config cache round trip                                              0.07s  
+  ✓ namespace boundary                                                   0.02s  
+
+   PASS  Chatom\VoiceMessage\Tests\Contract\VoiceMessageNodeContractTest
+  ✓ unknown safe                                                         0.03s  
+  ✓ upgrade chain                                                        0.02s  
+  ✓ round trip                                                           0.02s  
+  ✓ invalid rejected                                                     0.02s  
+
+   PASS  Tests\Unit\VoiceDataTest
+  ✓ it round-trips VoiceMessageData through fromArray()->toArray()       0.03s  
+  ✓ it coerces a non-integer attachmentIndex to 0 on fromArray() with d… 0.03s  
+  ✓ it coerces a non-integer attachmentIndex to 0 on fromArray() with d… 0.02s  
+  ✓ it coerces a non-integer attachmentIndex to 0 on fromArray() with d… 0.02s  
+  ✓ it coerces a non-integer attachmentIndex to 0 on fromArray() with d… 0.02s  
+  ✓ it coerces a non-integer attachmentIndex to 0 on fromArray() with d… 0.02s  
+  ✓ it fails validation when attachmentIndex is missing (required)       0.02s  
+  ✓ it requires a non-negative integer attachmentIndex on VoiceMessageD… 0.02s  
+  ✓ it requires a non-negative integer attachmentIndex on VoiceMessageD… 0.02s  
+  ✓ it requires a non-negative integer attachmentIndex on VoiceMessageD… 0.02s  
+  ✓ it requires a non-negative integer attachmentIndex on VoiceMessageD… 0.02s  
+  ✓ it defaults VoiceMessageData attachmentIndex to 0 when absent        0.02s  
+  ✓ it exposes exactly the attachmentIndex rule shape                    0.02s  
+
+   WARN  Tests\Unit\FfprobeWaveformTest
+  ✓ it merges voice.waveform.peaks config defaulting to 64               0.03s  
+  - it yields fewer peaks than buckets for a clip with fewer samples th… 0.03s  
+  ✓ it passes a non-Voice type through with no waveform keys (no shell-… 0.02s  
+  ✓ it passes a non-Voice type through with no waveform keys (no shell-… 0.02s  
+  ✓ it passes a non-Voice type through with no waveform keys (no shell-… 0.02s  
+  - it honors a non-default config bucket count for the real waveform →… 0.02s  
+  - it produces a waveform envelope of exactly config bucket count for…  0.02s  
+
+   WARN  Tests\Unit\FfprobeAttachmentProbeTest
+  - it removes the input path from a bounded process failure reason → f… 0.03s  
+  ✓ it rejects oversized ffprobe output before decoding it               0.03s  
+  - it throws MediaProbeUnavailableException when ffprobe fails on an u… 0.02s  
+  ✓ it fails a stalled ffprobe at the configured bounded timeout         0.24s  
+  ✓ it keeps the measured duration but omits an oversized waveform       0.04s  
+  ✓ it returns the meta array by identity for a non-Voice type (empty m… 0.02s  
+  ✓ it throws MediaProbeUnavailableException when the ffprobe binary is… 0.02s  
+  - it measures real audio and bounds a forged two-hour silence duratio… 0.02s  
+  - it measures real audio and bounds a forged two-hour silence duratio… 0.02s  
+  ✓ it rejects unsafe inputs before discovering or executing a binary w… 0.04s  
+  ✓ it rejects unsafe inputs before discovering or executing a binary w… 0.03s  
+  ✓ it rejects unsafe inputs before discovering or executing a binary w… 0.02s  
+  ✓ it rejects unsafe inputs before discovering or executing a binary w… 0.02s  
+  ✓ it passes non-Voice types through untouched without probing with da… 0.02s  
+  ✓ it passes non-Voice types through untouched without probing with da… 0.02s  
+  ✓ it passes non-Voice types through untouched without probing with da… 0.02s  
+
+  Tests:    7 skipped, 60 passed (837 assertions)
+  Duration: 5.53s
+  Random Order Seed: 1791833667
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/voice-message/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 26 files in 0.017 s)
+
+[packages] webhooks
+> @php -d memory_limit=1G vendor/bin/pest
+
+   PASS  Chatom\Webhooks\Tests\Contract\WebhooksPluginContractTest
+  ✓ config cache round trip                                              0.27s  
+  ✓ schema two spaces up down doctor clean                               0.28s  
+  ✓ namespace boundary                                                   0.02s  
+  ✓ plugin graph compiles                                                0.02s  
+
+   PASS  Tests\Unit\EgressProfileTest
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.05s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.02s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.02s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.02s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.02s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.02s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.02s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.02s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.02s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.02s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.02s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.02s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.02s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.03s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.02s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.02s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.03s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.02s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.02s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.02s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.02s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.02s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.02s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.02s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.03s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.04s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.02s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.02s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.02s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.02s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.02s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.02s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.02s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.02s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.03s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.02s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.02s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.02s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.02s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.02s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.02s  
+  ✓ it requires both a profile CIDR and its optional host allowlist for… 0.02s  
+  ✓ it normalizes mapped and compatible IPv6 before profile matching an… 0.02s  
+  ✓ it compiles a named private profile and keeps public implicit        0.03s  
+  ✓ it denies metadata returned by the second DNS resolution under a br… 0.03s  
+  ✓ it denies metadata returned by the second DNS resolution under a br… 0.03s  
+  ✓ it denies metadata returned by the second DNS resolution under a br… 0.02s  
+  ✓ it denies metadata returned by the second DNS resolution under a br… 0.02s  
+  ✓ it denies IPv4 translation and transition addresses before public o… 0.02s  
+  ✓ it denies IPv4 translation and transition addresses before public o… 0.02s  
+  ✓ it denies IPv4 translation and transition addresses before public o… 0.02s  
+  ✓ it denies IPv4 translation and transition addresses before public o… 0.03s  
+  ✓ it denies IPv4 translation and transition addresses before public o… 0.03s  
+  ✓ it denies IPv4 translation and transition addresses before public o… 0.03s  
+  ✓ it denies IPv4 translation and transition addresses before public o… 0.03s  
+  ✓ it denies IPv4 translation and transition addresses before public o… 0.03s  
+  ✓ it always denies metadata hostnames even when DNS returns a public…  0.03s  
+  ✓ it always denies metadata hostnames even when DNS returns a public…  0.03s  
+  ✓ it always denies metadata hostnames even when DNS returns a public…  0.03s  
+  ✓ it always denies metadata hostnames even when DNS returns a public…  0.03s  
+  ✓ it always denies metadata hostnames even when DNS returns a public…  0.02s  
+  ✓ it always denies metadata hostnames even when DNS returns a public…  0.02s  
+
+   PASS  Tests\Unit\WebhookSigningProtocolTest
+  ✓ it rotates the secret and bumps the destination revision             0.23s  
+  ✓ it keeps signing secrets out of the serialized endpoint              0.14s  
+  ✓ it matches the shared cross-language Standard Webhooks vector        0.14s  
+
+   PASS  Tests\Unit\DeliveryLabelGuardTest
+  ✓ it omits unknown delivery failure classes and never labels SIG-CORR  0.02s  
+
+   PASS  Tests\Unit\SecretTest
+  ✓ it accepts both boundary lengths with (64)                           0.02s  
+  ✓ it accepts both boundary lengths with (24)                           0.02s  
+  ✓ it rejects malformed, short and oversized webhook secrets with ('wh… 0.02s  
+  ✓ it rejects malformed, short and oversized webhook secrets with ('wh… 0.03s  
+  ✓ it rejects malformed, short and oversized webhook secrets with ('wh… 0.02s  
+  ✓ it rejects malformed, short and oversized webhook secrets with ('wh… 0.02s  
+  ✓ it rejects malformed, short and oversized webhook secrets with ('wh… 0.02s  
+  ✓ it rejects malformed, short and oversized webhook secrets with ('pl… 0.02s  
+  ✓ it redacts printing, JSON, exports and exception arguments           0.02s  
+
+   PASS  Tests\Feature\WebhookEndpointSecurityTest
+  ✓ it suppresses a cross-origin redirect before any request to the new… 0.19s  
+  ✓ it suppresses a redirect past the configured hop limit               0.16s  
+  ✓ it suppresses a same-origin redirect whose host now resolves to a p… 0.16s  
+  ✓ it suppresses disabled, revoked, revised, and re-scoped endpoints b… 0.16s  
+  ✓ it suppresses non-https, userinfo, and ambiguous urls before any re… 0.14s  
+  ✓ it suppresses non-https, userinfo, and ambiguous urls before any re… 0.14s  
+  ✓ it suppresses non-https, userinfo, and ambiguous urls before any re… 0.15s  
+  ✓ it suppresses a destination that rebinds between resolutions         0.15s  
+  ✓ it allows a trusted-global endpoint onto a private address only aft… 0.17s  
+  ✓ it suppresses loopback, private, reserved, and mixed answers with (… 0.14s  
+  ✓ it suppresses loopback, private, reserved, and mixed answers with (… 0.15s  
+  ✓ it suppresses loopback, private, reserved, and mixed answers with (… 0.15s  
+  ✓ it suppresses loopback, private, reserved, and mixed answers with (… 0.14s  
+  ✓ it suppresses loopback, private, reserved, and mixed answers with (… 0.15s  
+  ✓ it strips viewer-private fields and refuses an unbounded cross-scop… 0.15s  
+
+   PASS  Tests\Feature\Repair\DlqRedriveTest
+  ✓ it dry-runs dead identities without mutating attempts and audits A2… 0.16s  
+  ✓ it redrives a dead attempt to pending with the same identity         0.14s  
+  ✓ it refuses suppressed, leased and not-dead identities and suppresse… 0.15s  
+
+   PASS  Tests\Feature\Security\SecretStoreTest
+  ✓ it refuses unknown endpoints for every store operation               0.14s  
+  ✓ it keeps only the latest previous key and excludes the exact grace…  0.15s  
+  ✓ it persists the decimal rotation version on the default database re… 0.14s  
+  ✓ it audits only the rotation identity and version and rolls back on…  0.16s  
+
+   PASS  Tests\Feature\BootTest
+  ✓ it registers the package provider                                    0.15s  
+
+   PASS  Tests\Feature\WebhookEnvelopeIdentityTest
+  ✓ it stages committed message revisions and positions for create, edi… 0.21s  
+
+   PASS  Tests\Feature\Telemetry\BoundedSignalsTest
+  ✓ it records rejected when a stage refuses send and keeps cardinality… 0.16s  
+  ✓ it records a delivery attempt without payload or URL labels          0.14s  
+  ✓ it records send created with closed labels and a correlation trace   0.17s  
+  ✓ it records no metrics under the default no-op recorder               0.17s  
+  ✓ it records recovery failure without a checkpoint token label         0.18s  
+
+   PASS  Tests\Feature\DeliverWebhookRedirectTest
+  ✓ it never replays the signed body on a 301, 302 or 303 with (303)     0.16s  
+  ✓ it never replays the signed body on a 301, 302 or 303 with (301)     0.16s  
+  ✓ it never replays the signed body on a 301, 302 or 303 with (302)     0.16s  
+  ✓ it follows a same-origin 308 with the same body and signature        0.16s  
+  ✓ it follows a same-origin redirect on an IPv6 literal with dataset "… 0.18s  
+  ✓ it follows a same-origin redirect on an IPv6 literal with dataset "… 0.17s  
+  ✓ it refuses a cross-origin 307 and an https to http downgrade with d… 0.16s  
+  ✓ it refuses a cross-origin 307 and an https to http downgrade with d… 0.15s  
+  ✓ it refuses a cross-origin 307 and an https to http downgrade with d… 0.16s  
+  ✓ it refuses a cross-origin 307 and an https to http downgrade with d… 0.17s  
+  ✓ it refuses a cross-origin 307 and an https to http downgrade with d… 0.16s  
+  ✓ it defaults to following no redirect                                 0.16s  
+  ✓ it resolves Location per RFC 3986 with dataset "same-origin absolut… 0.16s  
+  ✓ it resolves Location per RFC 3986 with dataset "relative path"       0.16s  
+  ✓ it resolves Location per RFC 3986 with dataset "dot segments to roo… 0.16s  
+  ✓ it resolves Location per RFC 3986 with dataset "parent segment"      0.16s  
+  ✓ it resolves Location per RFC 3986 with dataset "absolute path"       0.16s  
+  ✓ it resolves Location per RFC 3986 with dataset "fragment dropped"    0.16s  
+  ✓ it resolves Location per RFC 3986 with dataset "query only"          0.16s  
+
+   PASS  Tests\Feature\MigrationTest
+  ✓ it runs the package migrations on a fresh database                   0.17s  
+
+   PASS  Tests\Feature\StandardWebhooksConformanceTest
+  ✓ it delivers reference-verifiable envelopes with dual signatures unt… 0.22s  
+
+   PASS  Tests\Feature\EgressProfileManagementTest
+  ✓ it reports healthy egress when no profiles are configured            0.16s  
+  ✓ it assigns in the selected space ledger even when the subscription…  0.32s  
+  ✓ it rolls an ordinary endpoint update back if audit recording fails   0.15s  
+  ✓ it updates stale snapshots against the current destination revision  0.17s  
+  ✓ it refuses unknown profiles and invalid command arguments without w… 0.15s  
+  ✓ it checks the ability on the locked endpoint and records one profil… 0.16s  
+  ✓ it denies private assignment unless the endpoint has trusted finite… 0.15s  
+  ✓ it checks profile DNS without disclosing resolved addresses and rep… 0.15s  
+  ✓ it checks profile DNS without disclosing resolved addresses and rep… 0.15s  
+  ✓ it checks profile DNS without disclosing resolved addresses and rep… 0.15s  
+  ✓ it checks profile DNS without disclosing resolved addresses and rep… 0.15s  
+  ✓ it checks profile DNS without disclosing resolved addresses and rep… 0.15s  
+  ✓ it suppresses cross-origin redirects to metadata even with an assig… 0.16s  
+  ✓ it suppresses cross-origin redirects to metadata even with an assig… 0.17s  
+  ✓ it suppresses cross-origin redirects to metadata even with an assig… 0.16s  
+  ✓ it suppresses cross-origin redirects to metadata even with an assig… 0.16s  
+  ✓ it suppresses cross-origin redirects to metadata even with an assig… 0.16s  
+  ✓ it suppresses cross-origin redirects to metadata even with an assig… 0.16s  
+  ✓ it checks a stale rescope against the currently assigned private pr… 0.15s  
+  ✓ it assigns and clears profiles through the operator command with it… 0.16s  
+  ✓ it suppresses unknown or untrusted private profiles before HTTP wit… 0.16s  
+  ✓ it suppresses unknown or untrusted private profiles before HTTP wit… 0.16s  
+  ✓ it suppresses unknown or untrusted private profiles before HTTP wit… 0.16s  
+  ✓ it doctor denies transition addresses even if a stale profile CIDR…  0.15s  
+  ✓ it doctor denies transition addresses even if a stale profile CIDR…  0.15s  
+  ✓ it doctor denies transition addresses even if a stale profile CIDR…  0.15s  
+  ✓ it denies profile assignment without an ability and makes no endpoi… 0.15s  
+  ✓ it rolls the profile revision back if audit recording fails          0.15s  
+
+   PASS  Tests\Feature\DeliveryAttemptTest
+  ✓ it rejects a stale token and keeps the newer lease                   0.17s  
+  ✓ it fails early when the lease does not outlive the HTTP timeout      0.14s  
+  ✓ it reclaims an expired lease and refuses a retry before its due tim… 0.14s  
+
+   PASS  Tests\Feature\Diagnostics\DoctorCommandTest
+  ✓ it rejects an invalid lease during compilation before worker diagno… 0.15s  
+  ✓ it detects member_count drift without printing row ids               0.18s  
+  ✓ it prints human output and redacts seeded secrets                    0.19s  
+  ✓ it emits stable JSON slices with zero writes                         0.16s  
+  ✓ it reports a missing space connection in JSON without crashing the…  0.14s  
+
+   PASS  Tests\Feature\WebhooksPluginTest
+  ✓ it removes webhook schema and lifecycle contributions when the plug… 0.04s  
+  ✓ it compiles webhook storage and lifecycle contributions into a cach… 0.02s  
+
+   PASS  Tests\Feature\WebhookFanoutTest
+  ✓ it refuses an endpoint stored for another connection unless that re… 0.20s  
+
+   PASS  Tests\Feature\WebhookEndpointsApiTest
+  ✓ it finds endpoints only in their own space                           0.20s  
+  ✓ it offers exactly the outbox event wire names                        0.16s  
+  ✓ it throws a typed exception for unknown endpoints with dataset "rot… 0.14s  
+  ✓ it throws a typed exception for unknown endpoints with dataset "rev… 0.14s  
+  ✓ it throws a typed exception for unknown endpoints with dataset "rot… 0.14s  
+  ✓ it throws a typed exception for unknown endpoints with dataset "dis… 0.14s  
+  ✓ it throws a typed exception for unknown endpoints with dataset "rev… 0.14s  
+  ✓ it throws a typed exception for unknown endpoints with dataset "dis… 0.14s  
+  ✓ it rejects destinations outside the public egress profile with a ty… 0.14s  
+  ✓ it rejects destinations outside the public egress profile with a ty… 0.14s  
+  ✓ it rejects destinations outside the public egress profile with a ty… 0.15s  
+  ✓ it keeps a caller-provided secret                                    0.14s  
+  ✓ it validates the command before touching storage with dataset "repe… 0.15s  
+  ✓ it validates the command before touching storage with dataset "empt… 0.15s  
+  ✓ it validates the command before touching storage with dataset "no e… 0.14s  
+  ✓ it validates the command before touching storage with dataset "blan… 0.18s  
+  ✓ it disables and revokes endpoints, keeping the first revocation tim… 0.20s  
+  ✓ it answers a value that cannot be a key as not found without queryi… 0.15s  
+  ✓ it answers a value that cannot be a key as not found without queryi… 0.14s  
+  ✓ it rotates the secret and keeps the previous one in the grace windo… 0.16s  
+  ✓ it registers an endpoint and returns the generated secret once       0.19s  
+
+   WARN  Tests\Feature\Evidence\PostgresDeliveryLeaseRaceTest
+  - it does not let a stale PostgreSQL token overwrite the newer lease…  0.16s  
+
+   PASS  Tests\Feature\SpaceWebhookDeliveryTest
+  ✓ it keeps endpoint, intent, retry, and HTTP acknowledgement on the o… 0.77s  
+  ✓ it uses the webhooks retention window when prune has no days overri… 0.21s  
+
+   WARN  Tests\Feature\Evidence\PostgresOutboxFanoutCrashTest
+  - it keeps one destination row when two PostgreSQL sessions insert th… 0.03s  
+
+   PASS  Tests\Feature\DeliverWebhookTest
+  ✓ it is a no-op when re-run on an already-dead delivery                0.20s  
+  ✓ it records the transport error message when the POST throws          0.15s  
+  ✓ it is a no-op when the delivery row no longer exists                 0.14s  
+  ✓ it parks the delivery dead after max_attempts and bumps the endpoin… 0.17s  
+  ✓ it signs the exact JSON body the endpoint receives with the endpoin… 0.15s  
+  ✓ it is a no-op when re-run on an already-delivered delivery           0.15s  
+  ✓ it auto-disables the endpoint once failure_count reaches disable_af… 0.16s  
+  ✓ it marks the delivery failed and arms a future retry on a non-2xx    0.15s  
+  ✓ it puts resource revision and channel position in the envelope, out… 0.15s  
+  ✓ it uses the configured backoff schedule for next_retry_at            0.17s  
+  ✓ it marks the delivery delivered and sends the signed, evented POST…  0.15s  
+  ✓ it keeps the endpoint active while failure_count stays below the th… 0.16s  
+
+   PASS  Tests\Feature\MigrationReversibilityTest
+  ✓ it rolls every default-space table back via down() then rebuilds vi… 0.27s  
+  ✓ it creates endpoints with a nullable egress profile and no private-… 0.16s  
+  ✓ it rolls the receipt step back without dropping messages             0.29s  
+
+   PASS  Tests\Feature\OutboxWriterTest
+  ✓ it calls a durable consumer once and reports replay without calling… 0.18s  
+  ✓ it stages a settled intent when the feature consumer is disabled     0.17s  
+  ✓ it settles an intent with no eligible endpoint instead of leaving i… 0.16s  
+  ✓ it rolls back the intent and every destination when the domain tran… 0.14s  
+  ✓ it does not insert a second intent when the same event id is staged… 0.21s  
+  ✓ it writes the intent on the space connection                         0.19s  
+
+   PASS  Tests\Feature\OutboxRelayTest
+  ✓ it is idempotent: a second process() does not re-fan an already-dis… 0.17s  
+  ✓ it chatom:prune respects retention measured via Carbon::setTestNow   0.16s  
+  ✓ it leaves a not-yet-available outbox row pending                     0.14s  
+  ✓ it fans a pending outbox row out to a subscribed active endpoint an… 0.15s  
+  ✓ it fans out to every subscribed active endpoint and skips the unsub… 0.15s  
+  ✓ it chatom:relay does not broadcast: no double broadcast on the reli… 0.16s  
+  ✓ it chatom:relay re-dispatches a due failed retry but skips a not-ye… 0.14s  
+  ✓ it chatom:relay does not re-dispatch terminal deliveries             0.15s  
+  ✓ it chatom:relay drains a pending outbox row into a delivery and a j… 0.15s  
+  ✓ it chatom:prune honours the --days override                          0.18s  
+  ✓ it chatom:prune deletes settled outbox rows and terminal deliveries… 0.18s  
+  ✓ it does not broadcast during relay: the broadcast driver is never t… 0.16s  
+  ✓ it prunes settled and fanned outbox rows past retention              0.15s  
+  ✓ it chatom:relay honours the --limit option                           0.15s  
+  ✓ it does not create a delivery for an inactive endpoint               0.15s  
+  ✓ it counts a processed row even when no endpoint is subscribed        0.14s  
+  ✓ it chatom:relay wakes an expired lease left by a crashed worker      0.15s  
+  ✓ it does not create a delivery for an endpoint not subscribed to the… 0.15s  
+
+  Tests:    2 skipped, 230 passed (769 assertions)
+  Duration: 28.07s
+  Random Order Seed: 1791833677
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/webhooks/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 83 files in 0.048 s)
+

@@ -1,0 +1,18 @@
+Own network ID: 8f60741623a15a9b96f5d52b1b738d33c95d3ce4edc0d45f8f0028bd86b57f8c; own container IDs: b1d4e89244e66f67f4009e4b0509ed46920efef66b73d9ea3f07c2c625717d47
+engine=mysql workers=0 output=var/quality/rv-M3b-mysql84/mysql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"mysql","host":"mysql","port":"3306","configured_database":"chatom_1791833595_1495292_18770_test","actual_database":"chatom_1791833595_1495292_18770_test","configured_user":"chatom","select1":true}
+
+   PASS  Tests\Integration\Schema\InstalledInventoryTest
+  ✓ it reads the installed components and steps of every space from the… 5.17s  
+  ✓ it recognises each retired step of the journal as retired by its co… 4.55s  
+  ✓ it refuses a journal row that has more than one reading              4.49s  
+
+  Tests:    3 passed (7 assertions)
+  Duration: 14.42s
+  Random Order Seed: 1791833605
+
+engine=mysql exit=0 seconds=15
+slowest test files (seconds, summed over their tests):
+     5.2  tests/Integration/Schema/InstalledInventoryTest.php::it reads the installed components and steps of every space from the journal
+     4.5  tests/Integration/Schema/InstalledInventoryTest.php::it recognises each retired step of the journal as retired by its component
+     4.5  tests/Integration/Schema/InstalledInventoryTest.php::it refuses a journal row that has more than one reading

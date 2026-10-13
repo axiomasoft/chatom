@@ -1,0 +1,23 @@
+Own network ID: 885b0a17e25a46792e28830e767d94ad07b4c5c36660b94d1a5c94dbc3512f3d; own container IDs: 6aa5474dc54687ef99a29153c0b6a235b5ec3f125357107319e2dbbc1ea9a4e6
+engine=pgsql workers=4 output=var/quality/rv2-M5d-pgsql-r2/pgsql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791834509_1760815_540_test","actual_database":"chatom_1791834509_1760815_540_test","configured_user":"chatom","select1":true}
+
+
+  Tests:    16 passed (37 assertions)
+  Duration: 4.52s
+  Random Order Seed: 1791834513
+
+  Parallel: 4 processes
+
+engine=pgsql exit=0 seconds=5
+slowest test files (seconds, summed over their tests):
+     1.6  tests/Integration/ThreadSemanticsTest.php::it stores no thread root on a top-level message
+     0.3  tests/Integration/ThreadSemanticsTest.php::it keeps reply_to independent of threads
+     0.2  tests/Integration/ThreadSemanticsTest.php::it refuses a deleted parent or reply target like a missing one (D19)
+     0.2  tests/Integration/ThreadSemanticsTest.php::it drops the thread of an edit stage that tries to move a message, before the update
+     0.2  tests/Integration/ThreadSemanticsTest.php::it ignores a thread root a caller puts on the command
+     0.2  tests/Integration/ThreadSemanticsTest.php::it keeps parent and root when a reply is edited
+     0.2  tests/Integration/ThreadSemanticsTest.php::it derives the root through a reply stored before roots were written
+     0.2  tests/Integration/ThreadSemanticsTest.php::it keeps the root of a thread whose ancestors are soft-deleted
+     0.2  tests/Integration/ThreadSemanticsTest.php::it roots a reply at its top-level parent and a nested reply at the same root
+     0.2  tests/Integration/ThreadSemanticsTest.php::it rejects a missing or foreign parent with parent_invalid

@@ -1,0 +1,45 @@
+Own network ID: 31e9383bb5ffaa680e857be25795a5ecccf13d7c19b220ee2c1a0282a855f859; own container IDs: a7397dea83e3608067ad1c4113970dc399cf21961923c5141da9ba28920963da
+engine=mysql workers=4 output=var/quality/test-db/mysql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"mysql","host":"mysql","port":"3306","configured_database":"chatom_1791832274_1171395_17133_test","actual_database":"chatom_1791832274_1171395_17133_test","configured_user":"chatom","select1":true}
+
+  ..........................s.................................................
+  .............................................................⨯..............
+  ............................................................................
+  ............................................................................
+  .........................
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ForumRankingTest > it leaves the topic marked for t…   
+  Failed asserting that false is true.
+
+  at tests/Feature/ForumRankingTest.php:754
+    750▕         ['revision' => (int) (ForumMessage::query()->findOrFail($reply)->revision ?? 1), 'space' => 'forum'],
+    751▕         rankHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
+    752▕     )->assertNoContent();
+    753▕ 
+  ➜ 754▕     expect(ForumTopic::query()->findOrFail($channelId)->needs_rerank)->toBeTrue();
+    755▕ });
+    756▕ 
+    757▕ it('earns no accepted bonus while the accepted answer is withheld, and again after a restore', function (): void {
+    758▕     [$channelId, , $slug] = openRankedTopic();
+
+  1   tests/Feature/ForumRankingTest.php:754
+
+
+  Tests:    1 failed, 1 skipped, 327 passed (1698 assertions)
+  Duration: 91.63s
+  Random Order Seed: 1791832285
+
+[1A  Parallel: 4 processes
+
+engine=mysql exit=1 seconds=92
+slowest test files (seconds, summed over their tests):
+     9.3  tests/Feature/MigrationTest.php::it runs the package migrations on a fresh database
+     8.3  Forum Plugin Contract (Chatom\Forum\Tests\Contract\ForumPluginContract)::Schema two spaces up down doctor clean
+     6.8  tests/Feature/MySqlParentGuardTest.php::it rejects raw self-parent inserts and updates while preserving parent deletion
+     5.9  tests/Feature/ForumSpaceRenameTest.php::it builds the renamed space schema and persists a post round-trip into community_*
+     5.8  tests/Feature/ForumSpaceRenameTest.php::it re-points the concrete per-space models getTable() to the config name
+     5.6  tests/Feature/ForumSpaceRenameTest.php::it resolves the forum space from the registry by whatever config names it
+     3.7  tests/Unit/StoredValueTest.php::it preserves scalar driver coercions including zero false and null with data set "dataset "null""
+     3.5  Forum Plugin Contract (Chatom\Forum\Tests\Contract\ForumPluginContract)::Plugin graph compiles
+     3.4  tests/Feature/SupportConfigTest.php::it adds the forum companion type to the compiled core presets
+     3.3  tests/Unit/WilsonScoreTest.php::it returns 0.0 with no evidence (n = 0)

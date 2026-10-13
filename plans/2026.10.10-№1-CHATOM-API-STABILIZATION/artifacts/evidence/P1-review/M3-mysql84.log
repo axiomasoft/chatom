@@ -1,0 +1,24 @@
+Own network ID: 0678f1e344df51db9cd5434cf17ba40af9dc67fecf1cd8aa02a7b102693d47b2; own container IDs: b9a5d9d4d883ee494e7d4e37d71e1c279062680a1b7fe4a68586a4aa5a072e9c
+engine=mysql workers=0 output=var/quality/rv-M3-mysql84/mysql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"mysql","host":"mysql","port":"3306","configured_database":"chatom_1791833556_1484599_9929_test","actual_database":"chatom_1791833556_1484599_9929_test","configured_user":"chatom","select1":true}
+
+   PASS  Tests\Integration\Schema\PopulatedBaselineTest
+  ✓ it proves the definitions the doctor marks unverified                5.25s  
+  ✓ it matches the introspected DDL of every space to the generated ste… 2.90s  
+  ✓ it changes no row, DDL, journal entry or wrapper file on a no-op re… 6.83s  
+  ✓ it holds the populated rows it is compared on                        3.19s  
+  ✓ it reports every planned step of every space as applied              3.22s  
+  ✓ it sees a changed row, schema object and journal entry in the snaps… 5.87s  
+
+  Tests:    6 passed (30 assertions)
+  Duration: 27.47s
+  Random Order Seed: 1791833567
+
+engine=mysql exit=0 seconds=28
+slowest test files (seconds, summed over their tests):
+     6.8  tests/Integration/Schema/PopulatedBaselineTest.php::it changes no row, DDL, journal entry or wrapper file on a no-op reinstall
+     5.9  tests/Integration/Schema/PopulatedBaselineTest.php::it sees a changed row, schema object and journal entry in the snapshot
+     5.2  tests/Integration/Schema/PopulatedBaselineTest.php::it proves the definitions the doctor marks unverified
+     3.2  tests/Integration/Schema/PopulatedBaselineTest.php::it reports every planned step of every space as applied
+     3.2  tests/Integration/Schema/PopulatedBaselineTest.php::it holds the populated rows it is compared on
+     2.9  tests/Integration/Schema/PopulatedBaselineTest.php::it matches the introspected DDL of every space to the generated step output

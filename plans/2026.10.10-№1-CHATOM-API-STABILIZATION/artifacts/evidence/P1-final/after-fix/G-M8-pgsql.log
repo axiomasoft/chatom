@@ -1,0 +1,28 @@
+Own network ID: 9bd83a8fb48d500e6cccdfa7e31e971379e8714c87ee6d6a5c2d92f45a44863a; own container IDs: 66db25a10237d92c011cb72c94f3a752a3d88b83cc13ad4698c1a7274e967211
+engine=pgsql workers=4 output=var/quality/test-db/pgsql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791832378_1210116_26115_test","actual_database":"chatom_1791832378_1210116_26115_test","configured_user":"chatom","select1":true}
+
+  ...........s................................................................
+  ............................................................................
+  ............................................................................
+  ............................................s...............................
+  .........................
+
+  Tests:    2 skipped, 327 passed (1686 assertions)
+  Duration: 46.11s
+  Random Order Seed: 1791832383
+
+[1A  Parallel: 4 processes
+
+engine=pgsql exit=0 seconds=47
+slowest test files (seconds, summed over their tests):
+     3.8  Forum Plugin Contract (Chatom\Forum\Tests\Contract\ForumPluginContract)::Schema two spaces up down doctor clean
+     3.3  tests/Feature/MigrationTest.php::it runs the package migrations on a fresh database
+     2.3  tests/Feature/MySqlParentGuardTest.php::it rejects raw self-parent inserts and updates while preserving parent deletion
+     1.5  tests/Feature/ForumReauthorizeRaceTest.php::it refuses an operation whose actor is revoked after Authorize, leaving nothing with data set "dataset "cast-vote""
+     1.4  Forum Plugin Contract (Chatom\Forum\Tests\Contract\ForumPluginContract)::Plugin graph compiles
+     1.4  tests/Feature/SupportConfigTest.php::it adds the forum companion type to the compiled core presets
+     1.4  tests/Feature/SupportConfigTest.php::it reads the default message-document node ceiling
+     1.4  tests/Feature/SupportConfigTest.php::it returns the default-space provider FQCN
+     1.4  tests/Unit/StoredValueTest.php::it preserves scalar driver coercions including zero false and null with data set "dataset "numeric string""
+     1.4  tests/Feature/ForumProviderBootTest.php::it boots the ForumServiceProvider in the test app

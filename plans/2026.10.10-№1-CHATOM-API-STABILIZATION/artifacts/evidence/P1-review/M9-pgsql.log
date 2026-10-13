@@ -1,0 +1,23 @@
+Own network ID: b785ad2cd56d419c729f08252844c7a4d4eeb2122b9c07d5b81b5c438744e22e; own container IDs: a99faba8e0f46167827d653290d0abe677d18233bcccad8a55adaba756a213c2
+engine=pgsql workers=4 output=var/quality/rv-M9-pgsql/pgsql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791833627_1505998_26979_test","actual_database":"chatom_1791833627_1505998_26979_test","configured_user":"chatom","select1":true}
+
+
+  Tests:    14 skipped, 46 passed (194 assertions)
+  Duration: 63.51s
+  Random Order Seed: 1791833633
+
+  Parallel: 4 processes
+
+engine=pgsql exit=0 seconds=64
+slowest test files (seconds, summed over their tests):
+     4.2  tests/Performance/QueryPlan/PostgresIndexUsabilityTest.php::it serves every cataloged owner query through its documented index on PostgreSQL with data set "dataset "Deliveries to retry or lease [status_next_retry_idx]""
+     4.1  tests/Performance/QueryPlan/PostgresIndexUsabilityTest.php::it serves every cataloged owner query through its documented index on PostgreSQL with data set "dataset "Deliveries to retry or lease [status_lease_idx]""
+     4.1  tests/Performance/QueryPlan/PostgresIndexUsabilityTest.php::it serves every cataloged owner query through its documented index on PostgreSQL with data set "dataset "Attachment staging cleanup [state_created_at_idx]""
+     3.9  tests/Performance/QueryPlan/PostgresIndexUsabilityTest.php::it serves every cataloged owner query through its documented index on PostgreSQL with data set "dataset "Channels of a user [actor_left_at_idx]""
+     3.9  tests/Performance/QueryPlan/PostgresIndexUsabilityTest.php::it serves every cataloged owner query through its documented index on PostgreSQL with data set "dataset "Pins of a channel [channel_message_unique]""
+     3.8  tests/Performance/QueryPlan/PostgresIndexUsabilityTest.php::it serves every cataloged owner query through its documented index on PostgreSQL with data set "dataset "QRY-UNREAD total unread [channel_position_unique]""
+     3.6  tests/Performance/QueryPlan/PostgresIndexUsabilityTest.php::it serves every cataloged owner query through its documented index on PostgreSQL with data set "dataset "Outbox rows due [status_available_at_idx]""
+     3.4  tests/Performance/PostgresContentionTest.php::it records independent-session lock wait on OPS-SEND and none on QRY-HISTORY
+     3.3  tests/Performance/QueryPlan/MysqlIndexChoiceTest.php::it lets the MySQL optimizer choose the documented index for every cataloged owner query with data set "dataset "Forum search within a channel [recent_idx]""
+     3.3  tests/Performance/QueryPlan/MysqlIndexChoiceTest.php::it lets the MySQL optimizer choose the documented index for every cataloged owner query with data set "dataset "Reactions of a message [message_actor_emoji_unique]""

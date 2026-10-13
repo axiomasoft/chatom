@@ -1,0 +1,1 @@
+{"tool":"pint","result":"fail","files":[{"path":"bench\/results\/dbg.php","fixers":["declare_strict_types","blank_line_after_opening_tag"]}]}

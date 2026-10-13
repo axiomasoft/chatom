@@ -168,7 +168,7 @@
       "effort": "medium"
     },
     "attempt_id": "p15-r8-finish-1",
-    "notes": "D18: one message visibility predicate (MessageVisibility), H1-H4 closed, proof by AST gate + differential matrix + WithheldEventSurfaceTest. Reviews grok r8 FINDINGS, r9 FINDINGS, r10 GREEN; codex r4/r5/r6 FINDINGS. Fixed: withheld send replay, replay frame contributions, external search page, node action locked reread, send replay locked reread, create-topic replay view check, locked moderation decision, plus test fixes from composer test. pgsql forum/core/security green at final HEAD.",
+    "notes": "D18: one message visibility predicate (MessageVisibility), H1-H4 closed, proof by AST gate + differential matrix + WithheldEventSurfaceTest. Reviews grok r8 FINDINGS, r9 FINDINGS, r10 GREEN; codex r4/r5/r6 FINDINGS. Fixed: withheld send replay, replay frame contributions, external search page, node action locked reread, send replay locked reread, create-topic replay view check, locked moderation decision, plus test fixes from composer test. pgsql forum/core/security green at final HEAD. Post-close (A1): A3 (stage locks and queries moved into repositories), A6 (403 on a visible channel, 404 otherwise), A5, A7 and the P1 audit/review followed this record; see knowledge/audit-p1-2026-10-12.json, knowledge/review-p1-2026-10-12.json, evidence P1-final and P1-review. Review fixes R1-R5 in f3a69a5f (channel-first lock order, widened stage-persistence gate, CHANGELOG A6 contract). Open and carried to P2: R7 (no green fixture passes the unauthorizedCallerCanViewChannel() default branch; testkit backlog), R8 (F7 rescore under a host RR snapshot, hypothesis; C9).",
     "deviations": [
       "V4 run as 'bash scripts/test-db.sh' (the file is not executable); V5 'composer test' run with worker memory_limit=1G via PHP_INI_SCAN_DIR (default 128M fails ArchTest on the baseline too)",
       "Paths outside task_files (MessageVisibility, search package, core pipeline stages, forum repositories, tests/Arch, docs) changed per D18",
@@ -223,7 +223,11 @@
       "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.5/r8/V2.json",
       "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.5/r8/V3.json",
       "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.5/r8/V4.json",
-      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.5/r8/V6.json"
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.5/r8/V6.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/knowledge/review-p1-2026-10-12.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/knowledge/audit-p1-2026-10-12.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1-final/",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1-review/"
     ]
   },
   "updated_at": "2026-10-12T09:08:15Z"

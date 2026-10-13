@@ -1,0 +1,23 @@
+Own network ID: 1dd8e6d786e83d187e8dec5d5e1607ad1d8871a8841b87783125e61558b45180; own container IDs: 270500b1a7363fb55f0114588f10fec2f8aa65ceb64a191a4dafc212d9a5fd83
+engine=pgsql workers=4 output=var/quality/rv2-M8-pgsql-r2/pgsql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791834544_1774853_30129_test","actual_database":"chatom_1791834544_1774853_30129_test","configured_user":"chatom","select1":true}
+
+
+  Tests:    2 skipped, 326 passed (1680 assertions)
+  Duration: 47.94s
+  Random Order Seed: 1791834549
+
+  Parallel: 4 processes
+
+engine=pgsql exit=0 seconds=49
+slowest test files (seconds, summed over their tests):
+     3.9  Forum Plugin Contract (Chatom\Forum\Tests\Contract\ForumPluginContract)::Schema two spaces up down doctor clean
+     3.6  tests/Feature/MigrationTest.php::it runs the package migrations on a fresh database
+     2.2  tests/Feature/MySqlParentGuardTest.php::it rejects raw self-parent inserts and updates while preserving parent deletion
+     1.5  tests/Feature/SupportConfigTest.php::it adds the forum companion type to the compiled core presets
+     1.5  tests/Feature/ForumReauthorizeRaceTest.php::it refuses an operation whose actor is revoked after Authorize, leaving nothing with data set "dataset "cast-vote""
+     1.5  tests/Feature/ForumPluginTest.php::it requires the attachments plugin: disabling it fails the graph with PLUGIN_REQUIRES_DISABLED
+     1.4  Forum Plugin Contract (Chatom\Forum\Tests\Contract\ForumPluginContract)::Plugin graph compiles
+     1.4  tests/Feature/SupportConfigTest.php::it returns the default-space provider FQCN
+     1.4  tests/Feature/ForumPluginTest.php::it reports a clean forum.context doctor slice, and FORUM_MULTIPLE_CONTEXTS when a peer claims the topic table at runtime
+     1.4  tests/Feature/ForumPluginTest.php::it lists the ten forum operations with an Authorize stage in chatom:pipelines
