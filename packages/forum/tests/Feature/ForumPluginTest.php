@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Attachments\AttachmentsPlugin;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
+use Chatom\Configuration\Internal\Services\DefinitionsLoader;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Diagnostics\Data\DoctorFinding;
@@ -22,7 +23,6 @@ use Chatom\Forum\Internal\Schema\ForumSchemaComponent;
 use Chatom\Forum\Tests\Support\ForumContextPeerSpace;
 use Chatom\Forum\Topics\Enums\ForumAction;
 use Chatom\Members\Enums\MemberRole;
-use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Plugins\Plugins;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
@@ -39,7 +39,7 @@ it('registers the forum plugin and compiles every contribution into the graph', 
 
     expect(Plugins::registered(app()))->toContain(ForumPlugin::class)
         ->and($graph->order)->toContain(ForumPlugin::ID)
-        ->and($graph->packages[ForumPlugin::ID])->toBe('axiomasoft/chatom-forum')
+        ->and($graph->resourceRoot(ForumPlugin::ID))->toBe(dirname(__DIR__, 2).'/resources')
         ->and(array_search(AttachmentsPlugin::ID, $graph->order, true))->toBeLessThan(array_search(ForumPlugin::ID, $graph->order, true))
         ->and($graph->sections)->toContain(...ForumPlugin::CONFIG_SECTIONS)
         ->and($graph->schemaComponents)->toContain(ForumSchemaComponent::class)
@@ -83,16 +83,11 @@ it('keeps the provider on Laravel resources and declares nothing through the leg
         ->and(ForumServiceProvider::TYPE)->toBe(ForumPlugin::TYPE);
 });
 
-it('requires the attachments plugin: disabling it fails the graph with PLUGIN_REQUIRES_DISABLED', function (): void {
-    ChatomConfig::set('chatom.plugins.disabled', [AttachmentsPlugin::ID]);
+it('names no other plugin: disabling attachments leaves the forum graph valid', function (): void {
+    $definitions = app(DefinitionsLoader::class)->compileWith(['chatom.plugins.disabled' => [AttachmentsPlugin::ID]]);
 
-    try {
-        expect(fn () => app(RuntimeDefinitions::class))
-            ->toThrow(InvalidPluginGraphException::class, 'PLUGIN_REQUIRES_DISABLED chatom.forum → chatom.attachments');
-    } finally {
-        // The Testbench teardown compiles the definitions again: leave it a valid graph.
-        ChatomConfig::set('chatom.plugins.disabled', []);
-    }
+    expect($definitions->plugins->order)->toContain(ForumPlugin::ID)
+        ->and($definitions->plugins->order)->not->toContain(AttachmentsPlugin::ID);
 });
 
 it('does not hide the forum channel type behind the host config and lets a host override win', function (): void {

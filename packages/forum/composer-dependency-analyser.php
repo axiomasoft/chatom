@@ -60,6 +60,10 @@ foreach (array_keys($usedComponents) as $component) {
     $config->ignoreErrorsOnPackage($component, [ErrorType::UNUSED_DEPENDENCY]);
 }
 
+// The forum no longer names the attachments plugin (a plugin names no sibling); the Composer edge stays until the
+// package consolidation, so that installing the forum still installs the provider of message files its tests use.
+$config->ignoreErrorsOnPackage('axiomasoft/chatom-attachments', [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV]);
+
 if (! isset($manifest->dependencies['laravel/framework'])) {
     $config->ignoreErrorsOnPackage('laravel/framework', [ErrorType::SHADOW_DEPENDENCY]);
 }

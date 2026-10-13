@@ -38,7 +38,7 @@ return RectorConfig::configure()
         '*/stubs/*',
         // Consumers may override Eloquent's untyped destroy(); adding int would break their native signatures.
         NumericReturnTypeFromStrictReturnsRector::class => [
-            __DIR__.'/packages/core/src/Support/Models/Concerns/ResolvesConfiguredModel.php',
+            __DIR__.'/packages/core/src/Spaces/Models/Concerns/ResolvesConfiguredModel.php',
         ],
         ReadOnlyClassRector::class,
         ReadOnlyPropertyRector::class,

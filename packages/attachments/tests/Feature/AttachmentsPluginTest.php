@@ -23,7 +23,7 @@ it('registers the attachments plugin and compiles every contribution into the gr
 
     expect(Plugins::registered(app()))->toContain(AttachmentsPlugin::class)
         ->and($graph->order)->toContain(AttachmentsPlugin::ID)
-        ->and($graph->packages[AttachmentsPlugin::ID])->toBe('axiomasoft/chatom-attachments')
+        ->and($graph->resourceRoot(AttachmentsPlugin::ID))->toBe(dirname(__DIR__, 2).'/resources')
         ->and($graph->capability('attachments')?->defaultEnabled)->toBeTrue()
         ->and($graph->capability('attachments')?->diagnosticCode)->toBe('CAP-ATT-001')
         ->and($graph->driver('storage', 'flysystem'))->toBe(FlysystemDriverFactory::class)

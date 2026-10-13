@@ -38,7 +38,7 @@ beforeEach(fn () => FixturePlugin::reset());
 /** @param  list<NodeDefinition>  $nodes */
 function nodePlugin(array $nodes, string $schema = ''): string
 {
-    return APlugin::define(new PluginManifest('acme.a', 'acme/a'), static function (PluginRegistrar $registrar) use ($nodes, $schema): void {
+    return APlugin::define(new PluginManifest('acme.a'), static function (PluginRegistrar $registrar) use ($nodes, $schema): void {
         foreach ($nodes as $node) {
             $registrar->node($node);
         }
@@ -187,7 +187,7 @@ it('accepts an interactive node with an ExtensionHandler', function (): void {
 
 it('reports a slug contributed by two plugins', function (): void {
     $a = nodePlugin([NodeDefinition::make('acme.badge')]);
-    $b = BPlugin::define(new PluginManifest('acme.b', 'acme/b'), static function (PluginRegistrar $registrar): void {
+    $b = BPlugin::define(new PluginManifest('acme.b'), static function (PluginRegistrar $registrar): void {
         $registrar->node(NodeDefinition::make('acme.badge'));
     });
 
@@ -226,7 +226,7 @@ it('drops the nodes of a disabled plugin from the graph', function (): void {
 
 it('compiles the same node graph for every registration order', function (): void {
     $a = nodePlugin([NodeDefinition::make('acme.badge')->codec(OkCodec::class)]);
-    $b = BPlugin::define(new PluginManifest('acme.b', 'acme/b'), static function (PluginRegistrar $registrar): void {
+    $b = BPlugin::define(new PluginManifest('acme.b'), static function (PluginRegistrar $registrar): void {
         $registrar->node(NodeDefinition::make('acme.other'));
     });
 

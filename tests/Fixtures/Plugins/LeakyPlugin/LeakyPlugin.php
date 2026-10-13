@@ -15,7 +15,7 @@ final class LeakyPlugin implements Plugin
 {
     public function manifest(): PluginManifest
     {
-        return new PluginManifest('tests.leaky', 'acme/leaky');
+        return new PluginManifest('tests.leaky');
     }
 
     public function register(PluginRegistrar $registrar): void

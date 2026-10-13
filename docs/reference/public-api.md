@@ -1562,6 +1562,18 @@ Methods:
 
 - `static fromOutcome(string $outcome, string $message): \self`
 
+### `Chatom\Plugins\Enums\DriverKind` <Badge text="since 1.0" />
+
+enum
+
+Enum cases:
+
+- `Storage = 'storage'`
+- `Push = 'push'`
+- `Search = 'search'`
+- `Presence = 'presence'`
+- `Broadcast = 'broadcast'`
+
 ### `Chatom\Plugins\Exceptions\InvalidPluginException` <Badge text="since 1.0" />
 
 final class
@@ -2704,6 +2716,14 @@ Methods:
 - `static query(): \Illuminate\Database\Eloquent\Builder`
 - `protected usesGeneratedStringKey(): bool`
 
+### `Chatom\Plugins\Contracts\DriverFactory` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `make(\Illuminate\Contracts\Container\Container $container, \Chatom\Plugins\Enums\DriverKind $kind, string $name): object`
+
 ### `Chatom\Plugins\Contracts\Plugin` <Badge text="since 1.0" />
 
 interface
@@ -2857,6 +2877,23 @@ Methods:
 - `abstract space(\Chatom\Spaces\Space $space): \Chatom\Spaces\Space`
 - `validate(array $spaces): void`
 
+### `Chatom\Spaces\Models\Concerns\HasChatomKey` <Badge text="since 1.0" />
+
+trait
+
+Methods:
+
+- `acceptsChatomKey(string $id): bool`
+- `static bootHasChatomKey(): void`
+- `protected chatomIdStrategyKey(): string`
+- `protected chatomRelatedModel(string $entity): string`
+- `protected static chatomSettings(string $class): object`
+- `chatomSpaceId(): string`
+- `getConnectionName(): ?string`
+- `initializeHasChatomKey(): void`
+- `protected newChatomKey(): string`
+- `protected usesGeneratedStringKey(): bool`
+
 ### `Chatom\Spaces\Models\Concerns\HasChatomSpace` <Badge text="since 1.0" />
 
 trait
@@ -2870,6 +2907,19 @@ Methods:
 - `getConnectionName(): ?string`
 - `getTable(): string`
 
+### `Chatom\Spaces\Models\Concerns\ResolvesConfiguredModel` <Badge text="since 1.0" />
+
+abstract trait
+
+Methods:
+
+- `static __callStatic($method, $parameters)`
+- `protected static concreteModelClass(): string`
+- `protected static abstract configuredModelClass(): string`
+- `static destroy(mixed $ids): int`
+- `static on(mixed $connection = null): \Illuminate\Database\Eloquent\Builder`
+- `static query(): \Illuminate\Database\Eloquent\Builder`
+
 ### `Chatom\Storage\Contracts\AddressableStorageDriver` <Badge text="since 1.0" />
 
 interface
@@ -2880,14 +2930,6 @@ Methods:
 
 - `locator(string $key): string`
 - `storeAt(\Illuminate\Http\UploadedFile $file, string $key): void`
-
-### `Chatom\Storage\Contracts\DriverFactory` <Badge text="since 1.0" />
-
-interface
-
-Methods:
-
-- `make(\Illuminate\Contracts\Container\Container $container, string $name): object`
 
 ### `Chatom\Storage\Contracts\MediaProbe` <Badge text="since 1.0" />
 
@@ -2914,36 +2956,6 @@ Methods:
 - `delete(string $url): bool`
 - `store(\Illuminate\Http\UploadedFile $file, string $path): string`
 - `temporaryUrl(string $url, int $ttlSeconds = 3600): string`
-
-### `Chatom\Support\Models\Concerns\HasChatomKey` <Badge text="since 1.0" />
-
-trait
-
-Methods:
-
-- `acceptsChatomKey(string $id): bool`
-- `static bootHasChatomKey(): void`
-- `protected chatomIdStrategyKey(): string`
-- `protected chatomRelatedModel(string $entity): string`
-- `protected static chatomSettings(string $class): object`
-- `chatomSpaceId(): string`
-- `getConnectionName(): ?string`
-- `initializeHasChatomKey(): void`
-- `protected newChatomKey(): string`
-- `protected usesGeneratedStringKey(): bool`
-
-### `Chatom\Support\Models\Concerns\ResolvesConfiguredModel` <Badge text="since 1.0" />
-
-abstract trait
-
-Methods:
-
-- `static __callStatic($method, $parameters)`
-- `protected static concreteModelClass(): string`
-- `protected static abstract configuredModelClass(): string`
-- `static destroy(mixed $ids): int`
-- `static on(mixed $connection = null): \Illuminate\Database\Eloquent\Builder`
-- `static query(): \Illuminate\Database\Eloquent\Builder`
 
 ### `Chatom\Telemetry\Contracts\SignalRecorder` <Badge text="since 1.0" />
 
@@ -4085,20 +4097,18 @@ final readonly class
 
 Constants:
 
-- `const DATABASES = ['pgsql', 'mysql', 'mariadb', 'sqlite']`
+- `const DATABASES = ['pgsql', 'mysql', 'sqlite']`
 - `const ID_PATTERN = '/^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)+$/'`
 
 Properties:
 
 - `readonly array $databases`
 - `readonly string $id`
-- `readonly array $optional`
-- `readonly string $package`
-- `readonly array $requires`
+- `readonly ?string $resourceRoot`
 
 Methods:
 
-- `__construct(string $id, string $package, array $requires = [], array $optional = [], array $databases = [])`
+- `__construct(string $id, ?string $resourceRoot = null, array $databases = [])`
 
 ### `Chatom\Plugins\PluginRegistrar` <Badge text="since 1.0" />
 
@@ -4118,7 +4128,7 @@ Methods:
 - `commands(string ...$commands): \self`
 - `config(string ...$sections): \self`
 - `declarations(): array`
-- `driver(string $type, string $name, string $factory, bool $default = false): \self`
+- `driver(\Chatom\Plugins\Enums\DriverKind $kind, string $name, string $factory, bool $default = false): \self`
 - `eventFamily(\Chatom\Events\EventFamily $family): \self`
 - `healthCheck(string $check): \self`
 - `mediaProbe(\Chatom\Storage\Enums\MediaKind $kind, string $probe): \self`

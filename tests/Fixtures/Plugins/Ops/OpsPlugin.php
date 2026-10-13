@@ -24,7 +24,7 @@ final class OpsPlugin implements Plugin
 
     public function manifest(): PluginManifest
     {
-        return new PluginManifest('test.ops', 'chatom/test-ops');
+        return new PluginManifest('test.ops');
     }
 
     public function register(PluginRegistrar $registrar): void

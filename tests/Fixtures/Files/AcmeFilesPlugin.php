@@ -14,7 +14,7 @@ final class AcmeFilesPlugin implements Plugin
 {
     public function manifest(): PluginManifest
     {
-        return new PluginManifest(id: 'acme.files', package: 'acme/files');
+        return new PluginManifest(id: 'acme.files');
     }
 
     public function register(PluginRegistrar $registrar): void

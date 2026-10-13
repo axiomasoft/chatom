@@ -77,15 +77,15 @@ it('keeps the wire keys type, url, size_bytes, name, meta and adds index', funct
 });
 
 it('accepts at most one provider of message files: the second is a compile error, the last never wins', function (): void {
-    $a = APlugin::define(new PluginManifest('acme.a', 'acme/a'), static fn (PluginRegistrar $registrar) => $registrar->messageFiles(FileSource::class));
-    $b = BPlugin::define(new PluginManifest('acme.b', 'acme/b'), static fn (PluginRegistrar $registrar) => $registrar->messageFiles(Acme\B\FileSource::class));
+    $a = APlugin::define(new PluginManifest('acme.a'), static fn (PluginRegistrar $registrar) => $registrar->messageFiles(FileSource::class));
+    $b = BPlugin::define(new PluginManifest('acme.b'), static fn (PluginRegistrar $registrar) => $registrar->messageFiles(Acme\B\FileSource::class));
 
     expect(fn () => (new PluginGraphCompiler)->compile([$a, $b], [], 'fixture'))->toThrow(InvalidPluginGraphException::class, 'message file provider');
     expect((new PluginGraphCompiler)->compile([$a], [], 'fixture')->messageFiles)->toBe(FileSource::class);
 });
 
 it('refuses two providers of message files registered by the same plugin', function (): void {
-    $a = APlugin::define(new PluginManifest('acme.a', 'acme/a'), static fn (PluginRegistrar $registrar) => $registrar
+    $a = APlugin::define(new PluginManifest('acme.a'), static fn (PluginRegistrar $registrar) => $registrar
         ->messageFiles(FileSource::class)
         ->messageFiles(Acme\B\FileSource::class));
 
@@ -93,7 +93,7 @@ it('refuses two providers of message files registered by the same plugin', funct
 });
 
 it('rejects a provider class that is not a MessageFileSource', function (): void {
-    $a = APlugin::define(new PluginManifest('acme.a', 'acme/a'), static fn (PluginRegistrar $registrar) => $registrar->messageFiles(stdClass::class));
+    $a = APlugin::define(new PluginManifest('acme.a'), static fn (PluginRegistrar $registrar) => $registrar->messageFiles(stdClass::class));
 
     expect(fn () => (new PluginGraphCompiler)->compile([$a], [], 'fixture'))->toThrow(InvalidPluginGraphException::class);
 });

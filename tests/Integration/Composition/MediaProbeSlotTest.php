@@ -41,14 +41,14 @@ it('calls the probe of a kind only for uploads of that kind', function (): void 
 });
 
 it('refuses a second probe of the same kind at compile time: the last never wins', function (): void {
-    $a = APlugin::define(new PluginManifest('acme.a', 'acme/a'), static fn (PluginRegistrar $registrar) => $registrar->mediaProbe(MediaKind::Voice, RecordingMediaProbe::class));
-    $b = BPlugin::define(new PluginManifest('acme.b', 'acme/b'), static fn (PluginRegistrar $registrar) => $registrar->mediaProbe(MediaKind::Voice, FakeMediaProbe::class));
+    $a = APlugin::define(new PluginManifest('acme.a'), static fn (PluginRegistrar $registrar) => $registrar->mediaProbe(MediaKind::Voice, RecordingMediaProbe::class));
+    $b = BPlugin::define(new PluginManifest('acme.b'), static fn (PluginRegistrar $registrar) => $registrar->mediaProbe(MediaKind::Voice, FakeMediaProbe::class));
 
     expect(fn () => (new PluginGraphCompiler)->compile([$a, $b], [], 'fixture'))->toThrow(InvalidPluginGraphException::class, 'media probe');
 });
 
 it('refuses two probes of one kind registered by the same plugin', function (): void {
-    $a = APlugin::define(new PluginManifest('acme.a', 'acme/a'), static fn (PluginRegistrar $registrar) => $registrar
+    $a = APlugin::define(new PluginManifest('acme.a'), static fn (PluginRegistrar $registrar) => $registrar
         ->mediaProbe(MediaKind::Voice, RecordingMediaProbe::class)
         ->mediaProbe(MediaKind::Voice, FakeMediaProbe::class));
 
@@ -56,8 +56,8 @@ it('refuses two probes of one kind registered by the same plugin', function (): 
 });
 
 it('lets a host register a probe for another kind without the voice-message module', function (): void {
-    $a = APlugin::define(new PluginManifest('acme.a', 'acme/a'), static fn (PluginRegistrar $registrar) => $registrar->mediaProbe(MediaKind::Image, RecordingMediaProbe::class));
-    $b = BPlugin::define(new PluginManifest('acme.b', 'acme/b'), static fn (PluginRegistrar $registrar) => $registrar->mediaProbe(MediaKind::Voice, FakeMediaProbe::class));
+    $a = APlugin::define(new PluginManifest('acme.a'), static fn (PluginRegistrar $registrar) => $registrar->mediaProbe(MediaKind::Image, RecordingMediaProbe::class));
+    $b = BPlugin::define(new PluginManifest('acme.b'), static fn (PluginRegistrar $registrar) => $registrar->mediaProbe(MediaKind::Voice, FakeMediaProbe::class));
 
     $graph = (new PluginGraphCompiler)->compile([$a, $b], [], 'fixture');
     $probes = new MediaProbes(app(), $graph->mediaProbes);
@@ -70,7 +70,7 @@ it('lets a host register a probe for another kind without the voice-message modu
 });
 
 it('rejects a probe class that is not a MediaProbe and an unknown kind', function (): void {
-    $a = APlugin::define(new PluginManifest('acme.a', 'acme/a'), static fn (PluginRegistrar $registrar) => $registrar->mediaProbe(MediaKind::Voice, stdClass::class));
+    $a = APlugin::define(new PluginManifest('acme.a'), static fn (PluginRegistrar $registrar) => $registrar->mediaProbe(MediaKind::Voice, stdClass::class));
 
     expect(fn () => (new PluginGraphCompiler)->compile([$a], [], 'fixture'))->toThrow(InvalidPluginGraphException::class);
 });

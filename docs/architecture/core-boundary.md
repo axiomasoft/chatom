@@ -79,15 +79,14 @@ Companion packages that add a **domain** rather than infrastructure (a forum, po
 
 ## Plugin dependency edges
 
-A plugin's `PluginManifest::$requires` is the contract form of its Composer dependency. The graph compiler refuses a missing
-or disabled requirement (`PLUGIN_REQUIRES_MISSING`, `PLUGIN_REQUIRES_DISABLED`), and the package gate refuses a Composer
+A plugin's manifest names no other plugin (`PluginManifest` has no `requires` or `optional`): what it needs from a sibling it asks as a capability. The package gate refuses a Composer
 edge that is not on this list. The rule has three edges:
 
 | Edge | Why | Surface it may use |
 | --- | --- | --- |
 | `companion → core` | Every plugin builds on the engine | `#[Spi]` and `#[Api]` types of `axiomasoft/chatom` |
 | `voice-message → attachments` | A voice-message is an uploaded file with a duration probe | `#[Spi]` and `#[Api]` types of `axiomasoft/chatom-attachments` |
-| `forum → attachments` | The forum plugin requires the attachments plugin; the forum space declares no file model, the host binds one through `chatom-forum.models` | `Chatom\Attachments\Models\Attachment` and `AttachmentsPlugin::ID`, never `Chatom\Attachments\…\Internal` |
+| `forum → attachments` | The forum package keeps a Composer edge to the attachments package until the package consolidation, yet names no plugin; the forum space declares no file model, the host binds one through `chatom-forum.models` | `Chatom\Attachments\Models\Attachment` and `AttachmentsPlugin::ID`, never `Chatom\Attachments\…\Internal` |
 
 Any other edge between two plugins is a change to this rule, not a convenience: two companions that need each other go through a
 core contract. A plugin never writes to a table another plugin owns.

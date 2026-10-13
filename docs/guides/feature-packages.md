@@ -36,7 +36,7 @@ The other feature packages work the same way:
 | `axiomasoft/chatom-voice-message` | `chatom.voice-message` | Voice-message node. Requires attachments. |
 | `axiomasoft/chatom-webhooks` | `chatom.webhooks` | Outgoing webhooks. |
 
-A plugin that `requires` another one (forum needs attachments) fails the compile with a clear error if the other is missing or disabled.
+A plugin names no other plugin.
 
 ## 2. See what a plugin contributes
 
@@ -100,7 +100,7 @@ List the plugin id in `config/chatom.php`:
 ],
 ```
 
-A disabled plugin contributes nothing: its stages, nodes and operations leave the graph, and a plugin that requires it fails to compile. Existing poll nodes in stored messages are not destroyed. They are read back as `unknown` nodes, and clients show their fallback text. See [Documents and nodes](/concepts/documents-and-nodes#unknown-nodes).
+A disabled plugin contributes nothing: its stages, nodes and operations leave the graph, Existing poll nodes in stored messages are not destroyed. They are read back as `unknown` nodes, and clients show their fallback text. See [Documents and nodes](/concepts/documents-and-nodes#unknown-nodes).
 
 A change to `plugins.disabled` recompiles the graph even when definitions are cached. Run `php artisan chatom:optimize` afterwards to refresh the cache.
 

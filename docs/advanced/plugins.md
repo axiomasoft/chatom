@@ -94,7 +94,7 @@ final class BadgePlugin implements Plugin
 {
     public function manifest(): PluginManifest
     {
-        return new PluginManifest(id: 'acme.badge', package: 'acme/chatom-badge');
+        return new PluginManifest(id: 'acme.badge', resourceRoot: dirname(__DIR__).'/resources');
     }
 
     public function register(PluginRegistrar $registrar): void
@@ -112,7 +112,7 @@ final class BadgePlugin implements Plugin
 }
 ```
 
-The manifest carries the plugin id and the Composer package name, and no version: Composer is the version authority. The id is dot-separated lowercase kebab-case. `register()` lists every contribution; the rest of the steps explain them in the order they appear.
+The manifest carries the plugin id and the directory of the plugin's resources, and no version: Composer is the version authority. Resources are found through `resourceRoot`, never through the Composer package name, so a package can move without breaking its contracts. The id is dot-separated lowercase kebab-case. `register()` lists every contribution; the rest of the steps explain them in the order they appear.
 
 ### Step 4 — The node and its codec: `src/BadgePlugin.php`, `src/Nodes/`
 
@@ -306,10 +306,8 @@ final class AcmeBadgePlugin implements Plugin
     {
         return new PluginManifest(
             id: 'acme.badge',
-            package: 'acme/chatom-badge',
-            requires: [],            // plugin ids that must be registered and enabled
-            optional: [],            // plugin ids ordered before this one when present
-            databases: [],           // 'pgsql', 'mysql', 'mariadb', 'sqlite'; empty = all
+            resourceRoot: dirname(__DIR__).'/resources',   // absolute; contracts live in <resourceRoot>/contracts; null = none
+            databases: [],           // 'pgsql', 'mysql', 'sqlite'; empty = all
         );
     }
 
@@ -325,7 +323,9 @@ The manifest carries no version: Composer is the version authority.
 
 - `id` — dot-separated lowercase kebab-case segments (`PluginManifest::ID_PATTERN`). Ids starting with `chatom.`,
   `core` or `legacy.` are reserved for classes in the `Chatom\` namespace.
-- `package` — the Composer package name of the plugin.
+- `resourceRoot` — the absolute `resources` directory of the plugin (`contracts/` inside it holds the OpenAPI document, JSON schemas and event schemas). A relative path or one with a `..` segment fails with `PLUGIN_INVALID_RESOURCE_ROOT`.
+
+A plugin never names another plugin: what it needs from a sibling it asks as a capability.
 
 A plugin must be instantiable with `new $class()` and its `manifest()` and `register()` must be pure: no I/O, no
 container lookups, no closures. Core instantiates plugins only while compiling the graph — never while serving a
@@ -360,7 +360,7 @@ Every argument is a class name, a scalar or a readonly value object, so the grap
 | `channelType(string $key, ChannelTypeDefinition $type)` | a channel type; `chatom.channel_types.<key>` and core presets win |
 | `space(string $provider)` | a `ChatSpaceProvider` |
 | `capability(CapabilityDefinition $capability)` | a capability id, its evaluator and its default for spaces that do not set the feature |
-| `driver(string $type, string $name, string $factory, bool $default = false)` | a `DriverFactory` for `storage`, `push`, `search`, `presence` or `broadcast` |
+| `driver(DriverKind $kind, string $name, string $factory, bool $default = false)` | a `DriverFactory` for a `DriverKind`: `Storage`, `Push`, `Search`, `Presence` or `Broadcast` |
 | `agent(AgentDefinition $agent)` | a bot: an actor type, its handler and its trigger policy (see [Building a bot](/advanced/agents)) |
 | `routes(string $file)` | an absolute routes file, loaded inside the chatom API route group |
 | `commands(string ...$commands)` | console commands |
@@ -474,10 +474,10 @@ as well as the allowed viewer, and resolve every query through the selected spac
 ### Drivers
 
 ```php
-$registrar->driver('push', 'acme', AcmePushFactory::class, default: true);
+$registrar->driver(DriverKind::Push, 'acme', AcmePushFactory::class, default: true);
 ```
 
-A `Chatom\Storage\Contracts\DriverFactory` builds the driver by name. Plugin drivers resolve from the compiled graph; the names of the core built-in drivers (`null`, and `array` for
+A `Chatom\Plugins\Contracts\DriverFactory` builds the driver of a `DriverKind` by name; a second driver with the same kind and name is a compile error, and a factory that returns the port of another kind fails resolution with `StorageDriverUnavailableException`. Plugin drivers resolve from the compiled graph; the names of the core built-in drivers (`null`, and `array` for
 presence) are reserved. `default: true` selects the driver only while the host
 keeps the core fallback of `chatom.drivers.<type>`.
 
@@ -573,7 +573,7 @@ final class AttachmentsPlugin implements Plugin
 
     public function manifest(): PluginManifest
     {
-        return new PluginManifest(id: self::ID, package: 'axiomasoft/chatom-attachments');
+        return new PluginManifest(id: self::ID, resourceRoot: dirname(__DIR__).'/resources');
     }
 
     public function register(PluginRegistrar $registrar): void
@@ -586,14 +586,14 @@ final class AttachmentsPlugin implements Plugin
             ->messageContributor(AttachmentMessageContribution::class)
             ->stage(StageDefinition::make('attachments.validate')->for('message.send')->in(Phase::Validate)->handledBy(ValidateAttachments::class))
             ->node(ImageNode::definition())
-            ->driver('storage', 'flysystem', FlysystemDriverFactory::class, default: true)
+            ->driver(DriverKind::Storage, 'flysystem', FlysystemDriverFactory::class, default: true)
             ->routes(__DIR__.'/../routes/api.php')
             ->commands(SweepAttachmentsCommand::class);
     }
 }
 ```
 
-`chatom.voice-message` declares no `requires` on attachments: it registers `FfprobeMediaProbe` for `MediaKind::Voice` with
+`chatom.voice-message` does not name the attachments plugin: it registers `FfprobeMediaProbe` for `MediaKind::Voice` with
 `PluginRegistrar::mediaProbe()`, and the file provider calls that probe for voice-message uploads. Disabling attachments leaves no
 provider of message files, so a message with `attachments` fails with `CapabilityAbsentException` and stored voice-message
 nodes render without a file; disabling voice-message alone leaves attachments working, uploads of other kinds unchanged,
@@ -608,23 +608,21 @@ and shows stored voice-message nodes as `unknown`.
 ],
 ```
 
-A disabled plugin contributes nothing. Disabling a plugin that another enabled plugin requires fails the compile. A
+A disabled plugin contributes nothing. A
 change is part of the graph key, so cached definitions are recompiled, not served stale.
 
 Set `chatom.plugins.disabled` to registered plugin IDs, for example `['acme.badge']`, then rebuild
 the definitions cache with `chatom:clear` / `chatom:optimize`. The graph omits their contributions:
 nodes, stages, routes and schema components. Remove the frontend factory in the corresponding
 application. Existing badge documents remain opaque and show their escaped `fallbackText`;
-disabling does not delete messages or award rows. A disabled required dependency refuses graph
-compilation instead of leaving a partially installed dependent plugin. Re-enable the same plugin
+disabling does not delete messages or award rows. Re-enable the same plugin
 before running component maintenance. `chatom:schema:uninstall` is a separate destructive operation;
 see [Schema](/advanced/schema#removing-a-component).
 
 
 ## The graph and the cache
 
-The compiler orders enabled plugins topologically over `requires` and present `optional` edges, ties broken by id, and
-merges their contributions in that order. Its key covers the registered classes and a hash of each plugin class file,
+The compiler orders enabled plugins by id and merges their contributions in that order; plugins never depend on each other. Its key covers the registered classes and a hash of each plugin class file,
 the disabled ids and the version of every installed Composer package; `chatom:optimize`
 stores the graph with the definitions, and a matching key loads it without instantiating a plugin. A changed key
 recompiles the graph. Run `chatom:optimize` after editing other files a plugin's `register()` depends on.
@@ -639,14 +637,10 @@ each line starts with its code and names the plugin ids involved. A malformed cl
 | --- | --- |
 | `PLUGIN_NOT_A_PLUGIN` | the class does not implement `Plugin` |
 | `PLUGIN_CONSTRUCTOR` | the class needs constructor arguments |
-| `PLUGIN_INVALID_ID`, `PLUGIN_INVALID_PACKAGE`, `PLUGIN_INVALID_DATABASE` | malformed manifest field |
-| `PLUGIN_SELF_REFERENCE`, `PLUGIN_REQUIRES_OPTIONAL` | a manifest names itself, or one id as required and optional |
+| `PLUGIN_INVALID_ID`, `PLUGIN_INVALID_RESOURCE_ROOT`, `PLUGIN_INVALID_DATABASE` | malformed manifest field |
 | `PLUGIN_DUPLICATE_ID` | two classes declare one id |
 | `PLUGIN_RESERVED_ID` | a reserved id outside the `Chatom\` namespace |
 | `PLUGIN_UNKNOWN_DISABLED` | `chatom.plugins.disabled` names an unregistered id |
-| `PLUGIN_REQUIRES_MISSING` | a required plugin is not registered |
-| `PLUGIN_REQUIRES_DISABLED` | a required plugin is disabled |
-| `PLUGIN_CYCLE` | a cycle over requires and present optional edges |
 | `PLUGIN_DATABASE` | a space connection driver is outside the plugin's databases |
 | `PLUGIN_DUPLICATE_CONTRIBUTION` | one key from two plugins (stage, operation, channel type, capability, driver, default driver, schema component, config section, event family, space entity, command, node) |
 | `PLUGIN_FOREIGN_NAMESPACE` | a contributed class outside the plugin namespace root and not core SPI |

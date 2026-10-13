@@ -5,9 +5,9 @@ declare(strict_types=1);
 use Chatom\Configuration\Data\IdStrategySettings;
 use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Spaces\Models\Concerns\HasChatomKey;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 use Chatom\Spaces\Space;
-use Chatom\Support\Models\Concerns\HasChatomKey;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Model;
 

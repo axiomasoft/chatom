@@ -17,7 +17,7 @@ class ValidPlugin implements Plugin
 {
     public function manifest(): PluginManifest
     {
-        return new PluginManifest('tests.fixture', 'acme/fixture');
+        return new PluginManifest('tests.fixture');
     }
 
     public function register(PluginRegistrar $registrar): void {}
@@ -35,7 +35,7 @@ final class DuplicatePlugin extends ValidPlugin
 {
     public function manifest(): PluginManifest
     {
-        return new PluginManifest('tests.duplicate', 'acme/duplicate');
+        return new PluginManifest('tests.duplicate');
     }
 
     public function register(PluginRegistrar $registrar): void

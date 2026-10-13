@@ -30,7 +30,7 @@ final class EchoBotPlugin implements Plugin
 {
     public function manifest(): PluginManifest
     {
-        return new PluginManifest('acme.echo-bot', 'acme/chatom-echo-bot');
+        return new PluginManifest('acme.echo-bot');
     }
 
     public function register(PluginRegistrar $registrar): void

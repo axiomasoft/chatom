@@ -18,7 +18,7 @@ final class AllowBotPlugin implements Plugin
 {
     public function manifest(): PluginManifest
     {
-        return new PluginManifest('acme.allow-bot', 'acme/chatom-echo-bot');
+        return new PluginManifest('acme.allow-bot');
     }
 
     public function register(PluginRegistrar $registrar): void
@@ -42,7 +42,7 @@ final class InvalidAgentPlugin implements Plugin
 
     public function manifest(): PluginManifest
     {
-        return new PluginManifest('acme.invalid-agent', 'acme/chatom-echo-bot');
+        return new PluginManifest('acme.invalid-agent');
     }
 
     public function register(PluginRegistrar $registrar): void

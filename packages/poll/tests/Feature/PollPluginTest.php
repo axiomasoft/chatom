@@ -17,7 +17,7 @@ it('registers the poll plugin and compiles its contributions into the graph', fu
 
     expect(Plugins::registered(app()))->toContain(PollPlugin::class)
         ->and($graph->order)->toContain(PollPlugin::ID)
-        ->and($graph->packages[PollPlugin::ID])->toBe('axiomasoft/chatom-poll')
+        ->and($graph->resourceRoot(PollPlugin::ID))->toBe(dirname(__DIR__, 2).'/resources')
         ->and($graph->schemaComponents)->toContain(PollSchemaComponent::class)
         ->and($graph->schemaOwners[PollSchemaComponent::class])->toBe(PollPlugin::ID)
         ->and($graph->rebuilders)->toContain(PollTallyRebuilder::class)

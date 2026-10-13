@@ -324,7 +324,7 @@ Register your own implementation in a plugin — implement `PresenceStore` and p
 
 ```php
 // Inside your plugin's register(PluginRegistrar $registrar):
-$registrar->driver('presence', 'my-store', MyPresenceDriverFactory::class);
+$registrar->driver(DriverKind::Presence, 'my-store', MyPresenceDriverFactory::class);
 ```
 
 Then point config at it: `'presence' => 'my-store'`. See the [drivers reference](/reference/drivers) for the full driver-manager pattern.

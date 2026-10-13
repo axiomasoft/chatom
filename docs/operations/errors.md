@@ -31,11 +31,11 @@ Fix the listed keys, then rebuild the cache with `php artisan chatom:optimize` i
 
 ## Invalid plugin graph
 
-The enabled plugins do not form a valid graph: a missing or disabled requirement, a cycle, a duplicate id, or a contribution outside the plugin's own namespace. Every line starts with a code: a `PLUGIN_*` code from the first table below, or a node, agent or contribution code from the second.
+The enabled plugins do not form a valid graph: a duplicate id, or a contribution outside the plugin's own namespace. Every line starts with a code: a `PLUGIN_*` code from the first table below, or a node, agent or contribution code from the second.
 
 ```text
 Invalid chatom plugin graph (1 problem):
- - PLUGIN_REQUIRES_DISABLED acme.b → acme.a
+ - PLUGIN_DUPLICATE_ID acme.a (Acme\A\APlugin, Acme\B\BPlugin)
 Fix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.
 Docs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph
 ```
@@ -47,9 +47,6 @@ Docs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#i
 | `PLUGIN_UNKNOWN_DISABLED` | `chatom.plugins.disabled` names an id no registered plugin has | Remove the id or register the plugin |
 | `PLUGIN_DUPLICATE_ID` | Two registered classes declare the same plugin id | Keep one class per id |
 | `PLUGIN_RESERVED_ID` | The id is reserved for chatom itself | Choose a vendor-prefixed id |
-| `PLUGIN_REQUIRES_MISSING` | A required plugin is not registered | Register it, or drop the requirement |
-| `PLUGIN_REQUIRES_DISABLED` | A required plugin is disabled | Enable it, or disable the dependent plugin too |
-| `PLUGIN_CYCLE` | Plugins depend on each other in a loop; an enabled optional dependency counts as an edge too | Remove one dependency, or move the shared code into a third plugin |
 | `PLUGIN_DATABASE` | A space connection uses a database driver the plugin does not support | Change the space connection or disable the plugin |
 | `PLUGIN_FOREIGN_OPERATION` | An operation id does not start with the plugin's own segment | Prefix the operation id with the plugin segment |
 | `PLUGIN_FOREIGN_NAMESPACE` | A contributed class lives outside the plugin's package namespace | Move the class into the plugin namespace |
@@ -82,10 +79,8 @@ Docs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#i
 | --- | --- |
 | `PLUGIN_NOT_A_PLUGIN` | The class does not implement the plugin contract |
 | `PLUGIN_CONSTRUCTOR` | The class needs constructor arguments; plugins are created without any |
-| `PLUGIN_INVALID_ID` | The id (or a required or optional id) is not dot-separated lowercase kebab-case |
-| `PLUGIN_INVALID_PACKAGE` | The declared package is not a Composer package name |
-| `PLUGIN_SELF_REFERENCE` | The manifest requires or lists itself |
-| `PLUGIN_REQUIRES_OPTIONAL` | One id is both required and optional |
+| `PLUGIN_INVALID_ID` | The id is not dot-separated lowercase kebab-case |
+| `PLUGIN_INVALID_RESOURCE_ROOT` | `resourceRoot` is relative or has a `..` segment |
 | `PLUGIN_INVALID_DATABASE` | A supported database is not one of the known drivers |
 
 See [Plugins](/advanced/plugins) for the manifest and the contribution rules.

@@ -41,8 +41,6 @@ A companion registers its driver as the default for its type, and that default a
 You resolve a driver through the manager. Pass `null` (or omit the argument) to use the configured default; pass a name to force a specific driver:
 
 ```php
-use Chatom\Storage\Contracts\DriverFactory;
-
 $manager = app(ChatManager::class);
 
 $manager->broadcastDriver();          // chatom.drivers.broadcast (configured default)
@@ -259,12 +257,13 @@ See [Configuration](/reference/configuration) for the full config reference.
 
 ## Registering a custom driver
 
-Declare a `DriverFactory` class in a plugin's `register()` method, then register that plugin from the service provider's `register()` with `Plugins::add()`. The factory receives the container and requested driver name and returns the matching driver contract. Core checks contribution keys and namespaces when it compiles the graph.
+Declare a `DriverFactory` class in a plugin's `register()` method, then register that plugin from the service provider's `register()` with `Plugins::add()`. The factory receives the container, the `DriverKind` and the requested driver name and returns the port of that kind; any other port fails resolution with `StorageDriverUnavailableException`. The same kind and name from two plugins is a compile error. Core checks contribution keys and namespaces when it compiles the graph.
 
 ```php
-use Chatom\Storage\Contracts\DriverFactory;
 use Chatom\Notifications\Contracts\PushDriver;
 use Chatom\Notifications\Data\PushNotificationData;
+use Chatom\Plugins\Contracts\DriverFactory;
+use Chatom\Plugins\Enums\DriverKind;
 use Illuminate\Contracts\Container\Container;
 
 final class FcmPushDriver implements PushDriver
@@ -286,14 +285,14 @@ final class FcmPushDriver implements PushDriver
 
 final class FcmDriverFactory implements DriverFactory
 {
-    public function make(Container $container, string $name): object
+    public function make(Container $container, DriverKind $kind, string $name): object
     {
         return new FcmPushDriver(client: $container->make(FcmClient::class));
     }
 }
 
 // Inside your Plugin::register(PluginRegistrar $registrar):
-$registrar->driver('push', 'fcm', FcmDriverFactory::class);
+$registrar->driver(DriverKind::Push, 'fcm', FcmDriverFactory::class);
 ```
 
 Then select it in config:

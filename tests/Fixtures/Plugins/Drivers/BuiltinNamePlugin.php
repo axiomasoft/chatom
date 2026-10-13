@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Tests\Fixtures\Plugins\Drivers;
 
 use Chatom\Plugins\Contracts\Plugin;
+use Chatom\Plugins\Enums\DriverKind;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 
@@ -13,11 +14,11 @@ final class BuiltinNamePlugin implements Plugin
 {
     public function manifest(): PluginManifest
     {
-        return new PluginManifest('test.builtin-name', 'chatom/test-builtin-name');
+        return new PluginManifest('test.builtin-name');
     }
 
     public function register(PluginRegistrar $registrar): void
     {
-        $registrar->driver('push', 'null', RecordingPushFactory::class);
+        $registrar->driver(DriverKind::Push, 'null', RecordingPushFactory::class);
     }
 }
