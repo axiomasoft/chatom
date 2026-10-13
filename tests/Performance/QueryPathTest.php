@@ -262,13 +262,32 @@ it('claims QRY-OUTBOX-DUE with a single due-row read', function (): void {
 
 it('runs channel search (QRY-ID-STRATEGY uses the suite id strategy)', function (): void {
     $channel = $this->dataset->hotChannel;
+    $viewer = new class implements Actor
+    {
+        public function getChatomId(): string
+        {
+            return PerformanceDataset::ACTOR;
+        }
+
+        public function getChatomName(): string
+        {
+            return 'Perf';
+        }
+
+        public function getChatomAvatar(): ?string
+        {
+            return null;
+        }
+    };
     $trace = QueryProbe::capture(fn () => app(SearchService::class)->search(
         channel: $channel,
-        query: 'needle',
+        viewer: $viewer,
+        text: 'needle',
         limit: 20,
     ));
 
-    expect($trace->count())->toBeLessThanOrEqual(2)
+    // Viewer membership, channel, driver page, shown() hydration: one round of each, no per-hit queries.
+    expect($trace->count())->toBeLessThanOrEqual(4)
         ->and($this->manifest['id_strategy'])->toBeIn(['uuid7', 'ulid', 'bigint']);
 });
 

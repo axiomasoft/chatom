@@ -57,6 +57,12 @@ final class MatrixEntries
     {
         $parameters = ['channel' => $f->channel->getKey(), 'message' => $f->message->getKey(), 'member' => MatrixFixture::TARGET,
             'instance' => 'matrix-poll', 'slug' => $f->topic?->slug, 'id' => $route === 'forum.flags.resolve' ? $f->flag?->getKey() : $f->message->getKey(), 'space' => $f->space->value];
+
+        if ($f->row['op'] === 'member.add') {
+            // members.store has no {member} segment; a stray query `member` would collide with the body ActorRef.
+            unset($parameters['member']);
+        }
+
         $data = match ($f->row['op']) {
             'channel.create' => ['type' => 'messaging', 'name' => 'New channel'],
             'channel.update' => ['name' => 'Changed', 'revision' => $f->channel->revision],

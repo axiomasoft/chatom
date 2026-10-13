@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P2.10",
   "title": "MessageContributor::hydrate и space-scoped SearchDriver (T06, P2 аудита, C6, C8)",
-  "status": "in_progress",
+  "status": "done",
   "summary": "`MessageContributor` отдаёт поля батчем `hydrate(Space, list<Message>)` без relation magic (`eagerLoads/viewFields/resourceFields` удалены). `SearchDriver::search(SearchQuery): SearchResult` с `SpaceId`; core search service гидрирует ids в той же space с фильтром видимости/статуса; без default-space fallback. Модераторский поиск по нескольким каналам и потолок дозапроса — по C6/C8.",
   "why": "P2 аудита (search space), F04/F06/F07, carry-in C6/C8. Сейчас search читает default space и тащит attachments relation; contributor поля через eager loads ломают batch и делают N+1. Риск: утечка withheld/скрытых hits (D18), лишние запросы, видимость чужой space при одинаковых id.",
   "scope": {
@@ -227,12 +227,74 @@
   },
   "result": {
     "started_at": "2026-10-13T18:01:07Z",
+    "finished_at": "2026-10-13T20:06:44Z",
     "executor": {
       "provider": "anthropic",
       "model": "claude-sonnet-5-5",
       "effort": "high",
       "session": "9ce6f9df-1482-4d53-9baa-107038dca88b"
-    }
+    },
+    "notes": "Фиксы после прогонов: matrix member.add (stray query member vs prohibits:member), search composer (+illuminate/database, -collections), QueryPath search ≤4 запросов (viewer+visibility), mutation-zones (OutboxEvent sha, RealtimeOutboxFanout), acme-badge 403 (plain member PATCH вместо невидимого outsider). V7 прогнан с временно отодвинутым gitignored bench/results/dbg.php (чужой, pint красен только на нём), файл возвращён.",
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-13T20:06:44Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.10/V1.json"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-13T20:06:44Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.10/V2.json"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-13T20:06:44Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.10/V3.json"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-13T20:06:44Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.10/V4.json"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-13T20:06:44Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.10/V5.json"
+      },
+      {
+        "id": "V6",
+        "exit": 0,
+        "at": "2026-10-13T20:06:44Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.10/V6.json"
+      },
+      {
+        "id": "V7",
+        "exit": 0,
+        "at": "2026-10-13T20:06:44Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.10/V7.json"
+      },
+      {
+        "id": "V8",
+        "exit": 0,
+        "at": "2026-10-13T20:06:44Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.10/V8.json"
+      }
+    ],
+    "evidence": [
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.10/V1.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.10/V2.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.10/V3.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.10/V4.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.10/V5.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.10/V6.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.10/V7.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.10/V8.json"
+    ]
   },
-  "updated_at": "2026-10-13T18:01:07Z"
+  "updated_at": "2026-10-13T20:06:44Z"
 }

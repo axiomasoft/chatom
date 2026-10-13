@@ -281,6 +281,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/broadcasting/src/Internal/Services/RealtimeOutboxFanout.php",
+            "package": "broadcasting",
+            "zone": "general"
+        },
+        {
             "path": "packages/broadcasting/src/Internal/Services/RealtimePublisher.php",
             "package": "broadcasting",
             "zone": "general"
@@ -2844,7 +2849,7 @@
             "package": "core",
             "zone": "consistency",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "98030130b12f0420ccd7ed9be099f42f4ae86f059bb0ed3f9ce99f9a4feaaeec"
+            "sha256": "473357ab6a57063c43672bf164a1adb1962df17a1944c9533c84b924984172a7"
         },
         {
             "path": "packages/core/src/Outbox/Internal/Data/OutboundIntent.php",
