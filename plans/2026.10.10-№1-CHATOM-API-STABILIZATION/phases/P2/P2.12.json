@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P2.12",
   "title": "REST/wire: строгие тела, модульные error codes у владельцев, thread_root_id, recovery tombstone, activity канала, parity (T07, C3, C4, O2.7)",
-  "status": "in_progress",
+  "status": "done",
   "summary": "Тела presence heartbeat/typing/forum flag resolve отклоняют неизвестные поля (422); core `error-code.json` содержит только core codes, модульные — в owner schemas с генератором композиции; `thread_root_id` в view/resource/schema/TS; recovery минимизирует tombstone; last_message_at/id канала пересчитываются при hide/restore/delete. Fixture parity PHP view/REST/realtime и tolerance к неизвестным node/event в JS.",
   "why": "O2.7, api-spi#wire, identities#errors, upgrade-map#rest-events, carry-in C3/C4. Риск: утечка withheld (sender/type/edited_at/silent) через recovery и activity timestamp; молчаливое принятие опечаток в телах; core schema содержит module codes (нарушение B4).",
   "scope": {
@@ -218,12 +218,67 @@
   },
   "result": {
     "started_at": "2026-10-13T18:01:07Z",
+    "finished_at": "2026-10-13T20:58:54Z",
     "executor": {
       "provider": "anthropic",
       "model": "claude-sonnet-5-5",
       "effort": "high",
       "session": "9ce6f9df-1482-4d53-9baa-107038dca88b"
-    }
+    },
+    "notes": "V5 был красен: EventSchemaContractTest без фикстур message.hidden/restored (P2.11) — добавлены; перепрогон V5=0. V6 с временно отодвинутым gitignored bench/results/dbg.php.",
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-13T20:58:54Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.12/V1.json"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-13T20:58:54Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.12/V2.json"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-13T20:58:54Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.12/V3.json"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-13T20:58:54Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.12/V4.json"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-13T20:58:54Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.12/V5.json"
+      },
+      {
+        "id": "V6",
+        "exit": 0,
+        "at": "2026-10-13T20:58:54Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.12/V6.json"
+      },
+      {
+        "id": "V7",
+        "exit": 0,
+        "at": "2026-10-13T20:58:54Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.12/V7.json"
+      }
+    ],
+    "evidence": [
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.12/V1.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.12/V2.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.12/V3.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.12/V4.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.12/V5.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.12/V6.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.12/V7.json"
+    ]
   },
-  "updated_at": "2026-10-13T18:01:07Z"
+  "updated_at": "2026-10-13T20:58:54Z"
 }

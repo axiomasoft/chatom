@@ -101,6 +101,8 @@ function fixtureData(string $schema): array
         'message.created' => ['id' => $id, 'channel_id' => $id, 'sender' => $actor, 'type' => 'regular', 'body' => 'hi'],
         'message.updated' => ['id' => $id, 'channel_id' => $id, 'type' => 'regular', 'body' => 'hi', 'edited_at' => '2026-09-24T10:00:00+00:00'],
         'message.deleted' => ['id' => $id, 'channel_id' => $id, 'scope' => 'everyone'],
+        'message.hidden' => ['id' => $id, 'channel_id' => $id, 'status' => 'hidden'],
+        'message.restored' => ['id' => $id, 'channel_id' => $id, 'status' => 'visible'],
         'channel.created' => ['channel_id' => $id, 'type' => 'messaging', 'created_by' => $actor],
         'channel.updated' => ['channel_id' => $id, 'name' => 'n'],
         'channel.archived' => ['channel_id' => $id, 'archived_at' => null],
