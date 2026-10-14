@@ -1,0 +1,2 @@
+> @php scripts/generate-config-schema.php --check
+config-schema: 6 packages OK (attachments, broadcasting, core, forum, voice-message, webhooks)
