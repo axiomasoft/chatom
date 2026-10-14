@@ -64,6 +64,12 @@
                         "--days"
                     ]
                 },
+                "chatom:relay": {
+                    "arguments": [],
+                    "options": [
+                        "--limit"
+                    ]
+                },
                 "chatom:restore-rehearse": {
                     "arguments": [],
                     "options": [
@@ -119,12 +125,24 @@
                         "--clear",
                         "--space"
                     ]
+                },
+                "chatom:webhooks:redrive": {
+                    "arguments": [],
+                    "options": [
+                        "--actor",
+                        "--apply",
+                        "--identity"
+                    ]
+                },
+                "chatom:webhooks:retry": {
+                    "arguments": [],
+                    "options": [
+                        "--limit"
+                    ]
                 }
             },
             "unfrozen": {
                 "chatom:make-space": "changed P2: + --entities-only (D10)",
-                "chatom:redrive": "retired P2: renamed to chatom:webhooks:redrive",
-                "chatom:relay": "changed P2: owner webhooks -> core, outbox drain/recovery only (D12)",
                 "chatom:repair": "changed P2/P3: + --scan --limit --cursor"
             }
         }

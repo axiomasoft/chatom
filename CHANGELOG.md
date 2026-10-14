@@ -218,6 +218,14 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   plugin jobs) and fail with `Spaces\Exceptions\TenantContextMismatchException` (`stale_scope`) before reading anything when they run in another tenant
   or without theirs; `DeliverWebhook` no longer uses `SerializesModels`. `chatom:about` and `chatom:doctor` show the current tenant. Recipes:
   [Tenancy](docs/advanced/tenancy.md).
+- **core, webhooks:** **Breaking:** webhook secrets and the outbox drain are scoped to the space and owned by core.
+  `WebhookSecretStore::current/previous/rotate` take `(SpaceId, WebhookEndpointId, …)`, so an endpoint id that two spaces share can no longer
+  resolve to the secret of the other one (an unknown pair throws `UnknownWebhookEndpointException`); `DeliverWebhook` carries a `SpaceId`.
+  `EndpointAudience::create`, `disable` and `revoke` run in the space transaction with an audit record (`disable` and `revoke` now bump the endpoint
+  revision, like every other lifecycle change), and an arch test closes the registry of model writers. `Chatom\Outbox\OutboxRelay` is no longer
+  supported API (it moved to `Outbox\Internal`). `chatom:relay` is a core command that only drains the outbox and completes open intents —
+  a host without webhooks no longer leaves intents open; schedule it and `chatom:webhooks:retry` (re-dispatches due delivery retries, `--limit`).
+  `chatom:redrive` is now `chatom:webhooks:redrive` (same options).
 
 ### Security
 

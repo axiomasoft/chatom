@@ -10,7 +10,7 @@ use Chatom\Bench\Direct\Concerns\AccessesSpace;
 use Chatom\Bench\Direct\Profile;
 use Chatom\Bench\Direct\Stage;
 use Chatom\Bench\Metrics\QueueLag;
-use Chatom\Outbox\OutboxRelay;
+use Chatom\Outbox\Internal\OutboxRelay;
 use Generator;
 
 /**

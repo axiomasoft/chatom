@@ -1,0 +1,107 @@
+<?php
+
+declare(strict_types=1);
+
+use PhpParser\Node;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\NodeFinder;
+use PhpParser\ParserFactory;
+
+/**
+ * Closed registry of lifecycle writers (contracts#secrets, F08/F21): a model `save()` in production code lives in a
+ * persistence adapter that a Persist/Project/Record stage calls, or in one of the files below. A new writer is a
+ * deliberate registry change, never a side effect of a feature.
+ */
+const LIFECYCLE_WRITERS = [
+    // schema/projection repair — the projection owner rebuilds its own rows
+    'forum/src/Internal/Repair/ForumRankRebuilder.php',
+    'poll/src/Internal/Repair/PollTallyRebuilder.php',
+    // Persist-stage extension writers inside the operation transaction
+    'core/src/Documents/Internal/Services/ExtensionChildWriter.php',
+    'poll/src/Internal/Handlers/PollHandler.php',
+    // upload staging and cleanup (attachments)
+    'attachments/src/Internal/Services/AttachmentService.php',
+    'attachments/src/Internal/Console/SweepAttachmentsCommand.php',
+    // endpoint provisioning and rotation, delivery lease/ack (webhooks)
+    'webhooks/src/Internal/Services/EndpointAudience.php',
+    'webhooks/src/Internal/Services/EncryptedColumnSecretStore.php',
+    'webhooks/src/Internal/Jobs/DeliverWebhook.php',
+];
+
+const LIFECYCLE_SAVE_METHODS = ['save', 'saveQuietly', 'saveOrFail', 'push'];
+
+/** @return list<int> lines of model save calls in the source */
+function lifecycleSaveLines(string $source): array
+{
+    $tree = (new ParserFactory)->createForNewestSupportedVersion()->parse($source) ?? [];
+
+    return array_values(array_map(
+        static fn (Node $node): int => $node->getStartLine(),
+        (new NodeFinder)->find($tree, static fn (Node $node): bool => $node instanceof MethodCall
+            && $node->name instanceof Node\Identifier
+            && in_array($node->name->toString(), LIFECYCLE_SAVE_METHODS, true)
+            && $node->args === []),
+    ));
+}
+
+function lifecycleIsPersistenceAdapter(string $relative): bool
+{
+    return str_contains($relative, '/Persistence/') || str_contains($relative, '/Stages/');
+}
+
+/** @return array<string, list<int>> save lines per production file, relative to packages/ */
+function lifecycleProductionSaves(): array
+{
+    $packages = dirname(__DIR__, 2).'/packages';
+    $found = [];
+
+    foreach (glob($packages.'/*/src') ?: [] as $root) {
+        if (str_ends_with(dirname($root), '/testkit')) {
+            continue;
+        }
+
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)) as $file) {
+            $relative = substr((string) $file->getPathname(), strlen($packages) + 1);
+
+            if (! $file->isFile() || $file->getExtension() !== 'php' || str_contains($relative, '/Testing/')) {
+                continue;
+            }
+
+            $lines = lifecycleSaveLines((string) file_get_contents($file->getPathname()));
+
+            if ($lines !== []) {
+                $found[$relative] = $lines;
+            }
+        }
+    }
+
+    return $found;
+}
+
+it('keeps model saves inside persistence adapters, stages and the closed writer registry', function (): void {
+    $violations = [];
+
+    foreach (lifecycleProductionSaves() as $relative => $lines) {
+        if (! lifecycleIsPersistenceAdapter($relative) && ! in_array($relative, LIFECYCLE_WRITERS, true)) {
+            $violations[] = $relative.':'.implode(',', $lines);
+        }
+    }
+
+    expect($violations)->toBe([]);
+});
+
+it('lists no writer that stopped writing', function (): void {
+    $saves = lifecycleProductionSaves();
+
+    expect(array_values(array_filter(LIFECYCLE_WRITERS, static fn (string $path): bool => ! isset($saves[$path]))))->toBe([]);
+});
+
+it('recognises a save in a controller as a violation and ignores a query-builder write', function (): void {
+    $controller = '<?php final class C { public function store(): void { $this->model->forceFill([\'a\' => 1])->save(); } }';
+    $builder = '<?php final class B { public function run(): void { $this->db->table(\'t\')->update([\'a\' => 1]); $this->x->save($y); } }';
+
+    expect(lifecycleSaveLines($controller))->toHaveCount(1)
+        ->and(lifecycleSaveLines($builder))->toBe([])
+        ->and(lifecycleIsPersistenceAdapter('webhooks/src/Http/Controllers/EndpointController.php'))->toBeFalse()
+        ->and(lifecycleIsPersistenceAdapter('core/src/Messages/Internal/Persistence/EloquentMessageRepository.php'))->toBeTrue();
+});

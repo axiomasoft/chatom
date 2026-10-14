@@ -4222,15 +4222,6 @@ Enum cases:
 - `MessageHidden = 'message.hidden'`
 - `MessageRestored = 'message.restored'`
 
-### `Chatom\Outbox\OutboxRelay` <Badge text="since 1.0" />
-
-final readonly class
-
-Methods:
-
-- `__construct(\Chatom\Spaces\Contracts\SpaceTransactions $transactions, \Chatom\Spaces\Contracts\SpaceDefinitions $spaces, \Chatom\Outbox\OutboxWriter $writer)`
-- `process(int $limit = 100): int`
-
 ### `Chatom\Outbox\OutboxWriter` <Badge text="since 1.0" />
 
 final readonly class
@@ -5576,9 +5567,9 @@ interface
 
 Methods:
 
-- `current(string $endpointId): \Chatom\Webhooks\Data\Secret`
-- `previous(string $endpointId, \DateTimeImmutable $at): ?\Chatom\Webhooks\Data\Secret`
-- `rotate(string $endpointId, \Chatom\Webhooks\Data\Secret $next, \DateTimeImmutable $graceUntil): int`
+- `current(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Webhooks\Data\WebhookEndpointId $endpoint): \Chatom\Webhooks\Data\Secret`
+- `previous(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Webhooks\Data\WebhookEndpointId $endpoint, \DateTimeImmutable $at): ?\Chatom\Webhooks\Data\Secret`
+- `rotate(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Webhooks\Data\WebhookEndpointId $endpoint, \Chatom\Webhooks\Data\Secret $next, \DateTimeImmutable $graceUntil): int`
 
 ## axiomasoft/chatom-webhooks — Extension SPI (call)
 

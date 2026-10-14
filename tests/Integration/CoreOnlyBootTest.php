@@ -28,6 +28,9 @@ class CoreOnlyBootTest extends TestCase
         $this->assertSame('array', config('chatom.drivers.presence'));
         $this->assertSame('null', config('chatom.drivers.broadcast'));
         $this->assertSame('null', config('chatom.drivers.push'));
-        $this->assertNotContains('chatom:relay', array_keys($this->app->make('Illuminate\Contracts\Console\Kernel')->all()));
+        $commands = array_keys($this->app->make('Illuminate\Contracts\Console\Kernel')->all());
+        $this->assertContains('chatom:relay', $commands);
+        $this->assertNotContains('chatom:webhooks:retry', $commands);
+        $this->assertNotContains('chatom:webhooks:redrive', $commands);
     }
 }

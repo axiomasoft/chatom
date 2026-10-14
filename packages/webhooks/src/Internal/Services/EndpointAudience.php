@@ -13,6 +13,7 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Webhooks\Contracts\WebhookSecretStore;
 use Chatom\Webhooks\Data\Secret;
+use Chatom\Webhooks\Data\WebhookEndpointId;
 use Chatom\Webhooks\Enums\Internal\DeliveryScope;
 use Chatom\Webhooks\Internal\Settings\EgressProfile;
 use Chatom\Webhooks\Internal\Settings\EgressProfiles;
@@ -67,25 +68,27 @@ final class EndpointAudience
 
         $storageSpace = resolve(SpaceDefinitions::class)->get(SpaceId::from($space ?? 'default'));
 
-        $endpoint = WebhookStorage::endpoint($storageSpace)->newQuery()->make([
-            'url' => $url,
-            'events' => $events,
-            'data_allowlist' => $dataAllowlist,
-            'secret_version' => 1,
-            'is_active' => true,
-            'revision' => 1,
-            'space' => $space ?? 'default',
-            'storage_connection' => $storageConnection,
-            'delivery_scope' => $scope->value,
-            'scope_allowlist' => $allowlist,
-            'allow_cross_scope' => $scope === DeliveryScope::TrustedGlobal,
-            'egress_profile' => null,
-        ]);
-        resolve(EncryptedColumnSecretStore::class)->initialize($endpoint, $secret);
-        $endpoint->save();
-        $this->auditEndpoint($endpoint, 'created');
+        return $this->transactions->run($storageSpace->spaceId(), function () use ($storageSpace, $url, $events, $secret, $scope, $space, $storageConnection, $dataAllowlist, $allowlist): WebhookEndpoint {
+            $endpoint = WebhookStorage::endpoint($storageSpace)->newQuery()->make([
+                'url' => $url,
+                'events' => $events,
+                'data_allowlist' => $dataAllowlist,
+                'secret_version' => 1,
+                'is_active' => true,
+                'revision' => 1,
+                'space' => $space ?? 'default',
+                'storage_connection' => $storageConnection,
+                'delivery_scope' => $scope->value,
+                'scope_allowlist' => $allowlist,
+                'allow_cross_scope' => $scope === DeliveryScope::TrustedGlobal,
+                'egress_profile' => null,
+            ]);
+            resolve(EncryptedColumnSecretStore::class)->initialize($endpoint, $secret);
+            $endpoint->save();
+            $this->auditEndpoint($endpoint, 'created');
 
-        return $endpoint;
+            return $endpoint;
+        });
     }
 
     /**
@@ -207,23 +210,30 @@ final class EndpointAudience
 
     public function disable(WebhookEndpoint $endpoint): WebhookEndpoint
     {
-        $endpoint->forceFill(['is_active' => false])->save();
-        $disabled = $endpoint->refresh();
-        $this->auditEndpoint($disabled, 'disabled');
-
-        return $disabled;
+        return $this->deactivate($endpoint, 'disabled', ['is_active' => false]);
     }
 
     public function revoke(WebhookEndpoint $endpoint): WebhookEndpoint
     {
-        $endpoint->forceFill([
-            'is_active' => false,
-            'revoked_at' => now(),
-        ])->save();
-        $revoked = $endpoint->refresh();
-        $this->auditEndpoint($revoked, 'revoked');
+        return $this->deactivate($endpoint, 'revoked', ['is_active' => false, 'revoked_at' => now()]);
+    }
 
-        return $revoked;
+    /**
+     * Lifecycle write under the space lock: the revision bump suppresses older deliveries and the audit record
+     * commits with the state change.
+     *
+     * @param  array<string, mixed>  $state
+     */
+    private function deactivate(WebhookEndpoint $endpoint, string $outcome, array $state): WebhookEndpoint
+    {
+        return $this->transactions->run($this->storageSpace($endpoint), function () use ($endpoint, $outcome, $state): WebhookEndpoint {
+            /** @var WebhookEndpoint $current */
+            $current = $endpoint->newQuery()->tap(static fn (Builder $query) => $query->getQuery()->lockForUpdate())->findOrFail($endpoint->getKey());
+            $current->forceFill([...$state, 'revision' => ($current->revision) + 1])->save();
+            $this->auditEndpoint($current, $outcome);
+
+            return $endpoint->refresh();
+        });
     }
 
     public function rotateSecret(WebhookEndpoint $endpoint, #[SensitiveParameter] ?string $secret = null): WebhookEndpoint
@@ -231,9 +241,12 @@ final class EndpointAudience
         $secret ??= 'whsec_'.base64_encode(random_bytes(32));
         Secret::fromString($secret, 1);
 
-        return $this->transactions->run($this->storageSpace($endpoint), function () use ($endpoint, $secret): WebhookEndpoint {
+        $space = $this->storageSpace($endpoint);
+
+        return $this->transactions->run($space, function () use ($endpoint, $secret, $space): WebhookEndpoint {
             $version = resolve(WebhookSecretStore::class)->rotate(
-                endpointId: StoredValue::string($endpoint->getKey()),
+                space: $space,
+                endpoint: WebhookEndpointId::from(StoredValue::string($endpoint->getKey())),
                 next: Secret::fromString($secret, $endpoint->secret_version + 1),
                 graceUntil: now()->addSeconds($this->policy->rotationWindowSeconds)->toDateTimeImmutable(),
             );

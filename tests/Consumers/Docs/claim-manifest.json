@@ -91,7 +91,7 @@
             "kinds": [
                 "config"
             ],
-            "notes": "Config keys that exist in the packed engine config are current. Scheduler examples that assume chatom:relay on a core-only install are not."
+            "notes": "Config keys that exist in the packed engine config are current. chatom:relay is a core command; chatom:webhooks:retry needs the webhooks module."
         },
         {
             "path": "docs/architecture/structure.md",
@@ -140,7 +140,7 @@
                 "retry",
                 "recovery"
             ],
-            "notes": "Current delivery-package operator guide. chatom:relay is absent from core-only."
+            "notes": "Current delivery-package operator guide. chatom:relay is core; chatom:webhooks:retry and chatom:webhooks:redrive are absent from core-only."
         },
         {
             "path": "docs/reference/events-and-commands.md",
@@ -149,7 +149,7 @@
                 "API",
                 "retry"
             ],
-            "notes": "chatom:install/make-space are engine current. chatom:relay is a delivery command."
+            "notes": "chatom:install/make-space/relay are engine current. chatom:webhooks:retry is a delivery command."
         }
     ],
     "claims": [
@@ -372,7 +372,7 @@
             "assertion": null,
             "command": "chatom:relay",
             "symbols": [],
-            "notes": "The old relay-as-core assumption is rejected. Relay belongs to the delivery package."
+            "notes": "Superseded by D12 (P2.16): relay was a delivery-package command and is now core. The entry keeps the negative control that a superseded claim never enters the current suite."
         }
     ]
 }

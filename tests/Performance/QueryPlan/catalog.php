@@ -11,7 +11,7 @@ use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Mentions\Internal\Contracts\MentionRepository;
 use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
-use Chatom\Outbox\OutboxRelay;
+use Chatom\Outbox\Internal\OutboxRelay;
 use Chatom\Pins\Internal\Contracts\PinRepository;
 use Chatom\Reactions\Internal\Contracts\ReactionRepository;
 use Chatom\Tests\Fixtures\Performance\PerformanceDataset;
@@ -92,12 +92,12 @@ return [
     [
         'row' => 'Deliveries to retry or lease', 'table' => 'webhook_deliveries', 'index' => 'status_next_retry_idx', 'kind' => 'filter', 'leading_column' => 'status', 'mysql' => 'natural',
         'seed' => fn (PerformanceDataset $d) => $d->seedBackground(),
-        'probe' => fn (): mixed => PlanCatalog::rolledBack(fn () => Artisan::call('chatom:relay', ['--limit' => 1])),
+        'probe' => fn (): mixed => PlanCatalog::rolledBack(fn () => Artisan::call('chatom:webhooks:retry', ['--limit' => 1])),
     ],
     [
         'row' => 'Deliveries to retry or lease', 'table' => 'webhook_deliveries', 'index' => 'status_lease_idx', 'kind' => 'filter', 'leading_column' => 'status', 'mysql' => 'natural',
         'seed' => fn (PerformanceDataset $d) => $d->seedBackground(),
-        'probe' => fn (): mixed => PlanCatalog::rolledBack(fn () => Artisan::call('chatom:relay', ['--limit' => 1])),
+        'probe' => fn (): mixed => PlanCatalog::rolledBack(fn () => Artisan::call('chatom:webhooks:retry', ['--limit' => 1])),
     ],
     [
         'row' => 'Attachment staging cleanup', 'table' => 'attachments', 'index' => 'state_created_at_idx', 'kind' => 'filter', 'leading_column' => 'state', 'mysql' => 'natural',

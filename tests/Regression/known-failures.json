@@ -109,24 +109,6 @@
       "expected": "green",
       "fingerprint": null,
       "promotion": "readBy uses the cursor identity, not last_read_at versus created_at. Promote REG-CH-008 and remove this ledger row."
-    },
-    {
-      "id": "REG-F08",
-      "obligation": "F08",
-      "owner": "webhooks",
-      "environment": "any",
-      "expected": "known-red",
-      "fingerprint": "cross-space-secret-lookup",
-      "promotion": "Secret lookup is addressed by SpaceId and EndpointId, so an endpoint id of another space is never served. Promote REG-F08 and remove this ledger row."
-    },
-    {
-      "id": "REG-F22",
-      "obligation": "F22",
-      "owner": "core",
-      "environment": "any",
-      "expected": "known-red",
-      "fingerprint": "outbox-drain-owned-by-webhooks",
-      "promotion": "chatom:relay moves to core and OutboxRelay::process runs without the webhooks package. Promote REG-F22 and remove this ledger row."
     }
   ]
 }

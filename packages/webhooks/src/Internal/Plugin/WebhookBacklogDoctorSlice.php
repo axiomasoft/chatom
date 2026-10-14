@@ -75,7 +75,7 @@ final readonly class WebhookBacklogDoctorSlice implements HealthCheck
                 severity: Severity::Warning,
                 slice: 'DOC-BACKLOG',
                 message: "{$dead} webhook deliveries gave up after their last retry.",
-                remediation: 'Fix the receiving endpoint, then resend them with chatom:redrive --identity=<event_id>|<destination_revision> (a dry-run unless you pass --apply).',
+                remediation: 'Fix the receiving endpoint, then resend them with chatom:webhooks:redrive --identity=<event_id>|<destination_revision> (a dry-run unless you pass --apply).',
             );
         }
 
@@ -89,7 +89,7 @@ final readonly class WebhookBacklogDoctorSlice implements HealthCheck
                 severity: Severity::Warning,
                 slice: 'DOC-BACKLOG',
                 message: 'Webhook endpoints are active but chatom:relay is not scheduled, so nothing is delivered.',
-                remediation: "Schedule it: Schedule::command('chatom:relay')->everyMinute().",
+                remediation: "Schedule it: Schedule::command('chatom:relay')->everyMinute()->withoutOverlapping(), and Schedule::command('chatom:webhooks:retry')->everyMinute()->withoutOverlapping() for retries.",
             );
         }
 

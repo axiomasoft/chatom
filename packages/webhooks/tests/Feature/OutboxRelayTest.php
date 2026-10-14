@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Outbox\Internal\Models\OutboxMessage;
-use Chatom\Outbox\OutboxRelay;
+use Chatom\Outbox\Internal\OutboxRelay;
 use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\DriverTesting;
@@ -190,7 +190,7 @@ it('leaves a not-yet-available outbox row pending', function (): void {
 });
 
 // ---------------------------------------------------------------------------
-// chatom:relay — drains pending outbox + re-dispatches due retries
+// chatom:relay (core) drains pending outbox; chatom:webhooks:retry re-dispatches due retries
 // ---------------------------------------------------------------------------
 
 it('chatom:relay drains a pending outbox row into a delivery and a job', function (): void {
@@ -208,7 +208,7 @@ it('chatom:relay drains a pending outbox row into a delivery and a job', functio
     Bus::assertDispatched(DeliverWebhook::class, 1);
 });
 
-it('chatom:relay re-dispatches a due failed retry but skips a not-yet-due one', function (): void {
+it('chatom:webhooks:retry re-dispatches a due failed retry but skips a not-yet-due one', function (): void {
     Bus::fake();
 
     $endpoint = relayEndpoint();
@@ -233,7 +233,7 @@ it('chatom:relay re-dispatches a due failed retry but skips a not-yet-due one', 
         'next_retry_at' => now()->addHour(),
     ]);
 
-    $this->artisan('chatom:relay')
+    $this->artisan('chatom:webhooks:retry')
         ->assertSuccessful();
 
     // Only the due retry is re-dispatched.
@@ -243,7 +243,7 @@ it('chatom:relay re-dispatches a due failed retry but skips a not-yet-due one', 
     Bus::assertDispatched(DeliverWebhook::class, 1);
 });
 
-it('chatom:relay wakes an expired lease left by a crashed worker', function (): void {
+it('chatom:webhooks:retry wakes an expired lease left by a crashed worker', function (): void {
     Bus::fake();
     $endpoint = relayEndpoint();
     $delivery = WebhookDelivery::query()->create([
@@ -257,14 +257,14 @@ it('chatom:relay wakes an expired lease left by a crashed worker', function (): 
         'next_retry_at' => now()->addHour(),
     ]);
 
-    $this->artisan('chatom:relay')->assertSuccessful();
+    $this->artisan('chatom:webhooks:retry')->assertSuccessful();
 
     Bus::assertDispatched(DeliverWebhook::class, function (DeliverWebhook $job) use ($delivery): bool {
         return (new ReflectionProperty($job, 'deliveryId'))->getValue($job) === (string) $delivery->getKey();
     });
 });
 
-it('chatom:relay does not re-dispatch terminal deliveries', function (): void {
+it('chatom:webhooks:retry does not re-dispatch terminal deliveries', function (): void {
     Bus::fake();
 
     $endpoint = relayEndpoint();
@@ -287,7 +287,7 @@ it('chatom:relay does not re-dispatch terminal deliveries', function (): void {
         'next_retry_at' => now()->subMinute(),
     ]);
 
-    $this->artisan('chatom:relay')
+    $this->artisan('chatom:webhooks:retry')
         ->assertSuccessful();
 
     Bus::assertNotDispatched(DeliverWebhook::class);

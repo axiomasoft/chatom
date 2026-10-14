@@ -2882,7 +2882,12 @@
             "zone": "consistency"
         },
         {
-            "path": "packages/core/src/Outbox/OutboxRelay.php",
+            "path": "packages/core/src/Outbox/Internal/Console/RelayCommand.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Outbox/Internal/OutboxRelay.php",
             "package": "core",
             "zone": "consistency"
         },
@@ -5567,7 +5572,7 @@
             "package": "webhooks",
             "zone": "security",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "cacdde07876835a674356a535c11321875d4b92425b4192984668d51282a319b"
+            "sha256": "15a803dbd2e4cbed1e85e00f74e1f9fd65cd750e9ef1367d854917f57803255f"
         },
         {
             "path": "packages/webhooks/src/Data/IssuedWebhookSecret.php",
@@ -5629,7 +5634,7 @@
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Internal/Console/RelayCommand.php",
+            "path": "packages/webhooks/src/Internal/Console/RetryDeliveriesCommand.php",
             "package": "webhooks",
             "zone": "general"
         },

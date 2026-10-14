@@ -113,6 +113,7 @@ use Chatom\Operations\Internal\Pipeline\SignalsOperationObserver;
 use Chatom\Operations\Internal\Pipeline\StoreReceiptGate;
 use Chatom\Operations\Internal\Services\PipelineOperations;
 use Chatom\Outbox\Contracts\OutboundEventSink;
+use Chatom\Outbox\Internal\Console\RelayCommand;
 use Chatom\Outbox\OutboxWriter;
 use Chatom\Pins\Contracts\Pins;
 use Chatom\Pins\Internal\Contracts\PinRepository;
@@ -487,6 +488,7 @@ final class ChatomServiceProvider extends ServiceProvider
                 ChatomAboutCommand::class,
                 RepairCommand::class,
                 RestoreRehearseCommand::class,
+                RelayCommand::class,
             ]);
         }
     }

@@ -100,6 +100,7 @@ php artisan queue:work
 ```php class=illustrative
 // routes/console.php
 Schedule::command('chatom:relay')->everyMinute()->withoutOverlapping();
+Schedule::command('chatom:webhooks:retry')->everyMinute()->withoutOverlapping();
 Schedule::command('chatom:prune')->daily();
 ```
 

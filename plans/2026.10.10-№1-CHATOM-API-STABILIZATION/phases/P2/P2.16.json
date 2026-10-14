@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P2.16",
   "title": "Webhooks и outbox: scoped WebhookSecretStore, lifecycle в space transaction, chatom:relay в core (D12, F08, F21)",
-  "status": "todo",
+  "status": "done",
   "summary": "`WebhookSecretStore` получает `(SpaceId, WebhookEndpointId, …)`; `DeliverWebhook` хранит SpaceId + delivery id; `EndpointAudience::create/disable/revoke` идут в `SpaceTransactions::run` с `revision + 1` и audit; закрытый реестр lifecycle writers проверяется arch-тестом. `chatom:relay` — core команда drain/recovery outbox (`OutboxRelay` → `Outbox\\Internal`), webhooks получает `chatom:webhooks:retry` и `chatom:webhooks:redrive` (`chatom:redrive` retired).",
   "why": "D12, F08/F21/F22, O2.6 (same-ID secret, relay без webhooks). Сейчас без webhooks никто не дренирует core outbox (скрытая зависимость core → модуль); секрет ищется по endpoint id без space — при одинаковых id двух spaces подпись чужим секретом. Риск: потеря open intents при переносе команды; запись endpoint вне транзакции без revision.",
   "scope": {
@@ -234,6 +234,69 @@
     "need": "none",
     "status": "not_needed"
   },
-  "result": null,
-  "updated_at": "2026-10-13T06:55:49Z"
+  "result": {
+    "started_at": "2026-10-14T05:59:41Z",
+    "finished_at": "2026-10-14T06:35:50Z",
+    "executor": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "session": "1d797d24-c4ec-49db-a4cd-31976f5694ae"
+    },
+    "notes": "SecretStore (SpaceId, WebhookEndpointId), DeliverWebhook SpaceId, lifecycle в space transaction + arch-реестр writers, chatom:relay в core, chatom:webhooks:retry/redrive; REG-F08/F22 промоцированы. V2 на pgsql; mysql не запускался.",
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-14T06:35:50Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.16/V1.json"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-14T06:35:50Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.16/V2.json"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-14T06:35:50Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.16/V3.json"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-14T06:35:50Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.16/V4.json"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-14T06:35:50Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.16/V5.json"
+      },
+      {
+        "id": "V6",
+        "exit": 0,
+        "at": "2026-10-14T06:35:50Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.16/V6.json"
+      },
+      {
+        "id": "V7",
+        "exit": 0,
+        "at": "2026-10-14T06:35:50Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.16/V7.json"
+      }
+    ],
+    "evidence": [
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.16/V1.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.16/V2.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.16/V3.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.16/V4.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.16/V5.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.16/V6.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.16/V7.json"
+    ]
+  },
+  "updated_at": "2026-10-14T06:35:50Z"
 }

@@ -80,7 +80,7 @@ it('redrives a dead attempt to pending with the same identity', function (): voi
     $delivery = redriveDelivery(redriveEndpoint());
     $identity = redriveIdentity($delivery);
 
-    expect(Artisan::call('chatom:redrive', [
+    expect(Artisan::call('chatom:webhooks:redrive', [
         '--identity' => [$identity],
         '--apply' => true,
     ]))->toBe(0);

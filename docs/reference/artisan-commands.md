@@ -121,6 +121,18 @@ php artisan chatom:prune [--days [DAYS]]
 | --- | --- | --- |
 | `--days=` | Override the retention window in days | — |
 
+### `chatom:relay` {#chatom-relay}
+
+Drain pending outbox rows and complete open intents
+
+```sh
+php artisan chatom:relay [--limit [LIMIT]]
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--limit=` | Max outbox rows to drain this tick | — |
+
 ### `chatom:repair` {#chatom-repair}
 
 Dry-run or apply a scoped projection repair
@@ -256,32 +268,6 @@ php artisan chatom:forum:rerank [--chunk [CHUNK]]
 
 ## Package `webhooks`
 
-### `chatom:redrive` {#chatom-redrive}
-
-Dry-run or redrive named dead delivery attempts
-
-```sh
-php artisan chatom:redrive [--identity [IDENTITY]] [--actor [ACTOR]] [--apply]
-```
-
-| Option | Description | Default |
-| --- | --- | --- |
-| `--identity=` | event_id\|destination_revision | — |
-| `--actor=` | Operator actor identifier | `operator` |
-| `--apply` | Transition dead attempts; omit for dry-run | — |
-
-### `chatom:relay` {#chatom-relay}
-
-Relay pending outbox events to webhook endpoints and re-dispatch due retries
-
-```sh
-php artisan chatom:relay [--limit [LIMIT]]
-```
-
-| Option | Description | Default |
-| --- | --- | --- |
-| `--limit=` | Max outbox rows to drain this tick | — |
-
 ### `chatom:webhooks:egress-profile` {#chatom-webhooks-egress-profile}
 
 Assign or clear an audited webhook egress profile
@@ -299,3 +285,29 @@ php artisan chatom:webhooks:egress-profile [--clear] [--space [SPACE]] [--] <end
 | --- | --- | --- |
 | `--clear` | Restore the implicit public profile | — |
 | `--space=` | Space owning the endpoint ledger | `default` |
+
+### `chatom:webhooks:redrive` {#chatom-webhooks-redrive}
+
+Dry-run or redrive named dead delivery attempts
+
+```sh
+php artisan chatom:webhooks:redrive [--identity [IDENTITY]] [--actor [ACTOR]] [--apply]
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--identity=` | event_id\|destination_revision | — |
+| `--actor=` | Operator actor identifier | `operator` |
+| `--apply` | Transition dead attempts; omit for dry-run | — |
+
+### `chatom:webhooks:retry` {#chatom-webhooks-retry}
+
+Re-dispatch due webhook delivery retries
+
+```sh
+php artisan chatom:webhooks:retry [--limit [LIMIT]]
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--limit=` | Max due deliveries to re-dispatch this tick | — |

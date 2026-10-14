@@ -46,8 +46,8 @@
                     "chatom-webhooks-config"
                 ],
                 "commands": [
-                    "chatom:relay",
-                    "chatom:redrive",
+                    "chatom:webhooks:retry",
+                    "chatom:webhooks:redrive",
                     "chatom:webhooks:egress-profile"
                 ]
             }

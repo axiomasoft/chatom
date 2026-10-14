@@ -39,8 +39,8 @@ The URL must be HTTPS and resolve to public addresses only; a private or reserve
 
 | Command | Purpose |
 | --- | --- |
-| `chatom:relay` | Completes open outbox intents and re-dispatches due retries and expired leases. |
-| `chatom:redrive` | Re-queues dead deliveries; dry run by default, `--apply` to act. |
+| `chatom:webhooks:retry` | Re-dispatches due delivery retries and expired leases (`--limit`). The outbox drain `chatom:relay` is a core command. |
+| `chatom:webhooks:redrive` | Re-queues dead deliveries; dry run by default, `--apply` to act. |
 | `chatom:webhooks:egress-profile` | Assigns or clears the private egress profile of an endpoint. |
 
 See [Webhooks & the outbox](/packages/webhooks/outbox-and-relay) for usage, receiver verification and secret storage.

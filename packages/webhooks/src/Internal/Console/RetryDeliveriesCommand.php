@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Internal\Console;
 
-use Chatom\Outbox\OutboxRelay;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
@@ -18,33 +17,25 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Bus;
 
 /**
- * Drains the transactional outbox into webhook deliveries and re-arms due
- * retries — the tick of the reliable webhook channel. Run it on a short
- * schedule or as a long-running worker; it is idempotent, so overlapping ticks
- * never double-deliver. Realtime broadcast is a separate, pipe-driven path and
- * is NOT this command's concern.
+ * Re-arms due webhook retries — the retry tick of the reliable webhook channel. The outbox drain itself is the
+ * core `chatom:relay`; run both on a short schedule or as workers. Idempotent, so overlapping ticks never
+ * double-deliver.
  *
- * Each tick: OutboxRelay::process() fans pending outbox rows out into per-
- * endpoint deliveries + jobs, then any non-terminal delivery whose next_retry_at
- * has come due is re-dispatched. This due-retry sweep is the SINGLE owner of
- * retries — DeliverWebhook never self-releases, so retries flow only through
- * this tick. Schedule it withoutOverlapping() so two ticks can't re-arm the
- * same due row at once.
+ * Any non-terminal delivery whose next_retry_at has come due (or whose lease expired) is re-dispatched. This
+ * due-retry sweep is the SINGLE owner of retries — DeliverWebhook never self-releases, so retries flow only
+ * through this tick. Schedule it withoutOverlapping() so two ticks can't re-arm the same due row at once.
  */
-final class RelayCommand extends Command
+final class RetryDeliveriesCommand extends Command
 {
-    protected $signature = 'chatom:relay {--limit= : Max outbox rows to drain this tick}';
+    protected $signature = 'chatom:webhooks:retry {--limit= : Max due deliveries to re-dispatch this tick}';
 
-    protected $description = 'Relay pending outbox events to webhook endpoints and re-dispatch due retries';
+    protected $description = 'Re-dispatch due webhook delivery retries';
 
-    public function handle(OutboxRelay $relay, SpaceDefinitions $spaces): int
+    public function handle(SpaceDefinitions $spaces): int
     {
-        // Re-arm due retries FIRST so this sweep only sees deliveries that were
-        // already due at tick start; deliveries the relay creates below are
-        // dispatched by the relay itself and only enter the sweep on a later tick
-        // if their job never terminalized them — no in-tick double dispatch.
         $retried = 0;
         $visited = [];
+        $limit = $this->limit();
 
         foreach ($spaces->all() as $space) {
             $storage = $space->connectionName().':'.$space->table('webhook_deliveries');
@@ -54,11 +45,14 @@ final class RelayCommand extends Command
             }
 
             $visited[$storage] = true;
-            $retried += $this->redispatchDueRetries($space);
-        }
-        $relayed = $relay->process(limit: $this->limit());
+            $retried += $this->redispatchDueRetries($space, $limit - $retried);
 
-        $this->components->info("Relayed {$relayed} outbox event(s), re-dispatched {$retried} due retry(ies).");
+            if ($retried >= $limit) {
+                break;
+            }
+        }
+
+        $this->components->info("Re-dispatched {$retried} due retry(ies).");
 
         return self::SUCCESS;
     }
@@ -68,7 +62,7 @@ final class RelayCommand extends Command
      * window has elapsed (next_retry_at <= now). Terminal deliveries
      * (delivered|dead) are skipped; the job itself is idempotent on re-entry.
      */
-    private function redispatchDueRetries(Space $space): int
+    private function redispatchDueRetries(Space $space, int $limit): int
     {
         $connection = resolve(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()));
 
@@ -85,11 +79,12 @@ final class RelayCommand extends Command
             ->tap(static fn (Builder $query) => $query->getQuery()->whereIn('status', ['pending', 'retryable', 'failed']))
             ->where('next_retry_at', '<=', now())
             ->unionAll($expired)
+            ->limit(max($limit, 0))
             ->get();
 
-        $spaceId = $space->getId();
+        $spaceId = $space->spaceId();
         $due->each(static function (WebhookDelivery $delivery) use ($spaceId): void {
-            Bus::dispatch(new DeliverWebhook(deliveryId: StoredValue::string($delivery->getKey()), spaceId: $spaceId));
+            Bus::dispatch(new DeliverWebhook(deliveryId: StoredValue::string($delivery->getKey()), space: $spaceId));
         });
 
         return $due->count();

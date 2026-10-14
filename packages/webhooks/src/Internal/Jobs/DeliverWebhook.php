@@ -11,6 +11,7 @@ use Chatom\Spaces\Concerns\CapturesTenantContext;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Webhooks\Contracts\WebhookSecretStore;
+use Chatom\Webhooks\Data\WebhookEndpointId;
 use Chatom\Webhooks\Internal\Services\DeliveryGate;
 use Chatom\Webhooks\Internal\Services\EgressDecision;
 use Chatom\Webhooks\Internal\Services\PayloadAudience;
@@ -41,10 +42,13 @@ final class DeliverWebhook implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
 
+    private readonly SpaceId $space;
+
     public function __construct(
         private readonly string $deliveryId,
-        private readonly string $spaceId = 'default',
+        SpaceId|string $space = 'default',
     ) {
+        $this->space = $space instanceof SpaceId ? $space : SpaceId::from($space);
         $this->captureTenantContext();
     }
 
@@ -59,7 +63,7 @@ final class DeliverWebhook implements ShouldQueue
             return;
         }
 
-        $endpoint = WebhookStorage::endpoint(resolve(SpaceDefinitions::class)->get(SpaceId::from($this->spaceId)))
+        $endpoint = WebhookStorage::endpoint(resolve(SpaceDefinitions::class)->get($this->space))
             ->newQuery()->find($delivery->endpoint_id);
 
         if (! $endpoint instanceof WebhookEndpoint) {
@@ -185,7 +189,7 @@ final class DeliverWebhook implements ShouldQueue
             wireKey: $family,
             id: ($delivery->event_id ?? ''),
             data: $projected,
-            space: $this->spaceId,
+            space: $this->space->value,
             actor: $actor,
             subject: $subject,
             time: $time,
@@ -209,14 +213,15 @@ final class DeliverWebhook implements ShouldQueue
         $gate = resolve(DeliveryGate::class);
         $at = now()->toDateTimeImmutable();
         $endpointId = StoredValue::string($endpoint->getKey());
+        $endpointRef = WebhookEndpointId::from($endpointId);
         $store = resolve(WebhookSecretStore::class);
-        $current = $store->current($endpointId);
+        $current = $store->current($this->space, $endpointRef);
         $headers = [
             'webhook-id' => StoredValue::string($delivery->event_id),
             'webhook-timestamp' => (string) $at->getTimestamp(),
             'webhook-signature' => resolve(WebhookSignature::class)->header(
                 current: $current,
-                previous: $store->previous($endpointId, $at),
+                previous: $store->previous($this->space, $endpointRef, $at),
                 id: StoredValue::string($delivery->event_id),
                 timestamp: $at->getTimestamp(),
                 body: $body,
@@ -436,7 +441,7 @@ final class DeliverWebhook implements ShouldQueue
 
     private function resolveDelivery(): ?WebhookDelivery
     {
-        return WebhookStorage::delivery(resolve(SpaceDefinitions::class)->get(SpaceId::from($this->spaceId)))
+        return WebhookStorage::delivery(resolve(SpaceDefinitions::class)->get($this->space))
             ->newQuery()->find($this->deliveryId);
     }
 }

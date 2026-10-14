@@ -3,9 +3,11 @@
 declare(strict_types=1);
 
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\ContractSchema;
 use Chatom\Webhooks\Contracts\Internal\DnsResolver;
 use Chatom\Webhooks\Contracts\WebhookSecretStore;
+use Chatom\Webhooks\Data\WebhookEndpointId;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Internal\Services\EndpointAudience;
 use Chatom\Webhooks\Internal\Services\WebhookDispatcher;
@@ -29,9 +31,9 @@ it('delivers reference-verifiable envelopes with dual signatures until the exact
     });
     $audience = app(EndpointAudience::class);
     $endpoint = $audience->create(url: 'https://hooks.test/events', events: ['message.created']);
-    $old = app(WebhookSecretStore::class)->current((string) $endpoint->getKey());
+    $old = app(WebhookSecretStore::class)->current(SpaceId::from('default'), WebhookEndpointId::from((string) $endpoint->getKey()));
     $audience->rotateSecret($endpoint);
-    $current = app(WebhookSecretStore::class)->current((string) $endpoint->getKey());
+    $current = app(WebhookSecretStore::class)->current(SpaceId::from('default'), WebhookEndpointId::from((string) $endpoint->getKey()));
     expect($old->equals($current))->toBeFalse();
     $captured = [];
     Http::fake(function (Request $request) use (&$captured) {

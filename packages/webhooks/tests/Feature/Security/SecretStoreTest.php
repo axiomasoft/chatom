@@ -6,8 +6,10 @@ use Chatom\Audit\Contracts\AuditRecorder;
 use Chatom\Audit\Data\AuditRecord;
 use Chatom\Audit\Internal\DatabaseAuditRecorder;
 use Chatom\Audit\Internal\Services\RecordingAuditRecorder;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Webhooks\Contracts\WebhookSecretStore;
 use Chatom\Webhooks\Data\Secret;
+use Chatom\Webhooks\Data\WebhookEndpointId;
 use Chatom\Webhooks\Exceptions\UnknownWebhookEndpointException;
 use Chatom\Webhooks\Internal\Services\EndpointAudience;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
@@ -22,26 +24,26 @@ it('keeps only the latest previous key and excludes the exact grace deadline', f
         'secret_version' => 1, 'revision' => 1,
     ]);
     $store = app(WebhookSecretStore::class);
-    $id = (string) $endpoint->getKey();
+    $id = WebhookEndpointId::from((string) $endpoint->getKey());
     $until = new DateTimeImmutable('2030-01-01T00:00:00Z');
 
-    expect($store->current($id)->equals(Secret::fromString('whsec_p5N7ZLjKpY8Dchu2us9ceMsjX+vg5wsbhM2ZVBRhoI4=', 1)))->toBeTrue()
-        ->and($store->previous($id, $until))->toBeNull()
-        ->and($store->rotate($id, Secret::fromString('whsec_FjZ6rLZ6SgF8jairlWgsyzkIY3gPcRTdoKDgxVZEx8Q=', 99), $until))->toBe(2)
-        ->and($store->current($id)->version())->toBe(2)
-        ->and($store->previous($id, $until->modify('-1 second'))->reveal())->toBe('whsec_p5N7ZLjKpY8Dchu2us9ceMsjX+vg5wsbhM2ZVBRhoI4=')
-        ->and($store->previous($id, $until))->toBeNull()
-        ->and($store->previous($id, $until->modify('+1 second')))->toBeNull()
-        ->and($store->rotate($id, Secret::fromString('whsec_semTJFBb0y2g4fhdz14ZoJ2wSB6KFfYsQesyAwSo6Sc=', 3), $until))->toBe(3)
-        ->and($store->previous($id, $until->modify('-1 second'))->reveal())->toBe('whsec_FjZ6rLZ6SgF8jairlWgsyzkIY3gPcRTdoKDgxVZEx8Q=')
-        ->and($store->previous($id, $until->modify('-1 second'))->version())->toBe(2);
+    expect($store->current(SpaceId::from('default'), $id)->equals(Secret::fromString('whsec_p5N7ZLjKpY8Dchu2us9ceMsjX+vg5wsbhM2ZVBRhoI4=', 1)))->toBeTrue()
+        ->and($store->previous(SpaceId::from('default'), $id, $until))->toBeNull()
+        ->and($store->rotate(SpaceId::from('default'), $id, Secret::fromString('whsec_FjZ6rLZ6SgF8jairlWgsyzkIY3gPcRTdoKDgxVZEx8Q=', 99), $until))->toBe(2)
+        ->and($store->current(SpaceId::from('default'), $id)->version())->toBe(2)
+        ->and($store->previous(SpaceId::from('default'), $id, $until->modify('-1 second'))->reveal())->toBe('whsec_p5N7ZLjKpY8Dchu2us9ceMsjX+vg5wsbhM2ZVBRhoI4=')
+        ->and($store->previous(SpaceId::from('default'), $id, $until))->toBeNull()
+        ->and($store->previous(SpaceId::from('default'), $id, $until->modify('+1 second')))->toBeNull()
+        ->and($store->rotate(SpaceId::from('default'), $id, Secret::fromString('whsec_semTJFBb0y2g4fhdz14ZoJ2wSB6KFfYsQesyAwSo6Sc=', 3), $until))->toBe(3)
+        ->and($store->previous(SpaceId::from('default'), $id, $until->modify('-1 second'))->reveal())->toBe('whsec_FjZ6rLZ6SgF8jairlWgsyzkIY3gPcRTdoKDgxVZEx8Q=')
+        ->and($store->previous(SpaceId::from('default'), $id, $until->modify('-1 second'))->version())->toBe(2);
 });
 
 it('refuses unknown endpoints for every store operation', function (): void {
     $store = app(WebhookSecretStore::class);
-    expect(fn () => $store->current('missing'))->toThrow(UnknownWebhookEndpointException::class)
-        ->and(fn () => $store->previous('missing', new DateTimeImmutable))->toThrow(UnknownWebhookEndpointException::class)
-        ->and(fn () => $store->rotate('missing', Secret::fromString('whsec_xsHJqchUPx5M2YAGTPFiXuthqQcDskZP/wOfIWglCLM=', 1), new DateTimeImmutable))->toThrow(UnknownWebhookEndpointException::class);
+    expect(fn () => $store->current(SpaceId::from('default'), WebhookEndpointId::from('missing')))->toThrow(UnknownWebhookEndpointException::class)
+        ->and(fn () => $store->previous(SpaceId::from('default'), WebhookEndpointId::from('missing'), new DateTimeImmutable))->toThrow(UnknownWebhookEndpointException::class)
+        ->and(fn () => $store->rotate(SpaceId::from('default'), WebhookEndpointId::from('missing'), Secret::fromString('whsec_xsHJqchUPx5M2YAGTPFiXuthqQcDskZP/wOfIWglCLM=', 1), new DateTimeImmutable))->toThrow(UnknownWebhookEndpointException::class);
 });
 
 it('audits only the rotation identity and version and rolls back on audit failure', function (): void {
@@ -68,7 +70,7 @@ it('audits only the rotation identity and version and rolls back on audit failur
         }
     });
     expect(fn () => app(EndpointAudience::class)->rotateSecret($endpoint, 'whsec_semTJFBb0y2g4fhdz14ZoJ2wSB6KFfYsQesyAwSo6Sc='))->toThrow(RuntimeException::class, 'whsec_saEjaXtGjzrGzZogdFK+xwTdjdHXF57/MVrFvu3+OEo=');
-    expect(app(WebhookSecretStore::class)->current((string) $endpoint->getKey())->reveal())->toBe('whsec_FjZ6rLZ6SgF8jairlWgsyzkIY3gPcRTdoKDgxVZEx8Q=')
+    expect(app(WebhookSecretStore::class)->current(SpaceId::from('default'), WebhookEndpointId::from((string) $endpoint->getKey()))->reveal())->toBe('whsec_FjZ6rLZ6SgF8jairlWgsyzkIY3gPcRTdoKDgxVZEx8Q=')
         ->and($endpoint->refresh()->secret_version)->toBe(2);
 });
 

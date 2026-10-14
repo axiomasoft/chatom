@@ -2,10 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Outbox;
+namespace Chatom\Outbox\Internal;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Chatom\Outbox\OutboxWriter;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
@@ -18,7 +17,6 @@ use Chatom\Support\Internal\Values;
  * Claim and destination inserts commit together. Jobs run only after commit.
  * SKIP LOCKED on PostgreSQL keeps workers from blocking; it is not an order.
  */
-#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class OutboxRelay
 {
     public function __construct(

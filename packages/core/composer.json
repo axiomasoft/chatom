@@ -94,6 +94,7 @@
                     "chatom:schema:repair",
                     "chatom:schema:uninstall",
                     "chatom:prune",
+                    "chatom:relay",
                     "chatom:doctor",
                     "chatom:about",
                     "chatom:repair",

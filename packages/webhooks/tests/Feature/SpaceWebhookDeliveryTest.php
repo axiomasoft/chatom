@@ -73,13 +73,13 @@ it('keeps endpoint, intent, retry, and HTTP acknowledgement on the owning space 
         ->and(WebhookDelivery::query()->find($delivery->getKey()))->toBeNull();
 
     $delivery->forceFill(['status' => 'retryable', 'next_retry_at' => now()->subSecond()])->save();
-    $this->artisan('chatom:relay')->assertSuccessful();
+    $this->artisan('chatom:webhooks:retry')->assertSuccessful();
     Bus::assertDispatched(DeliverWebhook::class, function (DeliverWebhook $job) use ($delivery): bool {
         return (new ReflectionProperty($job, 'deliveryId'))->getValue($job) === (string) $delivery->getKey()
-            && (new ReflectionProperty($job, 'spaceId'))->getValue($job) === 'audit';
+            && (new ReflectionProperty($job, 'space'))->getValue($job)->value === 'audit';
     });
 
-    (new DeliverWebhook(deliveryId: (string) $delivery->getKey(), spaceId: 'audit'))
+    (new DeliverWebhook(deliveryId: (string) $delivery->getKey(), space: 'audit'))
         ->handle(app(WebhookDispatcher::class));
 
     expect($delivery->refresh()->status)->toBe('delivered');

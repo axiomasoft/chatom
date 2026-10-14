@@ -3702,20 +3702,6 @@
                 "MessageRestored": "message.restored"
             }
         },
-        "Chatom\\Outbox\\OutboxRelay": {
-            "kind": "class",
-            "layer": "spi",
-            "spiKind": "call",
-            "since": "1.0",
-            "modifiers": [
-                "final",
-                "readonly"
-            ],
-            "methods": {
-                "__construct": "__construct(\\Chatom\\Spaces\\Contracts\\SpaceTransactions $transactions, \\Chatom\\Spaces\\Contracts\\SpaceDefinitions $spaces, \\Chatom\\Outbox\\OutboxWriter $writer)",
-                "process": "process(int $limit = 100): int"
-            }
-        },
         "Chatom\\Outbox\\OutboxWriter": {
             "kind": "class",
             "layer": "spi",
@@ -5727,6 +5713,10 @@
             {
                 "name": "chatom:prune",
                 "signature": "chatom:prune [options]"
+            },
+            {
+                "name": "chatom:relay",
+                "signature": "chatom:relay [options]"
             },
             {
                 "name": "chatom:repair",

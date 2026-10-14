@@ -52,7 +52,7 @@ it('registers an endpoint and returns the generated secret once', function (): v
         ->and((string) $issued->secret)->toBe('[redacted]')
         ->and(json_encode($issued->endpoint))->not->toContain('whsec_');
 
-    $stored = app(WebhookSecretStore::class)->current($issued->endpoint->id->value);
+    $stored = app(WebhookSecretStore::class)->current(SpaceId::from('default'), $issued->endpoint->id);
     expect($stored->equals($issued->secret))->toBeTrue();
 
     $row = WebhookEndpoint::query()->findOrFail($issued->endpoint->id->value);
@@ -66,7 +66,7 @@ it('keeps a caller-provided secret', function (): void {
     $issued = endpointsApi()->register(new RegisterWebhookEndpoint('https://hooks.test/receive', [WebhookEvent::ChannelCreated], secret: $secret));
 
     expect($issued->secret->equals($secret))->toBeTrue()
-        ->and(app(WebhookSecretStore::class)->current($issued->endpoint->id->value)->equals($secret))->toBeTrue();
+        ->and(app(WebhookSecretStore::class)->current(SpaceId::from('default'), $issued->endpoint->id)->equals($secret))->toBeTrue();
 });
 
 it('rejects destinations outside the public egress profile with a typed field error', function (string $url): void {
@@ -116,8 +116,8 @@ it('rotates the secret and keeps the previous one in the grace window', function
     expect($rotated->secret->version())->toBe(2)
         ->and($rotated->endpoint->secretVersion)->toBe(2)
         ->and($rotated->secret->equals($issued->secret))->toBeFalse()
-        ->and(app(WebhookSecretStore::class)->current($issued->endpoint->id->value)->equals($rotated->secret))->toBeTrue()
-        ->and(app(WebhookSecretStore::class)->previous($issued->endpoint->id->value, new DateTimeImmutable)?->equals($issued->secret))->toBeTrue();
+        ->and(app(WebhookSecretStore::class)->current(SpaceId::from('default'), $issued->endpoint->id)->equals($rotated->secret))->toBeTrue()
+        ->and(app(WebhookSecretStore::class)->previous(SpaceId::from('default'), $issued->endpoint->id, new DateTimeImmutable)?->equals($issued->secret))->toBeTrue();
 });
 
 it('disables and revokes endpoints, keeping the first revocation time', function (): void {

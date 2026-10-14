@@ -5,7 +5,7 @@ description: How the two outbound event channels of chatom differ in audience, a
 
 # Realtime vs webhooks
 
-<!-- source: packages/broadcasting/src/Internal/Services/RealtimePublisher.php, packages/broadcasting/src/Internal/Services/PayloadBudget.php, packages/broadcasting/config/chatom-broadcasting.php, packages/core/src/Outbox/OutboxRelay.php, packages/core/js/core/client.ts -->
+<!-- source: packages/broadcasting/src/Internal/Services/RealtimePublisher.php, packages/broadcasting/src/Internal/Services/PayloadBudget.php, packages/broadcasting/config/chatom-broadcasting.php, packages/core/src/Outbox/Internal/OutboxRelay.php, packages/core/js/core/client.ts -->
 
 chatom tells the outside world about a committed write in two ways. They solve different problems, and a product usually needs only one of them for a given consumer.
 

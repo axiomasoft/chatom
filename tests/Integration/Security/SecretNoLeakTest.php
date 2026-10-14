@@ -5,12 +5,14 @@ declare(strict_types=1);
 use Chatom\Audit\Contracts\AuditRecorder;
 use Chatom\Audit\Internal\Services\RecordingAuditRecorder;
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Internal\Services\RecordingSignalRecorder;
 use Chatom\Tests\Support\Security\CanaryScanner;
 use Chatom\Webhooks\Contracts\Internal\DnsResolver;
 use Chatom\Webhooks\Contracts\WebhookSecretStore;
 use Chatom\Webhooks\Data\Secret;
+use Chatom\Webhooks\Data\WebhookEndpointId;
 use Chatom\Webhooks\Enums\Internal\DeliveryScope;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Internal\Services\EndpointAudience;
@@ -48,7 +50,7 @@ it('scans logs, failures, queued jobs, audits, telemetry, exports and operator o
     $audience = app(EndpointAudience::class);
     $endpoint = $audience->create('https://hooks.test/hook', ['message.created'], $canary, DeliveryScope::Storage);
     $audience->rotateSecret($endpoint, $canary);
-    $secret = app(WebhookSecretStore::class)->current((string) $endpoint->getKey());
+    $secret = app(WebhookSecretStore::class)->current(SpaceId::from('default'), WebhookEndpointId::from((string) $endpoint->getKey()));
     foreach ([$endpoint->toJson(), var_export($endpoint->toArray(), true), (string) $secret,
         json_encode($secret), var_export($secret, true), print_r($secret, true)] as $surface) {
         $scanner->assertNoCanary($surface);
@@ -67,17 +69,17 @@ it('scans logs, failures, queued jobs, audits, telemetry, exports and operator o
         if ($scenario === 'store-failure') {
             app()->instance(WebhookSecretStore::class, new class implements WebhookSecretStore
             {
-                public function current(string $endpointId): Secret
+                public function current(SpaceId $space, WebhookEndpointId $endpoint): Secret
                 {
                     throw new RuntimeException('store_unavailable');
                 }
 
-                public function previous(string $endpointId, DateTimeImmutable $at): ?Secret
+                public function previous(SpaceId $space, WebhookEndpointId $endpoint, DateTimeImmutable $at): ?Secret
                 {
                     return null;
                 }
 
-                public function rotate(string $endpointId, #[SensitiveParameter] Secret $next, DateTimeImmutable $graceUntil): int
+                public function rotate(SpaceId $space, WebhookEndpointId $endpoint, #[SensitiveParameter] Secret $next, DateTimeImmutable $graceUntil): int
                 {
                     throw new RuntimeException('store_unavailable');
                 }
@@ -106,7 +108,7 @@ it('scans logs, failures, queued jobs, audits, telemetry, exports and operator o
             'destination_revision' => $endpoint->getKey().':'.$endpoint->revision,
             'payload' => [], 'status' => 'pending', 'attempts' => 0, 'next_retry_at' => now(),
         ]);
-        Artisan::call('chatom:relay');
+        Artisan::call('chatom:webhooks:retry');
         expect(Queue::pushedJobs())->not->toBeEmpty();
         foreach (Queue::pushedJobs() as $jobs) {
             foreach ($jobs as $job) {
@@ -138,7 +140,7 @@ it('scans logs, failures, queued jobs, audits, telemetry, exports and operator o
         Artisan::call('chatom:doctor');
         $scanner->assertNoCanary(Artisan::output());
         // Redrive is dry-run by default; it has no --dry-run option.
-        Artisan::call('chatom:redrive', ['--identity' => ['canary-event|'.$delivery->destination_revision]]);
+        Artisan::call('chatom:webhooks:redrive', ['--identity' => ['canary-event|'.$delivery->destination_revision]]);
         $scanner->assertNoCanary(Artisan::output());
     } finally {
         ini_set('zend.exception_ignore_args', $prior);

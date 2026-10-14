@@ -20,9 +20,9 @@
             "spiKind": "implement",
             "since": "1.0",
             "methods": {
-                "current": "current(string $endpointId): \\Chatom\\Webhooks\\Data\\Secret",
-                "previous": "previous(string $endpointId, \\DateTimeImmutable $at): ?\\Chatom\\Webhooks\\Data\\Secret",
-                "rotate": "rotate(string $endpointId, \\Chatom\\Webhooks\\Data\\Secret $next, \\DateTimeImmutable $graceUntil): int"
+                "current": "current(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Webhooks\\Data\\WebhookEndpointId $endpoint): \\Chatom\\Webhooks\\Data\\Secret",
+                "previous": "previous(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Webhooks\\Data\\WebhookEndpointId $endpoint, \\DateTimeImmutable $at): ?\\Chatom\\Webhooks\\Data\\Secret",
+                "rotate": "rotate(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Webhooks\\Data\\WebhookEndpointId $endpoint, \\Chatom\\Webhooks\\Data\\Secret $next, \\DateTimeImmutable $graceUntil): int"
             }
         },
         "Chatom\\Webhooks\\Data\\IssuedWebhookSecret": {
@@ -232,16 +232,16 @@
         },
         "commands": [
             {
-                "name": "chatom:redrive",
-                "signature": "chatom:redrive [options]"
-            },
-            {
-                "name": "chatom:relay",
-                "signature": "chatom:relay [options]"
-            },
-            {
                 "name": "chatom:webhooks:egress-profile",
                 "signature": "chatom:webhooks:egress-profile [options] [--] <endpoint> [<profile>]"
+            },
+            {
+                "name": "chatom:webhooks:redrive",
+                "signature": "chatom:webhooks:redrive [options]"
+            },
+            {
+                "name": "chatom:webhooks:retry",
+                "signature": "chatom:webhooks:retry [options]"
             }
         ],
         "publishTags": [

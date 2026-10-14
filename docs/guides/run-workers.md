@@ -13,7 +13,8 @@ chatom does a lot synchronously, but some work belongs in the background. No cha
 
 | You use | Run | Why |
 | --- | --- | --- |
-| Webhooks | `php artisan queue:work` and a scheduled `chatom:relay` | Delivery attempts are queue jobs. The relay finishes open outbox intents and re-dispatches retries that are due. |
+| Webhooks | `php artisan queue:work`, a scheduled `chatom:relay` and `chatom:webhooks:retry` | Delivery attempts are queue jobs. The relay (core) finishes open outbox intents; the retry sweep re-dispatches retries that are due. |
+| Any consumer of the outbox | scheduled `chatom:relay` | Completes the open intents of every `OutboxConsumer`, with or without webhooks. |
 | Agents (bots) | `php artisan queue:work` | An agent handler runs as a queued job after the triggering send commits. Use a shared cache so the unique-job lock holds across workers. |
 | Attachments | scheduled `chatom:attachments:sweep` | Removes abandoned uploads. |
 | Forum | scheduled `chatom:forum:rerank` | Recomputes hot and top scores of changed topics. |
@@ -28,8 +29,9 @@ In `routes/console.php`:
 ```php class=illustrative
 use Illuminate\Support\Facades\Schedule;
 
-// Webhooks: short tick, never two at once.
+// Outbox drain (core) and webhook retries: short ticks, never two at once.
 Schedule::command('chatom:relay')->everyMinute()->withoutOverlapping();
+Schedule::command('chatom:webhooks:retry')->everyMinute()->withoutOverlapping();
 
 // Housekeeping.
 Schedule::command('chatom:prune')->daily();
@@ -39,7 +41,7 @@ Schedule::command('chatom:forum:rerank')->everyFiveMinutes()->withoutOverlapping
 
 Make sure `php artisan schedule:run` runs every minute (cron) or run `php artisan schedule:work`.
 
-`chatom:relay` takes `--limit=` to bound the outbox rows drained in one tick. It is idempotent and is the single owner of webhook retries: a delivery job never re-queues itself. Pair it with `withoutOverlapping()` so two ticks cannot re-arm the same due retry.
+`chatom:relay` takes `--limit=` to bound the outbox rows drained in one tick; it is idempotent and knows nothing of webhooks. `chatom:webhooks:retry` (also `--limit=`) is the single owner of webhook retries: a delivery job never re-queues itself. Pair both with `withoutOverlapping()` so two ticks cannot re-arm the same due retry.
 
 `chatom:prune` takes `--days=` to override the configured retention. It never removes pending work or idempotency receipts.
 

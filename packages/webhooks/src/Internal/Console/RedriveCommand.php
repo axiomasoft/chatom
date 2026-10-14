@@ -13,7 +13,7 @@ use Illuminate\Console\Command;
  */
 final class RedriveCommand extends Command
 {
-    protected $signature = 'chatom:redrive
+    protected $signature = 'chatom:webhooks:redrive
         {--identity=* : event_id|destination_revision}
         {--actor=operator : Operator actor identifier}
         {--apply : Transition dead attempts; omit for dry-run}';

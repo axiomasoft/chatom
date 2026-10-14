@@ -181,7 +181,6 @@
             "chatom:install",
             "chatom:make-space",
             "chatom:prune",
-            "chatom:redrive",
             "chatom:relay",
             "chatom:repair",
             "chatom:restore-rehearse"

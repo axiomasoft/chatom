@@ -38,10 +38,10 @@ final class WebhookFanout implements OutboxConsumer
                 $deliveryIds[] = $id;
             }
         }
-        $spaceId = $space->getId();
+        $spaceId = $space->spaceId();
         $this->transactions->afterCommit($space->spaceId(), static function () use ($deliveryIds, $spaceId): void {
             foreach ($deliveryIds as $deliveryId) {
-                Bus::dispatch(new DeliverWebhook(deliveryId: $deliveryId, spaceId: $spaceId));
+                Bus::dispatch(new DeliverWebhook(deliveryId: $deliveryId, space: $spaceId));
             }
         });
 

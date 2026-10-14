@@ -74,7 +74,7 @@ it('registers no module route, command, binding, config root, migration path or 
     $paths = array_map(static fn (string $path): string => str_replace('\\', '/', $path), app(Migrator::class)->paths());
 
     expect($uris)->not->toContain('attachments')->not->toContain('polls')->not->toContain('forum')->not->toContain('webhooks')
-        ->and(array_filter($commands, static fn (string $name): bool => preg_match('/^chatom:(attachments|forum|webhooks|relay|redrive)/', $name) === 1))->toBe([])
+        ->and(array_filter($commands, static fn (string $name): bool => preg_match('/^chatom:(attachments|forum|webhooks)/', $name) === 1))->toBe([])
         ->and(app()->bound(WebhookEndpoints::class))->toBeFalse()
         ->and(app()->bound(AttachmentStoreRepository::class))->toBeFalse()
         ->and(config('chatom-attachments'))->toBeNull()

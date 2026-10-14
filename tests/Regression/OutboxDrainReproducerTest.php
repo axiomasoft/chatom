@@ -5,8 +5,8 @@ declare(strict_types=1);
 use Illuminate\Contracts\Console\Kernel;
 
 /**
- * The outbox drain (chatom:relay) is owned by the webhooks package, so a core-only install
- * leaves open intents without a consumer. Target: the command lives in core.
+ * The outbox drain (chatom:relay) is owned by core, so a core-only install still completes open intents
+ * (promoted in P2.16).
  */
 it('REG-F22: the outbox drain command is owned by core', function (): void {
     $command = app(Kernel::class)->all()['chatom:relay'] ?? null;

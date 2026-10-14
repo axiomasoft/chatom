@@ -50,7 +50,7 @@ ancestor, a loop, a deeper chain without such a root) is listed under `extra.unr
 
 ## Redrive dead webhook deliveries
 
-`chatom:redrive` (from `axiomasoft/chatom-webhooks`) lists deliveries that ran out of retries. With `--apply`
+`chatom:webhooks:redrive` (from `axiomasoft/chatom-webhooks`) lists deliveries that ran out of retries. With `--apply`
 it moves them back to `pending` for the relay; `--identity=<event_id>|<destination_revision>` limits it to
 chosen deliveries. A redrive sends the same event again with the same CloudEvents `id` (the `webhook-id`
 header), so receivers that deduplicate on it process it once. Leased, suppressed and non-dead deliveries are

@@ -14,6 +14,7 @@ composer require axiomasoft/chatom-webhooks
 php artisan chatom:schema:sync
 php artisan migrate
 php artisan chatom:relay
+php artisan chatom:webhooks:retry
 ```
 
 ## Documentation

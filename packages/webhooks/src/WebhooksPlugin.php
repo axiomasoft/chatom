@@ -13,7 +13,7 @@ use Chatom\Plugins\PluginRegistrar;
 use Chatom\Webhooks\Enums\Internal\SuppressionReason;
 use Chatom\Webhooks\Internal\Console\EgressProfileCommand;
 use Chatom\Webhooks\Internal\Console\RedriveCommand;
-use Chatom\Webhooks\Internal\Console\RelayCommand;
+use Chatom\Webhooks\Internal\Console\RetryDeliveriesCommand;
 use Chatom\Webhooks\Internal\Plugin\WebhookBacklogDoctorSlice;
 use Chatom\Webhooks\Internal\Plugin\WebhookDeliveryPruner;
 use Chatom\Webhooks\Internal\Plugin\WebhookPurgeGuard;
@@ -53,6 +53,6 @@ final class WebhooksPlugin implements Plugin
             ->healthCheck(WebhookWorkerDoctorSlice::class)
             ->healthCheck(EgressProfileDoctorSlice::class)
             ->telemetryLabels('failure_class', ...array_column(SuppressionReason::cases(), 'value'))
-            ->commands(RelayCommand::class, RedriveCommand::class, EgressProfileCommand::class);
+            ->commands(RetryDeliveriesCommand::class, RedriveCommand::class, EgressProfileCommand::class);
     }
 }

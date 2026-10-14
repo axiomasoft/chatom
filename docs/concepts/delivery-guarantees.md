@@ -5,7 +5,7 @@ description: What chatom guarantees for stored data, for webhooks and for realti
 
 # Delivery guarantees
 
-<!-- source: packages/core/src/Operations/Internal/Pipeline/OperationRunner.php, packages/core/src/Outbox/OutboxRelay.php, packages/core/src/Outbox/OutboxWriter.php, packages/broadcasting/src/Internal/Services/RealtimePublisher.php, packages/broadcasting/config/chatom-broadcasting.php -->
+<!-- source: packages/core/src/Operations/Internal/Pipeline/OperationRunner.php, packages/core/src/Outbox/Internal/OutboxRelay.php, packages/core/src/Outbox/OutboxWriter.php, packages/broadcasting/src/Internal/Services/RealtimePublisher.php, packages/broadcasting/config/chatom-broadcasting.php -->
 
 chatom gives different guarantees to different consumers of a write. Knowing which one you rely on tells you what to build around it.
 
@@ -21,7 +21,7 @@ Inside the operation transaction, the message, the rows contributed by plugins a
 
 ## Webhooks: at least once
 
-When `axiomasoft/chatom-webhooks` is installed, the committed outbox intent is fanned out into delivery rows for the matching endpoints, and queue jobs deliver them. A process that stops between commit and fan-out leaves the intent open; `chatom:relay` finishes it on a later run and re-dispatches retries that are due, including expired leases.
+When `axiomasoft/chatom-webhooks` is installed, the committed outbox intent is fanned out into delivery rows for the matching endpoints, and queue jobs deliver them. A process that stops between commit and fan-out leaves the intent open; `chatom:relay` finishes it on a later run, and `chatom:webhooks:retry` re-dispatches retries that are due, including expired leases.
 
 The result is **at-least-once** delivery. A receiver can see the same event more than once and must deduplicate on the envelope id. Ordering across events is not promised. Without the webhooks package, core records no delivery work and stages the events as settled outbox rows. Operate the relay as described in [Run workers](/guides/run-workers) and [Webhooks and the outbox](/packages/webhooks/outbox-and-relay).
 

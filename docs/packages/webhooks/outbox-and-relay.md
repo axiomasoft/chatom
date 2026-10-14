@@ -5,20 +5,21 @@ title: Webhooks & the outbox
 
 # Webhooks & the outbox
 
-Install `axiomasoft/chatom-webhooks` to add webhook delivery to Chatom. Core owns the transactional outbox; webhooks owns endpoint and delivery tables and registers `chatom:relay` and `chatom:redrive`. A core-only installation stages events as settled outbox rows when no consumer records work. See [Installation](/getting-started/installation) for the package split.
+Install `axiomasoft/chatom-webhooks` to add webhook delivery to Chatom. Core owns the transactional outbox; webhooks owns endpoint and delivery tables and registers `chatom:webhooks:retry` and `chatom:webhooks:redrive`; the outbox drain `chatom:relay` is a core command. A core-only installation stages events as settled outbox rows when no consumer records work. See [Installation](/getting-started/installation) for the package split.
 
 ## Delivery path
 
 With the webhooks package installed and webhooks enabled, a domain operation stages an event intent and its eligible destination rows on the space's database connection. These writes commit with the domain operation. Jobs are dispatched after commit. The outbox retains an open intent if a process stops before fan-out completes; the relay finishes it on a later tick. An `event_id` and destination revision identify each delivery.
 
-Run the relay on a short schedule and run a queue worker for the delivery jobs:
+Run the relay and the retry sweep on a short schedule and run a queue worker for the delivery jobs:
 
 ```bash
 php artisan chatom:relay
+php artisan chatom:webhooks:retry
 php artisan queue:work
 ```
 
-The relay completes open outbox intents and re-dispatches due retries, including expired leases. Schedule `chatom:relay` with Laravel's `withoutOverlapping()` guard. Webhook delivery is at least once, so receivers must deduplicate by the stable event and delivery identifiers.
+`chatom:relay` (core) completes open outbox intents, and the webhook consumer fans them out into deliveries. `chatom:webhooks:retry` re-dispatches due retries, including expired leases. Schedule both with Laravel's `withoutOverlapping()` guard. Webhook delivery is at least once, so receivers must deduplicate by the stable event and delivery identifiers.
 
 A delivery moves through `pending`, `leased`, then `delivered`, `retryable`, `dead` or `suppressed`. The delivery gate may suppress an attempt when the endpoint or audience policy no longer permits it. A dead attempt stays in the dead-letter queue until an operator inspects it. [Recovery](/operations/recovery) documents dry-run and explicit `--apply` redrive; suppressed and leased attempts cannot be redriven.
 

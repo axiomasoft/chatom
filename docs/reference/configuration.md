@@ -422,7 +422,7 @@ The reliable side-channel (distinct from low-latency realtime broadcast). `Outbo
 ```
 
 ::: tip Schedule the workers
-Webhook delivery only happens when `chatom:relay` runs, and pruning when `chatom:prune` runs. Schedule both (relay frequently, prune daily). See [Webhooks & the outbox](/packages/webhooks/outbox-and-relay) and [Events & console commands](/reference/events-and-commands).
+Webhook delivery only completes when `chatom:relay` and `chatom:webhooks:retry` run, and pruning when `chatom:prune` runs. Schedule them (relay and retry frequently, prune daily). See [Webhooks & the outbox](/packages/webhooks/outbox-and-relay) and [Events & console commands](/reference/events-and-commands).
 :::
 
 ## `pagination` — cursor bounds

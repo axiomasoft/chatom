@@ -202,7 +202,7 @@ Viewer projections, typing, and online presence are excluded from webhook delive
 
 ## Console commands
 
-Core registers setup, schema, diagnosis, repair, and prune commands. `axiomasoft/chatom-webhooks` adds `chatom:relay` and `chatom:redrive`; relay requires that package. The commonly used commands follow.
+Core registers setup, schema, diagnosis, repair, relay, and prune commands. `axiomasoft/chatom-webhooks` adds `chatom:webhooks:retry` and `chatom:webhooks:redrive`. The commonly used commands follow.
 
 ### `chatom:install`
 
@@ -268,10 +268,7 @@ Writes missing step migrations for non-default spaces. Default-space migrations 
 php artisan chatom:relay [--limit=N]
 ```
 
-The tick of the reliable webhook channel. Each run:
-
-1. **Re-arms due retries first** — re-dispatches every non-terminal delivery in `pending`/`retryable` (including legacy `failed`) whose `next_retry_at <= now`, plus `leased` attempts whose lease has expired. This sweep is the **single owner of retries**; `DeliverWebhook` never self-releases, so retries flow only through this tick.
-2. **Drains the outbox** — `OutboxRelay::process()` fans pending outbox rows out into per-endpoint deliveries and jobs.
+The core outbox drain. Each run completes the open and pending intents of every registered `OutboxConsumer` (webhooks fan-out is one of them) inside the claim transaction. It works with no module active and knows nothing of webhooks.
 
 It is **idempotent**, so overlapping ticks never double-deliver. Realtime broadcast is a separate operation-stage path and is **not** this command's concern.
 
@@ -287,6 +284,20 @@ Run it on a short schedule (or as a long-running worker), and always `withoutOve
 Schedule::command('chatom:relay')->everyMinute()->withoutOverlapping();
 ```
 :::
+
+### `chatom:webhooks:retry` {#chatom-webhooks-retry}
+
+```bash
+php artisan chatom:webhooks:retry [--limit=N]
+```
+
+The retry tick of the reliable webhook channel (`axiomasoft/chatom-webhooks`). It re-dispatches every non-terminal delivery in `pending`/`retryable` (including legacy `failed`) whose `next_retry_at <= now`, plus `leased` attempts whose lease has expired. This sweep is the **single owner of retries**; `DeliverWebhook` never self-releases, so retries flow only through this tick.
+
+| Option | Effect |
+| --- | --- |
+| `--limit=N` | Max deliveries to re-dispatch this tick. Non-numeric/≤0 falls back to **100**. |
+
+Schedule it next to `chatom:relay`, with `withoutOverlapping()`.
 
 ### `chatom:prune`
 
