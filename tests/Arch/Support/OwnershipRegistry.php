@@ -4,15 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Tests\Arch\Support;
 
-use FilesystemIterator;
 use InvalidArgumentException;
 use PhpParser\Node;
 use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\ParserFactory;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
 
 /**
  * Static ownership rules of every published surface.
@@ -23,6 +20,12 @@ use RecursiveIteratorIterator;
  */
 final class OwnershipRegistry
 {
+    /** Registry kinds and the catalogue category each one reads. */
+    private const array KINDS = [
+        'namespaces' => 'namespaces', 'tables' => 'tables', 'config' => 'config', 'publish-tags' => 'publish-tags',
+        'commands' => 'commands', 'routes' => 'routes', 'event-types' => 'event-types', 'npm' => 'npm-exports',
+    ];
+
     /** @var list<Fact> */
     private array $facts = [];
 
@@ -33,48 +36,38 @@ final class OwnershipRegistry
      * @param  array<string, array<string, list<string>>>  $declarations
      * @param  array<string, list<string>>  $allowed
      */
-    private function __construct(private readonly string $root, private readonly array $declarations, private readonly array $allowed) {}
+    private function __construct(
+        private readonly string $root,
+        private readonly array $declarations,
+        private readonly array $allowed,
+        private readonly OwnersCatalogue $catalogue,
+    ) {}
 
+    /** Reads the ownership catalogue of the tree (OwnersCatalogue) and scans the paths its owners declare. */
     public static function fromRoot(string $root): self
     {
         $root = rtrim($root, '/');
+        $catalogue = OwnersCatalogue::fromRoot($root);
         $declarations = [];
-        foreach (glob($root.'/packages/*', GLOB_ONLYDIR) ?: [] as $directory) {
-            $manifest = $directory.'/composer.json';
 
-            if (! is_file($manifest)) {
-                throw new InvalidArgumentException('Missing package manifest in '.$directory);
-            }
-            $data = self::json($manifest);
-            $package = basename(dirname($manifest));
-            $owns = $data['extra']['chatom']['owns'] ?? null;
-
-            if ($owns === null) {
-                if ($package === 'full') {
-                    continue;
-                }
-
-                throw new InvalidArgumentException('Missing extra.chatom.owns in '.$manifest);
-            }
-            foreach ($owns as $kind => $patterns) {
-                if (! in_array($kind, ['namespaces', 'tables', 'config', 'publish-tags', 'commands', 'routes', 'event-types', 'npm'], true)
-                    || ! is_array($patterns) || ! array_is_list($patterns)) {
-                    throw new InvalidArgumentException('Invalid ownership category in '.$manifest);
-                }
-                foreach ($patterns as $pattern) {
-                    // The manifest contract supports literals and one trailing suffix wildcard.
-                    if (! is_string($pattern) || $pattern === '' || substr_count($pattern, '*') > 1 || str_contains(rtrim($pattern, '*'), '*')) {
-                        throw new InvalidArgumentException('Invalid ownership pattern in '.$manifest);
-                    }
+        foreach ($catalogue->declarations() as $owner => $categories) {
+            foreach (self::KINDS as $kind => $category) {
+                if ($categories[$category] !== []) {
+                    $declarations[$owner][$kind] = $categories[$category];
                 }
             }
-            $declarations[$package] = $owns;
+            $declarations[$owner] ??= [];
         }
         $allowed = is_file($root.'/composer.json') ? (self::json($root.'/composer.json')['extra']['chatom']['unowned_allowed'] ?? []) : [];
-        $registry = new self($root, $declarations, $allowed);
+        $registry = new self($root, $declarations, $allowed, $catalogue);
         $registry->scan();
 
         return $registry;
+    }
+
+    public function catalogue(): OwnersCatalogue
+    {
+        return $this->catalogue;
     }
 
     /** @return array<string, array<string, list<string>>> */
@@ -188,17 +181,22 @@ final class OwnershipRegistry
     {
         $parser = (new ParserFactory)->createForNewestSupportedVersion();
         $finder = new NodeFinder;
-        foreach (array_keys($this->declarations) as $package) {
-            $base = $this->root.'/packages/'.$package;
-            foreach (glob($base.'/config/*.php') ?: [] as $file) {
-                $this->fact('config', basename($file, '.php'), $package);
+
+        foreach ($this->catalogue->directories('config') as $unit => $directory) {
+            foreach (glob($directory.'/*.php') ?: [] as $file) {
+                $this->fact('config', basename($file, '.php'), $this->catalogue->ownerOfUnit($unit));
             }
-            foreach (self::phpFiles($base.'/src') as $file) {
+        }
+
+        foreach ($this->catalogue->sourceRoots() as $unit => $directory) {
+            $owner = $this->catalogue->ownerOfUnit($unit);
+
+            foreach (OwnersCatalogue::phpFiles($directory) as $file) {
                 $traverser = new NodeTraverser(new NameResolver);
                 $ast = $traverser->traverse($parser->parse((string) file_get_contents($file)) ?? []);
                 foreach ($finder->findInstanceOf($ast, Node\Stmt\ClassLike::class) as $type) {
                     if ($type->name !== null && isset($type->namespacedName)) {
-                        $this->fact('namespace', $type->namespacedName->toString(), $package);
+                        $this->fact('namespace', $type->namespacedName->toString(), $owner);
                     }
                 }
                 foreach ($finder->findInstanceOf($ast, Node\Expr\MethodCall::class) as $call) {
@@ -213,41 +211,45 @@ final class OwnershipRegistry
                         $value = self::argument($call->getArgs(), 1, $kind === 'config' ? 'key' : 'groups');
                         $values = $value instanceof Node\Expr\Array_ ? array_map(static fn ($item) => $item?->value, $value->items) : [$value];
                         foreach ($values as $node) {
-                            $this->literalFact($kind, $node, $package, $file, $call->getStartLine());
+                            $this->literalFact($kind, $node, $owner, $file, $call->getStartLine());
                         }
                     }
                 }
                 foreach ($finder->findInstanceOf($ast, Node\Stmt\Property::class) as $property) {
                     foreach ($property->props as $prop) {
                         if ($prop->name->toString() === 'signature') {
-                            $this->literalFact('commands', $prop->default, $package, $file, $prop->getStartLine());
+                            $this->literalFact('commands', $prop->default, $owner, $file, $prop->getStartLine());
                         }
                     }
                 }
                 foreach ($finder->findInstanceOf($ast, Node\Attribute::class) as $attribute) {
                     if ($attribute->name->getLast() === 'AsCommand') {
-                        $this->literalFact('commands', self::argument($attribute->args, 0, 'name'), $package, $file, $attribute->getStartLine());
+                        $this->literalFact('commands', self::argument($attribute->args, 0, 'name'), $owner, $file, $attribute->getStartLine());
                     }
                 }
             }
-            foreach (glob($base.'/resources/contracts/events/*.json') ?: [] as $file) {
+        }
+
+        foreach ($this->catalogue->directories('resources') as $unit => $directory) {
+            foreach (glob($directory.'/contracts/events/*.json') ?: [] as $file) {
                 $name = basename($file, '.json');
 
                 // envelope.json is the shared envelope schema, not an event type.
                 if ($name !== 'envelope') {
                     $parts = explode('-', $name, 2);
-                    $this->fact('event-types', implode('.', [$parts[0], str_replace('-', '_', $parts[1] ?? '')]), $package);
+                    $this->fact('event-types', implode('.', [$parts[0], str_replace('-', '_', $parts[1] ?? '')]), $this->catalogue->ownerOfUnit($unit));
                 }
             }
         }
-        foreach (array_merge(glob($this->root.'/packages/*/package.json') ?: [], glob($this->root.'/apps/*/package.json') ?: []) as $manifest) {
+
+        foreach (array_merge(glob($this->root.'/packages/*/package.json') ?: [], glob($this->root.'/packages/core/modules/*/package.json') ?: [], glob($this->root.'/apps/*/package.json') ?: []) as $manifest) {
             $name = self::json($manifest)['name'] ?? null;
 
             if (! is_string($name) || $name === '') {
                 throw new InvalidArgumentException('Missing npm name in '.$manifest);
             }
-            $package = str_starts_with($manifest, $this->root.'/packages/') ? basename(dirname($manifest)) : '-';
-            $this->fact('npm', $name, $package);
+            $unit = $this->catalogue->unitOfPath(dirname($manifest));
+            $this->fact('npm', $name, $unit === null ? '-' : $this->catalogue->ownerOfUnit($unit));
         }
     }
 
@@ -332,23 +334,6 @@ final class OwnershipRegistry
         }
 
         return isset($args[$position]) && $args[$position]->name === null ? $args[$position]->value : null;
-    }
-
-    /** @return list<string> */
-    private static function phpFiles(string $directory): array
-    {
-        if (! is_dir($directory)) {
-            return [];
-        }
-        $files = [];
-        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS)) as $file) {
-            if ($file->isFile() && $file->getExtension() === 'php') {
-                $files[] = $file->getPathname();
-            }
-        }
-        sort($files);
-
-        return $files;
     }
 
     /** @return array<string, mixed> */

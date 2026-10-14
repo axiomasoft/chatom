@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ChatomTooling\Quality;
 
+use Chatom\Tests\Arch\Support\OwnersCatalogue;
 use Composer\InstalledVersions;
 use FilesystemIterator;
 use PhpParser\Node\Expr\ArrowFunction;
@@ -57,8 +58,9 @@ final class MutationPlan
     public function packages(): array
     {
         $packages = [];
-        foreach (glob($this->root.'/packages/*/composer.json') ?: [] as $file) {
-            $packages[basename(dirname($file))] = self::json($file);
+        // The units of the ownership catalogue that ship a composer.json (F01: no glob over packages/*).
+        foreach (OwnersCatalogue::fromRoot($this->root)->composerManifests() as $unit => $file) {
+            $packages[$unit] = self::json($file);
         }
         ksort($packages);
 

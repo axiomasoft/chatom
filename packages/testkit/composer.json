@@ -26,19 +26,30 @@
     },
     "extra": {
         "chatom": {
-            "owns": {
-                "namespaces": [
-                    "Chatom\\Testkit\\"
-                ],
-                "tables": [],
-                "config": [],
-                "publish-tags": [],
-                "commands": [],
-                "routes": [],
-                "event-types": [],
-                "npm": [
-                    "@axiomasoft/chatom-testkit"
-                ]
+            "owners": {
+                "testkit": {
+                    "namespaces": [
+                        "Chatom\\Testkit\\"
+                    ],
+                    "paths": [
+                        "packages/testkit/src",
+                        "packages/testkit/resources",
+                        "packages/testkit/docs",
+                        "packages/testkit/js",
+                        "packages/testkit/bin"
+                    ],
+                    "tables": [],
+                    "config": [],
+                    "publish-tags": [],
+                    "commands": [],
+                    "routes": [],
+                    "event-types": [],
+                    "npm-exports": [
+                        "@axiomasoft/chatom-testkit"
+                    ],
+                    "plugin-ids": [],
+                    "schema-components": []
+                }
             }
         }
     },

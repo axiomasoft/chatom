@@ -62,78 +62,293 @@
             ]
         },
         "chatom": {
-            "owns": {
-                "namespaces": [
-                    "Chatom\\"
-                ],
-                "tables": [
-                    "chatom_audit_records",
-                    "chatom_channels",
-                    "chatom_members",
-                    "chatom_mentions",
-                    "chatom_messages",
-                    "chatom_pins",
-                    "chatom_reactions",
-                    "chatom_receipts",
-                    "chatom_space_state",
-                    "chatom_outbox"
-                ],
-                "config": [
-                    "chatom"
-                ],
-                "publish-tags": [
-                    "chatom-config"
-                ],
-                "commands": [
-                    "chatom:install",
-                    "chatom:make-space",
-                    "chatom:nodes:upgrade",
-                    "chatom:schema:sync",
-                    "chatom:schema:status",
-                    "chatom:schema:doctor",
-                    "chatom:schema:repair",
-                    "chatom:schema:uninstall",
-                    "chatom:prune",
-                    "chatom:relay",
-                    "chatom:doctor",
-                    "chatom:about",
-                    "chatom:repair",
-                    "chatom:restore-rehearse",
-                    "chatom:optimize",
-                    "chatom:pipelines",
-                    "chatom:clear"
-                ],
-                "routes": [
-                    "chatom.channels.index",
-                    "chatom.channels.store",
-                    "chatom.channels.show",
-                    "chatom.channels.update",
-                    "chatom.channels.destroy",
-                    "chatom.channels.archive",
-                    "chatom.channels.unarchive",
-                    "chatom.channels.recovery",
-                    "chatom.channels.pins",
-                    "chatom.channels.members.*",
-                    "chatom.messages.*",
-                    "chatom.mentions.*",
-                    "chatom.reactions.*",
-                    "chatom.nodes.*",
-                    "chatom.pins.*",
-                    "chatom.reads.*"
-                ],
-                "event-types": [
-                    "message.*",
-                    "channel.*",
-                    "member.*",
-                    "reaction.*",
-                    "extension.*",
-                    "viewer.*",
-                    "presence.*",
-                    "typing.*"
-                ],
-                "npm": [
-                    "@axiomasoft/chatom"
-                ]
+            "owners": {
+                "core": {
+                    "namespaces": [
+                        "Chatom\\",
+                        "Chatom\\Broadcasting\\",
+                        "Chatom\\Presence\\",
+                        "Chatom\\Search\\"
+                    ],
+                    "paths": [
+                        "packages/core/src",
+                        "packages/core/resources",
+                        "packages/core/config",
+                        "packages/core/database",
+                        "packages/core/routes",
+                        "packages/core/stubs",
+                        "packages/core/js",
+                        "packages/broadcasting/src",
+                        "packages/broadcasting/resources",
+                        "packages/broadcasting/config",
+                        "packages/broadcasting/docs",
+                        "packages/presence/src",
+                        "packages/presence/resources",
+                        "packages/presence/routes",
+                        "packages/presence/docs",
+                        "packages/presence/js",
+                        "packages/search/src",
+                        "packages/search/resources",
+                        "packages/search/routes",
+                        "packages/search/docs",
+                        "packages/full/docs"
+                    ],
+                    "tables": [
+                        "chatom_audit_records",
+                        "chatom_channels",
+                        "chatom_members",
+                        "chatom_mentions",
+                        "chatom_messages",
+                        "chatom_pins",
+                        "chatom_reactions",
+                        "chatom_receipts",
+                        "chatom_space_state",
+                        "chatom_outbox"
+                    ],
+                    "config": [
+                        "chatom",
+                        "chatom-broadcasting"
+                    ],
+                    "publish-tags": [
+                        "chatom-config",
+                        "chatom-broadcasting-config"
+                    ],
+                    "commands": [
+                        "chatom:install",
+                        "chatom:make-space",
+                        "chatom:nodes:upgrade",
+                        "chatom:schema:sync",
+                        "chatom:schema:status",
+                        "chatom:schema:doctor",
+                        "chatom:schema:repair",
+                        "chatom:schema:uninstall",
+                        "chatom:prune",
+                        "chatom:relay",
+                        "chatom:doctor",
+                        "chatom:about",
+                        "chatom:repair",
+                        "chatom:restore-rehearse",
+                        "chatom:optimize",
+                        "chatom:pipelines",
+                        "chatom:clear"
+                    ],
+                    "routes": [
+                        "chatom.channels.index",
+                        "chatom.channels.store",
+                        "chatom.channels.show",
+                        "chatom.channels.update",
+                        "chatom.channels.destroy",
+                        "chatom.channels.archive",
+                        "chatom.channels.unarchive",
+                        "chatom.channels.recovery",
+                        "chatom.channels.pins",
+                        "chatom.channels.members.*",
+                        "chatom.messages.*",
+                        "chatom.mentions.*",
+                        "chatom.reactions.*",
+                        "chatom.nodes.*",
+                        "chatom.pins.*",
+                        "chatom.reads.*",
+                        "chatom.presence.*",
+                        "chatom.typing.*",
+                        "chatom.channels.search"
+                    ],
+                    "event-types": [
+                        "message.*",
+                        "channel.*",
+                        "member.*",
+                        "reaction.*",
+                        "extension.*",
+                        "viewer.*",
+                        "presence.*",
+                        "typing.*"
+                    ],
+                    "npm-exports": [
+                        "@axiomasoft/chatom"
+                    ],
+                    "plugin-ids": [
+                        "chatom.broadcasting",
+                        "chatom.presence",
+                        "chatom.search"
+                    ],
+                    "schema-components": [
+                        "core",
+                        "audit"
+                    ]
+                },
+                "attachments": {
+                    "namespaces": [
+                        "Chatom\\Attachments\\"
+                    ],
+                    "paths": [
+                        "packages/attachments/src",
+                        "packages/attachments/resources",
+                        "packages/attachments/config",
+                        "packages/attachments/database",
+                        "packages/attachments/routes",
+                        "packages/attachments/docs",
+                        "packages/attachments/js"
+                    ],
+                    "tables": [
+                        "chatom_attachments"
+                    ],
+                    "config": [
+                        "chatom-attachments"
+                    ],
+                    "publish-tags": [
+                        "chatom-attachments-config"
+                    ],
+                    "commands": [
+                        "chatom:attachments:*"
+                    ],
+                    "routes": [
+                        "chatom.channels.attachments"
+                    ],
+                    "event-types": [],
+                    "npm-exports": [
+                        "@axiomasoft/chatom-attachments"
+                    ],
+                    "plugin-ids": [
+                        "chatom.attachments"
+                    ],
+                    "schema-components": [
+                        "attachments"
+                    ]
+                },
+                "voice-message": {
+                    "namespaces": [
+                        "Chatom\\VoiceMessage\\"
+                    ],
+                    "paths": [
+                        "packages/voice-message/src",
+                        "packages/voice-message/resources",
+                        "packages/voice-message/config",
+                        "packages/voice-message/docs",
+                        "packages/voice-message/js"
+                    ],
+                    "tables": [],
+                    "config": [
+                        "chatom-voice-message"
+                    ],
+                    "publish-tags": [
+                        "chatom-voice-message-config"
+                    ],
+                    "commands": [],
+                    "routes": [],
+                    "event-types": [],
+                    "npm-exports": [
+                        "@axiomasoft/chatom-voice-message"
+                    ],
+                    "plugin-ids": [
+                        "chatom.voice-message"
+                    ],
+                    "schema-components": []
+                },
+                "poll": {
+                    "namespaces": [
+                        "Chatom\\Poll\\"
+                    ],
+                    "paths": [
+                        "packages/poll/src",
+                        "packages/poll/resources",
+                        "packages/poll/database",
+                        "packages/poll/docs",
+                        "packages/poll/js"
+                    ],
+                    "tables": [
+                        "chatom_polls",
+                        "chatom_poll_*"
+                    ],
+                    "config": [],
+                    "publish-tags": [],
+                    "commands": [],
+                    "routes": [],
+                    "event-types": [],
+                    "npm-exports": [
+                        "@axiomasoft/chatom-poll"
+                    ],
+                    "plugin-ids": [
+                        "chatom.poll"
+                    ],
+                    "schema-components": [
+                        "poll"
+                    ]
+                },
+                "webhooks": {
+                    "namespaces": [
+                        "Chatom\\Webhooks\\"
+                    ],
+                    "paths": [
+                        "packages/webhooks/src",
+                        "packages/webhooks/resources",
+                        "packages/webhooks/config",
+                        "packages/webhooks/database",
+                        "packages/webhooks/docs"
+                    ],
+                    "tables": [
+                        "chatom_webhook_deliveries",
+                        "chatom_webhook_endpoints"
+                    ],
+                    "config": [
+                        "chatom-webhooks"
+                    ],
+                    "publish-tags": [
+                        "chatom-webhooks-config"
+                    ],
+                    "commands": [
+                        "chatom:webhooks:retry",
+                        "chatom:webhooks:redrive",
+                        "chatom:webhooks:egress-profile"
+                    ],
+                    "routes": [],
+                    "event-types": [],
+                    "npm-exports": [],
+                    "plugin-ids": [
+                        "chatom.webhooks"
+                    ],
+                    "schema-components": [
+                        "webhooks"
+                    ]
+                },
+                "forum": {
+                    "namespaces": [
+                        "Chatom\\Forum\\"
+                    ],
+                    "paths": [
+                        "packages/forum/src",
+                        "packages/forum/resources",
+                        "packages/forum/config",
+                        "packages/forum/routes",
+                        "packages/forum/docs",
+                        "packages/forum/js"
+                    ],
+                    "tables": [
+                        "chatom_forum_*",
+                        "forum_*"
+                    ],
+                    "config": [
+                        "chatom-forum"
+                    ],
+                    "publish-tags": [
+                        "chatom-forum-config"
+                    ],
+                    "commands": [
+                        "chatom:forum:*"
+                    ],
+                    "routes": [
+                        "chatom.forum.*"
+                    ],
+                    "event-types": [],
+                    "npm-exports": [
+                        "@axiomasoft/chatom-forum"
+                    ],
+                    "plugin-ids": [
+                        "chatom.forum"
+                    ],
+                    "schema-components": [
+                        "forum"
+                    ]
+                }
             }
         }
     },

@@ -212,8 +212,11 @@ final class ApiManifest
         return json_encode($manifest, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)."\n";
     }
 
+    /** The php-api.json of a unit, in the resource root the ownership catalogue declares for it. */
     public static function path(string $root, string $package): string
     {
-        return $root.'/packages/'.$package.'/resources/contracts/php-api.json';
+        $resources = OwnersCatalogue::fromRoot($root)->directories('resources')[$package] ?? $root.'/packages/'.$package.'/resources';
+
+        return $resources.'/contracts/php-api.json';
     }
 }

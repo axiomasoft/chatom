@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use Chatom\Tests\Arch\Support\OwnersCatalogue;
 
 /*
  * One-off generator of tests/Fixtures/Api: the transition map of the supported PHP surface from baseline 1f3dd861 to
@@ -120,6 +121,8 @@ if (! is_file($source)) {
     exit(2);
 }
 
+require dirname(__DIR__).'/vendor/autoload.php';
+
 $root = dirname(__DIR__);
 $out = $root.'/tests/Fixtures/Api';
 $map = json_decode((string) file_get_contents($source), true, 512, JSON_THROW_ON_ERROR);
@@ -174,7 +177,12 @@ foreach (EXTRA_TYPES as $row) {
 // member, parent or default change of those is a map change too, not a free pass.
 $head = $platform = [];
 
-foreach (glob($root.'/packages/*/resources/contracts/php-api.json') ?: [] as $file) {
+$manifests = array_filter(array_map(
+    static fn (string $resources): string => $resources.'/contracts/php-api.json',
+    OwnersCatalogue::fromRoot($root)->directories('resources'),
+), is_file(...));
+
+foreach ($manifests as $file) {
     $manifest = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
 
     foreach ($manifest['types'] as $fqcn => $type) {

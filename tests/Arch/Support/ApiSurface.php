@@ -7,7 +7,6 @@ namespace Chatom\Tests\Arch\Support;
 use Chatom\Attributes\Api;
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
-use FilesystemIterator;
 use PhpParser\Node;
 use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;
@@ -25,8 +24,6 @@ use PHPStan\PhpDocParser\Parser\PhpDocParser;
 use PHPStan\PhpDocParser\Parser\TokenIterator;
 use PHPStan\PhpDocParser\Parser\TypeParser;
 use PHPStan\PhpDocParser\ParserConfig;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
@@ -87,19 +84,10 @@ final class ApiSurface
         $this->docParser = new PhpDocParser($config, new TypeParser($config, $constExpr), $constExpr);
     }
 
+    /** The src roots the ownership catalogue declares, by unit (the per-unit php-api.json keeps that name). */
     public static function fromRoot(string $root): self
     {
-        $src = [];
-        foreach (glob($root.'/packages/*/composer.json') ?: [] as $manifest) {
-            $dir = dirname($manifest);
-
-            if (is_dir($dir.'/src')) {
-                $src[basename($dir)] = $dir.'/src';
-            }
-        }
-        ksort($src);
-
-        return new self($root, $src);
+        return new self($root, OwnersCatalogue::fromRoot($root)->sourceRoots());
     }
 
     /** @return array<string, array{package: string, file: string}> FQCN => owner, sorted */
@@ -591,18 +579,9 @@ final class ApiSurface
         return $out;
     }
 
-    /** @return list<string> */
+    /** @return list<string> a declared src root without a PHP file fails (F01: no silently skipped source) */
     private function phpFiles(string $dir): array
     {
-        $files = [];
-        $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));
-        foreach ($it as $f) {
-            if ($f->isFile() && $f->getExtension() === 'php') {
-                $files[] = $f->getPathname();
-            }
-        }
-        sort($files);
-
-        return $files;
+        return OwnersCatalogue::phpFiles($dir);
     }
 }

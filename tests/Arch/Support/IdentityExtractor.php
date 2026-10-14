@@ -32,19 +32,15 @@ use Chatom\Storage\Enums\MediaKind;
 use Chatom\VoiceMessage\Data\VoiceMessageData;
 use Chatom\VoiceMessage\Enums\VoiceMessageErrorCode;
 use Chatom\Webhooks\Enums\WebhookEvent;
-use FilesystemIterator;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
 use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
 use ReflectionClass;
 use RuntimeException;
-use SplFileInfo;
 
 /**
- * Reads the identities a release freezes from the booted test application and the package resources, never from plans/.
+ * Reads the identities a release freezes from the booted test application and the package resources, never from the plan directory.
  *
  * Every section is `vocabulary => identity => value`. A set-like vocabulary maps each identity to `true`; a valued one
  * maps it to the canonical shape that must not change (command arguments/options, route method+uri, enum values).
@@ -201,7 +197,7 @@ final class IdentityExtractor
             $planned[$step->migration] = $step;
         }
         $migrations = [];
-        foreach (glob($this->root.'/packages/*/database/migrations/*.php') ?: [] as $file) {
+        foreach (array_merge(...array_values(array_map(static fn (string $directory): array => glob($directory.'/migrations/*.php') ?: [], OwnersCatalogue::fromRoot($this->root)->directories('database')))) as $file) {
             $basename = basename($file, '.php');
             $step = $planned[$basename] ?? null;
             $migrations[$basename] = $step instanceof PlannedStep ? $step->component.'/'.$step->step : null;
@@ -326,7 +322,9 @@ final class IdentityExtractor
     {
         $out = [];
 
-        foreach (glob($this->root.'/packages/*/package.json') ?: [] as $file) {
+        $manifests = array_filter(array_map(static fn (array $unit): string => $unit['dir'].'/package.json', OwnersCatalogue::fromRoot($this->root)->units()), is_file(...));
+
+        foreach ($manifests as $file) {
             $json = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
 
             foreach (array_keys($json['exports'] ?? []) as $subpath) {
@@ -451,7 +449,7 @@ final class IdentityExtractor
     /** @return list<string> */
     private function configFiles(): array
     {
-        $files = glob($this->root.'/packages/*/config/*.php') ?: [];
+        $files = array_merge(...array_values(array_map(static fn (string $directory): array => glob($directory.'/*.php') ?: [], OwnersCatalogue::fromRoot($this->root)->directories('config'))));
         sort($files);
 
         return $files;
@@ -461,14 +459,8 @@ final class IdentityExtractor
     private function packageSources(): array
     {
         $files = [];
-        foreach (glob($this->root.'/packages/*/src', GLOB_ONLYDIR) ?: [] as $directory) {
-            $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS));
-
-            foreach ($iterator as $file) {
-                if ($file instanceof SplFileInfo && $file->getExtension() === 'php') {
-                    $files[] = $file->getPathname();
-                }
-            }
+        foreach (OwnersCatalogue::fromRoot($this->root)->sourceRoots() as $directory) {
+            $files = [...$files, ...OwnersCatalogue::phpFiles($directory)];
         }
         sort($files);
 

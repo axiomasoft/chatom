@@ -39,7 +39,7 @@ function zoneMapTestFiles(string $root): array
 {
     $files = [];
 
-    foreach (['tests', ...array_map(fn (string $path): string => substr($path, strlen($root) + 1), glob("{$root}/packages/*/tests", GLOB_ONLYDIR) ?: [])] as $directory) {
+    foreach (['tests', ...array_map(fn (string $path): string => substr($path, strlen($root) + 1), [...glob("{$root}/packages/*/tests", GLOB_ONLYDIR) ?: [], ...glob("{$root}/packages/core/modules/*/tests", GLOB_ONLYDIR) ?: []])] as $directory) {
         foreach (zoneMapPhpFiles($root, $directory) as $file) {
             if (str_ends_with($file, 'Test.php') && ! str_contains($file, '/Fixtures/') && ! str_contains($file, '/Support/')) {
                 $files[] = $file;

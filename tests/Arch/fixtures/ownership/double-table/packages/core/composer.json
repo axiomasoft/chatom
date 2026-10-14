@@ -1,13 +1,23 @@
 {
     "extra": {
         "chatom": {
-            "owns": {
-                "namespaces": [
-                    "Chatom\\"
-                ],
-                "tables": [
-                    "chatom_x"
-                ]
+            "owners": {
+                "core": {
+                    "namespaces": [
+                        "Chatom\\"
+                    ],
+                    "tables": [
+                        "chatom_x"
+                    ]
+                },
+                "poll": {
+                    "namespaces": [
+                        "Chatom\\Poll\\"
+                    ],
+                    "tables": [
+                        "chatom_x"
+                    ]
+                }
             }
         }
     }

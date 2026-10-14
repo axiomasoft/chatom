@@ -5,18 +5,14 @@ declare(strict_types=1);
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Events\EventFamily;
 use Chatom\Events\EventFamilyRegistry;
+use Chatom\Tests\Arch\Support\OwnersCatalogue;
 use Illuminate\Contracts\Console\Kernel;
 
 require __DIR__.'/../vendor/autoload.php';
 
 $root = dirname(__DIR__);
-$providers = [];
-foreach (glob($root.'/packages/*/composer.json') ?: [] as $file) {
-    $manifest = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
-    $providers = [...$providers, ...($manifest['extra']['laravel']['providers'] ?? [])];
-}
-$providers = array_values(array_unique($providers));
-sort($providers);
+$catalogue = OwnersCatalogue::fromRoot($root);
+$providers = $catalogue->providers();
 $app = (require __DIR__.'/all-modules-application.php')($providers);
 $app->make(Kernel::class)->bootstrap();
 $families = $app->make(EventFamilyRegistry::class)->all();
@@ -40,7 +36,7 @@ $decode = static function (string $file): array {
 
     return $convert(json_decode((string) file_get_contents($file), false, flags: JSON_THROW_ON_ERROR));
 };
-$owners = ['core' => $root.'/packages/core/resources', ...array_filter($app->make(RuntimeDefinitions::class)->plugins->resourceRoots, is_string(...))];
+$owners = ['core' => $catalogue->directories('resources')['core'], ...array_filter($app->make(RuntimeDefinitions::class)->plugins->resourceRoots, is_string(...))];
 ksort($owners);
 
 $document = [

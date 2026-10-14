@@ -8,6 +8,10 @@ declare(strict_types=1);
  * and writes the matching sidebar to docs/.vitepress/packages.generated.json.
  * Usage: php scripts/docs/sync-package-docs.php [--check]  (--check: no write, exit 1 on drift)
  */
+use Chatom\Tests\Arch\Support\OwnersCatalogue;
+
+require dirname(__DIR__, 2).'/vendor/autoload.php';
+
 function chatomSyncRoot(): string
 {
     return dirname(__DIR__, 2);
@@ -20,8 +24,9 @@ function chatomSyncExpected(string $root): array
 {
     $expected = [];
     $sidebar = [];
-    foreach (glob($root.'/packages/*/docs', GLOB_ONLYDIR) ?: [] as $docsDir) {
-        $package = basename(dirname($docsDir));
+    // The docs paths of the ownership catalogue, by unit: the site keeps one section per unit.
+    foreach (OwnersCatalogue::fromRoot($root)->directories('docs') as $package => $docsDir) {
+        $source = substr($docsDir, strlen($root) + 1);
         $pages = [];
         $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($docsDir, FilesystemIterator::SKIP_DOTS));
         foreach ($it as $file) {
@@ -37,15 +42,15 @@ function chatomSyncExpected(string $root): array
         $items = [];
         $groupTitle = $package;
         foreach ($pages as $rel) {
-            $source = (string) file_get_contents($docsDir.'/'.$rel);
-            $title = chatomSyncTitle($source) ?? $rel;
+            $content = (string) file_get_contents($docsDir.'/'.$rel);
+            $title = chatomSyncTitle($content) ?? $rel;
             $link = '/packages/'.$package.'/'.($rel === 'index.md' ? '' : substr($rel, 0, -3));
 
             if ($rel === 'index.md') {
                 $groupTitle = $title;
             }
             $items[] = ['text' => $title, 'link' => $link];
-            $expected['docs/packages/'.$package.'/'.$rel] = chatomSyncStamp($source, 'packages/'.$package.'/docs/'.$rel);
+            $expected['docs/packages/'.$package.'/'.$rel] = chatomSyncStamp($content, $source.'/'.$rel);
         }
         $sidebar[] = ['text' => $groupTitle, 'collapsed' => true, 'items' => $items];
     }
