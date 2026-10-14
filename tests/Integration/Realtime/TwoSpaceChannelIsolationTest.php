@@ -39,6 +39,9 @@ uses(RefreshDatabase::class);
 
 const TSCI_SENDER = 1;
 
+// uuid7 spaces: the outbox writer always inserts a uuid id, so a bigint-keyed outbox rejects it (outside P2.14)
+const TSCI_CHANNEL = '0199e7a2-6c1e-7b3a-9f4e-2d5c8a1b3e70';
+
 beforeEach(function (): void {
     $this->bootedSpaces = app(SpaceRegistry::class);
 });
@@ -54,9 +57,9 @@ function tsciSpaces(): array
     IsolatedSpaceDatabase::register('tsci_alpha');
     IsolatedSpaceDatabase::register('tsci_beta');
 
-    $alpha = (new Space)->id('alpha')->idStrategy('bigint')->tablePrefix('alpha_chat')->connection('tsci_alpha')->channelType('messaging')
+    $alpha = (new Space)->id('alpha')->idStrategy('uuid7')->tablePrefix('alpha_chat')->connection('tsci_alpha')->channelType('messaging')
         ->models(['channel' => AlphaChannel::class, 'member' => AlphaMember::class, 'message' => AlphaMessage::class, 'attachment' => AlphaAttachment::class]);
-    $beta = (new Space)->id('beta')->idStrategy('bigint')->tablePrefix('beta_chat')->tables(['messages' => 'beta_posts'])->connection('tsci_beta')->channelType('messaging')
+    $beta = (new Space)->id('beta')->idStrategy('uuid7')->tablePrefix('beta_chat')->tables(['messages' => 'beta_posts'])->connection('tsci_beta')->channelType('messaging')
         ->models(['channel' => BetaChannel::class, 'member' => BetaMember::class, 'message' => BetaMessage::class, 'attachment' => BetaAttachment::class]);
 
     $registry = spaceRegistryFixture(app(SpaceRegistry::class), $alpha);
@@ -71,15 +74,15 @@ function tsciSpaces(): array
 function tsciSeed(): void
 {
     foreach ([[AlphaChannel::class, AlphaMember::class], [BetaChannel::class, BetaMember::class]] as [$channel, $member]) {
-        $channel::query()->create(['id' => 1, 'type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => (string) TSCI_SENDER]);
+        $channel::query()->create(['id' => TSCI_CHANNEL, 'type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => (string) TSCI_SENDER]);
         $member::query()->create([
-            'channel_id' => 1, 'actor_type' => 'user', 'actor_id' => (string) TSCI_SENDER,
+            'channel_id' => TSCI_CHANNEL, 'actor_type' => 'user', 'actor_id' => (string) TSCI_SENDER,
             'channel_role' => MemberRole::Owner, 'joined_at' => now(), 'notifications' => true,
         ]);
     }
 
     AlphaMember::query()->create([
-        'channel_id' => 1, 'actor_type' => 'bot', 'actor_id' => 'helper-7',
+        'channel_id' => TSCI_CHANNEL, 'actor_type' => 'bot', 'actor_id' => 'helper-7',
         'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true,
     ]);
 }
@@ -176,12 +179,12 @@ it('keeps an encoded segment free of the dot Laravel splits channel parameters o
 });
 
 it('publishes message.created of channel 1 of two spaces on two different channels', function (): void {
+    $spy = tsciBroadcastSpy();
     tsciSpaces();
     tsciSeed();
-    $spy = tsciBroadcastSpy();
 
     foreach (['alpha', 'beta'] as $space) {
-        app(MessageService::class)->send(new SendMessageInput(channelId: '1', sender: tsciSender(), body: 'hello '.$space, space: $space));
+        app(MessageService::class)->send(new SendMessageInput(channelId: TSCI_CHANNEL, sender: tsciSender(), body: 'hello '.$space, space: $space));
     }
 
     $calls = tsciCalls($spy, 'channel', 'chatom.message.created');
@@ -189,29 +192,27 @@ it('publishes message.created of channel 1 of two spaces on two different channe
     $published = array_map(static fn (array $call): string => $names->channel(SpaceId::from($call['space']), $call['channel']), $calls);
 
     expect(array_column($calls, 'space'))->toBe(['alpha', 'beta'])
-        ->and(array_column($calls, 'channel'))->toBe(['1', '1'])
-        ->and($published)->toBe(['chatom.space.alpha.channel.1', 'chatom.space.beta.channel.1'])
+        ->and(array_column($calls, 'channel'))->toBe([TSCI_CHANNEL, TSCI_CHANNEL])
+        ->and($published)->toBe(['chatom.space.alpha.channel.'.TSCI_CHANNEL, 'chatom.space.beta.channel.'.TSCI_CHANNEL])
         ->and(array_map(static fn (array $call): mixed => $call['payload']['chatomspace'] ?? null, $calls))->toBe(['alpha', 'beta']);
 });
 
 it('publishes typing of channel 1 of two spaces on two different presence channels', function (): void {
+    $spy = tsciBroadcastSpy();
     tsciSpaces();
     tsciSeed();
-    $spy = tsciBroadcastSpy();
 
-    app(TypingService::class)->start(AlphaChannel::query()->findOrFail(1), tsciSender());
-    app(TypingService::class)->start(BetaChannel::query()->findOrFail(1), tsciSender());
+    app(TypingService::class)->start(AlphaChannel::query()->findOrFail(TSCI_CHANNEL), tsciSender());
+    app(TypingService::class)->start(BetaChannel::query()->findOrFail(TSCI_CHANNEL), tsciSender());
 
     $calls = tsciCalls($spy, 'presence', 'chatom.typing.started');
     $names = app(ChannelNamer::class);
 
     expect(array_map(static fn (array $call): string => $names->presence(SpaceId::from($call['space']), $call['channel']), $calls))
-        ->toBe(['chatom.space.alpha.channel.1', 'chatom.space.beta.channel.1']);
+        ->toBe(['chatom.space.alpha.channel.'.TSCI_CHANNEL, 'chatom.space.beta.channel.'.TSCI_CHANNEL]);
 });
 
 it('hands push the offline members as actor refs that keep their type', function (): void {
-    tsciSpaces();
-    tsciSeed();
     $spy = new stdClass;
     $spy->bulk = [];
     DriverTesting::register(app(), 'push', 'tsci-push', static fn (): PushDriver => new class($spy) implements PushDriver
@@ -226,8 +227,10 @@ it('hands push the offline members as actor refs that keep their type', function
         }
     });
     ChatomConfig::set('chatom.drivers.push', 'tsci-push');
+    tsciSpaces();
+    tsciSeed();
 
-    app(MessageService::class)->send(new SendMessageInput(channelId: '1', sender: tsciSender(), body: 'ping', space: 'alpha'));
+    app(MessageService::class)->send(new SendMessageInput(channelId: TSCI_CHANNEL, sender: tsciSender(), body: 'ping', space: 'alpha'));
 
     expect($spy->bulk)->toHaveCount(1)
         ->and($spy->bulk[0])->toHaveCount(1)

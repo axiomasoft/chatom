@@ -581,6 +581,15 @@ describe("ChannelHandle actions and lifecycle", () => {
     expect(fake.calls[1]?.body).toEqual({ body: "hello", type: "regular", client_message_id: "stable" });
   });
 
+  it("subscribes to the channel names of its tenant", () => {
+    const transport = new FakeTransport();
+    const chat = createChatomChat({ client: new ChatomClient({ baseUrl: BASE, fetch: makeFetch([]).fetch }), transport, space: "team", tenant: "acme" });
+    chat.ensureChannelSubscription("c");
+    expect(chat.channel("c").presenceChannel()).toBe("chatom.tenant.acme.chatom.space.team.channel.c");
+    expect(transport.hasSubscription("chatom.tenant.acme.chatom.space.team.channel.c")).toBe(true);
+    expect(transport.hasSubscription("chatom.space.team.channel.c")).toBe(false);
+  });
+
   it("exposes reactive signals and releases subscriptions on unsubscribe and disconnect", async () => {
     const fake = makeFetch([{ json: recovery([]) }, { json: page([serverMessage({ id: "history" })], "older") }, { json: page([]) }]);
     const transport = new FakeTransport();

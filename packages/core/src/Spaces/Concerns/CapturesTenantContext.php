@@ -15,7 +15,7 @@ use Chatom\Spaces\Exceptions\TenantContextMismatchException;
  * captureTenantContext() in the constructor and verifyTenantContext() first in handle(), before any read: by then the
  * host tenancy library has restored the tenant of the job, so a mismatch or a missing tenant fails closed.
  */
-#[Spi(kind: SpiKind::Call, since: '1.0')]
+#[Spi(kind: SpiKind::Implement, since: '1.0')]
 trait CapturesTenantContext
 {
     /** The tenant the job was dispatched in; null for the central context. */

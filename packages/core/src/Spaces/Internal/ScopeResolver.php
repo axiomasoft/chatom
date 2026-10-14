@@ -87,10 +87,24 @@ final readonly class ScopeResolver
         return $this->definitions->digest;
     }
 
-    /** The current tenant as a key segment, `central` outside any tenant (asked anew on every call). */
+    /**
+     * The current tenant as a key segment, `central` outside any tenant (asked anew on every call). Keys join their
+     * parts with `:`, so a tenant that is itself `central` or holds a `:` is written `~` + base64url like any other
+     * unsafe key, which no plain segment starts with: two tenants (or a tenant and the central context) never share a key.
+     */
     public function tenantSegment(): string
     {
-        return $this->tenants->current()?->segment() ?? self::CENTRAL;
+        $tenant = $this->tenants->current();
+
+        if ($tenant === null) {
+            return self::CENTRAL;
+        }
+
+        if ($tenant->value === self::CENTRAL || str_contains($tenant->value, ':')) {
+            return '~'.rtrim(strtr(base64_encode($tenant->value), '+/', '-_'), '=');
+        }
+
+        return $tenant->segment();
     }
 
     /**

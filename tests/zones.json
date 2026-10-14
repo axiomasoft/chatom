@@ -351,6 +351,7 @@
         "tests/Arch/ProviderRegistrationTest.php",
         "tests/Arch/SchemaJsonColumnsTest.php",
         "tests/Consumers/Docs/CommandsReferenceTest.php",
+        "tests/Consumers/Tenancy/TenancyRecipesTest.php",
         "packages/core/tests",
         "packages/testkit/tests",
         "packages/attachments/tests",

@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Tests\Arch\Support;
 
 use BackedEnum;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Attachments\Enums\AttachmentsErrorCode;
 use Chatom\Attachments\Enums\MediaState;
-use Chatom\Broadcasting\Internal\Drivers\LaravelEchoBroadcastDriver;
-use Chatom\Broadcasting\Internal\Drivers\RedisBroadcastDriver;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\ChatManager;
 use Chatom\Configuration\Data\RouteSettings;
@@ -25,7 +24,9 @@ use Chatom\Members\Enums\MemberRole;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Internal\Enums\PositionSource;
+use Chatom\Realtime\Internal\DefaultChannelNamer;
 use Chatom\Schema\Internal\Data\PlannedStep;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\Console\MakeSpaceCommand;
 use Chatom\Storage\Enums\MediaKind;
 use Chatom\VoiceMessage\Data\VoiceMessageData;
@@ -258,14 +259,12 @@ final class IdentityExtractor
             $families[$family->wireKey] = ['type' => $family->type(), 'dataschema' => $family->dataschema()];
         }
 
-        $prefixes = [];
-        foreach ([LaravelEchoBroadcastDriver::class, RedisBroadcastDriver::class] as $driver) {
-            $class = new ReflectionClass($driver);
-            foreach (['CHANNEL_PREFIX' => 'channel', 'USER_PREFIX' => 'user'] as $constant => $kind) {
-                $value = $class->getConstant($constant);
-                $prefixes[$kind.':'.$value] = true;
-            }
-        }
+        // The prefixes live in the namer (P2.14): a one-character segment shows what the name starts with.
+        $namer = new DefaultChannelNamer;
+        $prefixes = [
+            'channel:'.substr($namer->channel(SpaceId::from('default'), 'x'), 0, -1) => true,
+            'user:'.substr($namer->user(ActorRef::of('t', 'x')), 0, -3) => true,
+        ];
 
         return [
             'wire_keys' => $families,

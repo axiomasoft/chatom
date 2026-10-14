@@ -122,6 +122,16 @@ it('keeps the cache keys of two tenants with the same space and channel apart, a
         ->and(TenantKey::from('a.b')->segment())->not->toContain('.');
 });
 
+it('keeps a tenant named central and a tenant with a colon apart from the central context and from each other', function (): void {
+    $online = static fn (): string => app(ScopeResolver::class)->actorKey('online', ActorRef::of('user', 'bot:1'));
+    $other = static fn (): string => app(ScopeResolver::class)->actorKey('online', ActorRef::of('bot', '1'));
+
+    $keys = [inTenant(null, $online), inTenant('central', $online), inTenant('acme', $other), inTenant('acme:user', $other), inTenant('acme', $online)];
+
+    expect(array_unique($keys))->toHaveCount(5)
+        ->and(inTenant(null, $online))->toBe('chatom:online:central:user:bot:1');
+});
+
 it('names the realtime channels of two tenants apart and keeps the central names frozen', function (): void {
     $names = static fn (): array => [
         app(ChannelNamer::class)->channel(SpaceId::from('default'), '1'),

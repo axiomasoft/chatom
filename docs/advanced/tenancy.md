@@ -24,11 +24,11 @@ Shared tables with a tenant column are not supported in 1.0: every core table wo
 `TenantContext::current()` returns a `Chatom\Spaces\Data\TenantKey`, or `null` outside a tenant. chatom uses it in four places and nowhere else:
 
 1. **Cache, lock and rate-limit keys** are `chatom:{namespace}:{tenant|central}:{digest}:{space}:…` (typing, slow mode, agent job uniqueness); an actor's online heartbeat is `chatom:online:{tenant|central}:{type}:{id}`. A key is never left without its tenant segment: outside a tenant it is `central`.
-2. **Realtime channel names** start with `chatom.tenant.{tenant}.` inside a tenant, for example `chatom.tenant.acme.chatom.channel.{id}`; outside one they are unchanged. The JS client builds the same names with `channelName(channelId, space, tenant)` and `userChannelName(actor, tenant)`.
+2. **Realtime channel names** start with `chatom.tenant.{tenant}.` inside a tenant, for example `chatom.tenant.acme.chatom.channel.{id}`; outside one they are unchanged. The JS client (`createChatomChat({ tenant })`) builds the same names with `channelName(channelId, space, tenant)` and `userChannelName(actor, tenant)`.
 3. **Queued chatom jobs** remember the tenant they were dispatched in and check it first in `handle()`, after your library has restored the tenant and before they read anything. A job that runs in another tenant, or without its tenant, fails with `TenantContextMismatchException` (`stale_scope`). Jobs carry ids, never models, so a worker can unserialize them without the tenant's database. Plugin jobs can do the same with the `Chatom\Spaces\Concerns\CapturesTenantContext` trait.
 4. **`chatom:about` and `chatom:doctor`** show the current tenant.
 
-A tenant key is opaque: never a model, a domain or a database name. A key outside `[A-Za-z0-9_:@-]` is written as `~` plus its unpadded base64url bytes in keys and channel names. `current()` must not initialize or switch tenancy and must not do I/O; chatom asks it again for every key, name and job, so nothing is kept from one tenant to the next.
+A tenant key is opaque: never a model, a domain or a database name. A key outside `[A-Za-z0-9_:@-]` is written as `~` plus its unpadded base64url bytes in keys and channel names; in cache keys a tenant that is itself `central` or holds a `:` is written that way too, so it never shares a key with another tenant or the central context. `current()` must not initialize or switch tenancy and must not do I/O; chatom asks it again for every key, name and job, so nothing is kept from one tenant to the next.
 
 The chatom configuration is the same for all tenants: definitions compile once per process. Maintenance commands (`chatom:relay`, `chatom:prune`, `chatom:repair`) work in the current context; run them per tenant with your library (for example `php artisan tenants:run chatom:relay`).
 
@@ -92,7 +92,7 @@ Then authorize the prefixed channels in `routes/channels.php`:
 use Illuminate\Support\Facades\Broadcast;
 
 Broadcast::channel('chatom.tenant.{tenant}.chatom.channel.{channelId}', function ($user, string $tenant, string $channelId) {
-    return tenant()?->getTenantKey() === $tenant && App\Chat\Membership::isActive($user, $channelId);
+    return $tenant === TenantKey::from((string) tenant()?->getTenantKey())->segment() && App\Chat\Membership::isActive($user, $channelId);
 });
 ```
 

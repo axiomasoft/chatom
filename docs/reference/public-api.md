@@ -2990,6 +2990,19 @@ Methods:
 - `abstract space(\Chatom\Spaces\Space $space): \Chatom\Spaces\Space`
 - `validate(array $spaces): void`
 
+### `Chatom\Spaces\Concerns\CapturesTenantContext` <Badge text="since 1.0" />
+
+trait
+
+Properties:
+
+- `?string $chatomTenant`
+
+Methods:
+
+- `protected captureTenantContext(): void`
+- `protected verifyTenantContext(): void`
+
 ### `Chatom\Spaces\Contracts\SpaceSelector` <Badge text="since 1.0" />
 
 interface
@@ -4456,19 +4469,6 @@ Methods:
 - `timestamps(\Illuminate\Database\Schema\Blueprint $table): void`
 - `unique(\Illuminate\Database\Schema\Blueprint $table, array $columns, string $suffix): void`
 - `wrapTable(string $logical): string`
-
-### `Chatom\Spaces\Concerns\CapturesTenantContext` <Badge text="since 1.0" />
-
-trait
-
-Properties:
-
-- `?string $chatomTenant`
-
-Methods:
-
-- `protected captureTenantContext(): void`
-- `protected verifyTenantContext(): void`
 
 ### `Chatom\Spaces\Contracts\SpaceDefinitions` <Badge text="since 1.0" />
 

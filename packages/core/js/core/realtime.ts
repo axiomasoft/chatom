@@ -42,8 +42,9 @@ export function bindChannelRealtime(
   channelId: ChannelId,
   onNotice?: (event: string, payload: unknown) => void,
   space?: string,
+  tenant?: string,
 ): Unsubscribe {
-  return transport.subscribe(channelName(channelId, space), (event, payload) => {
+  return transport.subscribe(channelName(channelId, space, tenant), (event, payload) => {
     applyEvent(store, channelId, event, payload, onNotice);
   });
 }

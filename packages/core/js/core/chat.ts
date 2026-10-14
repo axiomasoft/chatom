@@ -73,6 +73,8 @@ export interface ChatomChatOptions {
   userId?: UserId;
   /** Default space threaded into every REST call and into the realtime channel names. */
   space?: string;
+  /** Tenant of the host (the server's `TenantContext`): realtime channel names start with `chatom.tenant.{tenant}.` inside it. */
+  tenant?: string;
   /** Reconnect backoff configuration. */
   backoff?: BackoffOptions;
   /** Pre-seeded store (tests / SSR hydration). */
@@ -110,6 +112,7 @@ export class ChatomChat {
 
   private readonly onNotice: ChatomChatOptions["onNotice"];
   private readonly space: string | undefined;
+  private readonly tenant: string | undefined;
   private readonly pageSize: number;
   private readonly generateId: ClientMessageIdFactory | undefined;
   private readonly backoff: BackoffScheduler;
@@ -133,6 +136,7 @@ export class ChatomChat {
     this.store = options.store ?? new ChatomStore();
     this.transport = options.transport ?? new NullTransport();
     this.space = options.space;
+    this.tenant = options.tenant;
     this.pageSize = options.pageSize ?? 50;
     this.generateId = options.generateId;
     this.userId = options.userId;
@@ -203,6 +207,11 @@ export class ChatomChat {
   }
 
   /** @internal */
+  get effectiveTenant(): string | undefined {
+    return this.tenant;
+  }
+
+  /** @internal */
   get effectivePageSize(): number {
     return this.pageSize;
   }
@@ -229,7 +238,7 @@ export class ChatomChat {
     this.channelSubs.set(
       channelId,
       this.transport.subscribe(
-        channelName(channelId, this.space),
+        channelName(channelId, this.space, this.tenant),
         (event, payload) => {
           const buffer = this.recoveryBuffers.get(channelId);
           if (buffer) {
@@ -612,7 +621,7 @@ export class ChannelHandle {
 
   /** The presence channel name this channel's typing events arrive on. */
   presenceChannel(): string {
-    return channelName(this.id, this.chat.effectiveSpace);
+    return channelName(this.id, this.chat.effectiveSpace, this.chat.effectiveTenant);
   }
 
   private spaceOpts(): { space?: string } {
