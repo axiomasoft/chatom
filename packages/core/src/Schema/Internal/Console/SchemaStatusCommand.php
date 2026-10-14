@@ -25,7 +25,7 @@ final class SchemaStatusCommand extends Command
     public function handle(CompiledSchema $schema, SchemaStatus $status, SchemaStepRunner $runner, MigrationJournal $journal): int
     {
         $space = $this->option('space');
-        $rows = $status->rows($schema, $journal->ran(), $journal->files(), is_string($space) ? $space : null);
+        $rows = $status->rows($schema, $journal->ran(), $journal->files(), is_string($space) ? $space : null, $this->offeredSpaces());
 
         foreach ($rows as $i => $row) {
             $target = $schema->space($row['space']);
@@ -56,5 +56,13 @@ final class SchemaStatusCommand extends Command
         $bad = array_filter($rows, static fn (array $row): bool => ! in_array($row['state'], ['applied', 'pending', 'installed-inactive'], true));
 
         return $bad === [] ? self::SUCCESS : self::FAILURE;
+    }
+
+    /** @return list<string> spaces named by inactive modules (module providers register them under this key) */
+    private function offeredSpaces(): array
+    {
+        $spaces = $this->laravel->bound('chatom.modules.offered-spaces') ? $this->laravel->make('chatom.modules.offered-spaces') : [];
+
+        return is_array($spaces) ? array_values(array_filter($spaces, is_string(...))) : [];
     }
 }

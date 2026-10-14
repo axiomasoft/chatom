@@ -306,10 +306,14 @@ it('keeps the populated installation of the module through the relocation', func
     relocationFakes();
     $off = relocationInstallCommands();
     $notApplied = array_filter($off['states'], static fn (string $state): bool => $state !== 'applied');
+    // A module that declares a space of its own (forum): every journal row of that space, whichever component wrote it.
+    $pattern = $owner === 'forum'
+        ? '/^\d{4}_\d{2}_\d{2}_\d{6}_chatom_forum_[a-z0-9_]+$/'
+        : '/^\d{4}_\d{2}_\d{2}_\d{6}_chatom_[a-z0-9_]+_'.$component.'_[a-z0-9_]+$/';
     $owned = array_filter(array_keys($off['states']), static fn (string $migration): bool => $component !== null
-        && preg_match('/^\d{4}_\d{2}_\d{2}_\d{6}_chatom_[a-z0-9_]+_'.$component.'_[a-z0-9_]+$/', $migration) === 1);
+        && preg_match($pattern, $migration) === 1);
 
-    // Exactly the steps of the module's component are installed-inactive; its rows and ledger stay as they were.
+    // Exactly the steps of the module's component (forum: of its space) are installed-inactive; its rows and ledger stay as they were.
     expect($off['journal'])->toBe(0)
         ->and($installation->snapshot())->toBe($populated)
         ->and(array_keys($notApplied))->toEqualCanonicalizing(array_values($owned))

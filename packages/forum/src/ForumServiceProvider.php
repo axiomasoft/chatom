@@ -31,11 +31,19 @@ final class ForumServiceProvider extends ServiceProvider
     /** Whether `chatom.modules` lists this module; an inactive module registers and boots nothing. */
     private bool $active = false;
 
+    /** Container key chatom:schema:status reads: spaces of inactive modules (their journal rows are installed-inactive, D13). */
+    private const string OFFERED_SPACES = 'chatom.modules.offered-spaces';
+
     public function register(): void
     {
         $this->active = Plugins::module($this->app, ForumPlugin::class);
 
         if (! $this->active) {
+            // The space keeps its journal rows while the module is off (installed-inactive, D13).
+            $space = $this->app->make('config')->get('chatom-forum.space', 'forum');
+            $offered = $this->app->bound(self::OFFERED_SPACES) ? $this->app->make(self::OFFERED_SPACES) : [];
+            $this->app->instance(self::OFFERED_SPACES, [...(is_array($offered) ? $offered : []), is_string($space) && $space !== '' ? $space : 'forum']);
+
             return;
         }
 
