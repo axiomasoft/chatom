@@ -28,6 +28,10 @@ final class PollServiceProvider extends ServiceProvider
     {
         $this->active = Plugins::module($this->app, PollPlugin::class);
 
+        if (! $this->active) {
+            return;
+        }
+
     }
 
     public function boot(): void
