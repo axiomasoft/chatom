@@ -20,6 +20,7 @@ and the checks in `tests/Arch/ZonesMapTest.php`. Do not copy it into shell or YA
 | `feature` | | `tests/Feature` |
 | `integration` | | `tests/Integration` (top-level files, Http, Contracts, Pipelines, Repair, Realtime, Configuration, Forum) |
 | `schema` | | `tests/Integration/Schema` |
+| `relocation` | | `tests/Integration/Relocation` |
 | `security` | | `tests/Integration/Security` |
 | `bench` | `bench` | `tests/Unit/Bench`, `tests/Integration/Bench` |
 | `quality` | `scripts`, `tools`, `.github`, lint configuration | `tests/Unit/Quality` |

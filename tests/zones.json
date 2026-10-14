@@ -194,6 +194,24 @@
                 "webhooks"
             ]
         },
+        "relocation": {
+            "src": [],
+            "tests": [
+                "tests/Integration/Relocation"
+            ],
+            "uses": [
+                "core",
+                "testkit",
+                "attachments",
+                "broadcasting",
+                "forum",
+                "poll",
+                "presence",
+                "search",
+                "voice-message",
+                "webhooks"
+            ]
+        },
         "security": {
             "src": [],
             "tests": [
