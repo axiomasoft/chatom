@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Rector\CodeQuality\Rector\ClassMethod\LocallyCalledStaticMethodToNonStaticRector;
+use Rector\CodeQuality\Rector\Concat\DirnameDirConcatStringToDirectStringPathRector;
 use Rector\Config\RectorConfig;
 use Rector\Php81\Rector\Property\ReadOnlyPropertyRector;
 use Rector\Php82\Rector\Class_\ReadOnlyClassRector;
@@ -40,6 +41,8 @@ return RectorConfig::configure()
         NumericReturnTypeFromStrictReturnsRector::class => [
             __DIR__.'/packages/core/src/Spaces/Models/Concerns/ResolvesConfiguredModel.php',
         ],
+        // PluginManifest::resourceRoot rejects '..' segments: `dirname(__DIR__).'/resources'` must not become `__DIR__.'/../resources'`.
+        DirnameDirConcatStringToDirectStringPathRector::class,
         ReadOnlyClassRector::class,
         ReadOnlyPropertyRector::class,
         ReadOnlyAnonymousClassRector::class,
