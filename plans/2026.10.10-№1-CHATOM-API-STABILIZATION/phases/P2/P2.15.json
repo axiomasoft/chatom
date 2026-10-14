@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P2.15",
   "title": "Tenancy-neutral швы: TenantContext, TenantKey, SpaceSelector, tenant в cache keys/каналах/jobs (T15, D15, O2.8)",
-  "status": "todo",
+  "status": "in_progress",
   "summary": "Хост привязывает свою tenancy библиотеку через `chatom.tenancy.context` (class-string `TenantContext`, default `NullTenantContext`) и выбор space через `chatom.http.space_selector` (`SpaceSelector`, default `InputSpaceSelector`). Core использует tenant ровно в четырёх местах: cache/lock/rate-limit keys, DefaultChannelNamer префикс, захват в chatom jobs (fail closed `TenantContextMismatchException`), doctor/about.",
   "why": "O2.8, D15, brief M4/B15. Риск: утечка между tenants в queue worker A→B→A, общий cache key при одинаковых space/channel id в разных tenant БД, fallback на default space при неизвестном selector id, десериализация space-моделей без tenant БД.",
   "scope": {
@@ -217,6 +217,14 @@
     "need": "none",
     "status": "not_needed"
   },
-  "result": null,
-  "updated_at": "2026-10-13T06:56:09Z"
+  "result": {
+    "started_at": "2026-10-14T05:07:35Z",
+    "executor": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "session": "02e79aaa-9ee8-49df-a32f-75e58d618789"
+    }
+  },
+  "updated_at": "2026-10-14T05:07:35Z"
 }
