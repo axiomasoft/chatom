@@ -31,8 +31,10 @@ use PhpParser\ParserFactory;
  * the place that decides. The status that withholds a message is read only by MessageVisibility and the moderation
  * writes that set it, and a moderator decision bypassing forViewer() (decided()) only on locked rows.
  *
- * The gate is syntactic: it does not see a relation read as a property (`$pin->message`), raw SQL, or a lookup through
- * a property of another name. Those are covered by the differential matrix (VisibilityMatrixTest) on every route.
+ * The gate is syntactic, and closes the three ways round the predicate that a call-shaped scan misses (C10): a relation
+ * read as a property of another value (`$pin->message`), raw SQL naming a messages table (`whereRaw`, `DB::select`...),
+ * and a lookup through a property of another name whose declared type is a message repository or contract. The
+ * differential matrix (VisibilityMatrixTest) still covers every route end to end.
  */
 const MESSAGE_MODEL_CLASSES = [
     'Chatom\\Messages\\Models\\Message',
@@ -42,6 +44,9 @@ const MESSAGE_MODEL_CLASSES = [
 
 const MESSAGE_RELATIONS = ['message', 'messages', 'replyTo'];
 
+/** Relations that are not also plain collection names on unrelated values; read as a property of another value they load a message. */
+const MESSAGE_RELATION_PROPERTIES = ['message', 'replyTo'];
+
 /**
  * Point lookups of messages through a repository or contract held in a property of these names (MessageRepository,
  * MessageLookup, Messages, MessageBatchReader): the row comes back whatever its status, so the calling method decides
@@ -49,6 +54,20 @@ const MESSAGE_RELATIONS = ['message', 'messages', 'replyTo'];
  */
 const MESSAGE_LOOKUP_PROPERTIES = ['messages', 'messageViews', 'batch'];
 const MESSAGE_LOOKUP_METHODS = ['find', 'findWithTrashed', 'findByClientMessageId', 'findMany'];
+
+/** A property of one of these types is a message lookup whatever it is called. */
+const MESSAGE_LOOKUP_TYPES = [
+    'Chatom\\Messages\\Internal\\Contracts\\MessageRepository',
+    'Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository',
+    'Chatom\\Messages\\Internal\\Persistence\\MessageBatchReader',
+    'Chatom\\Messages\\Contracts\\MessageLookup',
+];
+
+/** The query-builder and connection methods that take a SQL string. */
+const RAW_SQL_METHODS = [
+    'raw', 'selectRaw', 'whereRaw', 'orWhereRaw', 'havingRaw', 'orHavingRaw', 'orderByRaw', 'groupByRaw', 'fromRaw', 'joinRaw',
+    'statement', 'select', 'selectOne', 'scalar', 'insert', 'update', 'delete', 'unprepared', 'affectingStatement', 'cursor',
+];
 
 /** Gates that apply MessageVisibility to the row they are handed. */
 const MESSAGE_VISIBILITY_GATES = ['visibleMessageOrFail', 'lockShownPost'];
@@ -64,6 +83,7 @@ function messageVisibilityScan(array $paths): array
     $parser = (new ParserFactory)->createForNewestSupportedVersion();
     $finder = new NodeFinder;
     $methods = [];
+    $relationModels = messageVisibilityRelationModels($paths);
 
     foreach ($paths as $path) {
         $traverser = new NodeTraverser(new NameResolver);
@@ -78,12 +98,14 @@ function messageVisibilityScan(array $paths): array
             $calls = [];
             $touches = [];
             $narrows = [];
+            $propertyTypes = messageVisibilityPropertyTypes($class);
+            $lookups = [...MESSAGE_LOOKUP_PROPERTIES, ...messageVisibilityTypedLookupProperties($propertyTypes)];
 
             foreach ($class->getMethods() as $method) {
                 $name = $method->name->toString();
                 $own[$name] = $method;
                 $calls[$name] = messageVisibilitySelfCalls($method, $finder);
-                $touches[$name] = messageVisibilityTouches($method, $finder);
+                $touches[$name] = messageVisibilityTouches($method, $finder, $relationModels, $propertyTypes);
                 $narrows[$name] = messageVisibilityNarrows($method, $finder);
             }
 
@@ -114,7 +136,7 @@ function messageVisibilityScan(array $paths): array
                 $key = $class->namespacedName->toString().'::'.$name;
                 $status = messageVisibilityReadsStatus($method, $finder);
                 $decided = messageVisibilityCallsDecided($method, $finder);
-                $looksUp = messageVisibilityLooksUp($method, $finder);
+                $looksUp = messageVisibilityLooksUp($method, $finder, $lookups);
 
                 if (! $touches[$name] && ! $status && ! $decided && ! $looksUp) {
                     continue;
@@ -138,8 +160,36 @@ function messageVisibilityScan(array $paths): array
     return $methods;
 }
 
-function messageVisibilityTouches(ClassMethod $method, NodeFinder $finder): bool
+/**
+ * @param  array<string, list<string>>  $relationModels  relation name => the classes that define it
+ * @param  array<string, list<string>>  $typedProperties  property name => its declared class types
+ */
+function messageVisibilityTouches(ClassMethod $method, NodeFinder $finder, array $relationModels = [], array $typedProperties = []): bool
 {
+    // A relation read as a property (`$pin->message`) loads the message row unnarrowed. The receiver is known by its
+    // declared type: a parameter (or typed property of the class) whose class defines that relation.
+    $receivers = messageVisibilityReceivers($method, $finder, $typedProperties);
+
+    foreach ($finder->find($method->stmts ?? [], static fn (Node $node): bool => $node instanceof Node\Expr\PropertyFetch || $node instanceof Node\Expr\NullsafePropertyFetch) as $fetch) {
+        if (! $fetch->name instanceof Node\Identifier) {
+            continue;
+        }
+
+        $relation = $fetch->name->toString();
+        $holder = match (true) {
+            $fetch->var instanceof Variable && is_string($fetch->var->name) => $receivers['variables'][$fetch->var->name] ?? [],
+            ($fetch->var instanceof Node\Expr\PropertyFetch || $fetch->var instanceof Node\Expr\NullsafePropertyFetch) && $fetch->var->var instanceof Variable && $fetch->var->var->name === 'this'
+                && $fetch->var->name instanceof Node\Identifier => $receivers['properties'][$fetch->var->name->toString()] ?? [],
+            default => [],
+        };
+
+        foreach ($holder as $type) {
+            if (in_array($type, $relationModels[$relation] ?? [], true)) {
+                return true;
+            }
+        }
+    }
+
     foreach ($finder->findInstanceOf($method->stmts ?? [], CallLike::class) as $node) {
         if ($node instanceof New_ && $node->class instanceof Name && in_array($node->class->toString(), MESSAGE_MODEL_CLASSES, true)) {
             return true;
@@ -164,6 +214,10 @@ function messageVisibilityTouches(ClassMethod $method, NodeFinder $finder): bool
         }
 
         foreach ($node->getArgs() as $argument) {
+            if (in_array($called, RAW_SQL_METHODS, true) && messageVisibilityNamesMessagesTable($argument->value)) {
+                return true;
+            }
+
             if (! $argument->value instanceof String_) {
                 continue;
             }
@@ -181,13 +235,133 @@ function messageVisibilityTouches(ClassMethod $method, NodeFinder $finder): bool
     return false;
 }
 
-/** Whether $method looks a message up by id through a property holding a message repository or contract. */
-function messageVisibilityLooksUp(ClassMethod $method, NodeFinder $finder): bool
+/** Whether a SQL string literal (or the literal parts of an interpolated or concatenated one) names a messages table. */
+function messageVisibilityNamesMessagesTable(Node $value): bool
+{
+    $literal = match (true) {
+        $value instanceof String_ => $value->value,
+        $value instanceof Node\Scalar\InterpolatedString => implode(' ', array_map(static fn (Node $part): string => $part instanceof Node\InterpolatedStringPart ? $part->value : ' ', $value->parts)),
+        $value instanceof Node\Expr\BinaryOp\Concat => messageVisibilityNamesMessagesTable($value->left) || messageVisibilityNamesMessagesTable($value->right) ? 'messages' : '',
+        default => '',
+    };
+
+    return preg_match('/messages\b/i', $literal) === 1;
+}
+
+/** @return list<string> the class names a declared type names (nullable and union members included) */
+function messageVisibilityTypeNames(?Node $type): array
+{
+    $types = $type instanceof Node\NullableType ? [$type->type] : ($type instanceof Node\UnionType || $type instanceof Node\IntersectionType ? $type->types : [$type]);
+
+    return array_values(array_map(
+        static fn (Name $name): string => $name->toString(),
+        array_filter($types, static fn (?Node $candidate): bool => $candidate instanceof Name),
+    ));
+}
+
+/**
+ * The declared class types of the parameters of $method (closures inside it included) by variable name, and of the
+ * typed properties of its class by property name.
+ *
+ * @param  array<string, list<string>>  $typedProperties
+ * @return array{variables: array<string, list<string>>, properties: array<string, list<string>>}
+ */
+function messageVisibilityReceivers(ClassMethod $method, NodeFinder $finder, array $typedProperties): array
+{
+    $variables = [];
+
+    foreach ([...$method->params, ...$finder->findInstanceOf($method->stmts ?? [], Node\Param::class)] as $param) {
+        if ($param->var instanceof Variable && is_string($param->var->name)) {
+            $variables[$param->var->name] = [...($variables[$param->var->name] ?? []), ...messageVisibilityTypeNames($param->type)];
+        }
+    }
+
+    return ['variables' => $variables, 'properties' => $typedProperties];
+}
+
+/**
+ * The relations to a message that models define (`message()`, `replyTo()` returning an Eloquent relation), by relation
+ * name, with the classes that define each.
+ *
+ * @param  list<string>  $paths
+ * @return array<string, list<string>>
+ */
+function messageVisibilityRelationModels(array $paths): array
+{
+    $parser = (new ParserFactory)->createForNewestSupportedVersion();
+    $finder = new NodeFinder;
+    $models = [];
+
+    foreach ($paths as $path) {
+        $tree = (new NodeTraverser(new NameResolver))->traverse($parser->parse((string) file_get_contents($path)) ?? []);
+
+        foreach ($finder->findInstanceOf($tree, ClassLike::class) as $class) {
+            if (! $class->namespacedName instanceof Name) {
+                continue;
+            }
+
+            foreach ($class->getMethods() as $method) {
+                $returns = array_map(static fn (string $name): string => substr(strrchr('\\'.$name, '\\') ?: '', 1), messageVisibilityTypeNames($method->returnType));
+
+                if (in_array($method->name->toString(), MESSAGE_RELATION_PROPERTIES, true) && array_intersect($returns, ['BelongsTo', 'HasOne', 'HasMany', 'MorphTo', 'MorphOne', 'MorphMany']) !== []) {
+                    $models[$method->name->toString()][] = $class->namespacedName->toString();
+                }
+            }
+        }
+    }
+
+    return $models;
+}
+
+/**
+ * The declared class types of the properties of $class by name (constructor-promoted or not).
+ *
+ * @return array<string, list<string>>
+ */
+function messageVisibilityPropertyTypes(ClassLike $class): array
+{
+    $types = [];
+
+    foreach ($class->getMethods() as $method) {
+        foreach ($method->params as $param) {
+            if ($param->flags !== 0 && $param->var instanceof Variable && is_string($param->var->name)) {
+                $types[$param->var->name] = messageVisibilityTypeNames($param->type);
+            }
+        }
+    }
+
+    foreach ($class->getProperties() as $property) {
+        foreach ($property->props as $item) {
+            $types[$item->name->toString()] = messageVisibilityTypeNames($property->type);
+        }
+    }
+
+    return $types;
+}
+
+/**
+ * The properties of a class declared with a message repository or contract type: a lookup through them is a lookup
+ * whatever the property is called.
+ *
+ * @param  array<string, list<string>>  $propertyTypes
+ * @return list<string>
+ */
+function messageVisibilityTypedLookupProperties(array $propertyTypes): array
+{
+    return array_keys(array_filter($propertyTypes, static fn (array $names): bool => array_intersect($names, MESSAGE_LOOKUP_TYPES) !== []));
+}
+
+/**
+ * Whether $method looks a message up by id through a property holding a message repository or contract.
+ *
+ * @param  list<string>  $properties
+ */
+function messageVisibilityLooksUp(ClassMethod $method, NodeFinder $finder, array $properties = MESSAGE_LOOKUP_PROPERTIES): bool
 {
     foreach ($finder->findInstanceOf($method->stmts ?? [], MethodCall::class) as $call) {
         if ($call->name instanceof Node\Identifier && in_array($call->name->toString(), MESSAGE_LOOKUP_METHODS, true)
             && $call->var instanceof Node\Expr\PropertyFetch && $call->var->var instanceof Variable && $call->var->var->name === 'this'
-            && $call->var->name instanceof Node\Identifier && in_array($call->var->name->toString(), MESSAGE_LOOKUP_PROPERTIES, true)) {
+            && $call->var->name instanceof Node\Identifier && in_array($call->var->name->toString(), $properties, true)) {
             return true;
         }
     }
@@ -347,4 +521,29 @@ it('detects an unnarrowed read, an ungated lookup, a status decision and a stale
     ])
         ->and($scan["{$class}::narrowed"]['narrowed'])->toBeTrue()
         ->and($scan["{$class}::gated"]['narrowed'])->toBeTrue();
+});
+
+it('detects a relation read as a property, raw SQL on a messages table and a lookup through another name', function (): void {
+    $path = __DIR__.'/fixtures/message-visibility/SyntacticBypasses.php';
+    $scan = messageVisibilityScan([$path, dirname(__DIR__, 2).'/packages/core/src/Pins/Models/Pin.php']);
+    $class = 'Chatom\\Tests\\Arch\\Fixtures\\MessageVisibility\\SyntacticBypasses';
+    $none = ['reads' => [], 'status' => [], 'decided' => [], 'lookups' => []];
+
+    $violations = array_values(array_filter(
+        messageVisibilityViolations($scan, $none),
+        static fn (string $line): bool => str_starts_with($line, $class),
+    ));
+
+    expect($violations)->toBe([
+        "{$class}::lookupThroughAnotherName ({$path}:53) looks a message up without MessageVisibility",
+        "{$class}::rawInterpolated ({$path}:48) reads a messages table without MessageVisibility",
+        "{$class}::rawStatement ({$path}:43) reads a messages table without MessageVisibility",
+        "{$class}::rawWhere ({$path}:38) reads a messages table without MessageVisibility",
+        "{$class}::relationProperty ({$path}:23) reads a messages table without MessageVisibility",
+        "{$class}::relationPropertyInClosure ({$path}:28) reads a messages table without MessageVisibility",
+        "{$class}::relationPropertyOfTypedProperty ({$path}:33) reads a messages table without MessageVisibility",
+    ])
+        ->and(array_keys($scan))->not->toContain("{$class}::plainProperty")
+        ->and(array_keys($scan))->not->toContain("{$class}::rawWithoutMessages")
+        ->and(array_keys($scan))->not->toContain("{$class}::propertyOfAnotherType");
 });

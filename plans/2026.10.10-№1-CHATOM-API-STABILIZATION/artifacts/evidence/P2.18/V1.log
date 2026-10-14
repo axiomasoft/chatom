@@ -1,0 +1,34 @@
+
+   PASS  Tests\Integration\StatefulExtensionStorageTest
+  ✓ it passes a render-only node through with its own node data and mer… 1.05s  
+  ✓ it keeps exactly one child row across an idempotent re-send (same c… 0.78s  
+  ✓ it emits the ExtensionResource shape in the message API nodes[]      0.80s  
+  ✓ it writes the child row to the prefixed space table and resolves it… 1.03s  
+  ✓ it writes no child row for a render-only attachment image node       0.77s  
+  ✓ it refuses a class name as the stored source type (D17) and writes…  0.77s  
+  ✓ it refuses a class name as the stored source type (D17) and writes…  0.77s  
+  ✓ it refuses a class name as the stored source type (D17) and writes…  0.76s  
+  ✓ it refuses a class name as the stored source type (D17) and writes…  0.77s  
+  ✓ it refuses a class name as the stored source type (D17) and writes…  0.77s  
+  ✓ it writes one row per distinct instanceId carried by the document    0.77s  
+  ✓ it maps the reference policy onto the persisted child columns with…  0.77s  
+  ✓ it maps the reference policy onto the persisted child columns with…  0.78s  
+  ✓ it maps the reference policy onto the persisted child columns with…  0.77s  
+  ✓ it writes exactly one child row keyed by the node instanceId, messa… 0.77s  
+  ✓ it lists the stored class names in chatom:doctor without rewriting…  0.86s  
+  ✓ it batch-resolves a message list with one child-row query per state… 0.80s  
+  ✓ it reads a stored class name as it is, keeps it on an unchanged edi… 0.77s  
+  ✓ it surfaces the live child-row state in nodes[], overriding the nod… 0.77s  
+  ✓ it writes no child row for a render-only inline link-card node       0.76s  
+  ✓ it resolves nodes[] space-scoped from the message when no batch is…  0.77s  
+  ✓ it accepts a morph alias and ignores the source of a snapshot node   0.82s  
+
+   PASS  Tests\Arch\MessageVisibilityTest
+  ✓ it detects an unnarrowed read, an ungated lookup, a status decision… 0.05s  
+  ✓ it detects a relation read as a property, raw SQL on a messages tab… 0.02s  
+  ✓ it reads every messages table through MessageVisibility or an expla… 7.88s  
+
+  Tests:    25 passed (95 assertions)
+  Duration: 25.85s
+  Random Order Seed: 1791961997
+

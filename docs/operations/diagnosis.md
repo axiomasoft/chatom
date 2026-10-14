@@ -22,7 +22,7 @@ php artisan chatom:doctor --format=json --space=default
 - **No secrets.** Signing secrets, URL credentials, message bodies and row ids are never printed.
 
 Findings are grouped in slices: `DOC-CONFIG`, `DOC-CONNECT`, `DOC-SCHEMA`, `DOC-INDEX`, `DOC-BACKLOG`,
-`DOC-DRIFT` and `DOC-WORKER`. Doctor reports drift but does not repair it; see [Recovery](/operations/recovery).
+`DOC-DRIFT`, `DOC-STORED` and `DOC-WORKER`. Doctor reports drift but does not repair it; see [Recovery](/operations/recovery).
 
 ::: info SQLite
 SQLite does not expose full column, index and foreign key definitions, so on SQLite doctor reports each of

@@ -5385,6 +5385,13 @@
                             },
                             "source": {
                                 "additionalProperties": true,
+                                "properties": {
+                                    "type": {
+                                        "description": "Morph alias of the consumer model, never a class name",
+                                        "pattern": "^[a-z][a-z0-9_.:-]{0,63}$",
+                                        "type": "string"
+                                    }
+                                },
                                 "type": "object"
                             },
                             "version": {

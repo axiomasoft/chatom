@@ -231,6 +231,12 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   stays an explicit `--id` list with that digest and `--scan --apply` is refused. New optional rebuilder capability
   `Repair\Contracts\EnumeratesProjectionTargets::scan(Space, RepairScope, int, ?string): Repair\Data\ScanPage` (`PRJ-THREAD-ROOT` implements
   it); a rebuilder without it answers the new error code `repair_scan_unsupported`.
+- **core:** **Breaking:** the stored source pointer of an extension node is a morph alias. `ExtensionChildWriter` (nodes with the `reference` or `both` policy) and
+  the `extension-node` schema accept only `source.type` matching `^[a-z][a-z0-9_.:-]{0,63}$`; a class name is refused with `validation_failed` and nothing is
+  written. Rows stored with a class name keep reading, an edit that carries the stored value unchanged is accepted, they are never rewritten, and
+  `chatom:doctor` counts them in the new `DOC-STORED` slice (`DOC-STORED-001`). The architecture gate for `MessageVisibility` now also catches a relation read as a
+  property (`$pin->message`), raw SQL on a messages table and a lookup through a property of another name; the testkit gets a green `HandlerContractTestCase`
+  fixture for a refusal in a channel the caller can view (403).
 
 ### Security
 

@@ -6,10 +6,12 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Diagnostics\Internal\Services\DoctorReportBuilder;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Data\ResolvedExtension;
 use Chatom\Documents\Enums\NodeStorage;
 use Chatom\Documents\Enums\ReferencePolicy;
+use Chatom\Documents\Internal\Services\ExtensionChildWriter;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -35,6 +37,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Drives the STATEFUL extension tier end-to-end
@@ -454,7 +457,7 @@ it('maps the reference policy onto the persisted child columns', function (strin
                 'version' => 1,
                 'fallbackText' => '[policy]',
                 'data' => ['label' => 'Poll', 'count' => 4],
-                'source' => ['type' => 'App\\Models\\Poll', 'id' => '99'],
+                'source' => ['type' => 'poll', 'id' => '99'],
             ]],
         ],
     ]);
@@ -475,10 +478,117 @@ it('maps the reference policy onto the persisted child columns', function (strin
     // snapshot — only data, no source pointer
     'snapshot' => ['snapshot', ['label' => 'Poll', 'count' => 4], null, null],
     // reference — source pointer only, data empty
-    'reference' => ['reference', [], 'App\\Models\\Poll', '99'],
+    'reference' => ['reference', [], 'poll', '99'],
     // both — snapshot data AND source pointer
-    'both' => ['both', ['label' => 'Poll', 'count' => 4], 'App\\Models\\Poll', '99'],
+    'both' => ['both', ['label' => 'Poll', 'count' => 4], 'poll', '99'],
 ]);
+
+/** A document whose single node of the reference policy carries the given source type. */
+function sourcedDocument(string $policy, string $type, string $instanceId = 'src-1'): MessageDocument
+{
+    registerPolicyKind(slug: "test.policy-{$policy}", policy: $policy);
+
+    return MessageDocument::fromArray([
+        'type' => 'doc',
+        'content' => [
+            ['type' => 'extension', 'attrs' => [
+                'ext' => "test.policy-{$policy}",
+                'instanceId' => $instanceId,
+                'version' => 1,
+                'fallbackText' => '[policy]',
+                'data' => ['label' => 'Poll', 'count' => 4],
+                'source' => ['type' => $type, 'id' => '99'],
+            ]],
+        ],
+    ]);
+}
+
+it('refuses a class name as the stored source type (D17) and writes nothing', function (string $policy, string $type): void {
+    $sender = statefulSender();
+    $channel = statefulChannel($sender);
+
+    expect(fn () => statefulService()->send(new SendMessageInput(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: '',
+        content: sourcedDocument($policy, $type),
+    )))->toThrow(ValidationException::class);
+
+    expect(CounterExtension::query()->count())->toBe(0);
+})->with([
+    'reference fqcn' => ['reference', 'App\\Models\\Poll'],
+    'both fqcn' => ['both', 'App\\Models\\Poll'],
+    'both uppercase' => ['both', 'Poll'],
+    'both leading digit' => ['both', '1poll'],
+    'both too long' => ['both', 'a'.str_repeat('b', 64)],
+]);
+
+it('accepts a morph alias and ignores the source of a snapshot node', function (): void {
+    $sender = statefulSender();
+    $channel = statefulChannel($sender);
+
+    foreach (['poll', 'forum.topic', 'acme:poll_2-x'] as $index => $alias) {
+        statefulService()->send(new SendMessageInput(
+            channelId: (string) $channel->getKey(),
+            sender: $sender,
+            body: '',
+            content: sourcedDocument('both', $alias, "alias-{$index}"),
+        ));
+    }
+    statefulService()->send(new SendMessageInput(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: '',
+        content: sourcedDocument('snapshot', 'App\\Models\\Poll', 'snap-1'),
+    ));
+
+    expect(CounterExtension::query()->orderBy('instance_id')->pluck('source_type', 'instance_id')->all())
+        ->toBe(['alias-0' => 'poll', 'alias-1' => 'forum.topic', 'alias-2' => 'acme:poll_2-x', 'snap-1' => null]);
+});
+
+it('reads a stored class name as it is, keeps it on an unchanged edit and refuses a new one', function (): void {
+    $sender = statefulSender();
+    $channel = statefulChannel($sender);
+    $message = statefulService()->send(new SendMessageInput(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: '',
+        content: sourcedDocument('both', 'poll'),
+    ));
+    CounterExtension::query()->where('instance_id', 'src-1')->update(['source_type' => 'App\\Models\\Poll']);
+    $writer = app(ExtensionChildWriter::class);
+
+    $writer->persist(sourcedDocument('both', 'App\\Models\\Poll'), (string) $message->getKey(), 'default');
+
+    expect(CounterExtension::query()->where('instance_id', 'src-1')->value('source_type'))->toBe('App\\Models\\Poll')
+        ->and(fn () => $writer->persist(sourcedDocument('both', 'App\\Models\\Other'), (string) $message->getKey(), 'default'))
+        ->toThrow(ValidationException::class);
+
+    $writer->persist(sourcedDocument('both', 'poll'), (string) $message->getKey(), 'default');
+
+    expect(CounterExtension::query()->where('instance_id', 'src-1')->value('source_type'))->toBe('poll');
+});
+
+it('lists the stored class names in chatom:doctor without rewriting them', function (): void {
+    $sender = statefulSender();
+    $channel = statefulChannel($sender);
+    statefulService()->send(new SendMessageInput(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: '',
+        content: sourcedDocument('both', 'poll'),
+    ));
+
+    $clean = app(DoctorReportBuilder::class)->build('default');
+    CounterExtension::query()->where('instance_id', 'src-1')->update(['source_type' => 'App\\Models\\Poll']);
+    $legacy = app(DoctorReportBuilder::class)->build('default');
+
+    expect($clean->slices['DOC-STORED'])->toBe(['legacy_source_types' => 0, 'status' => 'ok'])
+        ->and(array_column($clean->findings, 'code'))->not->toContain('DOC-STORED-001')
+        ->and($legacy->slices['DOC-STORED'])->toBe(['legacy_source_types' => 1, 'status' => 'legacy'])
+        ->and(array_column($legacy->findings, 'code'))->toContain('DOC-STORED-001')
+        ->and(CounterExtension::query()->where('instance_id', 'src-1')->value('source_type'))->toBe('App\\Models\\Poll');
+});
 
 /**
  * Register a temporary stateful kind sharing test.counter's child model/table but

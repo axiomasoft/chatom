@@ -56,7 +56,7 @@ Everything beyond text, mentions, links and emoji is an **extension node**: a no
 | `version` | The version of the node's `data` shape the node was written with. |
 | `fallbackText` | Required, non-empty. The text shown where the node cannot be rendered, and the node's part of the plain-text projection. |
 | `data` | The payload. A plugin validates it at the write boundary. |
-| `source` | Optional object that points at the consumer's source object (see `reference` below). |
+| `source` | Optional object `{ type, id }` that points at the consumer's source object (see `reference` below). `type` is a morph alias of the model (`^[a-z][a-z0-9_.:-]{0,63}$`), never a class name: a node whose reference policy stores the pointer and carries another `type` is refused with `validation_failed`. |
 
 A [plugin](/advanced/plugins) contributes a kind with `PluginRegistrar::node()` and a `Chatom\Documents\NodeDefinition`. The definition holds scalars, enums and class names only, so it survives the definitions cache:
 
@@ -77,6 +77,8 @@ NodeDefinition::make('acme.badge')
 | `storage` | `NodeStorage::Inline` keeps the whole payload in the node. `ChildState` keeps state in a typed child table keyed by `instanceId`. `External` points at data stored elsewhere. |
 | `reference` | `ReferencePolicy::Snapshot` freezes a copy of the source object into the node, `Reference` keeps a live pointer, `Both` keeps both. |
 | `interactive` | Names an `ExtensionHandler` that owns the node's actions, such as a poll vote. |
+
+A pointer stored before this rule may still hold a class name. It keeps working as stored, an edit that carries it unchanged is accepted, and `chatom:doctor` lists such rows (`DOC-STORED-001`); chatom never rewrites them.
 
 The `chatom:make-extension` command scaffolds a node. The [plugin guide](/advanced/plugins) walks through a complete one.
 

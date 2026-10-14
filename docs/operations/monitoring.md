@@ -25,6 +25,7 @@ The report is read-only. It never writes to the database and leaves secrets, sig
 | `DOC-INDEX` | The indexes that serve the hot queries exist. |
 | `DOC-BACKLOG` | Outbox and delivery backlog (needs the webhooks package). |
 | `DOC-DRIFT` | Denormalized counters still agree with the rows they summarize. |
+| `DOC-STORED` | Stored values that predate a write rule, such as extension pointers that name a class instead of a morph alias. |
 | `DOC-WORKER` | `chatom:relay` and `chatom:prune` are on the scheduler. |
 
 ### Findings worth alerting on
@@ -37,6 +38,7 @@ The report is read-only. It never writes to the database and leaves secrets, sig
 | `schema.*` | error, or warning for `*-unverified` | Live schema differs from the expected one. | See [Schema commands](/operations/schema). |
 | `DOC-BACKLOG-001` | warning | Dead-letter deliveries exist. | Inspect and redrive; see [Recovery](/operations/recovery). |
 | `DOC-DRIFT-001` | warning | The member count of a channel disagrees with its active members. | Dry-run `chatom:repair`; see [Recovery](/operations/recovery). |
+| `DOC-STORED-001` | info | Stored extension rows name their source by class name instead of a morph alias. | They keep reading as stored; update `source_type` to the model's morph alias by hand. |
 | `DOC-WORKER-010` | info | `chatom:relay` is not scheduled. | Schedule it when you use webhooks; see [Run workers](/guides/run-workers). |
 
 Codes ending in `-010` are informational: a capability is off or a companion package is not installed.

@@ -71,6 +71,10 @@ export interface ChatomExtensionNode {
     fallbackText: string;
     instanceId: string;
     source?: {
+      /**
+       * Morph alias of the consumer model, never a class name
+       */
+      type?: string;
       [k: string]: unknown;
     };
     version: number;
@@ -241,6 +245,7 @@ export type ErrorCode =
   | "receipt_intent"
   | "receipt_isolation"
   | "repair_refused"
+  | "repair_scan_unsupported"
   | "request_failed"
   | "request_too_large"
   | "schema_conflict"

@@ -9,6 +9,8 @@ use Chatom\Configuration\Internal\Settings\OperationRecorders;
 use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Diagnostics\Data\DoctorReport;
 use Chatom\Diagnostics\Enums\Severity;
+use Chatom\Documents\Internal\NodeRegistry;
+use Chatom\Documents\Internal\Services\ExtensionChildWriter;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Internal\Console\MigrationJournal;
@@ -45,6 +47,7 @@ final readonly class DoctorReportBuilder
         private DatabaseManager $database,
         private SchemaDoctor $schemaDoctor,
         private MigrationJournal $journal,
+        private NodeRegistry $nodes,
     ) {}
 
     public function build(?string $spaceId = null): DoctorReport
@@ -76,6 +79,7 @@ final readonly class DoctorReportBuilder
             'DOC-SCHEMA' => $this->schemaSlice(...),
             'DOC-INDEX' => $this->indexSlice(...),
             'DOC-DRIFT' => $this->driftSlice(...),
+            'DOC-STORED' => $this->storedSlice(...),
             'DOC-WORKER' => $this->workerSlice(...),
         ] as $code => $slice) {
             if ($connectionFailed && $code !== 'DOC-WORKER') {
@@ -313,6 +317,66 @@ final readonly class DoctorReportBuilder
             'projection' => ProjectionCode::MemberCount->value,
             'drifted_channels' => $drifted,
             'status' => $drifted > 0 ? 'drift' : 'ok',
+        ]];
+    }
+
+    /**
+     * Stored values that predate a write rule: extension child rows whose `source_type` is a class name instead of a
+     * morph alias (D17). They keep working; chatom never rewrites them, so the operator migrates them by hand.
+     *
+     * @return array{0: list<DoctorFinding>, 1: array<string, mixed>}
+     */
+    private function storedSlice(Space $space): array
+    {
+        $connection = $this->transactions->connection($space->spaceId());
+        $schema = $connection->getSchemaBuilder();
+        $legacy = 0;
+        $tables = [];
+
+        foreach ($this->nodes->all() as $definition) {
+            if (! $definition->usesChildState() || $definition->stateModel === null) {
+                continue;
+            }
+
+            $class = $definition->stateModel;
+            $model = method_exists($class, 'forSpace')
+                ? Values::model($class::forSpace($this->compiledSchema->space($space->aliasOfId() ?? $space->getId())))
+                : new $class;
+            $table = $model->getTable();
+
+            if (isset($tables[$table]) || ! $schema->hasTable($table) || ! $schema->hasColumn($table, 'source_type')) {
+                continue;
+            }
+
+            $tables[$table] = true;
+
+            try {
+                $counts = $connection->table($table)->whereNotNull('source_type')
+                    ->selectRaw('source_type, count(*) as stored')->groupBy('source_type')->pluck('stored', 'source_type');
+            } catch (QueryException) {
+                continue;
+            }
+
+            foreach ($counts as $type => $stored) {
+                if (preg_match(ExtensionChildWriter::MORPH_ALIAS, (string) $type) !== 1) {
+                    $legacy += Values::integer($stored);
+                }
+            }
+        }
+
+        $findings = $legacy > 0
+            ? [new DoctorFinding(
+                code: 'DOC-STORED-001',
+                severity: Severity::Info,
+                slice: 'DOC-STORED',
+                message: "{$legacy} stored extension row(s) name their source by class name instead of a morph alias.",
+                remediation: 'They still read as stored. Update their source_type to the morph alias of the model; chatom never rewrites it.',
+            )]
+            : [];
+
+        return [$findings, [
+            'legacy_source_types' => $legacy,
+            'status' => $legacy > 0 ? 'legacy' : 'ok',
         ]];
     }
 

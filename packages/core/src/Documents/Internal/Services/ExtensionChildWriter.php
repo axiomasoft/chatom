@@ -12,6 +12,7 @@ use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Support\Internal\Values;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Validation\ValidationException;
 
 /**
  * The single owner of the stateful-extension child-row write. Both
@@ -33,6 +34,9 @@ use Illuminate\Database\Eloquent\Model;
  */
 final readonly class ExtensionChildWriter
 {
+    /** The grammar of a stored source type: a morph alias, never a class name (D17). */
+    public const string MORPH_ALIAS = '/^[a-z][a-z0-9_.:-]{0,63}$/';
+
     public function __construct(
         private NodeRegistry $nodes,
     ) {}
@@ -153,7 +157,7 @@ final readonly class ExtensionChildWriter
             /** @var array<string, mixed> $metadata */
             $metadata = [
                 'version' => $this->version(attrs: $attrs, definition: $definition),
-                ...$this->sourcePointer(attrs: $attrs, definition: $definition),
+                ...$this->sourcePointer(attrs: $attrs, definition: $definition, stored: $existing->getAttribute('source_type')),
             ];
 
             $existing->forceFill($metadata)->save();
@@ -194,12 +198,15 @@ final readonly class ExtensionChildWriter
     /**
      * The COLD source pointer columns per the reference policy: `reference` and
      * `both` persist the consumer model's {type,id} for live read-through; `snapshot`
-     * keeps none. The morph is cold and optional — never an FK to a chatom hot table.
+     * keeps none. The morph is cold and optional — never an FK to a chatom hot table. The type is a morph alias:
+     * a class name would break the stored row when the consumer renames the class, so it is refused
+     * (`validation_failed`); rows stored before that rule are read as they are and listed by chatom:doctor, and an edit
+     * that re-carries the type such a row already holds is accepted unchanged.
      *
      * @param  array<string, mixed>  $attrs
      * @return array<string, string|null>
      */
-    private function sourcePointer(array $attrs, NodeDefinition $definition): array
+    private function sourcePointer(array $attrs, NodeDefinition $definition, mixed $stored = null): array
     {
         if ($definition->reference === ReferencePolicy::Snapshot) {
             return ['source_type' => null, 'source_id' => null];
@@ -209,6 +216,12 @@ final readonly class ExtensionChildWriter
 
         $type = $source['type'] ?? null;
         $id = $source['id'] ?? null;
+
+        if ($type !== null && $type !== '' && $type !== $stored && (! is_string($type) || preg_match(self::MORPH_ALIAS, $type) !== 1)) {
+            throw ValidationException::withMessages([
+                'content' => ['An extension node source.type must be a morph alias ([a-z][a-z0-9_.:-]{0,63}), not a class name.'],
+            ]);
+        }
 
         return [
             'source_type' => is_string($type) && $type !== '' ? $type : null,
