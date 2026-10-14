@@ -61,6 +61,8 @@ export interface WidgetConfig {
   headers?: HeaderRecord;
   /** Default space selector threaded into every space-aware request. */
   space?: string;
+  /** Tenant of the host: realtime channel names start with `chatom.tenant.{tenant}.` inside it. */
+  tenant?: string;
 
   /** Which shell frames the window. */
   variant?: WidgetVariant;
@@ -95,6 +97,7 @@ export const OBSERVED_ATTRIBUTES = [
   "auth-token",
   "actor-header",
   "space",
+  "tenant",
   "variant",
   "corner",
   "side",
@@ -121,6 +124,8 @@ export function configFromAttributes(el: Element): WidgetConfig {
   if (actorHeader !== undefined) config.actorHeader = actorHeader;
   const space = read("space");
   if (space !== undefined) config.space = space;
+  const tenant = read("tenant");
+  if (tenant !== undefined) config.tenant = tenant;
   const variant = read("variant");
   if (variant === "popup" || variant === "drawer") config.variant = variant;
   const corner = read("corner");

@@ -138,7 +138,7 @@ For a page with no build step, load the bundled script and drop in the tag. Vue 
 ></chatom-widget>
 ```
 
-chatom publishes no assets. Copy `node_modules/@axiomasoft/chatom/dist/widget/chatom-widget.js` into your `public/` directory (here `public/vendor/chatom/`) as part of your build, or import `@axiomasoft/chatom/widget/chatom-widget.js` from a bundler. The element observes these attributes: `base-url`, `actor-id`, `auth-token`, `actor-header`, `space`, `variant` (`popup` or `drawer`), `corner`, `side`, `title`, `launcher-label` and `theme` (`light` or `dark`).
+chatom publishes no assets. Copy `node_modules/@axiomasoft/chatom/dist/widget/chatom-widget.js` into your `public/` directory (here `public/vendor/chatom/`) as part of your build, or import `@axiomasoft/chatom/widget/chatom-widget.js` from a bundler. The element observes these attributes: `base-url`, `actor-id`, `auth-token`, `actor-header`, `space`, `tenant` (the host's tenant, when tenancy is on), `variant` (`popup` or `drawer`), `corner`, `side`, `title`, `launcher-label` and `theme` (`light` or `dark`).
 
 Things a string cannot express — an injected `fetch`, a ready transport, an Echo instance, header factories, name and avatar resolvers — go through the JS API:
 

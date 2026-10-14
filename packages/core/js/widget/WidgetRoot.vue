@@ -66,6 +66,7 @@ const connectionKey = computed(() =>
     authToken: props.config.authToken ?? null,
     actorHeader: props.config.actorHeader ?? null,
     space: props.config.space ?? null,
+    tenant: props.config.tenant ?? null,
     // Identity of injected objects/functions (referential), so swapping a mock
     // fetch/transport/echo also triggers a rebuild.
     hasFetch: typeof props.config.fetch === "function",
@@ -126,6 +127,7 @@ function build(): void {
     ...(transport !== undefined ? { transport } : {}),
     ...(config.actorId !== undefined ? { userId: config.actorId } : {}),
     ...(config.space !== undefined ? { space: config.space } : {}),
+    ...(config.tenant !== undefined ? { tenant: config.tenant } : {}),
   });
   next.connect();
   chat.value = next;

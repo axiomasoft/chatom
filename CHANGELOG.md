@@ -214,7 +214,7 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   unknown id still answers `404 unknown_space`). Inside a tenant, cache, lock and rate-limit keys become `chatom:{ns}:{tenant}:{digest}:{space}:…`
   (`central` outside one) and the online heartbeat `chatom:online:{tenant}:{type}:{id}`, so typing, slow mode and presence state reset once on upgrade;
   realtime channel names gain the prefix `chatom.tenant.{tenant}.` (unchanged without tenancy; JS `channelName(channelId, space?, tenant?)`,
-  `userChannelName(actor, tenant?)`). Queued chatom jobs keep the tenant they were dispatched in (`Spaces\Concerns\CapturesTenantContext`, usable by
+  `userChannelName(actor, tenant?)`, `createChatomChat({ tenant })`). Queued chatom jobs keep the tenant they were dispatched in (`Spaces\Concerns\CapturesTenantContext`, usable by
   plugin jobs) and fail with `Spaces\Exceptions\TenantContextMismatchException` (`stale_scope`) before reading anything when they run in another tenant
   or without theirs; `DeliverWebhook` no longer uses `SerializesModels`. `chatom:about` and `chatom:doctor` show the current tenant. Recipes:
   [Tenancy](docs/advanced/tenancy.md).

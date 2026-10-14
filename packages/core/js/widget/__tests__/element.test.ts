@@ -58,6 +58,7 @@ describe("config from attributes", () => {
     el.setAttribute("variant", "drawer");
     el.setAttribute("theme", "dark");
     el.setAttribute("actor-id", "u-7");
+    el.setAttribute("tenant", "acme");
     document.body.appendChild(el);
     await flush();
 
@@ -66,6 +67,7 @@ describe("config from attributes", () => {
     expect(config.variant).toBe("drawer");
     expect(config.theme).toBe("dark");
     expect(config.actorId).toBe("u-7");
+    expect(config.tenant).toBe("acme");
   });
 
   it("reflects attribute changes into config live", async () => {

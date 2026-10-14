@@ -89,10 +89,11 @@ Make chatom's jobs tenant aware (`queues_are_tenant_aware_by_default`, or list t
 Then authorize the prefixed channels in `routes/channels.php`:
 
 ```php class=illustrative
+use Chatom\Spaces\Data\TenantKey;
 use Illuminate\Support\Facades\Broadcast;
 
 Broadcast::channel('chatom.tenant.{tenant}.chatom.channel.{channelId}', function ($user, string $tenant, string $channelId) {
-    return $tenant === TenantKey::from((string) tenant()?->getTenantKey())->segment() && App\Chat\Membership::isActive($user, $channelId);
+    return tenant() !== null && $tenant === TenantKey::from((string) tenant()->getTenantKey())->segment() && App\Chat\Membership::isActive($user, $channelId);
 });
 ```
 
