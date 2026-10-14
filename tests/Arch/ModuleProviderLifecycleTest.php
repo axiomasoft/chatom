@@ -5,7 +5,8 @@ declare(strict_types=1);
 /**
  * D8: Laravel processes `$bindings`/`$singletons` of a provider even when register() returns early, and boot() runs
  * for every registered provider. A module provider therefore declares neither property and gates both phases on the
- * answer of Plugins::module(); core never decides for a module.
+ * answer of Plugins::module(); core never decides for a module. The one exception while inactive: a module that owns a
+ * space of its own may name it (`offerInactiveSpace()`, D33) so its journal rows stay installed-inactive.
  */
 const MODULE_PROVIDERS = [
     'attachments' => 'AttachmentsServiceProvider',
@@ -36,7 +37,7 @@ test('a module provider asks Plugins::module first in register() and guards boot
     foreach (MODULE_PROVIDERS as $package => $class) {
         $source = moduleProviderSource($root, $package, $class);
 
-        expect($source)->toMatch('/function register\(\): void\s*\{\s*\$this->active = Plugins::module\(\$this->app, \w+Plugin::class\);\s*if \(! \$this->active\) \{\s*return;\s*\}/')
+        expect($source)->toMatch('/function register\(\): void\s*\{\s*\$this->active = Plugins::module\(\$this->app, \w+Plugin::class\);\s*if \(! \$this->active\) \{\s*(?:\$this->offerInactiveSpace\(\);\s*)?return;\s*\}/')
             ->and($source)->toMatch('/function boot\(\): void\s*\{\s*if \(! \$this->active\) \{\s*return;\s*\}/')
             ->and($source)->not->toContain('Plugins::add(');
     }

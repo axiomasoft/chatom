@@ -39,10 +39,7 @@ final class ForumServiceProvider extends ServiceProvider
         $this->active = Plugins::module($this->app, ForumPlugin::class);
 
         if (! $this->active) {
-            // The space keeps its journal rows while the module is off (installed-inactive, D13).
-            $space = $this->app->make('config')->get('chatom-forum.space', 'forum');
-            $offered = $this->app->bound(self::OFFERED_SPACES) ? $this->app->make(self::OFFERED_SPACES) : [];
-            $this->app->instance(self::OFFERED_SPACES, [...(is_array($offered) ? $offered : []), is_string($space) && $space !== '' ? $space : 'forum']);
+            $this->offerInactiveSpace();
 
             return;
         }
@@ -69,5 +66,16 @@ final class ForumServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->publishes([__DIR__.'/../config/chatom-forum.php' => config_path('chatom-forum.php')], 'chatom-forum-config');
         }
+    }
+
+    /**
+     * An inactive module still names its space (D33): its journal rows stay installed-inactive, not orphaned. Not
+     * registration (D8): the key only carries a name, nothing is bound, booted or resolved.
+     */
+    private function offerInactiveSpace(): void
+    {
+        $space = $this->app->make('config')->get('chatom-forum.space', 'forum');
+        $offered = $this->app->bound(self::OFFERED_SPACES) ? $this->app->make(self::OFFERED_SPACES) : [];
+        $this->app->instance(self::OFFERED_SPACES, [...(is_array($offered) ? $offered : []), is_string($space) && $space !== '' ? $space : 'forum']);
     }
 }
