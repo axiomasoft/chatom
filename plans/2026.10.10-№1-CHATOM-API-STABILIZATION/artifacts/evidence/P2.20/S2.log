@@ -1,0 +1,9 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Http\StrictBodyTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects an unknown field in a presence heartbeat, a typing start[39m[90m…[39m [90m2.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit still accepts the same writes with an empty body or the space se[39m[90m…[39m [90m1.76s[39m  
+
+  [90mTests:[39m    [32;1m2 passed[39;22m[90m (36 assertions)[39m
+  [90mDuration:[39m [39m4.00s[39m
+  [90mRandom Order Seed:[39m [39m1791978335[39m
+

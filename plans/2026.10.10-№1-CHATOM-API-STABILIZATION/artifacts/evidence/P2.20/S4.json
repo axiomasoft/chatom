@@ -1,0 +1,24 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:check-evidence:v1",
+  "evidence_id": "PLAN4.P2.20.S4.2026-10-14T11:45:42Z",
+  "check_id": "S4",
+  "subject": "PLAN4.P2.20",
+  "procedure": {
+    "cmd": "vendor/bin/pest tests/Integration/Security",
+    "cwd": "."
+  },
+  "candidate": {
+    "head": "cc394008a0c81943c18e293d9c6c6f1bb4c79c90"
+  },
+  "exit": 0,
+  "log": {
+    "path": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.20/S4.log",
+    "sha256": "2d0b486da71b110350e4e41700fc60b88e75f3afb9760cfc37abc83e26826078"
+  },
+  "started_at": "2026-10-14T11:45:42Z",
+  "finished_at": "2026-10-14T11:59:19Z",
+  "producer": {
+    "kind": "executor",
+    "actor": "anthropic/claude-sonnet-5-5/medium"
+  }
+}

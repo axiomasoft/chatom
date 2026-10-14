@@ -1,0 +1,24 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:check-evidence:v1",
+  "evidence_id": "PLAN4.P2.20.S3.2026-10-14T12:08:44Z",
+  "check_id": "S3",
+  "subject": "PLAN4.P2.20",
+  "procedure": {
+    "cmd": "bash -c \"cd packages/webhooks && composer test\"",
+    "cwd": "."
+  },
+  "candidate": {
+    "head": "da699db3bfb3a80d2fad326db5b10ce076e7554f"
+  },
+  "exit": 0,
+  "log": {
+    "path": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.20/S3.log",
+    "sha256": "14b83a5189c172df67267f8409fff04fe9df4792c4401f00e003e756a8e9bcc1"
+  },
+  "started_at": "2026-10-14T12:08:44Z",
+  "finished_at": "2026-10-14T12:09:13Z",
+  "producer": {
+    "kind": "executor",
+    "actor": "anthropic/claude-sonnet-5-5/medium"
+  }
+}

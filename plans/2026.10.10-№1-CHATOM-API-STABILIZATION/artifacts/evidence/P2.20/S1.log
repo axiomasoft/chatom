@@ -1,0 +1,19 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Http\MemberEndpointsTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit adds a member by ActorRef and keeps one id of two actor types ap[39m[90m…[39m [90m1.12s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit adds a member through REST with a provider that recognizes only[39m[90m… [39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit seats the ActorRef members of a new channel besides the shorthan[39m[90m…[39m [90m0.75s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers 404 actor_not_found for an id no provider knows[39m[90m          [39m [90m0.76s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a member target that names the actor twice or not well w[39m[90m…[39m [90m0.74s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a member target that names the actor twice or not well w[39m[90m…[39m [90m0.75s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a member target that names the actor twice or not well w[39m[90m…[39m [90m0.75s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a member target that names the actor twice or not well w[39m[90m…[39m [90m0.76s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a member target that names the actor twice or not well w[39m[90m…[39m [90m0.75s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a member target that names the actor twice or not well w[39m[90m…[39m [90m0.75s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit removes a member through REST with a provider that recognizes on[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers 404 to a caller outside the private channel before the t[39m[90m…[39m [90m0.83s[39m  
+
+  [90mTests:[39m    [32;1m12 passed[39;22m[90m (40 assertions)[39m
+  [90mDuration:[39m [39m9.74s[39m
+  [90mRandom Order Seed:[39m [39m1791978326[39m
+

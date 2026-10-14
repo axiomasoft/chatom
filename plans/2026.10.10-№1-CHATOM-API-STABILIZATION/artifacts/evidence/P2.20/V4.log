@@ -1,0 +1,24 @@
+Own network ID: b6bc5727c8a2376690f458b9f56e23b10f51f7f6db4f1c716d0d6c71891c5d40; own container IDs: 100a219f75ea218f0a076c5d608de9bfdeb62bb4b7add478814b401d954d72f1
+engine=mysql workers=12 output=var/quality/test-db/mysql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"mysql","host":"mysql","port":"3306","configured_database":"chatom_1791977729_3058547_9263_test","actual_database":"chatom_1791977729_3058547_9263_test","configured_user":"chatom","select1":true}
+
+  sssss.....ssssssssssssssss..................................
+
+  Tests:    21 skipped, 39 passed (177 assertions)
+  Duration: 96.78s
+  Random Order Seed: 1791977740
+
+[1A  Parallel: 12 processes
+
+engine=mysql exit=0 seconds=98
+slowest test files (seconds, summed over their tests):
+     8.2  tests/Performance/QueryPlan/MysqlIndexChoiceTest.php::it lets the MySQL optimizer choose the documented index for every cataloged owner query with data set "dataset "QRY-UNREAD total unread [channel_position_unique]""
+     8.0  tests/Performance/QueryPlan/MysqlIndexChoiceTest.php::it lets the MySQL optimizer choose the documented index for every cataloged owner query with data set "dataset "Pins of a channel [channel_message_unique]""
+     7.8  tests/Performance/QueryPlan/MysqlIndexChoiceTest.php::it lets the MySQL optimizer choose the documented index for every cataloged owner query with data set "dataset "Attachment staging cleanup [state_created_at_idx]""
+     7.7  tests/Performance/QueryPlan/MysqlIndexChoiceTest.php::it lets the MySQL optimizer choose the documented index for every cataloged owner query with data set "dataset "Channels of a user [actor_left_at_idx]""
+     7.7  tests/Performance/QueryPlan/MysqlIndexChoiceTest.php::it lets the MySQL optimizer choose the documented index for every cataloged owner query with data set "dataset "Outbox rows due [status_available_at_idx]""
+     7.6  tests/Performance/QueryPlan/MysqlIndexChoiceTest.php::it lets the MySQL optimizer choose the documented index for every cataloged owner query with data set "dataset "Deliveries to retry or lease [status_lease_idx]""
+     7.6  tests/Performance/QueryPlan/MysqlIndexChoiceTest.php::it lets the MySQL optimizer choose the documented index for every cataloged owner query with data set "dataset "Deliveries to retry or lease [status_next_retry_idx]""
+     7.4  tests/Performance/QueryPlan/MysqlIndexChoiceTest.php::it lets the MySQL optimizer choose the documented index for every cataloged owner query with data set "dataset "Channel history by position [channel_position_unique]""
+     7.1  tests/Performance/QueryPlan/MysqlIndexChoiceTest.php::it lets the MySQL optimizer choose the documented index for every cataloged owner query with data set "dataset "Mentions of a user [actor_idx]""
+     7.0  tests/Performance/QueryPlan/MysqlIndexChoiceTest.php::it lets the MySQL optimizer choose the documented index for every cataloged owner query with data set "dataset "Forum search within a channel [recent_idx]""
