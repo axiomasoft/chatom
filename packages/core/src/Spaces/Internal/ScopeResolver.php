@@ -8,6 +8,7 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Spaces\Contracts\SpaceSelector;
 use Chatom\Spaces\Contracts\TenantContext;
+use Chatom\Spaces\Data\TenantKey;
 use Chatom\Spaces\Exceptions\UnknownSpaceException;
 use Chatom\Spaces\Internal\Data\ScopeIdentity;
 use Chatom\Spaces\Space;
@@ -96,7 +97,7 @@ final readonly class ScopeResolver
     {
         $tenant = $this->tenants->current();
 
-        if ($tenant === null) {
+        if (! $tenant instanceof TenantKey) {
             return self::CENTRAL;
         }
 

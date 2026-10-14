@@ -7,6 +7,7 @@ namespace Chatom\Forum\Topics\Internal\Pipeline;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Audit\Enums\AuditAction;
+use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Internal\Pipeline\Facts\ForumAuditEntry;
 use Chatom\Forum\Internal\Services\ForumActorGuard;
 use Chatom\Forum\Internal\Support\StoredValue;
@@ -111,7 +112,7 @@ final readonly class PersistAcceptAnswer implements Stage
         // Actor ids belong to their provider and need not be UUID/ULID keys of membership rows.
         $member = $this->store->membershipRow($acceptorId->id);
 
-        if ($member === null) {
+        if (! $member instanceof ForumMember) {
             return;
         }
 

@@ -451,7 +451,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "0fd0bedb265a5ed7ed63c021b07fa3040e9adc2caea077d93232952f9fdc19cb"
+            "sha256": "655110dacaed2be36e2180b935e95971b77e04d4fa6dcc5d38073734c0e70730"
         },
         {
             "path": "packages/core/src/Audit/Audits.php",

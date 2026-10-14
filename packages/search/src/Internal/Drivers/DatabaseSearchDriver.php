@@ -54,8 +54,7 @@ final readonly class DatabaseSearchDriver implements SearchDriver
         $this->after($builder, $key, $query->cursor);
 
         // One row more than asked tells whether another page exists without a count.
-        $rows = $builder
-            ->orderByDesc('created_at')
+        $rows = $builder->latest()
             ->orderByDesc($key)
             ->limit($query->limit + 1)
             ->get([$key, 'created_at']);

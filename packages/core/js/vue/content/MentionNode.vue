@@ -46,5 +46,10 @@ function click(): void {
   >
     {{ display }}
   </button>
-  <span v-else class="chatom-mention">{{ display }}</span>
+  <span
+    v-else
+    class="chatom-mention"
+  >
+    {{ display }}
+  </span>
 </template>

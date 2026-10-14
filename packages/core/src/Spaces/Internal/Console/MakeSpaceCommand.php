@@ -85,7 +85,7 @@ final class MakeSpaceCommand extends Command
         if ($entitiesOnly) {
             $space = $this->existingSpace(id: $id);
 
-            if ($space === null) {
+            if (! $space instanceof Space) {
                 $this->components->error("Space [{$id}] is not registered; --entities-only scaffolds models of an existing space. Run without it to scaffold a new one.");
 
                 return self::FAILURE;

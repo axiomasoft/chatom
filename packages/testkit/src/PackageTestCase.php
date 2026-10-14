@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit;
 
+use Chatom\Attachments\AttachmentsServiceProvider;
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
+use Chatom\Forum\ForumServiceProvider;
+use Chatom\Poll\PollServiceProvider;
 use Chatom\Schema\Internal\Console\MigrationJournal;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Data\SchemaPaths;
 use Chatom\Schema\Internal\Services\SchemaMigrationFiles;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
+use Chatom\VoiceMessage\VoiceMessageServiceProvider;
+use Chatom\Webhooks\WebhooksServiceProvider;
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Application;
@@ -50,11 +55,11 @@ abstract class PackageTestCase extends Orchestra
      * only when `chatom.modules` names them, so the case switches on every module it installs.
      */
     private const array MODULE_PROVIDERS = [
-        'Chatom\\Attachments\\AttachmentsServiceProvider' => 'chatom.attachments',
-        'Chatom\\VoiceMessage\\VoiceMessageServiceProvider' => 'chatom.voice-message',
-        'Chatom\\Poll\\PollServiceProvider' => 'chatom.poll',
-        'Chatom\\Webhooks\\WebhooksServiceProvider' => 'chatom.webhooks',
-        'Chatom\\Forum\\ForumServiceProvider' => 'chatom.forum',
+        AttachmentsServiceProvider::class => 'chatom.attachments',
+        VoiceMessageServiceProvider::class => 'chatom.voice-message',
+        PollServiceProvider::class => 'chatom.poll',
+        WebhooksServiceProvider::class => 'chatom.webhooks',
+        ForumServiceProvider::class => 'chatom.forum',
     ];
 
     /**

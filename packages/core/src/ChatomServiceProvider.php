@@ -707,7 +707,7 @@ final class ChatomServiceProvider extends ServiceProvider
     private static function renderChatomException(ChatomException $exception, Request $request): JsonResponse
     {
         if ($exception instanceof MessageRejectedException) {
-            $problem = app(RejectionReasons::class)->problem($exception->reason());
+            $problem = resolve(RejectionReasons::class)->problem($exception->reason());
 
             if ($problem !== null) {
                 // An unowned reason never reaches the wire: report it and answer like any other server fault.

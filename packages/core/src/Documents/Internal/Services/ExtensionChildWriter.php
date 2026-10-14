@@ -217,7 +217,7 @@ final readonly class ExtensionChildWriter
         $type = $source['type'] ?? null;
         $id = $source['id'] ?? null;
 
-        if ($type !== null && $type !== '' && $type !== $stored && (! is_string($type) || preg_match(self::MORPH_ALIAS, $type) !== 1)) {
+        if (! in_array($type, [null, '', $stored], true) && (! is_string($type) || preg_match(self::MORPH_ALIAS, $type) !== 1)) {
             throw ValidationException::withMessages([
                 'content' => ['An extension node source.type must be a morph alias ([a-z][a-z0-9_.:-]{0,63}), not a class name.'],
             ]);

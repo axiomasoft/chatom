@@ -8,6 +8,7 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Realtime\Contracts\ChannelNamer;
 use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Spaces\Data\TenantKey;
 
 /**
  * The frozen channel names: the default space keeps `chatom.channel.{id}`, any other space publishes on
@@ -56,6 +57,6 @@ final readonly class DefaultChannelNamer implements ChannelNamer
     {
         $tenant = $this->tenants?->current();
 
-        return $tenant === null ? '' : 'chatom.tenant.'.$tenant->segment().'.';
+        return $tenant instanceof TenantKey ? 'chatom.tenant.'.$tenant->segment().'.' : '';
     }
 }

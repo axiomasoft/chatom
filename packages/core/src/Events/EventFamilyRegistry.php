@@ -142,10 +142,10 @@ final readonly class EventFamilyRegistry
             wireKey: $wireKey,
             kind: EventKind::DomainFact,
             audience: EventAudience::Shared,
-            viewerFields: self::VIEWER_FIELDS,
             schema: $wireKey,
             revisionScope: $scope,
             recovery: $recovery,
+            viewerFields: self::VIEWER_FIELDS,
         );
     }
 }

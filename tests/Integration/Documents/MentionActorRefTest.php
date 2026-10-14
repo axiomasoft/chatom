@@ -111,7 +111,8 @@ it('stores a legacy node exactly as it was sent and persists its mention as a us
     $stored = json_decode((string) DB::table('chatom_messages')->where('id', $message->getKey())->value('content'), true, flags: JSON_THROW_ON_ERROR);
     $attrs = $stored['content'][0]['content'][0]['attrs'];
 
-    expect($attrs)->toBe(['userId' => mentionSender()->getChatomId(), 'label' => '@me'])
+    // MySQL JSON columns reorder object keys: compare the attrs as a set, not by key order.
+    expect($attrs)->toEqual(['userId' => mentionSender()->getChatomId(), 'label' => '@me'])
         ->and(Mention::query()->where('message_id', $message->getKey())->get()->map(
             static fn (Mention $mention): string => $mention->actor_type.':'.$mention->actor_id,
         )->all())->toBe(['user:'.mentionSender()->getChatomId()]);

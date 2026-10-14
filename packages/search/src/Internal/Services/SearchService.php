@@ -90,7 +90,7 @@ final readonly class SearchService
         /** @var class-string<Message> $class */
         $class = $space->model('message');
         $model = new $class;
-        $ids = array_values(array_filter($ids, static fn (string $id): bool => $model->acceptsChatomKey($id)));
+        $ids = array_values(array_filter($ids, $model->acceptsChatomKey(...)));
 
         if ($ids === []) {
             return [];

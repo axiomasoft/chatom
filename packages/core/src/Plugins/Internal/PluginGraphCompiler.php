@@ -841,8 +841,6 @@ final class PluginGraphCompiler
             purgeMembers: $lists['purgeMembers'],
             outboxConsumers: $lists['outboxConsumers'],
             messageContributors: $lists['messageContributors'],
-            messageFiles: $messageFiles,
-            mediaProbes: $mediaProbes,
             spaceEntities: $spaceEntities,
             models: $models,
             eventFamilies: $eventFamilies,
@@ -851,6 +849,8 @@ final class PluginGraphCompiler
             nodeOwners: $nodeOwners,
             schemaOwners: $schemaOwners,
             agents: $agents,
+            messageFiles: $messageFiles,
+            mediaProbes: $mediaProbes,
         );
     }
 }

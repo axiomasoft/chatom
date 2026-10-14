@@ -35,7 +35,7 @@ final readonly class AttachmentFileSource implements MessageFileSource
 
         $files = [];
 
-        foreach ($class::query()->whereIn('message_id', $messageIds)->orderBy('created_at')->orderBy((new $class)->getKeyName())->get() as $attachment) {
+        foreach ($class::query()->whereIn('message_id', $messageIds)->oldest()->orderBy((new $class)->getKeyName())->get() as $attachment) {
             $messageId = StoredValue::string($attachment->message_id);
             $index = count($files[$messageId] ?? []);
             $finalized = $attachment->state === MediaState::Finalized;
