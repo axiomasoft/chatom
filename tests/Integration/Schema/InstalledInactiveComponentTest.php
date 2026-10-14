@@ -20,10 +20,16 @@ uses(RefreshDatabase::class, WithoutModules::class);
 const INACTIVE_STEP = '2026_10_01_000101_chatom_default_attachments_create_attachments';
 
 beforeEach(function (): void {
+    // MySQL DDL commits implicitly: the table outlives the test transaction, so drop what an earlier test of this worker left.
+    Schema::dropIfExists('chatom_attachments');
     Schema::create('chatom_attachments', static function (Blueprint $table): void {
         $table->string('id')->primary();
     });
     DB::table('migrations')->insert(['migration' => INACTIVE_STEP, 'batch' => 1]);
+});
+
+afterEach(function (): void {
+    Schema::dropIfExists('chatom_attachments');
 });
 
 /** @return array<string, string> migration => state */
