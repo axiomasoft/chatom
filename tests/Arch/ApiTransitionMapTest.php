@@ -1,0 +1,288 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * API freeze gate (O2.3, knowledge/type-map#rules): the machine diff of every php-api.json between baseline 1f3dd861
+ * and the code equals tests/Fixtures/Api/transition-map.json in both directions. A change outside the map fails as
+ * "extra" (revert it or amend the upgrade map with a decision, never just the fixture); a map row the code does not
+ * carry out fails as "unfulfilled". The fixture is generated once by scripts/api-transition-map.php; CI only reads it.
+ */
+const API_TRANSITION_DIR = __DIR__.'/../Fixtures/Api';
+
+const API_TRANSITION_SUPPORTED = ['Api', 'SpiC', 'SpiI'];
+
+/**
+ * Every supported type of a set of manifests, with its package.
+ *
+ * @param  list<string>  $files
+ * @return array{types: array<string, array<string, mixed>>, platform: array<string, array<string, mixed>>}
+ */
+function apiTransitionLoad(array $files): array
+{
+    $types = $platform = [];
+
+    foreach ($files as $file) {
+        $manifest = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
+
+        foreach ($manifest['types'] as $fqcn => $type) {
+            $types[$fqcn] = $type + ['package' => $manifest['package']];
+        }
+        $platform[$manifest['package']] = $manifest['platform'] ?? [];
+    }
+    ksort($types);
+    ksort($platform);
+
+    return ['types' => $types, 'platform' => $platform];
+}
+
+/** @param array<string, mixed> $type */
+function apiTransitionMarker(array $type): string
+{
+    return $type['layer'] === 'api' ? 'Api' : ($type['spiKind'] === 'implement' ? 'SpiI' : 'SpiC');
+}
+
+/**
+ * A type as comparable lines: "@<header>" plus "<group>.<member>" => signature.
+ *
+ * @param  array<string, mixed>  $type
+ * @return array<string, string>
+ */
+function apiTransitionLines(array $type): array
+{
+    $lines = [];
+
+    foreach (['kind', 'layer', 'spiKind', 'since', 'modifiers', 'extends', 'implements', 'package'] as $header) {
+        $lines['@'.$header] = json_encode($type[$header] ?? null, JSON_THROW_ON_ERROR);
+    }
+
+    foreach (['methods', 'properties', 'constants', 'cases'] as $group) {
+        foreach ($type[$group] ?? [] as $name => $signature) {
+            $lines[$group.'.'.$name] = is_string($signature) ? $signature : json_encode($signature, JSON_THROW_ON_ERROR);
+        }
+    }
+
+    return $lines;
+}
+
+/**
+ * The platform section as comparable lines: "config:<key>", "command:<name>", "route:<method> <uri>", …
+ *
+ * @param  array<string, mixed>  $platform
+ * @return array<string, string>
+ */
+function apiTransitionPlatformLines(array $platform): array
+{
+    $lines = [];
+
+    foreach ($platform as $section => $value) {
+        match ($section) {
+            'config' => array_walk($value, static function (mixed $default, string $key) use (&$lines): void {
+                $lines['config:'.$key] = json_encode($default, JSON_THROW_ON_ERROR);
+            }),
+            'commands' => array_walk($value, static function (array $command) use (&$lines): void {
+                $lines['command:'.$command['name']] = $command['signature'];
+            }),
+            'routes' => array_walk($value, static function (array $route) use (&$lines): void {
+                $lines['route:'.$route['method'].' '.$route['uri']] = $route['name'] ?? '';
+            }),
+            default => $lines[$section] = json_encode($value, JSON_THROW_ON_ERROR),
+        };
+    }
+
+    return $lines;
+}
+
+/**
+ * @param  array<string, string>  $before
+ * @param  array<string, string>  $after
+ * @return array<string, 'added'|'removed'|'changed'>
+ */
+function apiTransitionChanges(array $before, array $after): array
+{
+    $changes = [];
+
+    foreach (array_unique([...array_keys($before), ...array_keys($after)]) as $key) {
+        $changes[$key] = match (true) {
+            ! isset($before[$key]) => 'added',
+            ! isset($after[$key]) => 'removed',
+            $before[$key] !== $after[$key] => 'changed',
+            default => null,
+        };
+    }
+
+    return array_filter($changes);
+}
+
+/**
+ * Lines that break the map: "extra …" for a change the map does not name, "unfulfilled …" for a row the code lacks.
+ *
+ * @param  array<string, mixed>  $map
+ * @param  array{types: array<string, array<string, mixed>>, platform: array<string, array<string, mixed>>}  $baseline
+ * @param  array{types: array<string, array<string, mixed>>, platform: array<string, array<string, mixed>>}  $head
+ * @return list<string>
+ */
+function apiTransitionViolations(array $map, array $baseline, array $head): array
+{
+    $removed = array_diff_key($baseline['types'], $head['types']);
+    $added = array_diff_key($head['types'], $baseline['types']);
+    $changed = [];
+
+    foreach (array_intersect_key($baseline['types'], $head['types']) as $fqcn => $type) {
+        $changes = apiTransitionChanges(apiTransitionLines($type), apiTransitionLines($head['types'][$fqcn]));
+
+        if ($changes !== []) {
+            $changed[$fqcn] = $changes;
+        }
+    }
+
+    $out = [];
+    $leaves = $arrives = $reshaped = $markers = [];
+
+    foreach ($map['types'] as $row) {
+        $from = $row['baseline'];
+        $to = $row['target'];
+        $supportedTarget = in_array($row['target_marker'], API_TRANSITION_SUPPORTED, true);
+        $label = "{$row['action']} ".($from ?? '∅').' -> '.($to ?? '∅');
+
+        switch ($row['action']) {
+            case 'change':
+                if ($row['surface'] === 'members') {
+                    $reshaped[$from] = true;
+                    isset($changed[$from]) || $out[] = "unfulfilled {$label}: no member changed";
+                } elseif (isset($changed[$from]) || ! isset($head['types'][$from])) {
+                    $out[] = "unfulfilled {$label}: a behavior-only change altered the signature";
+                }
+                $markers[$from] = $row['target_marker'];
+
+                break;
+            case 'new':
+                $arrives[$to] = true;
+                isset($added[$to]) || $out[] = "unfulfilled {$label}: type missing";
+                $markers[$to] = $row['target_marker'];
+
+                break;
+            default: // retire, close+move, move, rename, move+change
+                $leaves[$from] = true;
+                isset($removed[$from]) || $out[] = "unfulfilled {$label}: baseline type still supported";
+
+                if ($to !== null && $supportedTarget) {
+                    $arrives[$to] = true;
+                    isset($added[$to]) || $out[] = "unfulfilled {$label}: target type missing";
+                    $markers[$to] = $row['target_marker'];
+                }
+        }
+    }
+
+    $allowed = [];
+
+    foreach ($map['members'] as $row) {
+        $allowed[$row['type']][$row['member']] = $row['change'];
+        ($changed[$row['type']][$row['member']] ?? null) === $row['change']
+            || $out[] = "unfulfilled member {$row['change']} {$row['type']} {$row['member']}";
+    }
+
+    foreach (array_keys($removed) as $fqcn) {
+        isset($leaves[$fqcn]) || $out[] = "extra removed {$fqcn}";
+    }
+
+    foreach (array_keys($added) as $fqcn) {
+        isset($arrives[$fqcn]) || $out[] = "extra added {$fqcn}";
+    }
+
+    foreach ($changed as $fqcn => $changes) {
+        if (isset($reshaped[$fqcn])) {
+            continue;
+        }
+
+        foreach ($changes as $member => $change) {
+            ($allowed[$fqcn][$member] ?? null) === $change || $out[] = "extra {$change} {$fqcn} {$member}";
+        }
+    }
+
+    foreach ($markers as $fqcn => $marker) {
+        if (isset($head['types'][$fqcn]) && apiTransitionMarker($head['types'][$fqcn]) !== $marker) {
+            $out[] = "extra marker {$fqcn}: map {$marker}, code ".apiTransitionMarker($head['types'][$fqcn]);
+        }
+    }
+
+    $platform = [];
+
+    foreach (array_unique([...array_keys($baseline['platform']), ...array_keys($head['platform'])]) as $package) {
+        $changes = apiTransitionChanges(apiTransitionPlatformLines($baseline['platform'][$package] ?? []), apiTransitionPlatformLines($head['platform'][$package] ?? []));
+
+        foreach ($changes as $key => $change) {
+            $platform["{$package} {$key}"] = $change;
+        }
+    }
+
+    $declared = [];
+
+    foreach ($map['platform'] as $row) {
+        $declared["{$row['package']} {$row['key']}"] = $row['change'];
+        ($platform["{$row['package']} {$row['key']}"] ?? null) === $row['change']
+            || $out[] = "unfulfilled platform {$row['change']} {$row['package']} {$row['key']}";
+    }
+
+    foreach ($platform as $key => $change) {
+        ($declared[$key] ?? null) === $change || $out[] = "extra platform {$change} {$key}";
+    }
+
+    sort($out);
+
+    return $out;
+}
+
+/** @return array<string, mixed> */
+function apiTransitionMap(): array
+{
+    return json_decode((string) file_get_contents(API_TRANSITION_DIR.'/transition-map.json'), true, 512, JSON_THROW_ON_ERROR);
+}
+
+it('describes the baseline it diffs against', function (): void {
+    $map = apiTransitionMap();
+    $files = glob(API_TRANSITION_DIR.'/baseline-1f3dd861/*.json') ?: [];
+
+    expect($map['schema'])->toBe('chatom.api-transition-map/1')
+        ->and($map['baseline'])->toBe('1f3dd861695256b3d096b12661f030639df44f3b')
+        ->and($map['source']['target_map_sha256'])->toMatch('/^[0-9a-f]{64}$/')
+        ->and(array_map(basename(...), $files))->toBe(array_map(
+            static fn (string $path): string => basename(dirname($path, 3)).'.json',
+            glob(dirname(__DIR__, 2).'/packages/*/resources/contracts/php-api.json') ?: [],
+        ));
+
+    foreach ($map['types'] as $row) {
+        expect($row['phase'])->toBeIn(['P1', 'P2'])
+            ->and($row['basis'])->not->toBe('');
+    }
+
+    foreach ($map['surfaces'] as $row) {
+        expect($row['verify'])->not->toBe('')->and($row['phase'])->toBeIn(['P1', 'P2']);
+    }
+});
+
+it('matches the php-api.json diff from the baseline to the code in both directions', function (): void {
+    $baseline = apiTransitionLoad(glob(API_TRANSITION_DIR.'/baseline-1f3dd861/*.json') ?: []);
+    $head = apiTransitionLoad(glob(dirname(__DIR__, 2).'/packages/*/resources/contracts/php-api.json') ?: []);
+
+    expect(apiTransitionViolations(apiTransitionMap(), $baseline, $head))->toBe([]);
+});
+
+it('negative control: an unmapped member, a lost row and a wrong marker each fail', function (): void {
+    $baseline = apiTransitionLoad(glob(API_TRANSITION_DIR.'/baseline-1f3dd861/*.json') ?: []);
+    $head = apiTransitionLoad(glob(dirname(__DIR__, 2).'/packages/*/resources/contracts/php-api.json') ?: []);
+    $head['types']['Chatom\Actors\Data\ActorRef']['methods']['sneaky'] = 'sneaky(): void';
+    unset($head['types']['Chatom\Storage\Data\FileReference']);
+    $head['types']['Chatom\Messages\Data\SearchQuery']['layer'] = 'api';
+    $head['platform']['core']['config']['chatom.surprise'] = true;
+    $map = apiTransitionMap();
+    $map['members'] = array_values(array_filter($map['members'], static fn (array $row): bool => $row['member'] !== 'cases.ThreadRoot'));
+
+    expect(apiTransitionViolations($map, $baseline, $head))->toBe([
+        'extra added Chatom\Actors\Data\ActorRef methods.sneaky',
+        'extra added Chatom\Telemetry\Enums\ProjectionCode cases.ThreadRoot',
+        'extra marker Chatom\Messages\Data\SearchQuery: map SpiC, code Api',
+        'extra platform added core config:chatom.surprise',
+        'unfulfilled new ∅ -> Chatom\Storage\Data\FileReference: type missing',
+    ]);
+});

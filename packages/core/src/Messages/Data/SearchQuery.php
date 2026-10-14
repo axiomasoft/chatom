@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Data;
 
-use Chatom\Attributes\Api;
+use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Spaces\Data\SpaceId;
 
 /** What a search driver is asked: the text in one channel of one space, a page after the cursor of the previous answer. */
-#[Api(since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class SearchQuery
 {
     public function __construct(

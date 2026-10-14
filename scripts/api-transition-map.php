@@ -1,0 +1,185 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * One-off generator of tests/Fixtures/Api: the transition map of the supported PHP surface from baseline 1f3dd861 to
+ * the 1.0 candidate, and (with --baseline) the baseline php-api.json manifests. It reads the type-level target map
+ * the plan keeps outside the repository runtime, so neither composer scripts nor CI call it: CI reads the fixture.
+ *
+ *   php scripts/api-transition-map.php <target-map.json> [--baseline]
+ *
+ * Type rows come from the target map (actions of phases P1/P2 on a supported side). The rest is written here, each
+ * line with its basis: change rows that alter behavior but no signature ("semantic"), member rows of kept types,
+ * marker corrections and types added by later plan decisions, and the config/command rows of the platform section.
+ * Hand-written type names are relative to the Chatom\ root (fqcn() prefixes them), so the repository's lexical
+ * zone scan does not read them as imports of the packages they name.
+ */
+
+const BASELINE = '1f3dd861695256b3d096b12661f030639df44f3b';
+const SUPPORTED = ['Api', 'SpiC', 'SpiI'];
+
+/** Change rows whose signature stays; the change is behavior or a docblock, proven by the named tests. */
+const SEMANTIC = [
+    'Agents\Triggers\MentionTrigger' => 'structured mention set instead of a body regex (F16; tests/Feature/Agents)',
+    'Attachments\AttachmentsServiceProvider' => 'self-gated by chatom.modules (D8; tests/Arch/ModuleProviderLifecycleTest)',
+    'Documents\Data\MessageDocument' => 'mention attrs actorType/actorId, legacy userId read as user (F19; document format, not a signature)',
+    'Forum\ForumPlugin' => 'no requires (PluginManifest shape changed, the plugin class did not)',
+    'Forum\ForumServiceProvider' => 'self-gated by chatom.modules (D8)',
+    'Forum\ForumSpaceProvider' => 'no attachment model and no attachments feature default (D10)',
+    'Operations\Pipeline\OperationContext' => 'replaceCommand() refuses actor/space/target/channel type changes (F10)',
+    'Outbox\OutboxWriter' => 'completeLocked() is @internal (docblock; the manifest lists public members regardless)',
+    'Poll\PollServiceProvider' => 'self-gated by chatom.modules (D8)',
+    'VoiceMessage\Exceptions\MediaProbeUnavailableException' => 'message names Chatom\Storage\Contracts\MediaProbe',
+    'VoiceMessage\VoiceMessagePlugin' => 'no requires; declares mediaProbe(MediaKind::Voice, ...)',
+    'VoiceMessage\VoiceMessageServiceProvider' => 'self-gated; no AttachmentProbe binding',
+    'Webhooks\WebhooksServiceProvider' => "self-gated; 'enabled' key retired (D9)",
+];
+
+/** Marker of the 1.0 type where a plan decision corrected the target map. */
+const MARKERS = [
+    'Messages\Contracts\RejectionReason' => ['Api', 'D28: MessageRejectedException [Api]::reason() exposes it (R5)'],
+    'VoiceMessage\Testing\FakeMediaProbe' => ['SpiI', 'D28: implements MediaProbe [SpiI], returns MediaProbeResult [SpiC] (R5)'],
+];
+
+/** Supported types added by plan decisions after the target map was drawn. */
+const EXTRA_TYPES = [
+    ['baseline' => null, 'target' => 'Spaces\Concerns\CapturesTenantContext', 'marker' => null, 'target_marker' => 'SpiI', 'action' => 'new', 'phase' => 'P2', 'basis' => 'D27'],
+];
+
+/** Member changes of kept types: [type, member key, added|removed|changed, basis]. */
+const MEMBERS = [
+    ['Actors\Data\ActorRef', 'constants.TYPE_PATTERN', 'added', 'D28 (P2.13 actor type grammar)'],
+    ['ChatomServiceProvider', 'constants.CONFIG_SECTIONS', 'changed', 'D28 (D15 Tenancy/Http sections)'],
+    ['Errors\Enums\ErrorCode', 'cases.RepairScanUnsupported', 'added', 'D28 (D7 bounded scan)'],
+    ['Http\Concerns\ResolvesChatomHttp', 'methods.mayView', 'added', 'D28 (D7 uniform 404)'],
+    ['Http\Concerns\ResolvesChatomHttp', 'methods.viewableChannelIds', 'added', 'D28 (D7 uniform 404)'],
+    ['Http\Concerns\ResolvesChatomHttp', 'methods.visibleChannelOrFail', 'added', 'D28 (D7 uniform 404)'],
+    ['Http\Concerns\ResolvesChatomHttp', 'methods.visibleMessageOrFail', 'added', 'D28 (D7 uniform 404)'],
+    ['Http\Concerns\ResolvesChatomHttp', 'methods.visibleOrFail', 'added', 'D28 (D7 uniform 404)'],
+    ['Messages\Data\MessageView', 'methods.__construct', 'changed', 'upgrade-map#members (attachments) + #rest-events (thread_root_id)'],
+    ['Messages\Data\MessageView', 'properties.attachments', 'added', 'upgrade-map#members: MessageView::$attachments via MessageFileSource'],
+    ['Messages\Data\MessageView', 'properties.threadRoot', 'added', 'upgrade-map#rest-events: thread_root_id in view'],
+    ['Outbox\Enums\OutboxEvent', 'cases.MessageHidden', 'added', 'D22'],
+    ['Outbox\Enums\OutboxEvent', 'cases.MessageRestored', 'added', 'D22'],
+    ['Schema\Data\SchemaSpace', 'methods.__construct', 'changed', 'upgrade-map#schema-data: SchemaSpace::feature() (D13)'],
+    ['Schema\Data\SchemaSpace', 'methods.feature', 'added', 'upgrade-map#schema-data: SchemaSpace::feature() (D13)'],
+    ['Schema\Data\SchemaSpace', 'properties.features', 'added', 'upgrade-map#schema-data: SchemaSpace::feature() (D13)'],
+    ['Schema\Exceptions\SchemaStateException', 'methods.componentUnavailable', 'added', 'D13 (stabilization T08)'],
+    ['Telemetry\Enums\ProjectionCode', 'cases.ThreadRoot', 'added', 'D16'],
+    ['Testkit\Contracts\HandlerContractTestCase', 'methods.unauthorizedCallerCanViewChannel', 'added', 'D28 (R7)'],
+    ['Testkit\PackageTestCase', 'methods.resolveApplicationConfiguration', 'added', 'D28 (D8 harness)'],
+    ['Testkit\Scenarios\AgentScenario', 'methods.a_text_mention_triggers_only_by_explicit_opt_in_and_only_as_a_whole_token', 'added', 'D28 (D7 structured trigger)'],
+    ['Testkit\Scenarios\AgentScenario', 'methods.an_unmentioned_bot_stays_silent_and_a_mention_is_an_actor_ref_not_an_id_or_text', 'added', 'D28 (D7 structured trigger)'],
+    ['Testkit\Scenarios\AgentScenario', 'methods.an_unmentioned_bot_stays_silent_and_typed_ids_do_not_prefix_match', 'removed', 'D28 (D7 structured trigger)'],
+    ['Testkit\Scenarios\AgentScenario', 'methods.mention', 'added', 'D28 (D7 structured trigger)'],
+];
+
+/** Platform (config/commands/routes/providers) changes: [package, key, added|removed|changed, basis]. */
+const PLATFORM = [
+    ['core', 'command:chatom:relay', 'added', 'upgrade-map#config-cli: chatom:relay moves to core (D12)'],
+    ['core', 'config:chatom.http.space_selector', 'added', 'D15 (contracts#tenancy)'],
+    ['core', 'config:chatom.modules', 'added', 'D8'],
+    ['core', 'config:chatom.tenancy.context', 'added', 'D15 (contracts#tenancy)'],
+    ['forum', 'config:chatom-forum.features', 'added', 'D9/D10'],
+    ['forum', 'config:chatom-forum.models', 'added', 'D9/D10'],
+    ['webhooks', 'command:chatom:redrive', 'removed', 'upgrade-map#config-cli: chatom:webhooks:redrive'],
+    ['webhooks', 'command:chatom:relay', 'removed', 'upgrade-map#config-cli: chatom:relay (core) + chatom:webhooks:retry'],
+    ['webhooks', 'command:chatom:webhooks:redrive', 'added', 'upgrade-map#config-cli'],
+    ['webhooks', 'command:chatom:webhooks:retry', 'added', 'upgrade-map#config-cli'],
+    ['webhooks', 'config:chatom-webhooks.enabled', 'removed', 'upgrade-map#config-cli (D9)'],
+    ['webhooks', 'config:chatom-webhooks.max_redirects', 'changed', 'upgrade-map#rest-events: redirects off by default (P1)'],
+];
+
+/** Wire surfaces outside php-api.json: each upgrade-map row of P1/P2 with the check that proves it. */
+const SURFACES = [
+    ['rest', 'invisible private resource 403 -> 404; visible forbidden action stays 403', 'P1', 'vendor/bin/pest tests/Integration/Security'],
+    ['rest', 'thread_root_id in message view/resource/schema/TS', 'P2', 'vendor/bin/pest tests/Golden && pnpm quality:js'],
+    ['rest', 'member targeting ActorRef {type,id}; shorthand = default actor type', 'P2', 'vendor/bin/pest tests/Integration/Http/MemberEndpointsTest.php'],
+    ['rest', 'unknown body fields of presence heartbeat/typing/forum flag resolve -> 422', 'P2', 'vendor/bin/pest tests/Integration/Http/StrictBodyTest.php'],
+    ['rest', 'module error codes in owner schemas, composed by the generator', 'P2', 'composer test:error-codes'],
+    ['rest', 'message.attachments = core FileReference[] (type,url,size_bytes,name,meta + index)', 'P2', 'composer test:contracts'],
+    ['events', 'realtime chatom.space.{space}.channel.{id} outside default; chatom.tenant.{tenant}. prefix', 'P2', 'vendor/bin/pest tests/Integration/Realtime && pnpm quality:js'],
+    ['events', 'message.hidden / message.restored shared families (D22)', 'P2', 'vendor/bin/pest tests/Golden tests/Integration/Contracts'],
+    ['events', 'webhook 3xx: redirects off; opt-in same-origin 307/308 only', 'P1', 'vendor/bin/pest packages/webhooks/tests'],
+    ['js', 'mention click callback (actor: ActorRef)', 'P2', 'pnpm quality:js'],
+    ['js', 'channelName(channelId, space?, tenant?), userChannelName(actor, tenant?); tenant option/attribute', 'P2', 'pnpm quality:js'],
+    ['js', 'UserId aliases -> ActorRef', 'P2', 'pnpm quality:js'],
+];
+
+function fqcn(string $relative): string
+{
+    return 'Chatom\\'.$relative;
+}
+
+$args = array_slice($argv, 1);
+$source = $args[0] ?? '';
+
+if (! is_file($source)) {
+    fwrite(STDERR, "usage: php scripts/api-transition-map.php <target-map.json> [--baseline]\n");
+    exit(2);
+}
+
+$root = dirname(__DIR__);
+$out = $root.'/tests/Fixtures/Api';
+$map = json_decode((string) file_get_contents($source), true, 512, JSON_THROW_ON_ERROR);
+
+if (($map['baseline'] ?? null) !== BASELINE) {
+    fwrite(STDERR, 'target map baseline is not '.BASELINE."\n");
+    exit(1);
+}
+
+if (in_array('--baseline', $args, true)) {
+    @mkdir($out.'/baseline-'.substr(BASELINE, 0, 8), 0755, true);
+    exec('git -C '.escapeshellarg($root).' ls-tree -r --name-only '.BASELINE.' packages', $paths);
+
+    foreach ($paths as $path) {
+        if (preg_match('#^packages/([^/]+)/resources/contracts/php-api\.json$#', $path, $match) === 1) {
+            $json = shell_exec('git -C '.escapeshellarg($root).' show '.BASELINE.':'.escapeshellarg($path));
+            file_put_contents($out.'/baseline-'.substr(BASELINE, 0, 8).'/'.$match[1].'.json', (string) $json);
+        }
+    }
+}
+
+$types = [];
+
+foreach ($map['types'] as $row) {
+    $supported = in_array($row['marker'] ?? null, SUPPORTED, true) || in_array($row['target_marker'] ?? null, SUPPORTED, true);
+
+    if (! $supported || ! in_array($row['phase'] ?? null, ['P1', 'P2'], true) || in_array($row['action'], ['keep', 'relocate'], true)) {
+        continue;
+    }
+
+    $target = ($row['target'] ?? '') === '' ? null : $row['target'];
+    $relative = $target === null ? null : substr($target, strlen('Chatom\\'));
+    [$marker, $basis] = MARKERS[$relative] ?? [$row['target_marker'] ?? null, 'type-map'];
+    $semantic = SEMANTIC[substr((string) $row['fqcn'], strlen('Chatom\\'))] ?? null;
+    $types[] = [
+        'baseline' => ($row['fqcn'] ?? '') === '' ? null : $row['fqcn'],
+        'target' => $target,
+        'marker' => $row['marker'] ?? null,
+        'target_marker' => in_array($marker, SUPPORTED, true) ? $marker : 'internal',
+        'action' => $row['action'],
+        'phase' => $row['phase'],
+        'surface' => $row['action'] === 'change' ? ($semantic !== null ? 'semantic' : 'members') : null,
+        'basis' => $row['action'] === 'change' && $semantic !== null ? $basis.'; '.$semantic : $basis,
+    ];
+}
+
+foreach (EXTRA_TYPES as $row) {
+    $types[] = [...$row, 'target' => fqcn($row['target']), 'surface' => null];
+}
+
+usort($types, static fn (array $a, array $b): int => [$a['baseline'] ?? $a['target'], $a['target']] <=> [$b['baseline'] ?? $b['target'], $b['target']]);
+$fixture = [
+    'schema' => 'chatom.api-transition-map/1',
+    'baseline' => BASELINE,
+    'source' => ['target_map_sha256' => hash_file('sha256', $source), 'decisions' => ['D13', 'D15', 'D16', 'D22', 'D27', 'D28']],
+    'types' => $types,
+    'members' => array_map(static fn (array $m): array => ['type' => fqcn($m[0]), 'member' => $m[1], 'change' => $m[2], 'basis' => $m[3]], MEMBERS),
+    'platform' => array_map(static fn (array $p): array => ['package' => $p[0], 'key' => $p[1], 'change' => $p[2], 'basis' => $p[3]], PLATFORM),
+    'surfaces' => array_map(static fn (array $s): array => ['surface' => $s[0], 'row' => $s[1], 'phase' => $s[2], 'verify' => $s[3]], SURFACES),
+];
+@mkdir($out, 0755, true);
+file_put_contents($out.'/transition-map.json', json_encode($fixture, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)."\n");
+echo 'transition-map.json: '.count($types).' type rows, '.count(MEMBERS).' member rows, '.count(PLATFORM).' platform rows, '.count(SURFACES)." wire rows\n";

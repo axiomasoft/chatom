@@ -1,0 +1,250 @@
+{
+    "schema": "chatom.php-api/1",
+    "package": "webhooks",
+    "types": {
+        "Chatom\\Webhooks\\Contracts\\WebhookEndpoints": {
+            "kind": "interface",
+            "layer": "api",
+            "since": "1.0",
+            "methods": {
+                "disable": "disable(\\Chatom\\Webhooks\\Data\\WebhookEndpointId $id, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null): \\Chatom\\Webhooks\\Data\\WebhookEndpointView",
+                "find": "find(\\Chatom\\Webhooks\\Data\\WebhookEndpointId $id, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null): ?\\Chatom\\Webhooks\\Data\\WebhookEndpointView",
+                "register": "register(\\Chatom\\Webhooks\\Data\\RegisterWebhookEndpoint $command): \\Chatom\\Webhooks\\Data\\IssuedWebhookSecret",
+                "revoke": "revoke(\\Chatom\\Webhooks\\Data\\WebhookEndpointId $id, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null): \\Chatom\\Webhooks\\Data\\WebhookEndpointView",
+                "rotateSecret": "rotateSecret(\\Chatom\\Webhooks\\Data\\WebhookEndpointId $id, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null, ?\\Chatom\\Webhooks\\Data\\Secret $secret = null): \\Chatom\\Webhooks\\Data\\IssuedWebhookSecret"
+            }
+        },
+        "Chatom\\Webhooks\\Contracts\\WebhookSecretStore": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "current": "current(string $endpointId): \\Chatom\\Webhooks\\Data\\Secret",
+                "previous": "previous(string $endpointId, \\DateTimeImmutable $at): ?\\Chatom\\Webhooks\\Data\\Secret",
+                "rotate": "rotate(string $endpointId, \\Chatom\\Webhooks\\Data\\Secret $next, \\DateTimeImmutable $graceUntil): int"
+            }
+        },
+        "Chatom\\Webhooks\\Data\\IssuedWebhookSecret": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "endpoint": "readonly \\Chatom\\Webhooks\\Data\\WebhookEndpointView",
+                "secret": "readonly \\Chatom\\Webhooks\\Data\\Secret"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Webhooks\\Data\\WebhookEndpointView $endpoint, \\Chatom\\Webhooks\\Data\\Secret $secret)"
+            }
+        },
+        "Chatom\\Webhooks\\Data\\RegisterWebhookEndpoint": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "dataAllowlist": "readonly ?array",
+                "events": "readonly array",
+                "secret": "readonly ?\\Chatom\\Webhooks\\Data\\Secret",
+                "space": "readonly ?\\Chatom\\Spaces\\Data\\SpaceId",
+                "url": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $url, array $events, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null, ?\\Chatom\\Webhooks\\Data\\Secret $secret = null, ?array $dataAllowlist = null)"
+            }
+        },
+        "Chatom\\Webhooks\\Data\\Secret": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "JsonSerializable",
+                "Stringable"
+            ],
+            "methods": {
+                "__debugInfo": "__debugInfo(): array",
+                "__serialize": "__serialize(): array",
+                "__set_state": "static __set_state(array $properties): \\self",
+                "__toString": "__toString(): string",
+                "__unserialize": "__unserialize(array $data): void",
+                "equals": "equals(\\self $other): bool",
+                "fromString": "static fromString(string $value, int $version): \\self",
+                "jsonSerialize": "jsonSerialize(): string",
+                "reveal": "reveal(): string",
+                "version": "version(): int"
+            }
+        },
+        "Chatom\\Webhooks\\Data\\WebhookEndpointId": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "Stringable"
+            ],
+            "properties": {
+                "value": "readonly string"
+            },
+            "methods": {
+                "__toString": "__toString(): string",
+                "equals": "equals(\\self $other): bool",
+                "from": "static from(string $value): \\self"
+            }
+        },
+        "Chatom\\Webhooks\\Data\\WebhookEndpointView": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "active": "readonly bool",
+                "dataAllowlist": "readonly ?array",
+                "events": "readonly array",
+                "id": "readonly \\Chatom\\Webhooks\\Data\\WebhookEndpointId",
+                "revision": "readonly int",
+                "revokedAt": "readonly ?\\DateTimeImmutable",
+                "secretVersion": "readonly int",
+                "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId",
+                "url": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Webhooks\\Data\\WebhookEndpointId $id, \\Chatom\\Spaces\\Data\\SpaceId $space, string $url, array $events, ?array $dataAllowlist, bool $active, ?\\DateTimeImmutable $revokedAt, int $secretVersion, int $revision)"
+            }
+        },
+        "Chatom\\Webhooks\\Enums\\WebhookEvent": {
+            "kind": "enum",
+            "layer": "api",
+            "since": "1.0",
+            "cases": {
+                "MessageCreated": "message.created",
+                "MessageUpdated": "message.updated",
+                "MessageDeleted": "message.deleted",
+                "ChannelCreated": "channel.created",
+                "ChannelUpdated": "channel.updated",
+                "MemberAdded": "member.added",
+                "MemberRemoved": "member.removed",
+                "ReactionAdded": "reaction.added",
+                "ReactionRemoved": "reaction.removed",
+                "MessageRead": "message.read",
+                "MessagePinned": "message.pinned",
+                "MessageUnpinned": "message.unpinned",
+                "ChannelArchived": "channel.archived",
+                "MemberRoleChanged": "member.role_changed",
+                "ExtensionUpdated": "extension.updated"
+            }
+        },
+        "Chatom\\Webhooks\\Exceptions\\UnknownWebhookEndpointException": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "RuntimeException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "methods": {
+                "__construct": "__construct()"
+            }
+        },
+        "Chatom\\Webhooks\\WebhooksPlugin": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "implements": [
+                "Chatom\\Plugins\\Contracts\\Plugin"
+            ],
+            "constants": {
+                "CONFIG_SECTIONS": "['Chatom\\Webhooks\\Internal\\Sections\\WebhooksSection', 'Chatom\\Webhooks\\Internal\\Sections\\WebhookStorageSection', 'Chatom\\Webhooks\\Internal\\Sections\\EgressProfilesSection']",
+                "ID": "'chatom.webhooks'"
+            },
+            "methods": {
+                "manifest": "manifest(): \\Chatom\\Plugins\\PluginManifest",
+                "register": "register(\\Chatom\\Plugins\\PluginRegistrar $registrar): void"
+            }
+        },
+        "Chatom\\Webhooks\\WebhooksServiceProvider": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Illuminate\\Support\\ServiceProvider",
+            "constants": {
+                "CONFIG_SECTIONS": "['Chatom\\Webhooks\\Internal\\Sections\\WebhooksSection', 'Chatom\\Webhooks\\Internal\\Sections\\WebhookStorageSection', 'Chatom\\Webhooks\\Internal\\Sections\\EgressProfilesSection']"
+            },
+            "methods": {
+                "boot": "boot(): void",
+                "register": "register(): void"
+            }
+        }
+    },
+    "platform": {
+        "composer": "axiomasoft/chatom-webhooks",
+        "providers": [
+            "Chatom\\Webhooks\\WebhooksServiceProvider"
+        ],
+        "config": {
+            "chatom-webhooks.backoff": [
+                10,
+                30,
+                60,
+                300
+            ],
+            "chatom-webhooks.disable_after_failures": 10,
+            "chatom-webhooks.egress.profiles": [],
+            "chatom-webhooks.enabled": true,
+            "chatom-webhooks.lease_seconds": 40,
+            "chatom-webhooks.max_attempts": 5,
+            "chatom-webhooks.max_body_bytes": 262144,
+            "chatom-webhooks.max_redirects": 3,
+            "chatom-webhooks.models": [],
+            "chatom-webhooks.replay_window_seconds": 300,
+            "chatom-webhooks.retention_days": 30,
+            "chatom-webhooks.rotation_window_seconds": 86400,
+            "chatom-webhooks.timeout": 10
+        },
+        "commands": [
+            {
+                "name": "chatom:redrive",
+                "signature": "chatom:redrive [options]"
+            },
+            {
+                "name": "chatom:relay",
+                "signature": "chatom:relay [options]"
+            },
+            {
+                "name": "chatom:webhooks:egress-profile",
+                "signature": "chatom:webhooks:egress-profile [options] [--] <endpoint> [<profile>]"
+            }
+        ],
+        "publishTags": [
+            "chatom-webhooks-config"
+        ]
+    }
+}

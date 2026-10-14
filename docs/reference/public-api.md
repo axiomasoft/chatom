@@ -80,6 +80,15 @@ Methods:
 
 - `__construct(string $since)`
 
+### `Chatom\Attributes\SpiKind` <Badge text="since 1.0" />
+
+enum
+
+Enum cases:
+
+- `Call = 'call'`
+- `Implement = 'implement'`
+
 ### `Chatom\Authorization\Exceptions\ActionNotAllowedException` <Badge text="since 1.0" />
 
 final class
@@ -1182,35 +1191,6 @@ Properties:
 Methods:
 
 - `__construct(\Chatom\Messages\Data\MessageId $id, \Chatom\Channels\Data\ChannelId $channel, \Chatom\Actors\Data\ActorRef $sender, \Chatom\Messages\Enums\MessageType $type, \Chatom\Messages\Enums\MessageStatus $status, \Chatom\Documents\Data\MessageDocument $content, string $body, bool $silent, ?\Chatom\Messages\Data\MessageId $replyTo, ?\Chatom\Messages\Data\MessageId $parent, array $reactions, ?string $clientMessageId, int $position, int $revision, ?array $extraData, array $nodes, array $contributions, array $extra, ?\DateTimeImmutable $editedAt, \DateTimeImmutable $createdAt, \DateTimeImmutable $updatedAt, ?array $reactionSummary = null, ?\Chatom\Actors\Enums\ActorKind $senderKind = null, ?array $attachments = null, ?\Chatom\Messages\Data\MessageId $threadRoot = null)`
-
-### `Chatom\Messages\Data\SearchQuery` <Badge text="since 1.0" />
-
-final readonly class
-
-Properties:
-
-- `readonly string $channelId`
-- `readonly ?string $cursor`
-- `readonly int $limit`
-- `readonly \Chatom\Spaces\Data\SpaceId $space`
-- `readonly string $text`
-
-Methods:
-
-- `__construct(\Chatom\Spaces\Data\SpaceId $space, string $channelId, string $text, int $limit = 20, ?string $cursor = null)`
-
-### `Chatom\Messages\Data\SearchResult` <Badge text="since 1.0" />
-
-final readonly class
-
-Properties:
-
-- `readonly array $messageIds`
-- `readonly ?string $nextCursor`
-
-Methods:
-
-- `__construct(array $messageIds, ?string $nextCursor = null)`
 
 ### `Chatom\Messages\Data\SendMessage` <Badge text="since 1.0" />
 
@@ -3241,15 +3221,6 @@ Methods:
 
 - `__construct(\Chatom\Attributes\SpiKind $kind, string $since)`
 
-### `Chatom\Attributes\SpiKind` <Badge text="since 1.0" />
-
-enum
-
-Enum cases:
-
-- `Call = 'call'`
-- `Implement = 'implement'`
-
 ### `Chatom\Audit\Audits` <Badge text="since 1.0" />
 
 final readonly class
@@ -3880,6 +3851,35 @@ Methods:
 
 - `lock(string $channelId, string $messageId, ?string $space = null): \Chatom\Operations\Data\MessageTransition`
 - `update(\Chatom\Operations\Data\MessageTransition $context, array $attributes, int $expectedRevision): \Chatom\Operations\Data\MessageTransitionOutcome`
+
+### `Chatom\Messages\Data\SearchQuery` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $channelId`
+- `readonly ?string $cursor`
+- `readonly int $limit`
+- `readonly \Chatom\Spaces\Data\SpaceId $space`
+- `readonly string $text`
+
+Methods:
+
+- `__construct(\Chatom\Spaces\Data\SpaceId $space, string $channelId, string $text, int $limit = 20, ?string $cursor = null)`
+
+### `Chatom\Messages\Data\SearchResult` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly array $messageIds`
+- `readonly ?string $nextCursor`
+
+Methods:
+
+- `__construct(array $messageIds, ?string $nextCursor = null)`
 
 ### `Chatom\Messages\Http\Resources\MessageResource` <Badge text="since 1.0" />
 

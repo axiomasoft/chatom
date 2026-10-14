@@ -127,7 +127,8 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   `Testing\FakeMediaProbe`) and no longer requires the attachments plugin. `Chatom\Testkit\StagedAttachment` moved to
   `Chatom\Attachments\Testing\StagedAttachment`; testkit no longer suggests the attachments package.
 - **core:** **Breaking:** `#[Spi]` takes a `Chatom\Attributes\SpiKind` (`Call`, `Implement`); the string constants
-  `Spi::CALL` and `Spi::IMPLEMENT` are removed. The wire values (`call`, `implement`) are unchanged.
+  `Spi::CALL` and `Spi::IMPLEMENT` are removed. The wire values (`call`, `implement`) are unchanged. `SpiKind` itself is
+  `#[Api]`.
 - **core, all packages:** **Breaking:** `PluginManifest(id, resourceRoot, databases)` replaces `(id, package, requires, optional,
   databases)`. A plugin names no other plugin (what it needs from a sibling it asks as a capability), the plugins of a graph
   are ordered by id, and the codes `PLUGIN_REQUIRES_MISSING`, `PLUGIN_REQUIRES_DISABLED`, `PLUGIN_CYCLE`,
@@ -177,7 +178,8 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   contributor returns `messageId => its fields` (no relation on a core model; a field named like a core field is refused, and a
   contributor `key()` that is one fails the plugin graph compile). `SearchDriver` loses `indexMessage()` and `deleteMessage()`;
   `search(SearchQuery): SearchResult` takes a `SpaceId`, a channel id, the text, a limit and a cursor and returns ids with the
-  next cursor. Core reads the ids back in the space of the channel and shows only what `MessageVisibility::forViewer()` allows (a
+  next cursor (`SearchQuery` and `SearchResult` are `#[Spi(kind: SpiKind::Call)]`: drivers and their callers use them, hosts
+  do not). Core reads the ids back in the space of the channel and shows only what `MessageVisibility::forViewer()` allows (a
   moderator also finds withheld messages, nobody a deleted one), so an id of another space or a stale index entry reveals
   nothing; one search examines at most 8 times the maximum page size, past it the page is shorter. Forum search shows a
   moderator the withheld posts of the topic channels they moderate.

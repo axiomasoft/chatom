@@ -1,0 +1,891 @@
+{
+    "schema": "chatom.api-transition-map/1",
+    "baseline": "1f3dd861695256b3d096b12661f030639df44f3b",
+    "source": {
+        "target_map_sha256": "f0240d6fb79bc18ad3c59d202505877cbc619dd588dff76855a486f1d22afd59",
+        "decisions": [
+            "D13",
+            "D15",
+            "D16",
+            "D22",
+            "D27",
+            "D28"
+        ]
+    },
+    "types": [
+        {
+            "baseline": "Chatom\\Agents\\Triggers\\MentionTrigger",
+            "target": "Chatom\\Agents\\Triggers\\MentionTrigger",
+            "marker": "SpiC",
+            "target_marker": "SpiC",
+            "action": "change",
+            "phase": "P2",
+            "surface": "semantic",
+            "basis": "type-map; structured mention set instead of a body regex (F16; tests/Feature/Agents)"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Agents\\Triggers\\TextMentionTrigger",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map"
+        },
+        {
+            "baseline": "Chatom\\Attachments\\AttachmentsServiceProvider",
+            "target": "Chatom\\Attachments\\AttachmentsServiceProvider",
+            "marker": "SpiC",
+            "target_marker": "SpiC",
+            "action": "change",
+            "phase": "P2",
+            "surface": "semantic",
+            "basis": "type-map; self-gated by chatom.modules (D8; tests/Arch/ModuleProviderLifecycleTest)"
+        },
+        {
+            "baseline": "Chatom\\Attachments\\Contracts\\AttachmentProbe",
+            "target": null,
+            "marker": "SpiI",
+            "target_marker": "internal",
+            "action": "retire",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map"
+        },
+        {
+            "baseline": "Chatom\\Attachments\\Data\\AttachmentData",
+            "target": "Chatom\\Attachments\\Data\\AttachmentData",
+            "marker": "SpiC",
+            "target_marker": "SpiC",
+            "action": "change",
+            "phase": "P2",
+            "surface": "members",
+            "basis": "type-map"
+        },
+        {
+            "baseline": "Chatom\\Attachments\\Enums\\AttachmentType",
+            "target": null,
+            "marker": "SpiC",
+            "target_marker": "internal",
+            "action": "retire",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map"
+        },
+        {
+            "baseline": "Chatom\\Attributes\\Spi",
+            "target": "Chatom\\Attributes\\Spi",
+            "marker": "SpiC",
+            "target_marker": "SpiC",
+            "action": "change",
+            "phase": "P2",
+            "surface": "members",
+            "basis": "type-map"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Attributes\\SpiKind",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map"
+        },
+        {
+            "baseline": "Chatom\\Capabilities\\Enums\\Capability",
+            "target": "Chatom\\Capabilities\\Enums\\Capability",
+            "marker": "Api",
+            "target_marker": "Api",
+            "action": "change",
+            "phase": "P2",
+            "surface": "members",
+            "basis": "type-map"
+        },
+        {
+            "baseline": "Chatom\\Configuration\\Data\\CompileContext",
+            "target": "Chatom\\Configuration\\Data\\CompileContext",
+            "marker": "SpiC",
+            "target_marker": "SpiC",
+            "action": "change",
+            "phase": "P2",
+            "surface": "members",
+            "basis": "type-map"
+        },
+        {
+            "baseline": "Chatom\\Documents\\Data\\MessageDocument",
+            "target": "Chatom\\Documents\\Data\\MessageDocument",
+            "marker": "Api",
+            "target_marker": "Api",
+            "action": "change",
+            "phase": "P2",
+            "surface": "semantic",
+            "basis": "type-map; mention attrs actorType/actorId, legacy userId read as user (F19; document format, not a signature)"
+        },
+        {
+            "baseline": "Chatom\\Events\\EventEnvelope",
+            "target": "Chatom\\Events\\EventEnvelope",
+            "marker": "SpiC",
+            "target_marker": "SpiC",
+            "action": "change",
+            "phase": "P2",
+            "surface": "members",
+            "basis": "type-map"
+        },
+        {
+            "baseline": "Chatom\\Events\\EventFamily",
+            "target": "Chatom\\Events\\EventFamily",
+            "marker": "SpiC",
+            "target_marker": "SpiC",
+            "action": "change",
+            "phase": "P2",
+            "surface": "members",
+            "basis": "type-map"
+        },
+        {
+            "baseline": "Chatom\\Forum\\ForumPlugin",
+            "target": "Chatom\\Forum\\ForumPlugin",
+            "marker": "SpiC",
+            "target_marker": "SpiC",
+            "action": "change",
+            "phase": "P2",
+            "surface": "semantic",
+            "basis": "type-map; no requires (PluginManifest shape changed, the plugin class did not)"
+        },
+        {
+            "baseline": "Chatom\\Forum\\ForumServiceProvider",
+            "target": "Chatom\\Forum\\ForumServiceProvider",
+            "marker": "SpiC",
+            "target_marker": "SpiC",
+            "action": "change",
+            "phase": "P2",
+            "surface": "semantic",
+            "basis": "type-map; self-gated by chatom.modules (D8)"
+        },
+        {
+            "baseline": "Chatom\\Forum\\ForumSpaceProvider",
+            "target": "Chatom\\Forum\\ForumSpaceProvider",
+            "marker": "SpiI",
+            "target_marker": "SpiI",
+            "action": "change",
+            "phase": "P2",
+            "surface": "semantic",
+            "basis": "type-map; no attachment model and no attachments feature default (D10)"
+        },
+        {
+            "baseline": "Chatom\\Messages\\Contracts\\MessageContributor",
+            "target": "Chatom\\Messages\\Contracts\\MessageContributor",
+            "marker": "SpiI",
+            "target_marker": "SpiI",
+            "action": "change",
+            "phase": "P2",
+            "surface": "members",
+            "basis": "type-map"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Contracts\\RejectionReason",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "D28: MessageRejectedException [Api]::reason() exposes it (R5)"
+        },
+        {
+            "baseline": "Chatom\\Messages\\Contracts\\SearchDriver",
+            "target": "Chatom\\Messages\\Contracts\\SearchDriver",
+            "marker": "SpiI",
+            "target_marker": "SpiI",
+            "action": "change",
+            "phase": "P2",
+            "surface": "members",
+            "basis": "type-map"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Data\\SearchQuery",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Data\\SearchResult",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Enums\\RejectionCode",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map"
+        },
+        {
+            "baseline": "Chatom\\Messages\\Exceptions\\MessageRejectedException",
+            "target": "Chatom\\Messages\\Exceptions\\MessageRejectedException",
+            "marker": "Api",
+            "target_marker": "Api",
+            "action": "change",
+            "phase": "P2",
+            "surface": "members",
+            "basis": "type-map"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\MessageVisibility",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P1",
+            "surface": null,
+            "basis": "type-map"
+        },
+        {
+            "baseline": "Chatom\\Notifications\\Contracts\\PushDriver",
+            "target": "Chatom\\Notifications\\Contracts\\PushDriver",
+            "marker": "SpiI",
+            "target_marker": "SpiI",
+            "action": "change",
+            "phase": "P2",
+            "surface": "members",
+            "basis": "type-map"
+        },
+        {
+            "baseline": "Chatom\\Operations\\Pipeline\\OperationContext",
+            "target": "Chatom\\Operations\\Pipeline\\OperationContext",
+            "marker": "SpiC",
+            "target_marker": "SpiC",
+            "action": "change",
+            "phase": "P2",
+            "surface": "semantic",
+            "basis": "type-map; replaceCommand() refuses actor/space/target/channel type changes (F10)"
+        },
+        {
+            "baseline": "Chatom\\Outbox\\OutboxRelay",
+            "target": "Chatom\\Outbox\\Internal\\OutboxRelay",
+            "marker": "SpiC",
+            "target_marker": "internal",
+            "action": "close+move",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map"
+        },
+        {
+            "baseline": "Chatom\\Outbox\\OutboxWriter",
+            "target": "Chatom\\Outbox\\OutboxWriter",
+            "marker": "SpiC",
+            "target_marker": "SpiC",
+            "action": "change",
+            "phase": "P2",
+            "surface": "semantic",
+            "basis": "type-map; completeLocked() is @internal (docblock; the manifest lists public members regardless)"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Plugins\\Enums\\DriverKind",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map"
+        },
+        {
+            "baseline": "Chatom\\Plugins\\PluginManifest",
+            "target": "Chatom\\Plugins\\PluginManifest",
+            "marker": "SpiC",
+            "target_marker": "SpiC",
+            "action": "change",
+            "phase": "P2",
+            "surface": "members",
+            "basis": "type-map"
+        },
+        {
+            "baseline": "Chatom\\Plugins\\PluginRegistrar",
+            "target": "Chatom\\Plugins\\PluginRegistrar",
+            "marker": "SpiC",
+            "target_marker": "SpiC",
+            "action": "change",
+            "phase": "P2",
+            "surface": "members",
+            "basis": "type-map"
+        },
+        {
+            "baseline": "Chatom\\Plugins\\Plugins",
+            "target": "Chatom\\Plugins\\Plugins",
+            "marker": "SpiC",
+            "target_marker": "SpiC",
+            "action": "change",
+            "phase": "P2",
+            "surface": "members",
+            "basis": "type-map"
+        },
+        {
+            "baseline": "Chatom\\Poll\\PollServiceProvider",
+            "target": "Chatom\\Poll\\PollServiceProvider",
+            "marker": "SpiC",
+            "target_marker": "SpiC",
+            "action": "change",
+            "phase": "P2",
+            "surface": "semantic",
+            "basis": "type-map; self-gated by chatom.modules (D8)"
+        },
+        {
+            "baseline": "Chatom\\Realtime\\Contracts\\BroadcastDriver",
+            "target": "Chatom\\Realtime\\Contracts\\BroadcastDriver",
+            "marker": "SpiI",
+            "target_marker": "SpiI",
+            "action": "change",
+            "phase": "P2",
+            "surface": "members",
+            "basis": "type-map"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Realtime\\Contracts\\ChannelNamer",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Repair\\Contracts\\EnumeratesProjectionTargets",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Repair\\Data\\ScanPage",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Spaces\\Concerns\\CapturesTenantContext",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P2",
+            "basis": "D27",
+            "surface": null
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Spaces\\Contracts\\SpaceSelector",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Spaces\\Contracts\\TenantContext",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Spaces\\Data\\TenantKey",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Spaces\\Exceptions\\TenantContextMismatchException",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map"
+        },
+        {
+            "baseline": "Chatom\\Storage\\Contracts\\DriverFactory",
+            "target": "Chatom\\Plugins\\Contracts\\DriverFactory",
+            "marker": "SpiI",
+            "target_marker": "SpiI",
+            "action": "move+change",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Storage\\Contracts\\MediaProbe",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Storage\\Contracts\\MessageFileSource",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Storage\\Data\\FileReference",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Storage\\Data\\MediaProbeResult",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Storage\\Enums\\MediaKind",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map"
+        },
+        {
+            "baseline": "Chatom\\Support\\Models\\Concerns\\HasChatomKey",
+            "target": "Chatom\\Spaces\\Models\\Concerns\\HasChatomKey",
+            "marker": "SpiI",
+            "target_marker": "SpiI",
+            "action": "move",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map"
+        },
+        {
+            "baseline": "Chatom\\Support\\Models\\Concerns\\ResolvesConfiguredModel",
+            "target": "Chatom\\Spaces\\Models\\Concerns\\ResolvesConfiguredModel",
+            "marker": "SpiI",
+            "target_marker": "SpiI",
+            "action": "move",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map"
+        },
+        {
+            "baseline": "Chatom\\Testkit\\StagedAttachment",
+            "target": "Chatom\\Attachments\\Testing\\StagedAttachment",
+            "marker": "SpiC",
+            "target_marker": "SpiC",
+            "action": "move",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map"
+        },
+        {
+            "baseline": "Chatom\\VoiceMessage\\Exceptions\\MediaProbeUnavailableException",
+            "target": "Chatom\\VoiceMessage\\Exceptions\\MediaProbeUnavailableException",
+            "marker": "Api",
+            "target_marker": "Api",
+            "action": "change",
+            "phase": "P2",
+            "surface": "semantic",
+            "basis": "type-map; message names Chatom\\Storage\\Contracts\\MediaProbe"
+        },
+        {
+            "baseline": "Chatom\\VoiceMessage\\Testing\\FakeAttachmentProbe",
+            "target": "Chatom\\VoiceMessage\\Testing\\FakeMediaProbe",
+            "marker": "SpiI",
+            "target_marker": "SpiI",
+            "action": "rename",
+            "phase": "P2",
+            "surface": null,
+            "basis": "D28: implements MediaProbe [SpiI], returns MediaProbeResult [SpiC] (R5)"
+        },
+        {
+            "baseline": "Chatom\\VoiceMessage\\VoiceMessagePlugin",
+            "target": "Chatom\\VoiceMessage\\VoiceMessagePlugin",
+            "marker": "SpiC",
+            "target_marker": "SpiC",
+            "action": "change",
+            "phase": "P2",
+            "surface": "semantic",
+            "basis": "type-map; no requires; declares mediaProbe(MediaKind::Voice, ...)"
+        },
+        {
+            "baseline": "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
+            "target": "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
+            "marker": "SpiC",
+            "target_marker": "SpiC",
+            "action": "change",
+            "phase": "P2",
+            "surface": "semantic",
+            "basis": "type-map; self-gated; no AttachmentProbe binding"
+        },
+        {
+            "baseline": "Chatom\\Webhooks\\Contracts\\WebhookSecretStore",
+            "target": "Chatom\\Webhooks\\Contracts\\WebhookSecretStore",
+            "marker": "SpiI",
+            "target_marker": "SpiI",
+            "action": "change",
+            "phase": "P2",
+            "surface": "members",
+            "basis": "type-map"
+        },
+        {
+            "baseline": "Chatom\\Webhooks\\Enums\\WebhookEvent",
+            "target": "Chatom\\Webhooks\\Enums\\WebhookEvent",
+            "marker": "Api",
+            "target_marker": "Api",
+            "action": "change",
+            "phase": "P2",
+            "surface": "members",
+            "basis": "type-map"
+        },
+        {
+            "baseline": "Chatom\\Webhooks\\WebhooksServiceProvider",
+            "target": "Chatom\\Webhooks\\WebhooksServiceProvider",
+            "marker": "SpiC",
+            "target_marker": "SpiC",
+            "action": "change",
+            "phase": "P2",
+            "surface": "semantic",
+            "basis": "type-map; self-gated; 'enabled' key retired (D9)"
+        }
+    ],
+    "members": [
+        {
+            "type": "Chatom\\Actors\\Data\\ActorRef",
+            "member": "constants.TYPE_PATTERN",
+            "change": "added",
+            "basis": "D28 (P2.13 actor type grammar)"
+        },
+        {
+            "type": "Chatom\\ChatomServiceProvider",
+            "member": "constants.CONFIG_SECTIONS",
+            "change": "changed",
+            "basis": "D28 (D15 Tenancy/Http sections)"
+        },
+        {
+            "type": "Chatom\\Errors\\Enums\\ErrorCode",
+            "member": "cases.RepairScanUnsupported",
+            "change": "added",
+            "basis": "D28 (D7 bounded scan)"
+        },
+        {
+            "type": "Chatom\\Http\\Concerns\\ResolvesChatomHttp",
+            "member": "methods.mayView",
+            "change": "added",
+            "basis": "D28 (D7 uniform 404)"
+        },
+        {
+            "type": "Chatom\\Http\\Concerns\\ResolvesChatomHttp",
+            "member": "methods.viewableChannelIds",
+            "change": "added",
+            "basis": "D28 (D7 uniform 404)"
+        },
+        {
+            "type": "Chatom\\Http\\Concerns\\ResolvesChatomHttp",
+            "member": "methods.visibleChannelOrFail",
+            "change": "added",
+            "basis": "D28 (D7 uniform 404)"
+        },
+        {
+            "type": "Chatom\\Http\\Concerns\\ResolvesChatomHttp",
+            "member": "methods.visibleMessageOrFail",
+            "change": "added",
+            "basis": "D28 (D7 uniform 404)"
+        },
+        {
+            "type": "Chatom\\Http\\Concerns\\ResolvesChatomHttp",
+            "member": "methods.visibleOrFail",
+            "change": "added",
+            "basis": "D28 (D7 uniform 404)"
+        },
+        {
+            "type": "Chatom\\Messages\\Data\\MessageView",
+            "member": "methods.__construct",
+            "change": "changed",
+            "basis": "upgrade-map#members (attachments) + #rest-events (thread_root_id)"
+        },
+        {
+            "type": "Chatom\\Messages\\Data\\MessageView",
+            "member": "properties.attachments",
+            "change": "added",
+            "basis": "upgrade-map#members: MessageView::$attachments via MessageFileSource"
+        },
+        {
+            "type": "Chatom\\Messages\\Data\\MessageView",
+            "member": "properties.threadRoot",
+            "change": "added",
+            "basis": "upgrade-map#rest-events: thread_root_id in view"
+        },
+        {
+            "type": "Chatom\\Outbox\\Enums\\OutboxEvent",
+            "member": "cases.MessageHidden",
+            "change": "added",
+            "basis": "D22"
+        },
+        {
+            "type": "Chatom\\Outbox\\Enums\\OutboxEvent",
+            "member": "cases.MessageRestored",
+            "change": "added",
+            "basis": "D22"
+        },
+        {
+            "type": "Chatom\\Schema\\Data\\SchemaSpace",
+            "member": "methods.__construct",
+            "change": "changed",
+            "basis": "upgrade-map#schema-data: SchemaSpace::feature() (D13)"
+        },
+        {
+            "type": "Chatom\\Schema\\Data\\SchemaSpace",
+            "member": "methods.feature",
+            "change": "added",
+            "basis": "upgrade-map#schema-data: SchemaSpace::feature() (D13)"
+        },
+        {
+            "type": "Chatom\\Schema\\Data\\SchemaSpace",
+            "member": "properties.features",
+            "change": "added",
+            "basis": "upgrade-map#schema-data: SchemaSpace::feature() (D13)"
+        },
+        {
+            "type": "Chatom\\Schema\\Exceptions\\SchemaStateException",
+            "member": "methods.componentUnavailable",
+            "change": "added",
+            "basis": "D13 (stabilization T08)"
+        },
+        {
+            "type": "Chatom\\Telemetry\\Enums\\ProjectionCode",
+            "member": "cases.ThreadRoot",
+            "change": "added",
+            "basis": "D16"
+        },
+        {
+            "type": "Chatom\\Testkit\\Contracts\\HandlerContractTestCase",
+            "member": "methods.unauthorizedCallerCanViewChannel",
+            "change": "added",
+            "basis": "D28 (R7)"
+        },
+        {
+            "type": "Chatom\\Testkit\\PackageTestCase",
+            "member": "methods.resolveApplicationConfiguration",
+            "change": "added",
+            "basis": "D28 (D8 harness)"
+        },
+        {
+            "type": "Chatom\\Testkit\\Scenarios\\AgentScenario",
+            "member": "methods.a_text_mention_triggers_only_by_explicit_opt_in_and_only_as_a_whole_token",
+            "change": "added",
+            "basis": "D28 (D7 structured trigger)"
+        },
+        {
+            "type": "Chatom\\Testkit\\Scenarios\\AgentScenario",
+            "member": "methods.an_unmentioned_bot_stays_silent_and_a_mention_is_an_actor_ref_not_an_id_or_text",
+            "change": "added",
+            "basis": "D28 (D7 structured trigger)"
+        },
+        {
+            "type": "Chatom\\Testkit\\Scenarios\\AgentScenario",
+            "member": "methods.an_unmentioned_bot_stays_silent_and_typed_ids_do_not_prefix_match",
+            "change": "removed",
+            "basis": "D28 (D7 structured trigger)"
+        },
+        {
+            "type": "Chatom\\Testkit\\Scenarios\\AgentScenario",
+            "member": "methods.mention",
+            "change": "added",
+            "basis": "D28 (D7 structured trigger)"
+        }
+    ],
+    "platform": [
+        {
+            "package": "core",
+            "key": "command:chatom:relay",
+            "change": "added",
+            "basis": "upgrade-map#config-cli: chatom:relay moves to core (D12)"
+        },
+        {
+            "package": "core",
+            "key": "config:chatom.http.space_selector",
+            "change": "added",
+            "basis": "D15 (contracts#tenancy)"
+        },
+        {
+            "package": "core",
+            "key": "config:chatom.modules",
+            "change": "added",
+            "basis": "D8"
+        },
+        {
+            "package": "core",
+            "key": "config:chatom.tenancy.context",
+            "change": "added",
+            "basis": "D15 (contracts#tenancy)"
+        },
+        {
+            "package": "forum",
+            "key": "config:chatom-forum.features",
+            "change": "added",
+            "basis": "D9/D10"
+        },
+        {
+            "package": "forum",
+            "key": "config:chatom-forum.models",
+            "change": "added",
+            "basis": "D9/D10"
+        },
+        {
+            "package": "webhooks",
+            "key": "command:chatom:redrive",
+            "change": "removed",
+            "basis": "upgrade-map#config-cli: chatom:webhooks:redrive"
+        },
+        {
+            "package": "webhooks",
+            "key": "command:chatom:relay",
+            "change": "removed",
+            "basis": "upgrade-map#config-cli: chatom:relay (core) + chatom:webhooks:retry"
+        },
+        {
+            "package": "webhooks",
+            "key": "command:chatom:webhooks:redrive",
+            "change": "added",
+            "basis": "upgrade-map#config-cli"
+        },
+        {
+            "package": "webhooks",
+            "key": "command:chatom:webhooks:retry",
+            "change": "added",
+            "basis": "upgrade-map#config-cli"
+        },
+        {
+            "package": "webhooks",
+            "key": "config:chatom-webhooks.enabled",
+            "change": "removed",
+            "basis": "upgrade-map#config-cli (D9)"
+        },
+        {
+            "package": "webhooks",
+            "key": "config:chatom-webhooks.max_redirects",
+            "change": "changed",
+            "basis": "upgrade-map#rest-events: redirects off by default (P1)"
+        }
+    ],
+    "surfaces": [
+        {
+            "surface": "rest",
+            "row": "invisible private resource 403 -> 404; visible forbidden action stays 403",
+            "phase": "P1",
+            "verify": "vendor/bin/pest tests/Integration/Security"
+        },
+        {
+            "surface": "rest",
+            "row": "thread_root_id in message view/resource/schema/TS",
+            "phase": "P2",
+            "verify": "vendor/bin/pest tests/Golden && pnpm quality:js"
+        },
+        {
+            "surface": "rest",
+            "row": "member targeting ActorRef {type,id}; shorthand = default actor type",
+            "phase": "P2",
+            "verify": "vendor/bin/pest tests/Integration/Http/MemberEndpointsTest.php"
+        },
+        {
+            "surface": "rest",
+            "row": "unknown body fields of presence heartbeat/typing/forum flag resolve -> 422",
+            "phase": "P2",
+            "verify": "vendor/bin/pest tests/Integration/Http/StrictBodyTest.php"
+        },
+        {
+            "surface": "rest",
+            "row": "module error codes in owner schemas, composed by the generator",
+            "phase": "P2",
+            "verify": "composer test:error-codes"
+        },
+        {
+            "surface": "rest",
+            "row": "message.attachments = core FileReference[] (type,url,size_bytes,name,meta + index)",
+            "phase": "P2",
+            "verify": "composer test:contracts"
+        },
+        {
+            "surface": "events",
+            "row": "realtime chatom.space.{space}.channel.{id} outside default; chatom.tenant.{tenant}. prefix",
+            "phase": "P2",
+            "verify": "vendor/bin/pest tests/Integration/Realtime && pnpm quality:js"
+        },
+        {
+            "surface": "events",
+            "row": "message.hidden / message.restored shared families (D22)",
+            "phase": "P2",
+            "verify": "vendor/bin/pest tests/Golden tests/Integration/Contracts"
+        },
+        {
+            "surface": "events",
+            "row": "webhook 3xx: redirects off; opt-in same-origin 307/308 only",
+            "phase": "P1",
+            "verify": "vendor/bin/pest packages/webhooks/tests"
+        },
+        {
+            "surface": "js",
+            "row": "mention click callback (actor: ActorRef)",
+            "phase": "P2",
+            "verify": "pnpm quality:js"
+        },
+        {
+            "surface": "js",
+            "row": "channelName(channelId, space?, tenant?), userChannelName(actor, tenant?); tenant option/attribute",
+            "phase": "P2",
+            "verify": "pnpm quality:js"
+        },
+        {
+            "surface": "js",
+            "row": "UserId aliases -> ActorRef",
+            "phase": "P2",
+            "verify": "pnpm quality:js"
+        }
+    ]
+}

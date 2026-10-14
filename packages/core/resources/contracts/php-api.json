@@ -306,8 +306,7 @@
         },
         "Chatom\\Attributes\\SpiKind": {
             "kind": "enum",
-            "layer": "spi",
-            "spiKind": "call",
+            "layer": "api",
             "since": "1.0",
             "cases": {
                 "Call": "call",
@@ -2753,7 +2752,8 @@
         },
         "Chatom\\Messages\\Data\\SearchQuery": {
             "kind": "class",
-            "layer": "api",
+            "layer": "spi",
+            "spiKind": "call",
             "since": "1.0",
             "modifiers": [
                 "final",
@@ -2772,7 +2772,8 @@
         },
         "Chatom\\Messages\\Data\\SearchResult": {
             "kind": "class",
-            "layer": "api",
+            "layer": "spi",
+            "spiKind": "call",
             "since": "1.0",
             "modifiers": [
                 "final",

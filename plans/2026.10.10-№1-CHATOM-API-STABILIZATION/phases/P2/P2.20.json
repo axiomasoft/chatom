@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P2.20",
   "title": "API freeze gate: member diff = карта перехода, карта API/SPI/REST/events/JS, полные прогоны (O2.3, O2.6, C12)",
-  "status": "todo",
+  "status": "in_progress",
   "summary": "Машинный diff `resources/contracts/php-api.json` baseline 1f3dd861 → HEAD совпадает с knowledge/contracts + upgrade-map (лишних изменений нет); карта перехода (public/protected типы и члены с owner/marker/action/phase, REST/events/config/CLI/JS строки P2) зафиксирована в tests/Fixtures/Api и проверяется тестом; полные прогоны sqlite/pgsql/mysql и perf-suite с БД зелёные; таблица O2.1–O2.8 с evidence.",
   "why": "O2.3, выход P2 = условие детализации P3 (phase proof-obligations); C12 (perf-suite 34 теста с БД не гонялся на pgsql/mysql после status IN). Риск: незаявленное изменение поверхности попадает в 1.0; P3 переименовывает повторно.",
   "scope": {
@@ -25,7 +25,8 @@
   ],
   "decisions": [
     "D6",
-    "D14"
+    "D14",
+    "D28"
   ],
   "reads": [
     {
@@ -160,6 +161,14 @@
     "need": "none",
     "status": "not_needed"
   },
-  "result": null,
-  "updated_at": "2026-10-13T06:57:45Z"
+  "result": {
+    "started_at": "2026-10-14T09:32:36Z",
+    "executor": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "session": "107c5f9e-24cc-47af-a3c1-1ff0a13b62e2"
+    }
+  },
+  "updated_at": "2026-10-14T10:12:48Z"
 }

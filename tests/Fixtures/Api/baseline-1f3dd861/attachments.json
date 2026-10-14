@@ -1,0 +1,241 @@
+{
+    "schema": "chatom.php-api/1",
+    "package": "attachments",
+    "types": {
+        "Chatom\\Attachments\\AttachmentsPlugin": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "implements": [
+                "Chatom\\Plugins\\Contracts\\Plugin"
+            ],
+            "constants": {
+                "CONFIG_SECTIONS": "['Chatom\\Attachments\\Internal\\Sections\\AttachmentsSection']",
+                "ID": "'chatom.attachments'"
+            },
+            "methods": {
+                "manifest": "manifest(): \\Chatom\\Plugins\\PluginManifest",
+                "register": "register(\\Chatom\\Plugins\\PluginRegistrar $registrar): void"
+            }
+        },
+        "Chatom\\Attachments\\AttachmentsServiceProvider": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Illuminate\\Support\\ServiceProvider",
+            "constants": {
+                "CONFIG_SECTIONS": "['Chatom\\Attachments\\Internal\\Sections\\AttachmentsSection']"
+            },
+            "methods": {
+                "boot": "boot(): void",
+                "register": "register(): void"
+            }
+        },
+        "Chatom\\Attachments\\Contracts\\AttachmentProbe": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "enrich": "enrich(\\Illuminate\\Http\\UploadedFile $file, \\Chatom\\Attachments\\Enums\\AttachmentType $type, array $meta): array"
+            }
+        },
+        "Chatom\\Attachments\\Data\\AttachmentData": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "meta": "readonly array",
+                "name": "readonly ?string",
+                "sizeBytes": "readonly int",
+                "type": "readonly \\Chatom\\Attachments\\Enums\\AttachmentType",
+                "url": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Attachments\\Enums\\AttachmentType $type, string $url, int $sizeBytes, ?string $name = null, array $meta = [])",
+                "from": "static from(array $attributes): \\self"
+            }
+        },
+        "Chatom\\Attachments\\Data\\ImageData": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "Chatom\\Documents\\Contracts\\MessageNodePayload"
+            ],
+            "properties": {
+                "alt": "readonly ?string",
+                "attachmentIndex": "readonly int"
+            },
+            "methods": {
+                "__construct": "__construct(int $attachmentIndex, ?string $alt = null)",
+                "fromArray": "static fromArray(array $data): \\self",
+                "rules": "rules(): array",
+                "toArray": "toArray(): array"
+            }
+        },
+        "Chatom\\Attachments\\Enums\\AttachmentType": {
+            "kind": "enum",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "cases": {
+                "Image": "image",
+                "Document": "document",
+                "Voice": "voice",
+                "Video": "video"
+            }
+        },
+        "Chatom\\Attachments\\Enums\\AttachmentsErrorCode": {
+            "kind": "enum",
+            "layer": "api",
+            "since": "1.0",
+            "cases": {
+                "TooLarge": "attachments.too_large",
+                "Disabled": "attachments.disabled"
+            },
+            "methods": {
+                "category": "category(): \\Chatom\\Errors\\Enums\\ErrorCategory"
+            }
+        },
+        "Chatom\\Attachments\\Enums\\MediaState": {
+            "kind": "enum",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "cases": {
+                "Staging": "staging",
+                "Validated": "validated",
+                "Finalized": "finalized",
+                "Failed": "failed",
+                "Deleted": "deleted"
+            }
+        },
+        "Chatom\\Attachments\\Exceptions\\AttachmentTooLargeException": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "methods": {
+                "__construct": "__construct(int $maxBytes, int $actualBytes, string $message = '')",
+                "actualBytes": "actualBytes(): int",
+                "maxBytes": "maxBytes(): int"
+            }
+        },
+        "Chatom\\Attachments\\Exceptions\\AttachmentsDisabledException": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "methods": {
+                "forSpace": "static forSpace(string $space): \\self"
+            }
+        },
+        "Chatom\\Attachments\\Models\\Attachment": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "modifiers": [
+                "abstract"
+            ],
+            "extends": "Illuminate\\Database\\Eloquent\\Model",
+            "implements": [
+                "ArrayAccess",
+                "Illuminate\\Contracts\\Broadcasting\\HasBroadcastChannel",
+                "Illuminate\\Contracts\\Queue\\QueueableEntity",
+                "Illuminate\\Contracts\\Routing\\UrlRoutable",
+                "Illuminate\\Contracts\\Support\\Arrayable",
+                "Illuminate\\Contracts\\Support\\CanBeEscapedWhenCastToString",
+                "Illuminate\\Contracts\\Support\\Jsonable",
+                "JsonSerializable",
+                "Stringable"
+            ],
+            "properties": {
+                "chatomEntity": "protected string",
+                "fillable": "protected"
+            },
+            "methods": {
+                "__callStatic": "static __callStatic($method, $parameters)",
+                "acceptsChatomKey": "acceptsChatomKey(string $id): bool",
+                "bootHasChatomKey": "static bootHasChatomKey(): void",
+                "casts": "protected casts(): array",
+                "chatomIdStrategyKey": "protected chatomIdStrategyKey(): string",
+                "chatomRelatedModel": "protected chatomRelatedModel(string $entity): string",
+                "chatomSettings": "protected static chatomSettings(string $class): object",
+                "chatomSpaceId": "chatomSpaceId(): string",
+                "concreteModelClass": "protected static concreteModelClass(): string",
+                "configuredModelClass": "protected static configuredModelClass(): string",
+                "destroy": "static destroy(mixed $ids): int",
+                "getConnectionName": "getConnectionName(): ?string",
+                "getTable": "getTable(): string",
+                "initializeHasChatomKey": "initializeHasChatomKey(): void",
+                "message": "message(): \\Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
+                "newChatomKey": "protected newChatomKey(): string",
+                "on": "static on(mixed $connection = null): \\Illuminate\\Database\\Eloquent\\Builder",
+                "query": "static query(): \\Illuminate\\Database\\Eloquent\\Builder",
+                "usesGeneratedStringKey": "protected usesGeneratedStringKey(): bool"
+            }
+        }
+    },
+    "platform": {
+        "composer": "axiomasoft/chatom-attachments",
+        "providers": [
+            "Chatom\\Attachments\\AttachmentsServiceProvider"
+        ],
+        "config": {
+            "chatom-attachments.allowed_types": [],
+            "chatom-attachments.disk": null,
+            "chatom-attachments.max_size.default": 26214400,
+            "chatom-attachments.unsafe_unbounded": false
+        },
+        "routes": [
+            {
+                "name": "chatom.channels.attachments",
+                "method": "POST",
+                "uri": "channels/{channel}/attachments"
+            }
+        ],
+        "commands": [
+            {
+                "name": "chatom:attachments:sweep",
+                "signature": "chatom:attachments:sweep [options]"
+            }
+        ],
+        "publishTags": [
+            "chatom-attachments-config"
+        ]
+    }
+}

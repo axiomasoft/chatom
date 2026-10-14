@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Data;
 
-use Chatom\Attributes\Api;
+use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 
 /** The ids a search driver found, best first, and the cursor of the next page (null at the end). */
-#[Api(since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class SearchResult
 {
     /** @param list<string> $messageIds */
