@@ -234,3 +234,11 @@ it('reports the current tenant in about and doctor', function (): void {
         ->and(inTenant(null, static fn (): ?string => app(AboutReport::class)->toArray()['tenant']))->toBeNull()
         ->and(inTenant('acme', static fn (): mixed => app(DoctorReportBuilder::class)->build()->slices['DOC-CONFIG']['tenant'] ?? null))->toBe('acme');
 });
+
+it('never prints a tenant named central like the central context in the about text', function (): void {
+    expect(inTenant(null, static fn (): string => app(AboutReport::class)->summary()['Tenant']))->toBe('none')
+        ->and(inTenant('central', static fn (): string => app(AboutReport::class)->summary()['Tenant']))->toBe('[central]')
+        ->and(inTenant('none', static fn (): string => app(AboutReport::class)->summary()['Tenant']))->toBe('[none]');
+
+    inTenant('central', fn () => $this->artisan('chatom:about')->expectsOutputToContain('[central]')->assertSuccessful()->run());
+});

@@ -55,8 +55,17 @@ final readonly class AboutReport
             'Packages' => (string) count($report['packages']),
             'Plugins' => count($report['plugins']).' enabled, '.count($report['disabled']).' disabled',
             'Spaces' => (string) count($report['spaces']),
-            'Tenant' => $report['tenant'] ?? 'central',
+            'Tenant' => self::tenantLabel($report['tenant']),
             'Definitions cache' => $report['cache']['cached'] ? 'cached' : 'not cached',
         ];
+    }
+
+    /**
+     * The tenant for a text report: `none` outside a tenant, the key in brackets inside one (as doctor prints it), so a
+     * tenant whose key is `none` or `central` never reads like the central context.
+     */
+    public static function tenantLabel(?string $tenant): string
+    {
+        return $tenant === null ? 'none' : "[{$tenant}]";
     }
 }
