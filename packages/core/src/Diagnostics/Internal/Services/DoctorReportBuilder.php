@@ -352,7 +352,7 @@ final readonly class DoctorReportBuilder
 
             try {
                 $counts = $connection->table($table)->whereNotNull('source_type')
-                    ->selectRaw('source_type, count(*) as stored')->groupBy('source_type')->pluck('stored', 'source_type');
+                    ->selectRaw('source_type, count(*) as row_count')->groupBy('source_type')->pluck('row_count', 'source_type');
             } catch (QueryException) {
                 continue;
             }
