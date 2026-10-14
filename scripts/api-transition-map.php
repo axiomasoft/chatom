@@ -170,6 +170,43 @@ foreach (EXTRA_TYPES as $row) {
     $types[] = [...$row, 'target' => fqcn($row['target']), 'surface' => null];
 }
 
+// The candidate surface of every type a row reshapes or introduces, and the new value of each platform row, so a later
+// member, parent or default change of those is a map change too, not a free pass.
+$head = $platform = [];
+
+foreach (glob($root.'/packages/*/resources/contracts/php-api.json') ?: [] as $file) {
+    $manifest = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
+
+    foreach ($manifest['types'] as $fqcn => $type) {
+        $head[$fqcn] = $type + ['package' => $manifest['package']];
+    }
+    $platform[$manifest['package']] = $manifest['platform'] ?? [];
+}
+
+foreach ($types as &$row) {
+    $pinned = $row['action'] === 'change' ? $row['surface'] === 'members' : in_array($row['target_marker'], SUPPORTED, true);
+    $row['target_sha256'] = $pinned && isset($head[$row['target']]) ? hash('sha256', json_encode($head[$row['target']], JSON_THROW_ON_ERROR)) : null;
+}
+unset($row);
+
+/** The value of one platform line as ApiTransitionMapTest reads it ("config:<key>" or "command:<name>"). */
+function platformValue(array $platform, string $key): ?string
+{
+    [$section, $name] = explode(':', $key, 2);
+
+    if ($section === 'config') {
+        return array_key_exists($name, $platform['config'] ?? []) ? json_encode($platform['config'][$name], JSON_THROW_ON_ERROR) : null;
+    }
+
+    foreach ($platform['commands'] ?? [] as $command) {
+        if ($command['name'] === $name) {
+            return $command['signature'];
+        }
+    }
+
+    return null;
+}
+
 usort($types, static fn (array $a, array $b): int => [$a['baseline'] ?? $a['target'], $a['target']] <=> [$b['baseline'] ?? $b['target'], $b['target']]);
 $fixture = [
     'schema' => 'chatom.api-transition-map/1',
@@ -177,7 +214,9 @@ $fixture = [
     'source' => ['target_map_sha256' => hash_file('sha256', $source), 'decisions' => ['D13', 'D15', 'D16', 'D22', 'D27', 'D28']],
     'types' => $types,
     'members' => array_map(static fn (array $m): array => ['type' => fqcn($m[0]), 'member' => $m[1], 'change' => $m[2], 'basis' => $m[3]], MEMBERS),
-    'platform' => array_map(static fn (array $p): array => ['package' => $p[0], 'key' => $p[1], 'change' => $p[2], 'basis' => $p[3]], PLATFORM),
+    'platform' => array_map(static fn (array $p): array => [
+        'package' => $p[0], 'key' => $p[1], 'change' => $p[2], 'to' => platformValue($platform[$p[0]] ?? [], $p[1]), 'basis' => $p[3],
+    ], PLATFORM),
     'surfaces' => array_map(static fn (array $s): array => ['surface' => $s[0], 'row' => $s[1], 'phase' => $s[2], 'verify' => $s[3]], SURFACES),
 ];
 @mkdir($out, 0755, true);

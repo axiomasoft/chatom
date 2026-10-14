@@ -21,7 +21,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "semantic",
-            "basis": "type-map; structured mention set instead of a body regex (F16; tests/Feature/Agents)"
+            "basis": "type-map; structured mention set instead of a body regex (F16; tests/Feature/Agents)",
+            "target_sha256": null
         },
         {
             "baseline": null,
@@ -31,7 +32,8 @@
             "action": "new",
             "phase": "P2",
             "surface": null,
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "61b0d9cc1220c775508f667367dba889afe1829b47e63118e743dcfa88effe76"
         },
         {
             "baseline": "Chatom\\Attachments\\AttachmentsServiceProvider",
@@ -41,7 +43,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "semantic",
-            "basis": "type-map; self-gated by chatom.modules (D8; tests/Arch/ModuleProviderLifecycleTest)"
+            "basis": "type-map; self-gated by chatom.modules (D8; tests/Arch/ModuleProviderLifecycleTest)",
+            "target_sha256": null
         },
         {
             "baseline": "Chatom\\Attachments\\Contracts\\AttachmentProbe",
@@ -51,7 +54,8 @@
             "action": "retire",
             "phase": "P2",
             "surface": null,
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": null
         },
         {
             "baseline": "Chatom\\Attachments\\Data\\AttachmentData",
@@ -61,7 +65,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "members",
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "17018f2af9c0593d4a5ad3878e505be48c06fdef0c69a82833609d551e6c34b1"
         },
         {
             "baseline": "Chatom\\Attachments\\Enums\\AttachmentType",
@@ -71,7 +76,8 @@
             "action": "retire",
             "phase": "P2",
             "surface": null,
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": null
         },
         {
             "baseline": "Chatom\\Attributes\\Spi",
@@ -81,7 +87,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "members",
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "6ed956931ee255b8fa80c1c436989abf427935c2280c10920116521a29640dfe"
         },
         {
             "baseline": null,
@@ -91,7 +98,8 @@
             "action": "new",
             "phase": "P2",
             "surface": null,
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "542dce9295c38172a5c01d8831ba33db6a8a51d1b83a100ef17c462a0cc7b135"
         },
         {
             "baseline": "Chatom\\Capabilities\\Enums\\Capability",
@@ -101,7 +109,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "members",
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "36b14d175e6c9bcd52a7621639371562e3c22760f98ee970dd8030a56cd839d7"
         },
         {
             "baseline": "Chatom\\Configuration\\Data\\CompileContext",
@@ -111,7 +120,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "members",
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "8b1f61c7191cf64312e90eb50ece1e4e7fff9c78debee61212a33ea721094b28"
         },
         {
             "baseline": "Chatom\\Documents\\Data\\MessageDocument",
@@ -121,7 +131,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "semantic",
-            "basis": "type-map; mention attrs actorType/actorId, legacy userId read as user (F19; document format, not a signature)"
+            "basis": "type-map; mention attrs actorType/actorId, legacy userId read as user (F19; document format, not a signature)",
+            "target_sha256": null
         },
         {
             "baseline": "Chatom\\Events\\EventEnvelope",
@@ -131,7 +142,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "members",
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "a9b6cc48060d8bac467a3d0a6d20ef1185660f4e39fb516151fe9ec3d3b020a8"
         },
         {
             "baseline": "Chatom\\Events\\EventFamily",
@@ -141,7 +153,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "members",
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "911b776ef742945ddb596dae32376d63bb38fc3f68b48fd959c91ad7295b601c"
         },
         {
             "baseline": "Chatom\\Forum\\ForumPlugin",
@@ -151,7 +164,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "semantic",
-            "basis": "type-map; no requires (PluginManifest shape changed, the plugin class did not)"
+            "basis": "type-map; no requires (PluginManifest shape changed, the plugin class did not)",
+            "target_sha256": null
         },
         {
             "baseline": "Chatom\\Forum\\ForumServiceProvider",
@@ -161,7 +175,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "semantic",
-            "basis": "type-map; self-gated by chatom.modules (D8)"
+            "basis": "type-map; self-gated by chatom.modules (D8)",
+            "target_sha256": null
         },
         {
             "baseline": "Chatom\\Forum\\ForumSpaceProvider",
@@ -171,7 +186,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "semantic",
-            "basis": "type-map; no attachment model and no attachments feature default (D10)"
+            "basis": "type-map; no attachment model and no attachments feature default (D10)",
+            "target_sha256": null
         },
         {
             "baseline": "Chatom\\Messages\\Contracts\\MessageContributor",
@@ -181,7 +197,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "members",
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "7ef0d3a18e97da0da0ddaa0c9b871a04b239326d2a80e5ccb4a41d736a866d99"
         },
         {
             "baseline": null,
@@ -191,7 +208,8 @@
             "action": "new",
             "phase": "P2",
             "surface": null,
-            "basis": "D28: MessageRejectedException [Api]::reason() exposes it (R5)"
+            "basis": "D28: MessageRejectedException [Api]::reason() exposes it (R5)",
+            "target_sha256": "71897038c1606f3bee5a2af7c4e94f52d0fb65cf466b2ba24d047deb0560c5fd"
         },
         {
             "baseline": "Chatom\\Messages\\Contracts\\SearchDriver",
@@ -201,7 +219,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "members",
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "344b1981d715fc8c9d2c7cf9acc0891f94c0869477ed5ea57ab8c2b58050bc1e"
         },
         {
             "baseline": null,
@@ -211,7 +230,8 @@
             "action": "new",
             "phase": "P2",
             "surface": null,
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "6891cdfe7d7c9f5eb119ccadd0785de9cf40def9fed752ba3d0d9b7b47ebb0e0"
         },
         {
             "baseline": null,
@@ -221,7 +241,8 @@
             "action": "new",
             "phase": "P2",
             "surface": null,
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "d4cfdc5db48e6f80cdfe8bbb9e1cff4fcc5ebfb94ffca4a0f3110c72627783a4"
         },
         {
             "baseline": null,
@@ -231,7 +252,8 @@
             "action": "new",
             "phase": "P2",
             "surface": null,
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "9d713ca3fe673b9cdf54394b7c225b11f6cf41413acd24177fe77c68b880f299"
         },
         {
             "baseline": "Chatom\\Messages\\Exceptions\\MessageRejectedException",
@@ -241,7 +263,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "members",
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "4577f1c646240e003ede527bcfb03058d5fb449c8d12abb650341055d338cc1d"
         },
         {
             "baseline": null,
@@ -251,7 +274,8 @@
             "action": "new",
             "phase": "P1",
             "surface": null,
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "62644663a498eb691a3848d43a1cf34a6c6f4c3302f955431505e4fad3b84400"
         },
         {
             "baseline": "Chatom\\Notifications\\Contracts\\PushDriver",
@@ -261,7 +285,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "members",
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "78298c9c09ca134ec383e73fb3d46aa60cbe99c4252dd3cc9eb3f37cf0ba3f99"
         },
         {
             "baseline": "Chatom\\Operations\\Pipeline\\OperationContext",
@@ -271,7 +296,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "semantic",
-            "basis": "type-map; replaceCommand() refuses actor/space/target/channel type changes (F10)"
+            "basis": "type-map; replaceCommand() refuses actor/space/target/channel type changes (F10)",
+            "target_sha256": null
         },
         {
             "baseline": "Chatom\\Outbox\\OutboxRelay",
@@ -281,7 +307,8 @@
             "action": "close+move",
             "phase": "P2",
             "surface": null,
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": null
         },
         {
             "baseline": "Chatom\\Outbox\\OutboxWriter",
@@ -291,7 +318,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "semantic",
-            "basis": "type-map; completeLocked() is @internal (docblock; the manifest lists public members regardless)"
+            "basis": "type-map; completeLocked() is @internal (docblock; the manifest lists public members regardless)",
+            "target_sha256": null
         },
         {
             "baseline": null,
@@ -301,7 +329,8 @@
             "action": "new",
             "phase": "P2",
             "surface": null,
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "eb9de8722453c4d65da4d765a1872d9fb18c1287d406719debf6fe555be9cdbd"
         },
         {
             "baseline": "Chatom\\Plugins\\PluginManifest",
@@ -311,7 +340,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "members",
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "3f5e4a9825442a31b38c51c837c9dffa9fb2f3e6715576e9b0d170651fb296d4"
         },
         {
             "baseline": "Chatom\\Plugins\\PluginRegistrar",
@@ -321,7 +351,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "members",
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "e0d067fabfd02c9844ee707d04210b9e191f3d13eed2ed64dedb585fa1236a28"
         },
         {
             "baseline": "Chatom\\Plugins\\Plugins",
@@ -331,7 +362,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "members",
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "392c8e282e0ae58281b8a190f021ce30a506f6513d4b2f182f2f3ce890f6483d"
         },
         {
             "baseline": "Chatom\\Poll\\PollServiceProvider",
@@ -341,7 +373,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "semantic",
-            "basis": "type-map; self-gated by chatom.modules (D8)"
+            "basis": "type-map; self-gated by chatom.modules (D8)",
+            "target_sha256": null
         },
         {
             "baseline": "Chatom\\Realtime\\Contracts\\BroadcastDriver",
@@ -351,7 +384,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "members",
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "6c9f16e46bcf51192b722e64533cf9ba3d8bf0d3fe2c1e5b3f1548ecf8ae0d31"
         },
         {
             "baseline": null,
@@ -361,7 +395,8 @@
             "action": "new",
             "phase": "P2",
             "surface": null,
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "ab1183a62a10447053f2f98f3a7133747902cc238a762ac717329d140285e147"
         },
         {
             "baseline": null,
@@ -371,7 +406,8 @@
             "action": "new",
             "phase": "P2",
             "surface": null,
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "ae253546265a4439393af764d34039f06d2be2319ad23965e40d1064d159e852"
         },
         {
             "baseline": null,
@@ -381,7 +417,8 @@
             "action": "new",
             "phase": "P2",
             "surface": null,
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "29364f32f3a3396cc31edafa4530d7048d3374a403dfadadeda72361107cddc9"
         },
         {
             "baseline": null,
@@ -391,7 +428,8 @@
             "action": "new",
             "phase": "P2",
             "basis": "D27",
-            "surface": null
+            "surface": null,
+            "target_sha256": "873fbf738f5e70458ce54badd2326a18201e9cd18a28fb917c061eded05d84cb"
         },
         {
             "baseline": null,
@@ -401,7 +439,8 @@
             "action": "new",
             "phase": "P2",
             "surface": null,
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "8df15fb4d86d4053899209e07d4fc2dde604cceea1ecea038b51783364b7bf98"
         },
         {
             "baseline": null,
@@ -411,7 +450,8 @@
             "action": "new",
             "phase": "P2",
             "surface": null,
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "7837d6d24b36f1986eba9cd455ead1dad304b71d346e875e0d324d415a4eef5a"
         },
         {
             "baseline": null,
@@ -421,7 +461,8 @@
             "action": "new",
             "phase": "P2",
             "surface": null,
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "e94d6c395c52a57650ca2289cbce718d995074330d694b98ce67bf66fde11292"
         },
         {
             "baseline": null,
@@ -431,7 +472,8 @@
             "action": "new",
             "phase": "P2",
             "surface": null,
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "c02c7726c64da225206f478ef03c6eed0f5366c3472e9a16982e06c072b17695"
         },
         {
             "baseline": "Chatom\\Storage\\Contracts\\DriverFactory",
@@ -441,7 +483,8 @@
             "action": "move+change",
             "phase": "P2",
             "surface": null,
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "40adaadbf0f907392b6507f4f8527d850ffd0661a00b780062a273c93ad36c0b"
         },
         {
             "baseline": null,
@@ -451,7 +494,8 @@
             "action": "new",
             "phase": "P2",
             "surface": null,
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "36520a8e5df28b3c831ce5167206074b12428be2000ae5ce1db4676506155268"
         },
         {
             "baseline": null,
@@ -461,7 +505,8 @@
             "action": "new",
             "phase": "P2",
             "surface": null,
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "6bf6d10f84d1668c4ecbf8aa56353eeb81e6d93ed15e5a1d66d851ee2a7bd2a5"
         },
         {
             "baseline": null,
@@ -471,7 +516,8 @@
             "action": "new",
             "phase": "P2",
             "surface": null,
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "a2e8dacb2db091ca82a4564556617d16d4b8a01a1ad6dc672aa3151f0390912e"
         },
         {
             "baseline": null,
@@ -481,7 +527,8 @@
             "action": "new",
             "phase": "P2",
             "surface": null,
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "7321054eb932eca58f72eadc9642821b1c7f34563f416bb03c7376a35078c576"
         },
         {
             "baseline": null,
@@ -491,7 +538,8 @@
             "action": "new",
             "phase": "P2",
             "surface": null,
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "b58eb03524000c3c8cd22b265dbde522767c7235ae1ffe17f9c9449fbc7542c1"
         },
         {
             "baseline": "Chatom\\Support\\Models\\Concerns\\HasChatomKey",
@@ -501,7 +549,8 @@
             "action": "move",
             "phase": "P2",
             "surface": null,
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "213e45e339e712b1ba1d35bb7841c218367639fe2b2d8d6bf8994f819622a3d8"
         },
         {
             "baseline": "Chatom\\Support\\Models\\Concerns\\ResolvesConfiguredModel",
@@ -511,7 +560,8 @@
             "action": "move",
             "phase": "P2",
             "surface": null,
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "3e9956b51bd0a360984b1c58e24ce6a8db31dabfb9166984652885df413adc9b"
         },
         {
             "baseline": "Chatom\\Testkit\\StagedAttachment",
@@ -521,7 +571,8 @@
             "action": "move",
             "phase": "P2",
             "surface": null,
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "54f05fe66434315a953e914fde6f9b540fc430fdbde7aafe4a97cb19adaa291b"
         },
         {
             "baseline": "Chatom\\VoiceMessage\\Exceptions\\MediaProbeUnavailableException",
@@ -531,7 +582,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "semantic",
-            "basis": "type-map; message names Chatom\\Storage\\Contracts\\MediaProbe"
+            "basis": "type-map; message names Chatom\\Storage\\Contracts\\MediaProbe",
+            "target_sha256": null
         },
         {
             "baseline": "Chatom\\VoiceMessage\\Testing\\FakeAttachmentProbe",
@@ -541,7 +593,8 @@
             "action": "rename",
             "phase": "P2",
             "surface": null,
-            "basis": "D28: implements MediaProbe [SpiI], returns MediaProbeResult [SpiC] (R5)"
+            "basis": "D28: implements MediaProbe [SpiI], returns MediaProbeResult [SpiC] (R5)",
+            "target_sha256": "ee3e54af01b323b0bf11752a28f6c486dead19b945e8e6208f864be534ddef4d"
         },
         {
             "baseline": "Chatom\\VoiceMessage\\VoiceMessagePlugin",
@@ -551,7 +604,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "semantic",
-            "basis": "type-map; no requires; declares mediaProbe(MediaKind::Voice, ...)"
+            "basis": "type-map; no requires; declares mediaProbe(MediaKind::Voice, ...)",
+            "target_sha256": null
         },
         {
             "baseline": "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
@@ -561,7 +615,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "semantic",
-            "basis": "type-map; self-gated; no AttachmentProbe binding"
+            "basis": "type-map; self-gated; no AttachmentProbe binding",
+            "target_sha256": null
         },
         {
             "baseline": "Chatom\\Webhooks\\Contracts\\WebhookSecretStore",
@@ -571,7 +626,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "members",
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "f386732f4f9d3308b4f134926fdf40a22b30157fb421c456c76b48aefd45166b"
         },
         {
             "baseline": "Chatom\\Webhooks\\Enums\\WebhookEvent",
@@ -581,7 +637,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "members",
-            "basis": "type-map"
+            "basis": "type-map",
+            "target_sha256": "8d9cdae86a1a80d4dd3bf0fd657588c17a0d4c9e1d89eee7545f6cf64468bb53"
         },
         {
             "baseline": "Chatom\\Webhooks\\WebhooksServiceProvider",
@@ -591,7 +648,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "semantic",
-            "basis": "type-map; self-gated; 'enabled' key retired (D9)"
+            "basis": "type-map; self-gated; 'enabled' key retired (D9)",
+            "target_sha256": null
         }
     ],
     "members": [
@@ -745,72 +803,84 @@
             "package": "core",
             "key": "command:chatom:relay",
             "change": "added",
+            "to": "chatom:relay [options]",
             "basis": "upgrade-map#config-cli: chatom:relay moves to core (D12)"
         },
         {
             "package": "core",
             "key": "config:chatom.http.space_selector",
             "change": "added",
+            "to": "null",
             "basis": "D15 (contracts#tenancy)"
         },
         {
             "package": "core",
             "key": "config:chatom.modules",
             "change": "added",
+            "to": "[\"chatom.webhooks\",\"chatom.attachments\",\"chatom.poll\",\"chatom.forum\",\"chatom.voice-message\"]",
             "basis": "D8"
         },
         {
             "package": "core",
             "key": "config:chatom.tenancy.context",
             "change": "added",
+            "to": "null",
             "basis": "D15 (contracts#tenancy)"
         },
         {
             "package": "forum",
             "key": "config:chatom-forum.features",
             "change": "added",
+            "to": "[]",
             "basis": "D9/D10"
         },
         {
             "package": "forum",
             "key": "config:chatom-forum.models",
             "change": "added",
+            "to": "[]",
             "basis": "D9/D10"
         },
         {
             "package": "webhooks",
             "key": "command:chatom:redrive",
             "change": "removed",
+            "to": null,
             "basis": "upgrade-map#config-cli: chatom:webhooks:redrive"
         },
         {
             "package": "webhooks",
             "key": "command:chatom:relay",
             "change": "removed",
+            "to": null,
             "basis": "upgrade-map#config-cli: chatom:relay (core) + chatom:webhooks:retry"
         },
         {
             "package": "webhooks",
             "key": "command:chatom:webhooks:redrive",
             "change": "added",
+            "to": "chatom:webhooks:redrive [options]",
             "basis": "upgrade-map#config-cli"
         },
         {
             "package": "webhooks",
             "key": "command:chatom:webhooks:retry",
             "change": "added",
+            "to": "chatom:webhooks:retry [options]",
             "basis": "upgrade-map#config-cli"
         },
         {
             "package": "webhooks",
             "key": "config:chatom-webhooks.enabled",
             "change": "removed",
+            "to": null,
             "basis": "upgrade-map#config-cli (D9)"
         },
         {
             "package": "webhooks",
             "key": "config:chatom-webhooks.max_redirects",
             "change": "changed",
+            "to": "0",
             "basis": "upgrade-map#rest-events: redirects off by default (P1)"
         }
     ],

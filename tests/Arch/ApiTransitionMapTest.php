@@ -174,6 +174,15 @@ function apiTransitionViolations(array $map, array $baseline, array $head): arra
         }
     }
 
+    // A reshaped or new type is pinned to its candidate surface: a later member, parent or package change is a map change.
+    foreach ($map['types'] as $row) {
+        $type = $head['types'][$row['target'] ?? ''] ?? null;
+
+        if ($row['target_sha256'] !== null && $type !== null && hash('sha256', json_encode($type, JSON_THROW_ON_ERROR)) !== $row['target_sha256']) {
+            $out[] = "extra surface {$row['target']}: differs from the pinned candidate (regenerate only with an upgrade-map row)";
+        }
+    }
+
     $allowed = [];
 
     foreach ($map['members'] as $row) {
@@ -220,6 +229,8 @@ function apiTransitionViolations(array $map, array $baseline, array $head): arra
 
     foreach ($map['platform'] as $row) {
         $declared["{$row['package']} {$row['key']}"] = $row['change'];
+        $now = apiTransitionPlatformLines($head['platform'][$row['package']] ?? [])[$row['key']] ?? null;
+        $now === $row['to'] || $out[] = "extra platform value {$row['package']} {$row['key']}: map ".($row['to'] ?? '∅').', code '.($now ?? '∅');
         ($platform["{$row['package']} {$row['key']}"] ?? null) === $row['change']
             || $out[] = "unfulfilled platform {$row['change']} {$row['package']} {$row['key']}";
     }
@@ -275,6 +286,8 @@ it('negative control: an unmapped member, a lost row and a wrong marker each fai
     unset($head['types']['Chatom\Storage\Data\FileReference']);
     $head['types']['Chatom\Messages\Data\SearchQuery']['layer'] = 'api';
     $head['platform']['core']['config']['chatom.surprise'] = true;
+    $head['platform']['webhooks']['config']['chatom-webhooks.max_redirects'] = 5;
+    $head['types']['Chatom\Messages\Contracts\MessageContributor']['methods']['sneaky'] = 'sneaky(): void';
     $map = apiTransitionMap();
     $map['members'] = array_values(array_filter($map['members'], static fn (array $row): bool => $row['member'] !== 'cases.ThreadRoot'));
 
@@ -283,6 +296,9 @@ it('negative control: an unmapped member, a lost row and a wrong marker each fai
         'extra added Chatom\Telemetry\Enums\ProjectionCode cases.ThreadRoot',
         'extra marker Chatom\Messages\Data\SearchQuery: map SpiC, code Api',
         'extra platform added core config:chatom.surprise',
+        'extra platform value webhooks config:chatom-webhooks.max_redirects: map 0, code 5',
+        'extra surface Chatom\Messages\Contracts\MessageContributor: differs from the pinned candidate (regenerate only with an upgrade-map row)',
+        'extra surface Chatom\Messages\Data\SearchQuery: differs from the pinned candidate (regenerate only with an upgrade-map row)',
         'unfulfilled new ∅ -> Chatom\Storage\Data\FileReference: type missing',
     ]);
 });
