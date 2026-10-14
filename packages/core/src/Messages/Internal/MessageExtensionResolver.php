@@ -58,7 +58,7 @@ final readonly class MessageExtensionResolver
      * stateful kind's child rows to avoid N+1.
      *
      * @param  iterable<int, Message>  $messages
-     * @return array<string, list<ResolvedExtension>> message key => resolved nodes
+     * @return array<array-key, list<ResolvedExtension>> message key (a bigint key is an int) => resolved nodes
      */
     public function resolveMany(iterable $messages, ?string $space = null): array
     {
@@ -79,7 +79,8 @@ final readonly class MessageExtensionResolver
         $resolved = [];
 
         foreach ($nodes as $key => $attrsList) {
-            $resolved[$key] = $this->resolveNodes(attrsList: $attrsList, key: $key, state: $state);
+            // A bigint key comes back from the array as an int.
+            $resolved[$key] = $this->resolveNodes(attrsList: $attrsList, key: (string) $key, state: $state);
         }
 
         return $resolved;
@@ -182,8 +183,8 @@ final readonly class MessageExtensionResolver
      * returning their `data` indexed by child model and a (messageKey, instanceId) composite. Only messages carrying a
      * node of that kind are queried, so a page of plain messages costs no query at all.
      *
-     * @param  array<string, Message>  $messages
-     * @param  array<string, array<int, array<string, mixed>>>  $nodes  message key => extension node attrs
+     * @param  array<array-key, Message>  $messages
+     * @param  array<array-key, array<int, array<string, mixed>>>  $nodes  message key => extension node attrs
      * @return array<string, array<string, array<string, mixed>>>
      */
     private function loadChildState(array $messages, array $nodes, ?string $space): array
@@ -216,8 +217,8 @@ final readonly class MessageExtensionResolver
      * Child-model class => (message id => message key) of the messages whose document holds a node of a registered
      * stateful kind: exactly the rows {@see mergeChildState()} can consult.
      *
-     * @param  array<string, Message>  $messages
-     * @param  array<string, array<int, array<string, mixed>>>  $nodes
+     * @param  array<array-key, Message>  $messages
+     * @param  array<array-key, array<int, array<string, mixed>>>  $nodes
      * @return array<class-string<Model>, array<string, string>>
      */
     private function statefulReferences(array $messages, array $nodes): array
@@ -237,7 +238,7 @@ final readonly class MessageExtensionResolver
                 if ($definition->usesChildState() && $definition->stateModel !== null) {
                     /** @var class-string<Model> $model */
                     $model = $definition->stateModel;
-                    $wanted[$model][Values::string($messages[$key]->getKey())] = $key;
+                    $wanted[$model][Values::string($messages[$key]->getKey())] = (string) $key;
                 }
             }
         }
@@ -276,7 +277,7 @@ final readonly class MessageExtensionResolver
 
     /**
      * @param  iterable<int, Message>  $messages
-     * @return array<string, Message>
+     * @return array<array-key, Message>
      */
     private function index(iterable $messages): array
     {

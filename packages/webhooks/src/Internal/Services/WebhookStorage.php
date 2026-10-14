@@ -19,7 +19,7 @@ final class WebhookStorage
         $model->setConnection($space->connectionName());
         $model->setTable($space->table('webhook_deliveries'));
 
-        return $model;
+        return $model->followSpaceKeys($space->idStrategyKey());
     }
 
     public static function endpoint(Space $space): WebhookEndpoint
@@ -30,6 +30,6 @@ final class WebhookStorage
         $model->setConnection($space->connectionName());
         $model->setTable($space->table('webhook_endpoints'));
 
-        return $model;
+        return $model->followSpaceKeys($space->idStrategyKey());
     }
 }

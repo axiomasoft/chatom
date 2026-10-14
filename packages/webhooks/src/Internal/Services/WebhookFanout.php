@@ -6,10 +6,12 @@ namespace Chatom\Webhooks\Internal\Services;
 
 use Chatom\Outbox\Contracts\OutboxConsumer;
 use Chatom\Outbox\Data\OutboxRecord;
+use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Internal\Support\StoredValue;
+use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Bus;
@@ -127,22 +129,27 @@ final class WebhookFanout implements OutboxConsumer
             return StoredValue::string($existing);
         }
 
-        $id = (string) Str::uuid7();
+        $row = [
+            'endpoint_id' => $endpointId,
+            'event_id' => $eventId,
+            'destination_revision' => $destination,
+            'event' => $event,
+            'payload' => json_encode($payload, JSON_THROW_ON_ERROR),
+            'status' => 'pending',
+            'attempts' => 0,
+            'next_retry_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ];
 
         try {
-            $connection->table($table)->insert([
-                'id' => $id,
-                'endpoint_id' => $endpointId,
-                'event_id' => $eventId,
-                'destination_revision' => $destination,
-                'event' => $event,
-                'payload' => json_encode($payload, JSON_THROW_ON_ERROR),
-                'status' => 'pending',
-                'attempts' => 0,
-                'next_retry_at' => now(),
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+            // The row key follows the id strategy of the space: a bigint table keys by auto-increment.
+            // A savepoint: on pgsql a unique violation aborts the enclosing outbox transaction otherwise.
+            $id = $connection->transaction(static fn (): string => match (IdStrategy::from($space->idStrategyKey())) {
+                IdStrategy::Bigint => (string) $connection->table($table)->insertGetId($row),
+                IdStrategy::Ulid => self::insertKeyed($connection, $table, (string) Str::ulid(), $row),
+                IdStrategy::Uuid7 => self::insertKeyed($connection, $table, (string) Str::uuid7(), $row),
+            });
         } catch (UniqueConstraintViolationException) {
             $id = $connection->table($table)
                 ->where('event_id', $eventId)
@@ -157,6 +164,14 @@ final class WebhookFanout implements OutboxConsumer
 
             return null;
         }
+
+        return $id;
+    }
+
+    /** @param  array<string, mixed>  $row */
+    private static function insertKeyed(ConnectionInterface $connection, string $table, string $id, array $row): string
+    {
+        $connection->table($table)->insert(['id' => $id, ...$row]);
 
         return $id;
     }

@@ -7,6 +7,7 @@ namespace Chatom\Webhooks\Internal\Jobs;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Events\EventEnvelope;
 use Chatom\Events\EventFamilyRegistry;
+use Chatom\Plugins\Plugins;
 use Chatom\Spaces\Concerns\CapturesTenantContext;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
@@ -23,6 +24,7 @@ use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
 use Chatom\Webhooks\Internal\Support\StoredValue;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
+use Chatom\Webhooks\WebhooksPlugin;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Http\Client\Response;
@@ -62,6 +64,12 @@ final class DeliverWebhook implements ShouldQueue
     {
         $this->verifyTenantContext();
         unset($dispatcher);
+
+        // D13: queued while the module ran, handled after it was left out of chatom.modules. The job ends without an
+        // effect; the delivery stays pending in its table for the retry once the module runs again.
+        if (! in_array(WebhooksPlugin::class, Plugins::registered(app()), true)) {
+            return;
+        }
 
         $delivery = $this->resolveDelivery();
 

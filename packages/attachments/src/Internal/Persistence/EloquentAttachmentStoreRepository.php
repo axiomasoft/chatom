@@ -80,7 +80,8 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
                 ->first();
 
             if (! $staged instanceof Attachment
-                || $staged->channel_id !== $channelId
+                // A bigint space reads its key columns back as integers; the command carries them as strings.
+                || StoredValue::string($staged->channel_id) !== $channelId
                 || $staged->actor_type !== $identity->type
                 || $staged->actor_id !== $identity->id
                 || $staged->type !== $attachment->type
@@ -88,7 +89,7 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
                 || ! is_string($staged->storage_key)
                 || $staged->storage_key === ''
                 || ($staged->state !== MediaState::Validated
-                    && ($staged->state !== MediaState::Finalized || $staged->message_id !== $messageId))) {
+                    && ($staged->state !== MediaState::Finalized || StoredValue::string($staged->message_id) !== $messageId))) {
                 throw new MessageRejectedException(reason: RejectionCode::AttachmentNotValidated);
             }
 
