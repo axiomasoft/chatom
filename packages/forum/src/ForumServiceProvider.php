@@ -32,6 +32,9 @@ final class ForumServiceProvider extends ServiceProvider
     private bool $active = false;
 
     /** Container key chatom:schema:status reads: spaces of inactive modules (their journal rows are installed-inactive, D13). */
+    /** The space name of the config default; a renamed space is read from config only while the module is active. */
+    private const string DEFAULT_SPACE = 'forum';
+
     private const string OFFERED_SPACES = 'chatom.modules.offered-spaces';
 
     public function register(): void
@@ -74,8 +77,7 @@ final class ForumServiceProvider extends ServiceProvider
      */
     private function offerInactiveSpace(): void
     {
-        $space = $this->app->make('config')->get('chatom-forum.space', 'forum');
         $offered = $this->app->bound(self::OFFERED_SPACES) ? $this->app->make(self::OFFERED_SPACES) : [];
-        $this->app->instance(self::OFFERED_SPACES, [...(is_array($offered) ? $offered : []), is_string($space) && $space !== '' ? $space : 'forum']);
+        $this->app->instance(self::OFFERED_SPACES, [...(is_array($offered) ? $offered : []), self::DEFAULT_SPACE]);
     }
 }
