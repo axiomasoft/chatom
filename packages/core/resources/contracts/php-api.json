@@ -1055,7 +1055,7 @@
             ],
             "extends": "Illuminate\\Support\\ServiceProvider",
             "constants": {
-                "CONFIG_SECTIONS": "['Chatom\\Configuration\\Internal\\Sections\\UnsafeSection', 'Chatom\\Configuration\\Internal\\Sections\\RouteSection', 'Chatom\\Configuration\\Internal\\Sections\\ActorsSection', 'Chatom\\Configuration\\Internal\\Sections\\StorageSection', 'Chatom\\Configuration\\Internal\\Sections\\IdsSection', 'Chatom\\Configuration\\Internal\\Sections\\DriversSection', 'Chatom\\Configuration\\Internal\\Sections\\PresenceSection', 'Chatom\\Configuration\\Internal\\Sections\\WireSection', 'Chatom\\Configuration\\Internal\\Sections\\PaginationSection', 'Chatom\\Configuration\\Internal\\Sections\\ExtraDataSection', 'Chatom\\Configuration\\Internal\\Sections\\MigrationsSection', 'Chatom\\Configuration\\Internal\\Sections\\SpacesSection', 'Chatom\\Configuration\\Internal\\Sections\\MessagesSection', 'Chatom\\Configuration\\Internal\\Sections\\ContentFiltersSection', 'Chatom\\Configuration\\Internal\\Sections\\ChannelTypesSection', 'Chatom\\Configuration\\Internal\\Sections\\OperationsSection', 'Chatom\\Configuration\\Internal\\Sections\\PluginsSection', 'Chatom\\Configuration\\Internal\\Sections\\ModulesSection']"
+                "CONFIG_SECTIONS": "['Chatom\\Configuration\\Internal\\Sections\\UnsafeSection', 'Chatom\\Configuration\\Internal\\Sections\\RouteSection', 'Chatom\\Configuration\\Internal\\Sections\\ActorsSection', 'Chatom\\Configuration\\Internal\\Sections\\StorageSection', 'Chatom\\Configuration\\Internal\\Sections\\IdsSection', 'Chatom\\Configuration\\Internal\\Sections\\DriversSection', 'Chatom\\Configuration\\Internal\\Sections\\PresenceSection', 'Chatom\\Configuration\\Internal\\Sections\\WireSection', 'Chatom\\Configuration\\Internal\\Sections\\PaginationSection', 'Chatom\\Configuration\\Internal\\Sections\\ExtraDataSection', 'Chatom\\Configuration\\Internal\\Sections\\MigrationsSection', 'Chatom\\Configuration\\Internal\\Sections\\SpacesSection', 'Chatom\\Configuration\\Internal\\Sections\\MessagesSection', 'Chatom\\Configuration\\Internal\\Sections\\ContentFiltersSection', 'Chatom\\Configuration\\Internal\\Sections\\ChannelTypesSection', 'Chatom\\Configuration\\Internal\\Sections\\OperationsSection', 'Chatom\\Configuration\\Internal\\Sections\\PluginsSection', 'Chatom\\Configuration\\Internal\\Sections\\ModulesSection', 'Chatom\\Configuration\\Internal\\Sections\\TenancySection', 'Chatom\\Configuration\\Internal\\Sections\\HttpSection']"
             },
             "methods": {
                 "boot": "boot(): void",
@@ -4939,6 +4939,19 @@
                 "validate": "validate(array $spaces): void"
             }
         },
+        "Chatom\\Spaces\\Concerns\\CapturesTenantContext": {
+            "kind": "trait",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "properties": {
+                "chatomTenant": "?string"
+            },
+            "methods": {
+                "captureTenantContext": "protected captureTenantContext(): void",
+                "verifyTenantContext": "protected verifyTenantContext(): void"
+            }
+        },
         "Chatom\\Spaces\\Contracts\\SpaceDefinitions": {
             "kind": "interface",
             "layer": "spi",
@@ -4949,6 +4962,15 @@
                 "default": "default(): \\Chatom\\Spaces\\Space",
                 "get": "get(\\Chatom\\Spaces\\Data\\SpaceId $space): \\Chatom\\Spaces\\Space",
                 "has": "has(\\Chatom\\Spaces\\Data\\SpaceId $space): bool"
+            }
+        },
+        "Chatom\\Spaces\\Contracts\\SpaceSelector": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "select": "select(\\Illuminate\\Http\\Request $request): ?string"
             }
         },
         "Chatom\\Spaces\\Contracts\\SpaceTransactions": {
@@ -4972,6 +4994,15 @@
                 "all": "all(): array",
                 "default": "default(): \\Chatom\\Spaces\\Data\\SpaceView",
                 "find": "find(\\Chatom\\Spaces\\Data\\FindSpace $query): \\Chatom\\Spaces\\Data\\SpaceView"
+            }
+        },
+        "Chatom\\Spaces\\Contracts\\TenantContext": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "current": "current(): ?\\Chatom\\Spaces\\Data\\TenantKey"
             }
         },
         "Chatom\\Spaces\\Data\\FindSpace": {
@@ -5026,6 +5057,27 @@
                 "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $id, array $features, array $channelTypes)"
             }
         },
+        "Chatom\\Spaces\\Data\\TenantKey": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "Stringable"
+            ],
+            "properties": {
+                "value": "readonly string"
+            },
+            "methods": {
+                "__toString": "__toString(): string",
+                "equals": "equals(\\self $other): bool",
+                "from": "static from(string $value): \\self",
+                "segment": "segment(): string"
+            }
+        },
         "Chatom\\Spaces\\Exceptions\\MixedConnectionException": {
             "kind": "class",
             "layer": "api",
@@ -5072,6 +5124,22 @@
             ],
             "methods": {
                 "forMessage": "static forMessage(string $message, array $context = []): \\self"
+            }
+        },
+        "Chatom\\Spaces\\Exceptions\\TenantContextMismatchException": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Configuration\\Exceptions\\InvalidConfigurationException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "methods": {
+                "between": "static between(?\\Chatom\\Spaces\\Data\\TenantKey $dispatched, ?\\Chatom\\Spaces\\Data\\TenantKey $current): \\self"
             }
         },
         "Chatom\\Spaces\\Exceptions\\UnknownSpaceConnectionException": {
@@ -5468,6 +5536,7 @@
             "chatom.drivers.search": "null",
             "chatom.drivers.storage": "null",
             "chatom.extra_data.enabled": true,
+            "chatom.http.space_selector": null,
             "chatom.ids.default": "uuid7",
             "chatom.messages.max_content_bytes": 65536,
             "chatom.messages.max_depth": 64,
@@ -5496,6 +5565,7 @@
             "chatom.route.prefix": "api/v1/chatom",
             "chatom.spaces": [],
             "chatom.table_names": [],
+            "chatom.tenancy.context": null,
             "chatom.unsafe.allow_in_production": false,
             "chatom.wire.app_id": null
         },

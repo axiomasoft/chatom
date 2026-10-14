@@ -15,6 +15,14 @@ describe("channel names mirror the server's default namer", () => {
     expect(userChannelName({ type, id })).toBe(name);
   });
 
+  it.each(vectors.tenants)("prefixes channel $channel of space $space in tenant $tenant", ({ tenant, space, channel, name }) => {
+    expect(channelName(channel, space, tenant)).toBe(name);
+  });
+
+  it.each(vectors.tenant_users)("prefixes the user channel of $type:$id in tenant $tenant", ({ tenant, type, id, name }) => {
+    expect(userChannelName({ type, id }, tenant)).toBe(name);
+  });
+
   it("keeps the frozen default-space name when no space is given", () => {
     expect(channelName("c")).toBe("chatom.channel.c");
     expect(channelName("c", "default")).toBe("chatom.channel.c");

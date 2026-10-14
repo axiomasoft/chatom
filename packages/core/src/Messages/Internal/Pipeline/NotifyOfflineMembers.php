@@ -16,6 +16,7 @@ use Chatom\Notifications\Internal\Drivers\NullPushDriver;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Realtime\Contracts\PresenceStore;
+use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Support\Internal\Values;
 
@@ -26,6 +27,7 @@ final readonly class NotifyOfflineMembers implements Stage
         private PresenceStore $presence,
         private ChannelRepository $channels,
         private SpaceRegistry $spaces,
+        private ScopeResolver $scopes,
     ) {}
 
     public function handle(OperationContext $context): void
@@ -71,13 +73,13 @@ final readonly class NotifyOfflineMembers implements Stage
     }
 
     /**
-     * Whether a presence heartbeat for the actor is still live. The presence key
-     * convention is owned by the PresenceService; here we read the same
-     * "online:{type}:{id}" heartbeat key — a store miss means offline.
+     * Whether a presence heartbeat for the actor is still live: the same
+     * ScopeResolver::actorKey('online', …) key PresenceService writes — a store
+     * miss means offline.
      */
     private function isOnline(ActorRef $member): bool
     {
-        return $this->presence->exists('online:'.$member);
+        return $this->presence->exists($this->scopes->actorKey('online', $member));
     }
 
     private function notification(SendMessageInput $data, OperationContext $context): PushNotificationData

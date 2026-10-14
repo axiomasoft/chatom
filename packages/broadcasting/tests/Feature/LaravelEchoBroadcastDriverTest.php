@@ -21,7 +21,6 @@ use Illuminate\Support\Facades\Broadcast;
  *   - toUser     -> private  chatom.user.{type}:{id}
  *   - toPresence -> presence as toChannel
  */
-
 function echoDriver(): LaravelEchoBroadcastDriver
 {
     return new LaravelEchoBroadcastDriver(app(ChannelNamer::class));
