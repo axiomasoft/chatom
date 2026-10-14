@@ -20,7 +20,7 @@ php artisan chatom:repair PRJ-MEMBER-COUNT --space=default --id=<channel-id>
 
 The dry run prints a `chatom-repair-manifest/v1` JSON document with the number of rows checked (`count`), the
 number that drifted (`drifted`) and a `digest`. Name the rows with `--id`: without it the command exits with
-code 2 and asks for ids, because a repair never scans a whole space. To write the fix, repeat the command with
+code 2 and asks for ids, because a repair never covers a whole space unseen (see [Find the ids](#find-the-ids)). To write the fix, repeat the command with
 `--apply` and the digest of the dry run, so the apply covers what you reviewed; without the digest it is refused with
 `digest_required`:
 
@@ -34,12 +34,30 @@ php artisan chatom:repair PRJ-MEMBER-COUNT --space=default --id=<channel-id> --a
 | `--id` | The channel or message ids to check; repeatable. Required. |
 | `--from` | Resume after this id. |
 | `--actor` | Operator name recorded in the audit log (default `operator`). |
+| `--scan` | List one page of the ids the projection covers instead of checking named ones. Never writes. |
+| `--limit` | Ids per scan page (default and cap 500). |
+| `--cursor` | The `extra.scan.next_cursor` of the previous page. |
 
 Rebuildable codes: `PRJ-MEMBER-COUNT`, `PRJ-ACTIVITY`, `PRJ-REACTION`, `PRJ-UNREAD`, `PRJ-PUBLIC-READ`,
 `PRJ-THREAD-ROOT`, and the package codes `PRJ-POLL-TALLY`, `PRJ-FORUM-VOTE`, `PRJ-FORUM-RANK`, `PRJ-FORUM-SEARCH`.
 `PRJ-POSITION`, `PRJ-REVISION`, `PRJ-RECEIPT` and `PRJ-ATTEMPT` are verify-only: they report drift but `--apply`
 refuses them, because they cannot be derived from other rows. A repair reads the live source under a row lock, so
 writes that happen during the repair are included.
+
+### Find the ids
+
+`--scan` discovers what to check. It prints one page of ids with the manifest and digest of a dry run, reads only
+and never audits:
+
+```sh
+php artisan chatom:repair PRJ-THREAD-ROOT --space=default --scan --limit=500 --json
+php artisan chatom:repair PRJ-THREAD-ROOT --space=default --scan --cursor=<extra.scan.next_cursor>
+```
+
+Pages are ordered by id. The first page pins a high-water mark that the cursor carries, so rows written after the
+scan began never join it, and `next_cursor` is `null` on the last page. Apply stays explicit: pass the printed ids
+with `--id` and the printed `digest`; `--scan --apply` is refused. A projection that cannot list its ids answers
+`repair_scan_unsupported` (`PRJ-THREAD-ROOT` is the first that can).
 
 `PRJ-THREAD-ROOT` takes message ids and fills the thread root of replies stored before chatom wrote it: the root is
 the top-level message reached through the parent chain, soft-deleted messages included. Top-level messages are

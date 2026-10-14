@@ -1,0 +1,10 @@
+
+   PASS  Tests\Arch\ApiManifestTest
+  ✓ it preserves declared self separately from an explicit class return… 0.86s  
+  ✓ it identifies package ownership below a parent directory also named… 0.60s  
+  ✓ it keeps every php-api.json manifest in sync with the code           8.27s  
+
+  Tests:    3 passed (25 assertions)
+  Duration: 9.93s
+  Random Order Seed: 1791960630
+

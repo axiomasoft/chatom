@@ -53,6 +53,7 @@ return [
         'Chatom\\Repair\\Internal\\Services\\ReactionRebuilder::applyOne' => 'repair: reaction_summary of every message row',
         'Chatom\\Repair\\Internal\\Services\\ReactionRebuilder::inspect' => 'repair: reaction_summary of every message row',
         'Chatom\\Repair\\Internal\\Services\\ThreadRootRebuilder::applyOne' => 'repair: thread_root_id of every reply row',
+        'Chatom\\Repair\\Internal\\Services\\ThreadRootRebuilder::scan' => 'repair: ids of every reply row, listed for an operator to check',
         'Chatom\\Diagnostics\\Internal\\Services\\DoctorReportBuilder::build' => 'diagnostics: index metadata for chatom:doctor',
         'Chatom\\Diagnostics\\Internal\\Services\\DoctorReportBuilder::indexSlice' => 'diagnostics: index metadata for chatom:doctor',
 

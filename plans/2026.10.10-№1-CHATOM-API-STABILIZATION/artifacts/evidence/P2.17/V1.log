@@ -1,0 +1,37 @@
+
+   PASS  Tests\Integration\Repair\CompanionRepairTest
+  ✓ it rebuilds forum search documents from the post body                1.03s  
+  ✓ it accepts plugin projections in chatom:repair and the drift label…  0.71s  
+  ✓ it rebuilds forum vote stats from ballots and refuses the default s… 0.73s  
+  ✓ it rebuilds forum rank keys from stored scores without inventing sc… 0.72s  
+  ✓ it rebuilds poll tallies from ballots and keeps closed without stor… 0.72s  
+
+   PASS  Tests\Integration\Repair\RepairScanTest
+  ✓ it keeps rows inserted after the first page out of the scan          0.83s  
+  ✓ it reports an empty scan of a space without replies                  0.70s  
+  ✓ it applies exactly the ids of a scan page with the digest the scan…  0.74s  
+  ✓ it writes nothing and records no audit row                           0.75s  
+  ✓ it rejects a cursor it did not issue                                 0.72s  
+  ✓ it pages 1200 replies by keyset: 500, 500, 200, no id twice, no id…  2.73s  
+  ✓ it refuses --scan together with --apply and writes nothing           0.72s  
+  ✓ it cuts a limit above the cap to the cap                             1.56s  
+  ✓ it answers REPAIR_SCAN_UNSUPPORTED for a rebuilder that cannot enum… 0.71s  
+
+   PASS  Tests\Integration\Repair\ThreadRootRebuilderTest
+  ✓ it refuses an unknown message id on apply                            0.73s  
+  ✓ it continues a chain deeper than the walk budget from the stored r… 10.56s  
+  ✓ it runs through chatom:repair PRJ-THREAD-ROOT                        0.72s  
+  ✓ it refuses apply without the dry-run digest and writes nothing       0.72s  
+  ✓ it dry-runs the legacy replies of a thread without writing           0.72s  
+  ✓ it corrects a stored root that is not the derived one and never tou… 0.73s  
+  ✓ it applies the derived root to replies only, after the digest of th… 0.74s  
+  ✓ it refuses a cycle that closes right after the walk budget even whe… 0.82s  
+  ✓ it lists an underivable chain as unresolved and stops apply at it w… 0.73s  
+  ✓ it lists an underivable chain as unresolved and stops apply at it w… 0.75s  
+  ✓ it lists an underivable chain as unresolved and stops apply at it w… 0.73s  
+  ✓ it follows soft-deleted ancestors                                    0.74s  
+
+  Tests:    26 passed (187 assertions)
+  Duration: 32.30s
+  Random Order Seed: 1791960595
+

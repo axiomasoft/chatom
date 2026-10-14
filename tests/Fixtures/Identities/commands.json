@@ -70,6 +70,23 @@
                         "--limit"
                     ]
                 },
+                "chatom:repair": {
+                    "arguments": [
+                        "projection"
+                    ],
+                    "options": [
+                        "--actor",
+                        "--apply",
+                        "--cursor",
+                        "--digest",
+                        "--from",
+                        "--id",
+                        "--json",
+                        "--limit",
+                        "--scan",
+                        "--space"
+                    ]
+                },
                 "chatom:restore-rehearse": {
                     "arguments": [],
                     "options": [
@@ -142,8 +159,7 @@
                 }
             },
             "unfrozen": {
-                "chatom:make-space": "changed P2: + --entities-only (D10)",
-                "chatom:repair": "changed P2/P3: + --scan --limit --cursor"
+                "chatom:make-space": "changed P2: + --entities-only (D10)"
             }
         }
     }

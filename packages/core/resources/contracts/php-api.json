@@ -1814,6 +1814,7 @@
                 "NotAMember": "not_a_member",
                 "RateLimitExceeded": "rate_limit_exceeded",
                 "RepairRefused": "repair_refused",
+                "RepairScanUnsupported": "repair_scan_unsupported",
                 "ReactionNotAllowed": "reaction_not_allowed",
                 "ReceiptContention": "receipt_contention",
                 "ReceiptIsolation": "receipt_isolation",
@@ -4615,6 +4616,15 @@
                 "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $actor)"
             }
         },
+        "Chatom\\Repair\\Contracts\\EnumeratesProjectionTargets": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "scan": "scan(\\Chatom\\Spaces\\Space $space, \\Chatom\\Repair\\Data\\RepairScope $scope, int $limit, ?string $cursor): \\Chatom\\Repair\\Data\\ScanPage"
+            }
+        },
         "Chatom\\Repair\\Contracts\\Projection": {
             "kind": "interface",
             "layer": "spi",
@@ -4686,6 +4696,24 @@
                 "__construct": "__construct(string $spaceId, \\Chatom\\Repair\\Contracts\\Projection $projection, array $ids, \\Chatom\\Actors\\Data\\ActorRef $actor, ?string $checkpoint = null, ?string $expectedDigest = null)",
                 "canonicalIds": "canonicalIds(): array",
                 "remainingIds": "remainingIds(): array"
+            }
+        },
+        "Chatom\\Repair\\Data\\ScanPage": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "highWater": "readonly string",
+                "ids": "readonly array",
+                "nextCursor": "readonly ?string"
+            },
+            "methods": {
+                "__construct": "__construct(array $ids, ?string $nextCursor, string $highWater)"
             }
         },
         "Chatom\\Repair\\Enums\\RepairOutcome": {

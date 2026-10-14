@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P2.17",
   "title": "Bounded repair scan: EnumeratesProjectionTargets, ScanPage и chatom:repair --scan (D7)",
-  "status": "todo",
+  "status": "done_with_deviations",
   "summary": "Rebuilder может объявить optional capability `EnumeratesProjectionTargets::scan(Space, RepairScope, limit, cursor): ScanPage`; `chatom:repair <projection> --scan [--limit] [--cursor]` — только dry-run, печатает manifest+digest; `--scan --apply` отклоняется; rebuilder без capability → `REPAIR_SCAN_UNSUPPORTED`. `ThreadRootRebuilder` реализует scan.",
   "why": "stabilization#audit-decisions (chatom:repair --scan), contracts#repair, D7. Граница фазы: интерфейс не публикуется без runtime-вызова и contract suite — поэтому CLI `--scan` входит сюда (identities#commands: changed P2/P3), хотя строка upgrade-map#config-cli помечает P3. Риск: неограниченный scan по большой таблице; apply по другому набору, чем показанный scan.",
   "scope": {
@@ -151,6 +151,65 @@
     "need": "none",
     "status": "not_needed"
   },
-  "result": null,
-  "updated_at": "2026-10-13T06:55:49Z"
+  "result": {
+    "started_at": "2026-10-14T05:59:41Z",
+    "finished_at": "2026-10-14T06:57:11Z",
+    "executor": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "session": "1d797d24-c4ec-49db-a4cd-31976f5694ae"
+    },
+    "notes": "EnumeratesProjectionTargets/ScanPage, chatom:repair --scan [--limit --cursor], ThreadRootRebuilder::scan (keyset+high-water в курсоре), REPAIR_SCAN_UNSUPPORTED=repair_scan_unsupported. V2 pgsql.",
+    "deviations": [
+      "SCAN_LIMIT_CAP константа вместо config; scan без audit"
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-14T06:57:11Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.17/V1.json"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-14T06:57:11Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.17/V2.json"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-14T06:57:11Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.17/V3.json"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-14T06:57:11Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.17/V4.json"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-14T06:57:11Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.17/V5.json"
+      },
+      {
+        "id": "V6",
+        "exit": 0,
+        "at": "2026-10-14T06:57:11Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.17/V6.json"
+      }
+    ],
+    "evidence": [
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.17/V1.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.17/V2.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.17/V3.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.17/V4.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.17/V5.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.17/V6.json"
+    ]
+  },
+  "updated_at": "2026-10-14T06:57:11Z"
 }

@@ -226,6 +226,11 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   supported API (it moved to `Outbox\Internal`). `chatom:relay` is a core command that only drains the outbox and completes open intents —
   a host without webhooks no longer leaves intents open; schedule it and `chatom:webhooks:retry` (re-dispatches due delivery retries, `--limit`).
   `chatom:redrive` is now `chatom:webhooks:redrive` (same options).
+- **core:** `chatom:repair <projection> --scan [--limit] [--cursor]` lists one bounded, write-free page of the ids a projection covers
+  (keyset order, pinned to the high-water mark of the first page, at most 500 per page) with the manifest and digest of a dry run; apply
+  stays an explicit `--id` list with that digest and `--scan --apply` is refused. New optional rebuilder capability
+  `Repair\Contracts\EnumeratesProjectionTargets::scan(Space, RepairScope, int, ?string): Repair\Data\ScanPage` (`PRJ-THREAD-ROOT` implements
+  it); a rebuilder without it answers the new error code `repair_scan_unsupported`.
 
 ### Security
 

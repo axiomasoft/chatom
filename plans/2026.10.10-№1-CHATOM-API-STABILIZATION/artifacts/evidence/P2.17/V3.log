@@ -1,0 +1,9 @@
+> @php scripts/generate-error-codes.php --check
+
+   PASS  Tests\Consumers\Docs\CommandsReferenceTest
+  ✓ it keeps docs/reference/artisan-commands.md in sync with the regist… 0.86s  
+
+  Tests:    1 passed (2 assertions)
+  Duration: 1.05s
+  Random Order Seed: 1791960629
+

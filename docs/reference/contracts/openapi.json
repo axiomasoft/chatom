@@ -1875,6 +1875,7 @@
                     "receipt_intent",
                     "receipt_isolation",
                     "repair_refused",
+                    "repair_scan_unsupported",
                     "request_failed",
                     "request_too_large",
                     "schema_conflict",

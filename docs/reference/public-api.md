@@ -705,6 +705,7 @@ Enum cases:
 - `NotAMember = 'not_a_member'`
 - `RateLimitExceeded = 'rate_limit_exceeded'`
 - `RepairRefused = 'repair_refused'`
+- `RepairScanUnsupported = 'repair_scan_unsupported'`
 - `ReactionNotAllowed = 'reaction_not_allowed'`
 - `ReceiptContention = 'receipt_contention'`
 - `ReceiptIsolation = 'receipt_isolation'`
@@ -2907,6 +2908,14 @@ Methods:
 - `lastTouchedAt(string $key): ?\Carbon\CarbonInterface`
 - `touch(string $key, int $ttlSeconds): void`
 
+### `Chatom\Repair\Contracts\EnumeratesProjectionTargets` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `scan(\Chatom\Spaces\Space $space, \Chatom\Repair\Data\RepairScope $scope, int $limit, ?string $cursor): \Chatom\Repair\Data\ScanPage`
+
 ### `Chatom\Repair\Contracts\Projection` <Badge text="since 1.0" />
 
 interface
@@ -4380,6 +4389,20 @@ Methods:
 - `__construct(string $spaceId, \Chatom\Repair\Contracts\Projection $projection, array $ids, \Chatom\Actors\Data\ActorRef $actor, ?string $checkpoint = null, ?string $expectedDigest = null)`
 - `canonicalIds(): array`
 - `remainingIds(): array`
+
+### `Chatom\Repair\Data\ScanPage` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $highWater`
+- `readonly array $ids`
+- `readonly ?string $nextCursor`
+
+Methods:
+
+- `__construct(array $ids, ?string $nextCursor, string $highWater)`
 
 ### `Chatom\Repair\Enums\RepairOutcome` <Badge text="since 1.0" />
 

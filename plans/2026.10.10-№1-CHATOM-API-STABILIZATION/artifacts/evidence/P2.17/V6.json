@@ -1,0 +1,24 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:check-evidence:v1",
+  "evidence_id": "PLAN4.P2.17.V6.2026-10-14T06:56:41Z",
+  "check_id": "V6",
+  "subject": "PLAN4.P2.17",
+  "procedure": {
+    "cmd": "composer test",
+    "cwd": "."
+  },
+  "candidate": {
+    "head": "1e08770984bfb6f7a3c3dc839d38ca9bbe912659"
+  },
+  "exit": 0,
+  "log": {
+    "path": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.17/V6.log",
+    "sha256": "7cfa7656ffa53be063a4724fd3d7df181f812277b7a2d5d4d38a3d214f2453a8"
+  },
+  "started_at": "2026-10-14T06:56:41Z",
+  "finished_at": "2026-10-14T06:56:41Z",
+  "producer": {
+    "kind": "executor",
+    "actor": "anthropic/claude-sonnet-5-5/high"
+  }
+}

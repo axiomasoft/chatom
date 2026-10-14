@@ -48,6 +48,7 @@ enum ErrorCode: string
     case NotAMember = 'not_a_member';
     case RateLimitExceeded = 'rate_limit_exceeded';
     case RepairRefused = 'repair_refused';
+    case RepairScanUnsupported = 'repair_scan_unsupported';
     case ReactionNotAllowed = 'reaction_not_allowed';
     case ReceiptContention = 'receipt_contention';
     case ReceiptIsolation = 'receipt_isolation';
@@ -117,6 +118,7 @@ enum ErrorCode: string
             self::MessageRejected,
             self::MixedConnection,
             self::RepairRefused,
+            self::RepairScanUnsupported,
             self::SharedStorage,
             self::StaleScope,
             self::UnknownExtension,

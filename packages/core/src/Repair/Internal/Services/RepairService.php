@@ -6,6 +6,8 @@ namespace Chatom\Repair\Internal\Services;
 
 use Chatom\Audit\Audits;
 use Chatom\Audit\Enums\AuditAction;
+use Chatom\Errors\Enums\ErrorCode;
+use Chatom\Repair\Contracts\EnumeratesProjectionTargets;
 use Chatom\Repair\Contracts\Projection;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
 use Chatom\Repair\Data\RepairManifest;
@@ -24,6 +26,9 @@ use Illuminate\Support\Str;
  */
 final readonly class RepairService
 {
+    /** Most ids one scan page carries; a larger limit is cut to it. */
+    public const int SCAN_LIMIT_CAP = 500;
+
     public function __construct(
         private SpaceTransactions $transactions,
         private SpaceRegistry $spaces,
@@ -49,6 +54,52 @@ final readonly class RepairService
         $this->audit($scope, $manifest, RepairOutcome::DryRun);
 
         return $manifest;
+    }
+
+    /**
+     * REC-SCAN: one bounded, write-free page of the ids a projection covers, inspected like a dry-run so the operator
+     * gets a manifest and digest to apply from. It never refuses a space it merely lists, and records no audit row:
+     * a scan writes nothing. A rebuilder that cannot enumerate is an error, not an empty page.
+     */
+    public function scan(RepairScope $scope, int $limit, ?string $cursor): RepairManifest
+    {
+        $rebuilder = $this->rebuilder($scope->projection);
+
+        if (! $rebuilder instanceof EnumeratesProjectionTargets) {
+            throw new RepairRefusedException(
+                ErrorCode::RepairScanUnsupported->value,
+                ErrorCode::RepairScanUnsupported->category(),
+                'projection_not_enumerable',
+                ['projection' => $scope->projection->value],
+            );
+        }
+
+        $space = $this->spaces->get($scope->spaceId);
+        $limit = max(1, min($limit, self::SCAN_LIMIT_CAP));
+        $page = $rebuilder->scan(space: $space, scope: $scope, limit: $limit, cursor: $cursor);
+        $found = new RepairScope(spaceId: $scope->spaceId, projection: $scope->projection, ids: $page->ids, actor: $scope->actor);
+        $manifest = $this->inspect($space, $found, $rebuilder);
+
+        if ($manifest->drifted > 0) {
+            $this->signals->drift($scope->projection);
+        }
+
+        return new RepairManifest(
+            projection: $manifest->projection,
+            spaceId: $manifest->spaceId,
+            ids: $manifest->ids,
+            count: $manifest->count,
+            drifted: $manifest->drifted,
+            digest: $manifest->digest,
+            outcome: RepairOutcome::DryRun,
+            checkpoint: $manifest->checkpoint,
+            reason: $manifest->reason,
+            extra: [...$manifest->extra, 'scan' => [
+                'limit' => $limit,
+                'next_cursor' => $page->nextCursor,
+                'high_water' => $page->highWater,
+            ]],
+        );
     }
 
     public function apply(RepairScope $scope): RepairManifest

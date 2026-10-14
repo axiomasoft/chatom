@@ -138,7 +138,7 @@ php artisan chatom:relay [--limit [LIMIT]]
 Dry-run or apply a scoped projection repair
 
 ```sh
-php artisan chatom:repair [--space [SPACE]] [--id [ID]] [--from [FROM]] [--digest [DIGEST]] [--actor [ACTOR]] [--apply] [--json] [--] <projection>
+php artisan chatom:repair [--space [SPACE]] [--id [ID]] [--from [FROM]] [--digest [DIGEST]] [--actor [ACTOR]] [--apply] [--scan] [--limit [LIMIT]] [--cursor [CURSOR]] [--json] [--] <projection>
 ```
 
 | Argument | Required | Description | Default |
@@ -153,6 +153,9 @@ php artisan chatom:repair [--space [SPACE]] [--id [ID]] [--from [FROM]] [--diges
 | `--digest=` | Manifest digest from dry-run | — |
 | `--actor=` | Operator actor identifier | `operator` |
 | `--apply` | Write the projection; omit for dry-run | — |
+| `--scan` | List one bounded page of ids the projection covers (dry-run only) | — |
+| `--limit=` | Ids per scan page, at most the scan cap | — |
+| `--cursor=` | Continue a scan after the cursor of the previous page | — |
 | `--json` | Print the manifest as JSON | — |
 
 ### `chatom:restore-rehearse` {#chatom-restore-rehearse}

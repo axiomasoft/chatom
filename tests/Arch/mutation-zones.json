@@ -3455,6 +3455,13 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Repair/Contracts/EnumeratesProjectionTargets.php",
+            "package": "core",
+            "zone": "consistency",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "977e878a7c866fd4fe094b68c1971e7a4c6d0aad3ee7bfa8dfe6150c45005fe5"
+        },
+        {
             "path": "packages/core/src/Repair/Contracts/Projection.php",
             "package": "core",
             "zone": "consistency",
@@ -3475,6 +3482,11 @@
         },
         {
             "path": "packages/core/src/Repair/Data/RepairScope.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Repair/Data/ScanPage.php",
             "package": "core",
             "zone": "consistency"
         },

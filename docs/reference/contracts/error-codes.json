@@ -40,6 +40,7 @@
         "receipt_intent": "core",
         "receipt_isolation": "core",
         "repair_refused": "core",
+        "repair_scan_unsupported": "core",
         "request_failed": "core",
         "request_too_large": "core",
         "schema_conflict": "core",
