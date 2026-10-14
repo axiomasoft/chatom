@@ -33,13 +33,16 @@ final class DoctorCommand extends Command
             return $report->ok ? self::SUCCESS : self::FAILURE;
         }
 
+        $tenant = $report->slices['DOC-CONFIG']['tenant'] ?? null;
+        $where = "space [{$report->space}]".(is_string($tenant) ? ", tenant [{$tenant}]" : '');
+
         if ($report->findings === []) {
-            $this->components->info("chatom doctor found no problems in space [{$report->space}].");
+            $this->components->info("chatom doctor found no problems in {$where}.");
 
             return self::SUCCESS;
         }
 
-        $this->components->info("chatom doctor, space [{$report->space}]:");
+        $this->components->info("chatom doctor, {$where}:");
 
         foreach ($report->findings as $finding) {
             $this->writeFinding($finding);

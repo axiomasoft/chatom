@@ -23,7 +23,7 @@ Each space is its own **storage boundary**.
 | Idempotency receipts, outbox rows | Stored with the space, in its transaction. |
 | Channel types | Each space restricts the set of channel types it allows. |
 
-An id is only meaningful together with its space. The same channel id in two spaces is two different channels, so pass the space on every call — a `SpaceId` in PHP, the `space` parameter over REST. A call that names an unknown space fails; it never falls back to the default one.
+An id is only meaningful together with its space. The same channel id in two spaces is two different channels, so pass the space on every call — a `SpaceId` in PHP, the `space` parameter over REST. A call that names an unknown space fails; it never falls back to the default one. To pick the space of a request from a route parameter, a subdomain or a header instead of the `space` parameter, bind a `SpaceSelector` (`chatom.http.space_selector`, see [Tenancy](/advanced/tenancy#choosing-the-space-of-a-request)). Realtime channels of a space other than `default` are named `chatom.space.{space}.channel.{id}`.
 
 ## Sharing storage on purpose
 

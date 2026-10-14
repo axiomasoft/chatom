@@ -23,6 +23,7 @@ use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Contracts\SpaceSelector;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Exceptions\UnknownSpaceException;
 use Chatom\Spaces\Internal\ScopeResolver;
@@ -33,7 +34,7 @@ use ReflectionMethod;
 
 /**
  * Request plumbing shared by HTTP controllers: the authenticated actor, the
- * optional space selector, cursor pagination and the visibility gate. Access decisions stay in the
+ * space the bound SpaceSelector picks, cursor pagination and the visibility gate. Access decisions stay in the
  * policies; this trait only turns a boolean into the matching domain exception.
  */
 #[Spi(kind: SpiKind::Implement, since: '1.0')]
@@ -47,19 +48,17 @@ trait ResolvesChatomHttp
         return $actor;
     }
 
+    /**
+     * The space the bound SpaceSelector picks for the request, or null for the default space. An id the registry does
+     * not know answers 404 (unknown_space) and never falls back to the default space.
+     *
+     * @throws UnknownSpaceException
+     */
     protected function space(Request $request): ?string
     {
-        if (! $request->exists('space')) {
-            return null;
-        }
+        $space = resolve(SpaceSelector::class)->select($request);
 
-        $space = $request->input('space');
-
-        if (! is_string($space)) {
-            throw UnknownSpaceException::forMessage('Unknown chatom space.');
-        }
-
-        if ($space === '') {
+        if ($space === null || $space === '') {
             return null;
         }
 

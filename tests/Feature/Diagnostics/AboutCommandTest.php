@@ -11,7 +11,8 @@ it('prints a JSON report of the running chatom', function (): void {
 
     $data = app(AboutReport::class)->toArray();
 
-    expect(array_keys($data))->toBe(['version', 'packages', 'plugins', 'disabled', 'spaces', 'capabilities', 'cache', 'digest'])
+    expect(array_keys($data))->toBe(['version', 'packages', 'plugins', 'disabled', 'spaces', 'capabilities', 'tenant', 'cache', 'digest'])
+        ->and($data['tenant'])->toBeNull()
         ->and($data['spaces'])->toContain('default')
         ->and($data['packages'])->toHaveKey('axiomasoft/chatom');
 });

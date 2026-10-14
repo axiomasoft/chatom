@@ -15,6 +15,7 @@ use Chatom\Schema\Internal\Console\MigrationJournal;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Services\SchemaDoctor;
 use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Support\Internal\Values;
@@ -140,7 +141,8 @@ final readonly class DoctorReportBuilder
             );
         }
 
-        return [$findings, ['capability_rows' => count($findings), 'space' => $space->getId()]];
+        // The tenant the report was taken in: a maintenance command runs in the current context only (D15).
+        return [$findings, ['capability_rows' => count($findings), 'space' => $space->getId(), 'tenant' => resolve(TenantContext::class)->current()?->value]];
     }
 
     /**

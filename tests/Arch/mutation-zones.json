@@ -1018,6 +1018,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Configuration/Internal/Sections/HttpSection.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Configuration/Internal/Sections/IdsSection.php",
             "package": "core",
             "zone": "general"
@@ -1069,6 +1074,11 @@
         },
         {
             "path": "packages/core/src/Configuration/Internal/Sections/StorageSection.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Configuration/Internal/Sections/TenancySection.php",
             "package": "core",
             "zone": "general"
         },
@@ -1153,6 +1163,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Configuration/Internal/Settings/HttpSettings.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Configuration/Internal/Settings/MessageLimits.php",
             "package": "core",
             "zone": "general"
@@ -1184,6 +1199,11 @@
         },
         {
             "path": "packages/core/src/Configuration/Internal/Settings/SpaceProviders.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Configuration/Internal/Settings/TenancySettings.php",
             "package": "core",
             "zone": "general"
         },
@@ -3835,11 +3855,23 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Spaces/Concerns/CapturesTenantContext.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Spaces/Contracts/SpaceDefinitions.php",
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "5a17ab2ebc5d4f0d34bca7cb103eaaa2e69c42251e5fafe32f4587e6f134e828"
+        },
+        {
+            "path": "packages/core/src/Spaces/Contracts/SpaceSelector.php",
+            "package": "core",
+            "zone": "general",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "8c3265f7ec0fd02d76ddbca763e0f5d63439a910974e58e86c82a7eb8fb761a9"
         },
         {
             "path": "packages/core/src/Spaces/Contracts/SpaceTransactions.php",
@@ -3854,6 +3886,13 @@
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "11a1fa7027c9c8e55c3319df6404d14bebe14a5ff6106f7b9fadb36a5cd8330c"
+        },
+        {
+            "path": "packages/core/src/Spaces/Contracts/TenantContext.php",
+            "package": "core",
+            "zone": "general",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "a0aedf18c9eba588db55ce9a8b740e6ec144e2ca91dfce79f7a8de98c345277f"
         },
         {
             "path": "packages/core/src/Spaces/Data/FindSpace.php",
@@ -3871,6 +3910,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Spaces/Data/TenantKey.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Spaces/Exceptions/MixedConnectionException.php",
             "package": "core",
             "zone": "general"
@@ -3882,6 +3926,11 @@
         },
         {
             "path": "packages/core/src/Spaces/Exceptions/StaleScopeException.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Spaces/Exceptions/TenantContextMismatchException.php",
             "package": "core",
             "zone": "general"
         },
@@ -3912,6 +3961,16 @@
         },
         {
             "path": "packages/core/src/Spaces/Internal/DefaultSpaceProvider.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Spaces/Internal/InputSpaceSelector.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Spaces/Internal/NullTenantContext.php",
             "package": "core",
             "zone": "general"
         },

@@ -103,6 +103,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Operation pipelines', link: '/advanced/pipelines' },
       { text: 'Schema lifecycle', link: '/advanced/schema' },
       { text: 'Multi-space', link: '/advanced/multi-space' },
+      { text: 'Tenancy', link: '/advanced/tenancy' },
       { text: 'Security', link: '/advanced/security' },
       { text: 'Octane', link: '/advanced/octane' },
       { text: 'Performance', link: '/advanced/performance' },

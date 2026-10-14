@@ -19,6 +19,7 @@ use Chatom\Realtime\Contracts\PresenceStore;
 use Chatom\Realtime\Events\PresenceChanged;
 use Chatom\Realtime\Internal\Drivers\NullBroadcastDriver;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
@@ -30,7 +31,8 @@ use Illuminate\Support\Str;
  * database. A client calls heartbeat() on an interval; the key self-expires, so a
  * dropped client goes offline without an explicit signal.
  *
- * Key shape: "online:{userId}" — the same convention NotifyOfflineMembers reads
+ * Key shape: ScopeResolver::actorKey('online', …) = "chatom:online:{tenant|central}:{type}:{id}"
+ * — the same key NotifyOfflineMembers reads
  * to decide offline push fan-out. PresenceChanged fires only on a real
  * transition (offline -> online on the first heartbeat, online -> offline on
  * markOffline), not on every refreshing heartbeat.
@@ -45,6 +47,7 @@ final readonly class PresenceService
         private ActorDirectory $actors,
         private ChatManager $manager,
         private SpaceDefinitions $spaces,
+        private ScopeResolver $scopes,
     ) {}
 
     /**
@@ -100,8 +103,9 @@ final readonly class PresenceService
         $space = $channel->chatomSpaceId();
 
         return $this->channels->activeMembers(channelId: Values::string($channel->getKey()), space: $space)
-            ->map(fn (ChannelMember $member): string => (string) ActorRef::of($member->actor_type, $member->actor_id))
-            ->filter(fn (string $userId): bool => $this->presence->exists("online:{$userId}"))
+            ->map(fn (ChannelMember $member): ActorRef => ActorRef::of($member->actor_type, $member->actor_id))
+            ->filter(fn (ActorRef $member): bool => $this->presence->exists($this->scopes->actorKey('online', $member)))
+            ->map(fn (ActorRef $member): string => (string) $member)
             ->values();
     }
 
@@ -141,6 +145,6 @@ final readonly class PresenceService
 
     private function key(Actor $actor): string
     {
-        return 'online:'.resolve(ActorDirectory::class)->refOf($actor);
+        return $this->scopes->actorKey('online', $this->actors->refOf($actor));
     }
 }

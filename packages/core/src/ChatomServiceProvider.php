@@ -41,6 +41,7 @@ use Chatom\Configuration\Internal\Sections\ChannelTypesSection;
 use Chatom\Configuration\Internal\Sections\ContentFiltersSection;
 use Chatom\Configuration\Internal\Sections\DriversSection;
 use Chatom\Configuration\Internal\Sections\ExtraDataSection;
+use Chatom\Configuration\Internal\Sections\HttpSection;
 use Chatom\Configuration\Internal\Sections\IdsSection;
 use Chatom\Configuration\Internal\Sections\MessagesSection;
 use Chatom\Configuration\Internal\Sections\MigrationsSection;
@@ -52,14 +53,17 @@ use Chatom\Configuration\Internal\Sections\PresenceSection;
 use Chatom\Configuration\Internal\Sections\RouteSection;
 use Chatom\Configuration\Internal\Sections\SpacesSection;
 use Chatom\Configuration\Internal\Sections\StorageSection;
+use Chatom\Configuration\Internal\Sections\TenancySection;
 use Chatom\Configuration\Internal\Sections\UnsafeSection;
 use Chatom\Configuration\Internal\Sections\WireSection;
 use Chatom\Configuration\Internal\Services\DefinitionsLoader;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Internal\Services\SectionRegistrar;
 use Chatom\Configuration\Internal\Settings\ActorSettings;
+use Chatom\Configuration\Internal\Settings\HttpSettings;
 use Chatom\Configuration\Internal\Settings\MigrationSettings;
 use Chatom\Configuration\Internal\Settings\OperationRecorders;
+use Chatom\Configuration\Internal\Settings\TenancySettings;
 use Chatom\Diagnostics\Internal\Console\ChatomAboutCommand;
 use Chatom\Diagnostics\Internal\Console\DoctorCommand;
 use Chatom\Diagnostics\Internal\Services\AboutReport;
@@ -149,7 +153,9 @@ use Chatom\Schema\Internal\Services\CompiledSchemaSpaceResolver;
 use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\Spaces;
+use Chatom\Spaces\Contracts\SpaceSelector;
 use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Internal\Console\MakeSpaceCommand;
 use Chatom\Spaces\Internal\Services\ConnectionSpaceTransactions;
 use Chatom\Spaces\Internal\Services\RegistrySpaceDefinitions;
@@ -216,6 +222,8 @@ final class ChatomServiceProvider extends ServiceProvider
         OperationsSection::class,
         PluginsSection::class,
         ModulesSection::class,
+        TenancySection::class,
+        HttpSection::class,
     ];
 
     public function register(): void
@@ -420,6 +428,17 @@ final class ChatomServiceProvider extends ServiceProvider
 
         // Realtime channel names: broadcast drivers publish on them, hosts authorize them; a host may rebind the namer.
         $this->app->bind(ChannelNamer::class, DefaultChannelNamer::class);
+
+        // Tenancy-neutral seams (D15): the host's tenancy library and the HTTP space choice, both config-cache safe class-strings.
+        // Not shared: current() is asked on every use, never kept between requests or jobs.
+        $this->app->bind(
+            TenantContext::class,
+            static fn (Application $app): TenantContext => Values::makeAs($app, $app->make(TenancySettings::class)->context, TenantContext::class),
+        );
+        $this->app->bind(
+            SpaceSelector::class,
+            static fn (Application $app): SpaceSelector => Values::makeAs($app, $app->make(HttpSettings::class)->spaceSelector, SpaceSelector::class),
+        );
 
         // The public facade owns services that capture scoped drivers, so it must
         // be rebuilt alongside them for each request or daemon job.

@@ -126,8 +126,6 @@ final readonly class TypingService
 
     private function prefix(Channel $channel): string
     {
-        $spaceId = $this->scopes->spaceIdFromModel($channel);
-
-        return "typing:{$this->scopes->digest()}:{$spaceId}:".Values::string($channel->getKey()).':';
+        return $this->scopes->cacheKey('typing', $this->scopes->spaceIdFromModel($channel), Values::string($channel->getKey())).':';
     }
 }

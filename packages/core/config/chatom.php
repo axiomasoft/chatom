@@ -266,4 +266,30 @@ return [
         'audit_recorder' => null,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Tenancy — the host's tenancy library
+    |--------------------------------------------------------------------------
+    | Config-cache safe FQCN of a Chatom\Spaces\Contracts\TenantContext that
+    | reports the tenant your tenancy library (stancl, spatie or your own) has
+    | already initialized; null keeps the built-in no-tenancy context. Chatom
+    | keeps the cache keys, realtime channel names and queued jobs of tenants
+    | apart; switching the tenant and its database stays your library's job.
+    */
+    'tenancy' => [
+        'context' => null,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | HTTP — the space of a request
+    |--------------------------------------------------------------------------
+    | Config-cache safe FQCN of a Chatom\Spaces\Contracts\SpaceSelector that
+    | picks the space of a request (a route parameter, a subdomain, a header);
+    | null keeps the built-in `space` input. An unknown space answers 404.
+    */
+    'http' => [
+        'space_selector' => null,
+    ],
+
 ];

@@ -7,6 +7,7 @@ namespace Chatom\Webhooks\Internal\Jobs;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Events\EventEnvelope;
 use Chatom\Events\EventFamilyRegistry;
+use Chatom\Spaces\Concerns\CapturesTenantContext;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Webhooks\Contracts\WebhookSecretStore;
@@ -25,7 +26,6 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Http\Client\Response;
 use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Http;
 use Throwable;
 use TypeError;
@@ -33,20 +33,24 @@ use TypeError;
 /**
  * Delivers one WebhookDelivery after a current-policy recheck. Policy refusal
  * is suppressed. Transport failure stays retryable. The relay owns retries.
+ * The job carries ids and the tenant it was dispatched in, never a model.
  */
 final class DeliverWebhook implements ShouldQueue
 {
+    use CapturesTenantContext;
     use InteractsWithQueue;
     use Queueable;
-    use SerializesModels;
 
     public function __construct(
         private readonly string $deliveryId,
         private readonly string $spaceId = 'default',
-    ) {}
+    ) {
+        $this->captureTenantContext();
+    }
 
     public function handle(WebhookDispatcher $dispatcher): void
     {
+        $this->verifyTenantContext();
         unset($dispatcher);
 
         $delivery = $this->resolveDelivery();

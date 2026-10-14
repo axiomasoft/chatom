@@ -10,7 +10,7 @@ title: Artisan commands
 
 ### `chatom:about` {#chatom-about}
 
-Show installed chatom packages, plugins, spaces, capabilities and cache status
+Show installed chatom packages, plugins, spaces, capabilities, the current tenant and cache status
 
 ```sh
 php artisan chatom:about [--json]

@@ -6,6 +6,8 @@ namespace Chatom\Spaces\Internal;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Spaces\Contracts\SpaceSelector;
+use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Exceptions\UnknownSpaceException;
 use Chatom\Spaces\Internal\Data\ScopeIdentity;
 use Chatom\Spaces\Space;
@@ -18,9 +20,13 @@ use Illuminate\Http\Request;
  */
 final readonly class ScopeResolver
 {
+    /** The tenant segment of a key built outside any tenant: never an empty segment. */
+    public const string CENTRAL = 'central';
+
     public function __construct(
         private SpaceRegistry $spaces,
         private RuntimeDefinitions $definitions,
+        private TenantContext $tenants,
     ) {}
 
     /**
@@ -67,15 +73,13 @@ final readonly class ScopeResolver
     }
 
     /**
-     * Untrusted HTTP selector. Unknown ids throw before any model lookup.
+     * Untrusted HTTP selector, chosen by the bound SpaceSelector. Unknown ids throw before any model lookup.
      *
      * @throws UnknownSpaceException
      */
     public function fromRequest(Request $request): string
     {
-        $space = $request->input('space');
-
-        return $this->requireSpace(is_string($space) ? $space : null);
+        return $this->requireSpace(resolve(SpaceSelector::class)->select($request));
     }
 
     public function digest(): string
@@ -83,19 +87,34 @@ final readonly class ScopeResolver
         return $this->definitions->digest;
     }
 
+    /** The current tenant as a key segment, `central` outside any tenant (asked anew on every call). */
+    public function tenantSegment(): string
+    {
+        return $this->tenants->current()?->segment() ?? self::CENTRAL;
+    }
+
     /**
-     * A distributed cache/rate-limit key that cannot collide across space or
-     * definition generation.
+     * A distributed cache/lock/rate-limit key that cannot collide across tenant,
+     * definition generation or space: `chatom:{ns}:{tenant|central}:{digest}:{space}:…`.
      */
     public function cacheKey(string $namespace, string $spaceId, string ...$parts): string
     {
         return implode(':', [
             'chatom',
             $namespace,
+            $this->tenantSegment(),
             $this->digest(),
             $this->requireSpace($spaceId),
             ...$parts,
         ]);
+    }
+
+    /**
+     * A distributed key of one actor across the spaces of a tenant (an online heartbeat): `chatom:{ns}:{tenant|central}:{type}:{id}`.
+     */
+    public function actorKey(string $namespace, ActorRef $actor): string
+    {
+        return implode(':', ['chatom', $namespace, $this->tenantSegment(), (string) $actor]);
     }
 
     public function identity(string $spaceId, ActorRef $actorId, ?string $channelId = null, ?string $objectId = null): ScopeIdentity

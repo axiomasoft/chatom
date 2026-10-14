@@ -1,5 +1,5 @@
 {
-  "description": "Shared vectors of the default realtime channel namer: PHP DefaultChannelNamer and the JS channelName/userChannelName read the same file.",
+  "description": "Shared vectors of the default realtime channel namer: PHP DefaultChannelNamer and the JS channelName/userChannelName read the same file. tenants/tenant_users carry the chatom.tenant.{tenant}. prefix of a non-null TenantContext.",
   "segments": [
     {
       "value": "0199e7a2-6c1e-7b3a-9f4e-2d5c8a1b3e70",
@@ -104,6 +104,46 @@
       "type": "user",
       "id": "ü",
       "name": "chatom.user.~dXNlcjrDvA"
+    }
+  ],
+  "tenants": [
+    {
+      "tenant": "acme",
+      "space": "default",
+      "channel": "1",
+      "name": "chatom.tenant.acme.chatom.channel.1"
+    },
+    {
+      "tenant": "acme",
+      "space": "forum",
+      "channel": "1",
+      "name": "chatom.tenant.acme.chatom.space.forum.channel.1"
+    },
+    {
+      "tenant": "tenant.two",
+      "space": "default",
+      "channel": "1",
+      "name": "chatom.tenant.~dGVuYW50LnR3bw.chatom.channel.1"
+    },
+    {
+      "tenant": "42",
+      "space": "board",
+      "channel": "a.b",
+      "name": "chatom.tenant.42.chatom.space.board.channel.~YS5i"
+    }
+  ],
+  "tenant_users": [
+    {
+      "tenant": "acme",
+      "type": "user",
+      "id": "42",
+      "name": "chatom.tenant.acme.chatom.user.user:42"
+    },
+    {
+      "tenant": "tenant.two",
+      "type": "agent",
+      "id": "bot-1",
+      "name": "chatom.tenant.~dGVuYW50LnR3bw.chatom.user.agent:bot-1"
     }
   ]
 }

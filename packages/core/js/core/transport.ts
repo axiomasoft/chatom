@@ -71,20 +71,26 @@ export function channelSegment(value: string): string {
   return "~" + btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
+/** `chatom.tenant.{tenant}.` inside a tenant, nothing outside one (the server namer's tenant prefix). */
+function tenantPrefix(tenant?: string): string {
+  return tenant === undefined ? "" : `chatom.tenant.${channelSegment(tenant)}.`;
+}
+
 /**
  * The private channel a chatom channel's events fan out on (and its presence twin's name). The default space, or
  * no space, keeps `chatom.channel.{channelId}`; another space publishes on `chatom.space.{space}.channel.{channelId}`.
+ * Inside a tenant the name starts with `chatom.tenant.{tenant}.`.
  */
-export function channelName(channelId: ChannelId, space?: string): string {
+export function channelName(channelId: ChannelId, space?: string, tenant?: string): string {
   if (space === undefined || space === DEFAULT_SPACE) {
-    return `chatom.channel.${channelSegment(channelId)}`;
+    return `${tenantPrefix(tenant)}chatom.channel.${channelSegment(channelId)}`;
   }
-  return `chatom.space.${channelSegment(space)}.channel.${channelSegment(channelId)}`;
+  return `${tenantPrefix(tenant)}chatom.space.${channelSegment(space)}.channel.${channelSegment(channelId)}`;
 }
 
-/** The per-actor private channel (`toUser`): `chatom.user.{type}:{id}`. */
-export function userChannelName(actor: ActorRef): string {
-  return `chatom.user.${channelSegment(`${actor.type}:${actor.id}`)}`;
+/** The per-actor private channel (`toUser`): `chatom.user.{type}:{id}`, inside a tenant prefixed like {@link channelName}. */
+export function userChannelName(actor: ActorRef, tenant?: string): string {
+  return `${tenantPrefix(tenant)}chatom.user.${channelSegment(`${actor.type}:${actor.id}`)}`;
 }
 
 // ---------------------------------------------------------------------------

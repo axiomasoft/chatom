@@ -12,7 +12,7 @@ final class ChatomAboutCommand extends Command
 {
     protected $signature = 'chatom:about {--json : Print the report as JSON}';
 
-    protected $description = 'Show installed chatom packages, plugins, spaces, capabilities and cache status';
+    protected $description = 'Show installed chatom packages, plugins, spaces, capabilities, the current tenant and cache status';
 
     public function handle(AboutReport $report): int
     {
@@ -34,6 +34,7 @@ final class ChatomAboutCommand extends Command
         $this->components->twoColumnDetail('Disabled plugins', $this->list($data['disabled']));
         $this->components->twoColumnDetail('Spaces', $this->list($data['spaces']));
         $this->components->twoColumnDetail('Capabilities', (string) count($data['capabilities']));
+        $this->components->twoColumnDetail('Tenant', $data['tenant'] ?? 'central');
         $this->components->twoColumnDetail('Definitions cache', $data['cache']['cached'] ? 'cached' : 'not cached');
 
         return self::SUCCESS;

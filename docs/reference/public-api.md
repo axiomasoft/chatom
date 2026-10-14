@@ -2160,6 +2160,23 @@ Methods:
 
 - `__construct(\Chatom\Spaces\Data\SpaceId $id, array $features, array $channelTypes)`
 
+### `Chatom\Spaces\Data\TenantKey` <Badge text="since 1.0" />
+
+final readonly class
+
+Implements `Stringable`.
+
+Properties:
+
+- `readonly string $value`
+
+Methods:
+
+- `__toString(): string`
+- `equals(\self $other): bool`
+- `static from(string $value): \self`
+- `segment(): string`
+
 ### `Chatom\Spaces\Exceptions\MixedConnectionException` <Badge text="since 1.0" />
 
 final class
@@ -2195,6 +2212,18 @@ Implements `Stringable`, `Throwable`.
 Methods:
 
 - `static forMessage(string $message, array $context = []): \self`
+
+### `Chatom\Spaces\Exceptions\TenantContextMismatchException` <Badge text="since 1.0" />
+
+final class
+
+Extends `Chatom\Configuration\Exceptions\InvalidConfigurationException`.
+
+Implements `Stringable`, `Throwable`.
+
+Methods:
+
+- `static between(?\Chatom\Spaces\Data\TenantKey $dispatched, ?\Chatom\Spaces\Data\TenantKey $current): \self`
 
 ### `Chatom\Spaces\Exceptions\UnknownSpaceConnectionException` <Badge text="since 1.0" />
 
@@ -2961,6 +2990,22 @@ Methods:
 - `abstract space(\Chatom\Spaces\Space $space): \Chatom\Spaces\Space`
 - `validate(array $spaces): void`
 
+### `Chatom\Spaces\Contracts\SpaceSelector` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `select(\Illuminate\Http\Request $request): ?string`
+
+### `Chatom\Spaces\Contracts\TenantContext` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `current(): ?\Chatom\Spaces\Data\TenantKey`
+
 ### `Chatom\Spaces\Models\Concerns\HasChatomKey` <Badge text="since 1.0" />
 
 trait
@@ -3350,7 +3395,7 @@ Extends `Illuminate\Support\ServiceProvider`.
 
 Constants:
 
-- `const CONFIG_SECTIONS = ['Chatom\Configuration\Internal\Sections\UnsafeSection', 'Chatom\Configuration\Internal\Sections\RouteSection', 'Chatom\Configuration\Internal\Sections\ActorsSection', 'Chatom\Configuration\Internal\Sections\StorageSection', 'Chatom\Configuration\Internal\Sections\IdsSection', 'Chatom\Configuration\Internal\Sections\DriversSection', 'Chatom\Configuration\Internal\Sections\PresenceSection', 'Chatom\Configuration\Internal\Sections\WireSection', 'Chatom\Configuration\Internal\Sections\PaginationSection', 'Chatom\Configuration\Internal\Sections\ExtraDataSection', 'Chatom\Configuration\Internal\Sections\MigrationsSection', 'Chatom\Configuration\Internal\Sections\SpacesSection', 'Chatom\Configuration\Internal\Sections\MessagesSection', 'Chatom\Configuration\Internal\Sections\ContentFiltersSection', 'Chatom\Configuration\Internal\Sections\ChannelTypesSection', 'Chatom\Configuration\Internal\Sections\OperationsSection', 'Chatom\Configuration\Internal\Sections\PluginsSection', 'Chatom\Configuration\Internal\Sections\ModulesSection']`
+- `const CONFIG_SECTIONS = ['Chatom\Configuration\Internal\Sections\UnsafeSection', 'Chatom\Configuration\Internal\Sections\RouteSection', 'Chatom\Configuration\Internal\Sections\ActorsSection', 'Chatom\Configuration\Internal\Sections\StorageSection', 'Chatom\Configuration\Internal\Sections\IdsSection', 'Chatom\Configuration\Internal\Sections\DriversSection', 'Chatom\Configuration\Internal\Sections\PresenceSection', 'Chatom\Configuration\Internal\Sections\WireSection', 'Chatom\Configuration\Internal\Sections\PaginationSection', 'Chatom\Configuration\Internal\Sections\ExtraDataSection', 'Chatom\Configuration\Internal\Sections\MigrationsSection', 'Chatom\Configuration\Internal\Sections\SpacesSection', 'Chatom\Configuration\Internal\Sections\MessagesSection', 'Chatom\Configuration\Internal\Sections\ContentFiltersSection', 'Chatom\Configuration\Internal\Sections\ChannelTypesSection', 'Chatom\Configuration\Internal\Sections\OperationsSection', 'Chatom\Configuration\Internal\Sections\PluginsSection', 'Chatom\Configuration\Internal\Sections\ModulesSection', 'Chatom\Configuration\Internal\Sections\TenancySection', 'Chatom\Configuration\Internal\Sections\HttpSection']`
 
 Methods:
 
@@ -4411,6 +4456,19 @@ Methods:
 - `timestamps(\Illuminate\Database\Schema\Blueprint $table): void`
 - `unique(\Illuminate\Database\Schema\Blueprint $table, array $columns, string $suffix): void`
 - `wrapTable(string $logical): string`
+
+### `Chatom\Spaces\Concerns\CapturesTenantContext` <Badge text="since 1.0" />
+
+trait
+
+Properties:
+
+- `?string $chatomTenant`
+
+Methods:
+
+- `protected captureTenantContext(): void`
+- `protected verifyTenantContext(): void`
 
 ### `Chatom\Spaces\Contracts\SpaceDefinitions` <Badge text="since 1.0" />
 

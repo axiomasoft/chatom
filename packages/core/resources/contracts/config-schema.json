@@ -80,6 +80,13 @@
             "doc": "Create and expose the extra_data column; false omits it from new installs."
         },
         {
+            "path": "chatom.http.space_selector",
+            "type": "class-string",
+            "default": "Chatom\\Spaces\\Internal\\InputSpaceSelector",
+            "doc": "SpaceSelector class that picks the space of an HTTP request; null keeps the built-in `space` input. An unknown space id answers 404, never the default space.",
+            "parent": "Chatom\\Spaces\\Contracts\\SpaceSelector"
+        },
+        {
             "path": "chatom.ids.default",
             "type": "enum",
             "default": "uuid7",
@@ -235,6 +242,13 @@
             "type": "map<string,string>",
             "default": [],
             "doc": "Default-space table name overrides, keyed by logical table name (plural, e.g. channels => chat_channels); unlisted tables keep the chatom_ prefix (chatom_channels)."
+        },
+        {
+            "path": "chatom.tenancy.context",
+            "type": "class-string",
+            "default": "Chatom\\Spaces\\Internal\\NullTenantContext",
+            "doc": "TenantContext class that reports the tenant the host tenancy library has initialized; null keeps the built-in no-tenancy context.",
+            "parent": "Chatom\\Spaces\\Contracts\\TenantContext"
         },
         {
             "path": "chatom.unsafe.allow_in_production",

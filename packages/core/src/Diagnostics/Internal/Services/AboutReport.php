@@ -6,14 +6,15 @@ namespace Chatom\Diagnostics\Internal\Services;
 
 use Chatom\Configuration\Internal\Services\DefinitionsLoader;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Spaces\Contracts\TenantContext;
 use Composer\InstalledVersions;
 
-/** Read-only snapshot of what chatom runs with: packages, plugins, spaces, capabilities and the definitions cache. */
+/** Read-only snapshot of what chatom runs with: packages, plugins, spaces, capabilities, the current tenant and the definitions cache. */
 final readonly class AboutReport
 {
-    public function __construct(private RuntimeDefinitions $definitions, private DefinitionsLoader $loader) {}
+    public function __construct(private RuntimeDefinitions $definitions, private DefinitionsLoader $loader, private TenantContext $tenants) {}
 
-    /** @return array{version: string, packages: array<string, string>, plugins: list<string>, disabled: list<string>, spaces: list<string>, capabilities: list<string>, cache: array{path: string, cached: bool}, digest: string} */
+    /** @return array{version: string, packages: array<string, string>, plugins: list<string>, disabled: list<string>, spaces: list<string>, capabilities: list<string>, tenant: string|null, cache: array{path: string, cached: bool}, digest: string} */
     public function toArray(): array
     {
         $packages = [];
@@ -38,6 +39,7 @@ final readonly class AboutReport
             'disabled' => $this->definitions->plugins->disabled,
             'spaces' => $spaces,
             'capabilities' => $capabilities,
+            'tenant' => $this->tenants->current()?->value,
             'cache' => ['path' => $cachePath, 'cached' => is_file($cachePath)],
             'digest' => $this->definitions->digest,
         ];
@@ -53,6 +55,7 @@ final readonly class AboutReport
             'Packages' => (string) count($report['packages']),
             'Plugins' => count($report['plugins']).' enabled, '.count($report['disabled']).' disabled',
             'Spaces' => (string) count($report['spaces']),
+            'Tenant' => $report['tenant'] ?? 'central',
             'Definitions cache' => $report['cache']['cached'] ? 'cached' : 'not cached',
         ];
     }

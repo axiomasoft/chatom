@@ -52,7 +52,9 @@
                 "chatom-broadcasting.max_payload_bytes": "retired P3: chatom.broadcasting.max_payload_bytes (D9)",
                 "chatom-forum.features": "new P2: feature switches of the forum space (D10)",
                 "chatom-forum.models": "new P2: host models of the forum space (D10)",
-                "chatom.modules": "new P2: activation allowlist of distribution modules (D8)"
+                "chatom.http": "new P2: SpaceSelector class of HTTP requests (D15)",
+                "chatom.modules": "new P2: activation allowlist of distribution modules (D8)",
+                "chatom.tenancy": "new P2: TenantContext class of the host tenancy library (D15)"
             }
         },
         "nested_keys": {
