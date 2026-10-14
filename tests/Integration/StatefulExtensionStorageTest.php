@@ -521,6 +521,7 @@ it('refuses a class name as the stored source type (D17) and writes nothing', fu
     'both uppercase' => ['both', 'Poll'],
     'both leading digit' => ['both', '1poll'],
     'both too long' => ['both', 'a'.str_repeat('b', 64)],
+    'both trailing newline' => ['both', "poll\n"],
 ]);
 
 it('accepts a morph alias and ignores the source of a snapshot node', function (): void {
