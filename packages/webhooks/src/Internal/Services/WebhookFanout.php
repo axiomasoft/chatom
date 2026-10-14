@@ -145,7 +145,7 @@ final class WebhookFanout implements OutboxConsumer
         try {
             // The row key follows the id strategy of the space: a bigint table keys by auto-increment.
             // A savepoint: on pgsql a unique violation aborts the enclosing outbox transaction otherwise.
-            $id = $connection->transaction(static fn (): string => match (IdStrategy::from($space->idStrategyKey())) {
+            $id = $this->transactions->run($space->spaceId(), fn (): string => match (IdStrategy::from($space->idStrategyKey())) {
                 IdStrategy::Bigint => (string) $connection->table($table)->insertGetId($row),
                 IdStrategy::Ulid => self::insertKeyed($connection, $table, (string) Str::ulid(), $row),
                 IdStrategy::Uuid7 => self::insertKeyed($connection, $table, (string) Str::uuid7(), $row),
