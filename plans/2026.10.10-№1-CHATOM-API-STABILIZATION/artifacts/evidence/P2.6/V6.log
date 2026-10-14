@@ -1,0 +1,16 @@
+Combined run: P2.4–P2.6 were implemented first and verified once on the shared tree (owner's request), not once per item.
+
+$ vendor/bin/pint --test
+{"tool":"pint","result":"fail","files":[{"path":"bench\/results\/dbg.php","fixers":["declare_strict_types","blank_line_after_opening_tag"]}]}exit=1
+
+(pint fails only on the gitignored bench/results/dbg.php, a file outside this plan; `&&` stops here)
+
+$ vendor/bin/phpstan analyse --memory-limit=1G   (run separately)
+Note: Using configuration file /home/vostrikov/projects/packages/chatom/phpstan.neon.
+    0/1145 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0%
+ 1145/1145 [▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓] 100%
+
+
+ [OK] No errors                                                                 
+
+exit=0

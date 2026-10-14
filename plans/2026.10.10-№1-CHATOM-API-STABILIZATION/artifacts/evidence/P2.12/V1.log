@@ -1,0 +1,1180 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Security\SearchSpaceIsolationTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit does not find a text that exists only in the other space[39m[90m         [39m [90m2.62s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reveals nothing of another space when a driver answers with its[39m[90m… [39m [90m2.70s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit finds only the messages of the space of the channel, whatever th[39m[90m…[39m [90m2.70s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit hides withheld, hidden and deleted hits from a viewer who does n[39m[90m…[39m [90m2.65s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit asks the driver for the space of the channel[39m[90m                     [39m [90m2.56s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Security\AuthorizationMatrixShard1Test[39m
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.96s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.92s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.88s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.93s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.89s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.89s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.88s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.88s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.89s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.90s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.88s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.88s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Security\ChannelActivityVisibilityTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit leaves the activity alone when a post that is not the latest is[39m[90m… [39m [90m1.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit moves the activity of a channel back when its latest post is hid[39m[90m…[39m [90m1.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit moves the activity of a channel back when its latest post is del[39m[90m…[39m [90m1.73s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Security\AuthorizationMatrixTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix first-party poll obeys the HandlerContract r[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.88s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.88s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.89s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.88s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.91s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.88s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.89s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.91s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.88s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.07s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.90s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.00s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.00s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.95s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.89s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.07s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.93s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.08s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.07s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.97s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.12s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.08s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.11s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.91s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.92s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.06s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.11s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.91s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.91s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.97s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.89s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.95s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.94s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.99s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.06s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.99s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.98s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.89s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.92s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Security\VisibilityMatrixTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit covers every registered chatom route, in the matrix or as a rout[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps reply_to_id and parent_id structural: a visible reply name[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps reply_to_id and parent_id structural: a visible reply name[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps reply_to_id and parent_id structural: a visible reply name[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m1.00s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.97s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.90s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m1.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m1.08s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.97s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.91s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.91s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m1.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.92s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.91s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m1.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.89s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m1.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.94s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.92s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.92s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.96s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.90s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m1.07s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.90s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.90s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.89s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a new reply or parent naming a target the sender is not[39m[90m… [39m [90m0.93s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a new reply or parent naming a target the sender is not[39m[90m… [39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a new reply or parent naming a target the sender is not[39m[90m… [39m [90m0.86s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Security\VisibilityMatrixShard2Test[39m
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.99s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.89s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.97s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.92s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.88s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.88s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.95s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.83s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Security\EgressFuzzTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit denies the raw NUL EgressFuzz found in a URL[39m[90m                     [39m [90m0.08s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.04s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Security\AuthorizationMatrixCoverageTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix coverage detects a missing operation and an[39m[90m… [39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix covers the live compiled catalog and mutatin[39m[90m…[39m [90m0.04s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Security\AuthorizationMatrixUploadTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix detects a permissive public Authorizer at th[39m[90m…[39m [90m1.42s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared upload policy without u[39m[90m…[39m [90m1.40s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared upload policy without u[39m[90m…[39m [90m1.37s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared upload policy without u[39m[90m…[39m [90m1.37s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared upload policy without u[39m[90m…[39m [90m1.42s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Security\DocumentLimitsFuzzTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DocumentLimitsFuzz accepts the limit and rejects one past it wit[39m[90m…[39m [90m0.04s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Security\AuthorizationMatrixSensitivityTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix detects authorization removed from each gate[39m[90m…[39m [90m0.90s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix detects authorization removed from each gate[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix detects authorization removed from each gate[39m[90m…[39m [90m0.92s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix detects authorization removed from each gate[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix detects authorization removed from each gate[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix detects authorization removed from each gate[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix detects authorization removed from each gate[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix detects authorization removed from each gate[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix detects authorization removed from each gate[39m[90m…[39m [90m0.96s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix detects authorization removed from each gate[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix detects authorization removed from each gate[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix detects authorization removed from each gate[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix detects authorization removed from each gate[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix detects authorization removed from each gate[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix detects authorization removed from each gate[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix detects authorization removed from each gate[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix detects authorization removed from each gate[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix detects authorization removed from each gate[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix detects authorization removed from each gate[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix detects authorization removed from each gate[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix detects authorization removed from each gate[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix detects authorization removed from each gate[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix detects authorization removed from each gate[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix detects authorization removed from each gate[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix detects authorization removed from each gate[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix detects authorization removed from each gate[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix detects authorization removed from each gate[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix sensitivity declares a deny case for every c[39m[90m…[39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix: a permissive public Authorizer does not ope[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix detects a permissive public Authorizer at it[39m[90m…[39m [90m0.80s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Security\RecoveryTombstoneTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit strips sender, type, edit time, silence and references from the[39m[90m… [39m [90m1.73s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Security\AuthorizationMatrixUploadShard2Test[39m
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared upload policy without u[39m[90m…[39m [90m1.36s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared upload policy without u[39m[90m…[39m [90m1.38s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared upload policy without u[39m[90m…[39m [90m1.38s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared upload policy without u[39m[90m…[39m [90m1.37s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Security\VisibilityOracleTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit lists no subscription to a topic its member may no longer open[39m[90m   [39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lists no forum topic and no mention of a deleted channel[39m[90m         [39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a pending or hidden post to a member who may not moderat[39m[90m…[39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a pending or hidden post to a member who may not moderat[39m[90m…[39m [90m0.76s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a pending or hidden post to a member who may not moderat[39m[90m…[39m [90m0.76s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a pending or hidden post to a member who may not moderat[39m[90m…[39m [90m0.76s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a pending or hidden post to a member who may not moderat[39m[90m…[39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a pending or hidden post to a member who may not moderat[39m[90m…[39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a pending or hidden post to a member who may not moderat[39m[90m…[39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a pending or hidden post to a member who may not moderat[39m[90m…[39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a pending or hidden post to a member who may not moderat[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a pending or hidden post to a member who may not moderat[39m[90m…[39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a pending or hidden post to a member who may not moderat[39m[90m…[39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a pending or hidden post to a member who may not moderat[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a subscription to a topic whose channel is deleted like[39m[90m… [39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a pending or hidden message to its own author in its cha[39m[90m…[39m [90m0.76s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a pending or hidden message to its own author in its cha[39m[90m…[39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a pending or hidden message to its own author in its cha[39m[90m…[39m [90m0.76s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a pending or hidden message to its own author in its cha[39m[90m…[39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a pending or hidden message to its own author in its cha[39m[90m…[39m [90m0.76s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a pending or hidden message to its own author in its cha[39m[90m…[39m [90m0.76s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a pending or hidden message to its own author in its cha[39m[90m…[39m [90m0.76s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a pending or hidden message to its own author in its cha[39m[90m…[39m [90m0.76s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a pending or hidden message to its own author in its cha[39m[90m…[39m [90m0.76s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a pending or hidden message to its own author in its cha[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a pending or hidden message to its own author in its cha[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a pending or hidden message to its own author in its cha[39m[90m…[39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a pending or hidden message to its own author in its cha[39m[90m…[39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a pending or hidden message to its own author in its cha[39m[90m…[39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a pending or hidden message to its own author in its cha[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a pending or hidden message to its own author in its cha[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit renders a mention with the message of its own space, never a pri[39m[90m…[39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible forum topic, post or flag exactly like a mi[39m[90m…[39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible forum topic, post or flag exactly like a mi[39m[90m…[39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible forum topic, post or flag exactly like a mi[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible forum topic, post or flag exactly like a mi[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible forum topic, post or flag exactly like a mi[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible forum topic, post or flag exactly like a mi[39m[90m…[39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible forum topic, post or flag exactly like a mi[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible forum topic, post or flag exactly like a mi[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible forum topic, post or flag exactly like a mi[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lets a moderator act on a hidden post: flag, restore[39m[90m             [39m [90m0.88s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not reveal a private channel through a channel of the same[39m[90m… [39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not reveal a private channel through a channel of the same[39m[90m… [39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not reveal a private channel through a channel of the same[39m[90m… [39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not reveal a private channel through a channel of the same[39m[90m… [39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not reveal a private channel through a channel of the same[39m[90m… [39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not reveal a private channel through a channel of the same[39m[90m… [39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not reveal a private channel through a channel of the same[39m[90m… [39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not reveal a private channel through a channel of the same[39m[90m… [39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not reveal a private channel through a channel of the same[39m[90m… [39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not reveal a private channel through a channel of the same[39m[90m… [39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not reveal a private channel through a channel of the same[39m[90m… [39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not reveal a private channel through a channel of the same[39m[90m… [39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not reveal a private channel through a channel of the same[39m[90m… [39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not reveal a private channel through a channel of the same[39m[90m… [39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not reveal a private channel through a channel of the same[39m[90m… [39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not reveal a private channel through a channel of the same[39m[90m… [39m [90m0.76s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not reveal a private channel through a channel of the same[39m[90m… [39m [90m0.76s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a forum topic or flag whose channel is deleted exactly l[39m[90m…[39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a forum topic or flag whose channel is deleted exactly l[39m[90m…[39m [90m0.75s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a forum topic or flag whose channel is deleted exactly l[39m[90m…[39m [90m0.76s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a forum topic or flag whose channel is deleted exactly l[39m[90m…[39m [90m0.76s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a forum topic or flag whose channel is deleted exactly l[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit searches a channel of another space in that space only, never in[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps 403 for a visible channel whose action the actor lacks wit[39m[90m…[39m [90m0.76s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps 403 for a visible channel whose action the actor lacks wit[39m[90m…[39m [90m0.75s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps 403 for a visible channel whose action the actor lacks wit[39m[90m…[39m [90m0.76s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lists no forum topic its viewer may not open[39m[90m                     [39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible resource exactly like a missing one with da[39m[90m…[39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible resource exactly like a missing one with da[39m[90m…[39m [90m0.76s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible resource exactly like a missing one with da[39m[90m…[39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible resource exactly like a missing one with da[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible resource exactly like a missing one with da[39m[90m…[39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible resource exactly like a missing one with da[39m[90m…[39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible resource exactly like a missing one with da[39m[90m…[39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible resource exactly like a missing one with da[39m[90m…[39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible resource exactly like a missing one with da[39m[90m…[39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible resource exactly like a missing one with da[39m[90m…[39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible resource exactly like a missing one with da[39m[90m…[39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible resource exactly like a missing one with da[39m[90m…[39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible resource exactly like a missing one with da[39m[90m…[39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible resource exactly like a missing one with da[39m[90m…[39m [90m0.76s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible resource exactly like a missing one with da[39m[90m…[39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible resource exactly like a missing one with da[39m[90m…[39m [90m0.75s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible resource exactly like a missing one with da[39m[90m…[39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible resource exactly like a missing one with da[39m[90m…[39m [90m0.76s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible resource exactly like a missing one with da[39m[90m…[39m [90m0.76s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible resource exactly like a missing one with da[39m[90m…[39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible resource exactly like a missing one with da[39m[90m…[39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible resource exactly like a missing one with da[39m[90m…[39m [90m0.75s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible resource exactly like a missing one with da[39m[90m…[39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible resource exactly like a missing one with da[39m[90m…[39m [90m0.76s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an invisible resource exactly like a missing one with da[39m[90m…[39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers an upload to an invisible channel exactly like one to a[39m[90m… [39m [90m0.76s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Security\MatrixSnapshotTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit orders receipts by composite identity and detects full-row chang[39m[90m…[39m [90m0.88s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Security\AuthorizationMatrixShard2Test[39m
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.90s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.88s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Security\VisibilityMatrixShard1Test[39m
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.94s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.94s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.90s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m1.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m1.00s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m1.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.94s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m1.04s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Security\SecretNoLeakTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit scans logs, failures, queued jobs, audits, telemetry, exports an[39m[90m…[39m [90m1.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit scans logs, failures, queued jobs, audits, telemetry, exports an[39m[90m…[39m [90m1.07s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit scans logs, failures, queued jobs, audits, telemetry, exports an[39m[90m…[39m [90m0.99s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit scans logs, failures, queued jobs, audits, telemetry, exports an[39m[90m…[39m [90m0.91s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit scans logs, failures, queued jobs, audits, telemetry, exports an[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit scans logs, failures, queued jobs, audits, telemetry, exports an[39m[90m…[39m [90m0.86s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Security\WithheldEventSurfaceTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit performs the same content operation on the message while it is s[39m[90m…[39m [90m1.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit performs the same content operation on the message while it is s[39m[90m…[39m [90m1.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit performs the same content operation on the message while it is s[39m[90m…[39m [90m1.29s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit performs the same content operation on the message while it is s[39m[90m…[39m [90m1.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit performs the same content operation on the message while it is s[39m[90m…[39m [90m0.96s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a content operation on a withheld message for its status[39m[90m…[39m [90m0.90s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a content operation on a withheld message for its status[39m[90m…[39m [90m0.92s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a content operation on a withheld message for its status[39m[90m…[39m [90m0.89s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a content operation on a withheld message for its status[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a content operation on a withheld message for its status[39m[90m…[39m [90m1.24s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a content operation on a withheld message for its status[39m[90m…[39m [90m1.07s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a content operation on a withheld message for its status[39m[90m…[39m [90m1.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a content operation on a withheld message for its status[39m[90m…[39m [90m1.08s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a content operation on a withheld message for its status[39m[90m…[39m [90m1.10s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a content operation on a withheld message for its status[39m[90m…[39m [90m1.09s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit still deletes a withheld message, fanning out its id only[39m[90m        [39m [90m1.08s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Http\StrictBodyTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit still accepts the same writes with an empty body or the space se[39m[90m…[39m [90m2.33s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an unknown field in a presence heartbeat, a typing start[39m[90m…[39m [90m2.23s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\DomainViewWireTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit preserves primitive forward and backward cursor coordinates when[39m[90m…[39m [90m0.88s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit distinguishes reaction rows from aggregates and preserves the ev[39m[90m…[39m [90m0.95s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit preserves persisted array-object extra data in events and wire s[39m[90m…[39m [90m1.00s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps pin and mention row identities and omits unloaded nested m[39m[90m…[39m [90m1.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reads a bounded message batch in request order with one message[39m[90m… [39m [90m1.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps message event snapshots immutable and serializes raw nulla[39m[90m…[39m [90m1.05s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Security\AuthorizationMatrixShard3Test[39m
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.10s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.12s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.96s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.08s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.99s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.06s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.09s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.06s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.99s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.96s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.10s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.92s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.97s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.96s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.94s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.92s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.07s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.97s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.99s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.88s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m1.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.97s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.90s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.90s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.89s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.88s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.88s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.90s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared policy without unauthor[39m[90m…[39m [90m0.80s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Security\VisibilityMatrixShard3Test[39m
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.95s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.94s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.94s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.93s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m1.23s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m1.12s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.93s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.89s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.92s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers a reader the target is not shown to exactly as if it nev[39m[90m…[39m [90m0.84s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\WireParityTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit tells the same message through the PHP view, the REST resource a[39m[90m…[39m [90m1.73s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit carries the thread root of a reply in the view and the resource,[39m[90m…[39m [90m1.41s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Security\AuthorizationMatrixUploadShard3Test[39m
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared upload policy without u[39m[90m…[39m [90m1.38s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared upload policy without u[39m[90m…[39m [90m1.38s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared upload policy without u[39m[90m…[39m [90m1.37s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared upload policy without u[39m[90m…[39m [90m1.38s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Security\AuthorizationMatrixUploadShard1Test[39m
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared upload policy without u[39m[90m…[39m [90m1.38s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared upload policy without u[39m[90m…[39m [90m1.38s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared upload policy without u[39m[90m…[39m [90m1.38s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit AuthorizationMatrix applies the declared upload policy without u[39m[90m…[39m [90m1.38s[39m  
+
+  [90mTests:[39m    [32;1m1123 passed[39;22m[90m (3374 assertions)[39m
+  [90mDuration:[39m [39m822.18s[39m
+  [90mRandom Order Seed:[39m [39m1791922772[39m
+

@@ -1,0 +1,27 @@
+Combined run: P2.4–P2.6 were implemented first and verified once on the shared tree (owner's request), not once per item.
+
+
+   PASS  Tests\Arch\PluginRegistrarTypesTest
+  ✓ it refuses closures in plugin registrations at analysis time         1.53s  
+
+   PASS  Tests\Arch\PluginRegistrationTest
+  ✓ only core writes chatom.* configuration                              0.05s  
+  ✓ negative control: a direct chatom.* write is reported
+  ✓ the retired registration bridge and manager extension method are absent
+
+   PASS  Tests\Integration\Composition\PluginDeclarationTest
+  ✓ it refuses the same driver kind and name from two plugins            0.93s  
+  ✓ it finds the contracts of a plugin outside any packages directory t… 0.60s  
+  ✓ it refuses a resource root that is relative or climbs with .. with…  0.59s  
+  ✓ it refuses a resource root that is relative or climbs with .. with…  0.59s  
+  ✓ it refuses a resource root that is relative or climbs with .. with…  0.59s  
+  ✓ it refuses a resource root that is relative or climbs with .. with…  0.59s  
+  ✓ it fails resolution with a storage-family error when a factory retu… 0.62s  
+  ✓ it refuses a plugin capability that defines the id of a core Capabi… 0.59s  
+  ✓ it refuses a plugin capability that defines the id of a core Capabi… 0.63s  
+  ✓ it refuses a plugin capability that defines the id of a core Capabi… 0.60s  
+
+  Tests:    14 passed (30 assertions)
+  Duration: 8.10s
+  Random Order Seed: 1791898355
+

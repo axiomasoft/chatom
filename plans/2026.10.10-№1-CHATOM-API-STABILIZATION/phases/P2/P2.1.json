@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P2.1",
   "title": "Space-bound модели: feasibility fixture D10 и forum без чужой модели (O2.1, часть 1)",
-  "status": "in_progress",
+  "status": "done_with_deviations",
   "summary": "Forum space больше не объявляет модель и feature attachments по умолчанию; хост добавляет их через `chatom-forum.models`/`chatom-forum.features` и scaffold `chatom:make-space <space> --entities-only`. Feasibility fixture доказывает, что per-space subclass несёт identity space через весь жизненный цикл модели в двух spaces с одинаковыми bigint id.",
   "why": "Первый item фазы (phase-section proof-obligations: O2.1 до T05/T06 и до freeze любых сигнатур). D10 выбрал существующий per-space subclass; если он не держит space через newInstance/relation/queue restore, все файловые контракты P2.2/P2.3 строятся на ложной основе. Риск: runtime setTable/setConnection теряет space при queue restore и newRelatedInstance (D10 rationale); forum сейчас hardcode-ит чужую модель `ForumAttachment` (нарушение B4).",
   "scope": {
@@ -218,12 +218,78 @@
   },
   "result": {
     "started_at": "2026-10-13T06:59:49Z",
+    "finished_at": "2026-10-13T10:46:17Z",
     "executor": {
       "provider": "claude-code",
       "model": "claude-sonnet-5-5",
       "effort": "high",
       "session": "009fa5f6-deb6-4040-a344-2b8d8d2bb2dc"
-    }
+    },
+    "registered_by": {
+      "provider": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium"
+    },
+    "notes": "Коммиты 8518f6a1, a33610e3 (ForumSection проверяет chatomSpace), 0cd43131 (тестовая модель в Support: dependency-analyser). V1-V7 прогнаны на чистой копии HEAD 0cd43131 (рабочее дерево P2.2/P2.3 красное). Ревью grok r1+r2 исчерпаны.",
+    "deviations": [
+      "attachments default-on в любом space: forum закрыт явным attachments=false + CAP-ATT-001 в ForumSpaceProvider; общее решение (own-table space с глобальной моделью attachments) не принято — решение владельца. V6: pint --test падает на посторонний gitignored bench/results/dbg.php (не трекается); проверено на чистой копии HEAD без него"
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-13T10:46:17Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.1/V1.json"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-13T10:46:17Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.1/V2.json"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-13T10:46:17Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.1/V3.json"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-13T10:46:17Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.1/V4.json"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-13T10:46:17Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.1/V5.json"
+      },
+      {
+        "id": "V6",
+        "exit": 0,
+        "at": "2026-10-13T10:46:17Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.1/V6.json"
+      },
+      {
+        "id": "V7",
+        "exit": 0,
+        "at": "2026-10-13T10:46:17Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.1/V7.json"
+      }
+    ],
+    "commits": [
+      "0cd43131"
+    ],
+    "evidence": [
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.1/V1.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.1/V2.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.1/V3.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.1/V4.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.1/V5.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.1/V6.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.1/V7.json"
+    ]
   },
-  "updated_at": "2026-10-13T06:59:49Z"
+  "updated_at": "2026-10-13T10:46:17Z"
 }

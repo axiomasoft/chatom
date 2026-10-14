@@ -1,0 +1,24 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:check-evidence:v1",
+  "evidence_id": "PLAN4.P2.1.V4.2026-10-13T10:39:28Z",
+  "check_id": "V4",
+  "subject": "PLAN4.P2.1",
+  "procedure": {
+    "cmd": "COMPOSER_PROCESS_TIMEOUT=0 CHATOM_TEST_PACKAGES=forum composer test:packages",
+    "cwd": "."
+  },
+  "candidate": {
+    "head": "0cd4313199cfe9ae22c9835407a2b65265628145"
+  },
+  "exit": 0,
+  "log": {
+    "path": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.1/V4.log",
+    "sha256": "496f2398563b33695ae9222228e5cb0f12240c4e3614f9974a6713a957227f8e"
+  },
+  "started_at": "2026-10-13T10:39:28Z",
+  "finished_at": "2026-10-13T10:39:28Z",
+  "producer": {
+    "kind": "executor",
+    "actor": "claude-code/claude-sonnet-5-5/medium"
+  }
+}

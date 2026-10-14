@@ -1,0 +1,33 @@
+Own network ID: 7cd27d911bcadfb1c31eb9c5a898664a200b9d6a6aab5418736c24deceb5f40f; own container IDs: e663be5d17fa5c1d9f59571efd901c8bf1fae7761744de5308a4df01d2b7e3a0
+engine=mysql workers=12 output=var/quality/test-db/mysql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"mysql","host":"mysql","port":"3306","configured_database":"chatom_1791911694_1789195_10443_test","actual_database":"chatom_1791911694_1789195_10443_test","configured_user":"chatom","select1":true}
+
+  ⨯.
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\RescoreVoteRaceTest > it rescores a topic on hide w…   
+  Failed asserting that 3.0 is identical to 0.0.
+
+  at tests/Feature/RescoreVoteRaceTest.php:132
+    128▕ 
+    129▕     $stored = ForumTopic::query()->findOrFail($topic->getKey())->top_score;
+    130▕     app(RecomputeTopicScoresService::class)->recompute(app(ForumTopicReadRepository::class)->ofChannel((string) $topic->channel_id));
+    131▕ 
+  ➜ 132▕     expect(ForumTopic::query()->findOrFail($topic->getKey())->top_score)->toBe($stored);
+    133▕ });
+    134▕ 
+    135▕ it('counts the replies as committed now when it rescores inside the host transaction', function (): void {
+    136▕     $owner = new TestActor('88888888-8888-4888-8888-888888888888');
+
+  1   tests/Feature/RescoreVoteRaceTest.php:132
+
+
+  Tests:    1 failed, 1 passed (4 assertions)
+  Duration: 3.94s
+  Random Order Seed: 1791911710
+
+[1A  Parallel: 12 processes
+
+engine=mysql exit=1 seconds=6
+slowest test files (seconds, summed over their tests):
+     3.4  tests/Feature/RescoreVoteRaceTest.php::it rescores a topic on hide with a vote committed after the host transaction read the stats
+     0.2  tests/Feature/RescoreVoteRaceTest.php::it counts the replies as committed now when it rescores inside the host transaction

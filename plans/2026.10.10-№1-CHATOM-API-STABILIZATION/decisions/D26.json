@@ -1,0 +1,34 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D26",
+  "title": "Порядок блокировок: канал сериализует, seat/target внутри свободен (уточнение I1/D25)",
+  "date": "2026-10-13",
+  "status": "accepted",
+  "question": "LockOrderTest на pgsql (первый прогон) красный на 14 операциях: seat берётся до строк цели (message, pin, reaction, topic, vote stats, poll), т.к. Reauthorize идёт до Persist. I1 требует channel → target rows → seats. Переупорядочивать все операции или уточнить инвариант?",
+  "options": [
+    {
+      "id": "A",
+      "text": "Уточнить I1: строка канала берётся первой (после space-level taxonomy) и сериализует операции; внутри эксклюзивного канала порядок seat/target не важен, дедлок между операциями невозможен. Единственная операция с общим (shared) каналом — read.mark; тест фиксирует этот список (новая shared-операция падает до явного упорядочивания)."
+    },
+    {
+      "id": "B",
+      "text": "Перенести блокировку target rows до Reauthorize во всех 14 операциях (новые Lock-стадии/репозиторные методы для pin, reaction, node, forum vote/accept/flag/hide/restore/resolve)."
+    }
+  ],
+  "context": "Реальный риск R1 (read.mark ↔ edit) закрыт тем, что канал берётся первым; двухсессионный тест read.mark ↔ edit зелёный на pgsql. Строки X-канала исключают параллельное выполнение двух операций над одним каналом, поэтому порядок seat/target между ними не образует цикл. Предикат «target after seat» в LockOrderTest отвергал и повторную блокировку той же строки канала (message.send) и порядок taxonomy → channel.",
+  "decision": "A — Уточнить I1: строка канала берётся первой (после space-level taxonomy) и сериализует операции; внутри эксклюзивного канала порядок seat/target не важен, дедлок между операциями невозможен. Единственная операция с общим (shared) каналом — read.mark; тест фиксирует этот список (новая shared-операция падает до явного упорядочивания).",
+  "rationale": "B — крупный рефакторинг 14 операций без наблюдаемой пользы: цикл ожиданий возможен только между операциями с совместимым захватом канала (S+S), такая операция одна (read.mark), список зафиксирован тестом. Подтверждение владельца — при task:review.",
+  "consequences": [
+    "tests/Integration/Pipelines/LockOrderTest.php",
+    "docs/advanced/pipelines.md",
+    "knowledge/p2-lock-model I1 не правится (владелец), D26 — норматив"
+  ],
+  "applies_to": [
+    "P2.8"
+  ],
+  "actor": {
+    "provider": "codex",
+    "model": "gpt-6"
+  },
+  "answered_by": "agent"
+}

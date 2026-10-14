@@ -1,0 +1,10 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Pipelines\ReceiptReplayCurrentSeatTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit reads a seat plainly outside a frame and holds one seat row per[39m[90m… [39m [90m1.07s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit replays a send key in a decision frame of the receipt gate, read[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a locked seat read outside a decision frame[39m[90m              [39m [90m0.75s[39m  
+
+  [90mTests:[39m    [32;1m3 passed[39;22m[90m (7 assertions)[39m
+  [90mDuration:[39m [39m2.87s[39m
+  [90mRandom Order Seed:[39m [39m1791911744[39m
+

@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P2.11",
   "title": "Нейтральные события: EventFamily.viewerFields, приватность envelope, события hide/restore, fan-out через MessageVisibility (T07, C2, C5)",
-  "status": "in_progress",
+  "status": "done",
   "summary": "Приватность события задаётся схемой семейства (`EventFamily::$viewerFields`), а не списком `EventEnvelope::VIEWER_KEYS` и флагом `webhook`; shared envelope с viewer-полем отклоняется (fail closed). Webhooks подписываются только на Shared families. Появляются события скрытия/восстановления сообщения без содержимого; любая стадия, сохраняющая pending сообщение, ведёт fan-out через MessageVisibility.",
   "why": "F12, O2.7 (часть), carry-in C2/C5, D18. Сейчас core знает module viewer keys (voted/notifications), флаг webhook решает легальность доставки; realtime/webhooks не узнают о hide/restore. Риск: утечка viewer-полей в shared payload/webhook; fan-out withheld сообщения получателям, которым оно не видно.",
   "scope": {
@@ -234,12 +234,67 @@
   },
   "result": {
     "started_at": "2026-10-13T18:01:07Z",
+    "finished_at": "2026-10-13T20:19:41Z",
     "executor": {
       "provider": "anthropic",
       "model": "claude-sonnet-5-5",
       "effort": "high",
       "session": "9ce6f9df-1482-4d53-9baa-107038dca88b"
-    }
+    },
+    "notes": "Прогоны V1–V7 зелёные без правок кода; V6 с временно отодвинутым gitignored bench/results/dbg.php (чужой), возвращён.",
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-13T20:19:41Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.11/V1.json"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-13T20:19:41Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.11/V2.json"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-13T20:19:41Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.11/V3.json"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-13T20:19:41Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.11/V4.json"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-13T20:19:41Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.11/V5.json"
+      },
+      {
+        "id": "V6",
+        "exit": 0,
+        "at": "2026-10-13T20:19:41Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.11/V6.json"
+      },
+      {
+        "id": "V7",
+        "exit": 0,
+        "at": "2026-10-13T20:19:41Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.11/V7.json"
+      }
+    ],
+    "evidence": [
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.11/V1.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.11/V2.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.11/V3.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.11/V4.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.11/V5.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.11/V6.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.11/V7.json"
+    ]
   },
-  "updated_at": "2026-10-13T18:01:07Z"
+  "updated_at": "2026-10-13T20:19:41Z"
 }

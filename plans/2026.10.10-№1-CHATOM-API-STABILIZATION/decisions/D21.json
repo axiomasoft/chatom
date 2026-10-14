@@ -1,0 +1,38 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D21",
+  "title": "Публичный факт цели message.delete для Project-стадии модуля (C9)",
+  "date": "2026-10-13",
+  "status": "accepted",
+  "question": "Как стадия Project модуля (forum `forum.mark-rerank`) узнаёт channel id цели `message.delete`, чтобы пометить тему `needs_rerank` в той же транзакции (C9, P1-audit F7)? `DeleteMessageInput`/`OperationCommand`/`LockedMessage` — internal, модуль их импортировать не может.",
+  "options": [
+    {
+      "id": "A",
+      "text": "Core стадия `core.lock-message` (Phase::Lock, `message.delete`/`message.edit`) дополнительно кладёт в контекст существующий публичный факт `Chatom\\Operations\\Data\\MessageTransition` (SpiC: locked Channel, Message, space). Forum читает `$context->get(MessageTransition::class)` в Phase::Project. Новых типов нет."
+    },
+    {
+      "id": "B",
+      "text": "Новый публичный readonly факт `OperationTarget(SpaceId, channelId, ?messageId)` в `Operations\\Data` — поправка type-map (новый тип)."
+    },
+    {
+      "id": "C",
+      "text": "Оставить after-commit и добавить периодический sweep тем по `last_message_at` в `chatom:forum:rerank`."
+    }
+  ],
+  "context": "C9 carry-in из P1 (artifacts/audit/P1-audit.md F7, review-p1-2026-10-12 R8). Попытка в P1 откатена: публичного факта цели мутации нет. Решение по делегированию владельца (brief M3/B14).",
+  "decision": "A — Core стадия `core.lock-message` (Phase::Lock, `message.delete`/`message.edit`) дополнительно кладёт в контекст существующий публичный факт `Chatom\\Operations\\Data\\MessageTransition` (SpiC: locked Channel, Message, space). Forum читает `$context->get(MessageTransition::class)` в Phase::Project. Новых типов нет.",
+  "rationale": "MessageTransition уже SpiC (keep в type-map), несёт заблокированные Channel/Message и space; публикация факта в Lock-фазе не добавляет тип и делает пометку needs_rerank атомарной с delete. B добавляет тип без нужды; C оставляет окно потери rerank (нарушение D18 по букве). Если MessageTransition не может быть получен под lock без лишнего запроса (query budget delete растёт) — стоп и поправка D21.",
+  "consequences": [
+    "core.lock-message кладёт MessageTransition для message.delete и message.edit; HotPathQueryBudget delete не растёт",
+    "forum.mark-rerank для message.delete переходит в Phase::Project (в транзакции); send остаётся AfterCommit",
+    "Тест: сбой rescore после delete оставляет тему помеченной needs_rerank"
+  ],
+  "applies_to": [
+    "P2.9"
+  ],
+  "actor": {
+    "provider": "claude-code",
+    "model": "claude-opus-5-5"
+  },
+  "answered_by": "agent"
+}

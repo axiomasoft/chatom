@@ -1,0 +1,30 @@
+Own network ID: 326b1355b014731239de000dafce89379269e2e5ec46b33213de9df0748079da; own container IDs: 
+engine=mysql workers=0 output=var/quality/test-db/mysql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"mysql","host":"mysql","port":"3306","configured_database":"chatom_keep_test","actual_database":"chatom_keep_test","configured_user":"chatom","select1":true}
+
+   PASS  Tests\Integration\Composition\SpaceBoundModelsFeasibilityTest
+  ✓ it writes a new row to the new tables after the space is relocated   5.36s  
+  ✓ it keeps the legacy forum attachment rows until the host binds a mo… 0.08s  
+  ✓ it runs the forum without a file model: no attachment entity, no at… 0.05s  
+  ✓ it does not let one space see or change the rows of the other with…  1.52s  
+  ✓ it keeps the space through newQuery, hydration, newInstance, relati… 1.54s  
+  ✓ it keeps the space through newQuery, hydration, newInstance, relati… 1.55s  
+  ✓ it scaffolds only the missing entity models of an existing space wi… 0.07s  
+  ✓ it runs the forum with files through a host-scaffolded model and re… 0.08s  
+  ✓ it refuses --entities-only for a space that is not registered        0.06s  
+
+  Tests:    9 passed (115 assertions)
+  Duration: 10.56s
+  Random Order Seed: 1791887459
+
+engine=mysql exit=0 seconds=11
+slowest test files (seconds, summed over their tests):
+     5.4  tests/Integration/Composition/SpaceBoundModelsFeasibilityTest.php::it writes a new row to the new tables after the space is relocated
+     1.6  tests/Integration/Composition/SpaceBoundModelsFeasibilityTest.php::it keeps the space through newQuery, hydration, newInstance, relations, refresh/save and queue restore with data set "dataset "alpha""
+     1.5  tests/Integration/Composition/SpaceBoundModelsFeasibilityTest.php::it keeps the space through newQuery, hydration, newInstance, relations, refresh/save and queue restore with data set "dataset "beta""
+     1.5  tests/Integration/Composition/SpaceBoundModelsFeasibilityTest.php::it does not let one space see or change the rows of the other with the same ids
+     0.1  tests/Integration/Composition/SpaceBoundModelsFeasibilityTest.php::it keeps the legacy forum attachment rows until the host binds a model: purge refuses, sweep skips
+     0.1  tests/Integration/Composition/SpaceBoundModelsFeasibilityTest.php::it runs the forum with files through a host-scaffolded model and reports a missing one
+     0.1  tests/Integration/Composition/SpaceBoundModelsFeasibilityTest.php::it scaffolds only the missing entity models of an existing space with --entities-only
+     0.1  tests/Integration/Composition/SpaceBoundModelsFeasibilityTest.php::it refuses --entities-only for a space that is not registered
+     0.1  tests/Integration/Composition/SpaceBoundModelsFeasibilityTest.php::it runs the forum without a file model: no attachment entity, no attachments feature

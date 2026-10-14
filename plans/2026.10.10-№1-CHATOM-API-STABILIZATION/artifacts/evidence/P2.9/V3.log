@@ -1,0 +1,84 @@
+> @php -d memory_limit=1G vendor/bin/pest --testsuite=Performance
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Performance\QueryPlan\QueryIndexParityTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit names each index once per query and uses only known kinds[39m[90m        [39m [90m0.27s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit requires a callable owner for every catalog entry[39m[90m                [39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit allows a MySQL skip only on order rows and only with a reason[39m[90m    [39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps every docs row covered by the catalog and every catalog ro[39m[90m…[39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reads the docs table[39m[90m                                             [39m [90m0.05s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Performance\JsonFilterAbsenceTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit records QRY-JSON-FILTER absence: query owners do not contain JSO[39m[90m…[39m [90m0.91s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Performance\HotPathQueryBudgetTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit reads a history page of plain messages without extension child q[39m[90m…[39m [90m1.55s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit adds a member without recounting the roster[39m[90m                      [39m [90m0.88s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps every hot path within its recorded statement baseline[39m[90m      [39m [90m1.57s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit creates a channel with a fixed cost per seated member[39m[90m            [39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit sends with a statement count independent of the roster size[39m[90m      [39m [90m1.08s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Performance\QueryPathTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit pages QRY-MEMBERSHIP without loading the whole roster[39m[90m            [39m [90m1.34s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit batches QRY-POLL-VIEWER for the page instances (A15)[39m[90m             [39m [90m1.32s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit claims QRY-OUTBOX-DUE with a single due-row read[39m[90m                 [39m [90m1.38s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit computes QRY-UNREAD in one statement regardless of membership co[39m[90m…[39m [90m1.36s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit batches QRY-REACTION own-reactions for a history page[39m[90m            [39m [90m1.37s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps QRY-HISTORY-FIRST query count independent of channel depth[39m[90m [39m [90m1.37s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit pins the environment manifest for every QRY-* number[39m[90m             [39m [90m1.38s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit derives a query-count ceiling from a repeated series (median × 1[39m[90m…[39m [90m1.41s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit orders QRY-FORUM-FEED by rank key plus channel_id[39m[90m                [39m [90m1.34s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps QRY-CHANNEL-LIST on an exists membership predicate without[39m[90m…[39m [90m1.52s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps QRY-CHANNEL-LIST query count independent of membership car[39m[90m…[39m [90m1.64s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit pages QRY-PIN without a per-pin query[39m[90m                            [39m [90m1.60s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit runs channel search (QRY-ID-STRATEGY uses the suite id strategy)[39m[90m [39m [90m1.69s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps QRY-EXT-VIEWER query count flat as the page grows (A15)[39m[90m    [39m [90m1.58s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit runs QRY-FORUM-SEARCH as one bounded document query[39m[90m              [39m [90m1.74s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Performance\QueryPlan\NegativeControlTest[39m
+  [33;1m-[39;22m[90m [39m[90mit fails the plan assertion once the index that serves history is d[39m[90m…[39m [90m0.08s[39m  
+  [33;1m-[39;22m[90m [39m[90mit restores competing indexes after a failing usability assertion[39m[90m [39m[33m→[39m[90m…[39m [90m0.06s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Performance\QueryPlan\MysqlIndexChoiceTest[39m
+  [33;1m-[39;22m[90m [39m[90mit lets the MySQL optimizer choose the documented index for every c[39m[90m…[39m [90m0.07s[39m  
+  [33;1m-[39;22m[90m [39m[90mit lets the MySQL optimizer choose the documented index for every c[39m[90m…[39m [90m0.05s[39m  
+  [33;1m-[39;22m[90m [39m[90mit lets the MySQL optimizer choose the documented index for every c[39m[90m…[39m [90m0.07s[39m  
+  [33;1m-[39;22m[90m [39m[90mit lets the MySQL optimizer choose the documented index for every c[39m[90m…[39m [90m0.05s[39m  
+  [33;1m-[39;22m[90m [39m[90mit lets the MySQL optimizer choose the documented index for every c[39m[90m…[39m [90m0.04s[39m  
+  [33;1m-[39;22m[90m [39m[90mit lets the MySQL optimizer choose the documented index for every c[39m[90m…[39m [90m0.05s[39m  
+  [33;1m-[39;22m[90m [39m[90mit lets the MySQL optimizer choose the documented index for every c[39m[90m…[39m [90m0.06s[39m  
+  [33;1m-[39;22m[90m [39m[90mit lets the MySQL optimizer choose the documented index for every c[39m[90m…[39m [90m0.06s[39m  
+  [33;1m-[39;22m[90m [39m[90mit lets the MySQL optimizer choose the documented index for every c[39m[90m…[39m [90m0.05s[39m  
+  [33;1m-[39;22m[90m [39m[90mit lets the MySQL optimizer choose the documented index for every c[39m[90m…[39m [90m0.05s[39m  
+  [33;1m-[39;22m[90m [39m[90mit lets the MySQL optimizer choose the documented index for every c[39m[90m…[39m [90m0.06s[39m  
+  [33;1m-[39;22m[90m [39m[90mit lets the MySQL optimizer choose the documented index for every c[39m[90m…[39m [90m0.06s[39m  
+  [33;1m-[39;22m[90m [39m[90mit lets the MySQL optimizer choose the documented index for every c[39m[90m…[39m [90m0.05s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Performance\QueryPlan\PostgresIndexUsabilityTest[39m
+  [33;1m-[39;22m[90m [39m[90mit serves every cataloged owner query through its documented index[39m[90m… [39m [90m0.08s[39m  
+  [33;1m-[39;22m[90m [39m[90mit serves every cataloged owner query through its documented index[39m[90m… [39m [90m0.04s[39m  
+  [33;1m-[39;22m[90m [39m[90mit serves every cataloged owner query through its documented index[39m[90m… [39m [90m0.05s[39m  
+  [33;1m-[39;22m[90m [39m[90mit serves every cataloged owner query through its documented index[39m[90m… [39m [90m0.06s[39m  
+  [33;1m-[39;22m[90m [39m[90mit serves every cataloged owner query through its documented index[39m[90m… [39m [90m0.05s[39m  
+  [33;1m-[39;22m[90m [39m[90mit serves every cataloged owner query through its documented index[39m[90m… [39m [90m0.05s[39m  
+  [33;1m-[39;22m[90m [39m[90mit serves every cataloged owner query through its documented index[39m[90m… [39m [90m0.06s[39m  
+  [33;1m-[39;22m[90m [39m[90mit serves every cataloged owner query through its documented index[39m[90m… [39m [90m0.06s[39m  
+  [33;1m-[39;22m[90m [39m[90mit serves every cataloged owner query through its documented index[39m[90m… [39m [90m0.05s[39m  
+  [33;1m-[39;22m[90m [39m[90mit serves every cataloged owner query through its documented index[39m[90m… [39m [90m0.06s[39m  
+  [33;1m-[39;22m[90m [39m[90mit serves every cataloged owner query through its documented index[39m[90m… [39m [90m0.06s[39m  
+  [33;1m-[39;22m[90m [39m[90mit serves every cataloged owner query through its documented index[39m[90m… [39m [90m0.06s[39m  
+  [33;1m-[39;22m[90m [39m[90mit serves every cataloged owner query through its documented index[39m[90m… [39m [90m0.06s[39m  
+  [33;1m-[39;22m[90m [39m[90mit serves every cataloged owner query through its documented index[39m[90m… [39m [90m0.06s[39m  
+  [33;1m-[39;22m[90m [39m[90mit serves every cataloged owner query through its documented index[39m[90m… [39m [90m0.05s[39m  
+  [33;1m-[39;22m[90m [39m[90mit serves every cataloged owner query through its documented index[39m[90m… [39m [90m0.05s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Performance\QueryPlan\NaturalChoiceReportTest[39m
+  [33;1m-[39;22m[90m [39m[90mit captures the entire owner catalog on ci cardinalities without pl[39m[90m…[39m [90m0.07s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Performance\PostgresContentionTest[39m
+  [33;1m-[39;22m[90m [39m[90mit records SKIP LOCKED so a second due-claim session does not wait[39m[90m… [39m [90m0.07s[39m  
+  [33;1m-[39;22m[90m [39m[90mit records independent-session lock wait on OPS-SEND and none on QR[39m[90m…[39m [90m0.04s[39m  
+
+  [90mTests:[39m    [33;1m34 skipped[39;22m[90m,[39m[39m [39m[32;1m26 passed[39;22m[90m (164 assertions)[39m
+  [90mDuration:[39m [39m31.65s[39m
+  [90mRandom Order Seed:[39m [39m1791911345[39m
+

@@ -1,0 +1,24 @@
+Combined run: P2.4–P2.6 were implemented first and verified once on the shared tree (owner's request), not once per item.
+
+> vendor/bin/pest tests/Arch/ApiClassificationTest.php
+
+   PASS  Tests\Arch\ApiClassificationTest
+  ✓ it reports every rule on the negative fixtures                       0.07s  
+  ✓ it covers the testkit surface with marked types and a published man… 3.19s  
+  ✓ it classifies every public type and leaks nothing across layers or…  8.71s  
+
+  Tests:    3 passed (4 assertions)
+  Duration: 12.15s
+  Random Order Seed: 1791898332
+
+> AUTH_MODEL='Illuminate\Foundation\Auth\User' php scripts/with-clean-testbench.php vendor/bin/pest tests/Arch/ApiManifestTest.php
+
+   PASS  Tests\Arch\ApiManifestTest
+  ✓ it preserves declared self separately from an explicit class return… 0.82s  
+  ✓ it identifies package ownership below a parent directory also named… 0.58s  
+  ✓ it keeps every php-api.json manifest in sync with the code           7.70s  
+
+  Tests:    3 passed (25 assertions)
+  Duration: 9.30s
+  Random Order Seed: 1791898345
+

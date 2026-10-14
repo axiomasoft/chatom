@@ -1,0 +1,39 @@
+Own network ID: 326b1355b014731239de000dafce89379269e2e5ec46b33213de9df0748079da; own container IDs: 
+engine=pgsql workers=0 output=var/quality/test-db/pgsql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_keep_test","actual_database":"chatom_keep_test","configured_user":"chatom","select1":true}
+
+   PASS  Tests\Integration\SpaceConnectionIsolationTest
+  ✓ it keeps forum moderation and flag rows in the forum space transact… 3.01s  
+  ✓ it lets an explicit alias share the named connection and channel ro… 0.60s  
+  ✓ it fails closed when the named connection is not declared            0.07s  
+  ✓ it keeps overlapping ids on two named connections physically isolat… 1.19s  
+  ✓ it rejects a model that would write on a different connection than…  0.63s  
+  ✓ it does not create tables on another named connection                0.53s  
+
+   PASS  Tests\Integration\Composition\SpaceBoundModelsFeasibilityTest
+  ✓ it writes a new row to the new tables after the space is relocated   1.08s  
+  ✓ it runs the forum without a file model: no attachment entity, no at… 0.09s  
+  ✓ it keeps the legacy forum attachment rows until the host binds a mo… 0.10s  
+  ✓ it runs the forum with files through a host-scaffolded model and re… 0.09s  
+  ✓ it scaffolds only the missing entity models of an existing space wi… 0.09s  
+  ✓ it keeps the space through newQuery, hydration, newInstance, relati… 1.15s  
+  ✓ it keeps the space through newQuery, hydration, newInstance, relati… 1.23s  
+  ✓ it does not let one space see or change the rows of the other with…  1.12s  
+  ✓ it refuses --entities-only for a space that is not registered        0.11s  
+
+  Tests:    15 passed (145 assertions)
+  Duration: 11.30s
+  Random Order Seed: 1791887447
+
+engine=pgsql exit=0 seconds=12
+slowest test files (seconds, summed over their tests):
+     3.0  tests/Integration/SpaceConnectionIsolationTest.php::it keeps forum moderation and flag rows in the forum space transaction
+     1.2  tests/Integration/Composition/SpaceBoundModelsFeasibilityTest.php::it keeps the space through newQuery, hydration, newInstance, relations, refresh/save and queue restore with data set "dataset "beta""
+     1.2  tests/Integration/SpaceConnectionIsolationTest.php::it keeps overlapping ids on two named connections physically isolated
+     1.2  tests/Integration/Composition/SpaceBoundModelsFeasibilityTest.php::it keeps the space through newQuery, hydration, newInstance, relations, refresh/save and queue restore with data set "dataset "alpha""
+     1.1  tests/Integration/Composition/SpaceBoundModelsFeasibilityTest.php::it does not let one space see or change the rows of the other with the same ids
+     1.1  tests/Integration/Composition/SpaceBoundModelsFeasibilityTest.php::it writes a new row to the new tables after the space is relocated
+     0.6  tests/Integration/SpaceConnectionIsolationTest.php::it rejects a model that would write on a different connection than the space
+     0.6  tests/Integration/SpaceConnectionIsolationTest.php::it lets an explicit alias share the named connection and channel rows
+     0.5  tests/Integration/SpaceConnectionIsolationTest.php::it does not create tables on another named connection
+     0.1  tests/Integration/Composition/SpaceBoundModelsFeasibilityTest.php::it refuses --entities-only for a space that is not registered

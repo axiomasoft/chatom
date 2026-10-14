@@ -1,0 +1,25 @@
+Own network ID: f82716db3b3e070a5c0808579f41d417d666d4bbf8cbbe95422b887c7845d5cf; own container IDs: 400be174cc41e1d96c0613942732c5e3525ed5b0216d2f48e916adab944f41a6
+engine=pgsql workers=12 output=var/quality/test-db/pgsql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791911212_1640491_15770_test","actual_database":"chatom_1791911212_1640491_15770_test","configured_user":"chatom","select1":true}
+
+  ............................................................................
+  .
+
+  Tests:    77 passed (350 assertions)
+  Duration: 24.21s
+  Random Order Seed: 1791911221
+
+[1A  Parallel: 12 processes
+
+engine=pgsql exit=0 seconds=26
+slowest test files (seconds, summed over their tests):
+     6.6  tests/Integration/Pipelines/LockOrderTest.php::it locks the channel row before any seat or target row in every registered operation
+     2.4  tests/Integration/Pipelines/LockOrderTest.php::it lets a member mark a message read while an edit of it holds the message and asks for the seat
+     2.0  tests/Integration/Pipelines/EnclosingSnapshotReauthorizeTest.php::it refuses a send of a sender revoked after the host transaction read the seat, writing nothing
+     2.0  tests/Integration/Pipelines/LockOrderTest.php::it locks the channel before any seat or message in every operation
+     1.8  tests/Integration/Pipelines/NormalizationBarrierTest.php::it refuses a normalized send that names another actor
+     1.8  tests/Integration/Pipelines/ReceiptReplayCurrentSeatTest.php::it refuses a locked seat read outside a decision frame
+     1.6  tests/Integration/Pipelines/RejectionReasonContractTest.php::it keeps every core reason of the baseline byte for byte
+     1.3  tests/Integration/Pipelines/PipelineCompilerRulesTest.php::it closes Validate of every registered operation with its core final validators
+     1.3  tests/Integration/Pipelines/PipelineCompilerRulesTest.php::it refuses a replaced command outside Prepare and Validate with data set "(Chatom\Operations\Pipeline\Phase Enum (Record, 'record'))"
+     1.3  tests/Integration/Pipelines/PipelineCompilerRulesTest.php::it refuses a replaced command that changes the identity of the operation with data set "dataset "receipt key""

@@ -1,0 +1,29 @@
+Combined run: P2.4–P2.6 were implemented first and verified once on the shared tree (owner's request), not once per item.
+
+
+   PASS  Tests\Arch\ModuleProviderLifecycleTest
+  ✓ the core provider never calls Plugins::module                        0.01s  
+  ✓ a module provider declares no $bindings or $singletons property
+  ✓ negative control: a provider with a $bindings property or an unguarded boot() is caught
+  ✓ a module provider asks Plugins::module first in register() and guards boot() with the same answer
+  ✓ core source names no module plugin id                                0.09s  
+
+   PASS  Chatom\Tests\Integration\CoreOnlyBootTest
+  ✓ engine boots without companion routes or real drivers                0.22s  
+
+   PASS  Tests\Integration\Schema\InstalledInactiveComponentTest
+  ✓ it reports the steps of a module that is not enabled as installed-i… 0.22s  
+  ✓ it refuses to run a step of a component no enabled module provides…  0.11s  
+  ✓ it does not flag the table of an inactive module as unexpected in t… 0.13s  
+  ✓ it does not fail the status command for an installed-inactive step   0.17s  
+
+   PASS  Tests\Integration\Composition\ModuleActivationTest
+  ✓ it keeps send, history and read working in the core-only host        0.23s  
+  ✓ it fails the compile for an id no installed module offers            0.11s  
+  ✓ it registers no module route, command, binding, config root, migrat… 0.12s  
+  ✓ it fails the compile for an id that is both a module and disabled    0.11s  
+
+  Tests:    14 passed (66 assertions)
+  Duration: 1.73s
+  Random Order Seed: 1791898363
+

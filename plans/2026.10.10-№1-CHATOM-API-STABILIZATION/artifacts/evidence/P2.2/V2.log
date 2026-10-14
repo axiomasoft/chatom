@@ -1,0 +1,25 @@
+Own network ID: ef2591233f0b5baaa4f3093922b6f9d9e20df3cc99e0950dd88d47069f4c9ffd; own container IDs: 175fe30c99ebeb136af75f3f60f9f337f190d7bd6af6132cc210fffddfa93c87
+engine=pgsql workers=12 output=var/quality/test-db/pgsql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791893492_1819730_22386_test","actual_database":"chatom_1791893492_1819730_22386_test","configured_user":"chatom","select1":true}
+
+  ..........................
+
+  Tests:    26 passed (161 assertions)
+  Duration: 6.97s
+  Random Order Seed: 1791893500
+
+[1A  Parallel: 12 processes
+
+engine=pgsql exit=0 seconds=8
+slowest test files (seconds, summed over their tests):
+     2.3  tests/Integration/Composition/SpaceBoundModelsFeasibilityTest.php::it keeps the space through newQuery, hydration, newInstance, relations, refresh/save and queue restore with data set "dataset "alpha""
+     1.4  tests/Integration/Composition/MessageFilesSlotTest.php::it hands the files of a page of messages to MessageView::$attachments from the built-in provider with one call
+     1.2  tests/Integration/Composition/MediaProbeSlotTest.php::it calls the probe of a kind only for uploads of that kind
+     1.2  tests/Integration/Composition/MediaProbeSlotTest.php::it gives a consumer the fake probe of the voice-message module from its Testing namespace
+     1.1  tests/Integration/Composition/MediaProbeSlotTest.php::it lets a host register a probe for another kind without the voice-message module
+     1.1  tests/Integration/Composition/MediaProbeSlotTest.php::it rejects a probe class that is not a MediaProbe and an unknown kind
+     1.1  tests/Integration/Composition/SpaceBoundModelsFeasibilityTest.php::it does not let one space see or change the rows of the other with the same ids
+     1.1  tests/Integration/Composition/SpaceBoundModelsFeasibilityTest.php::it writes a new row to the new tables after the space is relocated
+     1.0  tests/Integration/Composition/MediaProbeSlotTest.php::it refuses two probes of one kind registered by the same plugin
+     1.0  tests/Integration/Composition/SpaceBoundModelsFeasibilityTest.php::it keeps the space through newQuery, hydration, newInstance, relations, refresh/save and queue restore with data set "dataset "beta""
+v2=0

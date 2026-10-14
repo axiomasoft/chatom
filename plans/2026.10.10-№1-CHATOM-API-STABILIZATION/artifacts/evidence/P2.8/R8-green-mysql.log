@@ -1,0 +1,16 @@
+Own network ID: 51785c420c8d2fb9a79f16ef1b96ed720b3ffe75f08eb216f9d6d815be9bd4e7; own container IDs: b02d29b709b2b178cb88b76ce9e8fa17a3374b1c447b5eda0e81b6ba89e6c63f
+engine=mysql workers=12 output=var/quality/test-db/mysql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"mysql","host":"mysql","port":"3306","configured_database":"chatom_1791911716_1796808_22301_test","actual_database":"chatom_1791911716_1796808_22301_test","configured_user":"chatom","select1":true}
+
+  ..
+
+  Tests:    2 passed (4 assertions)
+  Duration: 3.89s
+  Random Order Seed: 1791911728
+
+[1A  Parallel: 12 processes
+
+engine=mysql exit=0 seconds=6
+slowest test files (seconds, summed over their tests):
+     3.3  tests/Feature/RescoreVoteRaceTest.php::it rescores a topic on hide with a vote committed after the host transaction read the stats
+     0.2  tests/Feature/RescoreVoteRaceTest.php::it counts the replies as committed now when it rescores inside the host transaction

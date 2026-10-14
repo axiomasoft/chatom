@@ -1,0 +1,13 @@
+Combined run: P2.4–P2.6 were implemented first and verified once on the shared tree (owner's request), not once per item.
+
+
+   PASS  Tests\Arch\ApiManifestTest
+  ✓ it preserves declared self separately from an explicit class return… 0.85s  
+  ✓ it keeps every php-api.json manifest in sync with the code           7.82s  
+  ✓ it identifies package ownership below a parent directory also named… 0.60s  
+
+  Tests:    3 passed (25 assertions)
+  Duration: 9.47s
+  Random Order Seed: 1791899334
+
+exit=0

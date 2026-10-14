@@ -1,0 +1,38 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D22",
+  "title": "Wire keys событий скрытия/восстановления сообщения (C2)",
+  "date": "2026-10-13",
+  "status": "accepted",
+  "question": "Как realtime/webhooks узнают о скрытии и восстановлении сообщения (carry-in C2), если frozen список wire keys (identities#events) таких событий не содержит?",
+  "options": [
+    {
+      "id": "A",
+      "text": "Новые core семейства `message.hidden` и `message.restored` (audience Shared, kind Durable, payload: channel id, message id, status, revision/position; без body/document/sender полей withheld). Identities: new P2. Webhooks подписываются через WebhookEvent (открытый enum shared families)."
+    },
+    {
+      "id": "B",
+      "text": "Переиспользовать `message.updated` с полем status: клиенты, отрисовывающие update как правку контента, покажут/потеряют содержимое; смешение семантики."
+    },
+    {
+      "id": "C",
+      "text": "Одно `message.withheld` с полем направления: меньше ключей, но restore — не withheld; хуже читается в подписках."
+    }
+  ],
+  "context": "C2 из P1 (inventory §7 (a)). Добавление event type допустимо только с unknown-event tolerance тестами клиентов (api-spi#wire). Решение по делегированию владельца (brief M3/B14).",
+  "decision": "A. Новые core семейства `message.hidden` и `message.restored` (EventAudience::Shared, EventKind::DomainFact, payload: channel id, message id, status, revision/position; без body/document/sender полей withheld). Identities: new P2. Webhooks подписываются через WebhookEvent (открытый enum shared families).",
+  "rationale": "Аддитивно (новые ключи не меняют frozen), семантика однозначна, payload без содержимого закрывает утечку withheld; B ломает интерпретацию message.updated, C смешивает два перехода. Условие: unknown-event tolerance тесты JS зелёные до публикации.",
+  "consequences": [
+    "identities#events: message.hidden, message.restored — new P2 (frozen после candidate)",
+    "CloudEvents type chatom.message.hidden / chatom.message.restored, AsyncAPI и owner schema core",
+    "WebhookEvent получает два case-а (открытый enum shared families)"
+  ],
+  "applies_to": [
+    "P2.11"
+  ],
+  "actor": {
+    "provider": "claude-code",
+    "model": "claude-opus-5-5"
+  },
+  "answered_by": "agent"
+}

@@ -1,0 +1,66 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Composition\MediaProbeSlotTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a probe class that is not a MediaProbe and an unknown ki[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit calls the probe of a kind only for uploads of that kind[39m[90m          [39m [90m0.60s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit gives a consumer the fake probe of the voice-message module from[39m[90m…[39m [90m0.59s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a second probe of the same kind at compile time: the las[39m[90m…[39m [90m0.59s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lets a host register a probe for another kind without the voice-[39m[90m…[39m [90m0.59s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses two probes of one kind registered by the same plugin[39m[90m     [39m [90m0.59s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\OptionalCapabilityMatrixTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit includes capability posture in the compiled digest generation[39m[90m    [39m [90m0.60s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit emits stable CAP-* diagnostics for disabled capabilities without[39m[90m…[39m [90m0.59s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit maps attachments to disabled, enabled, or misconfigured from com[39m[90m…[39m [90m0.59s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Composition\MessageFilesSlotTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit keeps the wire keys type, url, size_bytes, name, meta and adds i[39m[90m…[39m [90m0.74s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit hands the files of a page of messages to MessageView::$attachmen[39m[90m…[39m [90m0.72s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit shows a message without files as an empty list while the capabil[39m[90m…[39m [90m0.72s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit accepts at most one provider of message files: the second is a c[39m[90m…[39m [90m0.71s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a provider class that is not a MessageFileSource[39m[90m         [39m [90m0.71s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses two providers of message files registered by the same pl[39m[90m…[39m [90m0.71s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Composition\MessageFilesAcmeProviderTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit registers the acme provider and turns the attachments capability[39m[90m…[39m [90m0.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit hydrates a page of messages from the acme provider with one call[39m[90m…[39m [90m0.18s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Composition\SpaceBoundModelsFeasibilityTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit runs the forum with files through a host-scaffolded model and re[39m[90m…[39m [90m0.73s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit runs the forum without a file model: no attachment entity, no at[39m[90m…[39m [90m0.70s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit writes a new row to the new tables after the space is relocated[39m[90m  [39m [90m5.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not let one space see or change the rows of the other with[39m[90m… [39m [90m5.53s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps the space through newQuery, hydration, newInstance, relati[39m[90m…[39m [90m5.69s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps the space through newQuery, hydration, newInstance, relati[39m[90m…[39m [90m5.40s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses --entities-only for a space that is not registered[39m[90m       [39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit scaffolds only the missing entity models of an existing space wi[39m[90m…[39m [90m0.74s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps the legacy forum attachment rows until the host binds a mo[39m[90m…[39m [90m0.74s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Composition\MessageFilesAbsentTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit refuses a message with attachments with the capability error, no[39m[90m…[39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reads a message with no files field and no failure[39m[90m               [39m [90m0.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit has no provider and an absent attachments capability[39m[90m             [39m [90m0.18s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\SendMessageAttachmentsTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit carries attachments[] identically on the send response as on a r[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an arbitrary attachment URL and rolls the message back[39m[90m   [39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit exposes the persisted attachments[] in the read-back MessageReso[39m[90m…[39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit persists one attachment row per AttachmentData linked by message[39m[90m…[39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit binds a staged token to the uploader and channel[39m[90m                 [39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit round-trips a populated meta intact[39m[90m                              [39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit eager-loads attachments across a history page without N+1[39m[90m        [39m [90m0.90s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves a chatom.image node attachmentIndex to the persisted im[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit leaves no attachment rows when the send is rejected before the b[39m[90m…[39m [90m0.75s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit uses server-owned attachment metadata and rejects a changed type[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not wipe persisted attachments on an idempotent resend carr[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit includes attachments[] on search hits[39m[90m                            [39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit exposes an empty attachments[] on the send response itself (no r[39m[90m…[39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not duplicate attachment rows for an idempotent resend with[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit persists two attachments preserving order (index 0/1 map to the[39m[90m… [39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves a chatom.voice-message node attachmentIndex to the pers[39m[90m…[39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit exposes an empty attachments[] for a message sent without attach[39m[90m…[39m [90m0.76s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit persists an empty meta as null (matching the extra_data conventi[39m[90m…[39m [90m0.77s[39m  
+
+  [90mTests:[39m    [32;1m47 passed[39;22m[90m (235 assertions)[39m
+  [90mDuration:[39m [39m50.61s[39m
+  [90mRandom Order Seed:[39m [39m1791894471[39m
+
