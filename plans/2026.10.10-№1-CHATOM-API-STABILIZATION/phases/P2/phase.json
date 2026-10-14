@@ -125,6 +125,11 @@
       "mode": "recommended"
     }
   ],
+  "closed": {
+    "at": "2026-10-14T12:13:07Z",
+    "result": "done_with_deviations",
+    "summary": "20 item(s): 6 done, 14 done_with_deviations"
+  },
   "sections": [
     {
       "id": "design-inputs",
