@@ -26,8 +26,22 @@ final class AttachmentsCapabilityEvaluator implements CapabilityEvaluator
             return CapabilityState::Absent;
         }
 
-        return (is_string($class) && $class !== '' && class_exists($class))
-            ? CapabilityState::Enabled
-            : CapabilityState::Misconfigured;
+        if (! is_string($class) || $class === '' || ! class_exists($class)) {
+            return CapabilityState::Misconfigured;
+        }
+
+        // The configured model stores in the default space. A space with storage of its own offers files only through
+        // a model bound to it (chatom:make-space), so its files never land in the tables of another space. Absent, not
+        // misconfigured: the default-on capability must not fail the compile of a space that never asked for files.
+        if (! self::sharesDefaultStorage($space) && $space->model('attachment') === $class) {
+            return CapabilityState::Absent;
+        }
+
+        return CapabilityState::Enabled;
+    }
+
+    private static function sharesDefaultStorage(Space $space): bool
+    {
+        return $space->getId() === 'default' || $space->aliasOfId() === 'default';
     }
 }

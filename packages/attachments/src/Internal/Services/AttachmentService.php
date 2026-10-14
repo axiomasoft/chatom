@@ -13,6 +13,7 @@ use Chatom\Attachments\Internal\Settings\AttachmentSettings;
 use Chatom\Attachments\Internal\Support\StoredValue;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Authorization\Contracts\Authorizer;
+use Chatom\Capabilities\Contracts\Capabilities;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Models\Channel;
@@ -72,7 +73,7 @@ final readonly class AttachmentService
         $resolved = $this->spaces->get($spaceId);
         resolve(SpaceTransactions::class)->assertSame(space: $spaceId, model: $channel);
 
-        if (! $resolved->featureEnabled('attachments')) {
+        if (! $resolved->featureEnabled('attachments') || ! resolve(Capabilities::class)->enabled($spaceId, 'attachments')) {
             throw AttachmentsDisabledException::forSpace($resolved->getId());
         }
 

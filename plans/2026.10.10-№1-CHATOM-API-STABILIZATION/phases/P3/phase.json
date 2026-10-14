@@ -2,9 +2,9 @@
   "$schema": "urn:swissknifeman:task:plan:phase:v1",
   "id": "P3",
   "title": "Консолидация и перенос полных модульных срезов",
-  "design": "skeleton",
+  "design": "detailed",
   "goal": "Одна runtime-поставка с пятью изолированными модулями, минимальным runtime и явной активацией по пространствам.",
-  "context": "Верхнеуровневая skeleton-фаза. Рабочие потоки и приёмка описаны в knowledge/stabilization; исполняемые items ещё не созданы.",
+  "context": "Детализирована 2026-10-14 (claude-code/claude-opus-5-5/high): 17 items P3.1–P3.17, последовательная цепочка (общие файлы: packages/core/composer.json, owners каталог, phpunit/testbench, CHANGELOG, root composer). Вход выполнен: P2 закрыта (API freeze map P2.20, obligations O2.1–O2.8 без невыполненных), O1.2 populated fixture есть. Общая модель целостности и методы — knowledge/p3-relocation; решения детализации D29 (rehearsal снимком до переноса), D30 (PHP-срез модуля отдельно от JS-среза), D31 (14 типов P2 в type-map).",
   "contract": {
     "consumes": [
       "knowledge/architecture",
@@ -14,7 +14,8 @@
       "knowledge/target-structure",
       "knowledge/type-map",
       "knowledge/identities",
-      "knowledge/upgrade-map"
+      "knowledge/upgrade-map",
+      "knowledge/p3-relocation"
     ],
     "produces": [
       "Окончательные PSR-4 roots, config sections, JS subpaths и module ownership manifests",
@@ -39,8 +40,98 @@
     "Окончательные PSR-4 roots, config sections, JS subpaths и module ownership manifests",
     "Core-only, each-module, combined и removal/re-enable consumer fixtures"
   ],
-  "items": [],
-  "batches": [],
+  "items": [
+    "P3.1",
+    "P3.2",
+    "P3.3",
+    "P3.4",
+    "P3.5",
+    "P3.6",
+    "P3.7",
+    "P3.8",
+    "P3.9",
+    "P3.10",
+    "P3.11",
+    "P3.12",
+    "P3.13",
+    "P3.14",
+    "P3.15",
+    "P3.16",
+    "P3.17"
+  ],
+  "batches": [
+    {
+      "id": "B1",
+      "items": [
+        "P3.1",
+        "P3.2",
+        "P3.3"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "B2",
+      "items": [
+        "P3.4"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "B3",
+      "items": [
+        "P3.5",
+        "P3.6"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "B4",
+      "items": [
+        "P3.7",
+        "P3.8"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "B5",
+      "items": [
+        "P3.9"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "B6",
+      "items": [
+        "P3.10",
+        "P3.11"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "B7",
+      "items": [
+        "P3.12",
+        "P3.13"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "B8",
+      "items": [
+        "P3.14",
+        "P3.15",
+        "P3.16"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "B9",
+      "items": [
+        "P3.17"
+      ],
+      "mode": "recommended"
+    }
+  ],
   "sections": [
     {
       "id": "design-inputs",
@@ -51,6 +142,11 @@
       "id": "proof-obligations",
       "title": "Что фаза обязана доказать (entry/exit)",
       "text": "Каждая obligation становится одним или несколькими items детализации с exact command и evidence. Невыполненная obligation не отмечается зелёной, не закрывается waiver-ом и не переносится молча в следующую фазу: провал = поправка указанного D# до продолжения зависимых items.\n\nВход: P2 API freeze map принят, fixtures O1.2 доступны. Выход P3 — условие детализации P4.\n\n| # | Что доказать | Проверка (evidence) | Блокирует до результата | При провале |\n|:--|:--|:--|:--|:--|\n| O3.1 | Код = type-map/target-structure | `target_map.py` по новому scan даёт пустой diff; optimized classmap: один owner на FQCN | Следующий модуль relocation | Revert PR или поправка type-map |\n| O3.2 | Relocation без rewrite данных | Для каждого модуля над O1.2: hashes rows/DDL/journal неизменны, migrate не повторяет шаги, старые jobs/receipts/secrets работают | Следующий модуль | persistence#rehearsal / D13 поправка |\n| O3.3 | Disable/re-enable над заполненной DB | installed-inactive, без drop, re-enable без повторных шагов, jobs неактивного модуля без эффекта | P4 | D13 поправка |\n| O3.4 | Ownership guards ловят нарушения | Негативные контроли: инъекция import/string/config/table/route/JS sibling → fail | P4 G2 | release-gate#architecture-ci |\n| O3.6 | Активация в реальном bootstrap | Fresh Testbench bootstrap uncached vs `config:cache`+`route:cache`: одинаковый набор модулей; enable→rebuild→disable→rebuild без stale routes; arch-test: module providers без `$bindings/$singletons` | P4 G1 | D8 поправка |\n| O3.5 | Поставка | Packed composer no-dev и npm tarball: core-only, каждый модуль, all; headless без UI/module imports | P4 G9 | target-structure#npm поправка |"
+    },
+    {
+      "id": "item-map",
+      "title": "Карта obligations, потоков и carry-in → items",
+      "text": "Цепочка строго последовательная (depends_on): items меняют общие файлы (packages/core/composer.json, extra.chatom.owners, phpunit/testbench, root composer.json/lock, CHANGELOG), параллельные lanes не предусмотрены.\n\n| Obligation / поток / carry-in | Item(s) | Evidence |\n|:--|:--|:--|\n| Carry-in P2.14 (outbox uuid7 в bigint space), P2.2 grok r1 #1 (attachments в чужую space) | P3.1 | BigintSpaceOutboxTest, AttachmentsSpaceBindingTest |\n| O3.2/O3.3 база (D29) | P3.2 | ModuleRelocationRehearsalTest + tests/Fixtures/Relocation |\n| O3.1 guard, F01, D31 | P3.3 | TargetMapConformanceTest, ClassmapOwnershipTest |\n| T09 core adapters (F20, D8/D9) | P3.4 | rehearsal core-adapters, ApiTransitionMapTest |\n| T09 модули, O3.1/O3.2 по одному | P3.5 poll, P3.6 voice-message, P3.7 attachments, P3.8 webhooks, P3.9 forum | rehearsal каждого owner, ratchet pending-relocation |\n| T10 npm (D30) | P3.10 (poll/voice-message/forum), P3.11 (attachments + core JS) | pnpm quality:js, check-js-pack |\n| T09 поставка: testkit, full, root/examples/CI | P3.12 | composer test:packages, acme-badge |\n| T11 operators: webhooks CLI | P3.13 | WebhookManagementCommandsTest |\n| O3.6, O3.3 итог | P3.14 | ModuleBootstrapCacheTest |\n| O3.5 | P3.15 | packed composer/npm consumers |\n| O3.4, T11 generators/zones | P3.16 | OwnershipNegativeControlsTest |\n| Выход P3 (O3.1 scan, все строки P3 upgrade-map) | P3.17 | scan diff, полные прогоны, artifacts/evidence/P3-final |\n\nD32: ключ `chatom.repair.scan_cap` (предложение P2.17) не вводится — константа `RepairService::SCAN_LIMIT_CAP` остаётся, новой config identity нет. `chatom:repair --scan` выполнен в P2.17. Webhooks `list` идёт через internal read repository модуля — публичный член `WebhookEndpoints` не добавляется.\n\nОценка: 7–11 рабочих дней (stabilization#phase-3) сохраняется; наибольшая неопределённость — P3.2 (jobs/secrets снимок на трёх движках), P3.11 (renderer slot в core UI) и P3.15 (окружение без optional extensions).\n\nКонтекст items: knowledge-документы фазы не привязаны к P3 целиком (иначе context pack ≈420 KB > 256 KB); каждый item читает нужные секции через reads. Секции, значимые для P3 и прочитанные хотя бы одним item: stabilization#phase-3/#estimation/#audit-decisions, persistence#installation/#inventory/#rehearsal, identities#resources/#config/#commands/#routes/#npm, source-review#missing/#d-review/#a-review/#sections, ecosystem-sources#sources/#azguard, review-handoff#reproduce, architecture#ownership/#layout/#activation, release-gate#gate/#architecture-ci/#pipeline-ci, type-map zones, contracts#plugin-manifest/#activation/#files/#space-binding/#secrets. Не читаются P3 (не относятся к исполнению фазы): review-handoff#prompt/#original-scope/#transfer-audit (история передачи ревью), stabilization#phase-1/#phase-2/#audit-status, contracts операционных/событийных/tenancy сигнатур (заморожены P2, relocation их не меняет — проверяет ApiTransitionMapTest)."
     }
   ]
 }

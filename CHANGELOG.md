@@ -240,6 +240,23 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   property (`$pin->message`), raw SQL on a messages table and a lookup through a property of another name; the testkit gets a green `HandlerContractTestCase`
   fixture for a refusal in a channel the caller can view (403).
 
+### Fixed
+
+- **core:** The outbox row key follows the id strategy of the space: a send in a `bigint` space no longer fails on a
+  uuid written into the auto-increment `outbox.id`, and a `ulid` space gets a ulid. `event_id` stays the identity of
+  the event.
+- **attachments:** A space with tables of its own that binds no attachment model of its own no longer stores its files
+  in the default space's `chatom_attachments`: the `attachments` capability is absent there and a send with files is
+  refused with `attachments.disabled`. Bind a per-space model with `chatom:make-space <space> --entities-only` to keep
+  files in the space.
+- **attachments:** Files can be sent in a `bigint` space: the staged upload's channel and message ids are compared as
+  strings, so an integer column no longer rejects every file with `attachment_not_validated`.
+- **core:** Reading or sending a message with nodes in a `bigint` space no longer fails with a type error on the
+  integer message key (`MessageExtensionResolver`, `ViewerProjection`).
+- **webhooks:** Endpoints and deliveries follow the id strategy of their space: a `bigint` space stores deliveries under
+  auto-increment ids and finds its endpoints' signing secrets; a delivery job queued while the module ran ends without
+  an effect when `chatom.webhooks` is no longer in `chatom.modules`, and the delivery stays pending for the retry.
+
 ### Security
 
 - Lookups by channel, message, forum flag, forum category and tag, and webhook endpoint id accept only the canonical

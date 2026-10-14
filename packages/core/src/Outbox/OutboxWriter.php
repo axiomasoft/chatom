@@ -11,6 +11,7 @@ use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Outbox\Data\OutboxStageResult;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Plugins\Internal\PluginContributions;
+use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
@@ -71,7 +72,7 @@ final readonly class OutboxWriter implements OutboundEventSink
         // a duplicate does not poison the enclosing domain transaction.
         $encoded = json_encode($payload, JSON_THROW_ON_ERROR);
         $inserted = $connection->table($table)->insertOrIgnore([
-            'id' => (string) Str::uuid7(),
+            ...$this->key($space),
             'event_id' => $eventId,
             'space' => $space->getId(),
             'topic' => $topic,
@@ -107,6 +108,21 @@ final readonly class OutboxWriter implements OutboundEventSink
         ]);
 
         return new OutboxStageResult($eventId, $status, false, $worked);
+    }
+
+    /**
+     * The row key in the id strategy of the space: a bigint outbox keys by auto-increment, a string key is generated.
+     * The identity of an event is `event_id`, never the row key.
+     *
+     * @return array{id?: string}
+     */
+    private function key(Space $space): array
+    {
+        return match (IdStrategy::from($space->idStrategyKey())) {
+            IdStrategy::Bigint => [],
+            IdStrategy::Ulid => ['id' => (string) Str::ulid()],
+            IdStrategy::Uuid7 => ['id' => (string) Str::uuid7()],
+        };
     }
 
     /** The stored record of an event still to expand, or the terminal status it already reached. */
