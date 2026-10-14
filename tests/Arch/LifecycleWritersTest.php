@@ -78,22 +78,42 @@ function lifecycleProductionSaves(): array
     return $found;
 }
 
-it('keeps model saves inside persistence adapters, stages and the closed writer registry', function (): void {
+/**
+ * @param  array<string, list<int>>  $saves  save lines per file, relative to packages/
+ * @return list<string>
+ */
+function lifecycleViolations(array $saves): array
+{
     $violations = [];
 
-    foreach (lifecycleProductionSaves() as $relative => $lines) {
+    foreach ($saves as $relative => $lines) {
         if (! lifecycleIsPersistenceAdapter($relative) && ! in_array($relative, LIFECYCLE_WRITERS, true)) {
             $violations[] = $relative.':'.implode(',', $lines);
         }
     }
 
-    expect($violations)->toBe([]);
+    return $violations;
+}
+
+it('keeps model saves inside persistence adapters, stages and the closed writer registry', function (): void {
+    expect(lifecycleViolations(lifecycleProductionSaves()))->toBe([]);
 });
 
 it('lists no writer that stopped writing', function (): void {
     $saves = lifecycleProductionSaves();
 
     expect(array_values(array_filter(LIFECYCLE_WRITERS, static fn (string $path): bool => ! isset($saves[$path]))))->toBe([]);
+});
+
+it('reports a save outside the registry and accepts a registered writer and a persistence adapter', function (): void {
+    $saves = [
+        'webhooks/src/Http/Controllers/EndpointController.php' => [12],
+        'webhooks/src/Internal/Services/EndpointAudience.php' => [40],
+        'core/src/Messages/Internal/Persistence/EloquentMessageRepository.php' => [70],
+        'core/src/Messages/Internal/Pipeline/Stages/PersistNew.php' => [9],
+    ];
+
+    expect(lifecycleViolations($saves))->toBe(['webhooks/src/Http/Controllers/EndpointController.php:12']);
 });
 
 it('recognises a save in a controller as a violation and ignores a query-builder write', function (): void {

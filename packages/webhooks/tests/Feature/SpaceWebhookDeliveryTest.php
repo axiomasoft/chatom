@@ -76,7 +76,7 @@ it('keeps endpoint, intent, retry, and HTTP acknowledgement on the owning space 
     $this->artisan('chatom:webhooks:retry')->assertSuccessful();
     Bus::assertDispatched(DeliverWebhook::class, function (DeliverWebhook $job) use ($delivery): bool {
         return (new ReflectionProperty($job, 'deliveryId'))->getValue($job) === (string) $delivery->getKey()
-            && (new ReflectionProperty($job, 'space'))->getValue($job)->value === 'audit';
+            && (new ReflectionProperty($job, 'spaceId'))->getValue($job) === 'audit';
     });
 
     (new DeliverWebhook(deliveryId: (string) $delivery->getKey(), space: 'audit'))

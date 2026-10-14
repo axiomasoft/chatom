@@ -42,14 +42,20 @@ final class DeliverWebhook implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
 
-    private readonly SpaceId $space;
+    private readonly string $spaceId;
 
     public function __construct(
         private readonly string $deliveryId,
         SpaceId|string $space = 'default',
     ) {
-        $this->space = $space instanceof SpaceId ? $space : SpaceId::from($space);
+        // Stored as the string a job queued before the SpaceId contract carries, so in-flight payloads still run.
+        $this->spaceId = (string) (is_string($space) ? SpaceId::from($space) : $space);
         $this->captureTenantContext();
+    }
+
+    private function space(): SpaceId
+    {
+        return SpaceId::from($this->spaceId);
     }
 
     public function handle(WebhookDispatcher $dispatcher): void
@@ -63,7 +69,7 @@ final class DeliverWebhook implements ShouldQueue
             return;
         }
 
-        $endpoint = WebhookStorage::endpoint(resolve(SpaceDefinitions::class)->get($this->space))
+        $endpoint = WebhookStorage::endpoint(resolve(SpaceDefinitions::class)->get($this->space()))
             ->newQuery()->find($delivery->endpoint_id);
 
         if (! $endpoint instanceof WebhookEndpoint) {
@@ -189,7 +195,7 @@ final class DeliverWebhook implements ShouldQueue
             wireKey: $family,
             id: ($delivery->event_id ?? ''),
             data: $projected,
-            space: $this->space->value,
+            space: $this->spaceId,
             actor: $actor,
             subject: $subject,
             time: $time,
@@ -215,13 +221,13 @@ final class DeliverWebhook implements ShouldQueue
         $endpointId = StoredValue::string($endpoint->getKey());
         $endpointRef = WebhookEndpointId::from($endpointId);
         $store = resolve(WebhookSecretStore::class);
-        $current = $store->current($this->space, $endpointRef);
+        $current = $store->current($this->space(), $endpointRef);
         $headers = [
             'webhook-id' => StoredValue::string($delivery->event_id),
             'webhook-timestamp' => (string) $at->getTimestamp(),
             'webhook-signature' => resolve(WebhookSignature::class)->header(
                 current: $current,
-                previous: $store->previous($this->space, $endpointRef, $at),
+                previous: $store->previous($this->space(), $endpointRef, $at),
                 id: StoredValue::string($delivery->event_id),
                 timestamp: $at->getTimestamp(),
                 body: $body,
@@ -441,7 +447,7 @@ final class DeliverWebhook implements ShouldQueue
 
     private function resolveDelivery(): ?WebhookDelivery
     {
-        return WebhookStorage::delivery(resolve(SpaceDefinitions::class)->get($this->space))
+        return WebhookStorage::delivery(resolve(SpaceDefinitions::class)->get($this->space()))
             ->newQuery()->find($this->deliveryId);
     }
 }
