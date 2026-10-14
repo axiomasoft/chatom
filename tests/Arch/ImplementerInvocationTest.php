@@ -312,6 +312,13 @@ function implementerNamedCalls(string $source, string $path): array
             return false;
         }) !== [];
 
+        // A declared type without the method means an instanceof narrowing the scanner cannot follow: fail closed.
+        $declared = array_filter($types ?? [], static fn (string $type): bool => interface_exists($type) || class_exists($type));
+        $implement = $implement || ($declared !== [] && array_filter(
+            $declared,
+            static fn (string $type): bool => (new ReflectionClass($type))->hasMethod($call->name->toString()),
+        ) === []);
+
         if ($implement) {
             $violations[] = $path.':'.$call->getStartLine().' '.$call->name->toString();
         }
@@ -401,6 +408,8 @@ it('negative control: named calls through an Implement contract fail, positional
         <?php
         namespace Fixture;
 
+        use Chatom\Documents\Contracts\ExtensionHandler;
+        use Chatom\Documents\Contracts\ProjectsActionState;
         use Chatom\Messages\Contracts\SearchDriver;
         use Chatom\Messages\Data\SearchQuery;
         use Chatom\Realtime\Contracts\ChannelNamer;
@@ -422,6 +431,13 @@ it('negative control: named calls through an Implement contract fail, positional
                 $fn = fn () => $driver?->search(query: $query);
                 $this->user(actor: $x);
             }
+
+            public function narrowed(ExtensionHandler $handler): void
+            {
+                if ($handler instanceof ProjectsActionState) {
+                    $handler->projectAction(instance: $i, actor: $a);
+                }
+            }
         }
 
         final class Concrete
@@ -431,11 +447,12 @@ it('negative control: named calls through an Implement contract fail, positional
         PHP;
 
     expect(implementerNamedCalls($source, 'fixture.php'))->toBe([
-        'fixture.php:15 search',
-        'fixture.php:17 user',
-        'fixture.php:19 scan',
+        'fixture.php:17 search',
+        'fixture.php:19 user',
         'fixture.php:21 scan',
-        'fixture.php:22 search',
+        'fixture.php:23 scan',
+        'fixture.php:24 search',
+        'fixture.php:31 projectAction',
     ]);
 });
 

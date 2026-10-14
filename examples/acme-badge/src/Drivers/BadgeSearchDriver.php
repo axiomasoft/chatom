@@ -23,10 +23,15 @@ final readonly class BadgeSearchDriver implements SearchDriver
         $space = $this->spaces->get($request->space);
         $awards = $space->table('badge_awards');
         $messages = $space->table('messages');
-        $ids = $this->database->connection($space->connectionName())->table($awards)
+        $connection = $this->database->connection($space->connectionName());
+        // An explicit ESCAPE: SQLite and PostgreSQL have no default one (and `\\` is a syntax error on MySQL); LOWER()
+        // makes the match case-insensitive on PostgreSQL too.
+        $pattern = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $request->text).'%';
+        $title = $connection->getQueryGrammar()->wrap($awards.'.title');
+        $ids = $connection->table($awards)
             ->join($messages, $messages.'.id', '=', $awards.'.message_id')
             ->where($messages.'.channel_id', $request->channelId)
-            ->where($awards.'.title', 'like', '%'.addcslashes($request->text, '%_\\').'%')
+            ->whereRaw("LOWER({$title}) LIKE LOWER(?) ESCAPE '!'", [$pattern])
             ->when($request->cursor !== null, static fn ($query) => $query->where($awards.'.message_id', '>', $request->cursor))
             ->orderBy($awards.'.message_id')->distinct()->limit($request->limit + 1)
             ->pluck($awards.'.message_id')->map(static fn (mixed $id): string => (string) $id)->all();

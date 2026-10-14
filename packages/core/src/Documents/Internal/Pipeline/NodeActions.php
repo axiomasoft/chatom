@@ -67,7 +67,7 @@ final readonly class NodeActions
         $current = $instance->fresh() ?? $instance;
         $current->setRelation('message', $message);
 
-        return $handler->projectAction(instance: $current, actor: $actor);
+        return $handler->projectAction($current, $actor);
     }
 
     /**

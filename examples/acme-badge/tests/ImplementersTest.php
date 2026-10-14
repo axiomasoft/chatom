@@ -171,6 +171,13 @@ final class ImplementersTest extends PackageTestCase
         self::assertSame([$gold], $result->messageIds);
         self::assertNull($result->nextCursor);
         self::assertSame([], $driver->search(new SearchQuery(SpaceId::from(AcmeSpace::ID), $channel->value, 'Gol'))->messageIds);
+        // Case-insensitive, and `%`/`_`/`!` are literal on every engine.
+        $percent = $this->sendBadge($channel, '50% off');
+        $underscore = $this->sendBadge($channel, 'file_name');
+        self::assertSame([$gold], $driver->search(new SearchQuery(SpaceId::from('default'), $channel->value, 'gOLD'))->messageIds);
+        self::assertSame([$percent], $driver->search(new SearchQuery(SpaceId::from('default'), $channel->value, '50%'))->messageIds);
+        self::assertSame([$underscore], $driver->search(new SearchQuery(SpaceId::from('default'), $channel->value, 'e_n'))->messageIds);
+        self::assertSame([], $driver->search(new SearchQuery(SpaceId::from('default'), $channel->value, '!'))->messageIds);
     }
 
     public function test_broadcast_and_push_reach_the_example_drivers_with_the_space_and_the_actor_type(): void
@@ -265,6 +272,9 @@ final class ImplementersTest extends PackageTestCase
         self::assertSame([$ids[1]], $next['ids']);
         self::assertNull($next['extra']['scan']['next_cursor']);
         self::assertSame($before, (clone $awards)->count());
+
+        self::assertSame(1, Artisan::call('chatom:repair', ['projection' => BadgeProjection::Awards->value, '--scan' => true, '--cursor' => 'not-a-cursor']));
+        self::assertStringContainsString('invalid_cursor', Artisan::output());
 
         $all = $this->scan([]);
         self::assertSame(1, $all['drifted']);

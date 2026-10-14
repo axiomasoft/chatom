@@ -71,7 +71,10 @@ final readonly class BadgeAwardsRebuilder implements EnumeratesProjectionTargets
     public function scan(Space $chatSpace, RepairScope $request, int $pageSize, ?string $after): ScanPage
     {
         $awards = $this->connection($chatSpace)->table($chatSpace->table('badge_awards'));
-        [$highWater, $last] = $after === null ? [(string) (clone $awards)->max('message_id'), null] : explode('|', $after, 2) + [1 => null];
+        // max() is not defined for uuid on PostgreSQL; the newest key by order is.
+        [$highWater, $last] = $after === null
+            ? [(string) (clone $awards)->orderByDesc('message_id')->value('message_id'), null]
+            : $this->position($after);
         $ids = $highWater === '' ? [] : (clone $awards)->where('message_id', '<=', $highWater)
             ->when($last !== null, static fn ($query) => $query->where('message_id', '>', $last))
             ->orderBy('message_id')->distinct()->limit($pageSize + 1)->pluck('message_id')
@@ -83,6 +86,18 @@ final readonly class BadgeAwardsRebuilder implements EnumeratesProjectionTargets
             nextCursor: count($ids) > $pageSize ? $highWater.'|'.$page[array_key_last($page)] : null,
             highWater: $highWater,
         );
+    }
+
+    /** @return array{string, string} high water and last id of a cursor this scan issued */
+    private function position(string $cursor): array
+    {
+        $parts = explode('|', $cursor);
+
+        if (count($parts) !== 2 || $parts[0] === '' || $parts[1] === '') {
+            throw RepairRefusedException::forMessage('invalid_cursor');
+        }
+
+        return [$parts[0], $parts[1]];
     }
 
     private function connection(Space $chatSpace): ConnectionInterface
