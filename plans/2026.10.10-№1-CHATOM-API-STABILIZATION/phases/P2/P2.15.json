@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P2.15",
   "title": "Tenancy-neutral швы: TenantContext, TenantKey, SpaceSelector, tenant в cache keys/каналах/jobs (T15, D15, O2.8)",
-  "status": "in_progress",
+  "status": "done_with_deviations",
   "summary": "Хост привязывает свою tenancy библиотеку через `chatom.tenancy.context` (class-string `TenantContext`, default `NullTenantContext`) и выбор space через `chatom.http.space_selector` (`SpaceSelector`, default `InputSpaceSelector`). Core использует tenant ровно в четырёх местах: cache/lock/rate-limit keys, DefaultChannelNamer префикс, захват в chatom jobs (fail closed `TenantContextMismatchException`), doctor/about.",
   "why": "O2.8, D15, brief M4/B15. Риск: утечка между tenants в queue worker A→B→A, общий cache key при одинаковых space/channel id в разных tenant БД, fallback на default space при неизвестном selector id, десериализация space-моделей без tenant БД.",
   "scope": {
@@ -219,12 +219,68 @@
   },
   "result": {
     "started_at": "2026-10-14T05:07:35Z",
+    "finished_at": "2026-10-14T05:57:34Z",
     "executor": {
       "provider": "anthropic",
       "model": "claude-opus-5-5",
       "effort": "high",
       "session": "02e79aaa-9ee8-49df-a32f-75e58d618789"
-    }
+    },
+    "registered_by": {
+      "provider": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium"
+    },
+    "notes": "Grok 4.7 r1–r4: all findings fixed (r4: about tenant label, 450b92ce)",
+    "deviations": [
+      "outside task_files: Configuration sections, Typing/PresenceService, JS transport/widget, D27 trait, fixtures/docs (see log)"
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-14T05:57:34Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.15/V1.json"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-14T05:57:34Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.15/V2.json"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-14T05:57:34Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.15/V3.json"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-14T05:57:34Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.15/V4.json"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-14T05:57:34Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.15/V5.json"
+      },
+      {
+        "id": "V6",
+        "exit": 0,
+        "at": "2026-10-14T05:57:34Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.15/V6.json"
+      }
+    ],
+    "evidence": [
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.15/V1.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.15/V2.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.15/V3.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.15/V4.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.15/V5.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.15/V6.json"
+    ]
   },
-  "updated_at": "2026-10-14T05:07:35Z"
+  "updated_at": "2026-10-14T05:57:34Z"
 }
