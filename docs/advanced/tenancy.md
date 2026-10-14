@@ -95,6 +95,16 @@ use Illuminate\Support\Facades\Broadcast;
 Broadcast::channel('chatom.tenant.{tenant}.chatom.channel.{channelId}', function ($user, string $tenant, string $channelId) {
     return tenant() !== null && $tenant === TenantKey::from((string) tenant()->getTenantKey())->segment() && App\Chat\Membership::isActive($user, $channelId);
 });
+
+// A channel of a space other than `default` carries its space: register this pattern as well.
+Broadcast::channel('chatom.tenant.{tenant}.chatom.space.{space}.channel.{channelId}', function ($user, string $tenant, string $space, string $channelId) {
+    return tenant() !== null && $tenant === TenantKey::from((string) tenant()->getTenantKey())->segment() && App\Chat\Membership::isActive($user, $channelId, $space);
+});
+
+// The private channel of an actor: `{actor}` is the canonical `type:id`.
+Broadcast::channel('chatom.tenant.{tenant}.chatom.user.{actor}', function ($user, string $tenant, string $actor) {
+    return tenant() !== null && $tenant === TenantKey::from((string) tenant()->getTenantKey())->segment() && $actor === 'user:'.$user->getKey();
+});
 ```
 
 To name realtime channels differently, bind your own `Chatom\Realtime\Contracts\ChannelNamer` instead.

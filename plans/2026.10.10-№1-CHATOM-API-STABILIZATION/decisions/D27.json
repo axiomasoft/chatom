@@ -8,7 +8,7 @@
   "options": [
     {
       "id": "A",
-      "text": "Публичный трейт core `Chatom\\Spaces\\Concerns\\CapturesTenantContext` [SpiC]: свойство `?string $chatomTenant` (сериализуется вместе с job), `captureTenantContext()` в конструкторе и `verifyTenantContext()` первой строкой handle(); несовпадение или отсутствие → TenantContextMismatchException. Его используют все chatom jobs и могут использовать jobs плагинов."
+      "text": "Публичный трейт core `Chatom\\Spaces\\Concerns\\CapturesTenantContext` [SpiI]: свойство `?string $chatomTenant` (сериализуется вместе с job), `captureTenantContext()` в конструкторе и `verifyTenantContext()` первой строкой handle(); несовпадение или отсутствие → TenantContextMismatchException. Его используют все chatom jobs и могут использовать jobs плагинов."
     },
     {
       "id": "B",
@@ -20,10 +20,10 @@
     }
   ],
   "context": "P2.15 (Claude Code). stancl/spatie восстанавливают tenancy в своих JobProcessing listeners; порядок listeners хоста и chatom не гарантирован, поэтому сверка в listener (B) может выполниться до инициализации tenancy и ложно отказать. Сверка в handle() (A) идёт после всех JobProcessing listeners и десериализации команды, но до любого чтения job. Agent decision по делегированию M3/B14.",
-  "decision": "A — публичный трейт `Chatom\\Spaces\\Concerns\\CapturesTenantContext` [SpiC, since 1.0]; chatom jobs (RunAgentHandler, ReauthorizeScopedWork, webhooks DeliverWebhook) используют его и не используют SerializesModels; ChatomJobsTenantCaptureTest проверяет это для всех ShouldQueue классов packages/*/src.",
+  "decision": "A — публичный трейт `Chatom\\Spaces\\Concerns\\CapturesTenantContext` [SpiI, since 1.0]; chatom jobs (RunAgentHandler, ReauthorizeScopedWork, webhooks DeliverWebhook) используют его и не используют SerializesModels; ChatomJobsTenantCaptureTest проверяет это для всех ShouldQueue классов packages/*/src. Поправка Part B: arch-правило R4 (ApiSurface) запрещает #[Spi(Call)] на трейте — трейт подмешивается в класс плагина, поэтому SpiKind::Implement.",
   "rationale": "Единственный вариант с проверкой после восстановления контекста библиотекой хоста и одной реализацией для core и модулей; B зависит от порядка listeners, C размножает fail-closed логику.",
   "consequences": [
-    "knowledge/type-map: Spaces/Concerns/CapturesTenantContext [SpiC] «new P2 (D27)» — поправка при закрытии P2.15",
+    "knowledge/type-map: Spaces/Concerns/CapturesTenantContext [SpiI] «new P2 (D27)» — поправка при закрытии P2.15",
     "php-api.json core получает трейт; CHANGELOG Breaking-раздел P2.15 его называет",
     "Код ошибки TenantContextMismatchException — существующий stale_scope (несовпадение сериализованного scope с worker), новой error identity нет"
   ],
