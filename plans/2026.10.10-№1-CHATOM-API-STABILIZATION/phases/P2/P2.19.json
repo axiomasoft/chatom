@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P2.19",
   "title": "Независимый implementer: acme-badge реализует каждый новый/изменённый SpiI без Internal (O2.2)",
-  "status": "in_progress",
+  "status": "done_with_deviations",
   "summary": "`examples/acme-badge` (внешний плагин только на публичных точках) содержит реализацию каждого нового или изменённого Implement-контракта P2 с переименованными параметрами; core вызывает их позиционно; arch-проверка запрещает `\\Internal\\` в acme и именованные аргументы в вызовах Implement-методов из core.",
   "why": "O2.2, contracts#rules, release-gate#architecture-ci (Implementer invocation), stabilization#phase-2: «API freeze — результат gate; если независимый fixture не может реализовать SPI без Internal/магии, сначала исправить contract». Риск: встроенные модули используют Internal-обходы, которые недоступны третьим лицам (blanket exemption first-party запрещён).",
   "scope": {
@@ -141,12 +141,54 @@
   },
   "result": {
     "started_at": "2026-10-14T09:32:36Z",
+    "finished_at": "2026-10-14T10:44:05Z",
     "executor": {
       "provider": "anthropic",
       "model": "claude-opus-5-5",
       "effort": "high",
       "session": "107c5f9e-24cc-47af-a3c1-1ff0a13b62e2"
-    }
+    },
+    "registered_by": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium"
+    },
+    "notes": "V3: строка 'acme-badge: implementers contributor=ok search=acme scan=1' найдена; receipt tests/Consumer/receipts/cell-php84-l13-sqlite-acme-badge.json перегенерирован прогоном и откатан (env-шум). pint/phpstan green.",
+    "deviations": [
+      "21 позиционный вызов Implement-методов вне task_files (core/attachments/webhooks); BadgeMediaPlugin отдельным opt-in плагином; WebhookSecretStore не реализован — webhooks не активен в acme"
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-14T10:44:05Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.19/V1.json"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-14T10:44:05Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.19/V2.json"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-14T10:44:05Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.19/V3.json"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-14T10:44:05Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.19/V4.json"
+      }
+    ],
+    "evidence": [
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.19/V1.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.19/V2.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.19/V3.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P2.19/V4.json"
+    ]
   },
-  "updated_at": "2026-10-14T09:32:36Z"
+  "updated_at": "2026-10-14T10:44:05Z"
 }
