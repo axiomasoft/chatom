@@ -123,10 +123,10 @@ final class WebhookDeliveryAttempt
                 $labels['failure_class'] = $failureClass;
             }
 
-            $this->signals->count(signal: SignalName::DeliveryOutcome, value: 1, labels: $labels);
+            $this->signals->count(SignalName::DeliveryOutcome, 1, $labels);
 
             if (($values['status'] ?? null) === 'dead') {
-                $this->signals->count(signal: SignalName::Dlq, value: 1, labels: $labels);
+                $this->signals->count(SignalName::Dlq, 1, $labels);
             }
         }
 

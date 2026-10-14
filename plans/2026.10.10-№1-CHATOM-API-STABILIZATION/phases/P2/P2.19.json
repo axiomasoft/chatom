@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P2.19",
   "title": "Независимый implementer: acme-badge реализует каждый новый/изменённый SpiI без Internal (O2.2)",
-  "status": "todo",
+  "status": "in_progress",
   "summary": "`examples/acme-badge` (внешний плагин только на публичных точках) содержит реализацию каждого нового или изменённого Implement-контракта P2 с переименованными параметрами; core вызывает их позиционно; arch-проверка запрещает `\\Internal\\` в acme и именованные аргументы в вызовах Implement-методов из core.",
   "why": "O2.2, contracts#rules, release-gate#architecture-ci (Implementer invocation), stabilization#phase-2: «API freeze — результат gate; если независимый fixture не может реализовать SPI без Internal/магии, сначала исправить contract». Риск: встроенные модули используют Internal-обходы, которые недоступны третьим лицам (blanket exemption first-party запрещён).",
   "scope": {
@@ -139,6 +139,14 @@
     "need": "none",
     "status": "not_needed"
   },
-  "result": null,
-  "updated_at": "2026-10-13T06:55:50Z"
+  "result": {
+    "started_at": "2026-10-14T09:32:36Z",
+    "executor": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "session": "107c5f9e-24cc-47af-a3c1-1ff0a13b62e2"
+    }
+  },
+  "updated_at": "2026-10-14T09:32:36Z"
 }

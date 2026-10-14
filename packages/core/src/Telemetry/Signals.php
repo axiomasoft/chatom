@@ -23,9 +23,9 @@ final readonly class Signals
     public function sendOutcome(string $operation, string $outcome): void
     {
         $this->recorder->count(
-            signal: SignalName::SendOutcome,
-            value: 1,
-            labels: [
+            SignalName::SendOutcome,
+            1,
+            [
                 'operation' => $operation,
                 'outcome' => $outcome,
             ],
@@ -34,7 +34,7 @@ final readonly class Signals
 
     public function afterCommitFailure(string $operation, string $stage): void
     {
-        $this->recorder->count(signal: SignalName::AfterCommitFail, value: 1, labels: ['operation' => $operation]);
+        $this->recorder->count(SignalName::AfterCommitFail, 1, ['operation' => $operation]);
         $this->recorder->trace(SignalName::AfterCommitFail->value, ['operation' => $operation, 'stage' => $stage]);
     }
 
@@ -46,19 +46,19 @@ final readonly class Signals
             $labels['failure_class'] = $failureClass;
         }
 
-        $this->recorder->count(signal: SignalName::DeliveryOutcome, value: 1, labels: $labels);
+        $this->recorder->count(SignalName::DeliveryOutcome, 1, $labels);
 
         if ($status === 'dead') {
-            $this->recorder->count(signal: SignalName::Dlq, value: 1, labels: $labels);
+            $this->recorder->count(SignalName::Dlq, 1, $labels);
         }
     }
 
     public function recoveryFail(string $outcome): void
     {
         $this->recorder->count(
-            signal: SignalName::RecoveryFail,
-            value: 1,
-            labels: ['outcome' => $outcome],
+            SignalName::RecoveryFail,
+            1,
+            ['outcome' => $outcome],
         );
     }
 
@@ -73,23 +73,23 @@ final readonly class Signals
     public function outboxAge(float $seconds, int $due): void
     {
         $this->recorder->gauge(
-            signal: SignalName::OutboxAge,
-            value: $seconds,
-            labels: ['outcome' => 'ok'],
+            SignalName::OutboxAge,
+            $seconds,
+            ['outcome' => 'ok'],
         );
         $this->recorder->count(
-            signal: SignalName::OutboxAge,
-            value: $due,
-            labels: ['outcome' => 'ok'],
+            SignalName::OutboxAge,
+            $due,
+            ['outcome' => 'ok'],
         );
     }
 
     public function drift(Projection $projection): void
     {
         $this->recorder->count(
-            signal: SignalName::ProjDrift,
-            value: 1,
-            labels: ['projection' => $projection->value],
+            SignalName::ProjDrift,
+            1,
+            ['projection' => $projection->value],
         );
     }
 }

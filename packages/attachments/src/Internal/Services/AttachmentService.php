@@ -138,7 +138,7 @@ final readonly class AttachmentService
                 $driver->storeAt($file, $key);
 
                 try {
-                    $meta = $this->probes->probe(file: $file, kind: $type, current: new MediaProbeResult)->facts;
+                    $meta = $this->probes->probe($file, $type, new MediaProbeResult)->facts;
                 } catch (Throwable) {
                     throw new MessageRejectedException(reason: RejectionCode::MediaProbeFailed);
                 }

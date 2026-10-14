@@ -245,10 +245,10 @@ final class EndpointAudience
 
         return $this->transactions->run($space, function () use ($endpoint, $secret, $space): WebhookEndpoint {
             $version = resolve(WebhookSecretStore::class)->rotate(
-                space: $space,
-                endpoint: WebhookEndpointId::from(StoredValue::string($endpoint->getKey())),
-                next: Secret::fromString($secret, $endpoint->secret_version + 1),
-                graceUntil: now()->addSeconds($this->policy->rotationWindowSeconds)->toDateTimeImmutable(),
+                $space,
+                WebhookEndpointId::from(StoredValue::string($endpoint->getKey())),
+                Secret::fromString($secret, $endpoint->secret_version + 1),
+                now()->addSeconds($this->policy->rotationWindowSeconds)->toDateTimeImmutable(),
             );
             $this->audits->record(new AuditRecord(
                 action: AuditAction::Endpoint,

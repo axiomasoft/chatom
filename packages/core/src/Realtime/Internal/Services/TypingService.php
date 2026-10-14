@@ -49,8 +49,8 @@ final readonly class TypingService
     public function start(Channel $channel, Actor $actor): void
     {
         $this->presence->touch(
-            key: $this->key(channel: $channel, actor: $actor),
-            ttlSeconds: $this->settings->typingTtl,
+            $this->key(channel: $channel, actor: $actor),
+            $this->settings->typingTtl,
         );
 
         $this->events->dispatch(new TypingStarted(space: SpaceId::from($this->scopes->spaceIdFromModel($channel)), channel: ChannelId::from(Values::string($channel->getKey())), actor: $this->actors->refOf($actor)));
@@ -64,7 +64,7 @@ final readonly class TypingService
      */
     public function stop(Channel $channel, Actor $actor): void
     {
-        $this->presence->forget(key: $this->key(channel: $channel, actor: $actor));
+        $this->presence->forget($this->key(channel: $channel, actor: $actor));
 
         $this->events->dispatch(new TypingStopped(space: SpaceId::from($this->scopes->spaceIdFromModel($channel)), channel: ChannelId::from(Values::string($channel->getKey())), actor: $this->actors->refOf($actor)));
 

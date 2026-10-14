@@ -5,6 +5,14 @@ with an inline `acme.badge` v2 node (v1 `label` upgrades to `title`), a per-spac
 validation/project/after-commit stages, an in-process `BadgeAwarded` event, a protected read route
 and a Vue renderer. Award rows record the send-time title; editing the document does not re-award it.
 
+It also implements the driver and data contracts a third party may supply, each with parameter names
+of its own (core calls Implement methods positionally): an `acme_badges` message contributor, the
+`acme` search/broadcast/push drivers (`chatom.drivers.<kind> = acme`) and the `PRJ-ACME-BADGE-AWARDS`
+repair projection with a bounded `--scan`. `BadgeMediaServiceProvider` (not auto-discovered) adds
+`BadgeMediaPlugin`, a provider of message files and an image probe that replaces the attachments
+module; install one or the other. `tests/ImplementersTest.php` drives every slot from core, with host
+doubles for `ChannelNamer`, `TenantContext`, `SpaceSelector` and a second space in `tests/Implementers`.
+
 From the monorepo:
 
 ```sh

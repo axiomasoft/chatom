@@ -60,7 +60,7 @@ final readonly class PresenceService
 
         $wasOnline = $this->presence->exists($key);
 
-        $this->presence->touch(key: $key, ttlSeconds: $this->settings->heartbeatTtl);
+        $this->presence->touch($key, $this->settings->heartbeatTtl);
 
         if (! $wasOnline) {
             $this->changed($actor, true, $this->lastSeen($actor));

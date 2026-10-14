@@ -303,8 +303,8 @@ final readonly class ViewerProjection
             }
 
             $projections[$slug] = $handler->projectForViewer(
-                viewerId: $viewerId->id,
-                instances: array_map(static fn (array $pair): array => [...$pair, 'actorType' => $viewerId->type], $pairs),
+                $viewerId->id,
+                array_map(static fn (array $pair): array => [...$pair, 'actorType' => $viewerId->type], $pairs),
             );
         }
 

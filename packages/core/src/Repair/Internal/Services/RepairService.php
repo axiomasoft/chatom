@@ -76,7 +76,7 @@ final readonly class RepairService
 
         $space = $this->spaces->get($scope->spaceId);
         $limit = max(1, min($limit, self::SCAN_LIMIT_CAP));
-        $page = $rebuilder->scan(space: $space, scope: $scope, limit: $limit, cursor: $cursor);
+        $page = $rebuilder->scan($space, $scope, $limit, $cursor);
         $found = new RepairScope(spaceId: $scope->spaceId, projection: $scope->projection, ids: $page->ids, actor: $scope->actor);
         $manifest = $this->inspect($space, $found, $rebuilder);
 
@@ -138,7 +138,7 @@ final readonly class RepairService
         try {
             foreach ($preview->ids as $id) {
                 $this->transactions->run($space->spaceId(), function () use ($space, $rebuilder, $id): void {
-                    $rebuilder->applyOne(space: $space, id: $id);
+                    $rebuilder->applyOne($space, $id);
                 });
                 $checkpoint = $id;
                 $applied++;
@@ -183,7 +183,7 @@ final readonly class RepairService
             throw RepairRefusedException::forMessage('wrong_space');
         }
 
-        return $rebuilder->inspect(space: $space, scope: $scope);
+        return $rebuilder->inspect($space, $scope);
     }
 
     private function rebuilder(Projection $projection): ProjectionRebuilder

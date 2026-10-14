@@ -27,7 +27,7 @@ final readonly class ApplyNodeAction implements Stage
         $node = $context->get(LockedMessageChannel::class)->node;
         $instance = $node->instance;
         $instance->setRelation('message', $node->message);
-        $state = $node->handler->handle(actionId: $input->actionId, value: $input->value, instance: $instance, actor: $input->actor);
+        $state = $node->handler->handle($input->actionId, $input->value, $instance, $input->actor);
         $changed = $instance->wasChanged();
         $context->put(new NodeActionOutcome(state: $state, data: $this->nodes->resolvedData($instance->fresh() ?? $instance), version: $node->version));
 

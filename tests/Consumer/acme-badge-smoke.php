@@ -9,11 +9,13 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
 use Chatom\Channels\Contracts\Channels;
 use Chatom\Channels\Data\CreateChannel;
+use Chatom\ChatManager;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\FindMessage;
 use Chatom\Messages\Data\MessageId;
+use Chatom\Messages\Data\SearchQuery;
 use Chatom\Messages\Data\SendMessage;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
@@ -164,6 +166,18 @@ try {
         }
         $http->terminate($request, $response);
     }
+
+    // P2 implementers of the installed plugin: contributed view field, acme search driver, repair scan.
+    $request = Request::create('/api/v1/chatom/messages/'.$message->id->value, 'GET', server: ['HTTP_X_BADGE_ACTOR' => 'owner', 'HTTP_ACCEPT' => 'application/json']);
+    $response = $http->handle($request);
+    badgeCheck(($response->getStatusCode() === 200) && (json_decode($response->getContent(), true)['data']['acme_badges'] ?? null) === ['Gold'], 'Contributed acme_badges field missing: '.$response->getContent());
+    $http->terminate($request, $response);
+    ChatomConfig::set('chatom.drivers.search', 'acme');
+    $found = $app->make(ChatManager::class)->searchDriver()->search(new SearchQuery($space->spaceId(), $message->channel->value, 'Gol'));
+    badgeCheck($found->messageIds === [$message->id->value], 'The acme search driver did not find the badge.');
+    $scan = json_decode(badgeCommand('chatom:repair', ['projection' => 'PRJ-ACME-BADGE-AWARDS', '--scan' => true, '--json' => true]), true, 512, JSON_THROW_ON_ERROR);
+    badgeCheck($scan['ids'] === [$message->id->value] && $scan['drifted'] === 0, 'Repair scan of the acme projection failed: '.json_encode($scan));
+    echo "acme-badge: implementers contributor=ok search=acme scan=1\n";
 
     $before = $db->table($space->table('messages'))->count();
     $empty = $document->toArray();
