@@ -47,6 +47,7 @@ use Chatom\Reactions\Exceptions\ReactionNotAllowedException;
 use Chatom\Reactions\Internal\Services\ReactionService;
 use Chatom\ReadState\Internal\Services\ReadReceiptService;
 use Chatom\Realtime\Contracts\BroadcastDriver;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Telemetry\Contracts\SignalRecorder;
@@ -679,7 +680,7 @@ function matrixTransportSpy(?int $baseline = null): stdClass
     {
         public function __construct(private readonly stdClass $spy, private readonly ?int $baseline) {}
 
-        public function toChannel(string $channelId, string $event, array $payload): void
+        public function toChannel(SpaceId $space, string $channelId, string $event, array $payload): void
         {
             $level = DB::connection()->transactionLevel();
 
@@ -690,22 +691,22 @@ function matrixTransportSpy(?int $baseline = null): stdClass
             $this->spy->broadcasts[] = ['channel' => $channelId, 'event' => $event, 'level' => $level];
         }
 
-        public function toUser(string|int $userId, string $event, array $payload): void {}
+        public function toUser(ActorRef $actor, string $event, array $payload): void {}
 
-        public function toPresence(string $channelId, string $event, array $payload): void {}
+        public function toPresence(SpaceId $space, string $channelId, string $event, array $payload): void {}
     });
     DriverTesting::register(app(), 'push', 'matrix', static fn (): PushDriver => new class($spy) implements PushDriver
     {
         public function __construct(private readonly stdClass $spy) {}
 
-        public function send(string|int $userId, PushNotificationData $notification): void
+        public function send(ActorRef $recipient, PushNotificationData $notification): void
         {
-            $this->spy->pushes[] = [$userId];
+            $this->spy->pushes[] = [$recipient];
         }
 
-        public function sendBulk(array $userIds, PushNotificationData $notification): void
+        public function sendBulk(array $recipients, PushNotificationData $notification): void
         {
-            $this->spy->pushes[] = $userIds;
+            $this->spy->pushes[] = $recipients;
         }
     });
 

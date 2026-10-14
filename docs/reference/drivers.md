@@ -77,13 +77,13 @@ Every contract is transport-agnostic and works on **scalar identifiers**, never 
 interface BroadcastDriver
 {
     /** @param array<string, mixed> $payload */
-    public function toChannel(string $channelId, string $event, array $payload): void;
+    public function toChannel(SpaceId $space, string $channelId, string $event, array $payload): void;
 
     /** @param array<string, mixed> $payload */
-    public function toUser(string|int $userId, string $event, array $payload): void;
+    public function toUser(ActorRef $actor, string $event, array $payload): void;
 
     /** @param array<string, mixed> $payload */
-    public function toPresence(string $channelId, string $event, array $payload): void;
+    public function toPresence(SpaceId $space, string $channelId, string $event, array $payload): void;
 }
 ```
 
@@ -131,14 +131,15 @@ See [Search](/packages/search/) for how `SearchService` consumes the result.
 `Chatom\Notifications\Contracts\PushDriver` — push notifications to offline recipients, carrying a `PushNotificationData` payload (`title`, `body`, provider-agnostic `data`).
 
 ```php
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Notifications\Data\PushNotificationData;
 
 interface PushDriver
 {
-    public function send(string|int $userId, PushNotificationData $notification): void;
+    public function send(ActorRef $recipient, PushNotificationData $notification): void;
 
-    /** @param array<int, string|int> $userIds */
-    public function sendBulk(array $userIds, PushNotificationData $notification): void;
+    /** @param list<ActorRef> $recipients */
+    public function sendBulk(array $recipients, PushNotificationData $notification): void;
 }
 ```
 
@@ -182,7 +183,7 @@ Every contract ships with a zero-dependency default and, where it makes sense, r
 | `echo`  | `Chatom\Broadcasting\Internal\Drivers\LaravelEchoBroadcastDriver`| Fans out over Laravel's broadcasting stack (Echo + Reverb/Pusher/Ably) via anonymous events. The connection (reverb/pusher/redis-via-Echo) is *your* `config/broadcasting.php`. |
 | `redis` | `Chatom\Broadcasting\Internal\Drivers\RedisBroadcastDriver`      | Publishes a `{ event, data }` JSON envelope to Redis pub/sub, mirroring Laravel's `RedisBroadcaster` format so an existing Echo + redis subscriber understands it. |
 
-Both real drivers use private channels `chatom.channel.{id}` / `chatom.user.{id}` and presence channel `chatom.channel.{id}`. chatom never owns the channel auth callbacks — you authorize them in your own `routes/channels.php`.
+Both real drivers name channels through the bound `Chatom\Realtime\Contracts\ChannelNamer`: private `chatom.channel.{id}` in the default space and `chatom.space.{space}.channel.{id}` in any other, private `chatom.user.{type}:{id}`, and presence channels named as the private ones. chatom never owns the channel auth callbacks — you authorize them in your own `routes/channels.php`.
 
 ### Storage
 
@@ -255,6 +256,7 @@ See [Configuration](/reference/configuration) for the full config reference.
 Declare a `DriverFactory` class in a plugin's `register()` method, then register that plugin from the service provider's `register()` with `Plugins::add()`. The factory receives the container, the `DriverKind` and the requested driver name and returns the port of that kind; any other port fails resolution with `StorageDriverUnavailableException`. The same kind and name from two plugins is a compile error. Core checks contribution keys and namespaces when it compiles the graph.
 
 ```php
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Notifications\Contracts\PushDriver;
 use Chatom\Notifications\Data\PushNotificationData;
 use Chatom\Plugins\Contracts\DriverFactory;
@@ -265,15 +267,15 @@ final class FcmPushDriver implements PushDriver
 {
     public function __construct(private readonly FcmClient $client) {}
 
-    public function send(string|int $userId, PushNotificationData $notification): void
+    public function send(ActorRef $recipient, PushNotificationData $notification): void
     {
-        $this->client->push($userId, $notification->title, $notification->body, $notification->data);
+        $this->client->push((string) $recipient, $notification->title, $notification->body, $notification->data);
     }
 
-    public function sendBulk(array $userIds, PushNotificationData $notification): void
+    public function sendBulk(array $recipients, PushNotificationData $notification): void
     {
-        foreach ($userIds as $userId) {
-            $this->send($userId, $notification);
+        foreach ($recipients as $recipient) {
+            $this->send($recipient, $notification);
         }
     }
 }

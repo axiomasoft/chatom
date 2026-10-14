@@ -41,8 +41,9 @@ export function bindChannelRealtime(
   transport: ChatomTransport,
   channelId: ChannelId,
   onNotice?: (event: string, payload: unknown) => void,
+  space?: string,
 ): Unsubscribe {
-  return transport.subscribe(channelName(channelId), (event, payload) => {
+  return transport.subscribe(channelName(channelId, space), (event, payload) => {
     applyEvent(store, channelId, event, payload, onNotice);
   });
 }

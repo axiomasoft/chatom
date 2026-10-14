@@ -596,17 +596,17 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         return $this->memberOf(channelId: $channelId, userId: $userId, space: $space)?->channel_role;
     }
 
-    public function notifiableMemberIds(string $channelId, ActorRef $exceptUserId, ?string $space = null): Collection
+    public function notifiableMembers(string $channelId, ActorRef $except, ?string $space = null): Collection
     {
         return $this->member(space: $space)->newQuery()
             ->where('channel_id', $channelId)
             ->whereNull('left_at')
             ->where('notifications', true)
-            ->where(fn (Builder $query) => $query->where('actor_type', '!=', $exceptUserId->type)->orWhere('actor_id', '!=', $exceptUserId->id))
-            // One column, no models: a roster of thousands must not hydrate an Eloquent model per member on every send.
+            ->where(fn (Builder $query) => $query->where('actor_type', '!=', $except->type)->orWhere('actor_id', '!=', $except->id))
+            // Two columns, no models: a roster of thousands must not hydrate an Eloquent model per member on every send.
             ->toBase()
-            ->pluck('actor_id')
-            ->map(static fn (mixed $id): int|string => is_int($id) ? $id : Values::string($id))
+            ->get(['actor_type', 'actor_id'])
+            ->map(static fn (object $row): ActorRef => ActorRef::of(Values::string($row->actor_type), Values::string($row->actor_id)))
             ->values();
     }
 

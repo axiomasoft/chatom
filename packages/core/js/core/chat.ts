@@ -71,7 +71,7 @@ export interface ChatomChatOptions {
    * Required for `send()`; can be set later via {@link ChatomChat.setUser}.
    */
   userId?: UserId;
-  /** Default space threaded into every REST call and not into channel names. */
+  /** Default space threaded into every REST call and into the realtime channel names. */
   space?: string;
   /** Reconnect backoff configuration. */
   backoff?: BackoffOptions;
@@ -229,7 +229,7 @@ export class ChatomChat {
     this.channelSubs.set(
       channelId,
       this.transport.subscribe(
-        channelName(channelId),
+        channelName(channelId, this.space),
         (event, payload) => {
           const buffer = this.recoveryBuffers.get(channelId);
           if (buffer) {
@@ -612,7 +612,7 @@ export class ChannelHandle {
 
   /** The presence channel name this channel's typing events arrive on. */
   presenceChannel(): string {
-    return channelName(this.id);
+    return channelName(this.id, this.chat.effectiveSpace);
   }
 
   private spaceOpts(): { space?: string } {

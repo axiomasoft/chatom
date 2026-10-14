@@ -333,7 +333,7 @@ it('stamps space on broadcast payloads and never defaults an unknown discriminat
         {
             public function __construct(private readonly stdClass $spy) {}
 
-            public function toChannel(string $channelId, string $event, array $payload): void
+            public function toChannel(SpaceId $space, string $channelId, string $event, array $payload): void
             {
                 $this->spy->channelCalls[] = [
                     'channelId' => $channelId,
@@ -342,9 +342,9 @@ it('stamps space on broadcast payloads and never defaults an unknown discriminat
                 ];
             }
 
-            public function toUser(string|int $userId, string $event, array $payload): void {}
+            public function toUser(ActorRef $actor, string $event, array $payload): void {}
 
-            public function toPresence(string $channelId, string $event, array $payload): void {}
+            public function toPresence(SpaceId $space, string $channelId, string $event, array $payload): void {}
         };
     });
 

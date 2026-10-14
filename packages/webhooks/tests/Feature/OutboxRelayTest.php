@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Outbox\Internal\Models\OutboxMessage;
 use Chatom\Outbox\OutboxRelay;
 use Chatom\Realtime\Contracts\BroadcastDriver;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\DriverTesting;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
@@ -447,17 +449,17 @@ it('does not broadcast during relay: the broadcast driver is never touched', fun
         /** @var array<int, array{channel: string, event: string}> */
         public array $calls = [];
 
-        public function toChannel(string $channelId, string $event, array $payload): void
+        public function toChannel(SpaceId $space, string $channelId, string $event, array $payload): void
         {
             $this->calls[] = ['channel' => $channelId, 'event' => $event];
         }
 
-        public function toUser(string|int $userId, string $event, array $payload): void
+        public function toUser(ActorRef $actor, string $event, array $payload): void
         {
-            $this->calls[] = ['channel' => (string) $userId, 'event' => $event];
+            $this->calls[] = ['channel' => (string) $actor, 'event' => $event];
         }
 
-        public function toPresence(string $channelId, string $event, array $payload): void
+        public function toPresence(SpaceId $space, string $channelId, string $event, array $payload): void
         {
             $this->calls[] = ['channel' => $channelId, 'event' => $event];
         }
@@ -484,17 +486,17 @@ it('chatom:relay does not broadcast: no double broadcast on the reliable channel
         /** @var array<int, mixed> */
         public array $calls = [];
 
-        public function toChannel(string $channelId, string $event, array $payload): void
+        public function toChannel(SpaceId $space, string $channelId, string $event, array $payload): void
         {
             $this->calls[] = $event;
         }
 
-        public function toUser(string|int $userId, string $event, array $payload): void
+        public function toUser(ActorRef $actor, string $event, array $payload): void
         {
             $this->calls[] = $event;
         }
 
-        public function toPresence(string $channelId, string $event, array $payload): void
+        public function toPresence(SpaceId $space, string $channelId, string $event, array $payload): void
         {
             $this->calls[] = $event;
         }

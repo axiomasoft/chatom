@@ -127,9 +127,10 @@ final readonly class PresenceService
             foreach ($this->channels->getForUser($ref, $space->getId()) as $channel) {
                 $channelId = Values::string($channel->getKey());
                 $broadcast->toPresence(
-                    channelId: $channelId,
-                    event: resolve(EventFamilyRegistry::class)->requireWire('presence.changed')->type(),
-                    payload: EventEnvelope::wrap('presence.changed', 'presence.changed:'.Str::uuid7(), [
+                    $space->spaceId(),
+                    $channelId,
+                    resolve(EventFamilyRegistry::class)->requireWire('presence.changed')->type(),
+                    EventEnvelope::wrap('presence.changed', 'presence.changed:'.Str::uuid7(), [
                         'actor' => get_object_vars($ref), 'online' => $online,
                         'last_seen_at' => $lastSeen?->format(DATE_ATOM),
                     ], $space->getId(), $ref, subject: 'channels/'.$channelId),

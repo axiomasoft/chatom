@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Pipeline;
 
 use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\ChatManager;
 use Chatom\Messages\Internal\Data\SendMessageInput;
@@ -48,40 +49,35 @@ final readonly class NotifyOfflineMembers implements Stage
         $recipients = $this->offlineRecipients(data: $data);
 
         if ($recipients !== []) {
-            $driver->sendBulk(
-                userIds: $recipients,
-                notification: $this->notification(data: $data, context: $context),
-            );
+            $driver->sendBulk($recipients, $this->notification(data: $data, context: $context));
         }
-
     }
 
     /**
      * Active, notifiable members of the channel who are not the sender and not
      * currently online.
      *
-     * @return array<int, string|int>
+     * @return list<ActorRef>
      */
     private function offlineRecipients(SendMessageInput $data): array
     {
-        return $this->channels->notifiableMemberIds(
+        return array_values($this->channels->notifiableMembers(
             channelId: $data->channelId,
-            exceptUserId: resolve(ActorDirectory::class)->refOf($data->sender),
+            except: resolve(ActorDirectory::class)->refOf($data->sender),
             space: $data->space,
         )
-            ->reject(fn (string|int $userId): bool => $this->isOnline((string) $userId))
-            ->values()
-            ->all();
+            ->reject(fn (ActorRef $member): bool => $this->isOnline($member))
+            ->all());
     }
 
     /**
      * Whether a presence heartbeat for the actor is still live. The presence key
      * convention is owned by the PresenceService; here we read the same
-     * "online:{id}" heartbeat key — a store miss means offline.
+     * "online:{type}:{id}" heartbeat key — a store miss means offline.
      */
-    private function isOnline(string $userId): bool
+    private function isOnline(ActorRef $member): bool
     {
-        return $this->presence->exists("online:{$userId}");
+        return $this->presence->exists('online:'.$member);
     }
 
     private function notification(SendMessageInput $data, OperationContext $context): PushNotificationData

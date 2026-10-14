@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Broadcasting\Internal\Drivers\LaravelEchoBroadcastDriver;
+use Chatom\Realtime\Contracts\ChannelNamer;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\SpaceRegistry;
@@ -85,8 +86,8 @@ it('REG-F08: secret lookup stays inside the owning space', function (): void {
 });
 
 /**
- * Two spaces may hold a channel with the same id. The driver contract carries no space, so
- * both publish to one realtime channel name. Target: space-qualified names for non-default spaces.
+ * Two spaces may hold a channel with the same id. The driver contract carries the space, so
+ * non-default spaces publish on space-qualified realtime channel names (promoted in P2.14).
  */
 it('REG-F23: equal channel ids of two spaces publish to distinct realtime channels', function (): void {
     $captured = [];
@@ -110,11 +111,10 @@ it('REG-F23: equal channel ids of two spaces publish to distinct realtime channe
     config()->set('broadcasting.connections.reg-f23-spy', ['driver' => 'reg-f23-spy']);
     config()->set('broadcasting.default', 'reg-f23-spy');
 
-    // The publisher hands the driver only the channel id, whichever space the message belongs to; the payload
-    // stays empty because event data is not the space of a channel.
-    $driver = new LaravelEchoBroadcastDriver;
-    $driver->toChannel('1', 'chatom.message.created', []);
-    $driver->toChannel('1', 'chatom.message.created', []);
+    // The payload stays empty because event data is not the space of a channel: the name alone must differ.
+    $driver = new LaravelEchoBroadcastDriver(app(ChannelNamer::class));
+    $driver->toChannel(SpaceId::from('alpha'), '1', 'chatom.message.created', []);
+    $driver->toChannel(SpaceId::from('beta'), '1', 'chatom.message.created', []);
 
     $observed = count(array_unique($captured)) === 2
         ? 'distinct'

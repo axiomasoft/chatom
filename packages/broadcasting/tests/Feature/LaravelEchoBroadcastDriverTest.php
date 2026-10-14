@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Broadcasting\Internal\Drivers\LaravelEchoBroadcastDriver;
+use Chatom\Realtime\Contracts\ChannelNamer;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Contracts\Broadcasting\Broadcaster;
 use Illuminate\Support\Facades\Broadcast;
 
@@ -14,10 +17,15 @@ use Illuminate\Support\Facades\Broadcast;
  * names channels + payload; chatom owns no socket layer.
  *
  * Channel naming under test (the Broadcast facade prepends private-/presence-):
- *   - toChannel  -> private  chatom.channel.{channelId}
- *   - toUser     -> private  chatom.user.{userId}
- *   - toPresence -> presence chatom.channel.{channelId}
+ *   - toChannel  -> private  chatom.channel.{channelId} (default space) | chatom.space.{space}.channel.{channelId}
+ *   - toUser     -> private  chatom.user.{type}:{id}
+ *   - toPresence -> presence as toChannel
  */
+
+function echoDriver(): LaravelEchoBroadcastDriver
+{
+    return new LaravelEchoBroadcastDriver(app(ChannelNamer::class));
+}
 
 /**
  * @return array<int, array{channels: array<int, string>, event: string, payload: array<string, mixed>}>
@@ -59,19 +67,19 @@ function captureBroadcasts(Closure $work): array
 it('does not throw when fanning out on the null broadcast connection', function (): void {
     config()->set('broadcasting.default', 'null');
 
-    $driver = new LaravelEchoBroadcastDriver;
+    $driver = echoDriver();
 
-    $driver->toChannel('ch-1', 'message.created', ['id' => 'm-1']);
-    $driver->toUser('a6048cbd-ca02-ecd4-9376-1171122c6735', 'message.created', ['id' => 'm-1']);
-    $driver->toUser(7, 'message.created', ['id' => 'm-1']);
-    $driver->toPresence('ch-1', 'user.typing', ['user' => 'a6048cbd-ca02-ecd4-9376-1171122c6735']);
+    $driver->toChannel(SpaceId::from('default'), 'ch-1', 'message.created', ['id' => 'm-1']);
+    $driver->toUser(ActorRef::of('user', 'a6048cbd-ca02-ecd4-9376-1171122c6735'), 'message.created', ['id' => 'm-1']);
+    $driver->toUser(ActorRef::of('user', 7), 'message.created', ['id' => 'm-1']);
+    $driver->toPresence(SpaceId::from('default'), 'ch-1', 'user.typing', ['user' => 'a6048cbd-ca02-ecd4-9376-1171122c6735']);
 
     expect(true)->toBeTrue();
 });
 
 it('broadcasts toChannel on a private chatom channel with the event and payload', function (): void {
     $captured = captureBroadcasts(function (): void {
-        (new LaravelEchoBroadcastDriver)->toChannel('ch-42', 'message.created', ['id' => 'm-7']);
+        echoDriver()->toChannel(SpaceId::from('default'), 'ch-42', 'message.created', ['id' => 'm-7']);
     });
 
     expect($captured)->toHaveCount(1)
@@ -82,21 +90,35 @@ it('broadcasts toChannel on a private chatom channel with the event and payload'
 
 it('broadcasts toUser on a private chatom user channel', function (): void {
     $captured = captureBroadcasts(function (): void {
-        (new LaravelEchoBroadcastDriver)->toUser(99, 'message.created', ['id' => 'm-7']);
+        echoDriver()->toUser(ActorRef::of('user', 99), 'message.created', ['id' => 'm-7']);
     });
 
     expect($captured)->toHaveCount(1)
-        ->and($captured[0]['channels'])->toBe(['private-chatom.user.99'])
+        ->and($captured[0]['channels'])->toBe(['private-chatom.user.user:99'])
         ->and($captured[0]['event'])->toBe('message.created');
 });
 
 it('broadcasts toPresence on a presence chatom channel', function (): void {
     $captured = captureBroadcasts(function (): void {
-        (new LaravelEchoBroadcastDriver)->toPresence('ch-42', 'user.typing', ['user' => 'a6048cbd-ca02-ecd4-9376-1171122c6735']);
+        echoDriver()->toPresence(SpaceId::from('default'), 'ch-42', 'user.typing', ['user' => 'a6048cbd-ca02-ecd4-9376-1171122c6735']);
     });
 
     expect($captured)->toHaveCount(1)
         ->and($captured[0]['channels'])->toBe(['presence-chatom.channel.ch-42'])
         ->and($captured[0]['event'])->toBe('user.typing')
         ->and($captured[0]['payload'])->toMatchArray(['user' => 'a6048cbd-ca02-ecd4-9376-1171122c6735']);
+});
+
+it('names the channels of another space after the space, and keeps the actor type in the user channel', function (): void {
+    $captured = captureBroadcasts(function (): void {
+        echoDriver()->toChannel(SpaceId::from('forum'), 'ch-42', 'message.created', ['id' => 'm-7']);
+        echoDriver()->toPresence(SpaceId::from('forum'), 'ch-42', 'user.typing', []);
+        echoDriver()->toUser(ActorRef::of('agent', 'bot-1'), 'viewer.read', []);
+    });
+
+    expect(array_column($captured, 'channels'))->toBe([
+        ['private-chatom.space.forum.channel.ch-42'],
+        ['presence-chatom.space.forum.channel.ch-42'],
+        ['private-chatom.user.agent:bot-1'],
+    ]);
 });

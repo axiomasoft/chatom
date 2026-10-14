@@ -735,7 +735,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "56706fbe0391a23000ac067058efb87d65bbff82e9e20909c39feb7894ae0a41"
+            "sha256": "3cc53e63e209d409606e44e89b6fc331e865606ce9714608a541769b2f9c200a"
         },
         {
             "path": "packages/core/src/Channels/Internal/Data/ChannelTransitionInput.php",
@@ -2444,7 +2444,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "6bb5012f6b759a6fbb7b7028ff4e7f6c28335b0247d7d4b4b3e2a2051790d122"
+            "sha256": "816ef2e2996bfe9b0c821d8fb0f399f8b1a18bf98afef1a740498ebdffc4ade7"
         },
         {
             "path": "packages/core/src/Notifications/Data/PushNotificationData.php",
@@ -3326,7 +3326,14 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "13a2001578c66e038eee761726800886007e892d3e738c30a125cc28713e3de9"
+            "sha256": "829389fffaf7c00b6a63ac8717eddaa8f33b38589ffaca158b534374d4b1bc1c"
+        },
+        {
+            "path": "packages/core/src/Realtime/Contracts/ChannelNamer.php",
+            "package": "core",
+            "zone": "general",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "e50ba22ba1a522017d65ba5f18ebe4d8006e870905aa1f2056d6e81595541d70"
         },
         {
             "path": "packages/core/src/Realtime/Contracts/PresenceStore.php",
@@ -3389,6 +3396,11 @@
         },
         {
             "path": "packages/core/src/Realtime/Events/TypingStopped.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Realtime/Internal/DefaultChannelNamer.php",
             "package": "core",
             "zone": "general"
         },

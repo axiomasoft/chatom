@@ -2,10 +2,9 @@
  * Realtime transport for the reactive layer.
  *
  * The optional broadcasting package publishes operation facts over a swappable `BroadcastDriver` onto a
- * private Laravel channel named `chatom.channel.{channelId}` (verified against
- * `packages/broadcasting/docs/index.md` and the broadcasting `AfterCommit` stages).
- * Typing fans out on the *presence*
- * channel of the same logical name (`chatom.channel.{channelId}`).
+ * private Laravel channel named by the server's `ChannelNamer`: `chatom.channel.{channelId}` in the default space,
+ * `chatom.space.{space}.channel.{channelId}` in any other. Typing fans out on the *presence*
+ * channel of the same logical name. {@link channelName} and {@link userChannelName} mirror the default namer.
  *
  * A {@link ChatomTransport} only has to map a *logical* channel name to a real
  * subscription and pump `(event, payload)` pairs back. This package never bundles
@@ -15,7 +14,7 @@
  * "no realtime" mode and tests.
  */
 
-import type { ChannelId } from "./types.js";
+import type { ActorRef, ChannelId } from "./types.js";
 import { KNOWN_EVENT_TYPES } from "../generated/events.js";
 
 /** Connection lifecycle as the reactive layer sees it. */
@@ -54,14 +53,38 @@ export interface ChatomTransport {
   onReconnect(handler: () => void): Unsubscribe;
 }
 
-/** The private channel a chatom channel's events fan out on. */
-export function channelName(channelId: ChannelId): string {
-  return `chatom.channel.${channelId}`;
+const DEFAULT_SPACE = "default";
+const SAFE_SEGMENT = /^[A-Za-z0-9_:@-]+$/;
+
+/**
+ * One channel-name segment as the server's default namer writes it: as is when it matches `^[A-Za-z0-9_:@-]+$`,
+ * otherwise `~` + unpadded base64url of its UTF-8 bytes (Laravel matches a channel `{param}` as `[^.]+`).
+ */
+export function channelSegment(value: string): string {
+  if (SAFE_SEGMENT.test(value)) {
+    return value;
+  }
+  let binary = "";
+  for (const byte of new TextEncoder().encode(value)) {
+    binary += String.fromCharCode(byte);
+  }
+  return "~" + btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-/** The per-user private channel (`toUser`). */
-export function userChannelName(userId: string): string {
-  return `chatom.user.${userId}`;
+/**
+ * The private channel a chatom channel's events fan out on (and its presence twin's name). The default space, or
+ * no space, keeps `chatom.channel.{channelId}`; another space publishes on `chatom.space.{space}.channel.{channelId}`.
+ */
+export function channelName(channelId: ChannelId, space?: string): string {
+  if (space === undefined || space === DEFAULT_SPACE) {
+    return `chatom.channel.${channelSegment(channelId)}`;
+  }
+  return `chatom.space.${channelSegment(space)}.channel.${channelSegment(channelId)}`;
+}
+
+/** The per-actor private channel (`toUser`): `chatom.user.{type}:{id}`. */
+export function userChannelName(actor: ActorRef): string {
+  return `chatom.user.${channelSegment(`${actor.type}:${actor.id}`)}`;
 }
 
 // ---------------------------------------------------------------------------

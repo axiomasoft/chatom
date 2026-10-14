@@ -105,9 +105,10 @@ final readonly class TypingService
         }
 
         $this->manager->broadcastDriver($space->driverOverride('broadcast'))->toPresence(
-            channelId: $channelId,
-            event: resolve(EventFamilyRegistry::class)->requireWire($event)->type(),
-            payload: EventEnvelope::wrap(
+            $space->spaceId(),
+            $channelId,
+            resolve(EventFamilyRegistry::class)->requireWire($event)->type(),
+            EventEnvelope::wrap(
                 wireKey: $event,
                 id: $event.':'.Str::uuid7(),
                 data: $data,

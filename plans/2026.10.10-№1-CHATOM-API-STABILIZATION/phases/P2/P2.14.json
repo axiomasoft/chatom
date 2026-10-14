@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P2.14",
   "title": "Realtime и push identity: BroadcastDriver/PushDriver с SpaceId/ActorRef, ChannelNamer (T15, D11, F23/F24)",
-  "status": "todo",
+  "status": "in_progress",
   "summary": "`BroadcastDriver::toChannel/toPresence(SpaceId, …)`, `toUser(ActorRef, …)`; `PushDriver::send(ActorRef)`/`sendBulk(list<ActorRef>)`; имена каналов строит заменяемый `ChannelNamer` (default `DefaultChannelNamer`): default space — прежнее `chatom.channel.{id}`, иначе `chatom.space.{space}.channel.{id}`; сегменты вне `^[A-Za-z0-9_:@-]+$` кодируются `~`+base64url. JS `channelName(channelId, space?)`, `userChannelName(actor)`.",
   "why": "D11, F23/F24, O2.6 (realtime two-space). Сейчас каналы id=1 двух spaces публикуются в один private channel; host auth не различает space; push теряет actor type. Риск: смена имён default space ломает host routes/channels.php (запрещено); Laravel матчит `{param}` как `[^.]+`.",
   "scope": {
@@ -196,6 +196,14 @@
     "need": "none",
     "status": "not_needed"
   },
-  "result": null,
-  "updated_at": "2026-10-13T06:55:48Z"
+  "result": {
+    "started_at": "2026-10-14T02:41:15Z",
+    "executor": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "session": "2dca23d6-88f3-4f7b-a1ba-6ffcb01f3171"
+    }
+  },
+  "updated_at": "2026-10-14T02:41:15Z"
 }

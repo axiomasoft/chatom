@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Broadcasting\Internal\Drivers;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Realtime\Contracts\BroadcastDriver;
+use Chatom\Realtime\Contracts\ChannelNamer;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Support\Facades\Redis;
 
 /**
@@ -16,33 +19,30 @@ use Illuminate\Support\Facades\Redis;
  * existing Echo + redis subscriber understands chatom events without extra
  * glue: a JSON envelope of { event, data } published to the channel name.
  *
- * Channel naming matches {@see LaravelEchoBroadcastDriver} (`private-`/
- * `presence-` prefixes) so the two broadcast drivers are interchangeable behind
- * the same Echo client.
+ * Channel naming matches {@see LaravelEchoBroadcastDriver} (the bound
+ * {@see ChannelNamer} plus `private-`/`presence-` prefixes) so the two broadcast
+ * drivers are interchangeable behind the same Echo client.
  */
 final readonly class RedisBroadcastDriver implements BroadcastDriver
 {
-    private const string CHANNEL_PREFIX = 'chatom.channel.';
-
-    private const string USER_PREFIX = 'chatom.user.';
-
     public function __construct(
+        private ChannelNamer $names,
         private ?string $connection = null,
     ) {}
 
-    public function toChannel(string $channelId, string $event, array $payload): void
+    public function toChannel(SpaceId $space, string $channelId, string $event, array $payload): void
     {
-        $this->publish(channel: 'private-'.self::CHANNEL_PREFIX.$channelId, event: $event, payload: $payload);
+        $this->publish(channel: 'private-'.$this->names->channel($space, $channelId), event: $event, payload: $payload);
     }
 
-    public function toUser(string|int $userId, string $event, array $payload): void
+    public function toUser(ActorRef $actor, string $event, array $payload): void
     {
-        $this->publish(channel: 'private-'.self::USER_PREFIX.$userId, event: $event, payload: $payload);
+        $this->publish(channel: 'private-'.$this->names->user($actor), event: $event, payload: $payload);
     }
 
-    public function toPresence(string $channelId, string $event, array $payload): void
+    public function toPresence(SpaceId $space, string $channelId, string $event, array $payload): void
     {
-        $this->publish(channel: 'presence-'.self::CHANNEL_PREFIX.$channelId, event: $event, payload: $payload);
+        $this->publish(channel: 'presence-'.$this->names->presence($space, $channelId), event: $event, payload: $payload);
     }
 
     /**

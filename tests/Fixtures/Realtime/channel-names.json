@@ -1,0 +1,109 @@
+{
+  "description": "Shared vectors of the default realtime channel namer: PHP DefaultChannelNamer and the JS channelName/userChannelName read the same file.",
+  "segments": [
+    {
+      "value": "0199e7a2-6c1e-7b3a-9f4e-2d5c8a1b3e70",
+      "segment": "0199e7a2-6c1e-7b3a-9f4e-2d5c8a1b3e70"
+    },
+    {
+      "value": "01JA2B3C4D5E6F7G8H9JKMNPQR",
+      "segment": "01JA2B3C4D5E6F7G8H9JKMNPQR"
+    },
+    {
+      "value": "9007199254740993",
+      "segment": "9007199254740993"
+    },
+    {
+      "value": "1",
+      "segment": "1"
+    },
+    {
+      "value": "a.b",
+      "segment": "~YS5i"
+    },
+    {
+      "value": "ü",
+      "segment": "~w7w"
+    },
+    {
+      "value": "user:42",
+      "segment": "user:42"
+    },
+    {
+      "value": "~x",
+      "segment": "~fng"
+    },
+    {
+      "value": "a b",
+      "segment": "~YSBi"
+    },
+    {
+      "value": "a/b+c",
+      "segment": "~YS9iK2M"
+    }
+  ],
+  "channels": [
+    {
+      "space": "default",
+      "channel": "1",
+      "name": "chatom.channel.1"
+    },
+    {
+      "space": "default",
+      "channel": "0199e7a2-6c1e-7b3a-9f4e-2d5c8a1b3e70",
+      "name": "chatom.channel.0199e7a2-6c1e-7b3a-9f4e-2d5c8a1b3e70"
+    },
+    {
+      "space": "default",
+      "channel": "a.b",
+      "name": "chatom.channel.~YS5i"
+    },
+    {
+      "space": "forum",
+      "channel": "1",
+      "name": "chatom.space.forum.channel.1"
+    },
+    {
+      "space": "forum",
+      "channel": "01JA2B3C4D5E6F7G8H9JKMNPQR",
+      "name": "chatom.space.forum.channel.01JA2B3C4D5E6F7G8H9JKMNPQR"
+    },
+    {
+      "space": "tenant.one",
+      "channel": "ü",
+      "name": "chatom.space.~dGVuYW50Lm9uZQ.channel.~w7w"
+    },
+    {
+      "space": "board",
+      "channel": "a.b",
+      "name": "chatom.space.board.channel.~YS5i"
+    }
+  ],
+  "users": [
+    {
+      "type": "user",
+      "id": "42",
+      "name": "chatom.user.user:42"
+    },
+    {
+      "type": "user",
+      "id": "0199e7a2-6c1e-7b3a-9f4e-2d5c8a1b3e70",
+      "name": "chatom.user.user:0199e7a2-6c1e-7b3a-9f4e-2d5c8a1b3e70"
+    },
+    {
+      "type": "agent",
+      "id": "bot-1",
+      "name": "chatom.user.agent:bot-1"
+    },
+    {
+      "type": "user",
+      "id": "a.b",
+      "name": "chatom.user.~dXNlcjphLmI"
+    },
+    {
+      "type": "user",
+      "id": "ü",
+      "name": "chatom.user.~dXNlcjrDvA"
+    }
+  ]
+}

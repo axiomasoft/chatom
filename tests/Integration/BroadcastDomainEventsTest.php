@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Internal\Services\ChannelService;
@@ -23,6 +24,7 @@ use Chatom\Reactions\Models\Reaction;
 use Chatom\ReadState\Events\MessagesRead;
 use Chatom\ReadState\Internal\Services\ReadReceiptService;
 use Chatom\Realtime\Contracts\BroadcastDriver;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\DriverTesting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
@@ -132,7 +134,7 @@ function registerBroadcastSpyRecorder(): stdClass
         {
             public function __construct(private readonly stdClass $spy) {}
 
-            public function toChannel(string $channelId, string $event, array $payload): void
+            public function toChannel(SpaceId $space, string $channelId, string $event, array $payload): void
             {
                 $this->spy->channelCalls[] = [
                     'channelId' => $channelId,
@@ -141,9 +143,9 @@ function registerBroadcastSpyRecorder(): stdClass
                 ];
             }
 
-            public function toUser(string|int $userId, string $event, array $payload): void {}
+            public function toUser(ActorRef $actor, string $event, array $payload): void {}
 
-            public function toPresence(string $channelId, string $event, array $payload): void {}
+            public function toPresence(SpaceId $space, string $channelId, string $event, array $payload): void {}
         };
     });
 

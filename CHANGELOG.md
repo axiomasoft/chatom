@@ -200,6 +200,14 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   type) and is not rewritten. `MentionTrigger` triggers on the structured mention of the agent instead of matching `@type:id` in the text; the text match is the
   explicit opt-in `Agents\Triggers\TextMentionTrigger` (whole token, not in code or a quote). The mention callbacks of Vue and React (`mention-click`,
   `onMentionClick`) pass the `ActorRef`, `MentionResolver::idFor` is `actorFor` returning an `ActorRef`, and `mentionActor(attrs)` resolves a node in the same way as the server.
+- **core, broadcasting, presence, js:** **Breaking:** realtime is addressed within its space. `BroadcastDriver::toChannel()` and `toPresence()` take the
+  `SpaceId` first, `toUser()` takes an `ActorRef`; `PushDriver::send(ActorRef, …)` and `sendBulk(list<ActorRef>, …)` keep the actor type of each recipient.
+  Channel names come from the new replaceable `Realtime\Contracts\ChannelNamer`: the default space keeps `chatom.channel.{id}` and
+  `chatom.user.{type}:{id}` byte for byte, any other space publishes on `chatom.space.{space}.channel.{id}` (presence alike), so channel `1` of two spaces
+  no longer shares a realtime channel — authorize the new pattern in `routes/channels.php`. A name segment outside `[A-Za-z0-9_:@-]` is written as `~` +
+  unpadded base64url (Laravel matches a channel parameter as `[^.]+`); uuid7, ulid, bigint ids and `type:id` are unchanged. JS mirrors the namer:
+  `channelName(channelId, space?)`, `userChannelName(actor)`, and a chat created with `space` subscribes to the channels of that space. Offline push
+  now checks the same `online:{type}:{id}` heartbeat as presence.
 
 ### Security
 

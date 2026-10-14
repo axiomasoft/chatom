@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
 use Chatom\Configuration\Testing\ChatomConfig;
@@ -13,6 +14,7 @@ use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Notifications\Contracts\PushDriver;
 use Chatom\Notifications\Data\PushNotificationData;
 use Chatom\Realtime\Contracts\BroadcastDriver;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\DefaultSpaceProvider;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
@@ -149,7 +151,7 @@ function registerBroadcastSpyDriver(): stdClass
         {
             public function __construct(private readonly stdClass $spy) {}
 
-            public function toChannel(string $channelId, string $event, array $payload): void
+            public function toChannel(SpaceId $space, string $channelId, string $event, array $payload): void
             {
                 $this->spy->channelCalls[] = [
                     'channelId' => $channelId,
@@ -158,9 +160,9 @@ function registerBroadcastSpyDriver(): stdClass
                 ];
             }
 
-            public function toUser(string|int $userId, string $event, array $payload): void {}
+            public function toUser(ActorRef $actor, string $event, array $payload): void {}
 
-            public function toPresence(string $channelId, string $event, array $payload): void {}
+            public function toPresence(SpaceId $space, string $channelId, string $event, array $payload): void {}
         };
     });
 
@@ -185,11 +187,11 @@ function registerPushSpyDriver(): stdClass
         {
             public function __construct(private readonly stdClass $spy) {}
 
-            public function send(string|int $userId, PushNotificationData $notification): void {}
+            public function send(ActorRef $recipient, PushNotificationData $notification): void {}
 
-            public function sendBulk(array $userIds, PushNotificationData $notification): void
+            public function sendBulk(array $recipients, PushNotificationData $notification): void
             {
-                $this->spy->bulkCalls[] = $userIds;
+                $this->spy->bulkCalls[] = $recipients;
             }
         };
     });
@@ -292,7 +294,7 @@ it('routes the offline push fan-out into the spy driver named by the space overr
 
     expect($spy->bulkCalls)->toHaveCount(1)
         // The offline recipient (not the sender) is the only push target.
-        ->and(array_map('strval', $spy->bulkCalls[0]))->toBe(['7578fb50-0843-9df3-3709-ddc32d449b49']);
+        ->and(array_map('strval', $spy->bulkCalls[0]))->toBe(['user:7578fb50-0843-9df3-3709-ddc32d449b49']);
 });
 
 it('does NOT route the push into the spy on the default space (parity)', function (): void {

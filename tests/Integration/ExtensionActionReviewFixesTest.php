@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Models\Channel;
@@ -16,6 +17,7 @@ use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Realtime\Contracts\BroadcastDriver;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\DriverTesting;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\Internal\Services\CounterExtension;
@@ -215,7 +217,7 @@ function fixBroadcastSpy(): stdClass
         {
             public function __construct(private readonly stdClass $spy) {}
 
-            public function toChannel(string $channelId, string $event, array $payload): void
+            public function toChannel(SpaceId $space, string $channelId, string $event, array $payload): void
             {
                 $this->spy->channelCalls[] = [
                     'channelId' => $channelId,
@@ -224,9 +226,9 @@ function fixBroadcastSpy(): stdClass
                 ];
             }
 
-            public function toUser(string|int $userId, string $event, array $payload): void {}
+            public function toUser(ActorRef $actor, string $event, array $payload): void {}
 
-            public function toPresence(string $channelId, string $event, array $payload): void {}
+            public function toPresence(SpaceId $space, string $channelId, string $event, array $payload): void {}
         };
     });
 

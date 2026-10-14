@@ -68,7 +68,7 @@ CHATOM_BROADCAST=echo
 | `redis` | Redis pub/sub for an external gateway. |
 | `null` | No realtime. |
 
-Configure Laravel broadcasting itself as usual (`php artisan install:broadcasting`). chatom publishes to private channels named `chatom.channel.{channelId}` and `chatom.user.{userId}`. chatom is headless and does not authorize them: allow the actors who are active members of the channel in `routes/channels.php`.
+Configure Laravel broadcasting itself as usual (`php artisan install:broadcasting`). chatom publishes to private channels named `chatom.channel.{channelId}` (default space), `chatom.space.{space}.channel.{channelId}` (any other space) and `chatom.user.{type}:{id}`. chatom is headless and does not authorize them: allow the actors who are active members of the channel in `routes/channels.php`.
 
 ```php class=illustrative
 use Illuminate\Support\Facades\Broadcast;
@@ -79,6 +79,11 @@ Broadcast::channel('chatom.channel.{channelId}', function ($user, string $channe
 
 Broadcast::channel('chatom.user.{userId}', function ($user, string $userId) {
     return 'user:'.$user->getKey() === $userId;
+});
+
+// Only when you run spaces besides the default one.
+Broadcast::channel('chatom.space.{space}.channel.{channelId}', function ($user, string $space, string $channelId) {
+    return App\Chat\Membership::isActive($user, $channelId, $space);
 });
 ```
 

@@ -127,15 +127,6 @@
       "expected": "known-red",
       "fingerprint": "outbox-drain-owned-by-webhooks",
       "promotion": "chatom:relay moves to core and OutboxRelay::process runs without the webhooks package. Promote REG-F22 and remove this ledger row."
-    },
-    {
-      "id": "REG-F23",
-      "obligation": "F23",
-      "owner": "broadcasting",
-      "environment": "any",
-      "expected": "known-red",
-      "fingerprint": "realtime-channel-collision",
-      "promotion": "BroadcastDriver receives the SpaceId and non-default spaces get space-qualified channel names. Promote REG-F23 and remove this ledger row."
     }
   ]
 }

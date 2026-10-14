@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Realtime\Internal\Drivers;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Realtime\Contracts\BroadcastDriver;
+use Chatom\Spaces\Data\SpaceId;
 
 /**
  * No-op realtime transport. Swallows every fan-out so the domain runs without a
@@ -13,17 +15,17 @@ use Chatom\Realtime\Contracts\BroadcastDriver;
  */
 final class NullBroadcastDriver implements BroadcastDriver
 {
-    public function toChannel(string $channelId, string $event, array $payload): void
+    public function toChannel(SpaceId $space, string $channelId, string $event, array $payload): void
     {
         // Intentionally no-op: no realtime transport configured.
     }
 
-    public function toUser(string|int $userId, string $event, array $payload): void
+    public function toUser(ActorRef $actor, string $event, array $payload): void
     {
         // Intentionally no-op: no realtime transport configured.
     }
 
-    public function toPresence(string $channelId, string $event, array $payload): void
+    public function toPresence(SpaceId $space, string $channelId, string $event, array $payload): void
     {
         // Intentionally no-op: no realtime transport configured.
     }

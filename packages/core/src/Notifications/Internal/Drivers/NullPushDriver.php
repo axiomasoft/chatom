@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Notifications\Internal\Drivers;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Notifications\Contracts\PushDriver;
 use Chatom\Notifications\Data\PushNotificationData;
 
@@ -14,12 +15,12 @@ use Chatom\Notifications\Data\PushNotificationData;
  */
 final class NullPushDriver implements PushDriver
 {
-    public function send(string|int $userId, PushNotificationData $notification): void
+    public function send(ActorRef $recipient, PushNotificationData $notification): void
     {
         // Intentionally no-op: no push transport configured.
     }
 
-    public function sendBulk(array $userIds, PushNotificationData $notification): void
+    public function sendBulk(array $recipients, PushNotificationData $notification): void
     {
         // Intentionally no-op: no push transport configured.
     }

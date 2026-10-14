@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Notifications\Contracts;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
 use Chatom\Notifications\Data\PushNotificationData;
@@ -15,10 +16,10 @@ use Chatom\Notifications\Data\PushNotificationData;
 #[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface PushDriver
 {
-    public function send(string|int $userId, PushNotificationData $notification): void;
+    public function send(ActorRef $recipient, PushNotificationData $notification): void;
 
     /**
-     * @param  array<int, string|int>  $userIds
+     * @param  list<ActorRef>  $recipients
      */
-    public function sendBulk(array $userIds, PushNotificationData $notification): void;
+    public function sendBulk(array $recipients, PushNotificationData $notification): void;
 }

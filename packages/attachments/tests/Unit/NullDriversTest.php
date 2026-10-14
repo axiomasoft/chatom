@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Messages\Data\SearchQuery;
 use Chatom\Messages\Data\SearchResult;
 use Chatom\Messages\Internal\Drivers\NullSearchDriver;
@@ -16,10 +17,10 @@ use Illuminate\Http\UploadedFile;
 it('swallows every broadcast fan-out without throwing', function (): void {
     $driver = new NullBroadcastDriver;
 
-    $driver->toChannel('ch-1', 'message.created', ['id' => 'm-1']);
-    $driver->toUser('a6048cbd-ca02-ecd4-9376-1171122c6735', 'message.created', ['id' => 'm-1']);
-    $driver->toUser(7, 'message.created', ['id' => 'm-1']);
-    $driver->toPresence('ch-1', 'user.typing', ['user' => 'a6048cbd-ca02-ecd4-9376-1171122c6735']);
+    $driver->toChannel(SpaceId::from('default'), 'ch-1', 'message.created', ['id' => 'm-1']);
+    $driver->toUser(ActorRef::of('user', 'a6048cbd-ca02-ecd4-9376-1171122c6735'), 'message.created', ['id' => 'm-1']);
+    $driver->toUser(ActorRef::of('agent', 7), 'message.created', ['id' => 'm-1']);
+    $driver->toPresence(SpaceId::from('forum'), 'ch-1', 'user.typing', ['user' => 'a6048cbd-ca02-ecd4-9376-1171122c6735']);
 
     expect(true)->toBeTrue();
 });
@@ -28,9 +29,9 @@ it('drops every push notification without throwing', function (): void {
     $driver = new NullPushDriver;
     $notification = new PushNotificationData(title: 'Hi', body: 'New message');
 
-    $driver->send('a6048cbd-ca02-ecd4-9376-1171122c6735', $notification);
-    $driver->send(42, $notification);
-    $driver->sendBulk(['a6048cbd-ca02-ecd4-9376-1171122c6735', 'u-2'], $notification);
+    $driver->send(ActorRef::of('user', 'a6048cbd-ca02-ecd4-9376-1171122c6735'), $notification);
+    $driver->send(ActorRef::of('agent', 42), $notification);
+    $driver->sendBulk([ActorRef::of('user', 'a6048cbd-ca02-ecd4-9376-1171122c6735'), ActorRef::of('agent', 'u-2')], $notification);
     $driver->sendBulk([], $notification);
 
     expect(true)->toBeTrue();

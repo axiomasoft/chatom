@@ -30,6 +30,7 @@ use Chatom\Reactions\Data\AddReaction;
 use Chatom\Reactions\Exceptions\ReactionNotAllowedException;
 use Chatom\Reactions\Models\Reaction;
 use Chatom\Realtime\Contracts\BroadcastDriver;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\DriverTesting;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\Internal\Services\CounterExtension;
@@ -84,17 +85,17 @@ beforeEach(function (): void {
     {
         public function __construct(private readonly stdClass $spy) {}
 
-        public function toChannel(string $channelId, string $event, array $payload): void
+        public function toChannel(SpaceId $space, string $channelId, string $event, array $payload): void
         {
             $this->spy->calls[] = $event;
         }
 
-        public function toUser(string|int $userId, string $event, array $payload): void
+        public function toUser(ActorRef $actor, string $event, array $payload): void
         {
             $this->spy->calls[] = $event;
         }
 
-        public function toPresence(string $channelId, string $event, array $payload): void {}
+        public function toPresence(SpaceId $space, string $channelId, string $event, array $payload): void {}
     });
 });
 

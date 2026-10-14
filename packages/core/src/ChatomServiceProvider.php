@@ -121,8 +121,10 @@ use Chatom\Reactions\Internal\Persistence\EloquentReactionRepository;
 use Chatom\Reactions\Internal\Services\ReactionsApi;
 use Chatom\ReadState\Contracts\ReadState;
 use Chatom\ReadState\Internal\Services\ReadStateApi;
+use Chatom\Realtime\Contracts\ChannelNamer;
 use Chatom\Realtime\Contracts\PresenceStore;
 use Chatom\Realtime\Contracts\Realtime;
+use Chatom\Realtime\Internal\DefaultChannelNamer;
 use Chatom\Realtime\Internal\Services\RealtimeApi;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
 use Chatom\Repair\Internal\Console\RepairCommand;
@@ -415,6 +417,9 @@ final class ChatomServiceProvider extends ServiceProvider
             PushDriver::class,
             static fn (Application $app): PushDriver => $app->make(ChatManager::class)->pushDriver(),
         );
+
+        // Realtime channel names: broadcast drivers publish on them, hosts authorize them; a host may rebind the namer.
+        $this->app->bind(ChannelNamer::class, DefaultChannelNamer::class);
 
         // The public facade owns services that capture scoped drivers, so it must
         // be rebuilt alongside them for each request or daemon job.

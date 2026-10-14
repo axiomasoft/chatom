@@ -35,9 +35,10 @@ final readonly class PublishMessageCreated implements Stage
         $position = $message->getAttribute('position');
 
         $this->manager->broadcastDriver($space->driverOverride('broadcast'))->toChannel(
-            channelId: $channelId,
-            event: 'chatom.message.created',
-            payload: $this->budget->fit(EventEnvelope::wrap(
+            $space->spaceId(),
+            $channelId,
+            'chatom.message.created',
+            $this->budget->fit(EventEnvelope::wrap(
                 wireKey: 'message.created',
                 id: 'message.created:'.$messageId,
                 data: [

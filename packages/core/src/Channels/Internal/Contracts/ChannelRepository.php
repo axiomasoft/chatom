@@ -265,10 +265,10 @@ interface ChannelRepository
     public function roleOf(string $channelId, ActorRef $userId, ?string $space = null): ?MemberRole;
 
     /**
-     * Ids of active members of a channel who have notifications enabled,
-     * excluding the given actor. Drives offline push fan-out.
+     * Active members of a channel who have notifications enabled, excluding the
+     * given actor. Drives offline push fan-out.
      *
-     * @return Collection<int, string|int>
+     * @return Collection<int, ActorRef>
      */
-    public function notifiableMemberIds(string $channelId, ActorRef $exceptUserId, ?string $space = null): Collection;
+    public function notifiableMembers(string $channelId, ActorRef $except, ?string $space = null): Collection;
 }

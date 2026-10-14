@@ -3187,8 +3187,8 @@
             "spiKind": "implement",
             "since": "1.0",
             "methods": {
-                "send": "send(int|string $userId, \\Chatom\\Notifications\\Data\\PushNotificationData $notification): void",
-                "sendBulk": "sendBulk(array $userIds, \\Chatom\\Notifications\\Data\\PushNotificationData $notification): void"
+                "send": "send(\\Chatom\\Actors\\Data\\ActorRef $recipient, \\Chatom\\Notifications\\Data\\PushNotificationData $notification): void",
+                "sendBulk": "sendBulk(array $recipients, \\Chatom\\Notifications\\Data\\PushNotificationData $notification): void"
             }
         },
         "Chatom\\Notifications\\Data\\PushNotificationData": {
@@ -4424,9 +4424,20 @@
             "spiKind": "implement",
             "since": "1.0",
             "methods": {
-                "toChannel": "toChannel(string $channelId, string $event, array $payload): void",
-                "toPresence": "toPresence(string $channelId, string $event, array $payload): void",
-                "toUser": "toUser(int|string $userId, string $event, array $payload): void"
+                "toChannel": "toChannel(\\Chatom\\Spaces\\Data\\SpaceId $space, string $channelId, string $event, array $payload): void",
+                "toPresence": "toPresence(\\Chatom\\Spaces\\Data\\SpaceId $space, string $channelId, string $event, array $payload): void",
+                "toUser": "toUser(\\Chatom\\Actors\\Data\\ActorRef $actor, string $event, array $payload): void"
+            }
+        },
+        "Chatom\\Realtime\\Contracts\\ChannelNamer": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "channel": "channel(\\Chatom\\Spaces\\Data\\SpaceId $space, string $channelId): string",
+                "presence": "presence(\\Chatom\\Spaces\\Data\\SpaceId $space, string $channelId): string",
+                "user": "user(\\Chatom\\Actors\\Data\\ActorRef $actor): string"
             }
         },
         "Chatom\\Realtime\\Contracts\\PresenceStore": {

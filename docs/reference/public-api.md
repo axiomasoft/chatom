@@ -2711,8 +2711,8 @@ interface
 
 Methods:
 
-- `send(int|string $userId, \Chatom\Notifications\Data\PushNotificationData $notification): void`
-- `sendBulk(array $userIds, \Chatom\Notifications\Data\PushNotificationData $notification): void`
+- `send(\Chatom\Actors\Data\ActorRef $recipient, \Chatom\Notifications\Data\PushNotificationData $notification): void`
+- `sendBulk(array $recipients, \Chatom\Notifications\Data\PushNotificationData $notification): void`
 
 ### `Chatom\Operations\Contracts\ReceiptPolicy` <Badge text="since 1.0" />
 
@@ -2852,9 +2852,19 @@ interface
 
 Methods:
 
-- `toChannel(string $channelId, string $event, array $payload): void`
-- `toPresence(string $channelId, string $event, array $payload): void`
-- `toUser(int|string $userId, string $event, array $payload): void`
+- `toChannel(\Chatom\Spaces\Data\SpaceId $space, string $channelId, string $event, array $payload): void`
+- `toPresence(\Chatom\Spaces\Data\SpaceId $space, string $channelId, string $event, array $payload): void`
+- `toUser(\Chatom\Actors\Data\ActorRef $actor, string $event, array $payload): void`
+
+### `Chatom\Realtime\Contracts\ChannelNamer` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `channel(\Chatom\Spaces\Data\SpaceId $space, string $channelId): string`
+- `presence(\Chatom\Spaces\Data\SpaceId $space, string $channelId): string`
+- `user(\Chatom\Actors\Data\ActorRef $actor): string`
 
 ### `Chatom\Realtime\Contracts\PresenceStore` <Badge text="since 1.0" />
 

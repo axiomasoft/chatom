@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Broadcasting\Internal\Drivers;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Realtime\Contracts\BroadcastDriver;
+use Chatom\Realtime\Contracts\ChannelNamer;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Broadcasting\AnonymousEvent;
 use Illuminate\Support\Facades\Broadcast;
 
@@ -14,41 +17,39 @@ use Illuminate\Support\Facades\Broadcast;
  * via the Broadcast facade, so no per-event classes are needed: the driver just
  * names the channel, the event, and the payload.
  *
- * Channel naming mirrors Laravel's own conventions — the facade prepends
- * `private-`/`presence-`, so we pass the bare logical names:
+ * The bound {@see ChannelNamer} names the channels; the facade prepends
+ * `private-`/`presence-`, so we pass the bare logical names (default space):
  *   - toChannel  -> private  `chatom.channel.{channelId}`
- *   - toUser     -> private  `chatom.user.{userId}`
+ *   - toUser     -> private  `chatom.user.{type}:{id}`
  *   - toPresence -> presence `chatom.channel.{channelId}`
  *
  * Consumers authorize these channels in their own routes/channels.php; chatom
  * never owns the auth callbacks (D-headless). The actual connection (reverb,
  * pusher, redis-via-Echo) is the application's broadcasting config, not ours.
  */
-final class LaravelEchoBroadcastDriver implements BroadcastDriver
+final readonly class LaravelEchoBroadcastDriver implements BroadcastDriver
 {
-    private const string CHANNEL_PREFIX = 'chatom.channel.';
+    public function __construct(private ChannelNamer $names) {}
 
-    private const string USER_PREFIX = 'chatom.user.';
-
-    public function toChannel(string $channelId, string $event, array $payload): void
+    public function toChannel(SpaceId $space, string $channelId, string $event, array $payload): void
     {
-        Broadcast::private(channel: self::CHANNEL_PREFIX.$channelId)
+        Broadcast::private(channel: $this->names->channel($space, $channelId))
             ->as($event)
             ->with($payload)
             ->send();
     }
 
-    public function toUser(string|int $userId, string $event, array $payload): void
+    public function toUser(ActorRef $actor, string $event, array $payload): void
     {
-        Broadcast::private(channel: self::USER_PREFIX.$userId)
+        Broadcast::private(channel: $this->names->user($actor))
             ->as($event)
             ->with($payload)
             ->send();
     }
 
-    public function toPresence(string $channelId, string $event, array $payload): void
+    public function toPresence(SpaceId $space, string $channelId, string $event, array $payload): void
     {
-        Broadcast::presence(channel: self::CHANNEL_PREFIX.$channelId)
+        Broadcast::presence(channel: $this->names->presence($space, $channelId))
             ->as($event)
             ->with($payload)
             ->send();

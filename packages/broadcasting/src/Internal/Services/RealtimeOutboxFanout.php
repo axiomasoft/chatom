@@ -59,8 +59,9 @@ final readonly class RealtimeOutboxFanout implements OutboxConsumer
         );
         $driver = $this->manager->broadcastDriver($space->driverOverride('broadcast'));
         $payload = $this->budget->fit($envelope);
-        $this->transactions->afterCommit($space->spaceId(), static function () use ($driver, $channelId, $family, $payload): void {
-            $driver->toChannel(channelId: $channelId, event: $family->type(), payload: $payload);
+        $spaceId = $space->spaceId();
+        $this->transactions->afterCommit($spaceId, static function () use ($driver, $spaceId, $channelId, $family, $payload): void {
+            $driver->toChannel($spaceId, $channelId, $family->type(), $payload);
         });
 
         return true;

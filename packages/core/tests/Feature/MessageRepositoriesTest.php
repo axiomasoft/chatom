@@ -20,7 +20,7 @@ use Illuminate\Support\Carbon;
  * Drives the space-aware Eloquent repositories directly against the default-space
  * SQLite schema: create/find/idempotency-lookup/update/softDelete/getHistory on
  * messages, and the membership lookups the send pipeline relies on (memberOf /
- * isMember / roleOf / notifiableMemberIds) on channels.
+ * isMember / roleOf / notifiableMembers) on channels.
  */
 uses(RefreshDatabase::class);
 
@@ -200,7 +200,7 @@ it('reports a member role, or null for a non-member', function (): void {
         ->and(channelRepo()->roleOf((string) $channel->getKey(), ActorRef::of('user', '7fbf8a8b-90bc-bb2b-a650-cc8b0714b739')))->toBeNull();
 });
 
-it('lists notifiable member ids, excluding the sender and opted-out / departed members', function (): void {
+it('lists notifiable members, excluding the sender and opted-out / departed members', function (): void {
     $channel = repoChannel();
 
     repoMember($channel, '86c61d25-9785-7a96-ae3a-6048b5e7c5a7');
@@ -208,8 +208,8 @@ it('lists notifiable member ids, excluding the sender and opted-out / departed m
     repoMember($channel, '0c48a983-bbd1-9002-e483-259d526568a5', ['notifications' => false]);
     repoMember($channel, '0347e2f0-98ba-9749-38b5-f395fc032a12', ['notifications' => true, 'left_at' => now()]);
 
-    $ids = channelRepo()->notifiableMemberIds((string) $channel->getKey(), ActorRef::of('user', '86c61d25-9785-7a96-ae3a-6048b5e7c5a7'))
-        ->map(fn ($id): string => (string) $id)
+    $ids = channelRepo()->notifiableMembers((string) $channel->getKey(), ActorRef::of('user', '86c61d25-9785-7a96-ae3a-6048b5e7c5a7'))
+        ->map(fn (ActorRef $member): string => $member->id)
         ->all();
 
     expect($ids)->toContain('c3250d74-2f86-cf74-fee6-46470067ed55')

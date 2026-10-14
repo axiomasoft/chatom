@@ -33,21 +33,23 @@ All realtime fan-out goes through one transport-agnostic interface, `Chatom\Real
 interface BroadcastDriver
 {
     /** @param array<string, mixed> $payload */
-    public function toChannel(string $channelId, string $event, array $payload): void;
+    public function toChannel(SpaceId $space, string $channelId, string $event, array $payload): void;
 
     /** @param array<string, mixed> $payload */
-    public function toUser(string|int $userId, string $event, array $payload): void;
+    public function toUser(ActorRef $actor, string $event, array $payload): void;
 
     /** @param array<string, mixed> $payload */
-    public function toPresence(string $channelId, string $event, array $payload): void;
+    public function toPresence(SpaceId $space, string $channelId, string $event, array $payload): void;
 }
 ```
 
+A channel is addressed within its space: two spaces may hold a channel with the same id, and they never share a realtime channel.
+
 | Method | Used for | Laravel channel |
 | --- | --- | --- |
-| `toChannel` | message + mutation events (created/updated/deleted, reactions, members, reads) | private `chatom.channel.{channelId}` |
-| `toUser` | [viewer-scoped events](#viewer-scoped-events) (`chatom.viewer.read`, `chatom.viewer.extension_state`) | private `chatom.user.{userId}` |
-| `toPresence` | typing and online-presence transitions | presence `chatom.channel.{channelId}` |
+| `toChannel` | message + mutation events (created/updated/deleted, reactions, members, reads) | private `chatom.channel.{channelId}` (default space), `chatom.space.{space}.channel.{channelId}` |
+| `toUser` | [viewer-scoped events](#viewer-scoped-events) (`chatom.viewer.read`, `chatom.viewer.extension_state`) | private `chatom.user.{type}:{id}` |
+| `toPresence` | typing and online-presence transitions | presence, named as `toChannel` |
 
 The driver is resolved by the [`ChatManager`](/reference/drivers) (Laravel's Manager pattern: a config-keyed name maps to a registered factory; resolved instances are cached per type + name). The active driver comes from `chatom.drivers.broadcast`:
 
@@ -77,17 +79,17 @@ Resolving an unregistered driver name throws — config flags mean what they say
 // Swallows every fan-out. Broadcasting is best-effort, so silence is correct.
 final class NullBroadcastDriver implements BroadcastDriver
 {
-    public function toChannel(string $channelId, string $event, array $payload): void {}
-    public function toUser(string|int $userId, string $event, array $payload): void {}
-    public function toPresence(string $channelId, string $event, array $payload): void {}
+    public function toChannel(SpaceId $space, string $channelId, string $event, array $payload): void {}
+    public function toUser(ActorRef $actor, string $event, array $payload): void {}
+    public function toPresence(SpaceId $space, string $channelId, string $event, array $payload): void {}
 }
 ```
 
 ```php [LaravelEchoBroadcastDriver]
-// The Broadcast facade prepends `private-`/`presence-`, so we pass bare names.
-public function toChannel(string $channelId, string $event, array $payload): void
+// The ChannelNamer names the channel; the Broadcast facade prepends `private-`/`presence-`, so we pass bare names.
+public function toChannel(SpaceId $space, string $channelId, string $event, array $payload): void
 {
-    Broadcast::private(channel: 'chatom.channel.'.$channelId)
+    Broadcast::private(channel: $this->names->channel($space, $channelId))
         ->as($event)
         ->with($payload)
         ->send();
@@ -107,11 +109,13 @@ private function publish(string $channel, string $event, array $payload): void
 
 :::
 
-Both real drivers use the same channel naming, so they are interchangeable behind one Echo client:
+Both real drivers take their channel names from the bound `Chatom\Realtime\Contracts\ChannelNamer`, so they are interchangeable behind one Echo client. The default namer gives:
 
-- channel events → `chatom.channel.{channelId}` (private)
-- user events → `chatom.user.{userId}` (private)
-- presence (typing and online state) → `chatom.channel.{channelId}` (presence)
+- channel events → `chatom.channel.{channelId}` in the default space, `chatom.space.{space}.channel.{channelId}` in any other (private)
+- user events → `chatom.user.{type}:{id}` (private)
+- presence (typing and online state) → the same name as the channel events (presence)
+
+Laravel matches a channel parameter as `[^.]+`, so a name segment outside `[A-Za-z0-9_:@-]` (a `.` or a non-ASCII character in an id) is written as `~` followed by its unpadded base64url bytes; uuid7, ulid and bigint ids and `type:id` stay as they are. The JS client's `channelName(channelId, space?)` and `userChannelName(actor)` build the same names. To name channels differently — for example to cooperate with a tenancy library that prefixes channels itself — bind your own `ChannelNamer` in a service provider and authorize the names it gives.
 
 With `echo`, the `Broadcast` facade adds the `private-`/`presence-` prefix for you. The `redis` driver writes the fully-prefixed name (`private-chatom.channel.{id}`, `presence-chatom.channel.{id}`) into the published channel itself.
 
@@ -269,7 +273,7 @@ Both viewer-scoped events fire only on a **real** transition (a cursor that actu
 :::
 
 ::: warning `/broadcasting/auth` is the host's concern
-chatom fans `viewer.*` out to the private `chatom.user.{userId}` channel but **does not** ship the channel authorization. The host app is responsible for authorizing `chatom.user.{id}` to the resolved chatom-actor whose canonical `type:id` reference equals `{id}` (typically one line in `routes/channels.php`). The broadcasting transport and its auth endpoint are transport-agnostic host concerns the package never owns.
+chatom fans `viewer.*` out to the private `chatom.user.{type}:{id}` channel but **does not** ship the channel authorization. The host app is responsible for authorizing `chatom.user.{id}` to the resolved chatom-actor whose canonical `type:id` reference equals `{id}` (typically one line in `routes/channels.php`). The broadcasting transport and its auth endpoint are transport-agnostic host concerns the package never owns.
 :::
 
 On the client, subscribe to the user channel to reconcile a badge or a poll bit across tabs:
@@ -353,7 +357,7 @@ window.Echo.join(`chatom.channel.${channelId}`)
 ```
 
 ::: tip You own channel authorization
-chatom is headless: it never registers the broadcast auth callbacks. Authorize `chatom.channel.{id}`, `chatom.user.{id}` and the presence channels in your own `routes/channels.php`, typically by checking that the authenticated user is an active member of the channel.
+chatom is headless: it never registers the broadcast auth callbacks. Authorize `chatom.channel.{id}`, `chatom.space.{space}.channel.{id}` (when you run more than the default space), `chatom.user.{id}` and the presence channels in your own `routes/channels.php`, typically by checking that the authenticated user is an active member of the channel in that space.
 :::
 
 ## Testing
