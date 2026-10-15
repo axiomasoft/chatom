@@ -27,6 +27,13 @@ abstract class PackageTestCase extends Orchestra
     /** Fingerprint of the schema this process migrated for RefreshDatabase suites. */
     private static ?string $migratedSchema = null;
 
+    /**
+     * The test migrated (or reused) the per-process schema on SQLite in memory. Testbench forgets that database after
+     * every test, so each RefreshDatabase test would rebuild the whole schema; keeping the connection gives SQLite the
+     * same build-once, transaction-per-test cycle as the server engines.
+     */
+    private bool $keepsInMemorySchema = false;
+
     protected function application(): Application
     {
         if ($this->app === null) {
@@ -149,7 +156,21 @@ abstract class PackageTestCase extends Orchestra
         }
 
         self::$migratedSchema = $fingerprint;
+        $this->keepsInMemorySchema = $this->usesSqliteInMemoryDatabaseConnection();
         load_migration_paths($this->application(), $directory);
+    }
+
+    /**
+     * RefreshDatabase already rolled the test back; the in-memory connection and its schema serve the next test, and
+     * migrateOncePerProcess() rebuilds it when the generated schema differs.
+     */
+    protected function tearDownInteractsWithMigrations(): void
+    {
+        if ($this->keepsInMemorySchema && $this->cachedTestMigratorProcessors === []) {
+            return;
+        }
+
+        parent::tearDownInteractsWithMigrations();
     }
 
     /**
