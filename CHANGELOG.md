@@ -321,6 +321,9 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
 
 ### Fixed
 
+- **core:** The `axiomasoft/chatom` archive no longer ships the modules' tests and JS sources (`modules/*/tests`,
+  `modules/*/js`), `vite.aliases.ts`, `infection.json5` or the BC-check config; every module's `src`, `config`,
+  `database`, `routes` and `resources` still ship.
 - **core:** `php artisan optimize` (and `chatom:optimize`) on a host whose config is already cached compiles the
   definitions cache in a fresh application, as `config:cache` and `route:cache` do: after a change of `chatom.modules`
   the cache was written for the previous config, never matched its fingerprint and was recompiled at every boot.

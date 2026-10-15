@@ -1,7 +1,7 @@
 {
-    "$comment": "Fragment merged into disposable Laravel consumers by scripts/test-consumer-install.sh; the modules ship inside axiomasoft/chatom and run only when chatom.modules lists them",
+    "$comment": "Profile of scripts/test-consumer-install.sh: the disposable Laravel consumer requires the packed axiomasoft/chatom archive no-dev and lists extra.chatom.modules in config/chatom.php (chatom.modules). Every module of the archive at once.",
     "require": {
-        "axiomasoft/chatom": "0.1.0"
+        "axiomasoft/chatom": "@release-version"
     },
     "extra": {
         "chatom": {
@@ -13,13 +13,5 @@
                 "chatom.webhooks"
             ]
         }
-    },
-    "repositories": [
-        {
-            "type": "artifact",
-            "url": "../../../var/consumer-artifacts"
-        }
-    ],
-    "minimum-stability": "stable",
-    "prefer-stable": true
+    }
 }

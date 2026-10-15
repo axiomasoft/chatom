@@ -24,6 +24,8 @@ foreach (glob($artifactsDir.'/*.zip') ?: [] as $zip) {
 $receipt = [
     'row_id' => $row['id'],
     'baseline' => $row['baseline'] ?? null,
+    'profile' => $row['profile'] ?? null,
+    'runtime' => $row['runtime'] ?? 'host',
     'expect' => $row['expect'],
     'status' => $status,
     'observed_at' => gmdate('c'),
@@ -43,6 +45,19 @@ if ($status === 'red') {
         'monorepo_pest' => trim((string) shell_exec('cd '.escapeshellarg(dirname(__DIR__)).' && composer show pestphp/pest 2>/dev/null | grep versions')),
     ];
 } else {
+    // What the packed install proved (scripts/test-consumer-install.sh): archive contents, install mode and the
+    // owners of optional dependencies, and the deterministic smoke lines of the profile.
+    $archiveCheck = $artifactsDir.'/archive-check.txt';
+    $runtime = $appDir.'/runtime.json';
+    $smoke = $appDir.'/smoke-uncached.txt';
+    $receipt['evidence'] = [
+        'archive_check' => is_file($archiveCheck) ? trim((string) file_get_contents($archiveCheck)) : null,
+        'runtime' => is_file($runtime) ? json_decode((string) file_get_contents($runtime), true, 512, JSON_THROW_ON_ERROR) : null,
+        'smoke' => is_file($smoke) ? array_values(array_filter(
+            explode("\n", (string) file_get_contents($smoke)),
+            static fn (string $line): bool => $line !== '' && ! str_starts_with($line, 'chatom-definitions-digest='),
+        )) : null,
+    ];
     $receipt['resolved'] = [
         'laravel/framework' => trim((string) shell_exec('cd '.escapeshellarg($appDir).' && composer show laravel/framework 2>/dev/null | grep versions')),
         'axiomasoft/chatom' => trim((string) shell_exec('cd '.escapeshellarg($appDir).' && composer show axiomasoft/chatom 2>/dev/null | grep versions')),

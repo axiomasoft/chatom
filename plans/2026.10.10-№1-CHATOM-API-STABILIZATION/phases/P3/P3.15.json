@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P3.15",
   "title": "Packed consumers: composer no-dev и npm tarball — core-only, каждый модуль, все; headless без UI/module imports (O3.5)",
-  "status": "todo",
+  "status": "in_progress",
   "summary": "`scripts/test-consumer-install.sh` собирает архивы `axiomasoft/chatom` (composer archive) и `@axiomasoft/chatom` (`pnpm pack`) и ставит их no-dev в одноразовые проекты профилей core-only, attachments, voice-message, poll, webhooks, forum, all-modules: install без optional extensions для core-only, boot, migrate, smoke операции профиля; npm consumers headless/vue/react/widget/forum/attachments импортируют только свои subpaths; headless граф без vue/react/echo/module.",
   "why": "O3.5 (блокирует P4 G9): in-repo тесты не видят то, что отсутствует в архиве (resources модулей, exports, CSS), и optional deps, нужные core. Риск: модуль в архиве без migrations/resources, core-only установка требует ext-curl/fileinfo, npm export указывает на несуществующий dist.",
   "scope": {
@@ -168,6 +168,14 @@
     "need": "none",
     "status": "not_needed"
   },
-  "result": null,
-  "updated_at": "2026-10-14T14:37:48Z"
+  "result": {
+    "started_at": "2026-10-15T16:32:00Z",
+    "executor": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "session": "c6ffc83a-81e8-4dd9-8f60-2345d940f02c"
+    }
+  },
+  "updated_at": "2026-10-15T16:32:00Z"
 }

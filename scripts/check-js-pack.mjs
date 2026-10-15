@@ -23,5 +23,14 @@ for (const manifestPath of globSync("packages/*/package.json").sort()) {
     return ![...packed].some((file) => pattern.test(file));
   });
   if (missing.length) throw new Error(`${manifest.name}: exports missing from the tarball: ${missing.join(", ")}`);
+  // A CSS or widget export is imported for its effect: a bundler that is told the file is side-effect free drops it.
+  const sideEffects = (Array.isArray(manifest.sideEffects) ? manifest.sideEffects : []).map((glob) => new RegExp(
+    `^${glob.replace(/^\.\//, "").split(/(\*\*\/|\*)/).map((part) => part === "**/" ? "(?:.*/)?" : part === "*" ? "[^/]*" : part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("")}$`,
+  ));
+  const effectful = exportTargets(manifest.exports).map((target) => target.replace(/^\.\//, "").replace(/\*/g, "x"))
+    .filter((path) => path.endsWith(".css") || path.startsWith("dist/widget/"))
+    .filter((path) => !path.endsWith(".d.ts"));
+  const dropped = manifest.sideEffects === true ? [] : effectful.filter((path) => !sideEffects.some((pattern) => pattern.test(path)));
+  if (dropped.length) throw new Error(`${manifest.name}: exports not covered by sideEffects: ${dropped.join(", ")}`);
   console.log(`${manifest.name}: npm pack --dry-run (${pack.files.length} files) OK`);
 }

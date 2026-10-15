@@ -234,15 +234,14 @@ jobs:
       matrix:
         row:
           - cell-php84-l13-sqlite-core
+          - cell-php84-l13-sqlite-core-minimal
           - cell-php84-l13-sqlite-acme-badge
           - cell-php84-l13-sqlite-full
           - cell-php84-l13-sqlite-forum
           - cell-php84-l13-sqlite-poll
           - cell-php84-l13-sqlite-voice
-          - cell-php84-l13-sqlite-batteries
-          - cell-php84-l13-sqlite-delivery
+          - cell-php84-l13-sqlite-webhooks
           - cell-php84-l13-sqlite-attachments
-          - cell-php84-l13-sqlite-forum-poll
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -272,6 +271,9 @@ jobs:
       matrix:
         include:
           - row: cell-php84-l12-sqlite-core
+            php: '8.4'
+            laravel: '12'
+          - row: cell-php84-l12-sqlite-full
             php: '8.4'
             laravel: '12'
     steps:
