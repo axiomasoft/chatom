@@ -2,47 +2,58 @@
 
 declare(strict_types=1);
 
+use Chatom\Tests\Arch\Support\OwnersCatalogue;
+use Chatom\Tests\Support\Bootstrap\ProviderLifecycleRules;
+
 /**
  * D8: Laravel processes `$bindings`/`$singletons` of a provider even when register() returns early, and boot() runs
  * for every registered provider. A module provider therefore declares neither property and gates both phases on the
  * answer of Plugins::module(); core never decides for a module. The one exception while inactive: a module that owns a
- * space of its own may name it (`offerInactiveSpace()`, D33) so its journal rows stay installed-inactive.
+ * space of its own may name it (`offerInactiveSpace()`, D33) so its journal rows stay installed-inactive. The rules are
+ * checked on the syntax tree (ProviderLifecycleRules); the providers are the ones the package ships for discovery
+ * whose namespace belongs to a module owner of the catalogue.
  */
-const MODULE_PROVIDERS = [
-    'attachments' => 'AttachmentsServiceProvider',
-    'voice-message' => 'VoiceMessageServiceProvider',
-    'poll' => 'PollServiceProvider',
-    'webhooks' => 'WebhooksServiceProvider',
-    'forum' => 'ForumServiceProvider',
-];
-
 const MODULE_IDS = ['chatom.attachments', 'chatom.voice-message', 'chatom.poll', 'chatom.webhooks', 'chatom.forum'];
 
-function moduleProviderSource(string $root, string $package, string $class): string
+/** @return array<string, string> provider class => source file */
+function moduleProviderSources(): array
 {
-    $base = in_array($package, ['attachments', 'poll', 'voice-message', 'webhooks', 'forum'], true) ? "{$root}/packages/core/modules/{$package}" : "{$root}/packages/{$package}";
+    $catalogue = OwnersCatalogue::repository();
+    $prefixes = [];
 
-    return (string) file_get_contents("{$base}/src/{$class}.php");
+    foreach ($catalogue->owners() as $owner) {
+        if (! in_array($owner, ['core', 'testkit'], true)) {
+            $prefixes = [...$prefixes, ...$catalogue->category($owner, 'namespaces')];
+        }
+    }
+    $sources = [];
+
+    foreach ($catalogue->providers() as $provider) {
+        foreach ($prefixes as $prefix) {
+            if (str_starts_with($provider, $prefix)) {
+                $sources[$provider] = (string) new ReflectionClass($provider)->getFileName();
+            }
+        }
+    }
+
+    return $sources;
 }
 
-test('a module provider declares no $bindings or $singletons property', function (): void {
-    $root = dirname(__DIR__, 2);
-
-    foreach (MODULE_PROVIDERS as $package => $class) {
-        expect(moduleProviderSource($root, $package, $class))->not->toMatch('/\$(bindings|singletons)\b\s*=/');
-    }
+test('every module ships one provider for discovery', function (): void {
+    expect(array_map(static fn (string $class): string => (new ReflectionClass($class))->getShortName(), array_keys(moduleProviderSources())))
+        ->toEqualCanonicalizing(['AttachmentsServiceProvider', 'ForumServiceProvider', 'PollServiceProvider', 'VoiceMessageServiceProvider', 'WebhooksServiceProvider']);
 });
 
-test('a module provider asks Plugins::module first in register() and guards boot() with the same answer', function (): void {
-    $root = dirname(__DIR__, 2);
+test('a module provider registers nothing before Plugins::module and nothing while inactive', function (): void {
+    $violations = [];
 
-    foreach (MODULE_PROVIDERS as $package => $class) {
-        $source = moduleProviderSource($root, $package, $class);
-
-        expect($source)->toMatch('/function register\(\): void\s*\{\s*\$this->active = Plugins::module\(\$this->app, \w+Plugin::class\);\s*if \(! \$this->active\) \{\s*(?:\$this->offerInactiveSpace\(\);\s*)?return;\s*\}/')
-            ->and($source)->toMatch('/function boot\(\): void\s*\{\s*if \(! \$this->active\) \{\s*return;\s*\}/')
-            ->and($source)->not->toContain('Plugins::add(');
+    foreach (moduleProviderSources() as $provider => $file) {
+        foreach (ProviderLifecycleRules::violations((string) file_get_contents($file)) as $violation) {
+            $violations[] = "{$provider}: {$violation}";
+        }
     }
+
+    expect($violations)->toBe([]);
 });
 
 test('the core provider never calls Plugins::module', function (): void {
@@ -68,16 +79,50 @@ test('core source names no module plugin id', function (): void {
     expect($found)->toBe([]);
 });
 
-test('negative control: a provider with a $bindings property or an unguarded boot() is caught', function (): void {
-    $bad = <<<'PHP'
-        final class BadServiceProvider extends ServiceProvider
+/** A provider that follows the rules; each negative control below breaks exactly one of them. */
+const MODULE_PROVIDER_GOOD = <<<'PHP'
+    <?php
+    final class GoodServiceProvider extends ServiceProvider
+    {
+        private bool $active = false;
+        public function register(): void
         {
-            public array $bindings = [];
-            public function register(): void { Plugins::add($this->app, BadPlugin::class); }
-            public function boot(): void { $this->loadMigrationsFrom(__DIR__); }
+            $this->active = Plugins::module($this->app, GoodPlugin::class);
+            if (! $this->active) {
+                $this->offerInactiveSpace();
+                return;
+            }
+            $this->app->bind(Service::class, Implementation::class);
         }
-        PHP;
+        public function boot(): void
+        {
+            if (! $this->active) {
+                return;
+            }
+            $this->loadMigrationsFrom(__DIR__);
+        }
+        private function offerInactiveSpace(): void {}
+    }
+    PHP;
 
-    expect($bad)->toMatch('/\$(bindings|singletons)\b\s*=/')
-        ->and($bad)->not->toMatch('/function boot\(\): void\s*\{\s*if \(! \$this->active\) \{/');
+test('the rules accept a provider that follows them', function (): void {
+    expect(ProviderLifecycleRules::violations(MODULE_PROVIDER_GOOD))->toBe([]);
 });
+
+test('negative control: each broken rule is caught', function (string $search, string $replace, string $violation): void {
+    $bad = str_replace($search, $replace, MODULE_PROVIDER_GOOD);
+
+    expect($bad)->not->toBe(MODULE_PROVIDER_GOOD)
+        ->and(ProviderLifecycleRules::violations($bad))->toContain($violation);
+})->with([
+    '$bindings property' => ['private bool $active = false;', 'private bool $active = false; public array $bindings = [];', 'declares $bindings'],
+    '$singletons property' => ['private bool $active = false;', 'private bool $active = false; public $singletons = [];', 'declares $singletons'],
+    'promoted $bindings' => ['private bool $active = false;', 'private bool $active = false; public function __construct($app, public array $bindings = []) { parent::__construct($app); }', 'promotes $bindings'],
+    'deferred provider' => ['extends ServiceProvider', 'extends ServiceProvider implements DeferrableProvider', 'is a deferred provider'],
+    'binding before the decision' => ['        $this->active = Plugins::module(', '        $this->app->bind(Early::class);'."\n".'        $this->active = Plugins::module(', 'register() does something before `$this->active = Plugins::module(...)`'],
+    'binding while inactive' => ['            $this->offerInactiveSpace();', '            $this->app->bind(Leak::class);', 'register() does not return right after `if (! $this->active)`'],
+    'missing register guard' => ["        if (! \$this->active) {\n            \$this->offerInactiveSpace();\n            return;\n        }\n", '', 'register() does not return right after `if (! $this->active)`'],
+    'unguarded boot' => ["        if (! \$this->active) {\n            return;\n        }\n        \$this->loadMigrationsFrom", '        $this->loadMigrationsFrom', 'boot() is not guarded by `if (! $this->active) { return; }`'],
+    'guard with else' => ["            return;\n        }\n        \$this->loadMigrationsFrom(__DIR__);", "            return;\n        } else {\n            \$this->loadMigrationsFrom(__DIR__);\n        }", 'boot() is not guarded by `if (! $this->active) { return; }`'],
+    'Plugins::add' => ['$this->app->bind(Service::class, Implementation::class);', 'Plugins::add($this->app, GoodPlugin::class);', 'calls Plugins::add()'],
+]);
