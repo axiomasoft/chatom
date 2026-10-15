@@ -33,10 +33,10 @@ There are exactly **five driver types**, each tied to one contract:
 | `broadcast`| `Chatom\Realtime\Contracts\BroadcastDriver`        | `chatom.drivers.broadcast` (`CHATOM_BROADCAST`)| `null`       | still `null`: set `echo` or `redis` explicitly (core adapter) |
 | `storage`  | `Chatom\Storage\Contracts\StorageDriver`          | `chatom.drivers.storage` (`CHATOM_STORAGE`)    | `null`       | `flysystem` (chatom-attachments) |
 | `push`     | `Chatom\Notifications\Contracts\PushDriver`        | `chatom.drivers.push` (`CHATOM_PUSH`)          | `null`       | — (no bundled push driver) |
-| `search`   | `Chatom\Messages\Contracts\SearchDriver`           | `chatom.drivers.search` (`CHATOM_SEARCH`)      | `null`       | `database` (core adapter) |
-| `presence` | `Chatom\Realtime\Contracts\PresenceStore`         | `chatom.drivers.presence` (`CHATOM_PRESENCE`)  | `array`      | `cache` (core adapter) |
+| `search`   | `Chatom\Messages\Contracts\SearchDriver`           | `chatom.drivers.search` (`CHATOM_SEARCH`)      | `null`       | still `null`: set `database` explicitly (core adapter) |
+| `presence` | `Chatom\Realtime\Contracts\PresenceStore`         | `chatom.drivers.presence` (`CHATOM_PRESENCE`)  | `array`      | still `array`: set `cache` or `redis` explicitly (core adapter) |
 
-The broadcasting, presence and search adapters ship inside `axiomasoft/chatom` and are always registered; a plugin may also register its driver as the default for its type. That default applies while the config value is still the core default, and an explicit config value always wins. Presence therefore resolves to `CachePresenceStore` and search to `DatabaseSearchDriver` out of the box, and storage to `FlysystemStorageDriver` once the attachments module is on, while broadcast stays on whatever `CHATOM_BROADCAST` says.
+The broadcasting, presence and search adapters ship inside `axiomasoft/chatom` and are always registered, but they never become the default: the host picks `echo`/`redis` (broadcast), `cache`/`redis` (presence) or `database` (search) by name, and the core fallbacks (`null`, `array`, `null`) stay until it does. A module plugin may register its driver as the default for its type (storage resolves to `FlysystemStorageDriver` once the attachments module is on); that default applies while the config value is still the core default, and an explicit config value always wins.
 
 You resolve a driver through the manager. Pass `null` (or omit the argument) to use the configured default; pass a name to force a specific driver:
 

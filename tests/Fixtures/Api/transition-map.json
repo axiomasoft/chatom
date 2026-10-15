@@ -950,7 +950,7 @@
             "package": "core",
             "key": "config:chatom.route.endpoints",
             "change": "added",
-            "to": "[\"presence\",\"typing\",\"search\"]",
+            "to": "[]",
             "basis": "upgrade-map#config-cli: presence/typing/search routes by chatom.route.endpoints (D8, P3.4)"
         },
         {

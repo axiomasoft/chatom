@@ -90,9 +90,11 @@ it('prefers an explicit name over the configured driver', function (): void {
     expect(app(ChatManager::class)->presenceStore('cache'))->toBeInstanceOf(CachePresenceStore::class);
 });
 
-it('uses the companion default while the host keeps the core fallback', function (): void {
+it('keeps the array store until the host names the cache driver', function (): void {
     ChatomConfig::set('chatom.drivers.presence', 'array');
+    expect(makeChatManager()->presenceStore())->not->toBeInstanceOf(CachePresenceStore::class);
 
+    ChatomConfig::set('chatom.drivers.presence', 'cache');
     expect(makeChatManager()->presenceStore())->toBeInstanceOf(CachePresenceStore::class);
 });
 

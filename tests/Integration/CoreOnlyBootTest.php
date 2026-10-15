@@ -19,6 +19,8 @@ class CoreOnlyBootTest extends TestCase
         parent::defineEnvironment($app);
         // The base harness exposes every optional endpoint group; the engine alone lists none.
         $app['config']->set('chatom.route.endpoints', []);
+        $app['config']->set('chatom.drivers.presence', 'array');
+        $app['config']->set('chatom.drivers.search', 'null');
     }
 
     public function test_engine_boots_without_companion_routes_or_real_drivers(): void

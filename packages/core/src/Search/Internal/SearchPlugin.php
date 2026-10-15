@@ -23,6 +23,6 @@ final class SearchPlugin implements Plugin
     public function register(PluginRegistrar $registrar): void
     {
         $registrar
-            ->driver(DriverKind::Search, 'database', DatabaseDriverFactory::class, default: true);
+            ->driver(DriverKind::Search, 'database', DatabaseDriverFactory::class);
     }
 }

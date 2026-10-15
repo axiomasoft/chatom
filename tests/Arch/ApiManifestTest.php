@@ -31,6 +31,10 @@ it('preserves declared self separately from an explicit class return across PHP 
 
 it('keeps every php-api.json manifest in sync with the code', function (): void {
     $root = dirname(__DIR__, 2);
+    // The harness switches the optional adapters on; the manifest records the shipped defaults (the routes stay booted).
+    $this->app['config']->set('chatom.route.endpoints', []);
+    $this->app['config']->set('chatom.drivers.presence', 'array');
+    $this->app['config']->set('chatom.drivers.search', 'null');
     $surface = ApiSurface::fromRoot($root);
     $manifests = (new ApiManifest($surface))->build(ApiManifestPlatform::collect($this->app, $root));
 

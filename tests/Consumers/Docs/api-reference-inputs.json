@@ -174,9 +174,6 @@
             "Chatom\\ChatomServiceProvider",
             "Chatom\\Attachments\\AttachmentsServiceProvider",
             "Chatom\\Webhooks\\WebhooksServiceProvider",
-            "Chatom\\Broadcasting\\BroadcastingServiceProvider",
-            "Chatom\\Presence\\PresenceServiceProvider",
-            "Chatom\\Search\\SearchServiceProvider",
             "Chatom\\Forum\\ForumServiceProvider",
             "Chatom\\Poll\\PollServiceProvider",
             "Chatom\\VoiceMessage\\VoiceMessageServiceProvider"

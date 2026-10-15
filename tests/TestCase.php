@@ -154,6 +154,9 @@ abstract class TestCase extends PackageTestCase
             $config->set('chatom.actors.providers', [TestActorProvider::class]);
             // The harness exposes every optional endpoint group (presence, typing, search).
             $config->set('chatom.route.endpoints', array_column(EndpointGroup::cases(), 'value'));
+            // ... and selects the shipped presence and search drivers, as a host that wants them does.
+            $config->set('chatom.drivers.presence', 'cache');
+            $config->set('chatom.drivers.search', 'database');
             $config->set('database.default', 'testing');
             $config->set('database.connections.testing', $this->databaseConnection());
 

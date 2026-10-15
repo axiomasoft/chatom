@@ -177,12 +177,9 @@
         ],
         "providers": [
             "Chatom\\Attachments\\AttachmentsServiceProvider",
-            "Chatom\\Broadcasting\\BroadcastingServiceProvider",
             "Chatom\\ChatomServiceProvider",
             "Chatom\\Forum\\ForumServiceProvider",
             "Chatom\\Poll\\PollServiceProvider",
-            "Chatom\\Presence\\PresenceServiceProvider",
-            "Chatom\\Search\\SearchServiceProvider",
             "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
             "Chatom\\Webhooks\\WebhooksServiceProvider"
         ]

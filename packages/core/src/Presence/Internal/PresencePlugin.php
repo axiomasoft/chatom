@@ -24,7 +24,7 @@ final class PresencePlugin implements Plugin
     public function register(PluginRegistrar $registrar): void
     {
         $registrar
-            ->driver(DriverKind::Presence, 'cache', CacheDriverFactory::class, default: true)
+            ->driver(DriverKind::Presence, 'cache', CacheDriverFactory::class)
             ->driver(DriverKind::Presence, 'redis', RedisDriverFactory::class);
     }
 }

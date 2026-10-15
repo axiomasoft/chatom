@@ -49,15 +49,18 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   `bootstrap/providers.php`; `ChatomServiceProvider` registers the echo and redis broadcast drivers, the cache and redis
   presence stores and the database search driver itself, and the host still picks one by name in `chatom.drivers.*`.
   `BroadcastingPlugin`, `PresencePlugin` and `SearchPlugin` moved to `Chatom\<Zone>\Internal\` and are no longer
-  public. The presence driver now defaults to `cache` and the search driver to `database` on every install (an
-  explicit `chatom.drivers.*` value still wins). `axiomasoft/chatom-full` no longer requires the three packages.
+  public. The adapters are never the default driver: a host that relied on the installed package to select
+  `cache` presence or `database` search now sets `CHATOM_PRESENCE=cache` and `CHATOM_SEARCH=database`
+  (`chatom.drivers.*`), otherwise presence stays `array` and search `null`. `axiomasoft/chatom-full` no longer requires
+  the three packages.
 - **core:** **Breaking (routes):** the presence heartbeat and online, typing and search routes (`chatom.presence.*`,
   `chatom.typing.*`, `chatom.channels.search`; URIs and names unchanged) are no longer registered by installing a
   package. List the groups you expose in the new `chatom.route.endpoints` (`presence`, `typing`, `search`; default
   none) and rebuild `route:cache`. An unknown group is a configuration error.
 - **core:** **Breaking (config):** `config/chatom-broadcasting.php` and its publish tag `chatom-broadcasting-config` are
   retired; the payload budget is `chatom.broadcasting.max_payload_bytes` (env `CHATOM_BROADCAST_MAX_PAYLOAD_BYTES`
-  unchanged). Clear a stale `config:cache` after upgrading. `illuminate/redis` is a `suggest` of the engine.
+  unchanged). A published `config/chatom-broadcasting.php` is no longer read and not reported: move its value into
+  `chatom.broadcasting.max_payload_bytes` (or the env variable), delete the file, then clear `config:cache`. `illuminate/redis` is a `suggest` of the engine.
 - **core, js:** `Chatom\Http\Enums\EndpointGroup` and `RouteSettings::$endpoints` added; the generated TypeScript wire
   types of the presence endpoints (`Online`, `PresenceHeartbeatInput`, `TypingStartInput`, `TypingStopInput`) are now
   part of `@axiomasoft/chatom`. The composed OpenAPI components of these endpoints are named `core__*`.

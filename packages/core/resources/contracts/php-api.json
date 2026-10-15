@@ -5586,11 +5586,7 @@
             "chatom.plugins.disabled": [],
             "chatom.presence.heartbeat_ttl": 30,
             "chatom.presence.typing_ttl": 5,
-            "chatom.route.endpoints": [
-                "presence",
-                "typing",
-                "search"
-            ],
+            "chatom.route.endpoints": [],
             "chatom.route.middleware": [
                 "api"
             ],
