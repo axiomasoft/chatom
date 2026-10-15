@@ -49,7 +49,12 @@ abstract class PackageTestCase extends Orchestra
     /** @param Application $app */
     protected function getPackageProviders($app): array
     {
-        return $this->chatomProviders();
+        $providers = $this->chatomProviders();
+        // Testbench asks for the providers right after the configuration loads and before it registers them; a module
+        // provider reads `chatom.modules` while registering, so the list is set here and not in defineEnvironment().
+        $app['config']->set('chatom.modules', $this->chatomModules($providers));
+
+        return $providers;
     }
 
     /**
@@ -81,20 +86,6 @@ abstract class PackageTestCase extends Orchestra
         }
 
         return $modules;
-    }
-
-    /**
-     * Providers register right after the configuration loads, before defineEnvironment(): a module provider reads
-     * `chatom.modules` while registering, so the list is set here.
-     *
-     * @param  Application  $app
-     */
-    protected function resolveApplicationConfiguration($app): void
-    {
-        parent::resolveApplicationConfiguration($app); // @phpstan-ignore method.internal (the hook Testbench documents for early configuration)
-        /** @var list<class-string> $providers */
-        $providers = $this->getPackageProviders($app);
-        $app['config']->set('chatom.modules', $this->chatomModules($providers));
     }
 
     /** @param Application $app */

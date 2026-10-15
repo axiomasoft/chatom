@@ -865,12 +865,6 @@
             "basis": "test-run-modes: keep the SQLite in-memory schema between RefreshDatabase tests"
         },
         {
-            "type": "Chatom\\Testkit\\PackageTestCase",
-            "member": "methods.resolveApplicationConfiguration",
-            "change": "added",
-            "basis": "D28 (D8 harness)"
-        },
-        {
             "type": "Chatom\\Testkit\\Scenarios\\AgentScenario",
             "member": "methods.a_text_mention_triggers_only_by_explicit_opt_in_and_only_as_a_whole_token",
             "change": "added",

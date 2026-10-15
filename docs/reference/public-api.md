@@ -5504,7 +5504,6 @@ Methods:
 - `protected defineDatabaseMigrations(): void`
 - `protected defineEnvironment($app): void`
 - `protected getPackageProviders($app): array`
-- `protected resolveApplicationConfiguration($app): void`
 - `static supportFile(string $file): string`
 - `protected tearDownInteractsWithMigrations(): void`
 
