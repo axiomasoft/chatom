@@ -7,7 +7,10 @@ namespace Chatom\Tests\Support\Bootstrap;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\BooleanNot;
+use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
@@ -17,6 +20,8 @@ use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\NodeFinder;
+use PhpParser\NodeTraverser;
+use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\ParserFactory;
 
 /**
@@ -24,10 +29,13 @@ use PhpParser\ParserFactory;
  * Laravel's `Application::register()` binds a provider's `$bindings`/`$singletons` even when `register()` returns
  * early, and calls `boot()` of every registered provider, so a module provider:
  *
- * - declares neither property (nor a promoted constructor parameter of that name) and no constructor of its own;
+ * - extends `ServiceProvider` itself and uses no trait (a trait or a parent could carry `$bindings`/`$singletons`, which
+ *   Laravel reads from the instance), declares neither property (nor a promoted constructor parameter of that name) and
+ *   no constructor of its own;
  * - is not deferred (a deferred provider registers when a service is asked for, past the activation decision);
- * - starts `register()` with `$this->active = Plugins::module($this->app, <Plugin>::class);` followed by
- *   `if (! $this->active) { [$this->offerInactiveSpace();] return; }` — nothing registers before the answer;
+ * - starts `register()` with `$this->active = Plugins::module($this->app, <Name>Plugin::class);` (its own plugin, in
+ *   `<Name>ServiceProvider`) followed by `if (! $this->active) { [$this->offerInactiveSpace();] return; }` — nothing
+ *   registers before the answer, and `offerInactiveSpace()` only reads and sets the offered-space list on the container;
  * - starts `boot()`, when it has one, with `if (! $this->active) { return; }`;
  * - never calls `Plugins::add()`.
  */
@@ -44,6 +52,7 @@ final class ProviderLifecycleRules
     public static function violations(string $source): array
     {
         $ast = (new ParserFactory)->createForHostVersion()->parse($source) ?? [];
+        $ast = (new NodeTraverser(new NameResolver))->traverse($ast);
         $finder = new NodeFinder;
         $class = $finder->findFirstInstanceOf($ast, Class_::class);
 
@@ -51,6 +60,14 @@ final class ProviderLifecycleRules
             return ['no class declared'];
         }
         $violations = [];
+
+        if ($class->extends?->getLast() !== 'ServiceProvider') {
+            $violations[] = 'does not extend ServiceProvider directly';
+        }
+
+        if ($class->getTraitUses() !== []) {
+            $violations[] = 'uses a trait';
+        }
 
         foreach ($class->getProperties() as $property) {
             foreach ($property->props as $prop) {
@@ -78,7 +95,7 @@ final class ProviderLifecycleRules
             }
         }
 
-        $violations = [...$violations, ...self::register($class->getMethod('register')), ...self::boot($class->getMethod('boot'))];
+        $violations = [...$violations, ...self::register($class, $class->getMethod('register')), ...self::boot($class->getMethod('boot')), ...self::offer($class->getMethod(self::INACTIVE_CALL))];
 
         foreach ($finder->findInstanceOf($class->stmts, StaticCall::class) as $call) {
             if (self::isStaticCall($call, 'Plugins', 'add')) {
@@ -90,7 +107,7 @@ final class ProviderLifecycleRules
     }
 
     /** @return list<string> */
-    private static function register(?ClassMethod $method): array
+    private static function register(Class_ $class, ?ClassMethod $method): array
     {
         $stmts = $method?->stmts ?? [];
 
@@ -103,13 +120,58 @@ final class ProviderLifecycleRules
             && self::isActiveFetch($first->expr->var)
             && $first->expr->expr instanceof StaticCall
             && self::isStaticCall($first->expr->expr, 'Plugins', 'module')
-            && count($first->expr->expr->args) === 2;
+            && self::isOwnPlugin($first->expr->expr, $class);
 
         if (! $decides) {
             return ['register() does something before `$this->active = Plugins::module(...)`'];
         }
 
         return self::isGuard($stmts[1], allowInactiveCall: true) ? [] : ['register() does not return right after `if (! $this->active)`'];
+    }
+
+    /** `Plugins::module($this->app, <Name>Plugin::class)` inside `<Name>ServiceProvider`: the answer is about the provider's own module. */
+    private static function isOwnPlugin(StaticCall $call, Class_ $class): bool
+    {
+        $app = $call->args[0]->value ?? null;
+        $plugin = $call->args[1]->value ?? null;
+
+        if (count($call->args) !== 2 || ! $app instanceof PropertyFetch || ! self::isThis($app->var)
+            || ! $app->name instanceof Identifier || $app->name->toString() !== 'app') {
+            return false;
+        }
+
+        return $plugin instanceof ClassConstFetch && $plugin->class instanceof Name
+            && $plugin->name instanceof Identifier && $plugin->name->toString() === 'class'
+            && $class->name !== null
+            && $class->name->toString() === substr($plugin->class->getLast(), 0, -strlen('Plugin')).'ServiceProvider'
+            && str_ends_with($plugin->class->getLast(), 'Plugin');
+    }
+
+    /** `offerInactiveSpace()` runs while the module is inactive: it may only read and set the container's offered-space list. @return list<string> */
+    private static function offer(?ClassMethod $method): array
+    {
+        if ($method === null) {
+            return [];
+        }
+        $finder = new NodeFinder;
+
+        foreach ($finder->find($method->stmts ?? [], static fn (Node $node): bool => $node instanceof MethodCall || $node instanceof StaticCall || $node instanceof FuncCall || $node instanceof New_) as $call) {
+            $allowed = ($call instanceof MethodCall && $call->var instanceof PropertyFetch && self::isThis($call->var->var)
+                    && $call->var->name instanceof Identifier && $call->var->name->toString() === 'app'
+                    && $call->name instanceof Identifier && in_array($call->name->toString(), ['bound', 'make', 'instance'], true))
+                || ($call instanceof FuncCall && $call->name instanceof Name && $call->name->toString() === 'is_array');
+
+            if (! $allowed) {
+                return [self::INACTIVE_CALL.'() does more than read and set the offered spaces'];
+            }
+        }
+
+        return [];
+    }
+
+    private static function isThis(Node $node): bool
+    {
+        return $node instanceof Variable && $node->name === 'this';
     }
 
     /** @return list<string> */

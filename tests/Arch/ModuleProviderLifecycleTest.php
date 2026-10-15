@@ -125,4 +125,17 @@ test('negative control: each broken rule is caught', function (string $search, s
     'unguarded boot' => ["        if (! \$this->active) {\n            return;\n        }\n        \$this->loadMigrationsFrom", '        $this->loadMigrationsFrom', 'boot() is not guarded by `if (! $this->active) { return; }`'],
     'guard with else' => ["            return;\n        }\n        \$this->loadMigrationsFrom(__DIR__);", "            return;\n        } else {\n            \$this->loadMigrationsFrom(__DIR__);\n        }", 'boot() is not guarded by `if (! $this->active) { return; }`'],
     'Plugins::add' => ['$this->app->bind(Service::class, Implementation::class);', 'Plugins::add($this->app, GoodPlugin::class);', 'calls Plugins::add()'],
+    'trait carrying $bindings' => ['private bool $active = false;', 'use HasBindings; private bool $active = false;', 'uses a trait'],
+    'parent carrying $singletons' => ['extends ServiceProvider', 'extends BaseModuleProvider', 'does not extend ServiceProvider directly'],
+    'binding in offerInactiveSpace' => ['private function offerInactiveSpace(): void {}', 'private function offerInactiveSpace(): void { $this->app->bind(Leak::class, Leak::class); }', 'offerInactiveSpace() does more than read and set the offered spaces'],
+    'hook in offerInactiveSpace' => ['private function offerInactiveSpace(): void {}', 'private function offerInactiveSpace(): void { $this->app->booting(static fn () => 1); }', 'offerInactiveSpace() does more than read and set the offered spaces'],
+    'decision about another module' => ['Plugins::module($this->app, GoodPlugin::class)', 'Plugins::module($this->app, OtherPlugin::class)', 'register() does something before `$this->active = Plugins::module(...)`'],
+    'decision with a side effect in the argument' => ['Plugins::module($this->app, GoodPlugin::class)', 'Plugins::module($this->leak(), GoodPlugin::class)', 'register() does something before `$this->active = Plugins::module(...)`'],
 ]);
+
+test('negative control: Plugins::add through an alias is caught', function (): void {
+    $bad = str_replace('<?php', '<?php use Chatom\\Plugins\\Plugins as P;', MODULE_PROVIDER_GOOD);
+    $bad = str_replace('$this->app->bind(Service::class, Implementation::class);', 'P::add($this->app, GoodPlugin::class);', $bad);
+
+    expect(ProviderLifecycleRules::violations($bad))->toContain('calls Plugins::add()');
+});
