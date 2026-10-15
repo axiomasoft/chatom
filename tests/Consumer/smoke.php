@@ -224,6 +224,8 @@ try {
     // Operations: a smoke actor type and null realtime transports (G1: no broadcaster is required).
     ChatomConfig::set('chatom.actors.providers', [SmokeActors::class]);
     ChatomConfig::set('chatom.drivers.broadcast', 'null');
+    // The skeleton's .env queues on the database; the smoke runs relayed jobs (webhook delivery) in this process.
+    $app->make('config')->set('queue.default', 'sync');
     $actor = new SmokeActor('owner');
 
     if (in_array('chatom.voice-message', $modules, true)) {
