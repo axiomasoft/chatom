@@ -52,7 +52,8 @@
             "Chatom\\Attachments\\": "modules/attachments/src/",
             "Chatom\\Poll\\": "modules/poll/src/",
             "Chatom\\VoiceMessage\\": "modules/voice-message/src/",
-            "Chatom\\Webhooks\\": "modules/webhooks/src/"
+            "Chatom\\Webhooks\\": "modules/webhooks/src/",
+            "Chatom\\Forum\\": "modules/forum/src/"
         }
     },
     "suggest": {
@@ -70,7 +71,8 @@
                 "Chatom\\Attachments\\AttachmentsServiceProvider",
                 "Chatom\\Poll\\PollServiceProvider",
                 "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
-                "Chatom\\Webhooks\\WebhooksServiceProvider"
+                "Chatom\\Webhooks\\WebhooksServiceProvider",
+                "Chatom\\Forum\\ForumServiceProvider"
             ]
         },
         "chatom": {
@@ -310,11 +312,11 @@
                         "Chatom\\Forum\\"
                     ],
                     "paths": [
-                        "packages/forum/src",
-                        "packages/forum/resources",
-                        "packages/forum/config",
-                        "packages/forum/routes",
-                        "packages/forum/docs",
+                        "packages/core/modules/forum/src",
+                        "packages/core/modules/forum/resources",
+                        "packages/core/modules/forum/config",
+                        "packages/core/modules/forum/routes",
+                        "packages/core/modules/forum/docs",
                         "packages/forum/js"
                     ],
                     "tables": [
@@ -364,12 +366,14 @@
             "Chatom\\Poll\\Tests\\": "modules/poll/tests/",
             "Chatom\\VoiceMessage\\Tests\\": "modules/voice-message/tests/",
             "Chatom\\Attachments\\Tests\\": "modules/attachments/tests/",
-            "Chatom\\Webhooks\\Tests\\": "modules/webhooks/tests/"
+            "Chatom\\Webhooks\\Tests\\": "modules/webhooks/tests/",
+            "Chatom\\Forum\\Tests\\": "modules/forum/tests/"
         },
         "classmap": [
             "tests/Fixtures/",
             "modules/attachments/tests/Fixtures/",
-            "modules/webhooks/tests/Fixtures/"
+            "modules/webhooks/tests/Fixtures/",
+            "modules/forum/tests/Fixtures/"
         ]
     },
     "repositories": [
@@ -381,7 +385,6 @@
                 "versions": {
                     "axiomasoft/chatom": "1.0.0-rc.1",
                     "axiomasoft/chatom-full": "1.0.0-rc.1",
-                    "axiomasoft/chatom-forum": "1.0.0-rc.1",
                     "axiomasoft/chatom-testkit": "1.0.0-rc.1"
                 }
             }

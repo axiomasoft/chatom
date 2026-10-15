@@ -1,0 +1,28 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:check-evidence:v1",
+  "evidence_id": "PLAN4.P3.9-V5",
+  "check_id": "V5",
+  "subject": "PLAN4.P3.9",
+  "procedure": {
+    "cmd": "scripts/t sqlite packages/core/modules/forum/tests",
+    "cwd": "."
+  },
+  "candidate": {
+    "head": "fc0fb49f5d14b82c5a3208323c4ee41f48f30696"
+  },
+  "exit": 0,
+  "log": {
+    "path": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.9/V5.log",
+    "sha256": "3222a36479e7d809f59f252cc2ea1f95bb6484cb4f3ae0f5a47d2ed341c611fa"
+  },
+  "started_at": "2026-10-15T11:59:27Z",
+  "finished_at": "2026-10-15T11:59:27Z",
+  "producer": {
+    "kind": "executor",
+    "actor": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "effort": "high"
+    }
+  }
+}

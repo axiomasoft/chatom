@@ -537,7 +537,7 @@ jobs:
           CHATOM_TEST_FORUM_DATABASE: chatom_forum_test
         run: |
           DB_DATABASE="$CHATOM_TEST_FORUM_DATABASE" php scripts/db-preflight.php
-          composer --working-dir=packages/forum test -- tests/Feature/ForumNamedPostgresTest.php
+          composer --working-dir=packages/core test -- modules/forum/tests/Feature/ForumNamedPostgresTest.php
 
       # Repeat the two-session race harness on the same Postgres service.
       - name: Re-run concurrency harness (repeatability)

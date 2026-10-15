@@ -62,7 +62,6 @@ build_artifacts() {
   mkdir -p "$ARTIFACTS"
   stage_package_archive "${ROOT}/packages/core" "axiomasoft-chatom"
   stage_package_archive "${ROOT}/packages/full" "axiomasoft-chatom-full"
-  stage_package_archive "${ROOT}/packages/forum" "axiomasoft-chatom-forum"
   php -r '
     foreach (glob($argv[1]."/*.zip") as $file) {
       echo basename($file), " ", hash_file("sha256", $file), "\n";
@@ -76,9 +75,9 @@ profile_requirements() {
     batteries) echo "axiomasoft/chatom-full" ;;
     webhooks) echo "axiomasoft/chatom" ;;
     attachments) echo "axiomasoft/chatom" ;;
-    forum-poll) echo "axiomasoft/chatom axiomasoft/chatom-forum" ;;
-    full-stack) echo "axiomasoft/chatom axiomasoft/chatom-forum" ;;
-    forum) echo "axiomasoft/chatom axiomasoft/chatom-forum" ;;
+    forum-poll) echo "axiomasoft/chatom" ;;
+    full-stack) echo "axiomasoft/chatom" ;;
+    forum) echo "axiomasoft/chatom" ;;
     poll) echo "axiomasoft/chatom" ;;
     voice-message) echo "axiomasoft/chatom" ;;
     acme-badge) echo "acme/chatom-badge" ;;

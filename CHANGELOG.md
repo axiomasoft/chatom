@@ -82,6 +82,12 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   `axiomasoft/chatom-webhooks` from `composer.json`; the module stays inactive until `chatom.webhooks` is listed in
   `chatom.modules`, and it needs the `ext-curl` suggestion of the engine. `axiomasoft/chatom-full` now installs the engine
   alone.
+- **core, forum:** **Breaking (packaging):** `axiomasoft/chatom-forum` is removed; its code lives in
+  `axiomasoft/chatom` (`Chatom\Forum\*`, plugin id `chatom.forum`, the `forum_*` tables of its own space, config
+  `chatom-forum` and its publish tag `chatom-forum-config`, the 18 `chatom.forum.*` routes, the command
+  `chatom:forum:rerank` and `ForumServiceProvider` unchanged). Remove `axiomasoft/chatom-forum` from `composer.json`;
+  the module stays inactive until `chatom.forum` is listed in `chatom.modules` next to `chatom.attachments`. The npm
+  package `@axiomasoft/chatom-forum` is unchanged.
 - **core:** **Breaking (config):** `config/chatom-broadcasting.php` and its publish tag `chatom-broadcasting-config` are
   retired; the payload budget is `chatom.broadcasting.max_payload_bytes` (env `CHATOM_BROADCAST_MAX_PAYLOAD_BYTES`
   unchanged). A published `config/chatom-broadcasting.php` is no longer read and not reported: move its value into

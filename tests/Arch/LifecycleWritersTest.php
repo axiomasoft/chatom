@@ -14,7 +14,7 @@ use PhpParser\ParserFactory;
  */
 const LIFECYCLE_WRITERS = [
     // schema/projection repair — the projection owner rebuilds its own rows
-    'forum/src/Internal/Repair/ForumRankRebuilder.php',
+    'core/modules/forum/src/Internal/Repair/ForumRankRebuilder.php',
     'core/modules/poll/src/Internal/Repair/PollTallyRebuilder.php',
     // Persist-stage extension writers inside the operation transaction
     'core/src/Documents/Internal/Services/ExtensionChildWriter.php',

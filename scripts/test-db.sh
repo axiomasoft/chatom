@@ -10,7 +10,7 @@
 #                 writes the PHPUnit event log (`--log-events-text`), which ParaTest does not support.
 #   Output ends with the ten slowest test files from the JUnit log, `<engine>-junit.xml`.
 #   PHP_IMAGE_RUN PHP84 (default) or PHP85.
-#   TEST_DB_DIR   directory to run Pest in, relative to the repository (default `.`); `packages/forum` runs that package's
+#   TEST_DB_DIR   directory to run Pest in, relative to the repository (default `.`); `packages/testkit` runs that package's
 #                 own suite against the database, with its own vendor/.
 #   DB_KEEP       1 reuses long-lived containers instead of starting and removing them (see scripts/db-test-env.sh).
 #   Prefer `scripts/t <engine> ...`, which sets these.

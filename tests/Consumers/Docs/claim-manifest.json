@@ -115,7 +115,7 @@
             "kinds": [
                 "install"
             ],
-            "notes": "Composer name axiomasoft/chatom-forum is current."
+            "notes": "The forum is a module of axiomasoft/chatom; the page has no installable package."
         },
         {
             "path": "docs/packages/poll/index.md",
@@ -180,20 +180,6 @@
                 "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-batteries.json"
             },
             "fixture": "tests/Consumers/Docs/fixtures/current/full-require.md",
-            "assertion": "composer-package-name",
-            "symbols": []
-        },
-        {
-            "id": "INST-FORUM-REQUIRE",
-            "class": "current",
-            "kind": "install",
-            "page": "docs/packages/forum/index.md",
-            "artifact": {
-                "package": "axiomasoft/chatom-forum",
-                "archive": "axiomasoft-chatom-forum-1.0.0-rc.1.zip",
-                "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-forum.json"
-            },
-            "fixture": "tests/Consumers/Docs/fixtures/current/forum-require.md",
             "assertion": "composer-package-name",
             "symbols": []
         },

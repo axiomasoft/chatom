@@ -5,7 +5,7 @@ description: Add a feature package to a chatom installation, see how its plugin 
 
 # Getting started with plugins
 
-<!-- source: packages/core/config/chatom.php, packages/poll/src/PollPlugin.php, packages/poll/src/PollServiceProvider.php, packages/forum/src/ForumPlugin.php, packages/core/src/Operations/Internal/Console/PipelinesCommand.php -->
+<!-- source: packages/core/config/chatom.php, packages/poll/src/PollPlugin.php, packages/poll/src/PollServiceProvider.php, packages/core/modules/forum/src/ForumPlugin.php, packages/core/src/Operations/Internal/Console/PipelinesCommand.php -->
 
 Everything beyond the core in chatom is a **plugin**: a class that declares what a package adds — schema, document nodes, pipeline stages, operations, drivers. Each feature package ships exactly one. This tutorial installs a feature package, shows how to confirm it is active and how to switch it off. Writing a plugin of your own is covered in [Writing a plugin](/advanced/plugins).
 
@@ -28,7 +28,7 @@ The other feature packages work the same way:
 | Package | Plugin id | Adds |
 | --- | --- | --- |
 | `axiomasoft/chatom` (attachments module) | `chatom.attachments` | Uploads and attachment validation. |
-| `axiomasoft/chatom-forum` | `chatom.forum` | Forum topics, voting and ranking. Requires attachments. |
+| `axiomasoft/chatom` (forum module) | `chatom.forum` | Forum topics, voting and ranking. Requires attachments. |
 | `axiomasoft/chatom` (poll module) | `chatom.poll` | The poll node. |
 | `axiomasoft/chatom` (voice-message module) | `chatom.voice-message` | Voice-message node. Requires attachments. |
 | `axiomasoft/chatom` (webhooks module) | `chatom.webhooks` | Outgoing webhooks. |

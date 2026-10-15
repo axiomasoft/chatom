@@ -35,6 +35,7 @@ test('L2: engine composer.json does not require a companion', function (): void 
 test('companions require the engine and no other companion', function (): void {
     $repo = p09ArchitectureRepo();
     $edges = [
+        'core' => [],
         'forum' => ['axiomasoft/chatom'],
         'poll' => ['axiomasoft/chatom'],
         'voice-message' => ['axiomasoft/chatom'],
@@ -88,7 +89,7 @@ test('L3 mutation: injected internal-core import is detected, then companions st
     $coreSrc = p09ArchitectureCoreSrc();
 
     expect(ArchitectureGateScanner::internalCoreImports(p09ArchitectureFixtures().'/internal-core', $coreSrc))->not->toBe([])
-        ->and(ArchitectureGateScanner::internalCoreImports(p09ArchitectureRepo().'/packages/forum/src', $coreSrc))->toBe([]);
+        ->and(ArchitectureGateScanner::internalCoreImports(p09ArchitectureRepo().'/packages/core/modules/forum/src', $coreSrc))->toBe([]);
 });
 
 test('L4: core does not write companion-owned tables', function (): void {

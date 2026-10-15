@@ -15,7 +15,7 @@ composer require axiomasoft/chatom-full
 | --- | --- |
 | `axiomasoft/chatom` | The engine: spaces, channels, members, messages, reactions, pins, mentions, the transactional outbox, and the [realtime broadcasting](/packages/core/broadcasting), [presence](/packages/core/presence) and [search](/packages/core/search) adapters. |
 
-The bundle requires the engine at the same version. [Attachments](/packages/attachments/), [webhook delivery](/packages/webhooks/), poll and voice-message are modules of the engine; forum and testkit are separate installs; see [Forum](/packages/forum/), [Polls](/packages/poll/), [Voice messages](/packages/voice-message/) and [Testkit](/packages/testkit/).
+The bundle requires the engine at the same version. [Attachments](/packages/attachments/), [webhook delivery](/packages/webhooks/), poll, forum and voice-message are modules of the engine; testkit is a separate install; see [Forum](/packages/forum/), [Polls](/packages/poll/), [Voice messages](/packages/voice-message/) and [Testkit](/packages/testkit/).
 
 After installing, provision every package's tables with `php artisan chatom:schema:sync` and `php artisan migrate`; see [Installation](/getting-started/installation) for the package split.
 

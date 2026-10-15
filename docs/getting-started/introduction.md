@@ -47,7 +47,6 @@ The core is `axiomasoft/chatom`. Feature packages depend on the core and never o
 | --- | --- |
 | `axiomasoft/chatom` | The domain, REST API, pipelines, outbox, diagnostics, TypeScript client, and the [realtime events](/packages/core/broadcasting), [typing and online presence](/packages/core/presence) and [message search](/packages/core/search) adapters |
 | `axiomasoft/chatom-full` | A metapackage of the engine |
-| `axiomasoft/chatom-forum` | [Forum topics, voting and ranking](/packages/forum/) |
 | `axiomasoft/chatom-poll` | [Polls](/packages/poll/) |
 | `axiomasoft/chatom-voice-message` | [Voice messages](/packages/voice-message/) |
 | `axiomasoft/chatom-testkit` | [Test helpers](/advanced/testing-plugins) for plugin authors (dev only) |

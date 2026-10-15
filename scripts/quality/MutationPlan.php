@@ -73,7 +73,7 @@ final class MutationPlan
         return $packages;
     }
 
-    /** The directory of a mutation unit, relative to the repository root (`packages/forum`, `packages/core/modules/poll`). */
+    /** The directory of a mutation unit, relative to the repository root (`packages/testkit`, `packages/core/modules/poll`). */
     public function unitDirectory(string $unit): string
     {
         $source = OwnersCatalogue::fromRoot($this->root)->sourceRoots()[$unit] ?? $this->root.'/packages/'.$unit.'/src';

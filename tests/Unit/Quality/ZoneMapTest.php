@@ -83,7 +83,7 @@ it('reads the real map', function (): void {
     expect($map->zones)->toHaveKeys(['core', 'testkit', 'forum', 'integration', 'security', 'arch'])
         ->and($map->zoneOfTest('tests/Integration/Security/SecretNoLeakTest.php'))->toBe('security')
         ->and($map->zoneOfTest('tests/Integration/PollVoteRoundTripTest.php'))->toBe('integration')
-        ->and($map->zoneOfSource('packages/forum/src/ForumServiceProvider.php'))->toBe('forum');
+        ->and($map->zoneOfSource('packages/core/modules/forum/src/ForumServiceProvider.php'))->toBe('forum');
 });
 
 /** @param list<string> $arguments */

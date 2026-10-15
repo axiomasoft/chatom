@@ -555,7 +555,7 @@ Refresh the acting actor's online TTL (refreshed every `chatom.presence.heartbea
 
 ## Forum package endpoints {#forum-package-endpoints}
 
-The optional [`axiomasoft/chatom-forum`](/packages/forum/) package mounts a Q&A surface under the **same** prefix, base middleware and `chatom.user` resolver as core, with the route-name prefix `chatom.forum.`. Full request/response shapes and semantics live on the [Forum feature page](/packages/forum/); the surface at a glance:
+The optional [forum module](/packages/forum/) mounts a Q&A surface under the **same** prefix, base middleware and `chatom.user` resolver as core, with the route-name prefix `chatom.forum.`. Full request/response shapes and semantics live on the [Forum feature page](/packages/forum/); the surface at a glance:
 
 | Method / path | Route name | Auth |
 | --- | --- | --- |

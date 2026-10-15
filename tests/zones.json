@@ -53,10 +53,11 @@
         },
         "forum": {
             "src": [
+                "packages/core/modules/forum",
                 "packages/forum"
             ],
             "tests": [
-                "packages/forum/tests"
+                "packages/core/modules/forum/tests"
             ],
             "uses": [
                 "core",
@@ -329,7 +330,7 @@
         "packages/core/tests",
         "packages/testkit/tests",
         "packages/core/modules/attachments/tests",
-        "packages/forum/tests",
+        "packages/core/modules/forum/tests",
         "packages/core/modules/poll/tests",
         "packages/core/modules/voice-message/tests",
         "packages/core/modules/webhooks/tests"

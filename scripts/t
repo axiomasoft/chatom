@@ -20,7 +20,7 @@
 #               subject by name). It cannot see what else a change reaches.
 #
 # Everything else is Pest: a path (`tests/Integration/Security`), `--filter=Name`, `--group=name`, `--testsuite=Unit`.
-# A package suite: `scripts/t sqlite packages/forum/tests`; a module inside core: `scripts/t sqlite
+# A package suite: `scripts/t sqlite packages/core/modules/forum/tests`; a module inside core: `scripts/t sqlite
 # packages/core/modules/<module>/tests` (root vendor) or `-p core`. Logs of DB runs go to var/quality/test-db (TEST_LOG_DIR).
 #
 # A shortened run never replaces the full run (`scripts/t all`, no path) as evidence for a plan.

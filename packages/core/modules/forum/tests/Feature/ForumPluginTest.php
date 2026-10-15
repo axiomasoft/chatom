@@ -48,7 +48,7 @@ it('registers the forum plugin and compiles every contribution into the graph', 
         ->and($graph->rebuilders)->toContain(ForumVoteRebuilder::class, ForumRankRebuilder::class, ForumSearchRebuilder::class)
         ->and($graph->commands)->toContain(RerankTopicsCommand::class)
         ->and($graph->healthChecks)->toContain(ForumContextHealthCheck::class)
-        ->and(array_filter($graph->routes, static fn (string $file): bool => str_ends_with($file, 'packages/forum/src/../routes/api.php') || str_ends_with($file, '/forum/src/../routes/api.php')))->toHaveCount(1)
+        ->and(array_filter($graph->routes, static fn (string $file): bool => str_ends_with($file, 'packages/core/modules/forum/src/../routes/api.php') || str_ends_with($file, '/forum/src/../routes/api.php')))->toHaveCount(1)
         ->and($graph->stageOwners['forum.content-limits'])->toBe(ForumPlugin::ID)
         ->and($graph->stageOwners['forum.mark-rerank'])->toBe(ForumPlugin::ID)
         ->and($graph->stageOwners['forum.project-search'])->toBe(ForumPlugin::ID);

@@ -15,13 +15,13 @@ The monorepo contains ten PHP source packages and one Composer metapackage. Its 
 | `packages/core` | `axiomasoft/chatom` | `Chatom\` (the broadcasting, presence and search adapters live in `src/Broadcasting`, `src/Presence`, `src/Search`) | — |
 | `packages/core/modules/attachments` | `axiomasoft/chatom` (module `chatom.attachments`) | `Chatom\Attachments\` | `axiomasoft/chatom` |
 | `packages/core/modules/webhooks` | `axiomasoft/chatom` (module `chatom.webhooks`) | `Chatom\Webhooks\` | `axiomasoft/chatom` |
-| `packages/forum` | `axiomasoft/chatom-forum` | `Chatom\Forum\` | `axiomasoft/chatom` |
+| `packages/core/modules/forum` | `axiomasoft/chatom` (module `chatom.forum`) | `Chatom\Forum\` | `axiomasoft/chatom` |
 | `packages/core/modules/poll` | `axiomasoft/chatom` (module `chatom.poll`) | `Chatom\Poll\` | `axiomasoft/chatom` |
 | `packages/core/modules/voice-message` | `axiomasoft/chatom` (module `chatom.voice-message`) | `Chatom\VoiceMessage\` | `axiomasoft/chatom` |
 | `packages/testkit` | `axiomasoft/chatom-testkit` | `Chatom\Testkit\` | `axiomasoft/chatom` |
 | `packages/full` | `axiomasoft/chatom-full` | `—` | `axiomasoft/chatom` |
 
-`axiomasoft/chatom` is the engine. `axiomasoft/chatom-full` has type `metapackage`, no source or autoloader, and installs only the engine; attachments, webhooks, poll and voice-message are its modules. Broadcasting, presence and search are part of the engine package; forum and testkit are separate installs. The engine requires no companion package. Its other runtime requirements are PHP extensions, Laravel, Illuminate components, Carbon, Ramsey UUID and Symfony HttpFoundation, as declared in its manifest.
+`axiomasoft/chatom` is the engine. `axiomasoft/chatom-full` has type `metapackage`, no source or autoloader, and installs only the engine; attachments, webhooks, poll, forum and voice-message are its modules. Broadcasting, presence and search are part of the engine package; testkit is a separate install. The engine requires no companion package. Its other runtime requirements are PHP extensions, Laravel, Illuminate components, Carbon, Ramsey UUID and Symfony HttpFoundation, as declared in its manifest.
 
 ## Dependency graph
 
@@ -31,7 +31,7 @@ chatom-full  → chatom
 chatom (webhooks module)    → chatom
 chatom (poll module)    → chatom
 chatom (attachments module)    → chatom
-chatom-forum   → chatom
+chatom (forum module)   → chatom
 chatom (voice-message module)   → chatom
 chatom-testkit → chatom
 ```

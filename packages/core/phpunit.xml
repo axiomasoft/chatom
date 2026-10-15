@@ -8,9 +8,9 @@
         <testsuite name="Feature"><directory>tests/Feature</directory><directory>tests/Broadcasting/Feature</directory><directory>tests/Presence/Feature</directory><directory>tests/Search/Feature</directory><directory>tests/Endpoints</directory></testsuite>
         <testsuite name="Unit"><directory>tests/Unit</directory><directory>tests/Broadcasting/Unit</directory><directory>tests/Presence/Unit</directory></testsuite>
         <testsuite name="Contract"><directory>tests/Contract</directory><directory>tests/Broadcasting/Contract</directory><directory>tests/Presence/Contract</directory><directory>tests/Search/Contract</directory></testsuite>
-        <testsuite name="Modules"><directory>modules/attachments/tests</directory><directory>modules/poll/tests</directory><directory>modules/voice-message/tests</directory><directory>modules/webhooks/tests</directory></testsuite>
+        <testsuite name="Modules"><directory>modules/attachments/tests</directory><directory>modules/poll/tests</directory><directory>modules/voice-message/tests</directory><directory>modules/webhooks/tests</directory><directory>modules/forum/tests</directory></testsuite>
     </testsuites>
-    <source><include><directory>src</directory><directory>modules/attachments/src</directory><directory>modules/poll/src</directory><directory>modules/voice-message/src</directory><directory>modules/webhooks/src</directory></include></source>
+    <source><include><directory>src</directory><directory>modules/attachments/src</directory><directory>modules/poll/src</directory><directory>modules/voice-message/src</directory><directory>modules/webhooks/src</directory><directory>modules/forum/src</directory></include></source>
     <php>
         <env name="APP_ENV" value="testing" force="true"/>
         <env name="CHATOM_TEST_DESTRUCTIVE_OPT_IN" value="1" force="true"/>

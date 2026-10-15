@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P3.9",
   "title": "Relocation PHP-среза forum в packages/core/modules/forum (T09, O3.1, O3.2)",
-  "status": "todo",
+  "status": "done_with_deviations",
   "summary": "Весь PHP-срез forum (src, config, migrations, routes, resources/contracts, tests) лежит в `packages/core/modules/forum` с прежними FQCN, provider в `extra.laravel.providers` единого пакета, Composer-пакет `axiomasoft/chatom-forum` удалён; rehearsal owner forum и всех ранее перенесённых owners зелёный на sqlite/pgsql/mysql без изменения снимка, TargetMapConformance/Classmap guards зелёные.",
   "why": "T09; O3.1 и O3.2 блокируют следующий модуль. Самый большой срез (174 src, 40 тестов, 18 routes, 15 таблиц своей space, ForumSpaceProvider, rerank команда). Риск: вторая копия FQCN через старый vendor/path repo (p3-relocation#invariants R4), потеря resource root (R3), повторный migrate (R6).",
   "scope": {
@@ -273,6 +273,101 @@
     "need": "none",
     "status": "not_needed"
   },
-  "result": null,
-  "updated_at": "2026-10-14T14:37:32Z"
+  "result": {
+    "started_at": "2026-10-15T11:39:20Z",
+    "finished_at": "2026-10-15T11:59:28Z",
+    "executor": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "session": "3ae0184e-e5bd-4935-8698-984e2d8aca2b"
+    },
+    "notes": "forum PHP slice moved to packages/core/modules/forum (FQCN kept), provider in core extra.laravel.providers, axiomasoft/chatom-forum removed. Green: rehearsal sqlite/pgsql/mysql, module tests 311, guards, composer test:*, pint, phpstan. Hard risk (public API manifest/config identity): task:review recommended. Untracked packages/forum/{vendor,composer.lock,.phpunit.cache,var} left (rm blocked by hook).",
+    "deviations": [
+      "V6 red: 2 webhooks tests need standard-webhooks absent from packages/core/vendor (P3.8 leftover; composer update in packages/core unresolvable, testkit dev-main); forum suite green in that run",
+      "Docs source kept in packages/core/modules/forum/docs (precedent P3.8), not docs/modules/forum"
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-15T11:59:28Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.9/V1.json"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-15T11:59:28Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.9/V2.json"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-15T11:59:28Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.9/V3.json"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-15T11:59:28Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.9/V4.json"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-15T11:59:28Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.9/V5.json"
+      },
+      {
+        "id": "V6",
+        "exit": 2,
+        "at": "2026-10-15T11:59:28Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.9/V6.json"
+      },
+      {
+        "id": "V7",
+        "exit": 0,
+        "at": "2026-10-15T11:59:28Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.9/V7.json"
+      },
+      {
+        "id": "V8",
+        "exit": 0,
+        "at": "2026-10-15T11:59:28Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.9/V8.json"
+      },
+      {
+        "id": "V9",
+        "exit": 0,
+        "at": "2026-10-15T11:59:28Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.9/V9.json"
+      },
+      {
+        "id": "V10",
+        "exit": 0,
+        "at": "2026-10-15T11:59:28Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.9/V10.json"
+      },
+      {
+        "id": "V11",
+        "exit": 0,
+        "at": "2026-10-15T11:59:28Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.9/V11.json"
+      }
+    ],
+    "evidence": [
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.9/V1.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.9/V2.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.9/V3.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.9/V4.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.9/V5.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.9/V6.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.9/V7.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.9/V8.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.9/V9.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.9/V10.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.9/V11.json"
+    ]
+  },
+  "updated_at": "2026-10-15T11:59:28Z"
 }

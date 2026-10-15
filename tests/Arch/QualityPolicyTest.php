@@ -144,7 +144,7 @@ test('final policy accepts an empty baseline', function (): void {
 });
 
 test('quality runner rejects unavailable packages before installation', function (): void {
-    $process = new Process(['bash', dirname(__DIR__, 2).'/scripts/test-quality-packages.sh', '--packages=forum,delivery']);
+    $process = new Process(['bash', dirname(__DIR__, 2).'/scripts/test-quality-packages.sh', '--packages=testkit,delivery']);
     $process->run();
     expect($process->getExitCode())->toBe(2)->and($process->getErrorOutput())->toContain('Unknown package: delivery')
         ->and($process->getOutput())->not->toContain('[packages]');

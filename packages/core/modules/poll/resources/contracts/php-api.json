@@ -104,6 +104,7 @@
         "providers": [
             "Chatom\\Attachments\\AttachmentsServiceProvider",
             "Chatom\\ChatomServiceProvider",
+            "Chatom\\Forum\\ForumServiceProvider",
             "Chatom\\Poll\\PollServiceProvider",
             "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
             "Chatom\\Webhooks\\WebhooksServiceProvider"

@@ -2,7 +2,6 @@
     "$comment": "Fragment merged into disposable Laravel consumers by scripts/test-consumer-install.sh",
     "require": {
         "axiomasoft/chatom": "0.1.0",
-        "axiomasoft/chatom-forum": "0.1.0",
         "axiomasoft/chatom-poll": "0.1.0",
         "axiomasoft/chatom-voice-message": "0.1.0"
     },

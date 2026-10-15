@@ -20,7 +20,7 @@ const MODULE_IDS = ['chatom.attachments', 'chatom.voice-message', 'chatom.poll',
 
 function moduleProviderSource(string $root, string $package, string $class): string
 {
-    $base = in_array($package, ['attachments', 'poll', 'voice-message', 'webhooks'], true) ? "{$root}/packages/core/modules/{$package}" : "{$root}/packages/{$package}";
+    $base = in_array($package, ['attachments', 'poll', 'voice-message', 'webhooks', 'forum'], true) ? "{$root}/packages/core/modules/{$package}" : "{$root}/packages/{$package}";
 
     return (string) file_get_contents("{$base}/src/{$class}.php");
 }

@@ -121,9 +121,14 @@
         }
     },
     "platform": {
-        "composer": "axiomasoft/chatom-forum",
+        "composer": "axiomasoft/chatom",
         "providers": [
-            "Chatom\\Forum\\ForumServiceProvider"
+            "Chatom\\Attachments\\AttachmentsServiceProvider",
+            "Chatom\\ChatomServiceProvider",
+            "Chatom\\Forum\\ForumServiceProvider",
+            "Chatom\\Poll\\PollServiceProvider",
+            "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
+            "Chatom\\Webhooks\\WebhooksServiceProvider"
         ],
         "config": {
             "chatom-forum.channel_type": "forum_topic",
