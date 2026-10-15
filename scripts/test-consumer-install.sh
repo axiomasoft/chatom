@@ -78,7 +78,9 @@ stage_package_archive() {
   local artifact_basename="$2"
   local staging
   staging="$(mktemp -d)"
-  (cd "$ROOT" && git ls-files -co --exclude-standard -- "${pkg_path#"$ROOT"/}") | sed "s|^${pkg_path#"$ROOT"/}/||" > "${staging}.files"
+  # A tracked file deleted in the working tree is still listed by git: stage what exists.
+  (cd "$ROOT" && git ls-files -co --exclude-standard -- "${pkg_path#"$ROOT"/}") | sed "s|^${pkg_path#"$ROOT"/}/||" \
+    | while IFS= read -r file; do if [[ -e "${pkg_path}/${file}" ]]; then printf '%s\n' "$file"; fi; done > "${staging}.files"
   rsync -a --files-from="${staging}.files" "$pkg_path/" "$staging/"
   php -r '
     $path = $argv[1];
@@ -334,6 +336,8 @@ stop_postgres() {
   if [[ -n "$PG_CONTAINER" ]]; then
     docker_cmd rm -f "$PG_CONTAINER" >/dev/null 2>&1 || true
     PG_CONTAINER=""
+    # The next pgsql row must start its own database, not inherit the address of this removed one.
+    unset DB_CONNECTION DB_HOST DB_PORT DB_DATABASE DB_USERNAME DB_PASSWORD
   fi
 }
 
