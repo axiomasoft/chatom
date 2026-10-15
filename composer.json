@@ -14,7 +14,6 @@
         "axiomasoft/chatom": "1.0.0-rc.1",
         "axiomasoft/chatom-full": "1.0.0-rc.1",
         "axiomasoft/chatom-attachments": "1.0.0-rc.1",
-        "axiomasoft/chatom-poll": "1.0.0-rc.1",
         "axiomasoft/chatom-forum": "1.0.0-rc.1",
         "axiomasoft/chatom-voice-message": "1.0.0-rc.1",
         "axiomasoft/chatom-webhooks": "1.0.0-rc.1"
@@ -42,6 +41,7 @@
     "autoload-dev": {
         "psr-4": {
             "Chatom\\Tests\\": "tests/",
+            "Chatom\\Poll\\Tests\\": "packages/core/modules/poll/tests/",
             "Chatom\\Bench\\": "bench/src/",
             "Acme\\EchoBot\\": "examples/echo-bot/src/",
             "Acme\\EchoBot\\Tests\\": "examples/echo-bot/tests/"
@@ -67,7 +67,6 @@
                     "axiomasoft/chatom-full": "1.0.0-rc.1",
                     "axiomasoft/chatom-attachments": "1.0.0-rc.1",
                     "axiomasoft/chatom-forum": "1.0.0-rc.1",
-                    "axiomasoft/chatom-poll": "1.0.0-rc.1",
                     "axiomasoft/chatom-voice-message": "1.0.0-rc.1",
                     "axiomasoft/chatom-webhooks": "1.0.0-rc.1",
                     "axiomasoft/chatom-testkit": "1.0.0-rc.1"

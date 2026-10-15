@@ -100,8 +100,9 @@
         }
     },
     "platform": {
-        "composer": "axiomasoft/chatom-poll",
+        "composer": "axiomasoft/chatom",
         "providers": [
+            "Chatom\\ChatomServiceProvider",
             "Chatom\\Poll\\PollServiceProvider"
         ]
     }

@@ -1113,6 +1113,27 @@
             "change": "changed",
             "to": "0",
             "basis": "upgrade-map#rest-events: redirects off by default (P1)"
+        },
+        {
+            "package": "poll",
+            "key": "composer",
+            "change": "changed",
+            "to": "\"axiomasoft\\/chatom\"",
+            "basis": "upgrade-map#config-cli: axiomasoft/chatom-poll retires into axiomasoft/chatom (P3.5, T09)"
+        },
+        {
+            "package": "poll",
+            "key": "providers",
+            "change": "changed",
+            "to": "[\"Chatom\\\\ChatomServiceProvider\",\"Chatom\\\\Poll\\\\PollServiceProvider\"]",
+            "basis": "target-structure#modules: PollServiceProvider is registered by the single package manifest (P3.5, D8)"
+        },
+        {
+            "package": "core",
+            "key": "providers",
+            "change": "changed",
+            "to": "[\"Chatom\\\\ChatomServiceProvider\",\"Chatom\\\\Poll\\\\PollServiceProvider\"]",
+            "basis": "target-structure#modules: PollServiceProvider joins extra.laravel.providers of axiomasoft/chatom (P3.5, D8)"
         }
     ],
     "surfaces": [

@@ -5546,7 +5546,8 @@
     "platform": {
         "composer": "axiomasoft/chatom",
         "providers": [
-            "Chatom\\ChatomServiceProvider"
+            "Chatom\\ChatomServiceProvider",
+            "Chatom\\Poll\\PollServiceProvider"
         ],
         "config": {
             "chatom.actors.providers": [

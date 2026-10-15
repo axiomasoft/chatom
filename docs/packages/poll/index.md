@@ -3,7 +3,7 @@ title: Polls
 description: The axiomasoft/chatom-poll package — an interactive poll extension node with a server-authoritative vote round-trip, live per-option tallies broadcast as extension.updated, and a per-viewer voted overlay carried in viewer_state, never in the shared data.
 outline: [2, 3]
 ---
-<!-- Generated from packages/poll/docs/index.md by scripts/docs/sync-package-docs.php. Edit the source. -->
+<!-- Generated from packages/core/modules/poll/docs/index.md by scripts/docs/sync-package-docs.php. Edit the source. -->
 
 # Polls
 

@@ -48,7 +48,8 @@
     },
     "autoload": {
         "psr-4": {
-            "Chatom\\": "src/"
+            "Chatom\\": "src/",
+            "Chatom\\Poll\\": "modules/poll/src/"
         }
     },
     "suggest": {
@@ -58,7 +59,8 @@
     "extra": {
         "laravel": {
             "providers": [
-                "Chatom\\ChatomServiceProvider"
+                "Chatom\\ChatomServiceProvider",
+                "Chatom\\Poll\\PollServiceProvider"
             ]
         },
         "chatom": {
@@ -232,10 +234,10 @@
                         "Chatom\\Poll\\"
                     ],
                     "paths": [
-                        "packages/poll/src",
-                        "packages/poll/resources",
-                        "packages/poll/database",
-                        "packages/poll/docs",
+                        "packages/core/modules/poll/src",
+                        "packages/core/modules/poll/resources",
+                        "packages/core/modules/poll/database",
+                        "packages/core/modules/poll/docs",
                         "packages/poll/js"
                     ],
                     "tables": [
@@ -347,7 +349,8 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Chatom\\Core\\Tests\\": "tests/"
+            "Chatom\\Core\\Tests\\": "tests/",
+            "Chatom\\Poll\\Tests\\": "modules/poll/tests/"
         },
         "classmap": [
             "tests/Fixtures/"
@@ -364,7 +367,6 @@
                     "axiomasoft/chatom-full": "1.0.0-rc.1",
                     "axiomasoft/chatom-attachments": "1.0.0-rc.1",
                     "axiomasoft/chatom-forum": "1.0.0-rc.1",
-                    "axiomasoft/chatom-poll": "1.0.0-rc.1",
                     "axiomasoft/chatom-voice-message": "1.0.0-rc.1",
                     "axiomasoft/chatom-webhooks": "1.0.0-rc.1",
                     "axiomasoft/chatom-testkit": "1.0.0-rc.1"

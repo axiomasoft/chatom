@@ -57,6 +57,10 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   `chatom.typing.*`, `chatom.channels.search`; URIs and names unchanged) are no longer registered by installing a
   package. List the groups you expose in the new `chatom.route.endpoints` (`presence`, `typing`, `search`; default
   none) and rebuild `route:cache`. An unknown group is a configuration error.
+- **core, poll:** **Breaking (packaging):** `axiomasoft/chatom-poll` is removed; its code lives in `axiomasoft/chatom`
+  (`Chatom\Poll\*`, plugin id `chatom.poll`, tables, migrations and `PollServiceProvider` unchanged). Remove
+  `axiomasoft/chatom-poll` from `composer.json`; the module stays inactive until `chatom.poll` is listed in
+  `chatom.modules`. The npm package `@axiomasoft/chatom-poll` is unchanged.
 - **core:** **Breaking (config):** `config/chatom-broadcasting.php` and its publish tag `chatom-broadcasting-config` are
   retired; the payload budget is `chatom.broadcasting.max_payload_bytes` (env `CHATOM_BROADCAST_MAX_PAYLOAD_BYTES`
   unchanged). A published `config/chatom-broadcasting.php` is no longer read and not reported: move its value into

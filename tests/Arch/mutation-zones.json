@@ -5142,74 +5142,74 @@
             "zone": "general"
         },
         {
-            "path": "packages/poll/src/Data/PollData.php",
+            "path": "packages/core/modules/poll/src/Data/PollData.php",
             "package": "poll",
             "zone": "general"
         },
         {
-            "path": "packages/poll/src/Data/PollOption.php",
+            "path": "packages/core/modules/poll/src/Data/PollOption.php",
             "package": "poll",
             "zone": "general"
         },
         {
-            "path": "packages/poll/src/Enums/PollProjection.php",
+            "path": "packages/core/modules/poll/src/Enums/PollProjection.php",
             "package": "poll",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "d539d23e6bcfd912417895e9fb72c211f4fc8fbe9a3812623b7f72bdb8818fb2"
         },
         {
-            "path": "packages/poll/src/Internal/Handlers/PollHandler.php",
+            "path": "packages/core/modules/poll/src/Internal/Handlers/PollHandler.php",
             "package": "poll",
             "zone": "general"
         },
         {
-            "path": "packages/poll/src/Internal/Models/PollVote.php",
+            "path": "packages/core/modules/poll/src/Internal/Models/PollVote.php",
             "package": "poll",
             "zone": "general"
         },
         {
-            "path": "packages/poll/src/Internal/PollCodec.php",
+            "path": "packages/core/modules/poll/src/Internal/PollCodec.php",
             "package": "poll",
             "zone": "general"
         },
         {
-            "path": "packages/poll/src/Internal/PollNode.php",
+            "path": "packages/core/modules/poll/src/Internal/PollNode.php",
             "package": "poll",
             "zone": "general"
         },
         {
-            "path": "packages/poll/src/Internal/Repair/PollTallyRebuilder.php",
+            "path": "packages/core/modules/poll/src/Internal/Repair/PollTallyRebuilder.php",
             "package": "poll",
             "zone": "consistency"
         },
         {
-            "path": "packages/poll/src/Internal/Schema/PollSchemaComponent.php",
+            "path": "packages/core/modules/poll/src/Internal/Schema/PollSchemaComponent.php",
             "package": "poll",
             "zone": "consistency"
         },
         {
-            "path": "packages/poll/src/Internal/Schema/Steps/V1/CreatePollVotes.php",
+            "path": "packages/core/modules/poll/src/Internal/Schema/Steps/V1/CreatePollVotes.php",
             "package": "poll",
             "zone": "consistency"
         },
         {
-            "path": "packages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php",
+            "path": "packages/core/modules/poll/src/Internal/Schema/Steps/V1/CreatePolls.php",
             "package": "poll",
             "zone": "consistency"
         },
         {
-            "path": "packages/poll/src/Models/Internal/PollExtension.php",
+            "path": "packages/core/modules/poll/src/Models/Internal/PollExtension.php",
             "package": "poll",
             "zone": "general"
         },
         {
-            "path": "packages/poll/src/PollPlugin.php",
+            "path": "packages/core/modules/poll/src/PollPlugin.php",
             "package": "poll",
             "zone": "general"
         },
         {
-            "path": "packages/poll/src/PollServiceProvider.php",
+            "path": "packages/core/modules/poll/src/PollServiceProvider.php",
             "package": "poll",
             "zone": "general"
         },

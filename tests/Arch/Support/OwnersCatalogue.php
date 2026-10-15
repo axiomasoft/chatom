@@ -37,7 +37,7 @@ final class OwnersCatalogue
 
     /**
      * @param  array<string, Declarations>  $owners  owner => category => entries
-     * @param  array<string, array{owner: string, dir: string}>  $units  unit => owner and absolute directory
+     * @param  array<string, array{owner: string, dir: string, dirs: array<string, true>}>  $units  unit => owner and absolute directory
      */
     private function __construct(public readonly string $root, private readonly array $owners, private readonly array $units) {}
 
@@ -103,7 +103,7 @@ final class OwnersCatalogue
         return $this->owners[$owner][$category] ?? throw new InvalidArgumentException("Unknown owner [{$owner}]");
     }
 
-    /** @return array<string, array{owner: string, dir: string}> unit => owner and absolute directory, sorted by unit */
+    /** @return array<string, array{owner: string, dir: string, dirs: array<string, true>}> unit => owner and absolute directory, sorted by unit */
     public function units(): array
     {
         return $this->units;
@@ -222,10 +222,12 @@ final class OwnersCatalogue
         $longest = -1;
 
         // packages/core holds the core unit and, after the moves, packages/core/modules/<m>: the longest directory wins.
-        foreach ($this->units as $unit => ['dir' => $dir]) {
-            if (($absolute === $dir || str_starts_with($absolute, $dir.'/')) && strlen($dir) > $longest) {
-                $found = $unit;
-                $longest = strlen($dir);
+        foreach ($this->units as $unit => ['dirs' => $dirs]) {
+            foreach (array_keys($dirs) as $dir) {
+                if (($absolute === $dir || str_starts_with($absolute, $dir.'/')) && strlen($dir) > $longest) {
+                    $found = $unit;
+                    $longest = strlen($dir);
+                }
             }
         }
 
@@ -292,7 +294,7 @@ final class OwnersCatalogue
 
     /**
      * @param  array<string, Declarations>  $owners
-     * @return array<string, array{owner: string, dir: string}>
+     * @return array<string, array{owner: string, dir: string, dirs: array<string, true>}>
      */
     private static function collectUnits(string $root, array $owners): array
     {
@@ -312,7 +314,9 @@ final class OwnersCatalogue
                 if (isset($units[$unit]) && $units[$unit]['owner'] !== $owner) {
                     throw new InvalidArgumentException("Unit [{$unit}] is declared by [{$units[$unit]['owner']}] and [{$owner}]");
                 }
-                $units[$unit] = ['owner' => $owner, 'dir' => $root.'/'.dirname($path)];
+                // The first declared path names the unit directory: a module's js stays under packages/<m> until D30 moves it.
+                $units[$unit] ??= ['owner' => $owner, 'dir' => $root.'/'.dirname($path), 'dirs' => []];
+                $units[$unit]['dirs'][$root.'/'.dirname($path)] = true;
             }
         }
         ksort($units);

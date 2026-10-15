@@ -20,7 +20,9 @@ const MODULE_IDS = ['chatom.attachments', 'chatom.voice-message', 'chatom.poll',
 
 function moduleProviderSource(string $root, string $package, string $class): string
 {
-    return (string) file_get_contents("{$root}/packages/{$package}/src/{$class}.php");
+    $base = $package === 'poll' ? "{$root}/packages/core/modules/poll" : "{$root}/packages/{$package}";
+
+    return (string) file_get_contents("{$base}/src/{$class}.php");
 }
 
 test('a module provider declares no $bindings or $singletons property', function (): void {

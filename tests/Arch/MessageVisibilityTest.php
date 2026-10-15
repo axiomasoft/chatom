@@ -480,7 +480,7 @@ function messageVisibilitySources(): array
 {
     $paths = [];
 
-    foreach (glob(dirname(__DIR__, 2).'/packages/*/src') ?: [] as $root) {
+    foreach ([...glob(dirname(__DIR__, 2).'/packages/*/src') ?: [], ...glob(dirname(__DIR__, 2).'/packages/core/modules/*/src') ?: []] as $root) {
         // The testkit drives tests; it serves no reader.
         if (str_ends_with($root, '/packages/testkit/src')) {
             continue;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-dataset('chatom packages', fn (): array => array_map('basename', glob(dirname(__DIR__, 2).'/packages/*', GLOB_ONLYDIR) ?: []));
+dataset('chatom packages', fn (): array => array_map('basename', array_filter(glob(dirname(__DIR__, 2).'/packages/*', GLOB_ONLYDIR) ?: [], static fn (string $dir): bool => is_file($dir.'/composer.json'))));
 
 it('ships a README with install, docs and changelog sections', function (string $package): void {
     $root = dirname(__DIR__, 2);

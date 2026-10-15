@@ -43,7 +43,7 @@ space, and a later change is rejected as definition drift.
 | `axioma-studio/chatom-attachments` | `axiomasoft/chatom-attachments` |
 | `axioma-studio/chatom-presence`, `-search` | Part of `axiomasoft/chatom`; list the `presence`, `typing` and `search` groups in `chatom.route.endpoints` to expose their routes |
 | `axioma-studio/chatom-push` | Removed. The core keeps the push driver contract and a null driver |
-| `chatom/forum`, `chatom/poll`, `chatom/voice` | `axiomasoft/chatom-forum`, `axiomasoft/chatom-poll`, `axiomasoft/chatom-voice-message` |
+| `chatom/forum`, `chatom/poll`, `chatom/voice` | `axiomasoft/chatom-forum`, part of `axiomasoft/chatom` (enable `chatom.poll` in `chatom.modules`), `axiomasoft/chatom-voice-message` |
 | npm `@chatom/vue` and siblings | `@axiomasoft/chatom` (`./vue`, `./react`, `./widget`) and `@axiomasoft/chatom-<package>` |
 
 The platform floor is PHP 8.4 and Laravel 12.

@@ -322,7 +322,7 @@ final class IdentityExtractor
     {
         $out = [];
 
-        $manifests = array_filter(array_map(static fn (array $unit): string => $unit['dir'].'/package.json', OwnersCatalogue::fromRoot($this->root)->units()), is_file(...));
+        $manifests = array_filter(array_unique(array_merge(...array_map(static fn (array $unit): array => array_map(static fn (string $dir): string => $dir.'/package.json', array_keys($unit['dirs'])), array_values(OwnersCatalogue::fromRoot($this->root)->units())))), is_file(...));
 
         foreach ($manifests as $file) {
             $json = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);

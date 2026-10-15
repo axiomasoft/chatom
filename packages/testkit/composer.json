@@ -67,7 +67,6 @@
                     "axiomasoft/chatom-full": "1.0.0-rc.1",
                     "axiomasoft/chatom-attachments": "1.0.0-rc.1",
                     "axiomasoft/chatom-forum": "1.0.0-rc.1",
-                    "axiomasoft/chatom-poll": "1.0.0-rc.1",
                     "axiomasoft/chatom-voice-message": "1.0.0-rc.1",
                     "axiomasoft/chatom-webhooks": "1.0.0-rc.1",
                     "axiomasoft/chatom-testkit": "1.0.0-rc.1"
@@ -86,6 +85,5 @@
         "deps": "vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php"
     },
     "suggest": {
-        "axiomasoft/chatom-poll": "Required when using the poll viewer projection fixtures."
     }
 }

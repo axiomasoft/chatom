@@ -15,10 +15,10 @@ use PhpParser\ParserFactory;
 const LIFECYCLE_WRITERS = [
     // schema/projection repair — the projection owner rebuilds its own rows
     'forum/src/Internal/Repair/ForumRankRebuilder.php',
-    'poll/src/Internal/Repair/PollTallyRebuilder.php',
+    'core/modules/poll/src/Internal/Repair/PollTallyRebuilder.php',
     // Persist-stage extension writers inside the operation transaction
     'core/src/Documents/Internal/Services/ExtensionChildWriter.php',
-    'poll/src/Internal/Handlers/PollHandler.php',
+    'core/modules/poll/src/Internal/Handlers/PollHandler.php',
     // upload staging and cleanup (attachments)
     'attachments/src/Internal/Services/AttachmentService.php',
     'attachments/src/Internal/Console/SweepAttachmentsCommand.php',
@@ -55,7 +55,7 @@ function lifecycleProductionSaves(): array
     $packages = dirname(__DIR__, 2).'/packages';
     $found = [];
 
-    foreach (glob($packages.'/*/src') ?: [] as $root) {
+    foreach ([...glob($packages.'/*/src') ?: [], ...glob($packages.'/core/modules/*/src') ?: []] as $root) {
         if (str_ends_with(dirname($root), '/testkit')) {
             continue;
         }

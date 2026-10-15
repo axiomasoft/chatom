@@ -112,7 +112,7 @@ function chatomApiRefPhpMarkdown(array $payload): string
 function chatomApiRefPublicMarkdown(string $root): string
 {
     $packages = [];
-    foreach (glob($root.'/packages/*/resources/contracts/php-api.json') ?: [] as $path) {
+    foreach ([...glob($root.'/packages/*/resources/contracts/php-api.json') ?: [], ...glob($root.'/packages/core/modules/*/resources/contracts/php-api.json') ?: []] as $path) {
         $manifest = chatomApiRefLoadJson($path);
         $composer = chatomApiRefLoadJson(dirname($path, 3).'/composer.json');
         $packages[$composer['name']] = $manifest['types'];
