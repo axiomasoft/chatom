@@ -1,3 +1,6 @@
+@layer chatom.tokens, chatom.base, chatom.components, chatom.overrides;
+
+@layer chatom.components {
   /* Staged-attachment preview strip above the composer row. */
   .chatom-message-input__attachments {
     display: flex;
@@ -83,3 +86,4 @@
     opacity: 0.5;
     cursor: not-allowed;
   }
+}

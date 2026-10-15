@@ -1,3 +1,6 @@
+@layer chatom.tokens, chatom.base, chatom.components, chatom.overrides;
+
+@layer chatom.components {
   /* ====================================================================== *
    * Attachments (in a message)                                              *
    * ====================================================================== */
@@ -63,3 +66,4 @@
     font-size: var(--chatom-font-size-xs);
     color: var(--chatom-color-text-muted);
   }
+}

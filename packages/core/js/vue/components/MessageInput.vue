@@ -41,6 +41,8 @@ const PlainRow = defineComponent({
 const renderers = useExtensions();
 const RowComponent = computed(() => (props.disableAttachments ? undefined : renderers[COMPOSER_FILES_SLOT]) ?? PlainRow);
 const slotted = computed(() => RowComponent.value !== PlainRow);
+/** Files count only while the module's row is shown: a hidden row's staged files are neither sent nor counted. */
+const files = computed<readonly MessageAttachmentInput[]>(() => (slotted.value ? staged.value : []));
 let filesRow: { clear: () => void } | null = null;
 
 function setFilesRow(instance: unknown): void {
@@ -61,7 +63,7 @@ const canSend = computed(
   () =>
     !sending.value &&
     !uploading.value &&
-    (draft.value.trim().length > 0 || staged.value.length > 0),
+    (draft.value.trim().length > 0 || files.value.length > 0),
 );
 
 function onInput(): void {
@@ -79,7 +81,7 @@ async function submit(): Promise<void> {
   if (!canSend.value) {
     return;
   }
-  const attachments = [...staged.value];
+  const attachments = [...files.value];
 
   const payload: SendMessageInput = {
     ...(body.length > 0 ? { body } : {}),

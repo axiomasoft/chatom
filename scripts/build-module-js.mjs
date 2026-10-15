@@ -4,7 +4,7 @@
  * all emitting into packages/core/dist/<m>/<entry>. Usage: build-module-js.mjs [build|types|typecheck|test]
  */
 import { existsSync, readdirSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -25,7 +25,7 @@ const js = (module) => join(modulesDir, module, "js");
 const found = (path) => existsSync(path);
 const tsconfig = (module, entry, name) => (entry ? join(js(module), entry, name) : join(js(module), name));
 const projects = (module, name) => [tsconfig(module, "", name), tsconfig(module, "react", name)].filter(found);
-const compiler = (project) => (project.includes("/react/") ? "tsc" : "vue-tsc");
+const compiler = (project) => (project.split(sep).includes("react") ? "tsc" : "vue-tsc");
 
 const steps = {
   build() {

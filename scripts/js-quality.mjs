@@ -57,7 +57,7 @@ export function checkCommentHygiene(repo = root) {
     const directory = join(owner, "js");
     if (!existsSync(directory)) continue;
     for (const path of walk(directory)) {
-      if (!/\.(?:ts|tsx|vue)$/.test(path) || /\/(?:generated|__tests__|node_modules)\//.test(path)) continue;
+      if (!/\.(?:ts|tsx|vue)$/.test(path) || /[\\/](?:generated|__tests__|node_modules)[\\/]/.test(path)) continue;
       const source = readFileSync(path, "utf8");
       for (const range of historyComments(source, path)) violations.push(`${relative(repo, path)}:${source.slice(0, range.start).split("\n").length}: private-plan reference in comment`);
     }

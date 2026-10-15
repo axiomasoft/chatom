@@ -4,7 +4,7 @@
  * injectable-fetch + FakeTransport harness as the other component suites.
  */
 import { describe, expect, it, vi } from "vitest";
-import { defineComponent, h, nextTick, type Component } from "vue";
+import { defineComponent, h, nextTick, ref, type Component } from "vue";
 import { mount } from "@vue/test-utils";
 import {
   flush,
@@ -493,6 +493,33 @@ describe("MessageInput composer slot", () => {
 
     expect(cleared).toHaveBeenCalledOnce();
     expect(sentJson(calls.find((call) => call.method === "POST")?.body)).toMatchObject({ attachments: [staged] });
+  });
+
+  it("neither counts nor sends staged files once disableAttachments hides the row", async () => {
+    const { chat } = makeChat(makeFetch([]).fetch, { userId: "me" });
+    const staged = { type: "image", url: "https://cdn/up.png", size_bytes: 1, name: "up.png" };
+    const Row = defineComponent({
+      props: { channelId: { type: String, required: true } },
+      emits: ["change"],
+      setup(_props, { slots, emit, expose }) {
+        expose({ clear: vi.fn() });
+        return () => h("div", [h("button", { type: "button", class: "stage", onClick: () => { emit("change", { attachments: [staged], uploading: false }); } }), slots.default?.()]);
+      },
+    });
+    const disabled = ref(false);
+    const wrapper = mount(defineComponent({
+      setup() {
+        provideExtensions({ "chatom.attachments.input": Row });
+        return () => h(ChatProvider, { chat } as never, { default: () => h(MessageInput, { channelId: "c", disableAttachments: disabled.value }) });
+      },
+    }));
+    const send = (): HTMLButtonElement => wrapper.find<HTMLButtonElement>('[data-testid="composer-send"]').element;
+    await wrapper.find(".stage").trigger("click");
+    expect(send().disabled).toBe(false);
+
+    disabled.value = true;
+    await nextTick();
+    expect(send().disabled).toBe(true);
   });
 
   it("ignores the registered component under disableAttachments", () => {
