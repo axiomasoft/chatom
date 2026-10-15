@@ -93,8 +93,7 @@
         },
         "webhooks": {
             "src": [
-                "packages/core/modules/webhooks",
-                "packages/webhooks"
+                "packages/core/modules/webhooks"
             ],
             "tests": [
                 "packages/core/modules/webhooks/tests"

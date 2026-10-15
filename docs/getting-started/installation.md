@@ -35,7 +35,7 @@ composer config minimum-stability RC
 composer config prefer-stable true
 ```
 
-Set this before requiring a companion or the full metapackage. Install `axiomasoft/chatom-full:1.0.0-rc.1` for the engine. Broadcasting, presence and search are part of `axiomasoft/chatom`; their HTTP endpoints stay off until `chatom.route.endpoints` lists them. Forum is a separate install, `axiomasoft/chatom-forum`; attachments, poll and voice-message are modules of `axiomasoft/chatom` that you enable by plugin id in `chatom.modules`. Forum and voice-message also need the attachments module enabled. See [Package structure](/architecture/structure) for the graph.
+Set this before requiring a companion or the full metapackage. Install `axiomasoft/chatom-full:1.0.0-rc.1` for the engine. Broadcasting, presence and search are part of `axiomasoft/chatom`; their HTTP endpoints stay off until `chatom.route.endpoints` lists them. Forum is a separate install, `axiomasoft/chatom-forum`; attachments, webhooks, poll and voice-message are modules of `axiomasoft/chatom` that you enable by plugin id in `chatom.modules`. Forum and voice-message also need the attachments module enabled. See [Package structure](/architecture/structure) for the graph.
 
 The current engine version is `1.0.0-rc.1`.
 

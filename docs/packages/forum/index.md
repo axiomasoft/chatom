@@ -19,7 +19,7 @@ It runs on its **own [space](/concepts/spaces)**, so its channels, messages and 
 composer require axiomasoft/chatom-forum
 ```
 
-The `Chatom\Forum\ForumServiceProvider` is auto-discovered and registers one plugin, `Chatom\Forum\ForumPlugin` (`chatom.forum`, see [Plugins](/advanced/plugins)). The plugin requires `chatom.attachments`, so `axiomasoft/chatom-attachments` is installed with it and cannot be disabled while the forum is enabled; the forum space itself keeps files off until the host binds a file model ([Files in the forum space](#files-in-the-forum-space)). Its declarations are compiled once into the plugin graph — config-cache safe — and:
+The `Chatom\Forum\ForumServiceProvider` is auto-discovered and registers one plugin, `Chatom\Forum\ForumPlugin` (`chatom.forum`, see [Plugins](/advanced/plugins)). The plugin requires `chatom.attachments`, so the attachments module of `axiomasoft/chatom` must be enabled and cannot be disabled while the forum is enabled; the forum space itself keeps files off until the host binds a file model ([Files in the forum space](#files-in-the-forum-space)). Its declarations are compiled once into the plugin graph — config-cache safe — and:
 
 1. **Declare the `forum_topic` channel type** as a readonly `ChannelTypeDefinition` (`ForumPlugin::channelType()`). A host app that pre-declares `forum_topic` under its own `chatom.channel_types` **wins** (an explicit override is never clobbered).
 2. **Declare the forum space provider** (`Chatom\Forum\ForumSpaceProvider`) and the forum schema, config sections and projection rebuilders.

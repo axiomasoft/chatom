@@ -7,9 +7,9 @@ transport-agnostic PHP core. It owns no users table; your models can be chat act
 ### Packages
 
 - `axiomasoft/chatom` is the core engine and the only required package.
-- Companions are separate Composer packages that plug into core as plugins: `axiomasoft/chatom-attachments`,
-  `-webhooks`, `-broadcasting`, `-presence`, `-search`, `-forum`, `-poll` and `-voice-message`.
-  `axiomasoft/chatom-full` installs the common set.
+- `attachments`, `webhooks`, `poll` and `voice-message` are modules of `axiomasoft/chatom`: enable one by plugin id in
+  `chatom.modules`. `axiomasoft/chatom-forum` is a separate Composer package that plugs into core.
+  `axiomasoft/chatom-full` installs the engine.
 - `axiomasoft/chatom-testkit` (dev only) holds the contract suites for plugin authors.
 
 ### Conventions

@@ -16,35 +16,33 @@ it('keeps the engine free of companion requires', function (): void {
         ->and($engine['suggest'])->not->toHaveKey('axiomasoft/chatom-search');
 });
 
-it('pins the batteries metapackage to engine, attachments and webhooks', function (): void {
+it('pins the batteries metapackage to the engine alone', function (): void {
     $meta = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/packages/full/composer.json'), true, flags: JSON_THROW_ON_ERROR);
 
     expect($meta['type'])->toBe('metapackage')
         ->and($meta['require'])->toBe([
             'axiomasoft/chatom' => 'self.version',
-            'axiomasoft/chatom-attachments' => 'self.version',
             'php' => '^8.4',
-            'axiomasoft/chatom-webhooks' => 'self.version',
         ]);
 });
 
-it('ships extracted classes from the package src roots with their declared module names', function (): void {
+it('ships extracted classes from the engine package module roots with their declared module names', function (): void {
     $root = dirname(__DIR__, 2);
     $classes = [
         'webhooks' => [WebhookFanout::class, 'Internal/Services/WebhookFanout.php', 'WebhooksServiceProvider.php'],
         'attachments' => [EloquentAttachmentStoreRepository::class, 'Internal/Persistence/EloquentAttachmentStoreRepository.php', 'AttachmentsServiceProvider.php'],
     ];
 
-    foreach ($classes as $package => [$class, $path, $providerPath]) {
-        $directory = "{$root}/packages/{$package}";
-        $manifest = json_decode((string) file_get_contents("{$directory}/composer.json"), true, flags: JSON_THROW_ON_ERROR);
+    $manifest = json_decode((string) file_get_contents("{$root}/packages/core/composer.json"), true, flags: JSON_THROW_ON_ERROR);
 
+    foreach ($classes as $package => [$class, $path, $providerPath]) {
+        $directory = "{$root}/packages/core/modules/{$package}";
         $prefix = 'Chatom\\'.ucfirst($package).'\\';
 
-        expect($manifest['autoload']['psr-4'])->toBe([$prefix => 'src/'])
+        expect($manifest['autoload']['psr-4'][$prefix])->toBe("modules/{$package}/src/")
             ->and("{$directory}/src/{$path}")->toBeFile()
             ->and("{$directory}/src/{$providerPath}")->toBeFile()
-            ->and("{$directory}/moved")->not->toBeDirectory()
+            ->and("{$root}/packages/{$package}/composer.json")->not->toBeFile()
             ->and(class_exists($class))->toBeTrue();
     }
 });

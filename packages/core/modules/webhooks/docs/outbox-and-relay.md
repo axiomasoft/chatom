@@ -4,7 +4,7 @@ title: Webhooks & the outbox
 
 # Webhooks & the outbox
 
-Install `axiomasoft/chatom-webhooks` to add webhook delivery to Chatom. Core owns the transactional outbox; webhooks owns endpoint and delivery tables and registers `chatom:webhooks:retry` and `chatom:webhooks:redrive`; the outbox drain `chatom:relay` is a core command. A core-only installation stages events as settled outbox rows when no consumer records work. See [Installation](/getting-started/installation) for the package split.
+Enable the `chatom.webhooks` module of `axiomasoft/chatom` to add webhook delivery to Chatom. Core owns the transactional outbox; webhooks owns endpoint and delivery tables and registers `chatom:webhooks:retry` and `chatom:webhooks:redrive`; the outbox drain `chatom:relay` is a core command. A core-only installation stages events as settled outbox rows when no consumer records work. See [Installation](/getting-started/installation) for the package split.
 
 ## Delivery path
 
