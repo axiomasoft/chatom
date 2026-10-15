@@ -418,6 +418,9 @@ jobs:
 
   test-postgres:
     if: ${{ !inputs.quality_only }}
+    # Fast gate: the server lanes start once the SQLite suite is green, so a red change stops in minutes instead of
+    # holding the PostgreSQL/MySQL runners for the whole suite.
+    needs: test
     name: PHP 8.4 · PostgreSQL ${{ matrix.postgres }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -584,6 +587,9 @@ jobs:
 
   packages:
     if: ${{ !inputs.quality_only }}
+    # Fast gate: the server lanes start once the SQLite suite is green, so a red change stops in minutes instead of
+    # holding the PostgreSQL/MySQL runners for the whole suite.
+    needs: test
     name: Isolated package · ${{ matrix.package }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -609,6 +615,9 @@ jobs:
 
   test-mysql:
     if: ${{ !inputs.quality_only }}
+    # Fast gate: the server lanes start once the SQLite suite is green, so a red change stops in minutes instead of
+    # holding the PostgreSQL/MySQL runners for the whole suite.
+    needs: test
     name: PHP 8.4 · MySQL ${{ matrix.mysql }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
