@@ -75,7 +75,6 @@
                 "versions": {
                     "axiomasoft/chatom": "1.0.0-rc.1",
                     "axiomasoft/chatom-full": "1.0.0-rc.1",
-                    "axiomasoft/chatom-attachments": "1.0.0-rc.1",
                     "axiomasoft/chatom-forum": "1.0.0-rc.1",
                     "axiomasoft/chatom-webhooks": "1.0.0-rc.1",
                     "axiomasoft/chatom-testkit": "1.0.0-rc.1"

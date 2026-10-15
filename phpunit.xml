@@ -30,7 +30,7 @@
     <source>
         <include>
             <directory>packages/core/src</directory>
-            <directory>packages/attachments/src</directory>
+            <directory>packages/core/modules/attachments/src</directory>
             <directory>packages/forum/src</directory>
             <directory>packages/core/modules/poll/src</directory>
             <directory>packages/testkit/src</directory>

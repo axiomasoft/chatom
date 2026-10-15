@@ -3,7 +3,7 @@ includes:
 
 parameters:
     paths:
-        - packages/attachments/src
+        - packages/core/modules/attachments/src
         - packages/core/src
         - packages/webhooks/src
         - packages/forum/src

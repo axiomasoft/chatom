@@ -11,16 +11,6 @@ updates:
           - minor
           - patch
   - package-ecosystem: composer
-    directory: /packages/attachments
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-    groups:
-      minor-and-patch:
-        update-types:
-          - minor
-          - patch
-  - package-ecosystem: composer
     directory: /packages/core
     schedule:
       interval: weekly

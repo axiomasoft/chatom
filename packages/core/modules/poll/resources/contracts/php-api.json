@@ -102,6 +102,7 @@
     "platform": {
         "composer": "axiomasoft/chatom",
         "providers": [
+            "Chatom\\Attachments\\AttachmentsServiceProvider",
             "Chatom\\ChatomServiceProvider",
             "Chatom\\Poll\\PollServiceProvider",
             "Chatom\\VoiceMessage\\VoiceMessageServiceProvider"

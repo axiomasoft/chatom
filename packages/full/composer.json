@@ -5,7 +5,6 @@
     "license": "MIT",
     "require": {
         "axiomasoft/chatom": "self.version",
-        "axiomasoft/chatom-attachments": "self.version",
         "php": "^8.4",
         "axiomasoft/chatom-webhooks": "self.version"
     },
@@ -20,7 +19,6 @@
                 "versions": {
                     "axiomasoft/chatom": "1.0.0-rc.1",
                     "axiomasoft/chatom-full": "1.0.0-rc.1",
-                    "axiomasoft/chatom-attachments": "1.0.0-rc.1",
                     "axiomasoft/chatom-forum": "1.0.0-rc.1",
                     "axiomasoft/chatom-webhooks": "1.0.0-rc.1",
                     "axiomasoft/chatom-testkit": "1.0.0-rc.1"
