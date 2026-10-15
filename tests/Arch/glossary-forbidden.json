@@ -686,7 +686,7 @@
         }
     ],
     "schema": "chatom-glossary-gate/v1",
-    "source": "PLAN2 root/glossary.md (chatom-glossary-v1) + P03 rename rules; regenerate with the plan script, do not edit by hand",
+    "source": "chatom glossary gate chatom-glossary-v1, owned by tests/Arch/GlossaryTest.php and tests/Arch/Support/GlossaryScanner.php: edit the rules in this file, each new rule or allowance with a GlossaryTest fixture case",
     "forbidden": [
         {
             "id": "A01",

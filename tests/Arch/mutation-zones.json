@@ -5621,9 +5621,19 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/modules/webhooks/src/Internal/Console/DisableEndpointCommand.php",
+            "package": "webhooks",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/modules/webhooks/src/Internal/Console/EgressProfileCommand.php",
             "package": "webhooks",
             "zone": "security"
+        },
+        {
+            "path": "packages/core/modules/webhooks/src/Internal/Console/ListEndpointsCommand.php",
+            "package": "webhooks",
+            "zone": "general"
         },
         {
             "path": "packages/core/modules/webhooks/src/Internal/Console/RedriveCommand.php",
@@ -5631,7 +5641,22 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/modules/webhooks/src/Internal/Console/RegisterEndpointCommand.php",
+            "package": "webhooks",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/modules/webhooks/src/Internal/Console/RetryDeliveriesCommand.php",
+            "package": "webhooks",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/modules/webhooks/src/Internal/Console/RotateEndpointCommand.php",
+            "package": "webhooks",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/modules/webhooks/src/Internal/Console/ShowEndpointCommand.php",
             "package": "webhooks",
             "zone": "general"
         },

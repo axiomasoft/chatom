@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P3.16",
   "title": "Негативные контроли ownership guards, генераторы по declared roots, coverage/mutation зоны (O3.4, T11)",
-  "status": "todo",
+  "status": "in_progress",
   "summary": "`tests/Arch/OwnershipNegativeControlsTest.php` доказывает N1–N12 (knowledge/p3-relocation#negative-controls): каждая инъекция нарушения в overlay-фикстуру даёт fail нужного guard-а; все генераторы `--check` и ApiSurface обходят только owners.paths и падают на пустом root; coverage/mutation зоны и phpunit `<source>` построены по каталогу; скрытых пропущенных module sources/tests нет.",
   "why": "O3.4 (блокирует P4 G2): guard, который ни разу не падал, не доказан; после переноса пути guard-ов поменялись (F01). Риск: тихо пропускаемый каталог модуля в сканере или mutation зоне.",
   "scope": {
@@ -182,6 +182,14 @@
     "need": "none",
     "status": "not_needed"
   },
-  "result": null,
-  "updated_at": "2026-10-14T14:38:50Z"
+  "result": {
+    "started_at": "2026-10-15T16:32:00Z",
+    "executor": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "session": "c6ffc83a-81e8-4dd9-8f60-2345d940f02c"
+    }
+  },
+  "updated_at": "2026-10-15T16:32:00Z"
 }

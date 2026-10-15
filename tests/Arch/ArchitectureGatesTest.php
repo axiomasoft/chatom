@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Tests\Arch\Support\ArchitectureGateScanner;
+use Chatom\Tests\Arch\Support\OwnersCatalogue;
 
 function p09ArchitectureRepo(): string
 {
@@ -19,6 +20,21 @@ function p09ArchitectureFixtures(): string
     return __DIR__.'/fixtures/gates';
 }
 
+/**
+ * The src roots of every module owner of the catalogue (P3.16): the gates once listed `packages/<name>/src`, which
+ * silently scanned nothing after the modules moved under packages/core/modules.
+ *
+ * @return array<string, string> unit => absolute src directory
+ */
+function p09ArchitectureModuleSources(): array
+{
+    $catalogue = OwnersCatalogue::repository();
+    $sources = array_filter($catalogue->sourceRoots(), static fn (string $unit): bool => ! in_array($catalogue->ownerOfUnit($unit), ['core', 'testkit'], true), ARRAY_FILTER_USE_KEY);
+    expect($sources)->toHaveCount(5);
+
+    return $sources;
+}
+
 test('L2: engine composer.json does not require a companion', function (): void {
     /** @var array{require?: array<string, string>} $json */
     $json = json_decode((string) file_get_contents(p09ArchitectureRepo().'/packages/core/composer.json'), true, flags: JSON_THROW_ON_ERROR);
@@ -32,40 +48,15 @@ test('L2: engine composer.json does not require a companion', function (): void 
     expect($companions)->toBe([]);
 });
 
-test('companions require the engine and no other companion', function (): void {
-    $repo = p09ArchitectureRepo();
-    $edges = [
-        'core' => [],
-        'forum' => ['axiomasoft/chatom'],
-        'poll' => ['axiomasoft/chatom'],
-        'voice-message' => ['axiomasoft/chatom'],
-        'webhooks' => ['axiomasoft/chatom'],
-        'broadcasting' => ['axiomasoft/chatom'],
-        'attachments' => ['axiomasoft/chatom'],
-        'presence' => ['axiomasoft/chatom'],
-        'search' => ['axiomasoft/chatom'],
-    ];
+test('the shipped manifests are the engine and testkit, and testkit requires only the engine', function (): void {
+    $manifests = array_map(static fn (string $file): string => substr($file, strlen(p09ArchitectureRepo()) + 1), array_values(OwnersCatalogue::repository()->composerManifests()));
+    sort($manifests);
+    /** @var array{require?: array<string, string>} $testkit */
+    $testkit = json_decode((string) file_get_contents(p09ArchitectureRepo().'/packages/testkit/composer.json'), true, flags: JSON_THROW_ON_ERROR);
+    $internal = array_values(array_filter(array_keys($testkit['require'] ?? []), static fn (string $name): bool => str_starts_with($name, 'axiomasoft/chatom')));
 
-    foreach ($edges as $package => $allowed) {
-        $path = $repo.'/packages/'.$package.'/composer.json';
-
-        if (! is_file($path)) {
-            continue;
-        }
-
-        /** @var array{require?: array<string, string>} $json */
-        $json = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
-        $internal = array_values(array_filter(
-            array_keys($json['require'] ?? []),
-            static fn (string $name): bool => str_starts_with($name, 'axiomasoft/chatom')
-                || str_starts_with($name, 'chatom/'),
-        ));
-        sort($internal);
-        $expected = $allowed;
-        sort($expected);
-
-        expect($internal)->toBe($expected, $package.' composer require drifted');
-    }
+    expect($manifests)->toBe(['packages/core/composer.json', 'packages/testkit/composer.json'])
+        ->and($internal)->toBe(['axiomasoft/chatom']);
 });
 
 test('L1 mutation: injected core→companion import is detected, then the live tree stays clean', function (): void {
@@ -74,12 +65,11 @@ test('L1 mutation: injected core→companion import is detected, then the live t
 });
 
 test('L3: companions do not import internal core prefixes', function (): void {
-    $repo = p09ArchitectureRepo();
     $coreSrc = p09ArchitectureCoreSrc();
     $hits = [];
 
-    foreach (['forum', 'poll', 'voice-message', 'webhooks', 'broadcasting', 'attachments', 'presence', 'search'] as $package) {
-        $hits = array_merge($hits, ArchitectureGateScanner::internalCoreImports($repo.'/packages/'.$package.'/src', $coreSrc));
+    foreach (p09ArchitectureModuleSources() as $source) {
+        $hits = array_merge($hits, ArchitectureGateScanner::internalCoreImports($source, $coreSrc));
     }
 
     expect($hits)->toBe([]);
@@ -159,11 +149,10 @@ test('resource-query mutation is detected, then live resources stay clean', func
 });
 
 test('providers keep I/O out of register()', function (): void {
-    $repo = p09ArchitectureRepo();
-    $hits = ArchitectureGateScanner::invalidRegister($repo.'/packages/core/src');
+    $hits = ArchitectureGateScanner::invalidRegister(p09ArchitectureCoreSrc());
 
-    foreach (['forum', 'poll', 'voice-message', 'webhooks', 'broadcasting', 'attachments', 'presence', 'search'] as $package) {
-        $hits = array_merge($hits, ArchitectureGateScanner::invalidRegister($repo.'/packages/'.$package.'/src'));
+    foreach (p09ArchitectureModuleSources() as $source) {
+        $hits = array_merge($hits, ArchitectureGateScanner::invalidRegister($source));
     }
 
     expect($hits)->toBe([]);

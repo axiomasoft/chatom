@@ -29,13 +29,15 @@ it('parses NUL status records without splitting spaces or shell characters', fun
         ->and(MutationPlan::parseDiff(''))->toBe([]);
 });
 
-it('classifies every live source once and explicitly marks the metapackage N/A', function (): void {
+it('classifies every live source once, in the unit of the ownership catalogue that holds it', function (): void {
     $root = dirname(__DIR__, 3);
     $plan = new MutationPlan($root);
     $result = (new MutationRunner($root, $root.'/var/mutation'))->configCheck();
+    // The retired metapackage (packages/full) left no unit behind; every unit has source and counts its own rows.
     expect(count($plan->inventory()))->toBe($result['files'])
-        ->and($result['packages']['full'])->toContain('N/A')
-        ->and(array_column($plan->plan('full'), 'package'))->toBe([]);
+        ->and(array_keys($result['packages']))->toEqualCanonicalizing(array_keys($plan->packages()))
+        ->and(array_key_exists('full', $result['packages']))->toBeFalse()
+        ->and(array_sum($result['packages']))->toBe($result['files']);
 });
 
 it('propagates source changes to dependent packages and full scopes for harness changes', function (): void {

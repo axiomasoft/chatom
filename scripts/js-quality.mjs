@@ -255,6 +255,11 @@ async function main(command) {
     console.log("OK JS comment hygiene");
   } else if (command === "bundle-graph") {
     console.log(`OK JS bundle graph: ${checkBundleGraph().entries.join(", ")}`);
+    // The same ownership on the sources: relative escapes, sibling subpaths and headless framework imports.
+    const { checkSourceImports } = await import("./js-ownership.mjs");
+    const violations = checkSourceImports(root);
+    if (violations.length) throw new Error(violations.join("\n"));
+    console.log("OK JS source imports");
   } else if (command === "public-types") {
     const { checkPublicTypes } = await import("./js-public-types.mjs");
     console.log(JSON.stringify(await checkPublicTypes(root), null, 2));
