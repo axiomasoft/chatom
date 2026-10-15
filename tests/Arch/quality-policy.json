@@ -44,13 +44,25 @@
       "reason": "Разрешение настройки сохраняет scalar, array и null; null остаётся результатом отсутствующего ключа.",
       "test": "packages/core/tests/Unit/SpaceSettingsTest.php"
     },
-    "Chatom\\Support\\Models\\Concerns\\ResolvesConfiguredModel::destroy#param:ids": {
+    "Chatom\\Spaces\\Models\\Concerns\\ResolvesConfiguredModel::destroy#param:ids": {
       "reason": "Trait сохраняет Laravel Eloquent Model::destroy совместимость со всеми поддерживаемыми runtime формами id; native mixed не сужает parent input.",
       "test": "tests/Feature/Spaces/ModelEntryPointsTest.php"
     },
-    "Chatom\\Support\\Models\\Concerns\\ResolvesConfiguredModel::on#param:connection": {
+    "Chatom\\Spaces\\Models\\Concerns\\ResolvesConfiguredModel::on#param:connection": {
       "reason": "Trait повторяет framework-compatible Eloquent Model::on connection input без сужения; downstream возвращает типизированный Builder.",
       "test": "tests/Feature/Spaces/ModelEntryPointsTest.php"
+    },
+    "Chatom\\Storage\\Data\\FileReference::__construct#param:meta": {
+      "reason": "Метаданные файла — расширяемый набор фактов (JSON-схема проверяет их на входе); ссылка хранит их без интерпретации.",
+      "test": "tests/Integration/Composition/MessageFilesSlotTest.php"
+    },
+    "Chatom\\Storage\\Data\\FileReference::toArray#return": {
+      "reason": "Wire-форма ссылки несёт расширяемый meta (array<string, mixed>); PHPDoc фиксирует форму верхнего уровня, значения meta не сужаются.",
+      "test": "tests/Integration/Composition/MessageFilesSlotTest.php"
+    },
+    "Chatom\\Storage\\Data\\MediaProbeResult::__construct#param:facts": {
+      "reason": "Probe может добавлять структурные факты (например, пики waveform); результат хранит их без интерпретации, чтобы пользовательские probes не ограничивались.",
+      "test": "tests/Integration/Composition/MessageFilesSlotTest.php"
     },
     "Chatom\\Attachments\\Data\\AttachmentData::__construct#param:meta": {
       "reason": "Оставляет metadata attachment/probe расширяемой и совместимой с пользовательскими drivers; тест владельца фиксирует enrichment round-trip.",
@@ -360,7 +372,7 @@
       "reason": "Space settings являются пользовательской конфигурацией с вложенными значениями; setter сохраняет совместимость без новой coercion policy.",
       "test": "tests/Arch/GlossaryTest.php"
     },
-    "Chatom\\Support\\Models\\Concerns\\ResolvesConfiguredModel::__callStatic#param:parameters": {
+    "Chatom\\Spaces\\Models\\Concerns\\ResolvesConfiguredModel::__callStatic#param:parameters": {
       "reason": "Проксирует динамические вызовы Laravel Eloquent model API и сохраняет framework-совместимую форму аргументов.",
       "test": "tests/Feature/Spaces/ModelEntryPointsTest.php"
     },

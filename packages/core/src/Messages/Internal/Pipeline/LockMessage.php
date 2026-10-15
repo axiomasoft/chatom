@@ -21,7 +21,7 @@ final readonly class LockMessage implements Stage
         assert($input instanceof EditMessageInput || $input instanceof DeleteMessageInput);
         $locked = $this->messages->lockMessageTransition(channelId: $input->channelId, messageId: $input->messageId, space: $context->space()->value);
         $context->put(new LockedMessage($locked));
-        // The public face of the same locked rows (D21): a module's Project stage learns the target channel and message
+        // The public face of the same locked rows: a module's Project stage learns the target channel and message
         // inside the transaction without another query.
         $context->put(new MessageTransition($locked->channel, $locked->message, $locked->space));
     }

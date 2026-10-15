@@ -439,7 +439,7 @@ final class ChatomServiceProvider extends ServiceProvider
         // Realtime channel names: broadcast drivers publish on them, hosts authorize them; a host may rebind the namer.
         $this->app->bind(ChannelNamer::class, DefaultChannelNamer::class);
 
-        // Tenancy-neutral seams (D15): the host's tenancy library and the HTTP space choice, both config-cache safe class-strings.
+        // Tenancy-neutral seams: the host's tenancy library and the HTTP space choice, both config-cache safe class-strings.
         // Not shared: current() is asked on every use, never kept between requests or jobs.
         $this->app->bind(
             TenantContext::class,
