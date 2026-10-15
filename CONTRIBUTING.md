@@ -65,7 +65,8 @@ Run from the monorepo root after `composer install` and `pnpm install --frozen-l
 Mutation floors (MSI / covered MSI): security 95/95, consistency 90/90, general 75/90. JS coverage: core at
 least 90% lines, statements and functions and 85% branches; other packages 80% and 75%.
 
-Running tests: `scripts/t [sqlite|mysql|pgsql|all] [options] [pest arguments]` is the one entry point.
+Running tests: `scripts/t [sqlite|mysql|pgsql|all] [options] [pest arguments]` is the one entry point. Which run fits which
+change, with timings, and the explicit-only tools (bench, mutation, coverage): "Which run when" in `tests/README.md`.
 
 | Need | Command |
 | --- | --- |

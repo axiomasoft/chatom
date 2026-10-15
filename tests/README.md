@@ -41,6 +41,29 @@ What the map cannot see: container bindings, events, configuration and the share
 an import. A zone is chosen by file ownership and imports only. The map is a fast feedback aid; the evidence for a plan
 or a release is the full run on every engine (`scripts/t all`, no path).
 
+## Which run when
+
+Pick the smallest row that covers the change. Times are wall clock on the shared dev box (12 workers); TBD rows are not measured yet.
+
+| Situation | Command | Time |
+| --- | --- | --- |
+| Every step of a task (refactor, docs, one package) | `scripts/t --changed --db=auto` (server engine only when a database-layer file changed) | 0.5–2 min |
+| Migration, query, repository or schema change | `scripts/t --changed --db` | 2–5 min |
+| Before pushing a database-heavy branch | `scripts/t pgsql --group=database --keep`, `scripts/t mysql --group=database --keep` | PostgreSQL 2.1 min (2369 tests); MySQL 3.5 min (2389 tests) |
+| Closing a plan, a release, or on owner request | `scripts/t all` (no path) | SQLite 2 min (was 4.5); server lanes TBD |
+
+Explicit-only tools: never part of a regular task or a plan step, only when the task is about them or the owner asks.
+
+| Tool | Command | Purpose |
+| --- | --- | --- |
+| Load and benchmarks | `bench/`, `composer test:performance`, the `bench` workflow | throughput and latency envelopes |
+| Mutation | `composer test:mutation` | test strength of a zone |
+| Coverage | `composer test:coverage` | the coverage floors |
+| Fuzz depth | `CHATOM_FULL_SEEDS=1` | the 300-seed replay (weekly and tags already do it) |
+
+Two runs against the same `--keep` server queue on a lock (`scripts/test-db.sh`) instead of sharing databases; a run
+without `--keep` gets its own container and port.
+
 ## Groups
 
 | Group | Tests |
