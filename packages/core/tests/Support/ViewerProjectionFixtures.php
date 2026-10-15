@@ -3,14 +3,17 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Internal\Data\SendMessageInput;
-use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Messages\Contracts\Messages;
+use Chatom\Messages\Data\SendMessage;
 use Chatom\Messages\Models\Message;
-use Chatom\Poll\PollServiceProvider;
+use Chatom\Spaces\Data\SpaceId;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Testkit\Internal\Support\StoredValue;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -87,9 +90,27 @@ function vpChannel(array $memberIds): Channel
     return $channel;
 }
 
-function vpService(): MessageService
+function vpMessages(): Messages
 {
-    return resolve(MessageService::class);
+    return resolve(Messages::class);
+}
+
+/**
+ * Send a message through the public Messages API and return the stored model.
+ */
+function vpSend(Channel $channel, Actor $sender, MessageDocument $content, ?string $space = null): Message
+{
+    $result = vpMessages()->send(new SendMessage(
+        channel: ChannelId::from(StoredValue::string($channel->getKey())),
+        sender: ActorRef::of(ActorRef::USER, $sender->getChatomId()),
+        content: $content,
+        space: $space === null ? null : SpaceId::from($space),
+    ));
+
+    $spaces = resolve(SpaceRegistry::class);
+    $model = ($space === null ? $spaces->default() : $spaces->get($space))->model('message');
+
+    return $model::query()->findOrFail($result->message->id->value);
 }
 
 /**
@@ -97,74 +118,7 @@ function vpService(): MessageService
  */
 function vpPlainMessage(Channel $channel, Actor $sender, string $body = 'plain post'): Message
 {
-    return vpService()->send(new SendMessageInput(
-        channelId: StoredValue::string($channel->getKey()),
-        sender: $sender,
-        body: $body,
-    ));
-}
-
-/**
- * Send a message carrying a single chatom.poll node and return it.
- *
- * @param  array<int, array{id: string, label: string}>  $options
- */
-function vpPollMessage(
-    Channel $channel,
-    Actor $sender,
-    string $instanceId = 'poll-1',
-    bool $allowMultiselect = false,
-    array $options = [
-        ['id' => 'A', 'label' => 'Apple'],
-        ['id' => 'B', 'label' => 'Banana'],
-    ],
-    ?string $space = null,
-): Message {
-    return vpService()->send(new SendMessageInput(
-        channelId: StoredValue::string($channel->getKey()),
-        sender: $sender,
-        body: '',
-        content: MessageDocument::fromArray([
-            'type' => 'doc',
-            'content' => [[
-                'type' => 'extension',
-                'attrs' => [
-                    'ext' => PollServiceProvider::SLUG,
-                    'instanceId' => $instanceId,
-                    'version' => 1,
-                    'fallbackText' => '[poll]',
-                    'data' => [
-                        'question' => 'Pick',
-                        'options' => $options,
-                        'allowMultiselect' => $allowMultiselect,
-                    ],
-                ],
-            ]],
-        ]),
-        space: $space,
-    ));
-}
-
-/**
- * Cast a vote for the actor on the poll instance via the real action
- * endpoint (the only write path; viewer_state must then surface on READ).
- *
- * @param  string|array<int, string>  $value
- * @return TestResponse<Response>
- */
-function vpVote(Message $message, string $instanceId, string|array $value, string $actor, string $key, ?string $space = null): TestResponse
-{
-    $payload = ['action_id' => 'vote', 'value' => $value, 'idempotency_key' => $key];
-
-    if ($space !== null) {
-        $payload['space'] = $space;
-    }
-
-    return vpRequest('postJson', [
-        route('chatom.nodes.actions', ['message' => $message->getKey(), 'instance' => $instanceId]),
-        $payload,
-        ['X-Chatom-Actor' => $actor],
-    ]);
+    return vpSend($channel, $sender, MessageDocument::fromPlainText($body));
 }
 
 /**

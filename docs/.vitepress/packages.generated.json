@@ -46,16 +46,6 @@
         ]
     },
     {
-        "text": "Full bundle",
-        "collapsed": true,
-        "items": [
-            {
-                "text": "Full bundle",
-                "link": "/packages/full/"
-            }
-        ]
-    },
-    {
         "text": "Polls",
         "collapsed": true,
         "items": [

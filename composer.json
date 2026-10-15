@@ -11,8 +11,7 @@
     ],
     "require": {
         "php": "^8.4",
-        "axiomasoft/chatom": "1.0.0-rc.1",
-        "axiomasoft/chatom-full": "1.0.0-rc.1"
+        "axiomasoft/chatom": "^1.0@RC"
     },
     "require-dev": {
         "laravel/pint": "^1.18",
@@ -65,11 +64,18 @@
         },
         {
             "type": "path",
-            "url": "packages/*",
+            "url": "packages/core",
             "options": {
                 "versions": {
-                    "axiomasoft/chatom": "1.0.0-rc.1",
-                    "axiomasoft/chatom-full": "1.0.0-rc.1",
+                    "axiomasoft/chatom": "1.0.0-rc.1"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "packages/testkit",
+            "options": {
+                "versions": {
                     "axiomasoft/chatom-testkit": "1.0.0-rc.1"
                 }
             }

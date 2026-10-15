@@ -1,7 +1,7 @@
 {
   "$schema": "urn:chatom:consumer-matrix:v1",
   "schema_version": "1.0.0",
-  "pairwise_rationale": "Covers the D18 floor (PHP 8.4 \u00d7 Laravel 12), the current Laravel 13 profile, SQLite development and PostgreSQL primary database profiles, core-only and full-stack discovery, and every companion with artifact-backed core.",
+  "pairwise_rationale": "Covers the D18 floor (PHP 8.4 \u00d7 Laravel 12), the current Laravel 13 profile, SQLite development and PostgreSQL primary database profiles, core-only and all-modules discovery, and every companion with artifact-backed core.",
   "rows": [
     {
       "id": "cell-php84-l13-sqlite-acme-badge",
@@ -50,7 +50,7 @@
       "php": "8.4",
       "laravel": "13.*",
       "database": "sqlite",
-      "profile": "full-stack",
+      "profile": "all-modules",
       "resolution_mode": "upper",
       "expect": "green"
     },

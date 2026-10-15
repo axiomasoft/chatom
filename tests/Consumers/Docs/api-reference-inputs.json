@@ -8,11 +8,6 @@
             "source": "packages/core/composer.json"
         },
         {
-            "name": "axiomasoft/chatom-full",
-            "provider": "",
-            "source": "packages/full/composer.json"
-        },
-        {
             "name": "axiomasoft/chatom-forum",
             "provider": "Chatom\\Forum\\ForumServiceProvider",
             "source": "packages/forum/composer.json"

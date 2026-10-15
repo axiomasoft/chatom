@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Contracts\ProvidesViewerProjection;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Members\Enums\MemberRole;
-use Chatom\Messages\Internal\Data\SendMessageInput;
+use Chatom\Messages\Data\SendMessage;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\ViewerProjection;
 use Chatom\Poll\Internal\Handlers\PollHandler;
@@ -19,13 +22,12 @@ use Chatom\Poll\Internal\Models\PollVote;
 use Chatom\Reactions\Models\Reaction;
 use Chatom\ReadState\Internal\Services\ReadReceiptService;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
-use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
-require_once PackageTestCase::supportFile('Fixtures/ViewerProjectionFixtures.php');
+require_once dirname(__DIR__, 2).'/packages/core/modules/poll/tests/Support/ViewerPollFixtures.php';
 
 /**
  * Slice core-1 (per-viewer projection READ-path hook, plan OQ#4). Drives the
@@ -773,12 +775,12 @@ it('omits the read overlay on a silent foreign message (parity with countUnread)
     // A normal foreign message and a SILENT foreign one, both before the cursor.
     Carbon::setTestNow(Carbon::parse('2026-06-29 12:00:00'));
     $normal = vpPlainMessage($channel, $author, body: 'normal');
-    $silent = vpService()->send(new SendMessageInput(
-        channelId: (string) $channel->getKey(),
-        sender: $author,
-        body: 'silent one',
+    $silent = Message::query()->findOrFail(vpMessages()->send(new SendMessage(
+        channel: ChannelId::from((string) $channel->getKey()),
+        sender: ActorRef::of(ActorRef::USER, $author->getChatomId()),
+        content: MessageDocument::fromPlainText('silent one'),
         silent: true,
-    ));
+    ))->message->id->value);
     Carbon::setTestNow();
 
     vpSetCursor($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320', Carbon::parse('2026-06-29 12:05:00'));

@@ -61,7 +61,6 @@ stage_package_archive() {
 build_artifacts() {
   mkdir -p "$ARTIFACTS"
   stage_package_archive "${ROOT}/packages/core" "axiomasoft-chatom"
-  stage_package_archive "${ROOT}/packages/full" "axiomasoft-chatom-full"
   php -r '
     foreach (glob($argv[1]."/*.zip") as $file) {
       echo basename($file), " ", hash_file("sha256", $file), "\n";
@@ -72,11 +71,11 @@ build_artifacts() {
 profile_requirements() {
   case "$1" in
     core-only) echo "axiomasoft/chatom" ;;
-    batteries) echo "axiomasoft/chatom-full" ;;
+    batteries) echo "axiomasoft/chatom" ;;
     webhooks) echo "axiomasoft/chatom" ;;
     attachments) echo "axiomasoft/chatom" ;;
     forum-poll) echo "axiomasoft/chatom" ;;
-    full-stack) echo "axiomasoft/chatom" ;;
+    all-modules) echo "axiomasoft/chatom" ;;
     forum) echo "axiomasoft/chatom" ;;
     poll) echo "axiomasoft/chatom" ;;
     voice-message) echo "axiomasoft/chatom" ;;
@@ -92,7 +91,7 @@ profile_providers() {
     webhooks) echo "Chatom\\ChatomServiceProvider,Chatom\\Webhooks\\WebhooksServiceProvider" ;;
     attachments) echo "Chatom\\ChatomServiceProvider,Chatom\\Attachments\\AttachmentsServiceProvider" ;;
     forum-poll) echo "Chatom\\ChatomServiceProvider,Chatom\\Forum\\ForumServiceProvider,Chatom\\Poll\\PollServiceProvider" ;;
-    full-stack) echo "Chatom\\ChatomServiceProvider,Chatom\\Forum\\ForumServiceProvider,Chatom\\Poll\\PollServiceProvider,Chatom\\VoiceMessage\\VoiceMessageServiceProvider,Chatom\\Attachments\\AttachmentsServiceProvider" ;;
+    all-modules) echo "Chatom\\ChatomServiceProvider,Chatom\\Forum\\ForumServiceProvider,Chatom\\Poll\\PollServiceProvider,Chatom\\VoiceMessage\\VoiceMessageServiceProvider,Chatom\\Attachments\\AttachmentsServiceProvider" ;;
     forum) echo "Chatom\\ChatomServiceProvider,Chatom\\Forum\\ForumServiceProvider" ;;
     poll) echo "Chatom\\ChatomServiceProvider,Chatom\\Poll\\PollServiceProvider" ;;
     voice-message) echo "Chatom\\ChatomServiceProvider,Chatom\\VoiceMessage\\VoiceMessageServiceProvider,Chatom\\Attachments\\AttachmentsServiceProvider" ;;

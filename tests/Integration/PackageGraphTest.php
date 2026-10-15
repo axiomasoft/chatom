@@ -16,14 +16,11 @@ it('keeps the engine free of companion requires', function (): void {
         ->and($engine['suggest'])->not->toHaveKey('axiomasoft/chatom-search');
 });
 
-it('pins the batteries metapackage to the engine alone', function (): void {
-    $meta = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/packages/full/composer.json'), true, flags: JSON_THROW_ON_ERROR);
+it('ships no metapackage next to the engine and the testkit', function (): void {
+    $packages = array_map('basename', glob(dirname(__DIR__, 2).'/packages/*', GLOB_ONLYDIR) ?: []);
+    sort($packages);
 
-    expect($meta['type'])->toBe('metapackage')
-        ->and($meta['require'])->toBe([
-            'axiomasoft/chatom' => 'self.version',
-            'php' => '^8.4',
-        ]);
+    expect($packages)->toBe(['core', 'testkit']);
 });
 
 it('ships extracted classes from the engine package module roots with their declared module names', function (): void {

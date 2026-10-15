@@ -366,7 +366,6 @@
         "var",
         "coverage",
         "node_modules",
-        "packages/full",
         "LICENSE",
         ".gitattributes",
         ".gitignore",

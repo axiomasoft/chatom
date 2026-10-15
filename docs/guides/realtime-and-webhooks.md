@@ -1,15 +1,15 @@
 ---
 title: Realtime and webhooks
-description: Install the chatom full metapackage — core, attachments, webhooks, broadcasting and presence — and send a first message that reaches a subscribed client.
+description: Install chatom with the attachments and webhooks modules, broadcasting and presence and send a first message that reaches a subscribed client.
 ---
 
 # Realtime and webhooks
 
-<!-- source: packages/full/composer.json, packages/core/config/chatom.php, packages/core/src/Internal/Console/InstallCommand.php, packages/core/js/core/chat.ts, packages/core/js/core/transport.ts -->
+<!-- source: packages/core/composer.json, packages/core/config/chatom.php, packages/core/src/Internal/Console/InstallCommand.php, packages/core/js/core/chat.ts, packages/core/js/core/transport.ts -->
 
-The [quick start](/getting-started/quick-start) uses the bare core. This tutorial installs the metapackage `axiomasoft/chatom-full`, turns on realtime delivery, sends a message over REST and receives it in a client.
+The [quick start](/getting-started/quick-start) uses the bare core. This tutorial installs `axiomasoft/chatom`, enables the attachments and webhooks modules, turns on realtime delivery, sends a message over REST and receives it in a client.
 
-## What `chatom-full` installs
+## What the setup enables
 
 | Package | Adds |
 | --- | --- |
@@ -26,7 +26,7 @@ While chatom is a release candidate, allow RC dependencies once:
 ```sh
 composer config minimum-stability RC
 composer config prefer-stable true
-composer require axiomasoft/chatom-full
+composer require axiomasoft/chatom
 ```
 
 Every provider is auto-discovered. Then run the installer, which publishes the config, asks for the primary-key strategy and offers to run the migrations:

@@ -596,7 +596,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [attachments, core, forum, poll, testkit, voice-message, webhooks]
+        package: [core, testkit]
     steps:
       - uses: actions/checkout@v7
         with:

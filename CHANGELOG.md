@@ -53,6 +53,10 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   `cache` presence or `database` search now sets `CHATOM_PRESENCE=cache` and `CHATOM_SEARCH=database`
   (`chatom.drivers.*`), otherwise presence stays `array` and search `null`. `axiomasoft/chatom-full` no longer requires
   the three packages.
+- **core, testkit:** **Breaking (packaging):** the metapackage `axiomasoft/chatom-full` is removed; require
+  `axiomasoft/chatom` and list the modules you use in `chatom.modules`. `packages/` holds only `core` and `testkit`;
+  `axiomasoft/chatom-testkit` no longer suggests module packages, and its viewer-projection fixtures moved to the
+  core and poll test support directories.
 - **core:** **Breaking (routes):** the presence heartbeat and online, typing and search routes (`chatom.presence.*`,
   `chatom.typing.*`, `chatom.channels.search`; URIs and names unchanged) are no longer registered by installing a
   package. List the groups you expose in the new `chatom.route.endpoints` (`presence`, `typing`, `search`; default

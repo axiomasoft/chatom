@@ -170,20 +170,6 @@
             ]
         },
         {
-            "id": "INST-FULL-REQUIRE",
-            "class": "current",
-            "kind": "install",
-            "page": "docs/architecture/structure.md",
-            "artifact": {
-                "package": "axiomasoft/chatom-full",
-                "archive": "axiomasoft-chatom-full-1.0.0-rc.1.zip",
-                "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-batteries.json"
-            },
-            "fixture": "tests/Consumers/Docs/fixtures/current/full-require.md",
-            "assertion": "composer-package-name",
-            "symbols": []
-        },
-        {
             "id": "INST-PROVIDER-DISCOVERY",
             "class": "current",
             "kind": "install",

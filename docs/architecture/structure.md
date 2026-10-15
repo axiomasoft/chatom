@@ -6,7 +6,7 @@ outline: [2, 3]
 
 # Package structure
 
-The monorepo contains ten PHP source packages and one Composer metapackage. Its root `composer.json` supplies development dependencies and path repositories; installable packages live under `packages/`. The current development release is `1.0.0-rc.1`. Internal package requirements use `self.version`; the root path repository assigns that same version to every package.
+The monorepo contains two Composer packages: the engine with its modules, and the testkit. Its root `composer.json` supplies development dependencies and path repositories; installable packages live under `packages/`. The current development release is `1.0.0-rc.1`. Internal package requirements use `self.version`; the root path repository assigns that same version to every package.
 
 ## Package composition
 
@@ -19,15 +19,12 @@ The monorepo contains ten PHP source packages and one Composer metapackage. Its 
 | `packages/core/modules/poll` | `axiomasoft/chatom` (module `chatom.poll`) | `Chatom\Poll\` | `axiomasoft/chatom` |
 | `packages/core/modules/voice-message` | `axiomasoft/chatom` (module `chatom.voice-message`) | `Chatom\VoiceMessage\` | `axiomasoft/chatom` |
 | `packages/testkit` | `axiomasoft/chatom-testkit` | `Chatom\Testkit\` | `axiomasoft/chatom` |
-| `packages/full` | `axiomasoft/chatom-full` | `—` | `axiomasoft/chatom` |
 
-`axiomasoft/chatom` is the engine. `axiomasoft/chatom-full` has type `metapackage`, no source or autoloader, and installs only the engine; attachments, webhooks, poll, forum and voice-message are its modules. Broadcasting, presence and search are part of the engine package; testkit is a separate install. The engine requires no companion package. Its other runtime requirements are PHP extensions, Laravel, Illuminate components, Carbon, Ramsey UUID and Symfony HttpFoundation, as declared in its manifest.
+`axiomasoft/chatom` is the engine; attachments, webhooks, poll, forum and voice-message are its modules. Broadcasting, presence and search are part of the engine package; testkit is a separate install. The engine requires no companion package. Its other runtime requirements are PHP extensions, Laravel, Illuminate components, Carbon, Ramsey UUID and Symfony HttpFoundation, as declared in its manifest.
 
 ## Dependency graph
 
 ```text
-chatom-full  → chatom
-
 chatom (webhooks module)    → chatom
 chatom (poll module)    → chatom
 chatom (attachments module)    → chatom

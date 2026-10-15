@@ -37,8 +37,8 @@ php artisan chatom:install
 ```
 
 Implement `Chatom\Actors\Contracts\Actor` on your `User` model, then follow the
-**[quick start](docs/getting-started/quick-start.md)**. For realtime, webhooks, attachments and presence in one
-step, require `axiomasoft/chatom-full` instead; see [Realtime and webhooks](docs/guides/realtime-and-webhooks.md).
+**[quick start](docs/getting-started/quick-start.md)**. For realtime, webhooks, attachments and presence, enable the
+modules in `chatom.modules`; see [Realtime and webhooks](docs/guides/realtime-and-webhooks.md).
 
 Until the first stable release, set `composer config minimum-stability RC` and `composer config prefer-stable true`
 first.
@@ -77,7 +77,6 @@ first.
 | Package | Contents |
 |---|---|
 | [`axiomasoft/chatom`](packages/core) | The engine: channels, members, messages, REST API, pipelines, outbox, spaces, diagnostics, and the realtime broadcasting, presence and search adapters |
-| [`axiomasoft/chatom-full`](packages/full) | Metapackage: the engine |
 | [`axiomasoft/chatom-poll`](packages/poll) | Polls as message nodes |
 | [`axiomasoft/chatom-voice-message`](packages/voice-message) | Voice messages |
 | [`axiomasoft/chatom-testkit`](packages/testkit) | Test helpers and contract suites for plugin authors (dev only) |

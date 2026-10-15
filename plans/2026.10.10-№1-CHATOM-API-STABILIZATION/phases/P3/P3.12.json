@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P3.12",
   "title": "Поставка: testkit отделён, packages/full retire, root composer/examples/CI на один пакет (T09, target-structure#testkit/#tests)",
-  "status": "todo",
+  "status": "done_with_deviations",
   "summary": "`packages` содержит только `core` и `testkit`; testkit без `suggest` модулей и без `src/Fixtures/ViewerProjectionFixtures.php` (core-часть в `packages/core/tests/Support`, poll-часть в `packages/core/modules/poll/tests/Support`); `packages/full` удалён; root `composer.json` require — `axiomasoft/chatom` + dev testkit, path repos по target-structure#tests; examples, CI workflows и scripts не ссылаются на удалённые пакеты.",
   "why": "target-structure#testkit/#tests и upgrade-map#config-cli (`axiomasoft/chatom-full` удалить). Testkit с fixture, знающей poll, нарушает «public contract suites используют только Api/Spi core» (A16). Риск: CI тихо пропускает удалённые пакеты (job по `packages/*` проходит пустым) — скрытый зелёный gate.",
   "scope": {
@@ -232,6 +232,86 @@
     "need": "none",
     "status": "not_needed"
   },
-  "result": null,
-  "updated_at": "2026-10-14T14:37:42Z"
+  "result": {
+    "started_at": "2026-10-15T13:53:59Z",
+    "finished_at": "2026-10-15T16:06:44Z",
+    "executor": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "session": "ccfcd005-f640-4ec2-ba8c-7b6be7c85027"
+    },
+    "notes": "packages=core+testkit; full removed; testkit fixture split into core/poll tests/Support on public Messages API; root composer, scripts, CI, dependabot, consumer profile all-modules, docs, CHANGELOG updated. Arch 254 green, viewer tests 49 green, pint/phpstan green.",
+    "deviations": [
+      "V3/V4/V6 red from causes outside scope (core deps shadow ext-*/symfony-process and WebhooksServiceProvider in core-only from earlier relocations; V4 red at baseline); V5 with -j 0; root/testkit constraints loosened for composer validate"
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-15T16:06:44Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V1.json"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-15T16:06:44Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V2.json"
+      },
+      {
+        "id": "V3",
+        "exit": 1,
+        "at": "2026-10-15T16:06:44Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V3.json"
+      },
+      {
+        "id": "V4",
+        "exit": 1,
+        "at": "2026-10-15T16:06:44Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V4.json"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-15T16:06:44Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V5.json"
+      },
+      {
+        "id": "V6",
+        "exit": 1,
+        "at": "2026-10-15T16:06:44Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V6.json"
+      },
+      {
+        "id": "V7",
+        "exit": 0,
+        "at": "2026-10-15T16:06:44Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V7.json"
+      },
+      {
+        "id": "V8",
+        "exit": 0,
+        "at": "2026-10-15T16:06:44Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V8.json"
+      },
+      {
+        "id": "V9",
+        "exit": 0,
+        "at": "2026-10-15T16:06:44Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V9.json"
+      }
+    ],
+    "evidence": [
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V1.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V2.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V3.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V4.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V5.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V6.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V7.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V8.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V9.json"
+    ]
+  },
+  "updated_at": "2026-10-15T16:06:44Z"
 }

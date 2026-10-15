@@ -5273,11 +5273,6 @@
             "sha256": "ec9b8afe3f26117ce6fb1bd347ae6575266a1e57d5128cb63d59f6db34ef27cc"
         },
         {
-            "path": "packages/testkit/src/Fixtures/ViewerProjectionFixtures.php",
-            "package": "testkit",
-            "zone": "general"
-        },
-        {
             "path": "packages/testkit/src/Internal/Actors/TestActor.php",
             "package": "testkit",
             "zone": "general"

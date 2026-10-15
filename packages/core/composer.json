@@ -89,8 +89,7 @@
                         "packages/core/routes",
                         "packages/core/stubs",
                         "packages/core/docs",
-                        "packages/core/js",
-                        "packages/full/docs"
+                        "packages/core/js"
                     ],
                     "tables": [
                         "chatom_audit_records",
