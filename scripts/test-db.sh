@@ -33,6 +33,16 @@ mkdir -p "$log_dir"
 output="$log_dir/$engine-output.log"
 events="$log_dir/$engine-events.log"
 
+# --keep runs share one long-lived container and one fixed database per engine: a second run on it waits instead of
+# dropping the schema under the first one. Disposable runs own their container and need no lock.
+if [[ "${DB_KEEP:-0}" == 1 ]]; then
+    exec 9>"${TMPDIR:-/tmp}/chatom-keep-$engine.lock"
+    if ! flock -n 9; then
+        printf 'test-db: another --keep run is using chatom-keep-%s; waiting for it...\n' "$engine" >&2
+        flock 9
+    fi
+fi
+
 # shellcheck source=scripts/db-test-env.sh
 source scripts/db-test-env.sh
 trap db_cleanup EXIT

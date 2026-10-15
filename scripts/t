@@ -5,8 +5,8 @@
 #
 #   engine      sqlite (default) | mysql | pgsql | all (sqlite, then mysql and pgsql side by side)
 #   --keep      mysql/pgsql: reuse long-lived DB containers (`chatom-keep-<engine>`); the first run pays the start-up,
-#               later ones start in a second. Fixed database `chatom_keep_test`, so do not run two --keep runs of the
-#               same engine at once.
+#               later ones start in a second. Fixed database `chatom_keep_test`: a second --keep run of the same
+#               engine waits for the first (a lock in scripts/test-db.sh).
 #   --stop      remove the kept containers and network, then exit
 #   -j N        worker processes (default: sqlite 8, mysql/pgsql 12; 0 = one process)
 #   -p NAME     run the package packages/NAME with its own suite and vendor/ (instead of the repository suite)
