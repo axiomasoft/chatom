@@ -860,6 +860,12 @@
         },
         {
             "type": "Chatom\\Testkit\\PackageTestCase",
+            "member": "methods.tearDownInteractsWithMigrations",
+            "change": "added",
+            "basis": "test-run-modes: keep the SQLite in-memory schema between RefreshDatabase tests"
+        },
+        {
+            "type": "Chatom\\Testkit\\PackageTestCase",
             "member": "methods.resolveApplicationConfiguration",
             "change": "added",
             "basis": "D28 (D8 harness)"
