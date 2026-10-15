@@ -1102,6 +1102,41 @@
         },
         {
             "package": "webhooks",
+            "key": "command:chatom:webhooks:register",
+            "change": "added",
+            "to": "chatom:webhooks:register [options] [--] <url> <events>...",
+            "basis": "identities#commands: chatom:webhooks:{register,list,show,rotate,disable} (new P3), D34"
+        },
+        {
+            "package": "webhooks",
+            "key": "command:chatom:webhooks:list",
+            "change": "added",
+            "to": "chatom:webhooks:list [options]",
+            "basis": "identities#commands: chatom:webhooks:{register,list,show,rotate,disable} (new P3), D34"
+        },
+        {
+            "package": "webhooks",
+            "key": "command:chatom:webhooks:show",
+            "change": "added",
+            "to": "chatom:webhooks:show [options] [--] <endpoint>",
+            "basis": "identities#commands: chatom:webhooks:{register,list,show,rotate,disable} (new P3), D34"
+        },
+        {
+            "package": "webhooks",
+            "key": "command:chatom:webhooks:rotate",
+            "change": "added",
+            "to": "chatom:webhooks:rotate [options] [--] <endpoint>",
+            "basis": "identities#commands: chatom:webhooks:{register,list,show,rotate,disable} (new P3), D34"
+        },
+        {
+            "package": "webhooks",
+            "key": "command:chatom:webhooks:disable",
+            "change": "added",
+            "to": "chatom:webhooks:disable [options] [--] <endpoint>",
+            "basis": "identities#commands: chatom:webhooks:{register,list,show,rotate,disable} (new P3), D34"
+        },
+        {
+            "package": "webhooks",
             "key": "config:chatom-webhooks.enabled",
             "change": "removed",
             "to": null,

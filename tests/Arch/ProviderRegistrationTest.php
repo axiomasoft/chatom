@@ -62,7 +62,8 @@ it('registers each package publish group commands sections and optimize hooks', 
         'chatom:forum:rerank', 'chatom:install', 'chatom:make-space',
         'chatom:nodes:upgrade', 'chatom:optimize', 'chatom:pipelines', 'chatom:prune', 'chatom:relay', 'chatom:repair',
         'chatom:restore-rehearse', 'chatom:schema:doctor', 'chatom:schema:repair', 'chatom:schema:status', 'chatom:schema:sync',
-        'chatom:schema:uninstall', 'chatom:webhooks:egress-profile', 'chatom:webhooks:redrive', 'chatom:webhooks:retry',
+        'chatom:schema:uninstall', 'chatom:webhooks:disable', 'chatom:webhooks:egress-profile', 'chatom:webhooks:list', 'chatom:webhooks:redrive',
+        'chatom:webhooks:register', 'chatom:webhooks:retry', 'chatom:webhooks:rotate', 'chatom:webhooks:show',
     ]);
     expect(array_filter(ServiceProvider::$optimizeCommands, static fn (string $command): bool => str_starts_with($command, 'chatom:')))->toBe(['chatom' => 'chatom:optimize'])
         ->and(array_filter(ServiceProvider::$optimizeClearCommands, static fn (string $command): bool => str_starts_with($command, 'chatom:')))->toBe(['chatom' => 'chatom:clear']);

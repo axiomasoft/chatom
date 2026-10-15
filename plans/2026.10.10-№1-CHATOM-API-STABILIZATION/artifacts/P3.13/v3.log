@@ -1,0 +1,14 @@
+
+   PASS  Tests\Arch\FrozenIdentitiesTest
+  ✓ it keeps HEAD only where Laravel did not derive it from GET          0.89s  
+  ✓ it reports a mutated fixture as a divergence                         0.65s  
+  ✓ it keeps every frozen identity identical to the code                 0.64s  
+  ✓ it keeps first-party code from writing a class name into a type poi… 0.64s  
+
+   PASS  Tests\Consumers\Docs\CommandsReferenceTest
+  ✓ it keeps docs/reference/artisan-commands.md in sync with the regist… 0.60s  
+
+  Tests:    5 passed (13 assertions)
+  Duration: 3.64s
+  Random Order Seed: 1792081305
+

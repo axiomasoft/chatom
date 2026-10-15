@@ -237,16 +237,36 @@
         },
         "commands": [
             {
+                "name": "chatom:webhooks:disable",
+                "signature": "chatom:webhooks:disable [options] [--] <endpoint>"
+            },
+            {
                 "name": "chatom:webhooks:egress-profile",
                 "signature": "chatom:webhooks:egress-profile [options] [--] <endpoint> [<profile>]"
+            },
+            {
+                "name": "chatom:webhooks:list",
+                "signature": "chatom:webhooks:list [options]"
             },
             {
                 "name": "chatom:webhooks:redrive",
                 "signature": "chatom:webhooks:redrive [options]"
             },
             {
+                "name": "chatom:webhooks:register",
+                "signature": "chatom:webhooks:register [options] [--] <url> <events>..."
+            },
+            {
                 "name": "chatom:webhooks:retry",
                 "signature": "chatom:webhooks:retry [options]"
+            },
+            {
+                "name": "chatom:webhooks:rotate",
+                "signature": "chatom:webhooks:rotate [options] [--] <endpoint>"
+            },
+            {
+                "name": "chatom:webhooks:show",
+                "signature": "chatom:webhooks:show [options] [--] <endpoint>"
             }
         ],
         "publishTags": [

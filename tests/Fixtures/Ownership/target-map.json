@@ -22,6 +22,13 @@
             "Chatom\\Plugins\\Internal\\ModuleActivation",
             "Chatom\\Spaces\\Concerns\\CapturesTenantContext",
             "Chatom\\Broadcasting\\Internal\\Services\\RealtimeOutboxFanout"
+        ],
+        "D34": [
+            "Chatom\\Webhooks\\Internal\\Console\\RegisterEndpointCommand",
+            "Chatom\\Webhooks\\Internal\\Console\\ListEndpointsCommand",
+            "Chatom\\Webhooks\\Internal\\Console\\ShowEndpointCommand",
+            "Chatom\\Webhooks\\Internal\\Console\\RotateEndpointCommand",
+            "Chatom\\Webhooks\\Internal\\Console\\DisableEndpointCommand"
         ]
     },
     "types": [
@@ -10686,6 +10693,16 @@
             "phase": "P3"
         },
         {
+            "fqcn": "Chatom\\Webhooks\\Internal\\Console\\DisableEndpointCommand",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Internal\\Console\\DisableEndpointCommand",
+            "target_owner": "webhooks",
+            "target_path": "packages/core/modules/webhooks/src/Internal/Console/DisableEndpointCommand.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
             "fqcn": "Chatom\\Webhooks\\Internal\\Console\\EgressProfileCommand",
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Console\\EgressProfileCommand",
@@ -10693,6 +10710,16 @@
             "target_path": "packages/core/modules/webhooks/src/Internal/Console/EgressProfileCommand.php",
             "target_marker": "internal",
             "action": "relocate",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Webhooks\\Internal\\Console\\ListEndpointsCommand",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Internal\\Console\\ListEndpointsCommand",
+            "target_owner": "webhooks",
+            "target_path": "packages/core/modules/webhooks/src/Internal/Console/ListEndpointsCommand.php",
+            "target_marker": "internal",
+            "action": "new",
             "phase": "P3"
         },
         {
@@ -10706,6 +10733,16 @@
             "phase": "P2"
         },
         {
+            "fqcn": "Chatom\\Webhooks\\Internal\\Console\\RegisterEndpointCommand",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Internal\\Console\\RegisterEndpointCommand",
+            "target_owner": "webhooks",
+            "target_path": "packages/core/modules/webhooks/src/Internal/Console/RegisterEndpointCommand.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
             "fqcn": "Chatom\\Webhooks\\Internal\\Console\\RelayCommand",
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Console\\RetryDeliveriesCommand",
@@ -10714,6 +10751,26 @@
             "target_marker": "internal",
             "action": "rename",
             "phase": "P2"
+        },
+        {
+            "fqcn": "Chatom\\Webhooks\\Internal\\Console\\RotateEndpointCommand",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Internal\\Console\\RotateEndpointCommand",
+            "target_owner": "webhooks",
+            "target_path": "packages/core/modules/webhooks/src/Internal/Console/RotateEndpointCommand.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Webhooks\\Internal\\Console\\ShowEndpointCommand",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Internal\\Console\\ShowEndpointCommand",
+            "target_owner": "webhooks",
+            "target_path": "packages/core/modules/webhooks/src/Internal/Console/ShowEndpointCommand.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
         },
         {
             "fqcn": "Chatom\\Webhooks\\Internal\\Jobs\\DeliverWebhook",

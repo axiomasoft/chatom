@@ -13,6 +13,9 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
 
 ### Added
 
+- **webhooks:** Operator commands `chatom:webhooks:register`, `list`, `show`, `rotate` and `disable` manage endpoints
+  without host code; they exist only while the `chatom.webhooks` module is enabled, take an explicit `--space`, and
+  print a signing secret once, on `register` and `rotate` only.
 - **core:** Transport-agnostic chat domain: spaces, channels (direct, group, public, custom types), members with roles
   and grants, messages with versioned documents, mentions, reactions, pins, read state and exact unread counts.
 - **core:** Spaces: isolated sets of tables, models, id strategy (`uuid7`, `ulid`, `bigint`), connection and features,

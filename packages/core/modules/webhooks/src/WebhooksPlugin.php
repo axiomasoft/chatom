@@ -11,9 +11,14 @@ use Chatom\Plugins\Contracts\Plugin;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Webhooks\Enums\Internal\SuppressionReason;
+use Chatom\Webhooks\Internal\Console\DisableEndpointCommand;
 use Chatom\Webhooks\Internal\Console\EgressProfileCommand;
+use Chatom\Webhooks\Internal\Console\ListEndpointsCommand;
 use Chatom\Webhooks\Internal\Console\RedriveCommand;
+use Chatom\Webhooks\Internal\Console\RegisterEndpointCommand;
 use Chatom\Webhooks\Internal\Console\RetryDeliveriesCommand;
+use Chatom\Webhooks\Internal\Console\RotateEndpointCommand;
+use Chatom\Webhooks\Internal\Console\ShowEndpointCommand;
 use Chatom\Webhooks\Internal\Plugin\WebhookBacklogDoctorSlice;
 use Chatom\Webhooks\Internal\Plugin\WebhookDeliveryPruner;
 use Chatom\Webhooks\Internal\Plugin\WebhookPurgeGuard;
@@ -53,6 +58,15 @@ final class WebhooksPlugin implements Plugin
             ->healthCheck(WebhookWorkerDoctorSlice::class)
             ->healthCheck(EgressProfileDoctorSlice::class)
             ->telemetryLabels('failure_class', ...array_column(SuppressionReason::cases(), 'value'))
-            ->commands(RetryDeliveriesCommand::class, RedriveCommand::class, EgressProfileCommand::class);
+            ->commands(
+                RetryDeliveriesCommand::class,
+                RedriveCommand::class,
+                EgressProfileCommand::class,
+                RegisterEndpointCommand::class,
+                ListEndpointsCommand::class,
+                ShowEndpointCommand::class,
+                RotateEndpointCommand::class,
+                DisableEndpointCommand::class,
+            );
     }
 }

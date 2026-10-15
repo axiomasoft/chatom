@@ -133,6 +133,14 @@
                         "--space"
                     ]
                 },
+                "chatom:webhooks:disable": {
+                    "arguments": [
+                        "endpoint"
+                    ],
+                    "options": [
+                        "--space"
+                    ]
+                },
                 "chatom:webhooks:egress-profile": {
                     "arguments": [
                         "endpoint",
@@ -140,6 +148,15 @@
                     ],
                     "options": [
                         "--clear",
+                        "--space"
+                    ]
+                },
+                "chatom:webhooks:list": {
+                    "arguments": [],
+                    "options": [
+                        "--cursor",
+                        "--json",
+                        "--limit",
                         "--space"
                     ]
                 },
@@ -151,10 +168,38 @@
                         "--identity"
                     ]
                 },
+                "chatom:webhooks:register": {
+                    "arguments": [
+                        "url",
+                        "events"
+                    ],
+                    "options": [
+                        "--json",
+                        "--space"
+                    ]
+                },
                 "chatom:webhooks:retry": {
                     "arguments": [],
                     "options": [
                         "--limit"
+                    ]
+                },
+                "chatom:webhooks:rotate": {
+                    "arguments": [
+                        "endpoint"
+                    ],
+                    "options": [
+                        "--json",
+                        "--space"
+                    ]
+                },
+                "chatom:webhooks:show": {
+                    "arguments": [
+                        "endpoint"
+                    ],
+                    "options": [
+                        "--json",
+                        "--space"
                     ]
                 }
             },

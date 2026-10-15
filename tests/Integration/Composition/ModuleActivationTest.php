@@ -75,6 +75,7 @@ it('registers no module route, command, binding, config root, migration path or 
 
     expect($uris)->not->toContain('attachments')->not->toContain('polls')->not->toContain('forum')->not->toContain('webhooks')
         ->and(array_filter($commands, static fn (string $name): bool => preg_match('/^chatom:(attachments|forum|webhooks)/', $name) === 1))->toBe([])
+        ->and(array_intersect($commands, array_map(static fn (string $name): string => "chatom:webhooks:{$name}", ['register', 'list', 'show', 'rotate', 'disable'])))->toBe([])
         ->and(app()->bound(WebhookEndpoints::class))->toBeFalse()
         ->and(app()->bound(AttachmentStoreRepository::class))->toBeFalse()
         ->and(config('chatom-attachments'))->toBeNull()

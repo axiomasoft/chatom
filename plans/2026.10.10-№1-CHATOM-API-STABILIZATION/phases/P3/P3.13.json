@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P3.13",
   "title": "Операторские CLI webhooks: chatom:webhooks:{register,list,show,rotate,disable} (T11)",
-  "status": "todo",
+  "status": "done_with_deviations",
   "summary": "Пять команд webhooks (identities#commands new P3) работают поверх `WebhookEndpoints` и регистрируются только при активном модуле; secret показывается один раз при register/rotate; `--space` явный; команды и опции записаны в `tests/Fixtures/Identities` как frozen; docs commands reference сгенерирован.",
   "why": "T11 и stabilization#audit-decisions: управление endpoint-ами без кода хоста; identities уже резервирует имена (new P3). Риск: утечка secret в вывод/логи, команда видит endpoints чужой space, регистрация команд неактивного модуля (D8).",
   "scope": {
@@ -163,6 +163,65 @@
     "need": "none",
     "status": "not_needed"
   },
-  "result": null,
-  "updated_at": "2026-10-14T14:38:49Z"
+  "result": {
+    "started_at": "2026-10-15T13:53:59Z",
+    "finished_at": "2026-10-15T16:22:13Z",
+    "executor": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "session": "ccfcd005-f640-4ec2-ba8c-7b6be7c85027"
+    },
+    "notes": "chatom:webhooks:{register,list,show,rotate,disable} on WebhookEndpoints API; list via model keyset (--limit cap 100, --cursor); secret only on register/rotate; registered only with the module; identities, commands reference, CHANGELOG, tests added.",
+    "deviations": [
+      "D34: type-map amended for five internal command classes; fixtures/manifests outside task_files updated (see log)"
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-15T16:22:13Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.13/ev-V1.json"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-15T16:22:13Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.13/ev-V2.json"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-15T16:22:13Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.13/ev-V3.json"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-15T16:22:13Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.13/ev-V4.json"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-15T16:22:13Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.13/ev-V5.json"
+      },
+      {
+        "id": "V6",
+        "exit": 0,
+        "at": "2026-10-15T16:22:13Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.13/ev-V6.json"
+      }
+    ],
+    "evidence": [
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.13/ev-V1.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.13/ev-V2.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.13/ev-V3.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.13/ev-V4.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.13/ev-V5.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.13/ev-V6.json"
+    ]
+  },
+  "updated_at": "2026-10-15T16:22:13Z"
 }

@@ -288,7 +288,12 @@
                     "commands": [
                         "chatom:webhooks:retry",
                         "chatom:webhooks:redrive",
-                        "chatom:webhooks:egress-profile"
+                        "chatom:webhooks:egress-profile",
+                        "chatom:webhooks:register",
+                        "chatom:webhooks:list",
+                        "chatom:webhooks:show",
+                        "chatom:webhooks:rotate",
+                        "chatom:webhooks:disable"
                     ],
                     "routes": [],
                     "event-types": [],
