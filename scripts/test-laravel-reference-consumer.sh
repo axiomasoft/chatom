@@ -10,6 +10,8 @@ EXAMPLE_APP="${ROOT}/examples/laravel-comments/app"
 RUNNER_SRC="${ROOT}/scripts/laravel-comments-scenario-runner.php"
 P09_RECEIPT="${ROOT}/tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
 PACKAGE_VERSION="$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["extra"]["chatom"]["release-version"];' "${ROOT}/composer.json")"
+# shellcheck source=scripts/consumer-archive.sh
+source "${ROOT}/scripts/consumer-archive.sh"
 CORE_ZIP="axiomasoft-chatom-${PACKAGE_VERSION}.zip"
 
 log() { printf '[laravel-consumer] %s\n' "$*"; }
@@ -22,19 +24,7 @@ require_cmd() {
 stage_engine_zip() {
   require_cmd rsync
   log "staging ${CORE_ZIP} from packages/core"
-  local staging
-  staging="$(mktemp -d "${WORK_ROOT}/stage-core.XXXXXX")"
-  rsync -a --prune-empty-dirs --exclude '.git' --exclude 'vendor' --exclude 'node_modules' "${ROOT}/packages/core/" "$staging/"
-  php -r '
-    $path = $argv[1];
-    $version = $argv[2];
-    $data = json_decode(file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
-    $data["version"] = $version;
-    file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
-  ' "$staging/composer.json" "$PACKAGE_VERSION"
-  touch -t 202001010000 "$staging/composer.json"
-  mkdir -p "$ARTIFACTS"
-  (cd "$staging" && composer archive --format=zip --dir="$ARTIFACTS" --file="axiomasoft-chatom-${PACKAGE_VERSION}" >/dev/null)
+  stage_package_archive "${ROOT}/packages/core" "axiomasoft-chatom"
 }
 
 guard_disposable_target() {

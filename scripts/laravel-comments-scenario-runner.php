@@ -146,8 +146,8 @@ $seat = static function (string $space, Actor $sender, ActorRef $senderRef, stri
     ]);
     $memberClass::query()->create([
         'channel_id' => $channelId,
-        'user_type' => $senderRef->type,
-        'user_id' => $senderRef->id,
+        'actor_type' => $senderRef->type,
+        'actor_id' => $senderRef->id,
         'channel_role' => MemberRole::Owner,
         'joined_at' => now(),
         'notifications' => true,

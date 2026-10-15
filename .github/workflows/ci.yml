@@ -300,6 +300,12 @@ jobs:
     name: Artifact consumer · Postgres 18
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        row:
+          - cell-php84-l13-pgsql-core
+          - cell-php84-l13-pgsql-full
     services:
       postgres:
         image: postgres:18
@@ -340,7 +346,7 @@ jobs:
 
       - name: Run Postgres consumer row
         env:
-          CONSUMER_ROW_ID: cell-php84-l13-pgsql-core
+          CONSUMER_ROW_ID: ${{ matrix.row }}
         run: bash scripts/test-consumer-install.sh
 
   laravel-reference-consumer:

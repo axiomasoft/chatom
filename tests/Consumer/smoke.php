@@ -181,7 +181,7 @@ try {
     $graph = $app->make(PluginContributions::class)->graph()->order;
     $routeNames = array_values(array_filter(array_map(static fn ($route): ?string => $route->getName(), iterator_to_array(Route::getRoutes()))));
     $commands = array_keys(Artisan::all());
-    $migrations = array_map(static fn (string $path): string => str_replace('\\', '/', $path), $app->make('migrator')->paths());
+    $migrations = array_map(static fn (string $path): string => str_replace('\\', '/', realpath($path) ?: $path), $app->make('migrator')->paths());
 
     foreach (SMOKE_MODULES as $owner => [$id, $route, $command, $config, $database]) {
         $active = in_array($id, $modules, true);
@@ -261,7 +261,7 @@ try {
     smokeCommand('chatom:relay');
 
     if (in_array('chatom.webhooks', $modules, true)) {
-        $delivered = array_filter(Http::recorded(), static fn (array $pair): bool => $pair[0]->url() === 'https://hooks.smoke.test/receive' && $pair[0]->hasHeader('webhook-signature'));
+        $delivered = array_filter(Http::recorded()->all(), static fn (array $pair): bool => $pair[0]->url() === 'https://hooks.smoke.test/receive' && $pair[0]->hasHeader('webhook-signature'));
         smokeCheck($delivered !== [], 'the relayed message.created was not delivered to the webhook endpoint');
         fwrite(STDOUT, "webhooks: register=ok relay=ok delivered=ok\n");
     } else {

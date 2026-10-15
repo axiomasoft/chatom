@@ -2,12 +2,12 @@
     "row_id": "typescript-forum-npm-pack",
     "status": "green",
     "expect": "green",
-    "observed_at": "2026-10-15T13:16:57+00:00",
+    "observed_at": "2026-10-15T21:22:09+00:00",
     "node": "v22.23.3",
     "npm": "10.9.9",
     "command": "scripts/test-typescript-reference-consumer.sh",
     "artifact_sha256": {
-        "axiomasoft-chatom-1.0.0-rc.1.tgz": "ba21e7220687174a93d5f473420b32a8d8c9c69b2f9616c41b125d40686474df"
+        "axiomasoft-chatom-1.0.0-rc.1.tgz": "e589981823cdd990eb98296c5cafa236c895a3be29f1742259b20c592496af56"
     },
     "report": {
         "exports": {
@@ -38,6 +38,155 @@
             "moderation": true,
             "space": "forum",
             "server_evidence": "packages/core/modules/forum/tests/Feature"
+        }
+    },
+    "subpaths": {
+        "attachments": {
+            "ok": true,
+            "areas": [
+                "attachments/headless"
+            ],
+            "libs": [],
+            "bytes": 654,
+            "violations": []
+        },
+        "attachments-react": {
+            "ok": true,
+            "areas": [
+                "attachments/react"
+            ],
+            "libs": [
+                "react"
+            ],
+            "bytes": 63706,
+            "violations": []
+        },
+        "attachments-vue": {
+            "ok": true,
+            "areas": [
+                "attachments/headless",
+                "attachments/vue",
+                "core",
+                "vue"
+            ],
+            "libs": [
+                "vue"
+            ],
+            "bytes": 131570,
+            "violations": []
+        },
+        "forum": {
+            "ok": true,
+            "areas": [
+                "core",
+                "forum/core"
+            ],
+            "libs": [],
+            "bytes": 13092,
+            "violations": []
+        },
+        "forum-vue": {
+            "ok": true,
+            "areas": [
+                "core",
+                "forum/vue",
+                "vue"
+            ],
+            "libs": [
+                "vue"
+            ],
+            "bytes": 96989,
+            "violations": []
+        },
+        "headless": {
+            "ok": true,
+            "areas": [
+                "core"
+            ],
+            "libs": [],
+            "bytes": 13951,
+            "violations": []
+        },
+        "poll-react": {
+            "ok": true,
+            "areas": [
+                "core",
+                "poll/react",
+                "react"
+            ],
+            "libs": [
+                "react"
+            ],
+            "bytes": 69491,
+            "violations": []
+        },
+        "poll-vue": {
+            "ok": true,
+            "areas": [
+                "core",
+                "poll/vue",
+                "vue"
+            ],
+            "libs": [
+                "vue"
+            ],
+            "bytes": 127098,
+            "violations": []
+        },
+        "react": {
+            "ok": true,
+            "areas": [
+                "core",
+                "react"
+            ],
+            "libs": [
+                "react"
+            ],
+            "bytes": 68921,
+            "violations": []
+        },
+        "voice-message-react": {
+            "ok": true,
+            "areas": [
+                "voice-message/react"
+            ],
+            "libs": [
+                "react"
+            ],
+            "bytes": 70262,
+            "violations": []
+        },
+        "voice-message-vue": {
+            "ok": true,
+            "areas": [
+                "voice-message/vue"
+            ],
+            "libs": [
+                "vue"
+            ],
+            "bytes": 115594,
+            "violations": []
+        },
+        "vue": {
+            "ok": true,
+            "areas": [
+                "core",
+                "vue"
+            ],
+            "libs": [
+                "vue"
+            ],
+            "bytes": 148717,
+            "violations": []
+        },
+        "widget": {
+            "ok": true,
+            "areas": [
+                "widget"
+            ],
+            "libs": [],
+            "bytes": 311152,
+            "violations": []
         }
     }
 }

@@ -20,6 +20,8 @@ WORK_ROOT="${CONSUMER_WORK_ROOT:-${ROOT}/var/consumer-work}"
 SMOKE_SRC="${ROOT}/tests/Consumer/smoke.php"
 MINIMAL_IMAGE="chatom-consumer-php84-minimal"
 PACKAGE_VERSION="$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["extra"]["chatom"]["release-version"];' "${ROOT}/composer.json")"
+# shellcheck source=scripts/consumer-archive.sh
+source "${ROOT}/scripts/consumer-archive.sh"
 # Dependencies only a module needs; the receipt records who requires each one in the installed consumer.
 OPTIONAL_DEPENDENCIES=(ext-curl ext-fileinfo ext-redis symfony/process predis/predis)
 MODULE_PROVIDERS="Chatom\\Attachments\\AttachmentsServiceProvider,Chatom\\Poll\\PollServiceProvider,Chatom\\VoiceMessage\\VoiceMessageServiceProvider,Chatom\\Webhooks\\WebhooksServiceProvider,Chatom\\Forum\\ForumServiceProvider"
@@ -69,29 +71,6 @@ docker_cmd() {
   local quoted
   printf -v quoted '%q ' "$@"
   sg docker -c "DOCKER_CONFIG=$(printf '%q' "$config") docker ${quoted}"
-}
-
-# The archive is built from the files git tracks (and new, not ignored ones) in packages/core, so an ignored
-# build product (var/, vendor/, dist/) can never make a profile pass; .gitattributes export-ignore applies.
-stage_package_archive() {
-  local pkg_path="$1"
-  local artifact_basename="$2"
-  local staging
-  staging="$(mktemp -d)"
-  # A tracked file deleted in the working tree is still listed by git: stage what exists.
-  (cd "$ROOT" && git ls-files -co --exclude-standard -- "${pkg_path#"$ROOT"/}") | sed "s|^${pkg_path#"$ROOT"/}/||" \
-    | while IFS= read -r file; do if [[ -e "${pkg_path}/${file}" ]]; then printf '%s\n' "$file"; fi; done > "${staging}.files"
-  rsync -a --files-from="${staging}.files" "$pkg_path/" "$staging/"
-  php -r '
-    $path = $argv[1];
-    $version = $argv[2];
-    $data = json_decode(file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
-    $data["version"] = $version;
-    file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
-  ' "$staging/composer.json" "$PACKAGE_VERSION"
-  touch -t 202001010000 "$staging/composer.json"
-  mkdir -p "$ARTIFACTS"
-  (cd "$staging" && composer archive --format=zip --dir="$ARTIFACTS" --file="${artifact_basename}-${PACKAGE_VERSION}" >/dev/null)
 }
 
 build_artifacts() {
@@ -200,7 +179,7 @@ record_runtime() {
       }
     }
     $record = ["runtime" => $runtime, "php" => PHP_VERSION, "php_modules" => array_values(array_filter($modules, static fn (string $m): bool => $m !== "" && $m[0] !== "[")),
-      "optional_dependencies" => $why, "no_dev" => ($installed["dev"] ?? true) === false, "classmap_authoritative" => is_file($app."/vendor/composer/autoload_classmap.php")];
+      "optional_dependencies" => $why, "no_dev" => ($installed["dev"] ?? true) === false, "classmap_authoritative" => str_contains((string) @file_get_contents($app."/vendor/composer/autoload_real.php"), "setClassMapAuthoritative(true)")];
     file_put_contents($app."/runtime.json", json_encode($record, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
     if ($problems !== []) {
       fwrite(STDERR, "runtime: ".implode("; ", $problems)."\n");
