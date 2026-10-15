@@ -49,6 +49,13 @@ abstract class TestCase extends PackageTestCase
     /** True while a `shared-baseline` test runs: the schema outlives it, so its helpers must not roll the application back. */
     public static bool $sharedBaseline = false;
 
+    /**
+     * The test migrated (or reused) the per-process schema on SQLite in memory. Testbench forgets that database after every
+     * test, so each RefreshDatabase test rebuilt the whole schema (about 80% of a SQLite run); keeping the connection
+     * gives SQLite the same build-once, transaction-per-test cycle as the server engines.
+     */
+    private bool $keepsInMemorySchema = false;
+
     /** A shared-baseline suite left its application schema in the database. */
     private static bool $leftSharedSchema = false;
 
@@ -260,6 +267,7 @@ abstract class TestCase extends PackageTestCase
 
         self::$migratedSchema = $fingerprint;
         self::$leftSharedSchema = false;
+        $this->keepsInMemorySchema = $this->usesSqliteInMemoryDatabaseConnection();
         $this->restoreMysqlBaseline($fingerprint);
         load_migration_paths($this->app, $directory);
     }
@@ -387,6 +395,12 @@ abstract class TestCase extends PackageTestCase
                 $this->app->instance('chatom.plugins', $this->bootedChatom['plugins']);
                 ChatomConfig::override($this->bootedChatom['config']);
             }
+        }
+
+        // RefreshDatabase already rolled this test back; the in-memory connection and its schema serve the next test,
+        // and migrateOncePerProcess() rebuilds it when the generated schema differs.
+        if ($this->keepsInMemorySchema && $this->cachedTestMigratorProcessors === []) {
+            return;
         }
 
         parent::tearDownInteractsWithMigrations();
