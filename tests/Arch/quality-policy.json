@@ -62,7 +62,7 @@
     },
     "Chatom\\Attachments\\Data\\ImageData::fromArray#param:data": {
       "reason": "Оставляет metadata attachment/probe расширяемой и совместимой с пользовательскими drivers; тест владельца фиксирует enrichment round-trip.",
-      "test": "packages/voice-message/tests/Unit/VoiceDataTest.php"
+      "test": "packages/core/modules/voice-message/tests/Unit/VoiceDataTest.php"
     },
     "Chatom\\Capabilities\\Contracts\\CapabilityEvaluator::state#param:config": {
       "reason": "Принимает произвольные значения конфигурации, включая framework-типы; ограничения принадлежат компилятору конфигурации и тестам его владельца.",
@@ -370,7 +370,7 @@
     },
     "Chatom\\VoiceMessage\\Data\\VoiceMessageData::fromArray#param:data": {
       "reason": "Оставляет metadata attachment/probe расширяемой и совместимой с пользовательскими drivers; тест владельца фиксирует enrichment round-trip.",
-      "test": "packages/voice-message/tests/Unit/VoiceDataTest.php"
+      "test": "packages/core/modules/voice-message/tests/Unit/VoiceDataTest.php"
     },
     "Chatom\\Webhooks\\Data\\Secret::__set_state#param:properties": {
       "reason": "Сохраняет стандартный PHP serialization contract, передающий map свойств без ограничений типов.",

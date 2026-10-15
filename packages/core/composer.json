@@ -49,18 +49,22 @@
     "autoload": {
         "psr-4": {
             "Chatom\\": "src/",
-            "Chatom\\Poll\\": "modules/poll/src/"
+            "Chatom\\Poll\\": "modules/poll/src/",
+            "Chatom\\VoiceMessage\\": "modules/voice-message/src/"
         }
     },
     "suggest": {
         "ext-zend-opcache": "Caches compiled PHP definitions; supported without this extension.",
-        "illuminate/redis": "presence/broadcasting redis drivers"
+        "illuminate/redis": "presence/broadcasting redis drivers",
+        "symfony/process": "Required by the voice-message module: the ffprobe media probe runs the ffprobe binary.",
+        "ext-fileinfo": "Required by the voice-message module to detect the container of an uploaded clip."
     },
     "extra": {
         "laravel": {
             "providers": [
                 "Chatom\\ChatomServiceProvider",
-                "Chatom\\Poll\\PollServiceProvider"
+                "Chatom\\Poll\\PollServiceProvider",
+                "Chatom\\VoiceMessage\\VoiceMessageServiceProvider"
             ]
         },
         "chatom": {
@@ -205,10 +209,10 @@
                         "Chatom\\VoiceMessage\\"
                     ],
                     "paths": [
-                        "packages/voice-message/src",
-                        "packages/voice-message/resources",
-                        "packages/voice-message/config",
-                        "packages/voice-message/docs",
+                        "packages/core/modules/voice-message/src",
+                        "packages/core/modules/voice-message/resources",
+                        "packages/core/modules/voice-message/config",
+                        "packages/core/modules/voice-message/docs",
                         "packages/voice-message/js"
                     ],
                     "tables": [],
@@ -350,7 +354,9 @@
     "autoload-dev": {
         "psr-4": {
             "Chatom\\Core\\Tests\\": "tests/",
-            "Chatom\\Poll\\Tests\\": "modules/poll/tests/"
+            "Chatom\\Poll\\Tests\\": "modules/poll/tests/",
+            "Chatom\\VoiceMessage\\Tests\\": "modules/voice-message/tests/",
+            "Chatom\\Attachments\\": "../attachments/src/"
         },
         "classmap": [
             "tests/Fixtures/"
@@ -367,7 +373,6 @@
                     "axiomasoft/chatom-full": "1.0.0-rc.1",
                     "axiomasoft/chatom-attachments": "1.0.0-rc.1",
                     "axiomasoft/chatom-forum": "1.0.0-rc.1",
-                    "axiomasoft/chatom-voice-message": "1.0.0-rc.1",
                     "axiomasoft/chatom-webhooks": "1.0.0-rc.1",
                     "axiomasoft/chatom-testkit": "1.0.0-rc.1"
                 }

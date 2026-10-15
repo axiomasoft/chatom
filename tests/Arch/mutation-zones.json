@@ -5488,72 +5488,72 @@
             "zone": "general"
         },
         {
-            "path": "packages/voice-message/src/Data/VoiceMessageData.php",
+            "path": "packages/core/modules/voice-message/src/Data/VoiceMessageData.php",
             "package": "voice-message",
             "zone": "general"
         },
         {
-            "path": "packages/voice-message/src/Enums/VoiceMessageErrorCode.php",
+            "path": "packages/core/modules/voice-message/src/Enums/VoiceMessageErrorCode.php",
             "package": "voice-message",
             "zone": "general"
         },
         {
-            "path": "packages/voice-message/src/Exceptions/MediaProbeUnavailableException.php",
+            "path": "packages/core/modules/voice-message/src/Exceptions/MediaProbeUnavailableException.php",
             "package": "voice-message",
             "zone": "general"
         },
         {
-            "path": "packages/voice-message/src/Internal/FfprobeHealthCheck.php",
+            "path": "packages/core/modules/voice-message/src/Internal/FfprobeHealthCheck.php",
             "package": "voice-message",
             "zone": "general"
         },
         {
-            "path": "packages/voice-message/src/Internal/Probes/FfprobeMediaProbe.php",
+            "path": "packages/core/modules/voice-message/src/Internal/Probes/FfprobeMediaProbe.php",
             "package": "voice-message",
             "zone": "security"
         },
         {
-            "path": "packages/voice-message/src/Internal/Sections/VoiceProbeSection.php",
+            "path": "packages/core/modules/voice-message/src/Internal/Sections/VoiceProbeSection.php",
             "package": "voice-message",
             "zone": "general"
         },
         {
-            "path": "packages/voice-message/src/Internal/Sections/VoiceWaveformSection.php",
+            "path": "packages/core/modules/voice-message/src/Internal/Sections/VoiceWaveformSection.php",
             "package": "voice-message",
             "zone": "general"
         },
         {
-            "path": "packages/voice-message/src/Internal/Settings/VoiceProbeSettings.php",
+            "path": "packages/core/modules/voice-message/src/Internal/Settings/VoiceProbeSettings.php",
             "package": "voice-message",
             "zone": "general"
         },
         {
-            "path": "packages/voice-message/src/Internal/Settings/VoiceWaveformSettings.php",
+            "path": "packages/core/modules/voice-message/src/Internal/Settings/VoiceWaveformSettings.php",
             "package": "voice-message",
             "zone": "general"
         },
         {
-            "path": "packages/voice-message/src/Internal/VoiceMessageCodec.php",
+            "path": "packages/core/modules/voice-message/src/Internal/VoiceMessageCodec.php",
             "package": "voice-message",
             "zone": "general"
         },
         {
-            "path": "packages/voice-message/src/Internal/VoiceMessageNode.php",
+            "path": "packages/core/modules/voice-message/src/Internal/VoiceMessageNode.php",
             "package": "voice-message",
             "zone": "general"
         },
         {
-            "path": "packages/voice-message/src/Testing/FakeMediaProbe.php",
+            "path": "packages/core/modules/voice-message/src/Testing/FakeMediaProbe.php",
             "package": "voice-message",
             "zone": "general"
         },
         {
-            "path": "packages/voice-message/src/VoiceMessagePlugin.php",
+            "path": "packages/core/modules/voice-message/src/VoiceMessagePlugin.php",
             "package": "voice-message",
             "zone": "general"
         },
         {
-            "path": "packages/voice-message/src/VoiceMessageServiceProvider.php",
+            "path": "packages/core/modules/voice-message/src/VoiceMessageServiceProvider.php",
             "package": "voice-message",
             "zone": "general"
         },

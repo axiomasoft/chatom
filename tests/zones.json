@@ -78,10 +78,11 @@
         },
         "voice-message": {
             "src": [
+                "packages/core/modules/voice-message",
                 "packages/voice-message"
             ],
             "tests": [
-                "packages/voice-message/tests"
+                "packages/core/modules/voice-message/tests"
             ],
             "uses": [
                 "core",
@@ -329,7 +330,7 @@
         "packages/attachments/tests",
         "packages/forum/tests",
         "packages/core/modules/poll/tests",
-        "packages/voice-message/tests",
+        "packages/core/modules/voice-message/tests",
         "packages/webhooks/tests"
     ],
     "global": [

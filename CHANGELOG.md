@@ -61,6 +61,12 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   (`Chatom\Poll\*`, plugin id `chatom.poll`, tables, migrations and `PollServiceProvider` unchanged). Remove
   `axiomasoft/chatom-poll` from `composer.json`; the module stays inactive until `chatom.poll` is listed in
   `chatom.modules`. The npm package `@axiomasoft/chatom-poll` is unchanged.
+- **core, voice-message:** **Breaking (packaging):** `axiomasoft/chatom-voice-message` is removed; its code lives in
+  `axiomasoft/chatom` (`Chatom\VoiceMessage\*`, plugin id `chatom.voice-message`, config `chatom-voice-message` and its
+  publish tag `chatom-voice-message-config`, and `VoiceMessageServiceProvider` unchanged). Remove
+  `axiomasoft/chatom-voice-message` from `composer.json`; the module stays inactive until `chatom.voice-message` is
+  listed in `chatom.modules`, and it needs the `symfony/process` and `ext-fileinfo` suggestions of the engine. The npm
+  package `@axiomasoft/chatom-voice-message` is unchanged.
 - **core:** **Breaking (config):** `config/chatom-broadcasting.php` and its publish tag `chatom-broadcasting-config` are
   retired; the payload budget is `chatom.broadcasting.max_payload_bytes` (env `CHATOM_BROADCAST_MAX_PAYLOAD_BYTES`
   unchanged). A published `config/chatom-broadcasting.php` is no longer read and not reported: move its value into

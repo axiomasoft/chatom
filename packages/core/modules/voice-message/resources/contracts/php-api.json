@@ -109,8 +109,10 @@
         }
     },
     "platform": {
-        "composer": "axiomasoft/chatom-voice-message",
+        "composer": "axiomasoft/chatom",
         "providers": [
+            "Chatom\\ChatomServiceProvider",
+            "Chatom\\Poll\\PollServiceProvider",
             "Chatom\\VoiceMessage\\VoiceMessageServiceProvider"
         ],
         "config": {

@@ -65,7 +65,6 @@ build_artifacts() {
   stage_package_archive "${ROOT}/packages/webhooks" "axiomasoft-chatom-webhooks"
   stage_package_archive "${ROOT}/packages/attachments" "axiomasoft-chatom-attachments"
   stage_package_archive "${ROOT}/packages/forum" "axiomasoft-chatom-forum"
-  stage_package_archive "${ROOT}/packages/voice-message" "axiomasoft-chatom-voice"
   php -r '
     foreach (glob($argv[1]."/*.zip") as $file) {
       echo basename($file), " ", hash_file("sha256", $file), "\n";
@@ -80,10 +79,10 @@ profile_requirements() {
     webhooks) echo "axiomasoft/chatom-webhooks" ;;
     attachments) echo "axiomasoft/chatom-attachments" ;;
     forum-poll) echo "axiomasoft/chatom axiomasoft/chatom-forum" ;;
-    full-stack) echo "axiomasoft/chatom axiomasoft/chatom-forum axiomasoft/chatom-voice-message" ;;
+    full-stack) echo "axiomasoft/chatom axiomasoft/chatom-forum" ;;
     forum) echo "axiomasoft/chatom axiomasoft/chatom-forum" ;;
     poll) echo "axiomasoft/chatom" ;;
-    voice-message) echo "axiomasoft/chatom axiomasoft/chatom-voice-message" ;;
+    voice-message) echo "axiomasoft/chatom" ;;
     acme-badge) echo "acme/chatom-badge" ;;
     *) die "unknown profile: $1" ;;
   esac
