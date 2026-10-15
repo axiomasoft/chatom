@@ -5506,6 +5506,7 @@ Methods:
 - `protected getPackageProviders($app): array`
 - `protected resolveApplicationConfiguration($app): void`
 - `static supportFile(string $file): string`
+- `protected tearDownInteractsWithMigrations(): void`
 
 ### `Chatom\Testkit\PipelineTesting` <Badge text="since 1.0" />
 
