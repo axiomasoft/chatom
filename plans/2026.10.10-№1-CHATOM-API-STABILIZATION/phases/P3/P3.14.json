@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P3.14",
   "title": "Активация в реальном bootstrap: uncached vs config/route cache, enable/disable rebuild, providers без $bindings (O3.6, O3.3)",
-  "status": "in_progress",
+  "status": "done_with_deviations",
   "summary": "`ModuleBootstrapCacheTest` на свежем Testbench bootstrap доказывает: uncached и `config:cache`+`route:cache` дают одинаковый набор модулей/routes/commands; enable→rebuild→disable→rebuild не оставляет stale routes/commands/listeners; arch-правило: module providers без `$bindings/$singletons`; disable/re-enable над populated DB после всех переносов зелёный (rehearsal шаг 7) на трёх движках.",
   "why": "O3.6 (блокирует P4 G1) и O3.3: активация доказана в P2 только in-repo контейнером; реальный host кэширует config/routes, и провайдер, регистрирующий сервис через свойства `$bindings`, обходит `Plugins::module` (p3-relocation#invariants пара (e)). Риск: модуль, выключенный в config, продолжает отвечать по кэшированному route.",
   "scope": {
@@ -153,12 +153,70 @@
   },
   "result": {
     "started_at": "2026-10-15T16:32:00Z",
+    "finished_at": "2026-10-15T21:51:37Z",
     "executor": {
       "provider": "anthropic",
       "model": "claude-opus-5-5",
       "effort": "high",
       "session": "c6ffc83a-81e8-4dd9-8f60-2345d940f02c"
-    }
+    },
+    "registered_by": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium"
+    },
+    "notes": "ModuleBootstrapCacheTest 9 + ModuleProviderLifecycleTest 22 (after A1 r1 hardening) green; relocation rehearsal green on sqlite, pgsql, mysql (7 each); product defect chatom:optimize under cached config fixed in 9577ac31",
+    "deviations": [
+      "host application = real Laravel skeleton (tests/Support/Bootstrap) instead of Testbench",
+      "product defect found: chatom:optimize under optimize with cached config wrote definitions from the old config; fixed in OptimizeDefinitionsCommand (outside task_files), commit 9577ac31",
+      "V5/V6 scoped by owner to changed files (pint on P3.14 PHP files, phpstan on OptimizeDefinitionsCommand.php); V2/V4 run despite owner's pgsql-only guidance because plan.py requires every acceptance check"
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-15T21:51:37Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.14/ev-V1.json"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-15T21:51:37Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.14/ev-V2.json"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-15T21:51:37Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.14/ev-V3.json"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-15T21:51:37Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.14/ev-V4.json"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-15T21:51:37Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.14/ev-V5.json"
+      },
+      {
+        "id": "V6",
+        "exit": 0,
+        "at": "2026-10-15T21:51:37Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.14/ev-V6.json"
+      }
+    ],
+    "evidence": [
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.14/ev-V1.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.14/ev-V2.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.14/ev-V3.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.14/ev-V4.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.14/ev-V5.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.14/ev-V6.json"
+    ]
   },
-  "updated_at": "2026-10-15T16:32:00Z"
+  "updated_at": "2026-10-15T21:51:37Z"
 }
