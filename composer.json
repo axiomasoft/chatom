@@ -13,7 +13,6 @@
         "php": "^8.4",
         "axiomasoft/chatom": "1.0.0-rc.1",
         "axiomasoft/chatom-full": "1.0.0-rc.1",
-        "axiomasoft/chatom-attachments": "1.0.0-rc.1",
         "axiomasoft/chatom-forum": "1.0.0-rc.1",
         "axiomasoft/chatom-webhooks": "1.0.0-rc.1"
     },
@@ -40,12 +39,16 @@
     "autoload-dev": {
         "psr-4": {
             "Chatom\\Tests\\": "tests/",
+            "Chatom\\Attachments\\Tests\\": "packages/core/modules/attachments/tests/",
             "Chatom\\Poll\\Tests\\": "packages/core/modules/poll/tests/",
             "Chatom\\VoiceMessage\\Tests\\": "packages/core/modules/voice-message/tests/",
             "Chatom\\Bench\\": "bench/src/",
             "Acme\\EchoBot\\": "examples/echo-bot/src/",
             "Acme\\EchoBot\\Tests\\": "examples/echo-bot/tests/"
-        }
+        },
+        "classmap": [
+            "packages/core/modules/attachments/tests/Fixtures/"
+        ]
     },
     "repositories": [
         {
@@ -65,7 +68,6 @@
                 "versions": {
                     "axiomasoft/chatom": "1.0.0-rc.1",
                     "axiomasoft/chatom-full": "1.0.0-rc.1",
-                    "axiomasoft/chatom-attachments": "1.0.0-rc.1",
                     "axiomasoft/chatom-forum": "1.0.0-rc.1",
                     "axiomasoft/chatom-webhooks": "1.0.0-rc.1",
                     "axiomasoft/chatom-testkit": "1.0.0-rc.1"

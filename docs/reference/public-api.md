@@ -4678,6 +4678,172 @@ Methods:
 - `recoveryFail(string $outcome): void`
 - `sendOutcome(string $operation, string $outcome): void`
 
+## axiomasoft/chatom (attachments module) — Application API
+
+### `Chatom\Attachments\Enums\AttachmentsErrorCode` <Badge text="since 1.0" />
+
+enum
+
+Methods:
+
+- `category(): \Chatom\Errors\Enums\ErrorCategory`
+
+Enum cases:
+
+- `TooLarge = 'attachments.too_large'`
+- `Disabled = 'attachments.disabled'`
+
+### `Chatom\Attachments\Exceptions\AttachmentTooLargeException` <Badge text="since 1.0" />
+
+final class
+
+Extends `Chatom\Errors\Exceptions\ChatomException`.
+
+Implements `Stringable`, `Throwable`.
+
+Methods:
+
+- `__construct(int $maxBytes, int $actualBytes, string $message = '')`
+- `actualBytes(): int`
+- `maxBytes(): int`
+
+### `Chatom\Attachments\Exceptions\AttachmentsDisabledException` <Badge text="since 1.0" />
+
+final class
+
+Extends `Chatom\Errors\Exceptions\ChatomException`.
+
+Implements `Stringable`, `Throwable`.
+
+Methods:
+
+- `static forSpace(string $space): \self`
+
+## axiomasoft/chatom (attachments module) — Extension SPI (implement)
+
+### `Chatom\Attachments\Models\Attachment` <Badge text="since 1.0" />
+
+abstract class
+
+Extends `Illuminate\Database\Eloquent\Model`.
+
+Implements `ArrayAccess`, `Illuminate\Contracts\Broadcasting\HasBroadcastChannel`, `Illuminate\Contracts\Queue\QueueableEntity`, `Illuminate\Contracts\Routing\UrlRoutable`, `Illuminate\Contracts\Support\Arrayable`, `Illuminate\Contracts\Support\CanBeEscapedWhenCastToString`, `Illuminate\Contracts\Support\Jsonable`, `JsonSerializable`, `Stringable`.
+
+Properties:
+
+- `protected string $chatomEntity`
+- `protected $fillable`
+
+Methods:
+
+- `static __callStatic($method, $parameters)`
+- `acceptsChatomKey(string $id): bool`
+- `static bootHasChatomKey(): void`
+- `protected casts(): array`
+- `protected chatomIdStrategyKey(): string`
+- `protected chatomRelatedModel(string $entity): string`
+- `protected static chatomSettings(string $class): object`
+- `chatomSpaceId(): string`
+- `protected static concreteModelClass(): string`
+- `protected static configuredModelClass(): string`
+- `static destroy(mixed $ids): int`
+- `getConnectionName(): ?string`
+- `getTable(): string`
+- `initializeHasChatomKey(): void`
+- `message(): \Illuminate\Database\Eloquent\Relations\BelongsTo`
+- `protected newChatomKey(): string`
+- `static on(mixed $connection = null): \Illuminate\Database\Eloquent\Builder`
+- `static query(): \Illuminate\Database\Eloquent\Builder`
+- `protected usesGeneratedStringKey(): bool`
+
+## axiomasoft/chatom (attachments module) — Extension SPI (call)
+
+### `Chatom\Attachments\AttachmentsPlugin` <Badge text="since 1.0" />
+
+final class
+
+Implements `Chatom\Plugins\Contracts\Plugin`.
+
+Constants:
+
+- `const CONFIG_SECTIONS = ['Chatom\Attachments\Internal\Sections\AttachmentsSection']`
+- `const ID = 'chatom.attachments'`
+
+Methods:
+
+- `manifest(): \Chatom\Plugins\PluginManifest`
+- `register(\Chatom\Plugins\PluginRegistrar $registrar): void`
+
+### `Chatom\Attachments\AttachmentsServiceProvider` <Badge text="since 1.0" />
+
+final class
+
+Extends `Illuminate\Support\ServiceProvider`.
+
+Constants:
+
+- `const CONFIG_SECTIONS = ['Chatom\Attachments\Internal\Sections\AttachmentsSection']`
+
+Methods:
+
+- `boot(): void`
+- `register(): void`
+
+### `Chatom\Attachments\Data\AttachmentData` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly array $meta`
+- `readonly ?string $name`
+- `readonly int $sizeBytes`
+- `readonly \Chatom\Storage\Enums\MediaKind $type`
+- `readonly string $url`
+
+Methods:
+
+- `__construct(\Chatom\Storage\Enums\MediaKind $type, string $url, int $sizeBytes, ?string $name = null, array $meta = [])`
+- `static from(array $attributes): \self`
+
+### `Chatom\Attachments\Data\ImageData` <Badge text="since 1.0" />
+
+final readonly class
+
+Implements `Chatom\Documents\Contracts\MessageNodePayload`.
+
+Properties:
+
+- `readonly ?string $alt`
+- `readonly int $attachmentIndex`
+
+Methods:
+
+- `__construct(int $attachmentIndex, ?string $alt = null)`
+- `static fromArray(array $data): \self`
+- `rules(): array`
+- `toArray(): array`
+
+### `Chatom\Attachments\Enums\MediaState` <Badge text="since 1.0" />
+
+enum
+
+Enum cases:
+
+- `Staging = 'staging'`
+- `Validated = 'validated'`
+- `Finalized = 'finalized'`
+- `Failed = 'failed'`
+- `Deleted = 'deleted'`
+
+### `Chatom\Attachments\Testing\StagedAttachment` <Badge text="since 1.0" />
+
+final class
+
+Methods:
+
+- `static forSend(\Chatom\Attachments\Data\AttachmentData $data, \Chatom\Actors\Contracts\Actor $sender, \Chatom\Channels\Models\Channel $channel, ?string $space = null): \Chatom\Attachments\Data\AttachmentData`
+
 ## axiomasoft/chatom (poll module) — Application API
 
 ### `Chatom\Poll\Data\PollOption` <Badge text="since 1.0" />
@@ -4862,172 +5028,6 @@ Methods:
 
 - `boot(): void`
 - `register(): void`
-
-## axiomasoft/chatom-attachments — Application API
-
-### `Chatom\Attachments\Enums\AttachmentsErrorCode` <Badge text="since 1.0" />
-
-enum
-
-Methods:
-
-- `category(): \Chatom\Errors\Enums\ErrorCategory`
-
-Enum cases:
-
-- `TooLarge = 'attachments.too_large'`
-- `Disabled = 'attachments.disabled'`
-
-### `Chatom\Attachments\Exceptions\AttachmentTooLargeException` <Badge text="since 1.0" />
-
-final class
-
-Extends `Chatom\Errors\Exceptions\ChatomException`.
-
-Implements `Stringable`, `Throwable`.
-
-Methods:
-
-- `__construct(int $maxBytes, int $actualBytes, string $message = '')`
-- `actualBytes(): int`
-- `maxBytes(): int`
-
-### `Chatom\Attachments\Exceptions\AttachmentsDisabledException` <Badge text="since 1.0" />
-
-final class
-
-Extends `Chatom\Errors\Exceptions\ChatomException`.
-
-Implements `Stringable`, `Throwable`.
-
-Methods:
-
-- `static forSpace(string $space): \self`
-
-## axiomasoft/chatom-attachments — Extension SPI (implement)
-
-### `Chatom\Attachments\Models\Attachment` <Badge text="since 1.0" />
-
-abstract class
-
-Extends `Illuminate\Database\Eloquent\Model`.
-
-Implements `ArrayAccess`, `Illuminate\Contracts\Broadcasting\HasBroadcastChannel`, `Illuminate\Contracts\Queue\QueueableEntity`, `Illuminate\Contracts\Routing\UrlRoutable`, `Illuminate\Contracts\Support\Arrayable`, `Illuminate\Contracts\Support\CanBeEscapedWhenCastToString`, `Illuminate\Contracts\Support\Jsonable`, `JsonSerializable`, `Stringable`.
-
-Properties:
-
-- `protected string $chatomEntity`
-- `protected $fillable`
-
-Methods:
-
-- `static __callStatic($method, $parameters)`
-- `acceptsChatomKey(string $id): bool`
-- `static bootHasChatomKey(): void`
-- `protected casts(): array`
-- `protected chatomIdStrategyKey(): string`
-- `protected chatomRelatedModel(string $entity): string`
-- `protected static chatomSettings(string $class): object`
-- `chatomSpaceId(): string`
-- `protected static concreteModelClass(): string`
-- `protected static configuredModelClass(): string`
-- `static destroy(mixed $ids): int`
-- `getConnectionName(): ?string`
-- `getTable(): string`
-- `initializeHasChatomKey(): void`
-- `message(): \Illuminate\Database\Eloquent\Relations\BelongsTo`
-- `protected newChatomKey(): string`
-- `static on(mixed $connection = null): \Illuminate\Database\Eloquent\Builder`
-- `static query(): \Illuminate\Database\Eloquent\Builder`
-- `protected usesGeneratedStringKey(): bool`
-
-## axiomasoft/chatom-attachments — Extension SPI (call)
-
-### `Chatom\Attachments\AttachmentsPlugin` <Badge text="since 1.0" />
-
-final class
-
-Implements `Chatom\Plugins\Contracts\Plugin`.
-
-Constants:
-
-- `const CONFIG_SECTIONS = ['Chatom\Attachments\Internal\Sections\AttachmentsSection']`
-- `const ID = 'chatom.attachments'`
-
-Methods:
-
-- `manifest(): \Chatom\Plugins\PluginManifest`
-- `register(\Chatom\Plugins\PluginRegistrar $registrar): void`
-
-### `Chatom\Attachments\AttachmentsServiceProvider` <Badge text="since 1.0" />
-
-final class
-
-Extends `Illuminate\Support\ServiceProvider`.
-
-Constants:
-
-- `const CONFIG_SECTIONS = ['Chatom\Attachments\Internal\Sections\AttachmentsSection']`
-
-Methods:
-
-- `boot(): void`
-- `register(): void`
-
-### `Chatom\Attachments\Data\AttachmentData` <Badge text="since 1.0" />
-
-final readonly class
-
-Properties:
-
-- `readonly array $meta`
-- `readonly ?string $name`
-- `readonly int $sizeBytes`
-- `readonly \Chatom\Storage\Enums\MediaKind $type`
-- `readonly string $url`
-
-Methods:
-
-- `__construct(\Chatom\Storage\Enums\MediaKind $type, string $url, int $sizeBytes, ?string $name = null, array $meta = [])`
-- `static from(array $attributes): \self`
-
-### `Chatom\Attachments\Data\ImageData` <Badge text="since 1.0" />
-
-final readonly class
-
-Implements `Chatom\Documents\Contracts\MessageNodePayload`.
-
-Properties:
-
-- `readonly ?string $alt`
-- `readonly int $attachmentIndex`
-
-Methods:
-
-- `__construct(int $attachmentIndex, ?string $alt = null)`
-- `static fromArray(array $data): \self`
-- `rules(): array`
-- `toArray(): array`
-
-### `Chatom\Attachments\Enums\MediaState` <Badge text="since 1.0" />
-
-enum
-
-Enum cases:
-
-- `Staging = 'staging'`
-- `Validated = 'validated'`
-- `Finalized = 'finalized'`
-- `Failed = 'failed'`
-- `Deleted = 'deleted'`
-
-### `Chatom\Attachments\Testing\StagedAttachment` <Badge text="since 1.0" />
-
-final class
-
-Methods:
-
-- `static forSend(\Chatom\Attachments\Data\AttachmentData $data, \Chatom\Actors\Contracts\Actor $sender, \Chatom\Channels\Models\Channel $channel, ?string $space = null): \Chatom\Attachments\Data\AttachmentData`
 
 ## axiomasoft/chatom-forum — Application API
 

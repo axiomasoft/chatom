@@ -38,9 +38,9 @@ space, and a later change is rejected as definition drift.
 | 0.5 | 1.0 |
 | --- | --- |
 | `axioma-studio/chatom` | `axiomasoft/chatom` |
-| `axioma-studio/chatom-full` | `axiomasoft/chatom-full` (now core, attachments, webhooks) |
+| `axioma-studio/chatom-full` | `axiomasoft/chatom-full` (now core, webhooks) |
 | `axioma-studio/chatom-delivery` | `axiomasoft/chatom-webhooks`; broadcasting is part of `axiomasoft/chatom` |
-| `axioma-studio/chatom-attachments` | `axiomasoft/chatom-attachments` |
+| `axioma-studio/chatom-attachments` | Part of `axiomasoft/chatom`; enable `chatom.attachments` in `chatom.modules` |
 | `axioma-studio/chatom-presence`, `-search` | Part of `axiomasoft/chatom`; list the `presence`, `typing` and `search` groups in `chatom.route.endpoints` to expose their routes |
 | `axioma-studio/chatom-push` | Removed. The core keeps the push driver contract and a null driver |
 | `chatom/forum`, `chatom/poll`, `chatom/voice` | `axiomasoft/chatom-forum`, part of `axiomasoft/chatom` (enable `chatom.poll` and `chatom.voice-message` in `chatom.modules`) |

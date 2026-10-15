@@ -202,9 +202,12 @@
         }
     },
     "platform": {
-        "composer": "axiomasoft/chatom-attachments",
+        "composer": "axiomasoft/chatom",
         "providers": [
-            "Chatom\\Attachments\\AttachmentsServiceProvider"
+            "Chatom\\Attachments\\AttachmentsServiceProvider",
+            "Chatom\\ChatomServiceProvider",
+            "Chatom\\Poll\\PollServiceProvider",
+            "Chatom\\VoiceMessage\\VoiceMessageServiceProvider"
         ],
         "config": {
             "chatom-attachments.allowed_types": [],

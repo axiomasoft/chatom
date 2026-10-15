@@ -8,11 +8,6 @@
             "source": "packages/core/composer.json"
         },
         {
-            "name": "axiomasoft/chatom-attachments",
-            "provider": "Chatom\\Attachments\\AttachmentsServiceProvider",
-            "source": "packages/attachments/composer.json"
-        },
-        {
             "name": "axiomasoft/chatom-webhooks",
             "provider": "Chatom\\Webhooks\\WebhooksServiceProvider",
             "source": "packages/webhooks/composer.json"

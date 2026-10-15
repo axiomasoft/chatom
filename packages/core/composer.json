@@ -49,6 +49,7 @@
     "autoload": {
         "psr-4": {
             "Chatom\\": "src/",
+            "Chatom\\Attachments\\": "modules/attachments/src/",
             "Chatom\\Poll\\": "modules/poll/src/",
             "Chatom\\VoiceMessage\\": "modules/voice-message/src/"
         }
@@ -57,12 +58,14 @@
         "ext-zend-opcache": "Caches compiled PHP definitions; supported without this extension.",
         "illuminate/redis": "presence/broadcasting redis drivers",
         "symfony/process": "Required by the voice-message module: the ffprobe media probe runs the ffprobe binary.",
-        "ext-fileinfo": "Required by the voice-message module to detect the container of an uploaded clip."
+        "ext-fileinfo": "Required by the attachments and voice-message modules: MIME detection of an uploaded file.",
+        "ext-ctype": "Required by the attachments module."
     },
     "extra": {
         "laravel": {
             "providers": [
                 "Chatom\\ChatomServiceProvider",
+                "Chatom\\Attachments\\AttachmentsServiceProvider",
                 "Chatom\\Poll\\PollServiceProvider",
                 "Chatom\\VoiceMessage\\VoiceMessageServiceProvider"
             ]
@@ -170,12 +173,12 @@
                         "Chatom\\Attachments\\"
                     ],
                     "paths": [
-                        "packages/attachments/src",
-                        "packages/attachments/resources",
-                        "packages/attachments/config",
-                        "packages/attachments/database",
-                        "packages/attachments/routes",
-                        "packages/attachments/docs",
+                        "packages/core/modules/attachments/src",
+                        "packages/core/modules/attachments/resources",
+                        "packages/core/modules/attachments/config",
+                        "packages/core/modules/attachments/database",
+                        "packages/core/modules/attachments/routes",
+                        "packages/core/modules/attachments/docs",
                         "packages/attachments/js"
                     ],
                     "tables": [
@@ -356,10 +359,11 @@
             "Chatom\\Core\\Tests\\": "tests/",
             "Chatom\\Poll\\Tests\\": "modules/poll/tests/",
             "Chatom\\VoiceMessage\\Tests\\": "modules/voice-message/tests/",
-            "Chatom\\Attachments\\": "../attachments/src/"
+            "Chatom\\Attachments\\Tests\\": "modules/attachments/tests/"
         },
         "classmap": [
-            "tests/Fixtures/"
+            "tests/Fixtures/",
+            "modules/attachments/tests/Fixtures/"
         ]
     },
     "repositories": [
@@ -371,7 +375,6 @@
                 "versions": {
                     "axiomasoft/chatom": "1.0.0-rc.1",
                     "axiomasoft/chatom-full": "1.0.0-rc.1",
-                    "axiomasoft/chatom-attachments": "1.0.0-rc.1",
                     "axiomasoft/chatom-forum": "1.0.0-rc.1",
                     "axiomasoft/chatom-webhooks": "1.0.0-rc.1",
                     "axiomasoft/chatom-testkit": "1.0.0-rc.1"

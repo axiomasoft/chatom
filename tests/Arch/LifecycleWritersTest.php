@@ -20,8 +20,8 @@ const LIFECYCLE_WRITERS = [
     'core/src/Documents/Internal/Services/ExtensionChildWriter.php',
     'core/modules/poll/src/Internal/Handlers/PollHandler.php',
     // upload staging and cleanup (attachments)
-    'attachments/src/Internal/Services/AttachmentService.php',
-    'attachments/src/Internal/Console/SweepAttachmentsCommand.php',
+    'core/modules/attachments/src/Internal/Services/AttachmentService.php',
+    'core/modules/attachments/src/Internal/Console/SweepAttachmentsCommand.php',
     // endpoint provisioning and rotation, delivery lease/ack (webhooks)
     'webhooks/src/Internal/Services/EndpointAudience.php',
     'webhooks/src/Internal/Services/EncryptedColumnSecretStore.php',

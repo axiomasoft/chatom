@@ -40,10 +40,11 @@
         },
         "attachments": {
             "src": [
+                "packages/core/modules/attachments",
                 "packages/attachments"
             ],
             "tests": [
-                "packages/attachments/tests"
+                "packages/core/modules/attachments/tests"
             ],
             "uses": [
                 "core",
@@ -327,7 +328,7 @@
         "tests/Consumers/Tenancy/TenancyRecipesTest.php",
         "packages/core/tests",
         "packages/testkit/tests",
-        "packages/attachments/tests",
+        "packages/core/modules/attachments/tests",
         "packages/forum/tests",
         "packages/core/modules/poll/tests",
         "packages/core/modules/voice-message/tests",

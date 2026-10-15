@@ -32,10 +32,10 @@ test('L2: engine composer.json does not require a companion', function (): void 
     expect($companions)->toBe([]);
 });
 
-test('companions require the engine and only forum may require attachments', function (): void {
+test('companions require the engine and no other companion', function (): void {
     $repo = p09ArchitectureRepo();
     $edges = [
-        'forum' => ['axiomasoft/chatom', 'axiomasoft/chatom-attachments'],
+        'forum' => ['axiomasoft/chatom'],
         'poll' => ['axiomasoft/chatom'],
         'voice-message' => ['axiomasoft/chatom'],
         'webhooks' => ['axiomasoft/chatom'],

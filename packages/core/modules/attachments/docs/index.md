@@ -4,7 +4,7 @@ title: Attachments
 
 # Attachments
 
-Install `axiomasoft/chatom-attachments`, then provision its component for every space:
+The module ships inside `axiomasoft/chatom`. Enable `chatom.attachments` in `chatom.modules`, then provision its component for every space:
 
 ```sh
 php artisan chatom:schema:sync

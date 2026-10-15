@@ -1,7 +1,7 @@
 ---
 title: Attachments API
 ---
-<!-- Generated from packages/attachments/docs/attachments.md by scripts/docs/sync-package-docs.php. Edit the source. -->
+<!-- Generated from packages/core/modules/attachments/docs/attachments.md by scripts/docs/sync-package-docs.php. Edit the source. -->
 
 # Attachments API
 

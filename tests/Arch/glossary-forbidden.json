@@ -129,7 +129,7 @@
         {
             "rule": "G06",
             "path": "docs/architecture/structure.md",
-            "contains": "`axiomasoft/chatom` is the engine. `axiomasoft/chatom-full` has type `metapackage`, no source or autoloader, and installs core, attachments and webhooks. Broadcasting, presence and search are part of the engine package; forum, poll, voice-message and testkit are separate installs. The engine requires no companion package. Its other runtime requirements are PHP extensions, Laravel, Illuminate components, Carbon, Ramsey UUID and Symfony HttpFoundation, as declared in its manifest.",
+            "contains": "`axiomasoft/chatom` is the engine. `axiomasoft/chatom-full` has type `metapackage`, no source or autoloader, and installs core and webhooks (attachments is a module of the engine). Broadcasting, presence and search are part of the engine package; forum and testkit are separate installs; attachments, poll and voice-message are modules of the engine. The engine requires no companion package. Its other runtime requirements are PHP extensions, Laravel, Illuminate components, Carbon, Ramsey UUID and Symfony HttpFoundation, as declared in its manifest.",
             "term": "extensions"
         },
         {
@@ -140,7 +140,7 @@
         },
         {
             "rule": "G09",
-            "path": "packages/attachments/docs/attachments.md",
+            "path": "packages/core/modules/attachments/docs/attachments.md",
             "contains": "`MediaKind` is exactly `image`, `document`, `voice`, `video`. Note `audio/*` maps to **`voice`** (not \"audio\"), and there is no separate generic `file` case — non-media uploads become `document`.",
             "term": "voice"
         },
@@ -152,7 +152,7 @@
         },
         {
             "rule": "G09",
-            "path": "packages/attachments/docs/attachments.md",
+            "path": "packages/core/modules/attachments/docs/attachments.md",
             "contains": "| `audio/*` | `voice` |",
             "term": "voice"
         },
@@ -230,19 +230,19 @@
         },
         {
             "rule": "G09",
-            "path": "packages/attachments/tests/Feature/AttachmentUploadTest.php",
+            "path": "packages/core/modules/attachments/tests/Feature/AttachmentUploadTest.php",
             "contains": "it('keeps a failed voice probe off the public response', function (): void {",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/attachments/tests/Unit/DataTest.php",
+            "path": "packages/core/modules/attachments/tests/Unit/DataTest.php",
             "contains": "'type' => 'voice',",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/attachments/tests/Unit/EnumsTest.php",
+            "path": "packages/core/modules/attachments/tests/Unit/EnumsTest.php",
             "contains": "->and(MediaKind::Voice->value)->toBe('voice')",
             "term": "voice"
         },
@@ -536,7 +536,7 @@
         },
         {
             "rule": "G09",
-            "path": "packages/attachments/resources/contracts/php-api.json",
+            "path": "packages/core/modules/attachments/resources/contracts/php-api.json",
             "contains": "\"voice\",",
             "term": "voice"
         },
@@ -602,7 +602,7 @@
         },
         {
             "rule": "G09",
-            "path": "packages/attachments/resources/contracts/config-schema.json",
+            "path": "packages/core/modules/attachments/resources/contracts/config-schema.json",
             "contains": "\"voice\",",
             "term": "voice"
         },
@@ -644,7 +644,7 @@
         },
         {
             "rule": "G09",
-            "path": "packages/attachments/tests/Unit/EnumsTest.php",
+            "path": "packages/core/modules/attachments/tests/Unit/EnumsTest.php",
             "contains": "->and(MediaKind::Voice->value)->toBe('voice')",
             "term": "voice"
         },

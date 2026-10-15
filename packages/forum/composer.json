@@ -35,8 +35,7 @@
         "illuminate/validation": "^12.0|^13.0",
         "ext-mbstring": "*",
         "symfony/http-foundation": "^7.0|^8.1",
-        "symfony/http-kernel": "^7.0|^8.1",
-        "axiomasoft/chatom-attachments": "self.version"
+        "symfony/http-kernel": "^7.0|^8.1"
     },
     "autoload": {
         "psr-4": {
@@ -100,7 +99,6 @@
                 "versions": {
                     "axiomasoft/chatom": "1.0.0-rc.1",
                     "axiomasoft/chatom-full": "1.0.0-rc.1",
-                    "axiomasoft/chatom-attachments": "1.0.0-rc.1",
                     "axiomasoft/chatom-forum": "1.0.0-rc.1",
                     "axiomasoft/chatom-webhooks": "1.0.0-rc.1",
                     "axiomasoft/chatom-testkit": "1.0.0-rc.1"

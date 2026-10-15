@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P3.7",
   "title": "Relocation PHP-среза attachments в packages/core/modules/attachments (T09, O3.1, O3.2)",
-  "status": "todo",
+  "status": "done_with_deviations",
   "summary": "Весь PHP-срез attachments (src, config, migrations, routes, resources/contracts, tests) лежит в `packages/core/modules/attachments` с прежними FQCN, provider в `extra.laravel.providers` единого пакета, Composer-пакет `axiomasoft/chatom-attachments` удалён; rehearsal owner attachments и всех ранее перенесённых owners зелёный на sqlite/pgsql/mysql без изменения снимка, TargetMapConformance/Classmap guards зелёные.",
   "why": "T09; O3.1 и O3.2 блокируют следующий модуль. Таблица attachments с stored locators и `storage_driver`, flysystem driver, route `chatom.channels.attachments`, команда sweep; forum composer-зависимость от attachments (P2.5 deviation) снимается консолидацией. Риск: вторая копия FQCN через старый vendor/path repo (p3-relocation#invariants R4), потеря resource root (R3), повторный migrate (R6).",
   "scope": {
@@ -277,6 +277,104 @@
     "need": "none",
     "status": "not_needed"
   },
-  "result": null,
-  "updated_at": "2026-10-14T14:37:22Z"
+  "result": {
+    "started_at": "2026-10-15T09:02:25Z",
+    "finished_at": "2026-10-15T09:21:17Z",
+    "executor": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "session": "9815b5fe-58ba-49a5-9d00-2687f02bc81a"
+    },
+    "notes": "attachments PHP slice moved to packages/core/modules/attachments (FQCN kept), provider in core extra.laravel.providers, axiomasoft/chatom-attachments removed. Green: sqlite rehearsal (7), module tests (245), guards (19), arch suite (257), api-manifest, config-schema, error-codes, contracts. Hard risk (public API manifest/config identity): task:review recommended.",
+    "deviations": [
+      "Owner instruction (no long runs): V2,V3,V6,V10,V11 NOT RUN — exit 125 means 'not run', not a failure",
+      "Docs source stays in packages/core/modules/attachments/docs (OwnersCatalogue, as P3.5/P3.6); packages/full requires engine+webhooks only; forum require on attachments dropped"
+    ],
+    "pending": [
+      "V2,V3 rehearsal on pgsql/mysql; V6 scripts/t sqlite -p core; V10 pint --test; V11 phpstan analyse"
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-15T09:21:17Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.7/V1.json"
+      },
+      {
+        "id": "V2",
+        "exit": 125,
+        "at": "2026-10-15T09:21:17Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.7/V2.json"
+      },
+      {
+        "id": "V3",
+        "exit": 125,
+        "at": "2026-10-15T09:21:17Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.7/V3.json"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-15T09:21:17Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.7/V4.json"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-15T09:21:17Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.7/V5.json"
+      },
+      {
+        "id": "V6",
+        "exit": 125,
+        "at": "2026-10-15T09:21:17Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.7/V6.json"
+      },
+      {
+        "id": "V7",
+        "exit": 0,
+        "at": "2026-10-15T09:21:17Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.7/V7.json"
+      },
+      {
+        "id": "V8",
+        "exit": 0,
+        "at": "2026-10-15T09:21:17Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.7/V8.json"
+      },
+      {
+        "id": "V9",
+        "exit": 0,
+        "at": "2026-10-15T09:21:17Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.7/V9.json"
+      },
+      {
+        "id": "V10",
+        "exit": 125,
+        "at": "2026-10-15T09:21:17Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.7/V10.json"
+      },
+      {
+        "id": "V11",
+        "exit": 125,
+        "at": "2026-10-15T09:21:17Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.7/V11.json"
+      }
+    ],
+    "evidence": [
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.7/V1.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.7/V2.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.7/V3.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.7/V4.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.7/V5.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.7/V6.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.7/V7.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.7/V8.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.7/V9.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.7/V10.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.7/V11.json"
+    ]
+  },
+  "updated_at": "2026-10-15T09:21:17Z"
 }

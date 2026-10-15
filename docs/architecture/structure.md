@@ -13,27 +13,27 @@ The monorepo contains ten PHP source packages and one Composer metapackage. Its 
 | Directory | Composer package | PSR-4 root | Chatom requirements |
 | --- | --- | --- | --- |
 | `packages/core` | `axiomasoft/chatom` | `Chatom\` (the broadcasting, presence and search adapters live in `src/Broadcasting`, `src/Presence`, `src/Search`) | — |
-| `packages/attachments` | `axiomasoft/chatom-attachments` | `Chatom\Attachments\` | `axiomasoft/chatom` |
+| `packages/core/modules/attachments` | `axiomasoft/chatom` (module `chatom.attachments`) | `Chatom\Attachments\` | `axiomasoft/chatom` |
 | `packages/webhooks` | `axiomasoft/chatom-webhooks` | `Chatom\Webhooks\` | `axiomasoft/chatom` |
-| `packages/forum` | `axiomasoft/chatom-forum` | `Chatom\Forum\` | `axiomasoft/chatom`, `axiomasoft/chatom-attachments` |
+| `packages/forum` | `axiomasoft/chatom-forum` | `Chatom\Forum\` | `axiomasoft/chatom` |
 | `packages/core/modules/poll` | `axiomasoft/chatom` (module `chatom.poll`) | `Chatom\Poll\` | `axiomasoft/chatom` |
-| `packages/core/modules/voice-message` | `axiomasoft/chatom` (module `chatom.voice-message`) | `Chatom\VoiceMessage\` | `axiomasoft/chatom`, `axiomasoft/chatom-attachments` (tests) |
+| `packages/core/modules/voice-message` | `axiomasoft/chatom` (module `chatom.voice-message`) | `Chatom\VoiceMessage\` | `axiomasoft/chatom` |
 | `packages/testkit` | `axiomasoft/chatom-testkit` | `Chatom\Testkit\` | `axiomasoft/chatom` |
-| `packages/full` | `axiomasoft/chatom-full` | `—` | `axiomasoft/chatom`, `axiomasoft/chatom-attachments`, `axiomasoft/chatom-webhooks` |
+| `packages/full` | `axiomasoft/chatom-full` | `—` | `axiomasoft/chatom`, `axiomasoft/chatom-webhooks` |
 
-`axiomasoft/chatom` is the engine. `axiomasoft/chatom-full` has type `metapackage`, no source or autoloader, and installs core, attachments and webhooks. Broadcasting, presence and search are part of the engine package; forum, poll, voice-message and testkit are separate installs. The engine requires no companion package. Its other runtime requirements are PHP extensions, Laravel, Illuminate components, Carbon, Ramsey UUID and Symfony HttpFoundation, as declared in its manifest.
+`axiomasoft/chatom` is the engine. `axiomasoft/chatom-full` has type `metapackage`, no source or autoloader, and installs core and webhooks (attachments is a module of the engine). Broadcasting, presence and search are part of the engine package; forum and testkit are separate installs; attachments, poll and voice-message are modules of the engine. The engine requires no companion package. Its other runtime requirements are PHP extensions, Laravel, Illuminate components, Carbon, Ramsey UUID and Symfony HttpFoundation, as declared in its manifest.
 
 ## Dependency graph
 
 ```text
 chatom-full
 ├── chatom
-├── chatom-attachments  → chatom
 └── chatom-webhooks     → chatom
 
 chatom (poll module)    → chatom
-chatom-forum   → chatom + chatom-attachments
-chatom (voice-message module)   → chatom + chatom-attachments
+chatom (attachments module)    → chatom
+chatom-forum   → chatom
+chatom (voice-message module)   → chatom
 chatom-testkit → chatom
 ```
 

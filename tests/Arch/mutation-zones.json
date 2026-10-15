@@ -43,190 +43,190 @@
     ],
     "files": [
         {
-            "path": "packages/attachments/src/AttachmentsPlugin.php",
+            "path": "packages/core/modules/attachments/src/AttachmentsPlugin.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/AttachmentsServiceProvider.php",
+            "path": "packages/core/modules/attachments/src/AttachmentsServiceProvider.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Contracts/Internal/AttachmentStoreRepository.php",
+            "path": "packages/core/modules/attachments/src/Contracts/Internal/AttachmentStoreRepository.php",
             "package": "attachments",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "56c98ace9d96f744adf74e9d165b26ea7aa36923aa64ae9e460b8750da6c8951"
         },
         {
-            "path": "packages/attachments/src/Contracts/Internal/FinalizesValidatedAttachments.php",
+            "path": "packages/core/modules/attachments/src/Contracts/Internal/FinalizesValidatedAttachments.php",
             "package": "attachments",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "d3e1658c4aa8109e5b72c885aa8c99f23fc1ba3ce889df0cafd0a008fc5ae0c5"
         },
         {
-            "path": "packages/attachments/src/Data/AttachmentData.php",
+            "path": "packages/core/modules/attachments/src/Data/AttachmentData.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Data/ImageData.php",
+            "path": "packages/core/modules/attachments/src/Data/ImageData.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Enums/AttachmentsErrorCode.php",
+            "path": "packages/core/modules/attachments/src/Enums/AttachmentsErrorCode.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Enums/MediaState.php",
+            "path": "packages/core/modules/attachments/src/Enums/MediaState.php",
             "package": "attachments",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "345921bd31cf899cf27354aca6d692be59cd2beba0a859169dc7a1a7ce796712"
         },
         {
-            "path": "packages/attachments/src/Exceptions/AttachmentTooLargeException.php",
+            "path": "packages/core/modules/attachments/src/Exceptions/AttachmentTooLargeException.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Exceptions/AttachmentsDisabledException.php",
+            "path": "packages/core/modules/attachments/src/Exceptions/AttachmentsDisabledException.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Internal/Console/SweepAttachmentsCommand.php",
+            "path": "packages/core/modules/attachments/src/Internal/Console/SweepAttachmentsCommand.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Internal/Drivers/FlysystemDriverFactory.php",
+            "path": "packages/core/modules/attachments/src/Internal/Drivers/FlysystemDriverFactory.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Internal/Drivers/FlysystemStorageDriver.php",
+            "path": "packages/core/modules/attachments/src/Internal/Drivers/FlysystemStorageDriver.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Internal/Http/Controllers/AttachmentController.php",
+            "path": "packages/core/modules/attachments/src/Internal/Http/Controllers/AttachmentController.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Internal/Http/Requests/UploadAttachmentRequest.php",
+            "path": "packages/core/modules/attachments/src/Internal/Http/Requests/UploadAttachmentRequest.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Internal/Http/Resources/AttachmentResource.php",
+            "path": "packages/core/modules/attachments/src/Internal/Http/Resources/AttachmentResource.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Internal/ImageCodec.php",
+            "path": "packages/core/modules/attachments/src/Internal/ImageCodec.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Internal/ImageNode.php",
+            "path": "packages/core/modules/attachments/src/Internal/ImageNode.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Internal/Models/DefaultAttachment.php",
+            "path": "packages/core/modules/attachments/src/Internal/Models/DefaultAttachment.php",
             "package": "attachments",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "1e3452047337c58c80fa7c04a4cb9492f5e6f6669239c5147cbc1637535feadb"
         },
         {
-            "path": "packages/attachments/src/Internal/Persistence/EloquentAttachmentStoreRepository.php",
+            "path": "packages/core/modules/attachments/src/Internal/Persistence/EloquentAttachmentStoreRepository.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Internal/Pipeline/PersistAttachments.php",
+            "path": "packages/core/modules/attachments/src/Internal/Pipeline/PersistAttachments.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Internal/Pipeline/ValidateAttachments.php",
+            "path": "packages/core/modules/attachments/src/Internal/Pipeline/ValidateAttachments.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Internal/Plugin/AttachmentFileSource.php",
+            "path": "packages/core/modules/attachments/src/Internal/Plugin/AttachmentFileSource.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Internal/Plugin/AttachmentMessageContribution.php",
+            "path": "packages/core/modules/attachments/src/Internal/Plugin/AttachmentMessageContribution.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Internal/Plugin/AttachmentPurgeMember.php",
+            "path": "packages/core/modules/attachments/src/Internal/Plugin/AttachmentPurgeMember.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Internal/Plugin/AttachmentsCapabilityEvaluator.php",
+            "path": "packages/core/modules/attachments/src/Internal/Plugin/AttachmentsCapabilityEvaluator.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Internal/Schema/AttachmentsSchemaComponent.php",
+            "path": "packages/core/modules/attachments/src/Internal/Schema/AttachmentsSchemaComponent.php",
             "package": "attachments",
             "zone": "consistency"
         },
         {
-            "path": "packages/attachments/src/Internal/Schema/Steps/V1/CreateAttachments.php",
+            "path": "packages/core/modules/attachments/src/Internal/Schema/Steps/V1/CreateAttachments.php",
             "package": "attachments",
             "zone": "consistency"
         },
         {
-            "path": "packages/attachments/src/Internal/Sections/AttachmentsSection.php",
+            "path": "packages/core/modules/attachments/src/Internal/Sections/AttachmentsSection.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Internal/Services/AttachmentService.php",
+            "path": "packages/core/modules/attachments/src/Internal/Services/AttachmentService.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Internal/Services/AttachmentsSignedUrlCheck.php",
+            "path": "packages/core/modules/attachments/src/Internal/Services/AttachmentsSignedUrlCheck.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Internal/Settings/AttachmentSettings.php",
+            "path": "packages/core/modules/attachments/src/Internal/Settings/AttachmentSettings.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Internal/Support/StoredValue.php",
+            "path": "packages/core/modules/attachments/src/Internal/Support/StoredValue.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Internal/Views/AttachmentViewMapper.php",
+            "path": "packages/core/modules/attachments/src/Internal/Views/AttachmentViewMapper.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Models/Attachment.php",
+            "path": "packages/core/modules/attachments/src/Models/Attachment.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Testing/StagedAttachment.php",
+            "path": "packages/core/modules/attachments/src/Testing/StagedAttachment.php",
             "package": "attachments",
             "zone": "general"
         },

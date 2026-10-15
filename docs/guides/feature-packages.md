@@ -27,7 +27,7 @@ The other feature packages work the same way:
 
 | Package | Plugin id | Adds |
 | --- | --- | --- |
-| `axiomasoft/chatom-attachments` | `chatom.attachments` | Uploads and attachment validation. |
+| `axiomasoft/chatom` (attachments module) | `chatom.attachments` | Uploads and attachment validation. |
 | `axiomasoft/chatom-forum` | `chatom.forum` | Forum topics, voting and ranking. Requires attachments. |
 | `axiomasoft/chatom` (poll module) | `chatom.poll` | The poll node. |
 | `axiomasoft/chatom` (voice-message module) | `chatom.voice-message` | Voice-message node. Requires attachments. |

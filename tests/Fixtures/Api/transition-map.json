@@ -1115,6 +1115,20 @@
             "basis": "upgrade-map#rest-events: redirects off by default (P1)"
         },
         {
+            "package": "attachments",
+            "key": "composer",
+            "change": "changed",
+            "to": "\"axiomasoft\\/chatom\"",
+            "basis": "upgrade-map#config-cli: axiomasoft/chatom-attachments retires into axiomasoft/chatom (P3.7, T09)"
+        },
+        {
+            "package": "attachments",
+            "key": "providers",
+            "change": "changed",
+            "to": "[\"Chatom\\\\Attachments\\\\AttachmentsServiceProvider\",\"Chatom\\\\ChatomServiceProvider\",\"Chatom\\\\Poll\\\\PollServiceProvider\",\"Chatom\\\\VoiceMessage\\\\VoiceMessageServiceProvider\"]",
+            "basis": "target-structure#modules: AttachmentsServiceProvider is registered by the single package manifest (P3.7, D8)"
+        },
+        {
             "package": "poll",
             "key": "composer",
             "change": "changed",
@@ -1125,14 +1139,14 @@
             "package": "poll",
             "key": "providers",
             "change": "changed",
-            "to": "[\"Chatom\\\\ChatomServiceProvider\",\"Chatom\\\\Poll\\\\PollServiceProvider\",\"Chatom\\\\VoiceMessage\\\\VoiceMessageServiceProvider\"]",
+            "to": "[\"Chatom\\\\Attachments\\\\AttachmentsServiceProvider\",\"Chatom\\\\ChatomServiceProvider\",\"Chatom\\\\Poll\\\\PollServiceProvider\",\"Chatom\\\\VoiceMessage\\\\VoiceMessageServiceProvider\"]",
             "basis": "target-structure#modules: PollServiceProvider is registered by the single package manifest (P3.5, D8)"
         },
         {
             "package": "core",
             "key": "providers",
             "change": "changed",
-            "to": "[\"Chatom\\\\ChatomServiceProvider\",\"Chatom\\\\Poll\\\\PollServiceProvider\",\"Chatom\\\\VoiceMessage\\\\VoiceMessageServiceProvider\"]",
+            "to": "[\"Chatom\\\\Attachments\\\\AttachmentsServiceProvider\",\"Chatom\\\\ChatomServiceProvider\",\"Chatom\\\\Poll\\\\PollServiceProvider\",\"Chatom\\\\VoiceMessage\\\\VoiceMessageServiceProvider\"]",
             "basis": "target-structure#modules: PollServiceProvider joins extra.laravel.providers of axiomasoft/chatom (P3.5, D8)"
         },
         {
@@ -1146,7 +1160,7 @@
             "package": "voice-message",
             "key": "providers",
             "change": "changed",
-            "to": "[\"Chatom\\\\ChatomServiceProvider\",\"Chatom\\\\Poll\\\\PollServiceProvider\",\"Chatom\\\\VoiceMessage\\\\VoiceMessageServiceProvider\"]",
+            "to": "[\"Chatom\\\\Attachments\\\\AttachmentsServiceProvider\",\"Chatom\\\\ChatomServiceProvider\",\"Chatom\\\\Poll\\\\PollServiceProvider\",\"Chatom\\\\VoiceMessage\\\\VoiceMessageServiceProvider\"]",
             "basis": "target-structure#modules: VoiceMessageServiceProvider is registered by the single package manifest (P3.6, D8)"
         }
     ],

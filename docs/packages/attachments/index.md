@@ -1,11 +1,11 @@
 ---
 title: Attachments
 ---
-<!-- Generated from packages/attachments/docs/index.md by scripts/docs/sync-package-docs.php. Edit the source. -->
+<!-- Generated from packages/core/modules/attachments/docs/index.md by scripts/docs/sync-package-docs.php. Edit the source. -->
 
 # Attachments
 
-Install `axiomasoft/chatom-attachments`, then provision its component for every space:
+The module ships inside `axiomasoft/chatom`. Enable `chatom.attachments` in `chatom.modules`, then provision its component for every space:
 
 ```sh
 php artisan chatom:schema:sync
