@@ -1,0 +1,28 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:check-evidence:v1",
+  "evidence_id": "PLAN4.P3.6-V11",
+  "check_id": "V11",
+  "subject": "PLAN4.P3.6",
+  "procedure": {
+    "cmd": "vendor/bin/phpstan analyse --memory-limit=1G",
+    "cwd": "."
+  },
+  "candidate": {
+    "head": "9acaed44370afef25117cf240c76ac0defb3139b"
+  },
+  "exit": 0,
+  "log": {
+    "path": "plans/2026.10.10-\u21161-CHATOM-API-STABILIZATION/artifacts/evidence/P3.6/V11.log",
+    "sha256": "8e99533b30894f7a624b3b6f1ef60afc58f77ea6aaa4b6e21a8a11c789c376ad"
+  },
+  "started_at": "2026-10-15T07:52:04Z",
+  "finished_at": "2026-10-15T07:52:04Z",
+  "producer": {
+    "kind": "executor",
+    "actor": {
+      "provider": "anthropic",
+      "model": "sonnet-5.5",
+      "effort": "medium"
+    }
+  }
+}

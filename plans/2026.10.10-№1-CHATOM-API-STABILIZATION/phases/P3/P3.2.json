@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P3.2",
   "title": "Снимок rehearsal до переноса и ModuleRelocationRehearsalTest (O3.2, O3.3 база, D29)",
-  "status": "in_progress",
+  "status": "done_with_deviations",
   "summary": "На дереве до первого перемещения снят снимок `tests/Fixtures/Relocation` (hashes populated rows/DDL/journal/wrappers/locators по трём spaces, serialized queued jobs модулей и core adapters, webhook secret ciphertext, receipts) одним коммитом; `ModuleRelocationRehearsalTest` с dataset owners (attachments, webhooks, poll, voice-message, forum, core-adapters) зелёный на sqlite/pgsql/mysql, включая disable/re-enable над заполненной БД.",
   "why": "O3.2 блокирует каждую следующую relocation: без снимка, снятого до перемещения, сравнение после переноса — тавтология (D29). O3.3 (disable/re-enable над populated) нужен как базовая точка до переноса. Риск: тихая потеря данных/повторный migrate/недоступный старый job после git mv; снимок, снятый после первого переноса, такой дефект узаконит.",
   "scope": {
@@ -195,13 +195,81 @@
     "status": "not_needed"
   },
   "result": {
-    "started_at": "2026-10-14T14:47:14Z",
+    "started_at": "2026-10-14T19:17:32Z",
+    "finished_at": "2026-10-14T19:31:05Z",
     "executor": {
       "provider": "anthropic",
-      "model": "claude-opus-5-5",
+      "model": "claude-sonnet-5-5",
       "effort": "high",
-      "session": "4d3ddb1f-d3a6-4be8-89d5-9f46d9b0e631"
-    }
+      "session": "afcbc27b-d6a3-42da-9aaf-4844c6cdbc38"
+    },
+    "notes": "Снимок одним коммитом 6dfb5c2c (sqlite+pgsql+mysql); prod-фиксы 2adbd29c + savepoint; D33 (owner a): dcabccc4, a421d86c, de1645ab. Rehearsal 7/7 на 3 движках. Ограничение D33: неактивный forum называет space по умолчанию 'forum' (config читать нельзя: NoRuntimeConfigTest), переименованный space остаётся orphaned пока модуль выключен.",
+    "deviations": [
+      "Prod fixes outside scope (bigint keys, DeliverWebhook guard, forum installed-inactive D33); db-test-env.sh passes capture env; ModuleProviderLifecycleTest допускает offerInactiveSpace(); model keys выключенного attachments по-прежнему снимает CrmSpace."
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-14T19:31:05Z",
+        "evidence": "var/quality/plan4-p3/P3.2-V1-evidence.json"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-14T19:31:05Z",
+        "evidence": "var/quality/plan4-p3/P3.2-V2-evidence.json"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-14T19:31:05Z",
+        "evidence": "var/quality/plan4-p3/P3.2-V3-evidence.json"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-14T19:31:05Z",
+        "evidence": "var/quality/plan4-p3/P3.2-V4-evidence.json"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-14T19:31:05Z",
+        "evidence": "var/quality/plan4-p3/P3.2-V5-evidence.json"
+      },
+      {
+        "id": "V6",
+        "exit": 0,
+        "at": "2026-10-14T19:31:05Z",
+        "evidence": "var/quality/plan4-p3/P3.2-V6-evidence.json"
+      },
+      {
+        "id": "V7",
+        "exit": 0,
+        "at": "2026-10-14T19:31:05Z",
+        "evidence": "var/quality/plan4-p3/P3.2-V7-evidence.json"
+      },
+      {
+        "id": "V8",
+        "exit": 0,
+        "at": "2026-10-14T19:31:05Z",
+        "evidence": "var/quality/plan4-p3/P3.2-V8-evidence.json"
+      }
+    ],
+    "commits": [
+      "de1645ab"
+    ],
+    "evidence": [
+      "var/quality/plan4-p3/P3.2-V1-evidence.json",
+      "var/quality/plan4-p3/P3.2-V2-evidence.json",
+      "var/quality/plan4-p3/P3.2-V3-evidence.json",
+      "var/quality/plan4-p3/P3.2-V4-evidence.json",
+      "var/quality/plan4-p3/P3.2-V5-evidence.json",
+      "var/quality/plan4-p3/P3.2-V6-evidence.json",
+      "var/quality/plan4-p3/P3.2-V7-evidence.json",
+      "var/quality/plan4-p3/P3.2-V8-evidence.json"
+    ]
   },
-  "updated_at": "2026-10-14T14:47:14Z"
+  "updated_at": "2026-10-14T19:31:05Z"
 }

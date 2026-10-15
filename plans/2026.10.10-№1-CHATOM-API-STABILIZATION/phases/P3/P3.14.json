@@ -1,0 +1,156 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P3.14",
+  "title": "Активация в реальном bootstrap: uncached vs config/route cache, enable/disable rebuild, providers без $bindings (O3.6, O3.3)",
+  "status": "todo",
+  "summary": "`ModuleBootstrapCacheTest` на свежем Testbench bootstrap доказывает: uncached и `config:cache`+`route:cache` дают одинаковый набор модулей/routes/commands; enable→rebuild→disable→rebuild не оставляет stale routes/commands/listeners; arch-правило: module providers без `$bindings/$singletons`; disable/re-enable над populated DB после всех переносов зелёный (rehearsal шаг 7) на трёх движках.",
+  "why": "O3.6 (блокирует P4 G1) и O3.3: активация доказана в P2 только in-repo контейнером; реальный host кэширует config/routes, и провайдер, регистрирующий сервис через свойства `$bindings`, обходит `Plugins::module` (p3-relocation#invariants пара (e)). Риск: модуль, выключенный в config, продолжает отвечать по кэшированному route.",
+  "scope": {
+    "include": [
+      "`tests/Integration/Composition/ModuleBootstrapCacheTest.php`: поднять отдельные Testbench приложения (subprocess `scripts/with-clean-testbench.php` или `Orchestra\\Testbench\\Foundation\\Application::create` с собственным bootstrap/cache каталогом в var/) для наборов `[]`, каждый модуль, все пять, с `dont-discover: ['*']` + явные providers и с discovery по `extra.laravel.providers`; сравнить `route:list --json`, `list --format=json`, config keys модулей, resolved bindings между uncached и cached.",
+      "Сценарий enable→`chatom:optimize`/`config:cache`+`route:cache`→disable→rebuild: после disable нет routes/commands модуля, после enable — есть; definitions cache fingerprint меняется.",
+      "Arch-правило в `tests/Arch/ModuleProviderLifecycleTest.php`: module providers не объявляют `$bindings`/`$singletons` и не регистрируют ничего до `Plugins::module` (AST).",
+      "Повторный прогон `ModuleRelocationRehearsalTest` (шаг 7) на итоговой раскладке — evidence O3.3."
+    ],
+    "exclude": [
+      "Packed archives (P3.15)",
+      "Изменение семантики активации (D8 исполняется как есть)"
+    ]
+  },
+  "depends_on": [
+    "P3.13"
+  ],
+  "decisions": [
+    "D8",
+    "D9",
+    "D13"
+  ],
+  "reads": [
+    {
+      "ref": "knowledge/architecture#activation",
+      "why": "D8/D9 семантика активации",
+      "required": true
+    },
+    {
+      "ref": "knowledge/contracts#activation",
+      "why": "Plugins::module, MODULE_UNKNOWN",
+      "required": true
+    },
+    {
+      "ref": "knowledge/p3-relocation#invariants",
+      "why": "Мешающие пары (b), (d), (e)",
+      "required": true
+    },
+    {
+      "path": "tests/Integration/Composition/ModuleActivationTest.php",
+      "why": "Текущая in-repo проверка D8",
+      "required": true
+    },
+    {
+      "path": "tests/Arch/ModuleProviderLifecycleTest.php",
+      "why": "Существующее arch-правило providers",
+      "required": true
+    },
+    {
+      "path": "scripts/with-clean-testbench.php",
+      "why": "Как поднимается чистый Testbench",
+      "required": true
+    },
+    {
+      "ref": "knowledge/persistence#installation",
+      "why": "Не грузить migrations неактивного модуля; не снимать loadMigrationsFrom module root до подтверждения fresh install/migrate/rollback/status/published-copy; down() никогда при relocation/disable",
+      "required": true
+    }
+  ],
+  "task_files": [
+    {
+      "path": "tests/Integration/Composition/ModuleBootstrapCacheTest.php",
+      "change": "create"
+    },
+    {
+      "path": "tests/Support/Bootstrap/**",
+      "change": "create"
+    },
+    {
+      "path": "tests/Arch/ModuleProviderLifecycleTest.php",
+      "change": "modify"
+    },
+    {
+      "path": "tests/zones.json",
+      "change": "modify"
+    }
+  ],
+  "rules": [
+    "Нормативно как есть: knowledge/identities, knowledge/type-map (+D31), knowledge/target-structure, knowledge/upgrade-map. Новый production тип, identity, config key, команда, опция или сигнатура вне них — поправка плана (новый D# через plan.py) до кода; support-классы в tests/ допустимы.",
+    "P3 переносит файлы без смены FQCN и identities (knowledge/p3-relocation#invariants R1–R7); поведение меняется только там, где item это явно называет в scope.",
+    "Изменение supported поверхности (Composer/npm/config/route/CLI) — только строкой upgrade-map фазы P3 и записью в CHANGELOG.md (Unreleased); вне карты — стоп и поправка.",
+    "После перемещения/изменения публичных типов или resources: `php8.4 scripts/generate-api-manifest.php`; diff php-api.json содержит только строки этого item (relocation — пустой diff членов).",
+    "Красный по существу тест или rehearsal не ослаблять, не закрывать waiver-ом и не регенерировать snapshot: остановиться, `plan.py log` friction и предложить поправку указанного D#.",
+    "tests/Fixtures/Relocation создаёт только P3.2 одним коммитом (D29); остальные items его не меняют.",
+    "Runtime, scripts и CI не читают plans/; новые fixtures — в tests/Fixtures/<Area>/.",
+    "Concurrency/isolation/rehearsal — на pgsql и mysql через `scripts/t <engine> <path>`; на sqlite такие тесты skip с причиной не допускаются для rehearsal.",
+    "Перед завершением: `vendor/bin/pint --test` и `vendor/bin/phpstan analyse --memory-limit=1G` без новых ошибок; phpstan-baseline.neon не расширять.",
+    "Системный php может быть 8.3: запускать php8.4 (симлинк php → /usr/bin/php8.4 первым в PATH); docker только через `sg docker -c \"…\"`; чужие контейнеры не трогать.",
+    "Найденный stale route/command — дефект продукта: fix в provider/ChatomServiceProvider отдельным коммитом с log, не ослабление теста."
+  ],
+  "guidance": "Кэш-файлы писать в `var/bootstrap-cache/<case>` (APP_BOOTSTRAP_CACHE/`bootstrapPath`), каждый case с чистым каталогом. Сравнение множеств — отсортированные имена routes/commands/config roots/bound abstracts с префиксом `Chatom\\`.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "scripts/t sqlite tests/Integration/Composition/ModuleBootstrapCacheTest.php tests/Arch/ModuleProviderLifecycleTest.php",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "scripts/t sqlite tests/Integration/Relocation",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "scripts/t pgsql tests/Integration/Relocation",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "scripts/t mysql tests/Integration/Relocation",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V5",
+      "cmd": "vendor/bin/pint --test",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V6",
+      "cmd": "vendor/bin/phpstan analyse --memory-limit=1G",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "ModuleBootstrapCacheTest (O3.6)",
+    "Arch-правило providers без $bindings",
+    "Evidence O3.3 на итоговой раскладке"
+  ],
+  "route": {
+    "class": "frontier",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "none"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "result": null,
+  "updated_at": "2026-10-14T14:37:44Z"
+}

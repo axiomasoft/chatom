@@ -1,0 +1,40 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D30",
+  "title": "Последовательность среза: PHP+ресурсы модуля одним изменением, JS-срезы — в npm консолидации P3.10/P3.11",
+  "date": "2026-10-14",
+  "status": "accepted",
+  "question": "stabilization#phase-3 требует переносить модуль одним изменением полного среза. JS модулей собирается отдельными npm пакетами со своими vite config, а единый пакет требует общей сборки в packages/core. Переносить ли JS вместе с PHP в каждом module item?",
+  "options": [
+    {
+      "id": "A",
+      "text": "Module item (P3.5–P3.9) переносит весь PHP-срез: src, config, migrations, routes, resources/contracts, tests, docs; Composer-пакет модуля удаляется. JS модуля и его npm пакет переезжают в P3.10 (poll, voice-message, forum) и P3.11 (attachments, включая извлечение из core JS) поверх одной сборки; packages/<m> удаляется полностью там."
+    },
+    {
+      "id": "B",
+      "text": "Сначала единая npm сборка, затем каждый module item переносит PHP и JS вместе (пять items зависят от npm инфраструктуры, а attachments JS требует renderer slot в core UI — смешивает PHP relocation и поведенческое изменение UI)."
+    }
+  ],
+  "context": "P3 design, agent decision (M3/B14). PHP relocation не меняет поведения и проверяется rehearsal; JS перенос меняет import map (upgrade-map#js) и сборку — другой вид проверки (packed npm consumers, bundle graph). Каждое состояние между items зелёное: npm пакеты модулей продолжают собираться из packages/<m>/js до P3.10/P3.11.",
+  "decision": "A — Module item (P3.5–P3.9) переносит весь PHP-срез: src, config, migrations, routes, resources/contracts, tests, docs; Composer-пакет модуля удаляется. JS модуля и его npm пакет переезжают в P3.10 (poll, voice-message, forum) и P3.11 (attachments, включая извлечение из core JS) поверх одной сборки; packages/<m> удаляется полностью там.",
+  "rationale": "Разделяет поведенчески нейтральный PHP relocation (rehearsal) и изменение import map/сборки (packed npm, bundle graph); каждое промежуточное дерево зелёное.",
+  "consequences": [
+    "Между P3.5 и P3.11 packages/<m> содержит только js/package.json/dist (без composer.json)",
+    "upgrade-map#js строки P3 исполняются в P3.10/P3.11; config-cli строки пакетов — в P3.4–P3.9, P3.12"
+  ],
+  "applies_to": [
+    "P3.5",
+    "P3.6",
+    "P3.7",
+    "P3.8",
+    "P3.9",
+    "P3.10",
+    "P3.11"
+  ],
+  "actor": {
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "effort": "high"
+  },
+  "answered_by": "agent"
+}

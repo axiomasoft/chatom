@@ -1,0 +1,190 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P3.17",
+  "title": "Выход P3: scan = type-map, transition map P3, полные прогоны, отчёт O3.1–O3.6",
+  "status": "todo",
+  "summary": "Scan HEAD (`artifacts/inventory/scan.php`) против target-map + D31 даёт пустой diff, `pending-relocation.json` пуст; transition-map и CHANGELOG содержат все строки P3 upgrade-map (composer/npm/relocation/config/routes); полные прогоны sqlite/pgsql/mysql, `composer check`, `pnpm quality:js`, packed consumers зелёные; отчёт obligations O3.1–O3.6 с evidence → artifacts/evidence/P3-final.",
+  "why": "Выход P3 — условие детализации P4 (phase proof-obligations). Без итоговой сверки возможны невыполненные строки карты или регресс между items, которые гоняли только affected проверки. Риск: незаявленное изменение поставки попадает в candidate.",
+  "scope": {
+    "include": [
+      "Одноразовая сверка (evidence, не CI): `php8.4 plans/…/artifacts/inventory/scan.php . <tmp>` + сравнение с target-map + D31 — пусто; результат в evidence.",
+      "`tests/Fixtures/Ownership/pending-relocation.json` = `[]`; TargetMapConformanceTest без pending.",
+      "ApiTransitionMapTest: строки P3 (close+move/retire/new EndpointGroup) выполнены; REST/config/CLI/npm строки P3 upgrade-map сверены с openapi/config-schema/commands/exports diff (как в P2.20 surfaces).",
+      "Полный прогон `scripts/t all`, `composer check`, `pnpm quality:js`, `bash scripts/test-consumer-install.sh`, acme-badge.",
+      "Отчёт `artifacts/evidence/P3-final/obligations.md` через plan.py finish evidence: O3.1–O3.6 → тест/команда/результат; невыполненная obligation — не green, поправка D#."
+    ],
+    "exclude": [
+      "UPGRADING.md генерация и semver-policy (P4 T12)",
+      "Stable baseline (P4)"
+    ]
+  },
+  "depends_on": [
+    "P3.16"
+  ],
+  "decisions": [
+    "D6",
+    "D14",
+    "D29",
+    "D31",
+    "D32"
+  ],
+  "reads": [
+    {
+      "ref": "knowledge/p3-relocation#obligation-map",
+      "why": "O3.x → items → evidence",
+      "required": true
+    },
+    {
+      "ref": "knowledge/upgrade-map",
+      "why": "Все строки фазы P3",
+      "required": true
+    },
+    {
+      "ref": "knowledge/release-gate#gate",
+      "why": "Связь с G1/G2/G9",
+      "required": true
+    },
+    {
+      "path": "tests/Arch/ApiTransitionMapTest.php",
+      "why": "Как сверяется карта перехода",
+      "required": true
+    },
+    {
+      "path": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/inventory/scan.php",
+      "why": "Сканер для одноразовой сверки O3.1",
+      "required": true
+    },
+    {
+      "ref": "knowledge/stabilization#phase-3",
+      "why": "Потоки T09–T11: проверяемая готовность и совместимость; «модули по одному, полным срезом, старые scaffolds удаляются»",
+      "required": true
+    },
+    {
+      "ref": "knowledge/stabilization#estimation",
+      "why": "PR 1–3 дня с affected checks, behavior→relocation boundary, rollback code-only PR, метрики (statement budgets, bundle graph/size)",
+      "required": true
+    },
+    {
+      "ref": "knowledge/review-handoff#reproduce",
+      "why": "Точные команды target_map.py / identities.py / scan.php для воспроизводимой сверки",
+      "required": true
+    },
+    {
+      "ref": "knowledge/release-gate#pipeline-ci",
+      "why": "Матрица CI, core-only и activation сочетания, skip vs missing acceptance",
+      "required": true
+    }
+  ],
+  "task_files": [
+    {
+      "path": "tests/Fixtures/Api/**",
+      "change": "modify"
+    },
+    {
+      "path": "tests/Fixtures/Ownership/pending-relocation.json",
+      "change": "modify"
+    },
+    {
+      "path": "tests/Arch/ApiTransitionMapTest.php",
+      "change": "modify"
+    },
+    {
+      "path": "scripts/api-transition-map.php",
+      "change": "modify"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "change": "modify"
+    },
+    {
+      "path": "docs/reference/**",
+      "change": "modify"
+    }
+  ],
+  "rules": [
+    "Нормативно как есть: knowledge/identities, knowledge/type-map (+D31), knowledge/target-structure, knowledge/upgrade-map. Новый production тип, identity, config key, команда, опция или сигнатура вне них — поправка плана (новый D# через plan.py) до кода; support-классы в tests/ допустимы.",
+    "P3 переносит файлы без смены FQCN и identities (knowledge/p3-relocation#invariants R1–R7); поведение меняется только там, где item это явно называет в scope.",
+    "Изменение supported поверхности (Composer/npm/config/route/CLI) — только строкой upgrade-map фазы P3 и записью в CHANGELOG.md (Unreleased); вне карты — стоп и поправка.",
+    "После перемещения/изменения публичных типов или resources: `php8.4 scripts/generate-api-manifest.php`; diff php-api.json содержит только строки этого item (relocation — пустой diff членов).",
+    "Красный по существу тест или rehearsal не ослаблять, не закрывать waiver-ом и не регенерировать snapshot: остановиться, `plan.py log` friction и предложить поправку указанного D#.",
+    "tests/Fixtures/Relocation создаёт только P3.2 одним коммитом (D29); остальные items его не меняют.",
+    "Runtime, scripts и CI не читают plans/; новые fixtures — в tests/Fixtures/<Area>/.",
+    "Concurrency/isolation/rehearsal — на pgsql и mysql через `scripts/t <engine> <path>`; на sqlite такие тесты skip с причиной не допускаются для rehearsal.",
+    "Перед завершением: `vendor/bin/pint --test` и `vendor/bin/phpstan analyse --memory-limit=1G` без новых ошибок; phpstan-baseline.neon не расширять.",
+    "Системный php может быть 8.3: запускать php8.4 (симлинк php → /usr/bin/php8.4 первым в PATH); docker только через `sg docker -c \"…\"`; чужие контейнеры не трогать.",
+    "scan.php из plans/ запускается только вручную для evidence, не из composer scripts/CI.",
+    "Любая невыполненная obligation O3.x — item blocked/поправка D#; P4 не детализируется."
+  ],
+  "guidance": "Повторить шаги P2.20 для surfaces (P2.20/surfaces.md как образец). Полные прогоны долгие — запускать по одному, логи в artifacts/evidence/P3.17.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "vendor/bin/pest tests/Arch/TargetMapConformanceTest.php tests/Arch/ClassmapOwnershipTest.php tests/Arch/ApiTransitionMapTest.php",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "test \"$(php8.4 -r 'echo count(json_decode(file_get_contents(\"tests/Fixtures/Ownership/pending-relocation.json\"), true)[\"pending\"] ?? [1]);')\" = 0",
+      "expect": "exit 0 (ratchet пуст)",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "test \"$(git log --oneline -- tests/Fixtures/Relocation | wc -l)\" -eq 1",
+      "expect": "exit 0 (снимок P3.2 не перезаписан, D29)",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "scripts/t all",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V5",
+      "cmd": "COMPOSER_PROCESS_TIMEOUT=0 composer check",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V6",
+      "cmd": "pnpm quality:js",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V7",
+      "cmd": "bash scripts/test-consumer-install.sh",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V8",
+      "cmd": "composer --working-dir=examples/acme-badge test",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "Отчёт O3.1–O3.6 (artifacts/evidence/P3-final)",
+    "Transition map и CHANGELOG с P3 строками",
+    "Полные прогоны"
+  ],
+  "route": {
+    "class": "frontier",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "none"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "result": null,
+  "updated_at": "2026-10-14T14:37:56Z"
+}
