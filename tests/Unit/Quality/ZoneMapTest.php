@@ -127,3 +127,11 @@ it('scripts/test-changed.php adds the database slice of the selected zones on th
 
     expect($output)->toContain('[pgsql] scripts/t pgsql --group=database:security')->not->toContain('mysql');
 });
+
+it('scripts/test-changed.php --db=auto adds pgsql only for a change to the database layer', function (): void {
+    $migration = selectChanged(['--files=packages/core/database/migrations/any_migration.php', '--quick', '--db=auto'])->getOutput();
+    $codeOnly = selectChanged(['--files=packages/webhooks/src/Anything.php', '--quick', '--db=auto'])->getOutput();
+
+    expect($migration)->toContain('the database layer changed')->toContain('[pgsql] scripts/t pgsql')->not->toContain('mysql')
+        ->and($codeOnly)->toContain('server engines are not needed')->not->toContain('[pgsql]');
+});

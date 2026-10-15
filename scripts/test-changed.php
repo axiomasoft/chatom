@@ -16,6 +16,9 @@ use ChatomTooling\Quality\ZoneMap;
  *   --quick        skip the tail zones (regression, performance, golden, consumers)
  *   --db[=LIST]    after the selection on SQLite, run the `database` slice of the selected zones on mysql, pgsql or
  *                  LIST (comma-separated); only with engine sqlite
+ *   --db=auto      the same on pgsql, but only when a changed file touches the database layer (a migration, a schema
+ *                  or database directory, or code that uses Illuminate\Database, DB:: or Schema::); a code-only change
+ *                  stays on SQLite
  *   --dry-run      print the selection and the commands, run nothing
  *   -j N, --keep   forwarded to scripts/t
  *   --             everything after is passed to every Pest run (for example --filter=Name)
@@ -44,7 +47,11 @@ while ($arguments !== []) {
     if (preg_match('/^--(engine|base|files)=(.+)$/', $argument, $match) === 1) {
         $options[$match[1]] = $match[1] === 'files' ? explode(',', $match[2]) : $match[2];
     } elseif ($argument === '--db' || str_starts_with($argument, '--db=')) {
-        $options['db'] = $argument === '--db' ? ['mysql', 'pgsql'] : explode(',', substr($argument, 5));
+        $options['db'] = match ($argument) {
+            '--db' => ['mysql', 'pgsql'],
+            '--db=auto' => 'auto',
+            default => explode(',', substr($argument, 5)),
+        };
     } elseif ($argument === '-j' && $arguments !== []) {
         $options['jobs'] = array_shift($arguments);
     } elseif (preg_match('/^-j(\d+)$/', $argument, $match) === 1) {
@@ -68,7 +75,7 @@ if ($options['db'] !== null) {
         exit(64);
     }
 
-    foreach ($options['db'] as $engine) {
+    foreach ($options['db'] === 'auto' ? [] : $options['db'] as $engine) {
         if (! in_array($engine, ['mysql', 'pgsql'], true)) {
             fwrite(STDERR, "--db takes mysql and pgsql, not {$engine}.\n");
             exit(64);
@@ -129,6 +136,39 @@ if ($selection['unmapped'] !== []) {
 if ($selection['zones'] === []) {
     fwrite(STDOUT, 'Nothing to run: every changed path is ignored by the zone map ('.implode(', ', array_slice($selection['ignored'], 0, 5)).(count($selection['ignored']) > 5 ? ', ...' : '').").\n");
     exit(0);
+}
+
+/**
+ * The changed files that can behave differently per engine: migrations, schema and database directories, and PHP that
+ * talks to the database directly. A deleted file is judged by its path alone.
+ *
+ * @param  list<string>  $files
+ * @return list<string>
+ */
+function databaseLayerFiles(string $root, array $files): array
+{
+    return array_values(array_filter($files, function (string $file) use ($root): bool {
+        if (preg_match('#(^|/)(database|migrations|Migrations|Schema)/#', $file) === 1) {
+            return true;
+        }
+
+        $path = $root.'/'.$file;
+
+        return str_ends_with($file, '.php') && is_file($path)
+            && preg_match('/\\bIlluminate\\\\Database\\\\|\\b(DB|Schema)::/', (string) file_get_contents($path)) === 1;
+    }));
+}
+
+if ($options['db'] === 'auto') {
+    $databaseFiles = databaseLayerFiles($root, $files);
+
+    if ($databaseFiles === []) {
+        fwrite(STDOUT, "--db=auto: no changed file touches the database layer; the server engines are not needed for this change.\n");
+        $options['db'] = null;
+    } else {
+        fwrite(STDOUT, "--db=auto: the database layer changed, adding pgsql:\n  ".implode("\n  ", array_slice($databaseFiles, 0, 10)).(count($databaseFiles) > 10 ? "\n  ..." : '')."\n");
+        $options['db'] = ['pgsql'];
+    }
 }
 
 $standalone = [];

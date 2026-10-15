@@ -13,7 +13,8 @@
 #   --changed   only the zones the changes touch, and the zones that use them (tests/zones.json; scripts/test-changed.php).
 #               Besides the engine it takes: --base=REF (changes since the merge base with REF), --quick (skip the tail
 #               zones), --dry-run (print the selection and the commands), --db[=mysql,pgsql] (after the selection on
-#               SQLite, run its database slice on the server engines), --files=a,b. A change to the test harness, or a
+#               SQLite, run its database slice on the server engines; --db=auto: on pgsql only when a changed file
+#               touches the database layer), --files=a,b. A change to the test harness, or a
 #               file in no zone, exits 2: only the full suite is a safe answer there.
 #   --near      the quick guess instead: the tests next to the files changed against HEAD (a test file itself, or its
 #               subject by name). It cannot see what else a change reaches.
