@@ -19,6 +19,18 @@ final class MutationRunner
         return max(2, min(8, $cpus));
     }
 
+    /** The unit's own infection.json5, or the one of the package that ships a module (a module has no composer.json of its own). */
+    private function infectionConfig(string $package): string
+    {
+        $directory = $this->root.'/'.(new MutationPlan($this->root))->unitDirectory($package);
+
+        while (! is_file($directory.'/infection.json5') && $directory !== $this->root && dirname($directory) !== $directory) {
+            $directory = dirname($directory);
+        }
+
+        return $directory.'/infection.json5';
+    }
+
     public function configCheck(): array
     {
         $plan = new MutationPlan($this->root);
@@ -27,7 +39,7 @@ final class MutationRunner
         $schema = json_decode(file_get_contents($this->root.'/vendor/infection/infection/resources/schema.json'));
         $packages = [];
         foreach ($plan->packages() as $package => $manifest) {
-            if (MutationPlan::phpFiles($this->root.'/packages/'.$package.'/src') === []) {
+            if (MutationPlan::phpFiles($this->root.'/'.$plan->unitDirectory($package).'/src') === []) {
                 if ($package !== 'full' || $manifest['type'] !== 'metapackage') {
                     throw new RuntimeException('Unexpected empty package: '.$package);
                 }
@@ -35,7 +47,7 @@ final class MutationRunner
 
                 continue;
             }
-            $path = $this->root.'/packages/'.$package.'/infection.json5';
+            $path = $this->infectionConfig($package);
             $config = MutationPlan::json($path);
             $validator = new Validator;
             $object = json_decode(file_get_contents($path));
@@ -92,7 +104,7 @@ final class MutationRunner
         $coverage->verify($coverageDirectory, $plan->fingerprint($package));
         $suites = $coverage->suites($package);
         $tests = array_merge(...array_column($suites, 'tests'));
-        $config = $coverage->config($directory, $tests, [$this->root.'/packages/'.$package.'/src']);
+        $config = $coverage->config($directory, $tests, [$this->root.'/'.$plan->unitDirectory($package).'/src']);
         $env = ['CHATOM_MUTATION_TEST_DIRECTORY' => $this->root.'/tests', 'CHATOM_MUTATION_PEST_ROOTS' => json_encode(array_column($suites, 'testDirectory'), JSON_THROW_ON_ERROR), 'XDEBUG_MODE' => 'off'];
         $exit = $this->infect($package, $directory, dirname($config), $coverageDirectory, $scope['files'], $scope['thresholds'], $threads, $env);
         $identity = ['fingerprint' => $scope['fingerprint'], 'coverageFingerprint' => $plan->fingerprint($package), 'initialSuiteExit' => 0, 'infectionExit' => $exit, 'reportSha256' => is_file($directory.'/infection.json') ? hash_file('sha256', $directory.'/infection.json') : null, 'files' => $scope['files']];
@@ -107,8 +119,8 @@ final class MutationRunner
      */
     public function infect(string $package, string $directory, string $configDirectory, string $coverageDirectory, array $files, array $thresholds, int $threads, array $env, ?string $sourceDirectory = null): int
     {
-        $ownConfig = MutationPlan::json($this->root.'/packages/'.$package.'/infection.json5');
-        $ownConfig['source'] = ['directories' => [$sourceDirectory ?? $this->root.'/packages/'.$package.'/src']];
+        $ownConfig = MutationPlan::json($this->infectionConfig($package));
+        $ownConfig['source'] = ['directories' => [$sourceDirectory ?? $this->root.'/'.(new MutationPlan($this->root))->unitDirectory($package).'/src']];
         $ownConfig['phpUnit'] = ['customPath' => $this->root.'/scripts/quality/pest-infection.php', 'configDir' => $configDirectory];
         $ownConfig['logs'] = ['json' => $directory.'/infection.json', 'summary' => $directory.'/summary.log', 'text' => $directory.'/mutations.log'];
         $ownConfig['tmpDir'] = $directory.'/tmp';

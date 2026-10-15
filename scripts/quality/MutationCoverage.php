@@ -88,7 +88,7 @@ final class MutationCoverage
             }
         }
         $suites = $tests === [] ? [] : [['tests' => $tests, 'testDirectory' => $this->root.'/tests']];
-        $own = $this->root.'/packages/'.$package.'/tests';
+        $own = $this->root.'/'.(new MutationPlan($this->root))->unitDirectory($package).'/tests';
 
         if (MutationPlan::phpFiles($own) !== []) {
             $suites[] = ['tests' => [$own], 'testDirectory' => $own];
@@ -103,7 +103,7 @@ final class MutationCoverage
 
     public function collect(string $package, string $directory, string $fingerprint): void
     {
-        $sources = [$this->root.'/packages/'.$package.'/src'];
+        $sources = [$this->root.'/'.(new MutationPlan($this->root))->unitDirectory($package).'/src'];
         $parts = [];
         foreach ($this->suites($package) as $index => $suite) {
             if ($this->shared !== null && $suite['testDirectory'] === $this->root.'/tests') {
@@ -144,9 +144,12 @@ final class MutationCoverage
             (new Filesystem)->deleteDirectory($stale);
         }
         $sources = [];
-        foreach (array_keys((new MutationPlan($this->root))->packages()) as $owner) {
-            if (is_dir($this->root.'/packages/'.$owner.'/src')) {
-                $sources[] = $this->root.'/packages/'.$owner.'/src';
+        $plan = new MutationPlan($this->root);
+        foreach (array_keys($plan->packages()) as $owner) {
+            $source = $this->root.'/'.$plan->unitDirectory($owner).'/src';
+
+            if (is_dir($source)) {
+                $sources[] = $source;
             }
         }
         $this->runSuite($this->config($part, $tests, $sources), $this->root.'/tests', $part);
