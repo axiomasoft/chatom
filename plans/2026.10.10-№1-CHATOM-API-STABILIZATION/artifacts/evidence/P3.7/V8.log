@@ -1,0 +1,1 @@
+Run as separate commands (composer script chain not executed as one): composer test:arch via pest --testsuite=Arch: 257 passed after fixes (first run 5 failed, fixed; glossary rerun green); test:api-manifest 3 passed; test:config-schema OK; test:error-codes exit 0; test:contracts exit 0 (AsyncAPI 0 errors)

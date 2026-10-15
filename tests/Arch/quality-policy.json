@@ -306,7 +306,7 @@
     },
     "Chatom\\Outbox\\Data\\OutboxRecord::__construct#param:payload": {
       "reason": "Payload является версионируемым событием его владельца и хранится/доставляется непрозрачно для core outbox.",
-      "test": "packages/webhooks/tests/Feature/OutboxWriterTest.php"
+      "test": "packages/core/modules/webhooks/tests/Feature/OutboxWriterTest.php"
     },
     "Chatom\\Outbox\\OutboxWriter::completeLocked#param:row": {
       "reason": "Payload является версионируемым событием его владельца и хранится/доставляется непрозрачно для core outbox.",
@@ -374,11 +374,11 @@
     },
     "Chatom\\Webhooks\\Data\\Secret::__set_state#param:properties": {
       "reason": "Сохраняет стандартный PHP serialization contract, передающий map свойств без ограничений типов.",
-      "test": "packages/webhooks/tests/Unit/SecretTest.php"
+      "test": "packages/core/modules/webhooks/tests/Unit/SecretTest.php"
     },
     "Chatom\\Webhooks\\Data\\Secret::__unserialize#param:data": {
       "reason": "Сохраняет стандартный PHP serialization contract, передающий map свойств без ограничений типов.",
-      "test": "packages/webhooks/tests/Unit/SecretTest.php"
+      "test": "packages/core/modules/webhooks/tests/Unit/SecretTest.php"
     },
     "Chatom\\Http\\Resources\\Concerns\\CollectsCursorPages::collection#param:resource": {
       "reason": "Laravel calls the resource collection hook with mixed input; the runtime guard accepts collections, cursor pages, arrays and null and rejects other values.",

@@ -1,0 +1,1 @@
+packages/attachments/src and composer.json absent; composer show axiomasoft/chatom-attachments fails: ok

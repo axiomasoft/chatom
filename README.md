@@ -77,8 +77,7 @@ first.
 | Package | Contents |
 |---|---|
 | [`axiomasoft/chatom`](packages/core) | The engine: channels, members, messages, REST API, pipelines, outbox, spaces, diagnostics, and the realtime broadcasting, presence and search adapters |
-| [`axiomasoft/chatom-full`](packages/full) | Metapackage: the engine with webhooks |
-| [`axiomasoft/chatom-webhooks`](packages/webhooks) | Signed outgoing webhooks from the outbox |
+| [`axiomasoft/chatom-full`](packages/full) | Metapackage: the engine |
 | [`axiomasoft/chatom-forum`](packages/forum) | Forum topics, answers, voting and moderation |
 | [`axiomasoft/chatom-poll`](packages/poll) | Polls as message nodes |
 | [`axiomasoft/chatom-voice-message`](packages/voice-message) | Voice messages |

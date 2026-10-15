@@ -91,7 +91,7 @@
             "case": "AttachmentPurgeBlocked",
             "sites": [
                 "packages/core/modules/attachments/src/Internal/Plugin/AttachmentPurgeMember.php",
-                "packages/webhooks/src/Internal/Plugin/WebhookPurgeGuard.php"
+                "packages/core/modules/webhooks/src/Internal/Plugin/WebhookPurgeGuard.php"
             ]
         },
         {

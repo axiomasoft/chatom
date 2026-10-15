@@ -62,7 +62,6 @@ build_artifacts() {
   mkdir -p "$ARTIFACTS"
   stage_package_archive "${ROOT}/packages/core" "axiomasoft-chatom"
   stage_package_archive "${ROOT}/packages/full" "axiomasoft-chatom-full"
-  stage_package_archive "${ROOT}/packages/webhooks" "axiomasoft-chatom-webhooks"
   stage_package_archive "${ROOT}/packages/forum" "axiomasoft-chatom-forum"
   php -r '
     foreach (glob($argv[1]."/*.zip") as $file) {
@@ -75,7 +74,7 @@ profile_requirements() {
   case "$1" in
     core-only) echo "axiomasoft/chatom" ;;
     batteries) echo "axiomasoft/chatom-full" ;;
-    webhooks) echo "axiomasoft/chatom-webhooks" ;;
+    webhooks) echo "axiomasoft/chatom" ;;
     attachments) echo "axiomasoft/chatom" ;;
     forum-poll) echo "axiomasoft/chatom axiomasoft/chatom-forum" ;;
     full-stack) echo "axiomasoft/chatom axiomasoft/chatom-forum" ;;

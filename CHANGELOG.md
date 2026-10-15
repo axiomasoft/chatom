@@ -73,8 +73,15 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   `chatom:attachments:sweep` and `AttachmentsServiceProvider` unchanged). Remove `axiomasoft/chatom-attachments` from
   `composer.json`; the module stays inactive until `chatom.attachments` is listed in `chatom.modules`, and it needs the
   `ext-fileinfo` and `ext-ctype` suggestions of the engine. `axiomasoft/chatom-forum` no longer requires the attachments
-  package, and `axiomasoft/chatom-full` installs the engine and webhooks. The npm package `@axiomasoft/chatom-attachments`
+  package. The npm package `@axiomasoft/chatom-attachments`
   is unchanged.
+- **core, webhooks:** **Breaking (packaging):** `axiomasoft/chatom-webhooks` is removed; its code lives in
+  `axiomasoft/chatom` (`Chatom\Webhooks\*`, plugin id `chatom.webhooks`, tables `chatom_webhook_endpoints` and
+  `chatom_webhook_deliveries`, config `chatom-webhooks` and its publish tag `chatom-webhooks-config`, commands
+  `chatom:webhooks:{retry,redrive,egress-profile}` and `WebhooksServiceProvider` unchanged). Remove
+  `axiomasoft/chatom-webhooks` from `composer.json`; the module stays inactive until `chatom.webhooks` is listed in
+  `chatom.modules`, and it needs the `ext-curl` suggestion of the engine. `axiomasoft/chatom-full` now installs the engine
+  alone.
 - **core:** **Breaking (config):** `config/chatom-broadcasting.php` and its publish tag `chatom-broadcasting-config` are
   retired; the payload budget is `chatom.broadcasting.max_payload_bytes` (env `CHATOM_BROADCAST_MAX_PAYLOAD_BYTES`
   unchanged). A published `config/chatom-broadcasting.php` is no longer read and not reported: move its value into

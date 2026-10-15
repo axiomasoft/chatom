@@ -17,11 +17,6 @@
             "name": "axiomasoft/chatom-full",
             "provider": "",
             "source": "packages/full/composer.json"
-        },
-        {
-            "name": "axiomasoft/chatom-webhooks",
-            "provider": "Chatom\\Webhooks\\WebhooksServiceProvider",
-            "source": "packages/webhooks/composer.json"
         }
     ],
     "npm": [

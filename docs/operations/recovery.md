@@ -5,7 +5,7 @@ description: Repair stored projections, redrive dead webhook deliveries and rehe
 
 # Recovery
 
-<!-- source: packages/core/src/Repair/Internal/Console/RepairCommand.php, packages/core/src/Repair/Internal/Console/RestoreRehearseCommand.php, packages/core/src/Telemetry/Enums/ProjectionCode.php, packages/webhooks/src/Internal/Console/RedriveCommand.php -->
+<!-- source: packages/core/src/Repair/Internal/Console/RepairCommand.php, packages/core/src/Repair/Internal/Console/RestoreRehearseCommand.php, packages/core/src/Telemetry/Enums/ProjectionCode.php, packages/core/modules/webhooks/src/Internal/Console/RedriveCommand.php -->
 
 Three commands fix state after an incident. Each one only reports until you pass `--apply`.
 

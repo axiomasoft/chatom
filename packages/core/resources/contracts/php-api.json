@@ -5549,7 +5549,8 @@
             "Chatom\\Attachments\\AttachmentsServiceProvider",
             "Chatom\\ChatomServiceProvider",
             "Chatom\\Poll\\PollServiceProvider",
-            "Chatom\\VoiceMessage\\VoiceMessageServiceProvider"
+            "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
+            "Chatom\\Webhooks\\WebhooksServiceProvider"
         ],
         "config": {
             "chatom.actors.providers": [

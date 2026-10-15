@@ -93,10 +93,11 @@
         },
         "webhooks": {
             "src": [
+                "packages/core/modules/webhooks",
                 "packages/webhooks"
             ],
             "tests": [
-                "packages/webhooks/tests"
+                "packages/core/modules/webhooks/tests"
             ],
             "uses": [
                 "core",
@@ -332,7 +333,7 @@
         "packages/forum/tests",
         "packages/core/modules/poll/tests",
         "packages/core/modules/voice-message/tests",
-        "packages/webhooks/tests"
+        "packages/core/modules/webhooks/tests"
     ],
     "global": [
         "tests/Pest.php",

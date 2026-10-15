@@ -114,7 +114,8 @@
             "Chatom\\Attachments\\AttachmentsServiceProvider",
             "Chatom\\ChatomServiceProvider",
             "Chatom\\Poll\\PollServiceProvider",
-            "Chatom\\VoiceMessage\\VoiceMessageServiceProvider"
+            "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
+            "Chatom\\Webhooks\\WebhooksServiceProvider"
         ],
         "config": {
             "chatom-voice-message.probe.max_bytes": 26214400,

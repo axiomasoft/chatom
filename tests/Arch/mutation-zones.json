@@ -5558,270 +5558,270 @@
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Contracts/Internal/DnsResolver.php",
+            "path": "packages/core/modules/webhooks/src/Contracts/Internal/DnsResolver.php",
             "package": "webhooks",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "f9cc56c5dd252a9c360720628ffead0ee1e96dd826d59e1ec24071db19ce54c5"
         },
         {
-            "path": "packages/webhooks/src/Contracts/WebhookEndpoints.php",
+            "path": "packages/core/modules/webhooks/src/Contracts/WebhookEndpoints.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Contracts/WebhookSecretStore.php",
+            "path": "packages/core/modules/webhooks/src/Contracts/WebhookSecretStore.php",
             "package": "webhooks",
             "zone": "security",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "15a803dbd2e4cbed1e85e00f74e1f9fd65cd750e9ef1367d854917f57803255f"
         },
         {
-            "path": "packages/webhooks/src/Data/IssuedWebhookSecret.php",
+            "path": "packages/core/modules/webhooks/src/Data/IssuedWebhookSecret.php",
             "package": "webhooks",
             "zone": "security"
         },
         {
-            "path": "packages/webhooks/src/Data/RegisterWebhookEndpoint.php",
+            "path": "packages/core/modules/webhooks/src/Data/RegisterWebhookEndpoint.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Data/Secret.php",
+            "path": "packages/core/modules/webhooks/src/Data/Secret.php",
             "package": "webhooks",
             "zone": "security"
         },
         {
-            "path": "packages/webhooks/src/Data/WebhookEndpointId.php",
+            "path": "packages/core/modules/webhooks/src/Data/WebhookEndpointId.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Data/WebhookEndpointView.php",
+            "path": "packages/core/modules/webhooks/src/Data/WebhookEndpointView.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Enums/Internal/DeliveryScope.php",
+            "path": "packages/core/modules/webhooks/src/Enums/Internal/DeliveryScope.php",
             "package": "webhooks",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "12a8794cd00926197871d472e95c6443527133f9033395895268cb48a3c8a917"
         },
         {
-            "path": "packages/webhooks/src/Enums/Internal/SuppressionReason.php",
+            "path": "packages/core/modules/webhooks/src/Enums/Internal/SuppressionReason.php",
             "package": "webhooks",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "6b62af3c5ce8e9ca3691aa8789a06e610eff0b3fc9efa0bdd629579e2594ecba"
         },
         {
-            "path": "packages/webhooks/src/Enums/WebhookEvent.php",
+            "path": "packages/core/modules/webhooks/src/Enums/WebhookEvent.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Exceptions/UnknownWebhookEndpointException.php",
+            "path": "packages/core/modules/webhooks/src/Exceptions/UnknownWebhookEndpointException.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Internal/Console/EgressProfileCommand.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Console/EgressProfileCommand.php",
             "package": "webhooks",
             "zone": "security"
         },
         {
-            "path": "packages/webhooks/src/Internal/Console/RedriveCommand.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Console/RedriveCommand.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Internal/Console/RetryDeliveriesCommand.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Console/RetryDeliveriesCommand.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Internal/Jobs/DeliverWebhook.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Jobs/DeliverWebhook.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Internal/Plugin/WebhookBacklogDoctorSlice.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Plugin/WebhookBacklogDoctorSlice.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Internal/Plugin/WebhookDeliveryPruner.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Plugin/WebhookDeliveryPruner.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Internal/Plugin/WebhookPurgeGuard.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Plugin/WebhookPurgeGuard.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Internal/Plugin/WebhookWorkerDoctorSlice.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Plugin/WebhookWorkerDoctorSlice.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Internal/Schema/Steps/V1/CreateWebhookDeliveries.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Schema/Steps/V1/CreateWebhookDeliveries.php",
             "package": "webhooks",
             "zone": "consistency"
         },
         {
-            "path": "packages/webhooks/src/Internal/Schema/Steps/V1/CreateWebhookEndpoints.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Schema/Steps/V1/CreateWebhookEndpoints.php",
             "package": "webhooks",
             "zone": "consistency"
         },
         {
-            "path": "packages/webhooks/src/Internal/Schema/WebhooksSchemaComponent.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Schema/WebhooksSchemaComponent.php",
             "package": "webhooks",
             "zone": "consistency"
         },
         {
-            "path": "packages/webhooks/src/Internal/Sections/EgressProfilesSection.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Sections/EgressProfilesSection.php",
             "package": "webhooks",
             "zone": "security"
         },
         {
-            "path": "packages/webhooks/src/Internal/Sections/WebhookStorageSection.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Sections/WebhookStorageSection.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Internal/Sections/WebhooksSection.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Sections/WebhooksSection.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Internal/Services/DeliveryGate.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Services/DeliveryGate.php",
             "package": "webhooks",
             "zone": "security"
         },
         {
-            "path": "packages/webhooks/src/Internal/Services/DlqRedrive.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Services/DlqRedrive.php",
             "package": "webhooks",
             "zone": "security"
         },
         {
-            "path": "packages/webhooks/src/Internal/Services/EgressDecision.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Services/EgressDecision.php",
             "package": "webhooks",
             "zone": "security"
         },
         {
-            "path": "packages/webhooks/src/Internal/Services/EgressNetwork.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Services/EgressNetwork.php",
             "package": "webhooks",
             "zone": "security"
         },
         {
-            "path": "packages/webhooks/src/Internal/Services/EgressProfileDoctorSlice.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Services/EgressProfileDoctorSlice.php",
             "package": "webhooks",
             "zone": "security"
         },
         {
-            "path": "packages/webhooks/src/Internal/Services/EncryptedColumnSecretStore.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Services/EncryptedColumnSecretStore.php",
             "package": "webhooks",
             "zone": "security"
         },
         {
-            "path": "packages/webhooks/src/Internal/Services/EndpointAudience.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Services/EndpointAudience.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Internal/Services/FanoutOutcome.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Services/FanoutOutcome.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Internal/Services/PayloadAudience.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Services/PayloadAudience.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Internal/Services/SystemDnsResolver.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Services/SystemDnsResolver.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Internal/Services/WebhookDeliveryAttempt.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Services/WebhookDeliveryAttempt.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Internal/Services/WebhookDispatcher.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Services/WebhookDispatcher.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Internal/Services/WebhookEgress.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Services/WebhookEgress.php",
             "package": "webhooks",
             "zone": "security"
         },
         {
-            "path": "packages/webhooks/src/Internal/Services/WebhookEndpointsApi.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Services/WebhookEndpointsApi.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Internal/Services/WebhookFanout.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Services/WebhookFanout.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Internal/Services/WebhookSignature.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Services/WebhookSignature.php",
             "package": "webhooks",
             "zone": "security"
         },
         {
-            "path": "packages/webhooks/src/Internal/Services/WebhookStorage.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Services/WebhookStorage.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Internal/Settings/EgressProfile.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Settings/EgressProfile.php",
             "package": "webhooks",
             "zone": "security"
         },
         {
-            "path": "packages/webhooks/src/Internal/Settings/EgressProfiles.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Settings/EgressProfiles.php",
             "package": "webhooks",
             "zone": "security"
         },
         {
-            "path": "packages/webhooks/src/Internal/Settings/WebhookDeliveryPolicy.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Settings/WebhookDeliveryPolicy.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Internal/Settings/WebhookStorage.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Settings/WebhookStorage.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Internal/Support/StoredValue.php",
+            "path": "packages/core/modules/webhooks/src/Internal/Support/StoredValue.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Models/Internal/WebhookDelivery.php",
+            "path": "packages/core/modules/webhooks/src/Models/Internal/WebhookDelivery.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Models/Internal/WebhookEndpoint.php",
+            "path": "packages/core/modules/webhooks/src/Models/Internal/WebhookEndpoint.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/WebhooksPlugin.php",
+            "path": "packages/core/modules/webhooks/src/WebhooksPlugin.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/WebhooksServiceProvider.php",
+            "path": "packages/core/modules/webhooks/src/WebhooksServiceProvider.php",
             "package": "webhooks",
             "zone": "general"
         }
@@ -5837,8 +5837,8 @@
         "packages/forum/src/Subscriptions/Internal/Services/ForumSubscriptionTargetValidator.php": "Resolves authorized membership and validates subscription target visibility.",
         "packages/core/src/Operations/Internal/Services/MessageReplayGuard.php": "Rechecks membership and visibility on replay.",
         "packages/core/src/Documents/Internal/Pipeline/NodeActionReceipts.php": "Runs the authorization stage before idempotent receipt reuse.",
-        "packages/webhooks/src/Internal/Services/DeliveryGate.php": "Rechecks endpoint revocation, revision, scope and egress permission before delivery.",
-        "packages/webhooks/src/Internal/Services/DlqRedrive.php": "Refuses redrive after endpoint revocation, scope or destination change.",
+        "packages/core/modules/webhooks/src/Internal/Services/DeliveryGate.php": "Rechecks endpoint revocation, revision, scope and egress permission before delivery.",
+        "packages/core/modules/webhooks/src/Internal/Services/DlqRedrive.php": "Refuses redrive after endpoint revocation, scope or destination change.",
         "packages/core/src/Messages/Internal/Pipeline/ValidateReferences.php": "Rejects reply and thread parent ids outside the sending channel.",
         "packages/core/src/Messages/MessageVisibility.php": "The one message visibility rule every reader-facing read narrows through (D18)."
     }

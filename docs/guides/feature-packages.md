@@ -31,7 +31,7 @@ The other feature packages work the same way:
 | `axiomasoft/chatom-forum` | `chatom.forum` | Forum topics, voting and ranking. Requires attachments. |
 | `axiomasoft/chatom` (poll module) | `chatom.poll` | The poll node. |
 | `axiomasoft/chatom` (voice-message module) | `chatom.voice-message` | Voice-message node. Requires attachments. |
-| `axiomasoft/chatom-webhooks` | `chatom.webhooks` | Outgoing webhooks. |
+| `axiomasoft/chatom` (webhooks module) | `chatom.webhooks` | Outgoing webhooks. |
 
 Broadcasting, presence and search are plugins too (`chatom.broadcasting`, `chatom.presence`, `chatom.search`), but they ship inside `axiomasoft/chatom` and are always registered; their HTTP endpoints load only when `chatom.route.endpoints` lists them (see [Core adapters](/packages/core/)).
 

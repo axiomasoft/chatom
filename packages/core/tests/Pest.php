@@ -11,6 +11,7 @@ require_once __DIR__.'/Support/ConfigurationFixtures.php';
 require_once dirname(__DIR__).'/modules/attachments/tests/Pest.php';
 require_once dirname(__DIR__).'/modules/poll/tests/Pest.php';
 require_once dirname(__DIR__).'/modules/voice-message/tests/Pest.php';
+require_once dirname(__DIR__).'/modules/webhooks/tests/Pest.php';
 
 uses(RefreshDatabase::class)->in('Feature/BootTest.php', 'Feature/OutboxWriterTest.php');
 

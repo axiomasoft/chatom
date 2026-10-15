@@ -124,7 +124,7 @@ const SURFACES = [
     ['rest', 'message.attachments = core FileReference[] (type,url,size_bytes,name,meta + index)', 'P2', 'composer test:contracts'],
     ['events', 'realtime chatom.space.{space}.channel.{id} outside default; chatom.tenant.{tenant}. prefix', 'P2', 'vendor/bin/pest tests/Integration/Realtime && pnpm quality:js'],
     ['events', 'message.hidden / message.restored shared families (D22)', 'P2', 'vendor/bin/pest tests/Golden tests/Integration/Contracts'],
-    ['events', 'webhook 3xx: redirects off; opt-in same-origin 307/308 only', 'P1', 'vendor/bin/pest packages/webhooks/tests'],
+    ['events', 'webhook 3xx: redirects off; opt-in same-origin 307/308 only', 'P1', 'vendor/bin/pest packages/core/modules/webhooks/tests'],
     ['js', 'mention click callback (actor: ActorRef)', 'P2', 'pnpm quality:js'],
     ['js', 'channelName(channelId, space?, tenant?), userChannelName(actor, tenant?); tenant option/attribute', 'P2', 'pnpm quality:js'],
     ['js', 'UserId aliases -> ActorRef', 'P2', 'pnpm quality:js'],

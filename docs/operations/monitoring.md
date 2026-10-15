@@ -5,7 +5,7 @@ description: What to watch in a running chatom installation — doctor findings,
 
 # Monitoring
 
-<!-- source: packages/core/src/Diagnostics/Internal/Services/DoctorReportBuilder.php, packages/webhooks/src/Internal/Plugin/WebhookBacklogDoctorSlice.php, packages/core/src/Telemetry/Signals.php, packages/core/src/Telemetry/Enums/SignalName.php, packages/core/src/Telemetry/Contracts/SignalRecorder.php -->
+<!-- source: packages/core/src/Diagnostics/Internal/Services/DoctorReportBuilder.php, packages/core/modules/webhooks/src/Internal/Plugin/WebhookBacklogDoctorSlice.php, packages/core/src/Telemetry/Signals.php, packages/core/src/Telemetry/Enums/SignalName.php, packages/core/src/Telemetry/Contracts/SignalRecorder.php -->
 
 chatom gives you two monitoring surfaces: a read-only health report you can poll, and a small set of telemetry signals that you route into the metrics system you already run. chatom does not ship an exporter, a dashboard or alert rules; you decide those.
 

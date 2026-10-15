@@ -1,12 +1,11 @@
 {
     "name": "axiomasoft/chatom-full",
-    "description": "The chatom engine, attachments and webhooks.",
+    "description": "The chatom engine; attachments and webhooks are its modules.",
     "type": "metapackage",
     "license": "MIT",
     "require": {
         "axiomasoft/chatom": "self.version",
-        "php": "^8.4",
-        "axiomasoft/chatom-webhooks": "self.version"
+        "php": "^8.4"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
@@ -20,7 +19,6 @@
                     "axiomasoft/chatom": "1.0.0-rc.1",
                     "axiomasoft/chatom-full": "1.0.0-rc.1",
                     "axiomasoft/chatom-forum": "1.0.0-rc.1",
-                    "axiomasoft/chatom-webhooks": "1.0.0-rc.1",
                     "axiomasoft/chatom-testkit": "1.0.0-rc.1"
                 }
             }

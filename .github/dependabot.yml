@@ -50,16 +50,6 @@ updates:
         update-types:
           - minor
           - patch
-  - package-ecosystem: composer
-    directory: /packages/webhooks
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-    groups:
-      minor-and-patch:
-        update-types:
-          - minor
-          - patch
   - package-ecosystem: npm
     directory: /
     schedule:

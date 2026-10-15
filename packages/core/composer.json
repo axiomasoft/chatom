@@ -51,7 +51,8 @@
             "Chatom\\": "src/",
             "Chatom\\Attachments\\": "modules/attachments/src/",
             "Chatom\\Poll\\": "modules/poll/src/",
-            "Chatom\\VoiceMessage\\": "modules/voice-message/src/"
+            "Chatom\\VoiceMessage\\": "modules/voice-message/src/",
+            "Chatom\\Webhooks\\": "modules/webhooks/src/"
         }
     },
     "suggest": {
@@ -59,6 +60,7 @@
         "illuminate/redis": "presence/broadcasting redis drivers",
         "symfony/process": "Required by the voice-message module: the ffprobe media probe runs the ffprobe binary.",
         "ext-fileinfo": "Required by the attachments and voice-message modules: MIME detection of an uploaded file.",
+        "ext-curl": "Required by the webhooks module: HTTP delivery of webhooks.",
         "ext-ctype": "Required by the attachments module."
     },
     "extra": {
@@ -67,7 +69,8 @@
                 "Chatom\\ChatomServiceProvider",
                 "Chatom\\Attachments\\AttachmentsServiceProvider",
                 "Chatom\\Poll\\PollServiceProvider",
-                "Chatom\\VoiceMessage\\VoiceMessageServiceProvider"
+                "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
+                "Chatom\\Webhooks\\WebhooksServiceProvider"
             ]
         },
         "chatom": {
@@ -271,11 +274,11 @@
                         "Chatom\\Webhooks\\"
                     ],
                     "paths": [
-                        "packages/webhooks/src",
-                        "packages/webhooks/resources",
-                        "packages/webhooks/config",
-                        "packages/webhooks/database",
-                        "packages/webhooks/docs"
+                        "packages/core/modules/webhooks/src",
+                        "packages/core/modules/webhooks/resources",
+                        "packages/core/modules/webhooks/config",
+                        "packages/core/modules/webhooks/database",
+                        "packages/core/modules/webhooks/docs"
                     ],
                     "tables": [
                         "chatom_webhook_deliveries",
@@ -352,18 +355,21 @@
         "axiomasoft/chatom-testkit": "self.version",
         "symfony/process": "^7.0|^8.0",
         "opis/json-schema": "2.3.0",
-        "mockery/mockery": "^1.6"
+        "mockery/mockery": "^1.6",
+        "standard-webhooks/standard-webhooks": "^1.0.2"
     },
     "autoload-dev": {
         "psr-4": {
             "Chatom\\Core\\Tests\\": "tests/",
             "Chatom\\Poll\\Tests\\": "modules/poll/tests/",
             "Chatom\\VoiceMessage\\Tests\\": "modules/voice-message/tests/",
-            "Chatom\\Attachments\\Tests\\": "modules/attachments/tests/"
+            "Chatom\\Attachments\\Tests\\": "modules/attachments/tests/",
+            "Chatom\\Webhooks\\Tests\\": "modules/webhooks/tests/"
         },
         "classmap": [
             "tests/Fixtures/",
-            "modules/attachments/tests/Fixtures/"
+            "modules/attachments/tests/Fixtures/",
+            "modules/webhooks/tests/Fixtures/"
         ]
     },
     "repositories": [
@@ -376,7 +382,6 @@
                     "axiomasoft/chatom": "1.0.0-rc.1",
                     "axiomasoft/chatom-full": "1.0.0-rc.1",
                     "axiomasoft/chatom-forum": "1.0.0-rc.1",
-                    "axiomasoft/chatom-webhooks": "1.0.0-rc.1",
                     "axiomasoft/chatom-testkit": "1.0.0-rc.1"
                 }
             }

@@ -14,7 +14,7 @@ require_once dirname(__DIR__, 3).'/scripts/quality/MutationCoverage.php';
 require_once dirname(__DIR__, 3).'/scripts/quality/MutationRunner.php';
 
 it('gives security precedence over consistency and classifies new source', function (): void {
-    expect(MutationPlan::zone('packages/webhooks/src/Internal/Operations/VerifySignature.php'))->toBe('security')
+    expect(MutationPlan::zone('packages/core/modules/webhooks/src/Internal/Operations/VerifySignature.php'))->toBe('security')
         ->and(MutationPlan::zone('packages/core/src/Documents/Internal/Codec/Codec.php'))->toBe('consistency')
         ->and(MutationPlan::zone('packages/core/src/Unknown/NewThing.php'))->toBe('general');
     $path = 'packages/forum/src/Moderation/Internal/Pipeline/PersistHidePost.php';

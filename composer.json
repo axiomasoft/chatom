@@ -13,8 +13,7 @@
         "php": "^8.4",
         "axiomasoft/chatom": "1.0.0-rc.1",
         "axiomasoft/chatom-full": "1.0.0-rc.1",
-        "axiomasoft/chatom-forum": "1.0.0-rc.1",
-        "axiomasoft/chatom-webhooks": "1.0.0-rc.1"
+        "axiomasoft/chatom-forum": "1.0.0-rc.1"
     },
     "require-dev": {
         "laravel/pint": "^1.18",
@@ -40,6 +39,7 @@
         "psr-4": {
             "Chatom\\Tests\\": "tests/",
             "Chatom\\Attachments\\Tests\\": "packages/core/modules/attachments/tests/",
+            "Chatom\\Webhooks\\Tests\\": "packages/core/modules/webhooks/tests/",
             "Chatom\\Poll\\Tests\\": "packages/core/modules/poll/tests/",
             "Chatom\\VoiceMessage\\Tests\\": "packages/core/modules/voice-message/tests/",
             "Chatom\\Bench\\": "bench/src/",
@@ -47,7 +47,8 @@
             "Acme\\EchoBot\\Tests\\": "examples/echo-bot/tests/"
         },
         "classmap": [
-            "packages/core/modules/attachments/tests/Fixtures/"
+            "packages/core/modules/attachments/tests/Fixtures/",
+            "packages/core/modules/webhooks/tests/Fixtures/"
         ]
     },
     "repositories": [
@@ -69,7 +70,6 @@
                     "axiomasoft/chatom": "1.0.0-rc.1",
                     "axiomasoft/chatom-full": "1.0.0-rc.1",
                     "axiomasoft/chatom-forum": "1.0.0-rc.1",
-                    "axiomasoft/chatom-webhooks": "1.0.0-rc.1",
                     "axiomasoft/chatom-testkit": "1.0.0-rc.1"
                 }
             }

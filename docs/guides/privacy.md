@@ -5,7 +5,7 @@ description: What chatom keeps, what it deletes, and what a revoked member or we
 
 # Privacy and retention
 
-<!-- source: packages/core/src/Internal/Console/PruneCommand.php, packages/webhooks/config/chatom-webhooks.php, packages/core/src/Messages/Internal/Services/RecoveryService.php, packages/webhooks/src/Data/Secret.php -->
+<!-- source: packages/core/src/Internal/Console/PruneCommand.php, packages/core/modules/webhooks/config/chatom-webhooks.php, packages/core/src/Messages/Internal/Services/RecoveryService.php, packages/core/modules/webhooks/src/Data/Secret.php -->
 
 chatom stores chat data in your database and has no retention window for messages. This page lists the limits
 you need to know when you write a privacy policy or answer a deletion request.

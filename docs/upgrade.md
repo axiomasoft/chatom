@@ -38,8 +38,8 @@ space, and a later change is rejected as definition drift.
 | 0.5 | 1.0 |
 | --- | --- |
 | `axioma-studio/chatom` | `axiomasoft/chatom` |
-| `axioma-studio/chatom-full` | `axiomasoft/chatom-full` (now core, webhooks) |
-| `axioma-studio/chatom-delivery` | `axiomasoft/chatom-webhooks`; broadcasting is part of `axiomasoft/chatom` |
+| `axioma-studio/chatom-full` | `axiomasoft/chatom-full` (now the engine alone) |
+| `axioma-studio/chatom-delivery` | Part of `axiomasoft/chatom`: enable `chatom.webhooks` in `chatom.modules`; broadcasting is part of `axiomasoft/chatom` |
 | `axioma-studio/chatom-attachments` | Part of `axiomasoft/chatom`; enable `chatom.attachments` in `chatom.modules` |
 | `axioma-studio/chatom-presence`, `-search` | Part of `axiomasoft/chatom`; list the `presence`, `typing` and `search` groups in `chatom.route.endpoints` to expose their routes |
 | `axioma-studio/chatom-push` | Removed. The core keeps the push driver contract and a null driver |
@@ -59,7 +59,7 @@ The platform floor is PHP 8.4 and Laravel 12.
 | Participants | Members |
 | `Chatom\Contracts\<Area>\…`, `Chatom\Models\…`, `Chatom\Services\…` | Module namespaces `Chatom\<Module>\{Contracts,Data,Enums,Events,Exceptions,Models}`; everything else is `Internal` |
 | Config `extensions` (extension types) | Plugin nodes, declared with `PluginRegistrar::node()`; see [Writing a plugin](/advanced/plugins) |
-| Config `webhooks` in `chatom.php` | `config/chatom-webhooks.php` of the webhooks package |
+| Config `webhooks` in `chatom.php` | `config/chatom-webhooks.php` of the webhooks module |
 | Config `idempotency` | Removed. Sends deduplicate on `client_message_id`; plugin operations use receipts |
 
 Messages and channels are written through the module interfaces (`Chatom::messages()->send(...)`); see the

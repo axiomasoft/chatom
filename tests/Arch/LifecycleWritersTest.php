@@ -23,9 +23,9 @@ const LIFECYCLE_WRITERS = [
     'core/modules/attachments/src/Internal/Services/AttachmentService.php',
     'core/modules/attachments/src/Internal/Console/SweepAttachmentsCommand.php',
     // endpoint provisioning and rotation, delivery lease/ack (webhooks)
-    'webhooks/src/Internal/Services/EndpointAudience.php',
-    'webhooks/src/Internal/Services/EncryptedColumnSecretStore.php',
-    'webhooks/src/Internal/Jobs/DeliverWebhook.php',
+    'core/modules/webhooks/src/Internal/Services/EndpointAudience.php',
+    'core/modules/webhooks/src/Internal/Services/EncryptedColumnSecretStore.php',
+    'core/modules/webhooks/src/Internal/Jobs/DeliverWebhook.php',
 ];
 
 const LIFECYCLE_SAVE_METHODS = ['save', 'saveQuietly', 'saveOrFail', 'push'];
@@ -108,7 +108,7 @@ it('lists no writer that stopped writing', function (): void {
 it('reports a save outside the registry and accepts a registered writer and a persistence adapter', function (): void {
     $saves = [
         'webhooks/src/Http/Controllers/EndpointController.php' => [12],
-        'webhooks/src/Internal/Services/EndpointAudience.php' => [40],
+        'core/modules/webhooks/src/Internal/Services/EndpointAudience.php' => [40],
         'core/src/Messages/Internal/Persistence/EloquentMessageRepository.php' => [70],
         'core/src/Messages/Internal/Pipeline/Stages/PersistNew.php' => [9],
     ];
