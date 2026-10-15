@@ -4844,6 +4844,116 @@ Methods:
 
 - `static forSend(\Chatom\Attachments\Data\AttachmentData $data, \Chatom\Actors\Contracts\Actor $sender, \Chatom\Channels\Models\Channel $channel, ?string $space = null): \Chatom\Attachments\Data\AttachmentData`
 
+## axiomasoft/chatom (forum module) — Application API
+
+### `Chatom\Forum\Enums\ForumErrorCode` <Badge text="since 1.0" />
+
+enum
+
+Methods:
+
+- `category(): \Chatom\Errors\Enums\ErrorCategory`
+
+Enum cases:
+
+- `SpaceMisconfigured = 'forum.space_misconfigured'`
+
+### `Chatom\Forum\Exceptions\ForumSpaceMisconfiguredException` <Badge text="since 1.0" />
+
+final class
+
+Extends `Chatom\Errors\Exceptions\ChatomException`.
+
+Implements `Stringable`, `Throwable`.
+
+Methods:
+
+- `static sharedCompanionTable(string $spaceId, string $otherId, string $table): \self`
+
+## axiomasoft/chatom (forum module) — Extension SPI (implement)
+
+### `Chatom\Forum\ForumSpaceProvider` <Badge text="since 1.0" />
+
+class
+
+Extends `Chatom\Spaces\ChatSpaceProvider`.
+
+Methods:
+
+- `space(\Chatom\Spaces\Space $space): \Chatom\Spaces\Space`
+- `validate(array $spaces): void`
+
+## axiomasoft/chatom (forum module) — Extension SPI (call)
+
+### `Chatom\Forum\Enums\ForumProjection` <Badge text="since 1.0" />
+
+enum
+
+Implements `Chatom\Repair\Contracts\Projection`.
+
+Enum cases:
+
+- `Vote = 'PRJ-FORUM-VOTE'`
+- `Rank = 'PRJ-FORUM-RANK'`
+- `Search = 'PRJ-FORUM-SEARCH'`
+
+### `Chatom\Forum\ForumPlugin` <Badge text="since 1.0" />
+
+final class
+
+Implements `Chatom\Plugins\Contracts\Plugin`.
+
+Constants:
+
+- `const ACCEPT_ANSWER = 'forum.accept-answer'`
+- `const CAST_VOTE = 'forum.cast-vote'`
+- `const CONFIG_SECTIONS = ['Chatom\Forum\Internal\Sections\ForumSection', 'Chatom\Forum\Internal\Sections\ForumModerationSection', 'Chatom\Forum\Internal\Sections\ForumContentLimitsSection']`
+- `const CREATE_TOPIC = 'forum.create-topic'`
+- `const DELETE_SUBSCRIPTION = 'forum.delete-subscription'`
+- `const FLAG_POST = 'forum.flag-post'`
+- `const HIDE_POST = 'forum.hide-post'`
+- `const ID = 'chatom.forum'`
+- `const MARK_READ = 'forum.mark-read'`
+- `const RESOLVE_FLAG = 'forum.resolve-flag'`
+- `const RESTORE_POST = 'forum.restore-post'`
+- `const SET_SUBSCRIPTION = 'forum.set-subscription'`
+- `const TYPE = 'forum_topic'`
+
+Methods:
+
+- `static channelType(): \Chatom\Channels\Data\ChannelTypeDefinition`
+- `manifest(): \Chatom\Plugins\PluginManifest`
+- `register(\Chatom\Plugins\PluginRegistrar $registrar): void`
+- `static stages(): array`
+
+### `Chatom\Forum\ForumServiceProvider` <Badge text="since 1.0" />
+
+final class
+
+Extends `Illuminate\Support\ServiceProvider`.
+
+Constants:
+
+- `const CONFIG_SECTIONS = ['Chatom\Forum\Internal\Sections\ForumSection', 'Chatom\Forum\Internal\Sections\ForumModerationSection', 'Chatom\Forum\Internal\Sections\ForumContentLimitsSection']`
+- `const TYPE = 'forum_topic'`
+
+Methods:
+
+- `boot(): void`
+- `register(): void`
+
+### `Chatom\Forum\Topics\Enums\ForumAction` <Badge text="since 1.0" />
+
+enum
+
+Implements `Chatom\Channels\Contracts\GrantableAction`.
+
+Enum cases:
+
+- `CreateTopic = 'create_topic'`
+- `AcceptAnswer = 'accept_answer'`
+- `ManageTags = 'manage_tags'`
+
 ## axiomasoft/chatom (poll module) — Application API
 
 ### `Chatom\Poll\Data\PollOption` <Badge text="since 1.0" />
@@ -5207,116 +5317,6 @@ Methods:
 
 - `boot(): void`
 - `register(): void`
-
-## axiomasoft/chatom-forum — Application API
-
-### `Chatom\Forum\Enums\ForumErrorCode` <Badge text="since 1.0" />
-
-enum
-
-Methods:
-
-- `category(): \Chatom\Errors\Enums\ErrorCategory`
-
-Enum cases:
-
-- `SpaceMisconfigured = 'forum.space_misconfigured'`
-
-### `Chatom\Forum\Exceptions\ForumSpaceMisconfiguredException` <Badge text="since 1.0" />
-
-final class
-
-Extends `Chatom\Errors\Exceptions\ChatomException`.
-
-Implements `Stringable`, `Throwable`.
-
-Methods:
-
-- `static sharedCompanionTable(string $spaceId, string $otherId, string $table): \self`
-
-## axiomasoft/chatom-forum — Extension SPI (implement)
-
-### `Chatom\Forum\ForumSpaceProvider` <Badge text="since 1.0" />
-
-class
-
-Extends `Chatom\Spaces\ChatSpaceProvider`.
-
-Methods:
-
-- `space(\Chatom\Spaces\Space $space): \Chatom\Spaces\Space`
-- `validate(array $spaces): void`
-
-## axiomasoft/chatom-forum — Extension SPI (call)
-
-### `Chatom\Forum\Enums\ForumProjection` <Badge text="since 1.0" />
-
-enum
-
-Implements `Chatom\Repair\Contracts\Projection`.
-
-Enum cases:
-
-- `Vote = 'PRJ-FORUM-VOTE'`
-- `Rank = 'PRJ-FORUM-RANK'`
-- `Search = 'PRJ-FORUM-SEARCH'`
-
-### `Chatom\Forum\ForumPlugin` <Badge text="since 1.0" />
-
-final class
-
-Implements `Chatom\Plugins\Contracts\Plugin`.
-
-Constants:
-
-- `const ACCEPT_ANSWER = 'forum.accept-answer'`
-- `const CAST_VOTE = 'forum.cast-vote'`
-- `const CONFIG_SECTIONS = ['Chatom\Forum\Internal\Sections\ForumSection', 'Chatom\Forum\Internal\Sections\ForumModerationSection', 'Chatom\Forum\Internal\Sections\ForumContentLimitsSection']`
-- `const CREATE_TOPIC = 'forum.create-topic'`
-- `const DELETE_SUBSCRIPTION = 'forum.delete-subscription'`
-- `const FLAG_POST = 'forum.flag-post'`
-- `const HIDE_POST = 'forum.hide-post'`
-- `const ID = 'chatom.forum'`
-- `const MARK_READ = 'forum.mark-read'`
-- `const RESOLVE_FLAG = 'forum.resolve-flag'`
-- `const RESTORE_POST = 'forum.restore-post'`
-- `const SET_SUBSCRIPTION = 'forum.set-subscription'`
-- `const TYPE = 'forum_topic'`
-
-Methods:
-
-- `static channelType(): \Chatom\Channels\Data\ChannelTypeDefinition`
-- `manifest(): \Chatom\Plugins\PluginManifest`
-- `register(\Chatom\Plugins\PluginRegistrar $registrar): void`
-- `static stages(): array`
-
-### `Chatom\Forum\ForumServiceProvider` <Badge text="since 1.0" />
-
-final class
-
-Extends `Illuminate\Support\ServiceProvider`.
-
-Constants:
-
-- `const CONFIG_SECTIONS = ['Chatom\Forum\Internal\Sections\ForumSection', 'Chatom\Forum\Internal\Sections\ForumModerationSection', 'Chatom\Forum\Internal\Sections\ForumContentLimitsSection']`
-- `const TYPE = 'forum_topic'`
-
-Methods:
-
-- `boot(): void`
-- `register(): void`
-
-### `Chatom\Forum\Topics\Enums\ForumAction` <Badge text="since 1.0" />
-
-enum
-
-Implements `Chatom\Channels\Contracts\GrantableAction`.
-
-Enum cases:
-
-- `CreateTopic = 'create_topic'`
-- `AcceptAnswer = 'accept_answer'`
-- `ManageTags = 'manage_tags'`
 
 ## axiomasoft/chatom-testkit — Extension SPI (implement)
 

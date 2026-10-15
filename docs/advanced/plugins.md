@@ -705,13 +705,13 @@ node slugs/versions and framework components; it has no framework dependency or 
 import { createChatom } from "@axiomasoft/chatom/vue";
 import { badge } from "@acme/chatom-badge/vue";
 import { attachments } from "@axiomasoft/chatom-attachments/vue";
-import { poll } from "@axiomasoft/chatom-poll/vue";
-import { voiceMessage } from "@axiomasoft/chatom-voice-message/vue";
-import { forum } from "@axiomasoft/chatom-forum/vue";
+import { poll } from "@axiomasoft/chatom/poll/vue";
+import { voiceMessage } from "@axiomasoft/chatom/voice-message/vue";
+import { forum } from "@axiomasoft/chatom/forum/vue";
 import "@axiomasoft/chatom/vue/style.css";
 import "@axiomasoft/chatom-attachments/vue/style.css";
-import "@axiomasoft/chatom-poll/vue/style.css";
-import "@axiomasoft/chatom-voice-message/vue/style.css";
+import "@axiomasoft/chatom/poll/vue/style.css";
+import "@axiomasoft/chatom/voice-message/vue/style.css";
 
 app.use(createChatom({ chat, plugins: [badge(), attachments(), poll(), voiceMessage(), forum()] }));
 ```
@@ -727,11 +727,11 @@ React uses the existing provider with an additional `plugins` prop:
 ```tsx
 import { ChatomProvider, ChatomContent } from "@axiomasoft/chatom/react";
 import { attachments } from "@axiomasoft/chatom-attachments/react";
-import { poll } from "@axiomasoft/chatom-poll/react";
-import { voiceMessage } from "@axiomasoft/chatom-voice-message/react";
+import { poll } from "@axiomasoft/chatom/poll/react";
+import { voiceMessage } from "@axiomasoft/chatom/voice-message/react";
 import "@axiomasoft/chatom-attachments/react/style.css";
-import "@axiomasoft/chatom-poll/react/style.css";
-import "@axiomasoft/chatom-voice-message/react/style.css";
+import "@axiomasoft/chatom/poll/react/style.css";
+import "@axiomasoft/chatom/voice-message/react/style.css";
 
 <ChatomProvider chat={chat} plugins={[attachments(), poll(), voiceMessage()]}>
   <ChatomContent document={message.content} nodes={message.nodes}

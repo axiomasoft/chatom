@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Forum demo — the mock-backed `@axiomasoft/chatom-forum/vue` UI, mounted the same
+ * Forum demo — the mock-backed `@axiomasoft/chatom/forum/vue` UI, mounted the same
  * way the chat playground mounts `@axiomasoft/chatom/vue`: an in-memory `ForumClient` (no
  * backend) provided via `<ForumProvider>`, plus a small dedicated `<ChatProvider>`
  * (the poll message's chat store) and a `provideExtensions({ 'chatom.poll':
@@ -17,19 +17,19 @@
  */
 import { computed, onMounted, ref } from "vue";
 import { ChatProvider, provideExtensions } from "@axiomasoft/chatom/vue";
-import { PollRenderer } from "@axiomasoft/chatom-poll/vue";
+import { PollRenderer } from "@axiomasoft/chatom/poll/vue";
 import {
   ForumProvider,
   ForumTopicList,
   ForumTopicView,
   ForumTopicComposer,
   ForumSearch,
-} from "@axiomasoft/chatom-forum/vue";
+} from "@axiomasoft/chatom/forum/vue";
 import { createMockForum } from "./forumMock.js";
 
 const mock = createMockForum();
 
-// `@axiomasoft/chatom-forum`'s bundled type declarations declare `ForumClient` twice (the `.`
+// `@axiomasoft/chatom/forum`'s bundled type declarations declare `ForumClient` twice (the `.`
 // barrel inlines it; `/vue`'s ForumProvider references the package's internal
 // `./client`), so the two nominal classes clash on a private field. They ARE the
 // same runtime class; this typed alias bridges the two declaration files so the

@@ -7,14 +7,14 @@ Q&A forum for chatom: topics, answers, votes, accepted answers, moderation and r
 The PHP side ships inside `axiomasoft/chatom`: list `chatom.forum` in `chatom.modules`.
 
 ```bash
-npm install @axiomasoft/chatom-forum
+npm install @axiomasoft/chatom
 ```
 
 ## Usage
 
 ```ts
 import { createChatom } from "@axiomasoft/chatom/vue";
-import { forum } from "@axiomasoft/chatom-forum/vue";
+import { forum } from "@axiomasoft/chatom/forum/vue";
 app.use(createChatom({ chat, plugins: [forum()] }));
 ```
 

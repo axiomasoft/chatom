@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * Forum demo — the mock-backed `@axiomasoft/chatom-forum/vue` UI, reached via the
+ * Forum demo — the mock-backed `@axiomasoft/chatom/forum/vue` UI, reached via the
  * top-level Chat ↔ Forum switch. Drives the flows verified by hand: the topic
  * feed (sort tabs, rows, solved/unread badges), opening a topic (posts, votes,
  * the accepted highlight, the inline poll), a reply, create-topic and search.
@@ -43,7 +43,7 @@ test.describe("forum demo", () => {
     // The topic is solved → the accepted-answer badge is on one post.
     await expect(page.getByTestId("forum-topic-solved")).toBeVisible();
     await expect(page.getByTestId("forum-accepted-badge")).toBeVisible();
-    // The accepted answer carries a real, votable @axiomasoft/chatom-poll/vue renderer.
+    // The accepted answer carries a real, votable @axiomasoft/chatom/poll/vue renderer.
     await expect(page.getByTestId("poll-option-css-vars")).toBeVisible();
     await expect(page.getByTestId("poll-total")).toContainText("votes");
     // The poll options are interactive (not disabled).

@@ -72,9 +72,6 @@
     "@testing-library/react": "^16.1.0",
     "@testing-library/dom": "^10.4.0",
     "@axiomasoft/chatom-attachments": "workspace:^",
-    "@axiomasoft/chatom-voice-message": "workspace:^",
-    "@axiomasoft/chatom-poll": "workspace:^",
-    "@axiomasoft/chatom-forum": "workspace:^",
     "standardwebhooks": "^1.1.1",
     "@vitest/coverage-v8": "2.1.9"
   }

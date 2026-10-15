@@ -114,12 +114,12 @@ A client plugin (`ChatomPlugin`, a list of renderers keyed by node slug) is inst
 
 ```ts
 import { createChatom } from "@axiomasoft/chatom/vue";
-import { poll } from "@axiomasoft/chatom-poll/vue";
+import { poll } from "@axiomasoft/chatom/poll/vue";
 
 createApp(App).use(createChatom({ chat, plugins: [poll()] })).mount("#app");
 ```
 
-In React, pass the plugins to the provider: `<ChatomProvider chat={chat} plugins={[poll()]}>`, with `poll` imported from `@axiomasoft/chatom-poll/react`. A renderer registry is frozen when the app is created, so a second renderer for the same slug is refused unless it explicitly replaces the first. See [Polls](/packages/poll/) for the renderers a feature package ships.
+In React, pass the plugins to the provider: `<ChatomProvider chat={chat} plugins={[poll()]}>`, with `poll` imported from `@axiomasoft/chatom/poll/react`. A renderer registry is frozen when the app is created, so a second renderer for the same slug is refused unless it explicitly replaces the first. See [Polls](/packages/poll/) for the renderers a feature package ships.
 
 ## 5. The widget
 

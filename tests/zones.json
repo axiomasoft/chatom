@@ -53,8 +53,7 @@
         },
         "forum": {
             "src": [
-                "packages/core/modules/forum",
-                "packages/forum"
+                "packages/core/modules/forum"
             ],
             "tests": [
                 "packages/core/modules/forum/tests"
@@ -67,8 +66,7 @@
         },
         "poll": {
             "src": [
-                "packages/core/modules/poll",
-                "packages/poll"
+                "packages/core/modules/poll"
             ],
             "tests": [
                 "packages/core/modules/poll/tests"
@@ -80,8 +78,7 @@
         },
         "voice-message": {
             "src": [
-                "packages/core/modules/voice-message",
-                "packages/voice-message"
+                "packages/core/modules/voice-message"
             ],
             "tests": [
                 "packages/core/modules/voice-message/tests"

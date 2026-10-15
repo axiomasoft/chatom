@@ -60,13 +60,13 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
 - **core, poll:** **Breaking (packaging):** `axiomasoft/chatom-poll` is removed; its code lives in `axiomasoft/chatom`
   (`Chatom\Poll\*`, plugin id `chatom.poll`, tables, migrations and `PollServiceProvider` unchanged). Remove
   `axiomasoft/chatom-poll` from `composer.json`; the module stays inactive until `chatom.poll` is listed in
-  `chatom.modules`. The npm package `@axiomasoft/chatom-poll` is unchanged.
+  `chatom.modules`. The npm package moves to `@axiomasoft/chatom/poll/*` (see the npm entry below).
 - **core, voice-message:** **Breaking (packaging):** `axiomasoft/chatom-voice-message` is removed; its code lives in
   `axiomasoft/chatom` (`Chatom\VoiceMessage\*`, plugin id `chatom.voice-message`, config `chatom-voice-message` and its
   publish tag `chatom-voice-message-config`, and `VoiceMessageServiceProvider` unchanged). Remove
   `axiomasoft/chatom-voice-message` from `composer.json`; the module stays inactive until `chatom.voice-message` is
   listed in `chatom.modules`, and it needs the `symfony/process` and `ext-fileinfo` suggestions of the engine. The npm
-  package `@axiomasoft/chatom-voice-message` is unchanged.
+  package moves to `@axiomasoft/chatom/voice-message/*` (see the npm entry below).
 - **core, attachments:** **Breaking (packaging):** `axiomasoft/chatom-attachments` is removed; its code lives in
   `axiomasoft/chatom` (`Chatom\Attachments\*`, plugin id `chatom.attachments`, table `chatom_attachments`, config
   `chatom-attachments` and its publish tag `chatom-attachments-config`, route `chatom.channels.attachments`, command
@@ -87,7 +87,15 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   `chatom-forum` and its publish tag `chatom-forum-config`, the 18 `chatom.forum.*` routes, the command
   `chatom:forum:rerank` and `ForumServiceProvider` unchanged). Remove `axiomasoft/chatom-forum` from `composer.json`;
   the module stays inactive until `chatom.forum` is listed in `chatom.modules` next to `chatom.attachments`. The npm
-  package `@axiomasoft/chatom-forum` is unchanged.
+  package moves to `@axiomasoft/chatom/forum` (see the npm entry below).
+- **core, poll, voice-message, forum, js:** **Breaking (packaging):** `@axiomasoft/chatom-poll`,
+  `@axiomasoft/chatom-voice-message` and `@axiomasoft/chatom-forum` are removed; one npm package `@axiomasoft/chatom`
+  builds all subpaths. Replace the imports (the exported names, CSS and peer dependencies are unchanged; `vue`, `react`
+  and `react-dom` stay optional peers, forum has no React entry):
+  `@axiomasoft/chatom-poll/{vue,react}` and their `style.css` → `@axiomasoft/chatom/poll/{vue,react}`;
+  `@axiomasoft/chatom-voice-message/{vue,react}` → `@axiomasoft/chatom/voice-message/{vue,react}`;
+  `@axiomasoft/chatom-forum` → `@axiomasoft/chatom/forum`, `@axiomasoft/chatom-forum/vue` (and `/vue/style.css`) →
+  `@axiomasoft/chatom/forum/vue`. Remove the three packages from `package.json`.
 - **core:** **Breaking (config):** `config/chatom-broadcasting.php` and its publish tag `chatom-broadcasting-config` are
   retired; the payload budget is `chatom.broadcasting.max_payload_bytes` (env `CHATOM_BROADCAST_MAX_PAYLOAD_BYTES`
   unchanged). A published `config/chatom-broadcasting.php` is no longer read and not reported: move its value into

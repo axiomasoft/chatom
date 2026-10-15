@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Packed TypeScript + forum consumers. Installs only npm-pack tarballs.
+# Packed TypeScript + forum consumer. Installs only the npm-pack tarball of @axiomasoft/chatom.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -21,9 +21,7 @@ pack_workspace() {
     cd "$ROOT"
     pnpm install --frozen-lockfile
     pnpm --filter @axiomasoft/chatom build
-    pnpm --filter @axiomasoft/chatom-forum... build
     pnpm --filter @axiomasoft/chatom pack --pack-destination "$ARTIFACTS"
-    pnpm --filter @axiomasoft/chatom-forum pack --pack-destination "$ARTIFACTS"
   )
 }
 
@@ -49,17 +47,15 @@ main() {
   mkdir -p "$WORK_ROOT" "$RECEIPTS"
   pack_workspace
 
-  local client_tgz forum_tgz
+  local client_tgz
   client_tgz="${ARTIFACTS}/axiomasoft-chatom-1.0.0-rc.1.tgz"
-  forum_tgz="${ARTIFACTS}/axiomasoft-chatom-forum-1.0.0-rc.1.tgz"
   [[ -f "$client_tgz" ]] || die "missing client tarball"
-  [[ -f "$forum_tgz" ]] || die "missing forum tarball"
   assert_tarball "$client_tgz" "package/dist/core/index.js"
   assert_tarball "$client_tgz" "package/dist/vue/index.js"
   assert_tarball "$client_tgz" "package/dist/react/index.js"
   assert_tarball "$client_tgz" "package/dist/widget/chatom-widget.mjs"
-  assert_tarball "$forum_tgz" "package/dist/core/index.js"
-  assert_tarball "$forum_tgz" "package/dist/vue/index.js"
+  assert_tarball "$client_tgz" "package/dist/forum/core/index.js"
+  assert_tarball "$client_tgz" "package/dist/forum/vue/index.js"
 
   local app_dir
   app_dir="$(mktemp -d "${WORK_ROOT}/typescript-chat.XXXXXX")"
@@ -68,12 +64,12 @@ main() {
   (
     cd "$app_dir"
     npm init -y >/dev/null
-    npm install "$client_tgz" "$forum_tgz"
+    npm install "$client_tgz"
     node --input-type=module -e "const p=import.meta.resolve('@axiomasoft/chatom'); if (p.includes('/packages/core/')) process.exit(1);"
-    node --input-type=module -e 'import { readFileSync } from "node:fs"; for (const name of ["@axiomasoft/chatom", "@axiomasoft/chatom-forum"]) { const manifest=JSON.parse(readFileSync(new URL(import.meta.resolve(name+"/package.json")), "utf8")); if (JSON.stringify(manifest.exports).includes("require")) throw new Error("CJS export in "+name); }'
+    node --input-type=module -e 'import { readFileSync } from "node:fs"; const manifest=JSON.parse(readFileSync(new URL(import.meta.resolve("@axiomasoft/chatom/package.json")), "utf8")); if (JSON.stringify(manifest.exports).includes("require")) throw new Error("CJS export in @axiomasoft/chatom");'
     cp "$SCENARIO" ./scenarios.mjs
     node ./scenarios.mjs > "${app_dir}/report.json"
-    node --input-type=module -e "const c=await import('@axiomasoft/chatom'); const f=await import('@axiomasoft/chatom-forum'); if (typeof c.ChatomClient !== 'function' || typeof f.ForumClient !== 'function') process.exit(1);"
+    node --input-type=module -e "const c=await import('@axiomasoft/chatom'); const f=await import('@axiomasoft/chatom/forum'); if (typeof c.ChatomClient !== 'function' || typeof f.ForumClient !== 'function') process.exit(1);"
   )
 
   php -r '

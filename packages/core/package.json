@@ -44,20 +44,65 @@
       "types": "./dist/widget/chatom-widget.d.ts",
       "default": "./dist/widget/chatom-widget.js"
     },
+    "./poll/vue": {
+      "types": "./dist/poll/vue/index.d.ts",
+      "import": "./dist/poll/vue/index.js"
+    },
+    "./poll/vue/style.css": {
+      "types": "./dist/poll/vue/style.css.d.ts",
+      "default": "./dist/poll/vue/style.css"
+    },
+    "./poll/react": {
+      "types": "./dist/poll/react/index.d.ts",
+      "import": "./dist/poll/react/index.js"
+    },
+    "./poll/react/style.css": {
+      "types": "./dist/poll/react/style.css.d.ts",
+      "default": "./dist/poll/react/style.css"
+    },
+    "./voice-message/vue": {
+      "types": "./dist/voice-message/vue/index.d.ts",
+      "import": "./dist/voice-message/vue/index.js"
+    },
+    "./voice-message/vue/style.css": {
+      "types": "./dist/voice-message/vue/style.css.d.ts",
+      "default": "./dist/voice-message/vue/style.css"
+    },
+    "./voice-message/react": {
+      "types": "./dist/voice-message/react/index.d.ts",
+      "import": "./dist/voice-message/react/index.js"
+    },
+    "./voice-message/react/style.css": {
+      "types": "./dist/voice-message/react/style.css.d.ts",
+      "default": "./dist/voice-message/react/style.css"
+    },
+    "./forum": {
+      "types": "./dist/forum/core/index.d.ts",
+      "import": "./dist/forum/core/index.js"
+    },
+    "./forum/vue": {
+      "types": "./dist/forum/vue/index.d.ts",
+      "import": "./dist/forum/vue/index.js"
+    },
+    "./forum/vue/style.css": {
+      "types": "./dist/forum/vue/style.css.d.ts",
+      "default": "./dist/forum/vue/style.css"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "pnpm run build:core && pnpm run build:vue && pnpm run build:react && pnpm run build:widget && pnpm run build:types && node ../../scripts/finalize-js-types.mjs",
+    "build": "pnpm run build:core && pnpm run build:vue && pnpm run build:react && pnpm run build:widget && pnpm run build:modules && pnpm run build:types && node ../../scripts/finalize-js-types.mjs",
     "build:core": "vite build -c js/core/vite.config.ts",
     "build:vue": "vite build -c js/vue/vite.config.ts",
     "build:react": "vite build -c js/react/vite.config.ts",
     "build:widget": "vite build -c js/widget/vite.config.ts",
-    "build:types": "vue-tsc -p js/tsconfig.build.json && tsc -p js/react/tsconfig.build.json",
-    "typecheck": "vue-tsc -p js/tsconfig.json --noEmit && tsc -p js/react/tsconfig.json --noEmit",
-    "test": "vitest run -c js/core/vitest.config.ts && vitest run -c js/vue/vitest.config.ts && vitest run -c js/react/vitest.config.ts && vitest run -c js/widget/vitest.config.ts",
+    "build:types": "vue-tsc -p js/tsconfig.build.json && tsc -p js/react/tsconfig.build.json && node ../../scripts/build-module-js.mjs types",
+    "typecheck": "vue-tsc -p js/tsconfig.json --noEmit && tsc -p js/react/tsconfig.json --noEmit && node ../../scripts/build-module-js.mjs typecheck",
+    "test": "vitest run -c js/core/vitest.config.ts && vitest run -c js/vue/vitest.config.ts && vitest run -c js/react/vitest.config.ts && vitest run -c js/widget/vitest.config.ts && node ../../scripts/build-module-js.mjs test",
     "demo": "vite -c js/widget-demo/vite.config.ts",
     "lint:package": "publint && attw --pack . --profile esm-only",
-    "lint": "cd ../.. && eslint --config eslint.config.js packages/core --max-warnings 0"
+    "lint": "cd ../.. && eslint --config eslint.config.js packages/core --max-warnings 0",
+    "build:modules": "node ../../scripts/build-module-js.mjs"
   },
   "engines": {
     "node": ">=22"

@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P3.10",
   "title": "Единый npm пакет: сборка subpaths в packages/core, JS poll/voice-message/forum в modules/*/js (T10, D30)",
-  "status": "todo",
+  "status": "done_with_deviations",
   "summary": "`@axiomasoft/chatom` собирается одной vite workspace конфигурацией в packages/core с entry на каждый subpath; JS poll, voice-message, forum лежит в `packages/core/modules/<m>/js` и публикуется как `./poll/*`, `./voice-message/*`, `./forum*` (target-structure#npm); пакеты `@axiomasoft/chatom-{poll,voice-message,forum}` и каталоги `packages/{poll,voice-message,forum}` удалены; playground/examples импортируют новые subpaths; `pnpm quality:js` зелёный.",
   "why": "T10, upgrade-map#js (P3). Один runtime npm пакет с независимыми subpaths — часть архитектурного результата (plan#outcome). Риск: headless `.` начнёт тянуть Vue/React/модули через общую сборку; CSS exports потеряются; React forum ложно обещан (forum только headless + vue).",
   "scope": {
@@ -249,6 +249,65 @@
     "need": "none",
     "status": "not_needed"
   },
-  "result": null,
-  "updated_at": "2026-10-14T14:37:36Z"
+  "result": {
+    "started_at": "2026-10-15T12:17:34Z",
+    "finished_at": "2026-10-15T12:48:40Z",
+    "executor": {
+      "provider": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "session": "1ca90bda-4757-49b8-a772-0934199a92f0"
+    },
+    "notes": "Single @axiomasoft/chatom build with poll/voice-message/forum subpaths; packages/{poll,voice-message,forum} removed; quality:js (incl. new bundle-graph gate), tests, pack check and FrozenIdentities green. Wire-types --check stays stale for attachments until P3.11.",
+    "deviations": [
+      "Touched files outside task_files (testkit js tests/devDeps, typescript-consumer script, tests/Consumers inputs, docs generated exports, glossary/zones fixtures, client-surface snapshot) to keep quality gates green; new vite.aliases.ts and scripts/build-module-js.mjs as per-module build driver."
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-15T12:48:40Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.10/V1.json"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-15T12:48:40Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.10/V2.json"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-15T12:48:40Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.10/V3.json"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-15T12:48:40Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.10/V4.json"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-15T12:48:40Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.10/V5.json"
+      },
+      {
+        "id": "V6",
+        "exit": 0,
+        "at": "2026-10-15T12:48:40Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.10/V6.json"
+      }
+    ],
+    "evidence": [
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.10/V1.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.10/V2.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.10/V3.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.10/V4.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.10/V5.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.10/V6.json"
+    ]
+  },
+  "updated_at": "2026-10-15T12:48:40Z"
 }

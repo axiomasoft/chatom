@@ -15,10 +15,7 @@ Generated from the `package.json` exports and the public TypeScript inventory of
 
 | Package | Export keys | Manifest |
 | --- | --- | --- |
-| `@axiomasoft/chatom` | `.`, `./package.json`, `./react`, `./vue`, `./vue/style.css`, `./vue/theme.css`, `./vue/theme/*.css`, `./widget`, `./widget/chatom-widget.js` | `packages/core/package.json` |
-| `@axiomasoft/chatom-forum` | `.`, `./package.json`, `./vue`, `./vue/style.css` | `packages/forum/package.json` |
-| `@axiomasoft/chatom-poll` | `./package.json`, `./react`, `./react/style.css`, `./vue`, `./vue/style.css` | `packages/poll/package.json` |
-| `@axiomasoft/chatom-voice-message` | `./package.json`, `./react`, `./react/style.css`, `./vue`, `./vue/style.css` | `packages/voice-message/package.json` |
+| `@axiomasoft/chatom` | `.`, `./forum`, `./forum/vue`, `./forum/vue/style.css`, `./package.json`, `./poll/react`, `./poll/react/style.css`, `./poll/vue`, `./poll/vue/style.css`, `./react`, `./voice-message/react`, `./voice-message/react/style.css`, `./voice-message/vue`, `./voice-message/vue/style.css`, `./vue`, `./vue/style.css`, `./vue/theme.css`, `./vue/theme/*.css`, `./widget`, `./widget/chatom-widget.js` | `packages/core/package.json` |
 
 ## `@axiomasoft/chatom` symbols
 

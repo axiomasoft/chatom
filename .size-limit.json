@@ -91,50 +91,50 @@
     "limit": "68.5 kB"
   },
   {
-    "name": "@axiomasoft/chatom-forum",
-    "path": "packages/forum/dist/core/index.js",
+    "name": "@axiomasoft/chatom/forum",
+    "path": "packages/core/dist/forum/core/index.js",
     "gzip": true,
     "rolldown": false,
     "limit": "3 kB"
   },
   {
-    "name": "@axiomasoft/chatom-forum/vue",
-    "path": "packages/forum/dist/vue/index.js",
+    "name": "@axiomasoft/chatom/forum/vue",
+    "path": "packages/core/dist/forum/vue/index.js",
     "gzip": true,
     "rolldown": false,
     "limit": "8 kB"
   },
   {
-    "name": "@axiomasoft/chatom-forum/vue/style.css",
-    "path": "packages/forum/dist/vue/style.css",
+    "name": "@axiomasoft/chatom/forum/vue/style.css",
+    "path": "packages/core/dist/forum/vue/style.css",
     "gzip": true,
     "rolldown": false,
     "limit": "2 kB"
   },
   {
-    "name": "@axiomasoft/chatom-poll/vue",
-    "path": "packages/poll/dist/vue/index.js",
+    "name": "@axiomasoft/chatom/poll/vue",
+    "path": "packages/core/dist/poll/vue/index.js",
     "gzip": true,
     "rolldown": false,
     "limit": "2.5 kB"
   },
   {
-    "name": "@axiomasoft/chatom-poll/vue/style.css",
-    "path": "packages/poll/dist/vue/style.css",
+    "name": "@axiomasoft/chatom/poll/vue/style.css",
+    "path": "packages/core/dist/poll/vue/style.css",
     "gzip": true,
     "rolldown": false,
     "limit": "1 kB"
   },
   {
-    "name": "@axiomasoft/chatom-poll/react",
-    "path": "packages/poll/dist/react/index.js",
+    "name": "@axiomasoft/chatom/poll/react",
+    "path": "packages/core/dist/poll/react/index.js",
     "gzip": true,
     "rolldown": false,
     "limit": "1.5 kB"
   },
   {
-    "name": "@axiomasoft/chatom-poll/react/style.css",
-    "path": "packages/poll/dist/react/style.css",
+    "name": "@axiomasoft/chatom/poll/react/style.css",
+    "path": "packages/core/dist/poll/react/style.css",
     "gzip": true,
     "rolldown": false,
     "limit": "1 kB"
@@ -147,29 +147,29 @@
     "limit": "2 kB"
   },
   {
-    "name": "@axiomasoft/chatom-voice-message/vue",
-    "path": "packages/voice-message/dist/vue/index.js",
+    "name": "@axiomasoft/chatom/voice-message/vue",
+    "path": "packages/core/dist/voice-message/vue/index.js",
     "gzip": true,
     "rolldown": false,
     "limit": "3 kB"
   },
   {
-    "name": "@axiomasoft/chatom-voice-message/vue/style.css",
-    "path": "packages/voice-message/dist/vue/style.css",
+    "name": "@axiomasoft/chatom/voice-message/vue/style.css",
+    "path": "packages/core/dist/voice-message/vue/style.css",
     "gzip": true,
     "rolldown": false,
     "limit": "1 kB"
   },
   {
-    "name": "@axiomasoft/chatom-voice-message/react",
-    "path": "packages/voice-message/dist/react/index.js",
+    "name": "@axiomasoft/chatom/voice-message/react",
+    "path": "packages/core/dist/voice-message/react/index.js",
     "gzip": true,
     "rolldown": false,
     "limit": "2 kB"
   },
   {
-    "name": "@axiomasoft/chatom-voice-message/react/style.css",
-    "path": "packages/voice-message/dist/react/style.css",
+    "name": "@axiomasoft/chatom/voice-message/react/style.css",
+    "path": "packages/core/dist/voice-message/react/style.css",
     "gzip": true,
     "rolldown": false,
     "limit": "1 kB"

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Packed @axiomasoft/chatom + @axiomasoft/chatom-forum scenario runner.
+ * Packed @axiomasoft/chatom + @axiomasoft/chatom/forum scenario runner.
  * Executed inside a disposable consumer that installed npm-pack tarballs.
  */
 
@@ -12,7 +12,7 @@ const {
   FakeTransport,
   channelName,
 } = await import("@axiomasoft/chatom");
-const { ForumClient, createForumClient, DEFAULT_FORUM_SPACE } = await import("@axiomasoft/chatom-forum");
+const { ForumClient, createForumClient, DEFAULT_FORUM_SPACE } = await import("@axiomasoft/chatom/forum");
 
 const { createChatomClient } = await import("@axiomasoft/chatom");
 if (!(createChatomClient({ baseUrl: "https://example.test" }) instanceof ChatomClient)) {

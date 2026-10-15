@@ -221,7 +221,7 @@
                         "packages/core/modules/voice-message/resources",
                         "packages/core/modules/voice-message/config",
                         "packages/core/modules/voice-message/docs",
-                        "packages/voice-message/js"
+                        "packages/core/modules/voice-message/js"
                     ],
                     "tables": [],
                     "config": [
@@ -233,9 +233,7 @@
                     "commands": [],
                     "routes": [],
                     "event-types": [],
-                    "npm-exports": [
-                        "@axiomasoft/chatom-voice-message"
-                    ],
+                    "npm-exports": [],
                     "plugin-ids": [
                         "chatom.voice-message"
                     ],
@@ -250,7 +248,7 @@
                         "packages/core/modules/poll/resources",
                         "packages/core/modules/poll/database",
                         "packages/core/modules/poll/docs",
-                        "packages/poll/js"
+                        "packages/core/modules/poll/js"
                     ],
                     "tables": [
                         "chatom_polls",
@@ -261,9 +259,7 @@
                     "commands": [],
                     "routes": [],
                     "event-types": [],
-                    "npm-exports": [
-                        "@axiomasoft/chatom-poll"
-                    ],
+                    "npm-exports": [],
                     "plugin-ids": [
                         "chatom.poll"
                     ],
@@ -317,7 +313,7 @@
                         "packages/core/modules/forum/config",
                         "packages/core/modules/forum/routes",
                         "packages/core/modules/forum/docs",
-                        "packages/forum/js"
+                        "packages/core/modules/forum/js"
                     ],
                     "tables": [
                         "chatom_forum_*",
@@ -336,9 +332,7 @@
                         "chatom.forum.*"
                     ],
                     "event-types": [],
-                    "npm-exports": [
-                        "@axiomasoft/chatom-forum"
-                    ],
+                    "npm-exports": [],
                     "plugin-ids": [
                         "chatom.forum"
                     ],

@@ -14,6 +14,9 @@
       ],
       "@axiomasoft/chatom/react": [
         "./packages/core/js/react/index.ts"
+      ],
+      "@axiomasoft/chatom/poll/vue": [
+        "./packages/core/modules/poll/js/vue/index.ts"
       ]
     }
   },

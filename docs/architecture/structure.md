@@ -42,15 +42,15 @@ The forum → attachments edge is part of the plugin dependency rule ([core boun
 
 Each PHP package owns its `src/`, its applicable config, routes, migrations and resources, and its `tests/` suite. Package tests run through `scripts/test-packages.sh`; cross-package integration, architecture, consumer and golden tests stay under root `tests/`. `packages/testkit/src` supplies shared Testbench helpers and guards, and has no Laravel service provider. Other source packages declare their provider in `extra.laravel.providers`.
 
-TypeScript code is colocated under `packages/<name>/js`. Six packages publish npm artifacts:
+TypeScript code is colocated under `packages/<name>/js`, and module JavaScript under `packages/core/modules/<module>/js`. Three packages publish npm artifacts; the module subpaths are part of `@axiomasoft/chatom`:
 
 | Directory | npm package | Entry points |
 | --- | --- | --- |
 | `packages/core/js` | `@axiomasoft/chatom` | `.`, `./vue`, `./react`, `./widget`, Vue CSS |
 | `packages/attachments/js` | `@axiomasoft/chatom-attachments` | `./vue`, `./react`, framework CSS |
-| `packages/forum/js` | `@axiomasoft/chatom-forum` | `.`, `./vue`, `./vue/style.css` |
-| `packages/poll/js` | `@axiomasoft/chatom-poll` | `./vue`, `./react`, framework CSS |
-| `packages/voice-message/js` | `@axiomasoft/chatom-voice-message` | `./vue`, `./react`, framework CSS |
+| `packages/core/modules/forum/js` | `@axiomasoft/chatom` | `./forum`, `./forum/vue`, `./forum/vue/style.css` |
+| `packages/core/modules/poll/js` | `@axiomasoft/chatom` | `./poll/vue`, `./poll/react`, framework CSS |
+| `packages/core/modules/voice-message/js` | `@axiomasoft/chatom` | `./voice-message/vue`, `./voice-message/react`, framework CSS |
 | `packages/testkit/js` | `@axiomasoft/chatom-testkit` | `.` |
 
 These packages build ESM and declarations into their package-local `dist/`. The root pnpm workspace also contains `apps/playground`, a private application. The VitePress documentation remains under `docs/`. Composer archives exclude JavaScript, package test harnesses and development metadata through each source package's `.gitattributes`; npm artifacts use their own `package.json` file lists.

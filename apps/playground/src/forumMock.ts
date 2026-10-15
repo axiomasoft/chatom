@@ -2,14 +2,14 @@
  * In-memory mock backend for the FORUM playground — no network.
  *
  * Mirrors the chat playground's `mock.ts` approach: a real `ForumClient`
- * (`@axiomasoft/chatom-forum`) on an injectable **fake `fetch`** that serves seed data and
+ * (`@axiomasoft/chatom/forum`) on an injectable **fake `fetch`** that serves seed data and
  * routes on (method, path) against the real forum REST contract (topics, votes,
  * accept, taxonomy, search, read, subscriptions). Every mutation
  * (`vote`/`accept`/`reply`) updates the in-memory `ForumDb`, so interactions are
  * live in the demo.
  *
  * Poll plumbing: one seeded post carries a `chatom.poll` extension node in its
- * `content`. Because the `@axiomasoft/chatom-poll/vue` `PollRenderer` votes through the CHAT store
+ * `content`. Because the `@axiomasoft/chatom/poll/vue` `PollRenderer` votes through the CHAT store
  * (`useExtensionAction` → `chat.channel().extensionAction()`), the same poll message
  * is ALSO seeded into a small dedicated `ChatomChat` (a second fake fetch +
  * `FakeTransport`) whose channel/message/instance ids match the forum post — so the
@@ -30,7 +30,7 @@ import {
   type MessageExtension,
 } from "@axiomasoft/chatom";
 import { mockEvent, mockRecovery, type MockEmit } from "./mockWire.js";
-import { ForumClient } from "@axiomasoft/chatom-forum";
+import { ForumClient } from "@axiomasoft/chatom/forum";
 import type {
   ForumCategory,
   ForumPost,
@@ -40,7 +40,7 @@ import type {
   ForumTopic,
   ForumTopicView,
   ForumVoteProjection,
-} from "@axiomasoft/chatom-forum";
+} from "@axiomasoft/chatom/forum";
 
 /** The acting user (their posts render with the "you" author). */
 const ME = "u-me";

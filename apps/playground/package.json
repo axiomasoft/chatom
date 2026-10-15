@@ -16,10 +16,7 @@
   },
   "dependencies": {
     "vue": "^3.5.0",
-    "@axiomasoft/chatom": "workspace:*",
-    "@axiomasoft/chatom-forum": "workspace:*",
-    "@axiomasoft/chatom-poll": "workspace:*",
-    "@axiomasoft/chatom-voice-message": "workspace:*"
+    "@axiomasoft/chatom": "workspace:*"
   },
   "devDependencies": {
     "@playwright/test": "^1.61.1",

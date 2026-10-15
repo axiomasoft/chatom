@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { after, test } from "node:test";
-import { checkFloors, checkPackageCoverage, historyComments, inputFingerprint, mergeReports, packages, runtimeSources, sourceFingerprint } from "../../scripts/js-quality.mjs";
+import { checkBundleGraph, checkFloors, checkPackageCoverage, historyComments, inputFingerprint, mergeReports, packages, runtimeSources, sourceFingerprint } from "../../scripts/js-quality.mjs";
 import "./js-public-types.test.mjs";
 
 test("comment hygiene covers TS, TSX and Vue while preserving literal values", () => {
@@ -156,4 +156,39 @@ test("Knip retains external exports but detects a private orphan and unlisted de
   const result = run();
   assert.equal(result.status, 1);
   assert.match(result.stdout + result.stderr, /unlisted/i);
+});
+
+function builtGraph(files) {
+  const repo = join(scratch, `graph-${serial++}`);
+  for (const [path, source] of Object.entries(files)) {
+    const file = join(repo, "packages/core/dist", path);
+    mkdirSync(join(file, ".."), { recursive: true });
+    writeFileSync(file, source);
+  }
+  return repo;
+}
+
+test("the bundle graph keeps headless entries free of frameworks and module UI free of siblings", () => {
+  const clean = {
+    "core/index.js": 'export const a = 1;\n',
+    "vue/index.js": 'import { ref } from "vue";\nimport { b } from "@axiomasoft/chatom";\nexport { ref, b };\n',
+    "react/index.js": 'import { jsx } from "react/jsx-runtime";\nexport { jsx };\n',
+    "forum/core/index.js": 'import { b } from "@axiomasoft/chatom";\nexport { b };\n',
+    "poll/vue/index.js": 'import { ref } from "vue";\nimport { x } from "@axiomasoft/chatom/vue";\nimport "./chunk.js";\nexport { ref, x };\n',
+    "poll/vue/chunk.js": "export {};\n",
+    "widget/chatom-widget.mjs": 'import "vue";\n',
+  };
+  assert.deepEqual(checkBundleGraph(builtGraph(clean)).entries, ["core", "forum/core", "poll/vue", "react", "vue"]);
+  const violating = {
+    "core/index.js": { "import vue from \"vue\";": /core imports "vue"/, "import(\"laravel-echo\");": /laravel-echo/, "import \"@axiomasoft/chatom/poll/vue\";": /poll\/vue/ },
+    "vue/index.js": { "import \"@axiomasoft/chatom/poll/vue\";": /vue imports "@axiomasoft\/chatom\/poll\/vue"/, "import \"react\";": /vue imports "react"/ },
+    "forum/core/index.js": { "import \"vue\";": /forum\/core imports "vue"/ },
+    "poll/vue/index.js": { "import \"@axiomasoft/chatom/voice-message/vue\";": /sibling|voice-message/, "import \"../react/index.js\";": /\.\.\/react/ },
+  };
+  for (const [path, cases] of Object.entries(violating)) {
+    for (const [line, expected] of Object.entries(cases)) {
+      assert.throws(() => checkBundleGraph(builtGraph({ ...clean, [path]: `${clean[path]}${line}\n` })), expected, `${path}: ${line}`);
+    }
+  }
+  assert.throws(() => checkBundleGraph(builtGraph({ "widget/chatom-widget.mjs": "" })), /No built entries/);
 });
