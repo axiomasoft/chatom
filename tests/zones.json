@@ -277,7 +277,11 @@
                 "tests/Consumers"
             ],
             "uses": [
-                "core"
+                "core",
+                "attachments",
+                "poll",
+                "voice-message",
+                "webhooks"
             ],
             "tail": true
         },

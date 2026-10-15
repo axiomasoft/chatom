@@ -289,9 +289,9 @@ try {
     }
 
     if (in_array('chatom.voice-message', $modules, true)) {
-        $voice = $app->make(AttachmentService::class)->upload($channelModel, smokeUpload('clip.wav', 'audio/wav', smokeWav()), actor: $actor);
-        $meta = is_array($voice->meta) ? $voice->meta : [];
-        smokeCheck($voice->type === MediaKind::Voice && ($meta['duration_ms'] ?? null) === FakeMediaProbe::DURATION_MS, 'the voice upload was not probed: '.json_encode($meta));
+        $clip = $app->make(AttachmentService::class)->upload($channelModel, smokeUpload('clip.wav', 'audio/wav', smokeWav()), actor: $actor);
+        $meta = is_array($clip->meta) ? $clip->meta : [];
+        smokeCheck($clip->type === MediaKind::Voice && ($meta['duration_ms'] ?? null) === FakeMediaProbe::DURATION_MS, 'the voice-message upload was not probed: '.json_encode($meta));
         fwrite(STDOUT, 'voice-message: upload=ok duration_ms='.FakeMediaProbe::DURATION_MS."\n");
     }
 
