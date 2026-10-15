@@ -321,6 +321,9 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
 
 ### Fixed
 
+- **core:** `php artisan optimize` (and `chatom:optimize`) on a host whose config is already cached compiles the
+  definitions cache in a fresh application, as `config:cache` and `route:cache` do: after a change of `chatom.modules`
+  the cache was written for the previous config, never matched its fingerprint and was recompiled at every boot.
 - **core:** The outbox row key follows the id strategy of the space: a send in a `bigint` space no longer fails on a
   uuid written into the auto-increment `outbox.id`, and a `ulid` space gets a ulid. `event_id` stays the identity of
   the event.
