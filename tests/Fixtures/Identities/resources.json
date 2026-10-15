@@ -9,9 +9,7 @@
                 "chatom-voice-message-config",
                 "chatom-webhooks-config"
             ],
-            "unfrozen": {
-                "chatom-broadcasting-config": "retired P3 (D9)"
-            }
+            "unfrozen": {}
         },
         "middleware_aliases": {
             "frozen": [

@@ -778,6 +778,16 @@ final class
 
 Extends `Illuminate\Support\Facades\Facade`.
 
+### `Chatom\Http\Enums\EndpointGroup` <Badge text="since 1.0" />
+
+enum
+
+Enum cases:
+
+- `Presence = 'presence'`
+- `Typing = 'typing'`
+- `Search = 'search'`
+
 ### `Chatom\Members\Contracts\Members` <Badge text="since 1.0" />
 
 interface
@@ -3388,7 +3398,7 @@ Extends `Illuminate\Support\ServiceProvider`.
 
 Constants:
 
-- `const CONFIG_SECTIONS = ['Chatom\Configuration\Internal\Sections\UnsafeSection', 'Chatom\Configuration\Internal\Sections\RouteSection', 'Chatom\Configuration\Internal\Sections\ActorsSection', 'Chatom\Configuration\Internal\Sections\StorageSection', 'Chatom\Configuration\Internal\Sections\IdsSection', 'Chatom\Configuration\Internal\Sections\DriversSection', 'Chatom\Configuration\Internal\Sections\PresenceSection', 'Chatom\Configuration\Internal\Sections\WireSection', 'Chatom\Configuration\Internal\Sections\PaginationSection', 'Chatom\Configuration\Internal\Sections\ExtraDataSection', 'Chatom\Configuration\Internal\Sections\MigrationsSection', 'Chatom\Configuration\Internal\Sections\SpacesSection', 'Chatom\Configuration\Internal\Sections\MessagesSection', 'Chatom\Configuration\Internal\Sections\ContentFiltersSection', 'Chatom\Configuration\Internal\Sections\ChannelTypesSection', 'Chatom\Configuration\Internal\Sections\OperationsSection', 'Chatom\Configuration\Internal\Sections\PluginsSection', 'Chatom\Configuration\Internal\Sections\ModulesSection', 'Chatom\Configuration\Internal\Sections\TenancySection', 'Chatom\Configuration\Internal\Sections\HttpSection']`
+- `const CONFIG_SECTIONS = ['Chatom\Configuration\Internal\Sections\UnsafeSection', 'Chatom\Configuration\Internal\Sections\RouteSection', 'Chatom\Configuration\Internal\Sections\ActorsSection', 'Chatom\Configuration\Internal\Sections\StorageSection', 'Chatom\Configuration\Internal\Sections\IdsSection', 'Chatom\Configuration\Internal\Sections\DriversSection', 'Chatom\Configuration\Internal\Sections\PresenceSection', 'Chatom\Broadcasting\Internal\Sections\BroadcastingSection', 'Chatom\Configuration\Internal\Sections\WireSection', 'Chatom\Configuration\Internal\Sections\PaginationSection', 'Chatom\Configuration\Internal\Sections\ExtraDataSection', 'Chatom\Configuration\Internal\Sections\MigrationsSection', 'Chatom\Configuration\Internal\Sections\SpacesSection', 'Chatom\Configuration\Internal\Sections\MessagesSection', 'Chatom\Configuration\Internal\Sections\ContentFiltersSection', 'Chatom\Configuration\Internal\Sections\ChannelTypesSection', 'Chatom\Configuration\Internal\Sections\OperationsSection', 'Chatom\Configuration\Internal\Sections\PluginsSection', 'Chatom\Configuration\Internal\Sections\ModulesSection', 'Chatom\Configuration\Internal\Sections\TenancySection', 'Chatom\Configuration\Internal\Sections\HttpSection']`
 
 Methods:
 
@@ -3503,12 +3513,13 @@ final readonly class
 
 Properties:
 
+- `readonly array $endpoints`
 - `readonly array $middleware`
 - `readonly string $prefix`
 
 Methods:
 
-- `__construct(string $prefix, array $middleware)`
+- `__construct(string $prefix, array $middleware, array $endpoints = [])`
 
 ### `Chatom\Configuration\Data\StorageSettings` <Badge text="since 1.0" />
 
@@ -4833,40 +4844,6 @@ Methods:
 
 - `static forSend(\Chatom\Attachments\Data\AttachmentData $data, \Chatom\Actors\Contracts\Actor $sender, \Chatom\Channels\Models\Channel $channel, ?string $space = null): \Chatom\Attachments\Data\AttachmentData`
 
-## axiomasoft/chatom-broadcasting — Extension SPI (call)
-
-### `Chatom\Broadcasting\BroadcastingPlugin` <Badge text="since 1.0" />
-
-final class
-
-Implements `Chatom\Plugins\Contracts\Plugin`.
-
-Constants:
-
-- `const CONFIG_SECTIONS = ['Chatom\Broadcasting\Internal\Sections\BroadcastingSection']`
-- `const ID = 'chatom.broadcasting'`
-
-Methods:
-
-- `manifest(): \Chatom\Plugins\PluginManifest`
-- `register(\Chatom\Plugins\PluginRegistrar $registrar): void`
-- `static stages(): array`
-
-### `Chatom\Broadcasting\BroadcastingServiceProvider` <Badge text="since 1.0" />
-
-final class
-
-Extends `Illuminate\Support\ServiceProvider`.
-
-Constants:
-
-- `const CONFIG_SECTIONS = ['Chatom\Broadcasting\Internal\Sections\BroadcastingSection']`
-
-Methods:
-
-- `boot(): void`
-- `register(): void`
-
 ## axiomasoft/chatom-forum — Application API
 
 ### `Chatom\Forum\Enums\ForumErrorCode` <Badge text="since 1.0" />
@@ -5063,60 +5040,6 @@ Constants:
 Methods:
 
 - `boot(): void`
-- `register(): void`
-
-## axiomasoft/chatom-presence — Extension SPI (call)
-
-### `Chatom\Presence\PresencePlugin` <Badge text="since 1.0" />
-
-final class
-
-Implements `Chatom\Plugins\Contracts\Plugin`.
-
-Constants:
-
-- `const ID = 'chatom.presence'`
-
-Methods:
-
-- `manifest(): \Chatom\Plugins\PluginManifest`
-- `register(\Chatom\Plugins\PluginRegistrar $registrar): void`
-
-### `Chatom\Presence\PresenceServiceProvider` <Badge text="since 1.0" />
-
-final class
-
-Extends `Illuminate\Support\ServiceProvider`.
-
-Methods:
-
-- `register(): void`
-
-## axiomasoft/chatom-search — Extension SPI (call)
-
-### `Chatom\Search\SearchPlugin` <Badge text="since 1.0" />
-
-final class
-
-Implements `Chatom\Plugins\Contracts\Plugin`.
-
-Constants:
-
-- `const ID = 'chatom.search'`
-
-Methods:
-
-- `manifest(): \Chatom\Plugins\PluginManifest`
-- `register(\Chatom\Plugins\PluginRegistrar $registrar): void`
-
-### `Chatom\Search\SearchServiceProvider` <Badge text="since 1.0" />
-
-final class
-
-Extends `Illuminate\Support\ServiceProvider`.
-
-Methods:
-
 - `register(): void`
 
 ## axiomasoft/chatom-testkit — Extension SPI (implement)

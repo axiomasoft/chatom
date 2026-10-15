@@ -24,7 +24,7 @@ docs (linked below). Corrections are welcome as issues.
 | Reactions, pins, mentions | Yes, yes, yes | Reactions | No (a like action sends a ❤️ message) | Not documented | No | Reactions |
 | Attachments | Package (`chatom-attachments`) | As message data | Yes | Yes | No | Yes |
 | Read state | One read cursor per member | A read flag per message per participant | Read timestamp per participant | Read receipts | Last read per participant | Per participant |
-| Realtime | Package (`chatom-broadcasting`) over Laravel broadcasting or Redis | Not built in | Laravel broadcasting | Any Laravel broadcaster, Reverb included | Not built in | Built in |
+| Realtime | Built in (core adapter) over Laravel broadcasting or Redis | Not built in | Laravel broadcasting | Any Laravel broadcaster, Reverb included | Not built in | Built in |
 | Webhooks | Signed Standard Webhooks from an outbox | No | No | No | No | No |
 | Idempotent writes | Client key on send; receipts for plugin operations | No | No | No | No | No |
 | Isolated chats per entity | Spaces: own tables per host entity | No | No | No | No | No |

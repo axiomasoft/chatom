@@ -18,24 +18,9 @@
             "source": "packages/webhooks/composer.json"
         },
         {
-            "name": "axiomasoft/chatom-broadcasting",
-            "provider": "Chatom\\Broadcasting\\BroadcastingServiceProvider",
-            "source": "packages/broadcasting/composer.json"
-        },
-        {
             "name": "axiomasoft/chatom-full",
             "provider": "",
             "source": "packages/full/composer.json"
-        },
-        {
-            "name": "axiomasoft/chatom-presence",
-            "provider": "Chatom\\Presence\\PresenceServiceProvider",
-            "source": "packages/presence/composer.json"
-        },
-        {
-            "name": "axiomasoft/chatom-search",
-            "provider": "Chatom\\Search\\SearchServiceProvider",
-            "source": "packages/search/composer.json"
         },
         {
             "name": "axiomasoft/chatom-forum",

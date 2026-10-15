@@ -52,8 +52,8 @@
         }
     },
     "suggest": {
-        "axiomasoft/chatom-search": "Database message search. Without axiomasoft/chatom-search the search driver stays null.",
-        "ext-zend-opcache": "Caches compiled PHP definitions; supported without this extension."
+        "ext-zend-opcache": "Caches compiled PHP definitions; supported without this extension.",
+        "illuminate/redis": "presence/broadcasting redis drivers"
     },
     "extra": {
         "laravel": {
@@ -65,10 +65,7 @@
             "owners": {
                 "core": {
                     "namespaces": [
-                        "Chatom\\",
-                        "Chatom\\Broadcasting\\",
-                        "Chatom\\Presence\\",
-                        "Chatom\\Search\\"
+                        "Chatom\\"
                     ],
                     "paths": [
                         "packages/core/src",
@@ -77,20 +74,8 @@
                         "packages/core/database",
                         "packages/core/routes",
                         "packages/core/stubs",
+                        "packages/core/docs",
                         "packages/core/js",
-                        "packages/broadcasting/src",
-                        "packages/broadcasting/resources",
-                        "packages/broadcasting/config",
-                        "packages/broadcasting/docs",
-                        "packages/presence/src",
-                        "packages/presence/resources",
-                        "packages/presence/routes",
-                        "packages/presence/docs",
-                        "packages/presence/js",
-                        "packages/search/src",
-                        "packages/search/resources",
-                        "packages/search/routes",
-                        "packages/search/docs",
                         "packages/full/docs"
                     ],
                     "tables": [
@@ -106,12 +91,10 @@
                         "chatom_outbox"
                     ],
                     "config": [
-                        "chatom",
-                        "chatom-broadcasting"
+                        "chatom"
                     ],
                     "publish-tags": [
-                        "chatom-config",
-                        "chatom-broadcasting-config"
+                        "chatom-config"
                     ],
                     "commands": [
                         "chatom:install",
@@ -359,7 +342,8 @@
         "shipmonk/composer-dependency-analyser": "^1.8",
         "axiomasoft/chatom-testkit": "self.version",
         "symfony/process": "^7.0|^8.0",
-        "opis/json-schema": "2.3.0"
+        "opis/json-schema": "2.3.0",
+        "mockery/mockery": "^1.6"
     },
     "autoload-dev": {
         "psr-4": {
@@ -379,13 +363,10 @@
                     "axiomasoft/chatom": "1.0.0-rc.1",
                     "axiomasoft/chatom-full": "1.0.0-rc.1",
                     "axiomasoft/chatom-attachments": "1.0.0-rc.1",
-                    "axiomasoft/chatom-presence": "1.0.0-rc.1",
-                    "axiomasoft/chatom-search": "1.0.0-rc.1",
                     "axiomasoft/chatom-forum": "1.0.0-rc.1",
                     "axiomasoft/chatom-poll": "1.0.0-rc.1",
                     "axiomasoft/chatom-voice-message": "1.0.0-rc.1",
                     "axiomasoft/chatom-webhooks": "1.0.0-rc.1",
-                    "axiomasoft/chatom-broadcasting": "1.0.0-rc.1",
                     "axiomasoft/chatom-testkit": "1.0.0-rc.1"
                 }
             }

@@ -22,6 +22,7 @@ foreach ($manifest->autoloadPaths as $path => $isDev) {
 $result = (new Analyser(new Stopwatch, $manifest->composerVendorDir, ClassLoader::getRegisteredLoaders(), $scan, $manifest->dependencies))->run();
 $usedComponents = [];
 $missingComponents = [];
+$suggested = array_keys((array) (json_decode((string) file_get_contents(__DIR__.'/composer.json'), true, flags: JSON_THROW_ON_ERROR)['suggest'] ?? []));
 foreach ($result->getUsages()['laravel/framework'] ?? [] as $symbol => $usages) {
     if (! str_starts_with($symbol, 'Illuminate\\')) {
         continue; // Laravel host helpers are supplied by the Testbench application.
@@ -36,6 +37,11 @@ foreach ($result->getUsages()['laravel/framework'] ?? [] as $symbol => $usages) 
     $component = $matches[1] === 'Foundation' ? 'laravel/framework' : 'illuminate/'.strtolower($matches[1]);
     foreach ($usages as $usage) {
         if (! str_starts_with($usage->getFilepath(), __DIR__.'/src/')) {
+            continue;
+        }
+
+        // A suggested component (illuminate/redis) is optional: only the driver that needs it loads it.
+        if (in_array($component, $suggested, true)) {
             continue;
         }
 

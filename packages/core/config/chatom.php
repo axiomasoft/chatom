@@ -18,6 +18,18 @@ return [
     'route' => [
         'prefix' => env('CHATOM_ROUTE_PREFIX', 'api/v1/chatom'),
         'middleware' => ['api'],
+        // Optional endpoint groups to expose: 'presence' (heartbeat, online), 'typing', 'search'. Default: none.
+        'endpoints' => [],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Realtime broadcasting
+    |--------------------------------------------------------------------------
+    | The echo and redis broadcast drivers ship with the package; `drivers.broadcast` picks one.
+    */
+    'broadcasting' => [
+        'max_payload_bytes' => env('CHATOM_BROADCAST_MAX_PAYLOAD_BYTES', 8192),
     ],
 
     /*
@@ -72,11 +84,11 @@ return [
     |--------------------------------------------------------------------------
     */
     'drivers' => [
-        'broadcast' => env('CHATOM_BROADCAST', 'null'),     // echo|redis from chatom-broadcasting, else null
-        'storage' => env('CHATOM_STORAGE', 'null'),         // flysystem from chatom-attachments, else null
+        'broadcast' => env('CHATOM_BROADCAST', 'null'),     // echo|redis, else null
+        'storage' => env('CHATOM_STORAGE', 'null'),         // flysystem (attachments module), else null
         'push' => env('CHATOM_PUSH', 'null'),               // null until a push driver is extended
-        'search' => env('CHATOM_SEARCH', 'null'),           // database from chatom-search, else null
-        'presence' => env('CHATOM_PRESENCE', 'array'),      // cache|redis from chatom-presence, else array
+        'search' => env('CHATOM_SEARCH', 'null'),           // database, else null
+        'presence' => env('CHATOM_PRESENCE', 'array'),      // cache|redis, else array
     ],
 
     /*

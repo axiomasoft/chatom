@@ -1054,7 +1054,7 @@
             ],
             "extends": "Illuminate\\Support\\ServiceProvider",
             "constants": {
-                "CONFIG_SECTIONS": "['Chatom\\Configuration\\Internal\\Sections\\UnsafeSection', 'Chatom\\Configuration\\Internal\\Sections\\RouteSection', 'Chatom\\Configuration\\Internal\\Sections\\ActorsSection', 'Chatom\\Configuration\\Internal\\Sections\\StorageSection', 'Chatom\\Configuration\\Internal\\Sections\\IdsSection', 'Chatom\\Configuration\\Internal\\Sections\\DriversSection', 'Chatom\\Configuration\\Internal\\Sections\\PresenceSection', 'Chatom\\Configuration\\Internal\\Sections\\WireSection', 'Chatom\\Configuration\\Internal\\Sections\\PaginationSection', 'Chatom\\Configuration\\Internal\\Sections\\ExtraDataSection', 'Chatom\\Configuration\\Internal\\Sections\\MigrationsSection', 'Chatom\\Configuration\\Internal\\Sections\\SpacesSection', 'Chatom\\Configuration\\Internal\\Sections\\MessagesSection', 'Chatom\\Configuration\\Internal\\Sections\\ContentFiltersSection', 'Chatom\\Configuration\\Internal\\Sections\\ChannelTypesSection', 'Chatom\\Configuration\\Internal\\Sections\\OperationsSection', 'Chatom\\Configuration\\Internal\\Sections\\PluginsSection', 'Chatom\\Configuration\\Internal\\Sections\\ModulesSection', 'Chatom\\Configuration\\Internal\\Sections\\TenancySection', 'Chatom\\Configuration\\Internal\\Sections\\HttpSection']"
+                "CONFIG_SECTIONS": "['Chatom\\Configuration\\Internal\\Sections\\UnsafeSection', 'Chatom\\Configuration\\Internal\\Sections\\RouteSection', 'Chatom\\Configuration\\Internal\\Sections\\ActorsSection', 'Chatom\\Configuration\\Internal\\Sections\\StorageSection', 'Chatom\\Configuration\\Internal\\Sections\\IdsSection', 'Chatom\\Configuration\\Internal\\Sections\\DriversSection', 'Chatom\\Configuration\\Internal\\Sections\\PresenceSection', 'Chatom\\Broadcasting\\Internal\\Sections\\BroadcastingSection', 'Chatom\\Configuration\\Internal\\Sections\\WireSection', 'Chatom\\Configuration\\Internal\\Sections\\PaginationSection', 'Chatom\\Configuration\\Internal\\Sections\\ExtraDataSection', 'Chatom\\Configuration\\Internal\\Sections\\MigrationsSection', 'Chatom\\Configuration\\Internal\\Sections\\SpacesSection', 'Chatom\\Configuration\\Internal\\Sections\\MessagesSection', 'Chatom\\Configuration\\Internal\\Sections\\ContentFiltersSection', 'Chatom\\Configuration\\Internal\\Sections\\ChannelTypesSection', 'Chatom\\Configuration\\Internal\\Sections\\OperationsSection', 'Chatom\\Configuration\\Internal\\Sections\\PluginsSection', 'Chatom\\Configuration\\Internal\\Sections\\ModulesSection', 'Chatom\\Configuration\\Internal\\Sections\\TenancySection', 'Chatom\\Configuration\\Internal\\Sections\\HttpSection']"
             },
             "methods": {
                 "boot": "boot(): void",
@@ -1202,11 +1202,12 @@
                 "readonly"
             ],
             "properties": {
+                "endpoints": "readonly array",
                 "middleware": "readonly array",
                 "prefix": "readonly string"
             },
             "methods": {
-                "__construct": "__construct(string $prefix, array $middleware)"
+                "__construct": "__construct(string $prefix, array $middleware, array $endpoints = [])"
             }
         },
         "Chatom\\Configuration\\Data\\StorageSettings": {
@@ -2001,6 +2002,16 @@
                 "visibleChannelOrFail": "protected visibleChannelOrFail(\\Illuminate\\Http\\Request $request, ?\\Chatom\\Channels\\Models\\Channel $channel, string $id): \\Chatom\\Channels\\Models\\Channel",
                 "visibleMessageOrFail": "protected visibleMessageOrFail(\\Illuminate\\Http\\Request $request, ?\\Chatom\\Messages\\Models\\Message $message, string $id, bool $moderation = false): \\Chatom\\Messages\\Models\\Message",
                 "visibleOrFail": "protected visibleOrFail(\\Illuminate\\Http\\Request $request, ?\\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Errors\\Exceptions\\ChatomException $missing): \\Chatom\\Channels\\Models\\Channel"
+            }
+        },
+        "Chatom\\Http\\Enums\\EndpointGroup": {
+            "kind": "enum",
+            "layer": "api",
+            "since": "1.0",
+            "cases": {
+                "Presence": "presence",
+                "Typing": "typing",
+                "Search": "search"
             }
         },
         "Chatom\\Http\\Requests\\ChatomFormRequest": {
@@ -5542,6 +5553,7 @@
                 "Chatom\\Testkit\\Internal\\Providers\\TestActorProvider"
             ],
             "chatom.actors.user_model": null,
+            "chatom.broadcasting.max_payload_bytes": 8192,
             "chatom.channel_types": [],
             "chatom.content_filters.blocklist": [],
             "chatom.default_space": null,
@@ -5574,6 +5586,11 @@
             "chatom.plugins.disabled": [],
             "chatom.presence.heartbeat_ttl": 30,
             "chatom.presence.typing_ttl": 5,
+            "chatom.route.endpoints": [
+                "presence",
+                "typing",
+                "search"
+            ],
             "chatom.route.middleware": [
                 "api"
             ],
@@ -5619,6 +5636,11 @@
                 "name": "chatom.channels.recovery",
                 "method": "GET",
                 "uri": "channels/{channel}/recovery"
+            },
+            {
+                "name": "chatom.channels.search",
+                "method": "GET",
+                "uri": "channels/{channel}/search"
             },
             {
                 "name": "chatom.channels.show",
@@ -5686,6 +5708,16 @@
                 "uri": "messages/{message}/pin"
             },
             {
+                "name": "chatom.presence.heartbeat",
+                "method": "POST",
+                "uri": "presence/heartbeat"
+            },
+            {
+                "name": "chatom.presence.online",
+                "method": "GET",
+                "uri": "channels/{channel}/online"
+            },
+            {
                 "name": "chatom.reactions.destroy",
                 "method": "DELETE",
                 "uri": "messages/{message}/reactions"
@@ -5704,6 +5736,16 @@
                 "name": "chatom.reads.unread",
                 "method": "GET",
                 "uri": "channels/{channel}/unread"
+            },
+            {
+                "name": "chatom.typing.start",
+                "method": "POST",
+                "uri": "channels/{channel}/typing/start"
+            },
+            {
+                "name": "chatom.typing.stop",
+                "method": "POST",
+                "uri": "channels/{channel}/typing/stop"
             }
         ],
         "commands": [

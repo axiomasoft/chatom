@@ -5,7 +5,7 @@ description: Install the chatom full metapackage — core, attachments, webhooks
 
 # Realtime and webhooks
 
-<!-- source: packages/full/composer.json, packages/core/config/chatom.php, packages/broadcasting/config/chatom-broadcasting.php, packages/core/src/Internal/Console/InstallCommand.php, packages/core/js/core/chat.ts, packages/core/js/core/transport.ts -->
+<!-- source: packages/full/composer.json, packages/core/config/chatom.php, packages/core/src/Internal/Console/InstallCommand.php, packages/core/js/core/chat.ts, packages/core/js/core/transport.ts -->
 
 The [quick start](/getting-started/quick-start) uses the bare core. This tutorial installs the metapackage `axiomasoft/chatom-full`, turns on realtime delivery, sends a message over REST and receives it in a client.
 
@@ -16,10 +16,8 @@ The [quick start](/getting-started/quick-start) uses the bare core. This tutoria
 | `axiomasoft/chatom` | The core: channels, members, messages, reactions, pins, mentions, the REST API. |
 | `axiomasoft/chatom-attachments` | Uploads behind a storage driver and a sweep for abandoned ones. |
 | `axiomasoft/chatom-webhooks` | Signed outgoing webhooks backed by the transactional outbox. |
-| `axiomasoft/chatom-broadcasting` | Realtime events after commit, over a swappable driver. |
-| `axiomasoft/chatom-presence` | Read receipts, typing and online presence. |
 
-Search, forum, poll and voice-message are separate packages; see [Feature packages](/guides/feature-packages).
+Broadcasting, presence and search ship inside `axiomasoft/chatom`; forum, poll and voice-message are separate packages, see [Feature packages](/guides/feature-packages).
 
 ## 1. Install
 
@@ -87,7 +85,7 @@ Broadcast::channel('chatom.space.{space}.channel.{channelId}', function ($user, 
 });
 ```
 
-`App\Chat\Membership` stands for your own check, for example a query on the chatom members table. See [Realtime broadcasting](/packages/broadcasting/) for the channel and actor naming rules.
+`App\Chat\Membership` stands for your own check, for example a query on the chatom members table. See [Realtime broadcasting](/packages/core/broadcasting) for the channel and actor naming rules.
 
 ## 4. Run the background pieces
 

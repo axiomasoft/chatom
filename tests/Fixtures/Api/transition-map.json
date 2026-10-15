@@ -4,6 +4,8 @@
     "source": {
         "target_map_sha256": "f0240d6fb79bc18ad3c59d202505877cbc619dd588dff76855a486f1d22afd59",
         "decisions": [
+            "D8",
+            "D9",
             "D13",
             "D15",
             "D16",
@@ -102,6 +104,28 @@
             "target_sha256": "542dce9295c38172a5c01d8831ba33db6a8a51d1b83a100ef17c462a0cc7b135"
         },
         {
+            "baseline": "Chatom\\Broadcasting\\BroadcastingPlugin",
+            "target": "Chatom\\Broadcasting\\Internal\\BroadcastingPlugin",
+            "marker": "SpiC",
+            "target_marker": "internal",
+            "action": "close+move",
+            "phase": "P3",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": null
+        },
+        {
+            "baseline": "Chatom\\Broadcasting\\BroadcastingServiceProvider",
+            "target": null,
+            "marker": "SpiC",
+            "target_marker": "internal",
+            "action": "retire",
+            "phase": "P3",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": null
+        },
+        {
             "baseline": "Chatom\\Capabilities\\Enums\\Capability",
             "target": "Chatom\\Capabilities\\Enums\\Capability",
             "marker": "Api",
@@ -188,6 +212,17 @@
             "surface": "semantic",
             "basis": "type-map; no attachment model and no attachments feature default (D10)",
             "target_sha256": null
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Http\\Enums\\EndpointGroup",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": "7ffeb0ff4ab4b9468188fad708516f964db3fa641667537e1d177b799db8b7cc"
         },
         {
             "baseline": "Chatom\\Messages\\Contracts\\MessageContributor",
@@ -377,6 +412,28 @@
             "target_sha256": null
         },
         {
+            "baseline": "Chatom\\Presence\\PresencePlugin",
+            "target": "Chatom\\Presence\\Internal\\PresencePlugin",
+            "marker": "SpiC",
+            "target_marker": "internal",
+            "action": "close+move",
+            "phase": "P3",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": null
+        },
+        {
+            "baseline": "Chatom\\Presence\\PresenceServiceProvider",
+            "target": null,
+            "marker": "SpiC",
+            "target_marker": "internal",
+            "action": "retire",
+            "phase": "P3",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": null
+        },
+        {
             "baseline": "Chatom\\Realtime\\Contracts\\BroadcastDriver",
             "target": "Chatom\\Realtime\\Contracts\\BroadcastDriver",
             "marker": "SpiI",
@@ -419,6 +476,28 @@
             "surface": null,
             "basis": "type-map",
             "target_sha256": "29364f32f3a3396cc31edafa4530d7048d3374a403dfadadeda72361107cddc9"
+        },
+        {
+            "baseline": "Chatom\\Search\\SearchPlugin",
+            "target": "Chatom\\Search\\Internal\\SearchPlugin",
+            "marker": "SpiC",
+            "target_marker": "internal",
+            "action": "close+move",
+            "phase": "P3",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": null
+        },
+        {
+            "baseline": "Chatom\\Search\\SearchServiceProvider",
+            "target": null,
+            "marker": "SpiC",
+            "target_marker": "internal",
+            "action": "retire",
+            "phase": "P3",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": null
         },
         {
             "baseline": null,
@@ -663,7 +742,19 @@
             "type": "Chatom\\ChatomServiceProvider",
             "member": "constants.CONFIG_SECTIONS",
             "change": "changed",
-            "basis": "D28 (D15 Tenancy/Http sections)"
+            "basis": "D28 (D15 Tenancy/Http sections); P3.4 BroadcastingSection (D9)"
+        },
+        {
+            "type": "Chatom\\Configuration\\Data\\RouteSettings",
+            "member": "methods.__construct",
+            "change": "changed",
+            "basis": "P3.4 (D8): endpoints = chatom.route.endpoints groups"
+        },
+        {
+            "type": "Chatom\\Configuration\\Data\\RouteSettings",
+            "member": "properties.endpoints",
+            "change": "added",
+            "basis": "P3.4 (D8): chatom.route.endpoints"
         },
         {
             "type": "Chatom\\Errors\\Enums\\ErrorCode",
@@ -807,6 +898,41 @@
             "basis": "upgrade-map#config-cli: chatom:relay moves to core (D12)"
         },
         {
+            "package": "broadcasting",
+            "key": "config:chatom-broadcasting.max_payload_bytes",
+            "change": "removed",
+            "to": null,
+            "basis": "upgrade-map#config-cli: chatom.broadcasting.max_payload_bytes (D9, P3.4)"
+        },
+        {
+            "package": "core",
+            "key": "config:chatom.broadcasting.max_payload_bytes",
+            "change": "added",
+            "to": "8192",
+            "basis": "upgrade-map#config-cli (D9, P3.4)"
+        },
+        {
+            "package": "broadcasting",
+            "key": "composer",
+            "change": "removed",
+            "to": null,
+            "basis": "upgrade-map#config-cli: axiomasoft/chatom-broadcasting retires into axiomasoft/chatom (P3.4, F20)"
+        },
+        {
+            "package": "broadcasting",
+            "key": "providers",
+            "change": "removed",
+            "to": null,
+            "basis": "type-map#retired: BroadcastingServiceProvider (P3.4, F20)"
+        },
+        {
+            "package": "broadcasting",
+            "key": "publishTags",
+            "change": "removed",
+            "to": null,
+            "basis": "identities#resources: chatom-broadcasting-config retired (D9, P3.4)"
+        },
+        {
             "package": "core",
             "key": "config:chatom.http.space_selector",
             "change": "added",
@@ -819,6 +945,111 @@
             "change": "added",
             "to": "[\"chatom.webhooks\",\"chatom.attachments\",\"chatom.poll\",\"chatom.forum\",\"chatom.voice-message\"]",
             "basis": "D8"
+        },
+        {
+            "package": "core",
+            "key": "config:chatom.route.endpoints",
+            "change": "added",
+            "to": "[\"presence\",\"typing\",\"search\"]",
+            "basis": "upgrade-map#config-cli: presence/typing/search routes by chatom.route.endpoints (D8, P3.4)"
+        },
+        {
+            "package": "core",
+            "key": "route:GET channels/{channel}/online",
+            "change": "added",
+            "to": "chatom.presence.online",
+            "basis": "identities#routes: endpoint group presence (D8, P3.4)"
+        },
+        {
+            "package": "core",
+            "key": "route:GET channels/{channel}/search",
+            "change": "added",
+            "to": "chatom.channels.search",
+            "basis": "identities#routes: endpoint group search (D8, P3.4)"
+        },
+        {
+            "package": "core",
+            "key": "route:POST channels/{channel}/typing/start",
+            "change": "added",
+            "to": "chatom.typing.start",
+            "basis": "identities#routes: endpoint group typing (D8, P3.4)"
+        },
+        {
+            "package": "core",
+            "key": "route:POST channels/{channel}/typing/stop",
+            "change": "added",
+            "to": "chatom.typing.stop",
+            "basis": "identities#routes: endpoint group typing (D8, P3.4)"
+        },
+        {
+            "package": "core",
+            "key": "route:POST presence/heartbeat",
+            "change": "added",
+            "to": "chatom.presence.heartbeat",
+            "basis": "identities#routes: endpoint group presence (D8, P3.4)"
+        },
+        {
+            "package": "presence",
+            "key": "composer",
+            "change": "removed",
+            "to": null,
+            "basis": "upgrade-map#config-cli: axiomasoft/chatom-presence retires into axiomasoft/chatom (P3.4, F20)"
+        },
+        {
+            "package": "presence",
+            "key": "providers",
+            "change": "removed",
+            "to": null,
+            "basis": "type-map#retired: PresenceServiceProvider (P3.4, F20)"
+        },
+        {
+            "package": "presence",
+            "key": "route:GET channels/{channel}/online",
+            "change": "removed",
+            "to": null,
+            "basis": "moves to core, endpoint group presence (P3.4)"
+        },
+        {
+            "package": "presence",
+            "key": "route:POST channels/{channel}/typing/start",
+            "change": "removed",
+            "to": null,
+            "basis": "moves to core, endpoint group typing (P3.4)"
+        },
+        {
+            "package": "presence",
+            "key": "route:POST channels/{channel}/typing/stop",
+            "change": "removed",
+            "to": null,
+            "basis": "moves to core, endpoint group typing (P3.4)"
+        },
+        {
+            "package": "presence",
+            "key": "route:POST presence/heartbeat",
+            "change": "removed",
+            "to": null,
+            "basis": "moves to core, endpoint group presence (P3.4)"
+        },
+        {
+            "package": "search",
+            "key": "composer",
+            "change": "removed",
+            "to": null,
+            "basis": "upgrade-map#config-cli: axiomasoft/chatom-search retires into axiomasoft/chatom (P3.4, F20)"
+        },
+        {
+            "package": "search",
+            "key": "providers",
+            "change": "removed",
+            "to": null,
+            "basis": "type-map#retired: SearchServiceProvider (P3.4, F20)"
+        },
+        {
+            "package": "search",
+            "key": "route:GET channels/{channel}/search",
+            "change": "removed",
+            "to": null,
+            "basis": "moves to core, endpoint group search (P3.4)"
         },
         {
             "package": "core",

@@ -40,8 +40,8 @@ it('classifies every live source once and explicitly marks the metapackage N/A',
 
 it('propagates source changes to dependent packages and full scopes for harness changes', function (): void {
     $plan = new MutationPlan(dirname(__DIR__, 3));
-    $source = $plan->affected(['packages/presence/src/PresencePlugin.php']);
-    expect($source['presence']['full'])->toBeFalse()->and($source['presence']['files'])->toHaveCount(1);
+    $source = $plan->affected(['packages/poll/src/PollPlugin.php']);
+    expect($source['poll']['full'])->toBeFalse()->and($source['poll']['files'])->toHaveCount(1);
     $core = $plan->affected(['packages/core/src/ChatomServiceProvider.php']);
     expect($core['attachments']['full'])->toBeTrue()->and($core['testkit']['full'])->toBeTrue();
     $mixed = $plan->affected(['packages/core/src/ChatomServiceProvider.php', 'packages/forum/src/ForumServiceProvider.php']);
@@ -51,7 +51,7 @@ it('propagates source changes to dependent packages and full scopes for harness 
     expect($plan->affected(['tests/Unit/A.php']))->toHaveCount(count($plan->packages()))
         ->and($plan->affected(['scripts/quality/pest-infection.php']))->toHaveCount(count($plan->packages()))
         ->and($plan->affected(['docs/index.md']))->toBe([]);
-    expect($plan->affected(['packages/presence/src/Removed.php'])['presence']['full'])->toBeTrue();
+    expect($plan->affected(['packages/poll/src/Removed.php'])['poll']['full'])->toBeTrue();
     expect($plan->affected(['packages/core/config/chatom.php'])['core']['full'])->toBeTrue();
 });
 
@@ -74,6 +74,8 @@ it('binds fingerprints to test source framework config and selected files', func
     $root = dirname(__DIR__, 3).'/var/mutation-plan-test-'.bin2hex(random_bytes(5));
     mkdir($root.'/packages/sample/src', 0777, true);
     mkdir($root.'/tests', 0777, true);
+    mkdir($root.'/packages/core', 0777, true);
+    file_put_contents($root.'/packages/core/composer.json', json_encode(['extra' => ['chatom' => ['owners' => ['sample' => ['namespaces' => ['Sample\\'], 'paths' => ['packages/sample/src']]]]]], JSON_THROW_ON_ERROR));
     file_put_contents($root.'/packages/sample/composer.json', '{"name":"sample/pkg"}');
     file_put_contents($root.'/packages/sample/src/Foo.php', '<?php class Foo {}');
     file_put_contents($root.'/tests/A.php', '<?php // one');
@@ -92,8 +94,10 @@ it('binds fingerprints to test source framework config and selected files', func
 
 it('includes root integration tests reached through dynamic helpers', function (): void {
     $root = dirname(__DIR__, 3).'/var/mutation-suite-test-'.bin2hex(random_bytes(5));
-    mkdir($root.'/packages/sample', 0777, true);
+    mkdir($root.'/packages/sample/src', 0777, true);
     mkdir($root.'/tests/Integration', 0777, true);
+    mkdir($root.'/packages/core', 0777, true);
+    file_put_contents($root.'/packages/core/composer.json', json_encode(['extra' => ['chatom' => ['owners' => ['sample' => ['namespaces' => ['Sample\\'], 'paths' => ['packages/sample/src']]]]]], JSON_THROW_ON_ERROR));
     file_put_contents($root.'/packages/sample/composer.json', '{"name":"sample/pkg","autoload":{"psr-4":{"Sample\\\\":"src/"}}}');
     $test = $root.'/tests/Integration/IndirectTest.php';
     file_put_contents($test, '<?php it("checks a container-resolved driver", function (): void { expect(true)->toBeTrue(); });');

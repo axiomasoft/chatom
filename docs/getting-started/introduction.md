@@ -45,13 +45,10 @@ The core is `axiomasoft/chatom`. Feature packages depend on the core and never o
 
 | Package | Adds |
 | --- | --- |
-| `axiomasoft/chatom` | The domain, REST API, pipelines, outbox, diagnostics, TypeScript client |
+| `axiomasoft/chatom` | The domain, REST API, pipelines, outbox, diagnostics, TypeScript client, and the [realtime events](/packages/core/broadcasting), [typing and online presence](/packages/core/presence) and [message search](/packages/core/search) adapters |
 | `axiomasoft/chatom-attachments` | [File attachments](/packages/attachments/) behind a storage driver |
 | `axiomasoft/chatom-webhooks` | [Signed outgoing webhooks](/packages/webhooks/outbox-and-relay) |
-| `axiomasoft/chatom-broadcasting` | [Realtime events](/packages/broadcasting/) after commit |
-| `axiomasoft/chatom-presence` | [Typing and online presence](/packages/presence/) |
-| `axiomasoft/chatom-full` | A metapackage of the five above |
-| `axiomasoft/chatom-search` | [Message search](/packages/search/) |
+| `axiomasoft/chatom-full` | A metapackage of the engine, attachments and webhooks |
 | `axiomasoft/chatom-forum` | [Forum topics, voting and ranking](/packages/forum/) |
 | `axiomasoft/chatom-poll` | [Polls](/packages/poll/) |
 | `axiomasoft/chatom-voice-message` | [Voice messages](/packages/voice-message/) |

@@ -12,6 +12,9 @@ const API_TRANSITION_DIR = __DIR__.'/../Fixtures/Api';
 
 const API_TRANSITION_SUPPORTED = ['Api', 'SpiC', 'SpiI'];
 
+/** Packages of the baseline whose manifest left the repository: their code moved into the engine package (P3). */
+const API_TRANSITION_RETIRED_PACKAGES = ['broadcasting', 'presence', 'search'];
+
 /**
  * Every supported type of a set of manifests, with its package.
  *
@@ -253,22 +256,28 @@ function apiTransitionMap(): array
 it('describes the baseline it diffs against', function (): void {
     $map = apiTransitionMap();
     $files = glob(API_TRANSITION_DIR.'/baseline-1f3dd861/*.json') ?: [];
+    // The manifests of today's packages plus those that retired into the engine package.
+    $baselineFiles = [
+        ...array_map(
+            static fn (string $path): string => basename(dirname($path, 3)).'.json',
+            glob(dirname(__DIR__, 2).'/packages/*/resources/contracts/php-api.json') ?: [],
+        ),
+        ...array_map(static fn (string $package): string => $package.'.json', API_TRANSITION_RETIRED_PACKAGES),
+    ];
+    sort($baselineFiles);
 
     expect($map['schema'])->toBe('chatom.api-transition-map/1')
         ->and($map['baseline'])->toBe('1f3dd861695256b3d096b12661f030639df44f3b')
         ->and($map['source']['target_map_sha256'])->toMatch('/^[0-9a-f]{64}$/')
-        ->and(array_map(basename(...), $files))->toBe(array_map(
-            static fn (string $path): string => basename(dirname($path, 3)).'.json',
-            glob(dirname(__DIR__, 2).'/packages/*/resources/contracts/php-api.json') ?: [],
-        ));
+        ->and(array_map(basename(...), $files))->toBe($baselineFiles);
 
     foreach ($map['types'] as $row) {
-        expect($row['phase'])->toBeIn(['P1', 'P2'])
+        expect($row['phase'])->toBeIn(['P1', 'P2', 'P3'])
             ->and($row['basis'])->not->toBe('');
     }
 
     foreach ($map['surfaces'] as $row) {
-        expect($row['verify'])->not->toBe('')->and($row['phase'])->toBeIn(['P1', 'P2']);
+        expect($row['verify'])->not->toBe('')->and($row['phase'])->toBeIn(['P1', 'P2', 'P3']);
     }
 });
 

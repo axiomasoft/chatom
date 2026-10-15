@@ -8,7 +8,7 @@ Chatom emits typed PHP domain facts and provides Artisan commands for setup and 
 
 ## Domain events
 
-Domain events are plain, `final`, immutable value objects. They use Laravel's event dispatcher but **do not** implement `ShouldBroadcast` — chatom never couples its facts to a transport. The optional broadcasting package publishes realtime payloads from operation `AfterCommit` stages. See [Realtime broadcasting](/packages/broadcasting/).
+Domain events are plain, `final`, immutable value objects. They use Laravel's event dispatcher but **do not** implement `ShouldBroadcast` — chatom never couples its facts to a transport. The optional broadcasting package publishes realtime payloads from operation `AfterCommit` stages. See [Realtime broadcasting](/packages/core/broadcasting).
 
 These events are facts: they announce completed work. Returning a value from a fact listener does not cancel the mutation. Payloads contain immutable views, typed ids, and `ActorRef` identities, rather than live Eloquent models.
 
@@ -101,7 +101,7 @@ Presence is **ephemeral**: it lives in the `PresenceStore` (TTL-backed cache/red
 | `TypingStarted` | Fact | `SpaceId $space`, `ChannelId $channel`, `ActorRef $actor` | When an actor starts typing. Derived from the typing key in the `PresenceStore`. |
 | `TypingStopped` | Fact | `SpaceId $space`, `ChannelId $channel`, `ActorRef $actor` | When an actor explicitly stops typing. TTL expiry clears state without dispatching an event. |
 
-Full namespace: `Chatom\Realtime\Events\*`. See [Read receipts, typing & presence](/packages/presence/).
+Full namespace: `Chatom\Realtime\Events\*`. See [Read receipts, typing & presence](/packages/core/presence).
 
 ### How to listen
 
@@ -168,7 +168,7 @@ Two of these additionally fan a **viewer-scoped** event out to a single viewer's
 | `MessagesRead` | `chatom.viewer.read` | the reader | adds the reader's freshly-computed `unread_count`; same `readEvents` + real-advance gate as `chatom.message.read` |
 | `ExtensionUpdated` | `chatom.viewer.extension_state` | the actor | carries the actor's own [per-viewer projection](/concepts/per-viewer-projection) (e.g. a poll's `voted`); **only** when the kind's handler implements `ProvidesViewerProjection`, else an honest skip |
 
-`chatom.message.created` is published by `broadcasting.publish-message-created` on `message.send`. Every payload is a CloudEvents envelope with resource fields inside `data`; the operation space is stamped as `chatomspace` and selects the space's broadcast override (`space-override ?? configured`). An unknown space fails closed. See [Realtime broadcasting](/packages/broadcasting/).
+`chatom.message.created` is published by `broadcasting.publish-message-created` on `message.send`. Every payload is a CloudEvents envelope with resource fields inside `data`; the operation space is stamped as `chatomspace` and selects the space's broadcast override (`space-override ?? configured`). An unknown space fails closed. See [Realtime broadcasting](/packages/core/broadcasting).
 
 ## Webhook event enum
 
@@ -356,7 +356,7 @@ See [Forum → Ranking](/packages/forum/#ranking--the-feed) for the scoring form
 
 ## See also
 
-- [Realtime broadcasting](/packages/broadcasting/) — how facts reach the UI in realtime.
+- [Realtime broadcasting](/packages/core/broadcasting) — how facts reach the UI in realtime.
 - [Webhooks & the outbox](/packages/webhooks/outbox-and-relay) — the reliable delivery channel and the relay/prune lifecycle.
 - [REST API reference](/reference/rest-api) — the HTTP surface that triggers these events.
 - [Drivers reference](/reference/drivers) — broadcast, storage, search, push and presence drivers.

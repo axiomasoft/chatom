@@ -24,7 +24,7 @@ A delivery moves through `pending`, `leased`, then `delivered`, `retryable`, `de
 
 ## Thin payloads and `GET /messages/{message}`
 
-Webhook payloads are thin server-to-server facts: they carry the envelope and the event's identifying fields, not the rich document or any viewer state. The optional realtime-only fields `content` and `partial` ([Broadcasting](/packages/broadcasting/#payload-budget-and-partial-delivery)) do not change webhook payloads. A receiver that needs the full message reads `GET /messages/{message}` (operation `chatom.messages.show`) with its own credentials and the same revision checks it uses for any other read.
+Webhook payloads are thin server-to-server facts: they carry the envelope and the event's identifying fields, not the rich document or any viewer state. The optional realtime-only fields `content` and `partial` ([Broadcasting](/packages/core/broadcasting#payload-budget-and-partial-delivery)) do not change webhook payloads. A receiver that needs the full message reads `GET /messages/{message}` (operation `chatom.messages.show`) with its own credentials and the same revision checks it uses for any other read.
 
 ## Receiver verification
 

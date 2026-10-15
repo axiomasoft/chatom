@@ -1,15 +1,13 @@
 {
     "name": "axiomasoft/chatom-full",
-    "description": "The chatom engine, attachments, webhooks, broadcasting and presence.",
+    "description": "The chatom engine, attachments and webhooks.",
     "type": "metapackage",
     "license": "MIT",
     "require": {
         "axiomasoft/chatom": "self.version",
         "axiomasoft/chatom-attachments": "self.version",
-        "axiomasoft/chatom-presence": "self.version",
         "php": "^8.4",
-        "axiomasoft/chatom-webhooks": "self.version",
-        "axiomasoft/chatom-broadcasting": "self.version"
+        "axiomasoft/chatom-webhooks": "self.version"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
@@ -23,13 +21,10 @@
                     "axiomasoft/chatom": "1.0.0-rc.1",
                     "axiomasoft/chatom-full": "1.0.0-rc.1",
                     "axiomasoft/chatom-attachments": "1.0.0-rc.1",
-                    "axiomasoft/chatom-presence": "1.0.0-rc.1",
-                    "axiomasoft/chatom-search": "1.0.0-rc.1",
                     "axiomasoft/chatom-forum": "1.0.0-rc.1",
                     "axiomasoft/chatom-poll": "1.0.0-rc.1",
                     "axiomasoft/chatom-voice-message": "1.0.0-rc.1",
                     "axiomasoft/chatom-webhooks": "1.0.0-rc.1",
-                    "axiomasoft/chatom-broadcasting": "1.0.0-rc.1",
                     "axiomasoft/chatom-testkit": "1.0.0-rc.1"
                 }
             }

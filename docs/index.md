@@ -36,7 +36,7 @@ features:
   - icon: ⚡
     title: Realtime broadcasting
     details: Message creation and every mutation — edits, deletes, reactions, membership and read state — broadcast after-commit and space-aware over a swappable BroadcastDriver.
-    link: /packages/broadcasting/
+    link: /packages/core/broadcasting
     linkText: Broadcasting guide
   - icon: 📡
     title: Webhooks and transactional outbox

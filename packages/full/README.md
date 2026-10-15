@@ -1,6 +1,6 @@
 # axiomasoft/chatom-full
 
-Metapackage that installs the chatom engine with attachments, webhooks, broadcasting and presence.
+Metapackage that installs the chatom engine with attachments and webhooks.
 
 ## Installation
 

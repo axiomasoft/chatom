@@ -10,7 +10,7 @@ use Chatom\Tests\Arch\Support\OwnersCatalogue;
  *
  *   php scripts/api-transition-map.php <target-map.json> [--baseline]
  *
- * Type rows come from the target map (actions of phases P1/P2 on a supported side). The rest is written here, each
+ * Type rows come from the target map (actions of phases P1/P2/P3 on a supported side). The rest is written here, each
  * line with its basis: change rows that alter behavior but no signature ("semantic"), member rows of kept types,
  * marker corrections and types added by later plan decisions, and the config/command rows of the platform section.
  * Hand-written type names are relative to the Chatom\ root (fqcn() prefixes them), so the repository's lexical
@@ -51,7 +51,9 @@ const EXTRA_TYPES = [
 /** Member changes of kept types: [type, member key, added|removed|changed, basis]. */
 const MEMBERS = [
     ['Actors\Data\ActorRef', 'constants.TYPE_PATTERN', 'added', 'D28 (P2.13 actor type grammar)'],
-    ['ChatomServiceProvider', 'constants.CONFIG_SECTIONS', 'changed', 'D28 (D15 Tenancy/Http sections)'],
+    ['ChatomServiceProvider', 'constants.CONFIG_SECTIONS', 'changed', 'D28 (D15 Tenancy/Http sections); P3.4 BroadcastingSection (D9)'],
+    ['Configuration\Data\RouteSettings', 'methods.__construct', 'changed', 'P3.4 (D8): endpoints = chatom.route.endpoints groups'],
+    ['Configuration\Data\RouteSettings', 'properties.endpoints', 'added', 'P3.4 (D8): chatom.route.endpoints'],
     ['Errors\Enums\ErrorCode', 'cases.RepairScanUnsupported', 'added', 'D28 (D7 bounded scan)'],
     ['Http\Concerns\ResolvesChatomHttp', 'methods.mayView', 'added', 'D28 (D7 uniform 404)'],
     ['Http\Concerns\ResolvesChatomHttp', 'methods.viewableChannelIds', 'added', 'D28 (D7 uniform 404)'],
@@ -79,8 +81,28 @@ const MEMBERS = [
 /** Platform (config/commands/routes/providers) changes: [package, key, added|removed|changed, basis]. */
 const PLATFORM = [
     ['core', 'command:chatom:relay', 'added', 'upgrade-map#config-cli: chatom:relay moves to core (D12)'],
+    ['broadcasting', 'config:chatom-broadcasting.max_payload_bytes', 'removed', 'upgrade-map#config-cli: chatom.broadcasting.max_payload_bytes (D9, P3.4)'],
+    ['core', 'config:chatom.broadcasting.max_payload_bytes', 'added', 'upgrade-map#config-cli (D9, P3.4)'],
+    ['broadcasting', 'composer', 'removed', 'upgrade-map#config-cli: axiomasoft/chatom-broadcasting retires into axiomasoft/chatom (P3.4, F20)'],
+    ['broadcasting', 'providers', 'removed', 'type-map#retired: BroadcastingServiceProvider (P3.4, F20)'],
+    ['broadcasting', 'publishTags', 'removed', 'identities#resources: chatom-broadcasting-config retired (D9, P3.4)'],
     ['core', 'config:chatom.http.space_selector', 'added', 'D15 (contracts#tenancy)'],
     ['core', 'config:chatom.modules', 'added', 'D8'],
+    ['core', 'config:chatom.route.endpoints', 'added', 'upgrade-map#config-cli: presence/typing/search routes by chatom.route.endpoints (D8, P3.4)'],
+    ['core', 'route:GET channels/{channel}/online', 'added', 'identities#routes: endpoint group presence (D8, P3.4)'],
+    ['core', 'route:GET channels/{channel}/search', 'added', 'identities#routes: endpoint group search (D8, P3.4)'],
+    ['core', 'route:POST channels/{channel}/typing/start', 'added', 'identities#routes: endpoint group typing (D8, P3.4)'],
+    ['core', 'route:POST channels/{channel}/typing/stop', 'added', 'identities#routes: endpoint group typing (D8, P3.4)'],
+    ['core', 'route:POST presence/heartbeat', 'added', 'identities#routes: endpoint group presence (D8, P3.4)'],
+    ['presence', 'composer', 'removed', 'upgrade-map#config-cli: axiomasoft/chatom-presence retires into axiomasoft/chatom (P3.4, F20)'],
+    ['presence', 'providers', 'removed', 'type-map#retired: PresenceServiceProvider (P3.4, F20)'],
+    ['presence', 'route:GET channels/{channel}/online', 'removed', 'moves to core, endpoint group presence (P3.4)'],
+    ['presence', 'route:POST channels/{channel}/typing/start', 'removed', 'moves to core, endpoint group typing (P3.4)'],
+    ['presence', 'route:POST channels/{channel}/typing/stop', 'removed', 'moves to core, endpoint group typing (P3.4)'],
+    ['presence', 'route:POST presence/heartbeat', 'removed', 'moves to core, endpoint group presence (P3.4)'],
+    ['search', 'composer', 'removed', 'upgrade-map#config-cli: axiomasoft/chatom-search retires into axiomasoft/chatom (P3.4, F20)'],
+    ['search', 'providers', 'removed', 'type-map#retired: SearchServiceProvider (P3.4, F20)'],
+    ['search', 'route:GET channels/{channel}/search', 'removed', 'moves to core, endpoint group search (P3.4)'],
     ['core', 'config:chatom.tenancy.context', 'added', 'D15 (contracts#tenancy)'],
     ['forum', 'config:chatom-forum.features', 'added', 'D9/D10'],
     ['forum', 'config:chatom-forum.models', 'added', 'D9/D10'],
@@ -149,7 +171,7 @@ $types = [];
 foreach ($map['types'] as $row) {
     $supported = in_array($row['marker'] ?? null, SUPPORTED, true) || in_array($row['target_marker'] ?? null, SUPPORTED, true);
 
-    if (! $supported || ! in_array($row['phase'] ?? null, ['P1', 'P2'], true) || in_array($row['action'], ['keep', 'relocate'], true)) {
+    if (! $supported || ! in_array($row['phase'] ?? null, ['P1', 'P2', 'P3'], true) || in_array($row['action'], ['keep', 'relocate'], true)) {
         continue;
     }
 
@@ -197,13 +219,27 @@ foreach ($types as &$row) {
 }
 unset($row);
 
-/** The value of one platform line as ApiTransitionMapTest reads it ("config:<key>" or "command:<name>"). */
+/** The value of one platform line as ApiTransitionMapTest reads it ("config:<key>", "command:<name>", "route:<method> <uri>" or a section name). */
 function platformValue(array $platform, string $key): ?string
 {
+    if (! str_contains($key, ':')) {
+        return array_key_exists($key, $platform) ? json_encode($platform[$key], JSON_THROW_ON_ERROR) : null;
+    }
+
     [$section, $name] = explode(':', $key, 2);
 
     if ($section === 'config') {
         return array_key_exists($name, $platform['config'] ?? []) ? json_encode($platform['config'][$name], JSON_THROW_ON_ERROR) : null;
+    }
+
+    if ($section === 'route') {
+        foreach ($platform['routes'] ?? [] as $route) {
+            if ($name === $route['method'].' '.$route['uri']) {
+                return $route['name'] ?? '';
+            }
+        }
+
+        return null;
     }
 
     foreach ($platform['commands'] ?? [] as $command) {
@@ -219,7 +255,7 @@ usort($types, static fn (array $a, array $b): int => [$a['baseline'] ?? $a['targ
 $fixture = [
     'schema' => 'chatom.api-transition-map/1',
     'baseline' => BASELINE,
-    'source' => ['target_map_sha256' => hash_file('sha256', $source), 'decisions' => ['D13', 'D15', 'D16', 'D22', 'D27', 'D28']],
+    'source' => ['target_map_sha256' => hash_file('sha256', $source), 'decisions' => ['D8', 'D9', 'D13', 'D15', 'D16', 'D22', 'D27', 'D28']],
     'types' => $types,
     'members' => array_map(static fn (array $m): array => ['type' => fqcn($m[0]), 'member' => $m[1], 'change' => $m[2], 'basis' => $m[3]], MEMBERS),
     'platform' => array_map(static fn (array $p): array => [

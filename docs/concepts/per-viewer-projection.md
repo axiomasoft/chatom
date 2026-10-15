@@ -173,4 +173,4 @@ The projection runs on the read paths that nest `viewer_state`:
 - [Channels & messages](/concepts/channels-and-messages) — the `MessageResource` that carries `viewer_state` and the `MessagePolicy` the capabilities mirror.
 - [Voice messages](/packages/voice-message/) — a render-only `storage:attachment` extension-node.
 - [Forum (Q&A)](/packages/forum/) — the forum's `vote` and `can_accept` additions to the overlay.
-- [Realtime broadcasting](/packages/broadcasting/#viewer-scoped-events) — the `viewer.read` and `viewer.extension_state` events that push overlay transitions to a viewer's other sessions.
+- [Realtime broadcasting](/packages/core/broadcasting#viewer-scoped-events) — the `viewer.read` and `viewer.extension_state` events that push overlay transitions to a viewer's other sessions.

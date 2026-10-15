@@ -5,9 +5,9 @@
          failOnWarning="true" failOnRisky="true" failOnEmptyTestSuite="true"
          beStrictAboutOutputDuringTests="true" cacheDirectory=".phpunit.cache">
     <testsuites>
-        <testsuite name="Feature"><directory>tests/Feature</directory></testsuite>
-        <testsuite name="Unit"><directory>tests/Unit</directory></testsuite>
-        <testsuite name="Contract"><directory>tests/Contract</directory></testsuite>
+        <testsuite name="Feature"><directory>tests/Feature</directory><directory>tests/Broadcasting/Feature</directory><directory>tests/Presence/Feature</directory><directory>tests/Search/Feature</directory><directory>tests/Endpoints</directory></testsuite>
+        <testsuite name="Unit"><directory>tests/Unit</directory><directory>tests/Broadcasting/Unit</directory><directory>tests/Presence/Unit</directory></testsuite>
+        <testsuite name="Contract"><directory>tests/Contract</directory><directory>tests/Broadcasting/Contract</directory><directory>tests/Presence/Contract</directory><directory>tests/Search/Contract</directory></testsuite>
     </testsuites>
     <source><include><directory>src</directory></include></source>
     <php>

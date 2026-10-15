@@ -36,12 +36,31 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   The forum adds Q&A topics, threaded answers, votes, accepted answers, moderation, subscriptions and read tracking.
 - **webhooks:** Standard Webhooks v1 signatures with `whsec_` keys and rotation grace, egress profiles with DNS
   pinning, redirect re-checks and private-network denial, a relay and redrive commands.
-- **broadcasting:** Laravel broadcasting driver with a payload budget (`chatom-broadcasting.max_payload_bytes`).
+- **broadcasting:** Laravel broadcasting driver with a payload budget (`chatom.broadcasting.max_payload_bytes`).
 - **testkit:** `PackageTestCase`, test actors, isolated spaces and contract tests for plugin authors.
 - **js:** `@axiomasoft/chatom` client and companion npm packages with unknown-event tolerance and gap recovery.
 
 ### Changed
 
+- **core, broadcasting, presence, search:** **Breaking (packaging):** `axiomasoft/chatom-broadcasting`,
+  `axiomasoft/chatom-presence` and `axiomasoft/chatom-search` are removed; their code lives in `axiomasoft/chatom`
+  (`Chatom\Broadcasting\*`, `Chatom\Presence\*`, `Chatom\Search\*`, namespaces and plugin ids unchanged).
+  `BroadcastingServiceProvider`, `PresenceServiceProvider` and `SearchServiceProvider` are retired: delete them from
+  `bootstrap/providers.php`; `ChatomServiceProvider` registers the echo and redis broadcast drivers, the cache and redis
+  presence stores and the database search driver itself, and the host still picks one by name in `chatom.drivers.*`.
+  `BroadcastingPlugin`, `PresencePlugin` and `SearchPlugin` moved to `Chatom\<Zone>\Internal\` and are no longer
+  public. The presence driver now defaults to `cache` and the search driver to `database` on every install (an
+  explicit `chatom.drivers.*` value still wins). `axiomasoft/chatom-full` no longer requires the three packages.
+- **core:** **Breaking (routes):** the presence heartbeat and online, typing and search routes (`chatom.presence.*`,
+  `chatom.typing.*`, `chatom.channels.search`; URIs and names unchanged) are no longer registered by installing a
+  package. List the groups you expose in the new `chatom.route.endpoints` (`presence`, `typing`, `search`; default
+  none) and rebuild `route:cache`. An unknown group is a configuration error.
+- **core:** **Breaking (config):** `config/chatom-broadcasting.php` and its publish tag `chatom-broadcasting-config` are
+  retired; the payload budget is `chatom.broadcasting.max_payload_bytes` (env `CHATOM_BROADCAST_MAX_PAYLOAD_BYTES`
+  unchanged). Clear a stale `config:cache` after upgrading. `illuminate/redis` is a `suggest` of the engine.
+- **core, js:** `Chatom\Http\Enums\EndpointGroup` and `RouteSettings::$endpoints` added; the generated TypeScript wire
+  types of the presence endpoints (`Online`, `PresenceHeartbeatInput`, `TypingStartInput`, `TypingStopInput`) are now
+  part of `@axiomasoft/chatom`. The composed OpenAPI components of these endpoints are named `core__*`.
 - **core:** **Breaking behavior:** a thread parent (`parent_id`) is accepted only when both the channel type and the
   space enable `threads`; otherwise the send fails with `422 message_rejected`, reason `threads_disabled`. A reply now
   stores `thread_root_id`, the top-level message of its thread; `chatom:repair PRJ-THREAD-ROOT` fills it for replies

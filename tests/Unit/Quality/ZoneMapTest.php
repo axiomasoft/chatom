@@ -96,11 +96,11 @@ function selectChanged(array $arguments): Process
 }
 
 it('scripts/test-changed.php prints the selection and the commands of a change, and runs nothing with --dry-run', function (): void {
-    $process = selectChanged(['--files=packages/presence/src/Anything.php', '--quick']);
+    $process = selectChanged(['--files=packages/webhooks/src/Anything.php', '--quick']);
 
     expect($process->getExitCode())->toBe(0)
-        ->and($process->getOutput())->toContain('presence')->toContain('integration')
-        ->and($process->getOutput())->toContain('scripts/t sqlite --group=zone:integration')
+        ->and($process->getOutput())->toContain('webhooks')->toContain('integration')
+        ->and($process->getOutput())->toContain('--group=zone:integration')
         ->and($process->getOutput())->not->toContain('zone:arch');
 });
 

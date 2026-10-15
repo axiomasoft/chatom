@@ -105,42 +105,12 @@
       "expect": "green"
     },
     {
-      "id": "cell-php84-l13-sqlite-broadcasting",
-      "baseline": "B-PKG-php-broadcasting",
-      "php": "8.4",
-      "laravel": "13.*",
-      "database": "sqlite",
-      "profile": "broadcasting",
-      "resolution_mode": "pairwise",
-      "expect": "green"
-    },
-    {
       "id": "cell-php84-l13-sqlite-attachments",
       "baseline": "B-PKG-php-attachments",
       "php": "8.4",
       "laravel": "13.*",
       "database": "sqlite",
       "profile": "attachments",
-      "resolution_mode": "pairwise",
-      "expect": "green"
-    },
-    {
-      "id": "cell-php84-l13-sqlite-presence",
-      "baseline": "B-PKG-php-presence",
-      "php": "8.4",
-      "laravel": "13.*",
-      "database": "sqlite",
-      "profile": "presence",
-      "resolution_mode": "pairwise",
-      "expect": "green"
-    },
-    {
-      "id": "cell-php84-l13-sqlite-search",
-      "baseline": "B-PKG-php-search",
-      "php": "8.4",
-      "laravel": "13.*",
-      "database": "sqlite",
-      "profile": "search",
       "resolution_mode": "pairwise",
       "expect": "green"
     },

@@ -32,7 +32,7 @@ it('maps attachments to disabled, enabled, or misconfigured from compiled inputs
 
     $enabled = CapabilityCompiler::forSpace(
         spaceId: 'e',
-        space: (new Space)->id('e')->feature('attachments', true),
+        space: (new Space)->id('e')->aliasOf('default')->feature('attachments', true),
         nodes: $nodes,
         config: capabilityMatrixConfig(),
         definitions: app(RuntimeDefinitions::class)->plugins->capabilities,

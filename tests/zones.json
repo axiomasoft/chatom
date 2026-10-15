@@ -50,18 +50,6 @@
                 "testkit"
             ]
         },
-        "broadcasting": {
-            "src": [
-                "packages/broadcasting"
-            ],
-            "tests": [
-                "packages/broadcasting/tests"
-            ],
-            "uses": [
-                "core",
-                "testkit"
-            ]
-        },
         "forum": {
             "src": [
                 "packages/forum"
@@ -81,30 +69,6 @@
             ],
             "tests": [
                 "packages/poll/tests"
-            ],
-            "uses": [
-                "core",
-                "testkit"
-            ]
-        },
-        "presence": {
-            "src": [
-                "packages/presence"
-            ],
-            "tests": [
-                "packages/presence/tests"
-            ],
-            "uses": [
-                "core",
-                "testkit"
-            ]
-        },
-        "search": {
-            "src": [
-                "packages/search"
-            ],
-            "tests": [
-                "packages/search/tests"
             ],
             "uses": [
                 "core",
@@ -171,11 +135,8 @@
                 "core",
                 "testkit",
                 "attachments",
-                "broadcasting",
                 "forum",
                 "poll",
-                "presence",
-                "search",
                 "voice-message",
                 "webhooks"
             ]
@@ -203,11 +164,8 @@
                 "core",
                 "testkit",
                 "attachments",
-                "broadcasting",
                 "forum",
                 "poll",
-                "presence",
-                "search",
                 "voice-message",
                 "webhooks"
             ]
@@ -221,8 +179,7 @@
                 "core",
                 "testkit",
                 "forum",
-                "webhooks",
-                "search"
+                "webhooks"
             ]
         },
         "bench": {
@@ -272,7 +229,6 @@
             "uses": [
                 "core",
                 "testkit",
-                "broadcasting",
                 "webhooks"
             ],
             "tail": true,
@@ -287,8 +243,7 @@
                 "core",
                 "testkit",
                 "forum",
-                "poll",
-                "search"
+                "poll"
             ],
             "tail": true
         },
@@ -343,11 +298,8 @@
                 "core",
                 "testkit",
                 "attachments",
-                "broadcasting",
                 "forum",
                 "poll",
-                "presence",
-                "search",
                 "voice-message",
                 "webhooks"
             ],
@@ -373,11 +325,8 @@
         "packages/core/tests",
         "packages/testkit/tests",
         "packages/attachments/tests",
-        "packages/broadcasting/tests",
         "packages/forum/tests",
         "packages/poll/tests",
-        "packages/presence/tests",
-        "packages/search/tests",
         "packages/voice-message/tests",
         "packages/webhooks/tests"
     ],

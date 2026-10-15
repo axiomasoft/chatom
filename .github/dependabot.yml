@@ -21,16 +21,6 @@ updates:
           - minor
           - patch
   - package-ecosystem: composer
-    directory: /packages/broadcasting
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-    groups:
-      minor-and-patch:
-        update-types:
-          - minor
-          - patch
-  - package-ecosystem: composer
     directory: /packages/core
     schedule:
       interval: weekly
@@ -62,26 +52,6 @@ updates:
           - patch
   - package-ecosystem: composer
     directory: /packages/poll
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-    groups:
-      minor-and-patch:
-        update-types:
-          - minor
-          - patch
-  - package-ecosystem: composer
-    directory: /packages/presence
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-    groups:
-      minor-and-patch:
-        update-types:
-          - minor
-          - patch
-  - package-ecosystem: composer
-    directory: /packages/search
     schedule:
       interval: weekly
     open-pull-requests-limit: 5

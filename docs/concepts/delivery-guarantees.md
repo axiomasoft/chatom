@@ -5,7 +5,7 @@ description: What chatom guarantees for stored data, for webhooks and for realti
 
 # Delivery guarantees
 
-<!-- source: packages/core/src/Operations/Internal/Pipeline/OperationRunner.php, packages/core/src/Outbox/Internal/OutboxRelay.php, packages/core/src/Outbox/OutboxWriter.php, packages/broadcasting/src/Internal/Services/RealtimePublisher.php, packages/broadcasting/config/chatom-broadcasting.php -->
+<!-- source: packages/core/src/Operations/Internal/Pipeline/OperationRunner.php, packages/core/src/Outbox/Internal/OutboxRelay.php, packages/core/src/Outbox/OutboxWriter.php, packages/core/src/Broadcasting/Internal/Services/RealtimePublisher.php, packages/core/config/chatom.php -->
 
 chatom gives different guarantees to different consumers of a write. Knowing which one you rely on tells you what to build around it.
 
@@ -27,13 +27,13 @@ The result is **at-least-once** delivery. A receiver can see the same event more
 
 ## Realtime: best effort
 
-`axiomasoft/chatom-broadcasting` publishes in the after-commit phase. The write is already durable at that point, so a publish that fails — a broker outage, a worker that stops before the job runs — does not undo it and is not replayed by chatom. A client can therefore miss an event. This is a design choice: the database is the source of truth and the broadcast is a hint.
+The broadcasting adapter in `axiomasoft/chatom` publishes in the after-commit phase. The write is already durable at that point, so a publish that fails — a broker outage, a worker that stops before the job runs — does not undo it and is not replayed by chatom. A client can therefore miss an event. This is a design choice: the database is the source of truth and the broadcast is a hint.
 
 To make a miss harmless, clients keep a position per channel and treat a gap as a signal to refetch. The SDK marks a channel as gapped when it receives a position that skips ahead, and `GET /channels/{channel}/recovery` returns a bounded authoritative snapshot to replace the local state with. See [Retry and reconnect](/guides/retry-and-reconnect).
 
 ### Partial payloads
 
-Hosted brokers reject large frames, so the publisher measures every envelope against `chatom-broadcasting.max_payload_bytes` (default `8192`). When a `message.created` or `message.updated` envelope is too large, it drops the optional `content`, then `body`, and sets `partial: true`. Identifying fields are never dropped. A client that sees `partial: true`, or no document, completes the message with one read of `GET /messages/{message}`. Details: [Broadcasting](/packages/broadcasting/#payload-budget-and-partial-delivery).
+Hosted brokers reject large frames, so the publisher measures every envelope against `chatom.broadcasting.max_payload_bytes` (default `8192`). When a `message.created` or `message.updated` envelope is too large, it drops the optional `content`, then `body`, and sets `partial: true`. Identifying fields are never dropped. A client that sees `partial: true`, or no document, completes the message with one read of `GET /messages/{message}`. Details: [Broadcasting](/packages/core/broadcasting#payload-budget-and-partial-delivery).
 
 ## Silent messages
 

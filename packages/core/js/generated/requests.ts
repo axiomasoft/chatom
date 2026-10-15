@@ -159,6 +159,10 @@ export interface PinsStoreInput {
   space?: string | null;
 }
 
+export interface PresenceHeartbeatInput {
+  space?: string;
+}
+
 export interface ReactionInput {
   emoji: string;
   space?: string | null;
@@ -185,6 +189,14 @@ export interface SendMessageInput {
   silent?: boolean;
   space?: string | null;
   type?: "regular" | "system" | "ephemeral" | "error" | "deleted";
+}
+
+export interface TypingStartInput {
+  space?: string;
+}
+
+export interface TypingStopInput {
+  space?: string;
 }
 
 export interface UpdateChannelInput {

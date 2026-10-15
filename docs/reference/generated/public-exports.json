@@ -14,11 +14,6 @@
             "source": "packages/attachments/composer.json"
         },
         {
-            "name": "axiomasoft/chatom-broadcasting",
-            "provider": "Chatom\\Broadcasting\\BroadcastingServiceProvider",
-            "source": "packages/broadcasting/composer.json"
-        },
-        {
             "name": "axiomasoft/chatom-forum",
             "provider": "Chatom\\Forum\\ForumServiceProvider",
             "source": "packages/forum/composer.json"
@@ -32,16 +27,6 @@
             "name": "axiomasoft/chatom-poll",
             "provider": "Chatom\\Poll\\PollServiceProvider",
             "source": "packages/poll/composer.json"
-        },
-        {
-            "name": "axiomasoft/chatom-presence",
-            "provider": "Chatom\\Presence\\PresenceServiceProvider",
-            "source": "packages/presence/composer.json"
-        },
-        {
-            "name": "axiomasoft/chatom-search",
-            "provider": "Chatom\\Search\\SearchServiceProvider",
-            "source": "packages/search/composer.json"
         },
         {
             "name": "axiomasoft/chatom-voice-message",

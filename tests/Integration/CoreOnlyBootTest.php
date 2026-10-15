@@ -14,6 +14,13 @@ class CoreOnlyBootTest extends TestCase
         return [ChatomServiceProvider::class];
     }
 
+    protected function defineEnvironment($app): void
+    {
+        parent::defineEnvironment($app);
+        // The base harness exposes every optional endpoint group; the engine alone lists none.
+        $app['config']->set('chatom.route.endpoints', []);
+    }
+
     public function test_engine_boots_without_companion_routes_or_real_drivers(): void
     {
         $uris = collect($this->app->make('router')->getRoutes())

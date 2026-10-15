@@ -1,15 +1,6 @@
 {
     "components": {
         "parameters": {
-            "chatom.search__Limit": {
-                "in": "query",
-                "name": "limit",
-                "schema": {
-                    "maximum": 100,
-                    "minimum": 1,
-                    "type": "integer"
-                }
-            },
             "core__Cursor": {
                 "description": "Opaque HMAC-bound seek token. Not a recovery checkpoint.",
                 "in": "query",
@@ -75,47 +66,6 @@
                     }
                 },
                 "description": "RFC 9457 problem"
-            },
-            "chatom.presence__Error": {
-                "content": {
-                    "application/problem+json": {
-                        "schema": {
-                            "$ref": "urn:chatom:schema:core:json-schema/problem"
-                        }
-                    }
-                },
-                "description": "RFC 9457 problem"
-            },
-            "chatom.search__Error": {
-                "content": {
-                    "application/problem+json": {
-                        "schema": {
-                            "$ref": "urn:chatom:schema:core:json-schema/problem"
-                        }
-                    }
-                },
-                "description": "RFC 9457 problem"
-            },
-            "chatom.search__MessagePage": {
-                "content": {
-                    "application/json": {
-                        "schema": {
-                            "properties": {
-                                "data": {
-                                    "items": {
-                                        "$ref": "urn:chatom:schema:core:json-schema/message"
-                                    },
-                                    "type": "array"
-                                }
-                            },
-                            "required": [
-                                "data"
-                            ],
-                            "type": "object"
-                        }
-                    }
-                },
-                "description": "message page"
             },
             "core__Channel": {
                 "content": {
@@ -1538,62 +1488,6 @@
                 "type": "object",
                 "x-typescript-name": "PollOption"
             },
-            "chatom.presence__online": {
-                "$id": "urn:chatom:schema:presence:json-schema/online",
-                "$schema": "https://json-schema.org/draft/2020-12/schema",
-                "properties": {
-                    "channel_id": {
-                        "type": "string"
-                    },
-                    "online": {
-                        "items": {
-                            "$ref": "urn:chatom:schema:core:json-schema/actor-ref"
-                        },
-                        "type": "array"
-                    }
-                },
-                "required": [
-                    "channel_id",
-                    "online"
-                ],
-                "type": "object"
-            },
-            "chatom.presence__requests__presence-heartbeat": {
-                "$id": "urn:chatom:schema:presence:json-schema/requests/presence-heartbeat",
-                "$schema": "https://json-schema.org/draft/2020-12/schema",
-                "additionalProperties": false,
-                "properties": {
-                    "space": {
-                        "type": "string"
-                    }
-                },
-                "required": [],
-                "type": "object"
-            },
-            "chatom.presence__requests__typing-start": {
-                "$id": "urn:chatom:schema:presence:json-schema/requests/typing-start",
-                "$schema": "https://json-schema.org/draft/2020-12/schema",
-                "additionalProperties": false,
-                "properties": {
-                    "space": {
-                        "type": "string"
-                    }
-                },
-                "required": [],
-                "type": "object"
-            },
-            "chatom.presence__requests__typing-stop": {
-                "$id": "urn:chatom:schema:presence:json-schema/requests/typing-stop",
-                "$schema": "https://json-schema.org/draft/2020-12/schema",
-                "additionalProperties": false,
-                "properties": {
-                    "space": {
-                        "type": "string"
-                    }
-                },
-                "required": [],
-                "type": "object"
-            },
             "chatom.voice-message__error-code": {
                 "$id": "urn:chatom:schema:voice-message:json-schema/error-code",
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -2467,6 +2361,26 @@
                 ],
                 "type": "object",
                 "x-typescript-name": "MessageDocument"
+            },
+            "core__online": {
+                "$id": "urn:chatom:schema:core:json-schema/online",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                    "channel_id": {
+                        "type": "string"
+                    },
+                    "online": {
+                        "items": {
+                            "$ref": "urn:chatom:schema:core:json-schema/actor-ref"
+                        },
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "channel_id",
+                    "online"
+                ],
+                "type": "object"
             },
             "core__online-state": {
                 "$id": "urn:chatom:schema:core:json-schema/online-state",
@@ -3673,6 +3587,18 @@
                 "required": [],
                 "type": "object"
             },
+            "core__requests__presence-heartbeat": {
+                "$id": "urn:chatom:schema:core:json-schema/requests/presence-heartbeat",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {
+                    "space": {
+                        "type": "string"
+                    }
+                },
+                "required": [],
+                "type": "object"
+            },
             "core__requests__reactions-destroy": {
                 "$id": "urn:chatom:schema:core:json-schema/requests/reactions-destroy",
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -3731,6 +3657,30 @@
                             "string",
                             "null"
                         ]
+                    }
+                },
+                "required": [],
+                "type": "object"
+            },
+            "core__requests__typing-start": {
+                "$id": "urn:chatom:schema:core:json-schema/requests/typing-start",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {
+                    "space": {
+                        "type": "string"
+                    }
+                },
+                "required": [],
+                "type": "object"
+            },
+            "core__requests__typing-stop": {
+                "$id": "urn:chatom:schema:core:json-schema/requests/typing-stop",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {
+                    "space": {
+                        "type": "string"
                     }
                 },
                 "required": [],
@@ -4528,47 +4478,47 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "urn:chatom:schema:presence:json-schema/online"
+                                    "$ref": "urn:chatom:schema:core:json-schema/online"
                                 }
                             }
                         },
                         "description": "Online actors"
                     },
                     "401": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "403": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "404": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "405": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "409": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "412": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "413": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "422": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "429": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "500": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "501": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "503": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     }
                 }
             },
@@ -4794,48 +4744,48 @@
                 "operationId": "chatom.channels.search",
                 "parameters": [
                     {
-                        "$ref": "#/components/parameters/chatom.search__Limit"
+                        "$ref": "#/components/parameters/core__Limit"
                     }
                 ],
                 "responses": {
                     "200": {
-                        "$ref": "#/components/responses/chatom.search__MessagePage"
+                        "$ref": "#/components/responses/core__MessagePage"
                     },
                     "401": {
-                        "$ref": "#/components/responses/chatom.search__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "403": {
-                        "$ref": "#/components/responses/chatom.search__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "404": {
-                        "$ref": "#/components/responses/chatom.search__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "405": {
-                        "$ref": "#/components/responses/chatom.search__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "409": {
-                        "$ref": "#/components/responses/chatom.search__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "412": {
-                        "$ref": "#/components/responses/chatom.search__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "413": {
-                        "$ref": "#/components/responses/chatom.search__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "422": {
-                        "$ref": "#/components/responses/chatom.search__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "429": {
-                        "$ref": "#/components/responses/chatom.search__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "500": {
-                        "$ref": "#/components/responses/chatom.search__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "501": {
-                        "$ref": "#/components/responses/chatom.search__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "503": {
-                        "$ref": "#/components/responses/chatom.search__Error"
+                        "$ref": "#/components/responses/core__Error"
                     }
                 }
             },
@@ -4868,40 +4818,40 @@
                         "description": "Started"
                     },
                     "401": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "403": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "404": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "405": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "409": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "412": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "413": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "422": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "429": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "500": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "501": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "503": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     }
                 }
             }
@@ -4924,40 +4874,40 @@
                         "description": "Stopped"
                     },
                     "401": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "403": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "404": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "405": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "409": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "412": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "413": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "422": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "429": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "500": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "501": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "503": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     }
                 }
             }
@@ -6964,40 +6914,40 @@
                         "description": "Recorded"
                     },
                     "401": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "403": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "404": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "405": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "409": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "412": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "413": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "422": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "429": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "500": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "501": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     },
                     "503": {
-                        "$ref": "#/components/responses/chatom.presence__Error"
+                        "$ref": "#/components/responses/core__Error"
                     }
                 }
             }

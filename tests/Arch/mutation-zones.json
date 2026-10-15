@@ -231,71 +231,6 @@
             "zone": "general"
         },
         {
-            "path": "packages/broadcasting/src/BroadcastingPlugin.php",
-            "package": "broadcasting",
-            "zone": "general"
-        },
-        {
-            "path": "packages/broadcasting/src/BroadcastingServiceProvider.php",
-            "package": "broadcasting",
-            "zone": "general"
-        },
-        {
-            "path": "packages/broadcasting/src/Internal/Drivers/EchoDriverFactory.php",
-            "package": "broadcasting",
-            "zone": "general"
-        },
-        {
-            "path": "packages/broadcasting/src/Internal/Drivers/LaravelEchoBroadcastDriver.php",
-            "package": "broadcasting",
-            "zone": "general"
-        },
-        {
-            "path": "packages/broadcasting/src/Internal/Drivers/RedisBroadcastDriver.php",
-            "package": "broadcasting",
-            "zone": "general"
-        },
-        {
-            "path": "packages/broadcasting/src/Internal/Drivers/RedisDriverFactory.php",
-            "package": "broadcasting",
-            "zone": "general"
-        },
-        {
-            "path": "packages/broadcasting/src/Internal/Pipeline/PublishMessageCreated.php",
-            "package": "broadcasting",
-            "zone": "general"
-        },
-        {
-            "path": "packages/broadcasting/src/Internal/Pipeline/PublishMutation.php",
-            "package": "broadcasting",
-            "zone": "general"
-        },
-        {
-            "path": "packages/broadcasting/src/Internal/Sections/BroadcastingSection.php",
-            "package": "broadcasting",
-            "zone": "general"
-        },
-        {
-            "path": "packages/broadcasting/src/Internal/Services/PayloadBudget.php",
-            "package": "broadcasting",
-            "zone": "general"
-        },
-        {
-            "path": "packages/broadcasting/src/Internal/Services/RealtimeOutboxFanout.php",
-            "package": "broadcasting",
-            "zone": "general"
-        },
-        {
-            "path": "packages/broadcasting/src/Internal/Services/RealtimePublisher.php",
-            "package": "broadcasting",
-            "zone": "general"
-        },
-        {
-            "path": "packages/broadcasting/src/Internal/Settings/BroadcastingSettings.php",
-            "package": "broadcasting",
-            "zone": "general"
-        },
-        {
             "path": "packages/core/src/Actors/Contracts/Actor.php",
             "package": "core",
             "zone": "general",
@@ -540,6 +475,66 @@
             "path": "packages/core/src/Authorization/Policies/ChannelPolicy.php",
             "package": "core",
             "zone": "security"
+        },
+        {
+            "path": "packages/core/src/Broadcasting/Internal/BroadcastingPlugin.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Broadcasting/Internal/Drivers/EchoDriverFactory.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Broadcasting/Internal/Drivers/LaravelEchoBroadcastDriver.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Broadcasting/Internal/Drivers/RedisBroadcastDriver.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Broadcasting/Internal/Drivers/RedisDriverFactory.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Broadcasting/Internal/Pipeline/PublishMessageCreated.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Broadcasting/Internal/Pipeline/PublishMutation.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Broadcasting/Internal/Sections/BroadcastingSection.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Broadcasting/Internal/Services/PayloadBudget.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Broadcasting/Internal/Services/RealtimeOutboxFanout.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Broadcasting/Internal/Services/RealtimePublisher.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Broadcasting/Internal/Settings/BroadcastingSettings.php",
+            "package": "core",
+            "zone": "general"
         },
         {
             "path": "packages/core/src/Capabilities/Contracts/Capabilities.php",
@@ -1624,6 +1619,11 @@
         },
         {
             "path": "packages/core/src/Http/Concerns/ResolvesChatomHttp.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Http/Enums/EndpointGroup.php",
             "package": "core",
             "zone": "general"
         },
@@ -2872,17 +2872,17 @@
             "sha256": "473357ab6a57063c43672bf164a1adb1962df17a1944c9533c84b924984172a7"
         },
         {
+            "path": "packages/core/src/Outbox/Internal/Console/RelayCommand.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
             "path": "packages/core/src/Outbox/Internal/Data/OutboundIntent.php",
             "package": "core",
             "zone": "consistency"
         },
         {
             "path": "packages/core/src/Outbox/Internal/Models/OutboxMessage.php",
-            "package": "core",
-            "zone": "consistency"
-        },
-        {
-            "path": "packages/core/src/Outbox/Internal/Console/RelayCommand.php",
             "package": "core",
             "zone": "consistency"
         },
@@ -3097,6 +3097,46 @@
             "path": "packages/core/src/Plugins/Plugins.php",
             "package": "core",
             "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Presence/Internal/Drivers/CacheDriverFactory.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Presence/Internal/Drivers/CachePresenceStore.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Presence/Internal/Drivers/RedisDriverFactory.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Presence/Internal/Drivers/RedisPresenceStore.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Presence/Internal/Http/Controllers/PresenceController.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Presence/Internal/Http/Controllers/TypingController.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Presence/Internal/Http/Requests/PresenceWriteRequest.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Presence/Internal/PresencePlugin.php",
+            "package": "core",
+            "zone": "general"
         },
         {
             "path": "packages/core/src/Reactions/Contracts/Reactions.php",
@@ -3865,6 +3905,31 @@
             "path": "packages/core/src/Schema/SpaceSchema.php",
             "package": "core",
             "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Search/Internal/Drivers/DatabaseDriverFactory.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Search/Internal/Drivers/DatabaseSearchDriver.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Search/Internal/Http/Controllers/SearchController.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Search/Internal/SearchPlugin.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Search/Internal/Services/SearchService.php",
+            "package": "core",
+            "zone": "general"
         },
         {
             "path": "packages/core/src/Spaces/ChatSpaceProvider.php",
@@ -5146,81 +5211,6 @@
         {
             "path": "packages/poll/src/PollServiceProvider.php",
             "package": "poll",
-            "zone": "general"
-        },
-        {
-            "path": "packages/presence/src/Internal/Drivers/CacheDriverFactory.php",
-            "package": "presence",
-            "zone": "general"
-        },
-        {
-            "path": "packages/presence/src/Internal/Drivers/CachePresenceStore.php",
-            "package": "presence",
-            "zone": "general"
-        },
-        {
-            "path": "packages/presence/src/Internal/Drivers/RedisDriverFactory.php",
-            "package": "presence",
-            "zone": "general"
-        },
-        {
-            "path": "packages/presence/src/Internal/Drivers/RedisPresenceStore.php",
-            "package": "presence",
-            "zone": "general"
-        },
-        {
-            "path": "packages/presence/src/Internal/Http/Controllers/PresenceController.php",
-            "package": "presence",
-            "zone": "general"
-        },
-        {
-            "path": "packages/presence/src/Internal/Http/Controllers/TypingController.php",
-            "package": "presence",
-            "zone": "general"
-        },
-        {
-            "path": "packages/presence/src/Internal/Http/Requests/PresenceWriteRequest.php",
-            "package": "presence",
-            "zone": "general"
-        },
-        {
-            "path": "packages/presence/src/PresencePlugin.php",
-            "package": "presence",
-            "zone": "general"
-        },
-        {
-            "path": "packages/presence/src/PresenceServiceProvider.php",
-            "package": "presence",
-            "zone": "general"
-        },
-        {
-            "path": "packages/search/src/Internal/Drivers/DatabaseDriverFactory.php",
-            "package": "search",
-            "zone": "general"
-        },
-        {
-            "path": "packages/search/src/Internal/Drivers/DatabaseSearchDriver.php",
-            "package": "search",
-            "zone": "general"
-        },
-        {
-            "path": "packages/search/src/Internal/Http/Controllers/SearchController.php",
-            "package": "search",
-            "zone": "general"
-        },
-        {
-            "path": "packages/search/src/Internal/Services/SearchService.php",
-            "package": "search",
-            "zone": "general"
-        },
-        {
-            "path": "packages/search/src/SearchPlugin.php",
-            "package": "search",
-            "zone": "general"
-        },
-        {
-            "path": "packages/search/src/SearchServiceProvider.php",
-            "package": "search",
             "zone": "general"
         },
         {

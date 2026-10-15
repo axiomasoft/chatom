@@ -76,13 +76,10 @@ first.
 
 | Package | Contents |
 |---|---|
-| [`axiomasoft/chatom`](packages/core) | The engine: channels, members, messages, REST API, pipelines, outbox, spaces, diagnostics |
-| [`axiomasoft/chatom-full`](packages/full) | Metapackage: the engine with attachments, webhooks, broadcasting and presence |
+| [`axiomasoft/chatom`](packages/core) | The engine: channels, members, messages, REST API, pipelines, outbox, spaces, diagnostics, and the realtime broadcasting, presence and search adapters |
+| [`axiomasoft/chatom-full`](packages/full) | Metapackage: the engine with attachments and webhooks |
 | [`axiomasoft/chatom-attachments`](packages/attachments) | File uploads behind a storage driver |
-| [`axiomasoft/chatom-broadcasting`](packages/broadcasting) | Realtime events after commit |
 | [`axiomasoft/chatom-webhooks`](packages/webhooks) | Signed outgoing webhooks from the outbox |
-| [`axiomasoft/chatom-presence`](packages/presence) | Typing, online presence and read receipts |
-| [`axiomasoft/chatom-search`](packages/search) | Message search |
 | [`axiomasoft/chatom-forum`](packages/forum) | Forum topics, answers, voting and moderation |
 | [`axiomasoft/chatom-poll`](packages/poll) | Polls as message nodes |
 | [`axiomasoft/chatom-voice-message`](packages/voice-message) | Voice messages |

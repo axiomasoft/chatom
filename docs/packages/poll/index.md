@@ -180,7 +180,7 @@ After the ballot write, `PollHandler` recomputes the aggregate `{ tallies, total
 `chatom.extension.updated` carries the shared tally at envelope `data.data`. Its `data.actor` is an `ActorRef`; envelope `chatomactor` and `data.idempotency_key` let the optimistic actor recognize its own echo. See [Event wire contract](/reference/events-wire). It **never** carries a per-viewer `voted` bit: that projection is viewer-specific and rides the REST response and the read-path overlay, never a channel-wide fan-out.
 :::
 
-Additionally, a viewer-scoped `chatom.viewer.extension_state` is fanned to the **actor's own** private user channel carrying the actor's own projected state for this instance (`voted`/`option_ids`), so the actor's **other** sessions reconcile their own bit without a refetch. See [Realtime broadcasting](/packages/broadcasting/#viewer-scoped-events).
+Additionally, a viewer-scoped `chatom.viewer.extension_state` is fanned to the **actor's own** private user channel carrying the actor's own projected state for this instance (`voted`/`option_ids`), so the actor's **other** sessions reconcile their own bit without a refetch. See [Realtime broadcasting](/packages/core/broadcasting#viewer-scoped-events).
 
 ## Per-viewer projection
 
@@ -244,7 +244,7 @@ This slice ships the vote round-trip and the live tally. Deliberately **out of s
 - [Per-viewer projection](/concepts/per-viewer-projection) — the `viewer_state.poll.<instanceId>` overlay and the extension framework `chatom.poll` plugs into (the stateful, `interactive`, `storage:child_table` end of the axis).
 - [Voice messages](/packages/voice-message/) — the render-only `storage:attachment` extension-node at the other end of the same axis.
 - [Members, roles & grants](/concepts/members-and-grants) — the `InteractWithExtension` grant a vote is gated on.
-- [Realtime broadcasting](/packages/broadcasting/#viewer-scoped-events) — `extension.updated` (shared tally) and the viewer-scoped `viewer.extension_state` (the actor's own `voted` bit).
+- [Realtime broadcasting](/packages/core/broadcasting#viewer-scoped-events) — `extension.updated` (shared tally) and the viewer-scoped `viewer.extension_state` (the actor's own `voted` bit).
 
 ## Query to index
 

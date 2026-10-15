@@ -31,11 +31,8 @@
         <include>
             <directory>packages/core/src</directory>
             <directory>packages/attachments/src</directory>
-            <directory>packages/broadcasting/src</directory>
             <directory>packages/forum/src</directory>
             <directory>packages/poll/src</directory>
-            <directory>packages/presence/src</directory>
-            <directory>packages/search/src</directory>
             <directory>packages/testkit/src</directory>
             <directory>packages/voice-message/src</directory>
             <directory>packages/webhooks/src</directory>

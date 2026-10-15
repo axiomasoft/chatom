@@ -242,8 +242,6 @@ jobs:
           - cell-php84-l13-sqlite-batteries
           - cell-php84-l13-sqlite-delivery
           - cell-php84-l13-sqlite-attachments
-          - cell-php84-l13-sqlite-presence
-          - cell-php84-l13-sqlite-search
           - cell-php84-l13-sqlite-forum-poll
     steps:
       - name: Checkout
@@ -592,7 +590,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [attachments, broadcasting, core, forum, poll, presence, search, testkit, voice-message, webhooks]
+        package: [attachments, core, forum, poll, testkit, voice-message, webhooks]
     steps:
       - uses: actions/checkout@v7
         with:

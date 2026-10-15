@@ -20,6 +20,14 @@
             "parent": "Illuminate\\Database\\Eloquent\\Model"
         },
         {
+            "path": "chatom.broadcasting.max_payload_bytes",
+            "type": "int",
+            "default": 8192,
+            "doc": "Largest serialized realtime envelope in bytes; message.created and message.updated drop content, then body, and set partial when they exceed it.",
+            "min": 1024,
+            "max": 1048576
+        },
+        {
             "path": "chatom.channel_types",
             "type": "map",
             "default": [],
@@ -214,6 +222,17 @@
             "doc": "Seconds a typing indicator lives before it expires.",
             "min": 1,
             "max": 600
+        },
+        {
+            "path": "chatom.route.endpoints",
+            "type": "list<string>",
+            "default": [],
+            "doc": "Optional HTTP endpoint groups to expose: presence, typing, search. Their routes load only when listed. Rebuild route:cache after a change.",
+            "allowed": [
+                "presence",
+                "typing",
+                "search"
+            ]
         },
         {
             "path": "chatom.route.middleware",

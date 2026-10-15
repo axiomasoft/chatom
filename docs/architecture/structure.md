@@ -12,19 +12,16 @@ The monorepo contains ten PHP source packages and one Composer metapackage. Its 
 
 | Directory | Composer package | PSR-4 root | Chatom requirements |
 | --- | --- | --- | --- |
-| `packages/core` | `axiomasoft/chatom` | `Chatom\` | — |
+| `packages/core` | `axiomasoft/chatom` | `Chatom\` (the broadcasting, presence and search adapters live in `src/Broadcasting`, `src/Presence`, `src/Search`) | — |
 | `packages/attachments` | `axiomasoft/chatom-attachments` | `Chatom\Attachments\` | `axiomasoft/chatom` |
 | `packages/webhooks` | `axiomasoft/chatom-webhooks` | `Chatom\Webhooks\` | `axiomasoft/chatom` |
-| `packages/broadcasting` | `axiomasoft/chatom-broadcasting` | `Chatom\Broadcasting\` | `axiomasoft/chatom` |
-| `packages/presence` | `axiomasoft/chatom-presence` | `Chatom\Presence\` | `axiomasoft/chatom` |
-| `packages/search` | `axiomasoft/chatom-search` | `Chatom\Search\` | `axiomasoft/chatom` |
 | `packages/forum` | `axiomasoft/chatom-forum` | `Chatom\Forum\` | `axiomasoft/chatom`, `axiomasoft/chatom-attachments` |
 | `packages/poll` | `axiomasoft/chatom-poll` | `Chatom\Poll\` | `axiomasoft/chatom` |
 | `packages/voice-message` | `axiomasoft/chatom-voice-message` | `Chatom\VoiceMessage\` | `axiomasoft/chatom`, `axiomasoft/chatom-attachments` |
 | `packages/testkit` | `axiomasoft/chatom-testkit` | `Chatom\Testkit\` | `axiomasoft/chatom` |
-| `packages/full` | `axiomasoft/chatom-full` | `—` | `axiomasoft/chatom`, `axiomasoft/chatom-attachments`, `axiomasoft/chatom-presence`, `axiomasoft/chatom-webhooks`, `axiomasoft/chatom-broadcasting` |
+| `packages/full` | `axiomasoft/chatom-full` | `—` | `axiomasoft/chatom`, `axiomasoft/chatom-attachments`, `axiomasoft/chatom-webhooks` |
 
-`axiomasoft/chatom` is the engine. `axiomasoft/chatom-full` has type `metapackage`, no source or autoloader, and installs core, attachments, webhooks, broadcasting and presence. Search, forum, poll, voice-message and testkit are separate installs. The engine requires no companion package. Its other runtime requirements are PHP extensions, Laravel, Illuminate components, Carbon, Ramsey UUID and Symfony HttpFoundation, as declared in its manifest.
+`axiomasoft/chatom` is the engine. `axiomasoft/chatom-full` has type `metapackage`, no source or autoloader, and installs core, attachments and webhooks. Broadcasting, presence and search are part of the engine package; forum, poll, voice-message and testkit are separate installs. The engine requires no companion package. Its other runtime requirements are PHP extensions, Laravel, Illuminate components, Carbon, Ramsey UUID and Symfony HttpFoundation, as declared in its manifest.
 
 ## Dependency graph
 
@@ -32,11 +29,8 @@ The monorepo contains ten PHP source packages and one Composer metapackage. Its 
 chatom-full
 ├── chatom
 ├── chatom-attachments  → chatom
-├── chatom-webhooks     → chatom
-├── chatom-broadcasting → chatom
-└── chatom-presence     → chatom
+└── chatom-webhooks     → chatom
 
-chatom-search  → chatom
 chatom-poll    → chatom
 chatom-forum   → chatom + chatom-attachments
 chatom-voice-message   → chatom + chatom-attachments
@@ -87,7 +81,7 @@ Test namespaces mirror the code namespace with `Tests` after the package root: `
 
 Providers use `Illuminate\Support\ServiceProvider`. `register()` installs container bindings and merges the package's own configuration; `boot()` loads its routes and migrations and registers console resources. Companions contribute to core registries through the plugin SPI (`Chatom\Plugins\Plugins::add()` and `PluginRegistrar`); direct writes to `chatom.*` configuration are forbidden outside core. Registrations store class names and scalars for `config:cache` compatibility.
 
-Configuration files use package-owned roots: `chatom`, `chatom-attachments`, `chatom-broadcasting`, `chatom-webhooks`, `chatom-forum` and `chatom-voice-message`. Core owns the driver axes and presence TTL configuration. Packages with migrations load them without requiring publication, and no package publishes migrations; `chatom:schema:sync` writes the files of non-default spaces into the application.
+Configuration files use package-owned roots: `chatom`, `chatom-attachments`, `chatom-webhooks`, `chatom-forum` and `chatom-voice-message`. Core owns the driver axes, the presence TTL configuration, `chatom.broadcasting.max_payload_bytes` and `chatom.route.endpoints`. Packages with migrations load them without requiring publication, and no package publishes migrations; `chatom:schema:sync` writes the files of non-default spaces into the application.
 
 Plugin mechanisms and remaining vocabulary are recorded in [Core boundary](/architecture/core-boundary#residual-core-vocabulary). Dependency and public-surface rules are in [Layer dependency rules](/architecture/layering-rules).
 

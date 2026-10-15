@@ -354,6 +354,11 @@ export interface MessageExtension {
   version: number;
 }
 
+export interface Online {
+  channel_id: string;
+  online: ActorRef[];
+}
+
 export interface OnlineState {
   channel_id: string;
   online: ActorRef[];

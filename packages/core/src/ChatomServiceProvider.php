@@ -21,6 +21,8 @@ use Chatom\Authorization\Internal\SenderAuthorization;
 use Chatom\Authorization\Internal\Services\MemberAuthorizer;
 use Chatom\Authorization\Internal\Services\ResolvingChannelPolicies;
 use Chatom\Authorization\Policies\ChannelPolicy;
+use Chatom\Broadcasting\Internal\BroadcastingPlugin;
+use Chatom\Broadcasting\Internal\Sections\BroadcastingSection;
 use Chatom\Capabilities\Contracts\Capabilities;
 use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Capabilities\Internal\Services\RegistryCapabilities;
@@ -74,6 +76,7 @@ use Chatom\Documents\Internal\Services\DocumentsApi;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
 use Chatom\Events\EventFamilyRegistry;
+use Chatom\Http\Enums\EndpointGroup;
 use Chatom\Http\Internal\Contract\ErrorStatus;
 use Chatom\Http\Internal\Contract\Problem;
 use Chatom\Internal\Console\InstallCommand;
@@ -120,6 +123,8 @@ use Chatom\Pins\Internal\Contracts\PinRepository;
 use Chatom\Pins\Internal\Persistence\EloquentPinRepository;
 use Chatom\Pins\Internal\Services\PinsApi;
 use Chatom\Plugins\Internal\PluginContributions;
+use Chatom\Plugins\Plugins;
+use Chatom\Presence\Internal\PresencePlugin;
 use Chatom\Reactions\Contracts\Reactions;
 use Chatom\Reactions\Internal\Contracts\ReactionRepository;
 use Chatom\Reactions\Internal\Persistence\EloquentReactionRepository;
@@ -152,6 +157,7 @@ use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Data\SchemaPaths;
 use Chatom\Schema\Internal\Services\CompiledSchemaSpaceResolver;
 use Chatom\Schema\Internal\Services\SchemaStepRunner;
+use Chatom\Search\Internal\SearchPlugin;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\Spaces;
 use Chatom\Spaces\Contracts\SpaceSelector;
@@ -212,6 +218,7 @@ final class ChatomServiceProvider extends ServiceProvider
         IdsSection::class,
         DriversSection::class,
         PresenceSection::class,
+        BroadcastingSection::class,
         WireSection::class,
         PaginationSection::class,
         ExtraDataSection::class,
@@ -231,6 +238,8 @@ final class ChatomServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(__DIR__.'/../config/chatom.php', 'chatom');
         SectionRegistrar::register($this->app, ...self::CONFIG_SECTIONS);
+        // Core adapters: class-strings only, no I/O. The host picks a driver by name (`chatom.drivers.*`).
+        Plugins::add($this->app, BroadcastingPlugin::class, PresencePlugin::class, SearchPlugin::class);
         $this->app->bind(DefinitionsLoader::class);
 
         $this->app->bind(static function (Application $app): ActorDirectory {
@@ -556,10 +565,13 @@ final class ChatomServiceProvider extends ServiceProvider
 
         $this->loadRoutesFrom(__DIR__.'/../routes/api.php');
 
-        $routes = $this->app->make(RuntimeDefinitions::class)->plugins->routes;
+        $settings = $this->app->make(RouteSettings::class);
+        $routes = [
+            ...$this->app->make(RuntimeDefinitions::class)->plugins->routes,
+            ...array_map(static fn (EndpointGroup $group): string => __DIR__.'/../routes/endpoints/'.$group->value.'.php', $settings->endpoints),
+        ];
 
         if ($routes !== [] && ! call_user_func([$this->app, 'routesAreCached'])) {
-            $settings = $this->app->make(RouteSettings::class);
             new RouteRegistrar($router)->prefix($settings->prefix)
                 ->middleware([...$settings->middleware, 'chatom.user'])
                 ->name('chatom.')

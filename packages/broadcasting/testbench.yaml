@@ -1,3 +1,0 @@
-providers:
-  - Chatom\ChatomServiceProvider
-  - Chatom\Broadcasting\BroadcastingServiceProvider

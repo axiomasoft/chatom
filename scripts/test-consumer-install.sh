@@ -63,10 +63,7 @@ build_artifacts() {
   stage_package_archive "${ROOT}/packages/core" "axiomasoft-chatom"
   stage_package_archive "${ROOT}/packages/full" "axiomasoft-chatom-full"
   stage_package_archive "${ROOT}/packages/webhooks" "axiomasoft-chatom-webhooks"
-  stage_package_archive "${ROOT}/packages/broadcasting" "axiomasoft-chatom-broadcasting"
   stage_package_archive "${ROOT}/packages/attachments" "axiomasoft-chatom-attachments"
-  stage_package_archive "${ROOT}/packages/presence" "axiomasoft-chatom-presence"
-  stage_package_archive "${ROOT}/packages/search" "axiomasoft-chatom-search"
   stage_package_archive "${ROOT}/packages/forum" "axiomasoft-chatom-forum"
   stage_package_archive "${ROOT}/packages/poll" "axiomasoft-chatom-poll"
   stage_package_archive "${ROOT}/packages/voice-message" "axiomasoft-chatom-voice"
@@ -82,10 +79,7 @@ profile_requirements() {
     core-only) echo "axiomasoft/chatom" ;;
     batteries) echo "axiomasoft/chatom-full" ;;
     webhooks) echo "axiomasoft/chatom-webhooks" ;;
-    broadcasting) echo "axiomasoft/chatom-broadcasting" ;;
     attachments) echo "axiomasoft/chatom-attachments" ;;
-    presence) echo "axiomasoft/chatom-presence" ;;
-    search) echo "axiomasoft/chatom-search" ;;
     forum-poll) echo "axiomasoft/chatom axiomasoft/chatom-forum axiomasoft/chatom-poll" ;;
     full-stack) echo "axiomasoft/chatom axiomasoft/chatom-forum axiomasoft/chatom-poll axiomasoft/chatom-voice-message" ;;
     forum) echo "axiomasoft/chatom axiomasoft/chatom-forum" ;;
@@ -99,12 +93,9 @@ profile_requirements() {
 profile_providers() {
   case "$1" in
     core-only) echo "Chatom\\ChatomServiceProvider" ;;
-    batteries) echo "Chatom\\ChatomServiceProvider,Chatom\\Webhooks\\WebhooksServiceProvider,Chatom\\Broadcasting\\BroadcastingServiceProvider,Chatom\\Attachments\\AttachmentsServiceProvider,Chatom\\Presence\\PresenceServiceProvider" ;;
+    batteries) echo "Chatom\\ChatomServiceProvider,Chatom\\Webhooks\\WebhooksServiceProvider,Chatom\\Attachments\\AttachmentsServiceProvider" ;;
     webhooks) echo "Chatom\\ChatomServiceProvider,Chatom\\Webhooks\\WebhooksServiceProvider" ;;
-    broadcasting) echo "Chatom\\ChatomServiceProvider,Chatom\\Broadcasting\\BroadcastingServiceProvider" ;;
     attachments) echo "Chatom\\ChatomServiceProvider,Chatom\\Attachments\\AttachmentsServiceProvider" ;;
-    presence) echo "Chatom\\ChatomServiceProvider,Chatom\\Presence\\PresenceServiceProvider" ;;
-    search) echo "Chatom\\ChatomServiceProvider,Chatom\\Search\\SearchServiceProvider" ;;
     forum-poll) echo "Chatom\\ChatomServiceProvider,Chatom\\Forum\\ForumServiceProvider,Chatom\\Poll\\PollServiceProvider" ;;
     full-stack) echo "Chatom\\ChatomServiceProvider,Chatom\\Forum\\ForumServiceProvider,Chatom\\Poll\\PollServiceProvider,Chatom\\VoiceMessage\\VoiceMessageServiceProvider,Chatom\\Attachments\\AttachmentsServiceProvider" ;;
     forum) echo "Chatom\\ChatomServiceProvider,Chatom\\Forum\\ForumServiceProvider" ;;

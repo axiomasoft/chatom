@@ -277,7 +277,7 @@ curl 'https://app.test/api/v1/chatom/channels/{channel}/messages?cursor=MjEzNmNi
 :::
 
 ::: tip Mark as read
-Reading history does not move the unread cursor. Advance it explicitly with `Chatom::readState()->markRead(new MarkRead($channel->id, $aliceRef))`. Unread state is one cursor per member. See [Read receipts](/packages/presence/#read-receipts-a-cursor-not-a-fan-out).
+Reading history does not move the unread cursor. Advance it explicitly with `Chatom::readState()->markRead(new MarkRead($channel->id, $aliceRef))`. Unread state is one cursor per member. See [Read receipts](/packages/core/presence#read-receipts-a-cursor-not-a-fan-out).
 :::
 
 ## 5. React and pin
@@ -436,7 +436,7 @@ Chatom::readState()->markRead(new MarkRead($channel->id, $bobRef));
 - [Spaces](/concepts/spaces) — embed several isolated chats in one app.
 - [Pipelines](/advanced/pipelines) — the stages every operation passes through, and how to extend them.
 - [REST API reference](/reference/rest-api) — every endpoint, request shape and the domain-exception → HTTP status mapping.
-- [Realtime broadcasting](/packages/broadcasting/) — after-commit, space-aware fan-out over a swappable driver.
+- [Realtime broadcasting](/packages/core/broadcasting) — after-commit, space-aware fan-out over a swappable driver.
 
 ::: tip Error responses
 Registered Chatom routes return `application/problem+json` errors with `type`, `title`, `status`, `detail`, `code`, and `instance`. Branch on `code` and the HTTP status (404 `channel_not_found`, 403 `not_a_member`, 422 `message_rejected`, 429 `rate_limit_exceeded`). Validation adds pointer-based `errors`. See the [REST wire contract](/reference/rest-wire) and [REST API reference](/reference/rest-api#error-contract).

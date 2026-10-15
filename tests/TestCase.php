@@ -5,19 +5,17 @@ declare(strict_types=1);
 namespace Chatom\Tests;
 
 use Chatom\Attachments\AttachmentsServiceProvider;
-use Chatom\Broadcasting\BroadcastingServiceProvider;
 use Chatom\ChatomServiceProvider;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Forum\ForumServiceProvider;
+use Chatom\Http\Enums\EndpointGroup;
 use Chatom\Plugins\Plugins;
 use Chatom\Poll\PollServiceProvider;
-use Chatom\Presence\PresenceServiceProvider;
 use Chatom\Schema\Internal\Console\MigrationJournal;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Data\SchemaPaths;
 use Chatom\Schema\Internal\Services\SchemaMigrationFiles;
-use Chatom\Search\SearchServiceProvider;
 use Chatom\Storage\Enums\MediaKind;
 use Chatom\Storage\Internal\MediaProbes;
 use Chatom\Testkit\Internal\Providers\TestActorProvider;
@@ -133,10 +131,8 @@ abstract class TestCase extends PackageTestCase
     {
         return [
             ChatomServiceProvider::class,
-            WebhooksServiceProvider::class, BroadcastingServiceProvider::class,
+            WebhooksServiceProvider::class,
             AttachmentsServiceProvider::class,
-            PresenceServiceProvider::class,
-            SearchServiceProvider::class,
             PollServiceProvider::class,
             ForumServiceProvider::class,
             VoiceMessageServiceProvider::class,
@@ -156,6 +152,8 @@ abstract class TestCase extends PackageTestCase
         tap($app['config'], function ($config): void {
             $config->set('app.key', 'base64:'.base64_encode(str_repeat('a', 32)));
             $config->set('chatom.actors.providers', [TestActorProvider::class]);
+            // The harness exposes every optional endpoint group (presence, typing, search).
+            $config->set('chatom.route.endpoints', array_column(EndpointGroup::cases(), 'value'));
             $config->set('database.default', 'testing');
             $config->set('database.connections.testing', $this->databaseConnection());
 

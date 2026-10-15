@@ -45,7 +45,7 @@ The scale contract lists structural invariants you can rely on when you plan cap
 | `chatom.pagination.max_limit` | `100` | Largest accepted page size. |
 | `chatom.messages.max_content_bytes` | `65536` | Largest serialized message document. |
 | `chatom.messages.max_nodes` | `5000` | Most nodes in one document. |
-| `chatom-broadcasting.max_payload_bytes` | `8192` | Budget for one realtime envelope. |
+| `chatom.broadcasting.max_payload_bytes` | `8192` | Budget for one realtime envelope. |
 
 Keep page sizes small for UI lists; a small page is cheaper and the client follows the cursor for more.
 
