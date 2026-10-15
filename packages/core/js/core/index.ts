@@ -20,7 +20,7 @@ export type {
   SpaceOptions,
   DeleteMessageOptions,
   SearchOptions,
-  UploadAttachmentOptions,
+  ClientContext,
 } from "./client.js";
 
 export {

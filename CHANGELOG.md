@@ -73,8 +73,7 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   `chatom:attachments:sweep` and `AttachmentsServiceProvider` unchanged). Remove `axiomasoft/chatom-attachments` from
   `composer.json`; the module stays inactive until `chatom.attachments` is listed in `chatom.modules`, and it needs the
   `ext-fileinfo` and `ext-ctype` suggestions of the engine. `axiomasoft/chatom-forum` no longer requires the attachments
-  package. The npm package `@axiomasoft/chatom-attachments`
-  is unchanged.
+  package. The npm package moves to `@axiomasoft/chatom/attachments*` (see the npm entries below).
 - **core, webhooks:** **Breaking (packaging):** `axiomasoft/chatom-webhooks` is removed; its code lives in
   `axiomasoft/chatom` (`Chatom\Webhooks\*`, plugin id `chatom.webhooks`, tables `chatom_webhook_endpoints` and
   `chatom_webhook_deliveries`, config `chatom-webhooks` and its publish tag `chatom-webhooks-config`, commands
@@ -96,6 +95,18 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   `@axiomasoft/chatom-voice-message/{vue,react}` → `@axiomasoft/chatom/voice-message/{vue,react}`;
   `@axiomasoft/chatom-forum` → `@axiomasoft/chatom/forum`, `@axiomasoft/chatom-forum/vue` (and `/vue/style.css`) →
   `@axiomasoft/chatom/forum/vue`. Remove the three packages from `package.json`.
+- **core, attachments, js:** **Breaking (packaging):** `@axiomasoft/chatom-attachments` is removed and attachments are
+  no longer part of the core UI. `@axiomasoft/chatom-attachments/{vue,react}` and their `style.css` →
+  `@axiomasoft/chatom/attachments/{vue,react}` (same `attachments()` factory, `ImageRenderer` and CSS).
+  `client.attachments.upload(channelId, file, options)` → `createAttachmentsClient(client).upload(channelId, file,
+  options)` from `@axiomasoft/chatom/attachments`; `UploadAttachmentOptions` moves with it and `ChatomClient` gains the
+  read-only `context` (transport) that module clients build on. The Vue `useAttachments` composable (with
+  `UseAttachments` and `StagedAttachment`) and `MessageAttachments` move to `@axiomasoft/chatom/attachments/vue`; the
+  `MessageAttachments` key of `provideComponents` is gone. The core message row and composer render the file list and
+  the file picker through two renderer slots (`chatom.attachments.files`, `chatom.attachments.input`) that
+  `attachments()` fills: install the factory (`createChatom({ plugins: [attachments()] })`), otherwise the composer is
+  text-only and a message shows no file list. `<chatom-widget>` imports no module and takes the explicit list as its
+  new JS option `plugins`. Remove `@axiomasoft/chatom-attachments` from `package.json`.
 - **core:** **Breaking (config):** `config/chatom-broadcasting.php` and its publish tag `chatom-broadcasting-config` are
   retired; the payload budget is `chatom.broadcasting.max_payload_bytes` (env `CHATOM_BROADCAST_MAX_PAYLOAD_BYTES`
   unchanged). A published `config/chatom-broadcasting.php` is no longer read and not reported: move its value into

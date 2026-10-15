@@ -3,14 +3,14 @@
  * area for one channel.
  *
  * Files chosen in the composer are uploaded immediately (`POST
- * channels/{id}/attachments` via `client.attachments.upload`) and STAGED here as
+ * channels/{id}/attachments` via `createAttachmentsClient`) and STAGED here as
  * `MessageAttachmentInput`s; the composer then folds the staged list into the
  * next `send({ body, attachments })` and clears it. A local object-URL preview is
  * kept per staged item so the composer can show a thumbnail before send (and is
  * revoked when the item is removed / cleared).
  *
  * Upload errors surface on `error`; `uploading` flips while any upload is in
- * flight. The actual multipart call lives in `@axiomasoft/chatom`; this is the
+ * flight. The actual multipart call lives in `@axiomasoft/chatom/attachments`; this is the
  * reactive Vue surface over it.
  */
 
@@ -26,7 +26,8 @@ import type {
   ChannelId,
   MessageAttachmentInput,
 } from "@axiomasoft/chatom";
-import { useChatom } from "./useChatom.js";
+import { createAttachmentsClient } from "@axiomasoft/chatom/attachments";
+import { useChatom } from "@axiomasoft/chatom/vue";
 
 /** A staged attachment: the wire input plus a local preview url + display name. */
 export interface StagedAttachment {
@@ -62,7 +63,7 @@ export interface UseAttachments {
 export function useAttachments(
   channelId: MaybeRefOrGetter<ChannelId>,
 ): UseAttachments {
-  const chat = useChatom();
+  const files = createAttachmentsClient(useChatom().client);
 
   const staged = ref<StagedAttachment[]>([]);
   const uploading = ref(false);
@@ -73,7 +74,7 @@ export function useAttachments(
     error.value = null;
     const previewUrl = URL.createObjectURL(file);
     try {
-      const attachment = await chat.client.attachments.upload(
+      const attachment = await files.upload(
         toValue(channelId),
         file,
         { filename: file.name },

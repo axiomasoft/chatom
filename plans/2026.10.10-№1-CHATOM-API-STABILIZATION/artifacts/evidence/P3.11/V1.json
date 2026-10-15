@@ -1,0 +1,28 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:check-evidence:v1",
+  "evidence_id": "PLAN4.P3.11-V1",
+  "check_id": "V1",
+  "subject": "PLAN4.P3.11",
+  "procedure": {
+    "cmd": "pnpm --filter @axiomasoft/chatom build && pnpm --filter @axiomasoft/chatom test",
+    "cwd": "."
+  },
+  "candidate": {
+    "head": "0d94822bff9efafdc29816bb014aabd5f1b8f2c4"
+  },
+  "exit": 0,
+  "log": {
+    "path": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.11/V1.log",
+    "sha256": "e8f4a6faa91c7a610067ec90170b01fd6814e804e35d8fa4ffaca979d4415c2c"
+  },
+  "started_at": "2026-10-15T13:21:59Z",
+  "finished_at": "2026-10-15T13:21:59Z",
+  "producer": {
+    "kind": "executor",
+    "actor": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "effort": "high"
+    }
+  }
+}

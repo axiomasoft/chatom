@@ -42,12 +42,12 @@ The forum → attachments edge is part of the plugin dependency rule ([core boun
 
 Each PHP package owns its `src/`, its applicable config, routes, migrations and resources, and its `tests/` suite. Package tests run through `scripts/test-packages.sh`; cross-package integration, architecture, consumer and golden tests stay under root `tests/`. `packages/testkit/src` supplies shared Testbench helpers and guards, and has no Laravel service provider. Other source packages declare their provider in `extra.laravel.providers`.
 
-TypeScript code is colocated under `packages/<name>/js`, and module JavaScript under `packages/core/modules/<module>/js`. Three packages publish npm artifacts; the module subpaths are part of `@axiomasoft/chatom`:
+TypeScript code is colocated under `packages/<name>/js`, and module JavaScript under `packages/core/modules/<module>/js`. Two packages publish npm artifacts; the module subpaths are part of `@axiomasoft/chatom`:
 
 | Directory | npm package | Entry points |
 | --- | --- | --- |
 | `packages/core/js` | `@axiomasoft/chatom` | `.`, `./vue`, `./react`, `./widget`, Vue CSS |
-| `packages/attachments/js` | `@axiomasoft/chatom-attachments` | `./vue`, `./react`, framework CSS |
+| `packages/core/modules/attachments/js` | `@axiomasoft/chatom` | `./attachments`, `./attachments/vue`, `./attachments/react`, framework CSS |
 | `packages/core/modules/forum/js` | `@axiomasoft/chatom` | `./forum`, `./forum/vue`, `./forum/vue/style.css` |
 | `packages/core/modules/poll/js` | `@axiomasoft/chatom` | `./poll/vue`, `./poll/react`, framework CSS |
 | `packages/core/modules/voice-message/js` | `@axiomasoft/chatom` | `./voice-message/vue`, `./voice-message/react`, framework CSS |

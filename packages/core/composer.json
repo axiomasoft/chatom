@@ -184,7 +184,7 @@
                         "packages/core/modules/attachments/database",
                         "packages/core/modules/attachments/routes",
                         "packages/core/modules/attachments/docs",
-                        "packages/attachments/js"
+                        "packages/core/modules/attachments/js"
                     ],
                     "tables": [
                         "chatom_attachments"
@@ -202,9 +202,7 @@
                         "chatom.channels.attachments"
                     ],
                     "event-types": [],
-                    "npm-exports": [
-                        "@axiomasoft/chatom-attachments"
-                    ],
+                    "npm-exports": [],
                     "plugin-ids": [
                         "chatom.attachments"
                     ],

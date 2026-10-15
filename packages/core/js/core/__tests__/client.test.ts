@@ -210,31 +210,6 @@ describe("reactions.add", () => {
   });
 });
 
-describe("attachments.upload (multipart)", () => {
-  it("POSTs multipart/form-data without a JSON Content-Type", async () => {
-    const attachment = {
-      type: "image",
-      url: "https://cdn/x.jpg",
-      size_bytes: 1,
-    };
-    const { chat, fake } = client([{ status: 201, json: attachment }]);
-
-    const blob = new Blob(["binary"], { type: "image/jpeg" });
-    const result = await chat.attachments.upload("01J", blob, {
-      filename: "photo.jpg",
-    });
-
-    const req = fake.last();
-    expect(req.method).toBe("POST");
-    expect(req.url).toBe(`${BASE}/channels/01J/attachments`);
-    // The client must NOT set a JSON content-type for multipart.
-    expect(req.headers["Content-Type"]).toBeUndefined();
-    expect(req.body).toBeInstanceOf(FormData);
-    expect((req.body as FormData).has("file")).toBe(true);
-    expect(result).toEqual(attachment);
-  });
-});
-
 describe("search", () => {
   it("GETs hits with q + limit and returns a flat array", async () => {
     const hits = [{ id: "01M", body: "needle" }];
@@ -481,13 +456,8 @@ describe("remaining endpoint contracts", () => {
     expect(captured).toBe(controller.signal);
   });
 
-  it("uploads a file without a filename override and stops typing", async () => {
-    const { chat, fake } = client([{ json: { data: { url: "https://cdn/file" } } }, { status: 204 }]);
-    await expect(chat.attachments.upload("c", new Blob(["file"])) ).resolves.toEqual({ url: "https://cdn/file" });
-    const body = fake.last().body;
-    expect(body).toBeInstanceOf(FormData);
-    if (!(body instanceof FormData)) throw new Error("Expected multipart body");
-    expect(body.get("file")).toBeInstanceOf(Blob);
+  it("stops typing", async () => {
+    const { chat, fake } = client([{ status: 204 }]);
     await expect(chat.typing.stop("c")).resolves.toBeUndefined();
     expect(fake.last()).toMatchObject({ method: "POST", url: `${BASE}/channels/c/typing/stop` });
   });

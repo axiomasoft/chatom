@@ -24,6 +24,11 @@
             "name": "@axiomasoft/chatom",
             "exports": [
                 ".",
+                "./attachments",
+                "./attachments/react",
+                "./attachments/react/style.css",
+                "./attachments/vue",
+                "./attachments/vue/style.css",
                 "./forum",
                 "./forum/vue",
                 "./forum/vue/style.css",

@@ -2,12 +2,12 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  esbuild: { jsx: "automatic" },
   build: {
-    outDir: fileURLToPath(new URL("../../dist/react/", import.meta.url)),
-    emptyOutDir: true,
     lib: { entry: fileURLToPath(new URL("./index.ts", import.meta.url)), formats: ["es"], fileName: () => "index.js" },
+    outDir: fileURLToPath(new URL("../../../../dist/attachments/headless/", import.meta.url)),
+    emptyOutDir: true,
     sourcemap: true,
-    rollupOptions: { external: [/^react(\/.*)?$/, /^@axiomasoft\/chatom(-[a-z-]+)?(\/.*)?$/] },
+    target: "es2022",
+    rollupOptions: { external: [/^@axiomasoft\/chatom(\/.*)?$/] },
   },
 });

@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P3.11",
   "title": "Attachments JS: ./attachments headless client, Vue/React части из core UI, renderer slot FileReference (T10)",
-  "status": "todo",
+  "status": "done_with_deviations",
   "summary": "`client.attachments` заменён `createAttachmentsClient` из `@axiomasoft/chatom/attachments`; `useAttachments`, `MessageAttachments.vue` и attachment-части MessageInput/MessageBody/registry (Vue) и MessageInput/MessageItem/content nodes (React) живут в `packages/core/modules/attachments/js`; core UI рендерит file list через renderer slot `FileReference`, заполняемый регистрацией `./attachments/vue|react`; widget включает module renderers только явным списком; `packages/attachments` удалён.",
   "why": "T10 и upgrade-map#js (`client.attachments.upload()`, Vue `useAttachments` → subpaths). Headless core и core UI сейчас знают attachments — нарушение B4 в JS (release-gate: «Core не знает module» для TS). Риск: регресс отправки файлов в Vue/React/widget, headless bundle тянет attachments, потеря CSS.",
   "scope": {
@@ -206,6 +206,58 @@
     "need": "none",
     "status": "not_needed"
   },
-  "result": null,
-  "updated_at": "2026-10-14T14:37:39Z"
+  "result": {
+    "started_at": "2026-10-15T12:17:34Z",
+    "finished_at": "2026-10-15T13:22:00Z",
+    "executor": {
+      "provider": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "session": "1ca90bda-4757-49b8-a772-0934199a92f0"
+    },
+    "notes": "createAttachmentsClient in @axiomasoft/chatom/attachments; core file list and composer slots (chatom.attachments.files/.input) filled by attachments(); widget plugins option; packages/attachments removed; quality:js, pack check, typescript consumer green.",
+    "deviations": [
+      "React UI had no attachment affordance to extract; Attachment[] node prop stays in core. Touched outside task_files: testkit contracts test/devDeps, tests/Consumers receipt+inputs, tests/Arch glossary and client-surface snapshot, tests/zones.json, js-quality bundle-graph, build-module-js driver, vite.aliases.ts, ChatomClient.context + ClientContext, widget plugins option."
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-15T13:22:00Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.11/V1.json"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-15T13:22:00Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.11/V2.json"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-15T13:22:00Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.11/V3.json"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-15T13:22:00Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.11/V4.json"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-15T13:22:00Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.11/V5.json"
+      }
+    ],
+    "evidence": [
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.11/V1.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.11/V2.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.11/V3.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.11/V4.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.11/V5.json"
+    ]
+  },
+  "updated_at": "2026-10-15T13:22:00Z"
 }

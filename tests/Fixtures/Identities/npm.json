@@ -14,6 +14,11 @@
                 "@axiomasoft/chatom-testkit ."
             ],
             "unfrozen": {
+                "@axiomasoft/chatom ./attachments": "new P3: subpath moved into @axiomasoft/chatom (target-structure#npm)",
+                "@axiomasoft/chatom ./attachments/react": "new P3: subpath moved into @axiomasoft/chatom (target-structure#npm)",
+                "@axiomasoft/chatom ./attachments/react/style.css": "new P3: subpath moved into @axiomasoft/chatom (target-structure#npm)",
+                "@axiomasoft/chatom ./attachments/vue": "new P3: subpath moved into @axiomasoft/chatom (target-structure#npm)",
+                "@axiomasoft/chatom ./attachments/vue/style.css": "new P3: subpath moved into @axiomasoft/chatom (target-structure#npm)",
                 "@axiomasoft/chatom ./forum": "new P3: subpath moved into @axiomasoft/chatom (target-structure#npm)",
                 "@axiomasoft/chatom ./forum/vue": "new P3: subpath moved into @axiomasoft/chatom (target-structure#npm)",
                 "@axiomasoft/chatom ./forum/vue/style.css": "new P3: subpath moved into @axiomasoft/chatom (target-structure#npm)",
@@ -26,11 +31,6 @@
                 "@axiomasoft/chatom ./voice-message/react/style.css": "new P3: subpath moved into @axiomasoft/chatom (target-structure#npm)",
                 "@axiomasoft/chatom ./voice-message/vue": "new P3: subpath moved into @axiomasoft/chatom (target-structure#npm)",
                 "@axiomasoft/chatom ./voice-message/vue/style.css": "new P3: subpath moved into @axiomasoft/chatom (target-structure#npm)",
-                "@axiomasoft/chatom-attachments ./package.json": "retired P3 with its package; ./package.json absent from knowledge/identities#npm (P1.1 friction)",
-                "@axiomasoft/chatom-attachments ./react": "retired P3: moves to @axiomasoft/chatom (target-structure#npm)",
-                "@axiomasoft/chatom-attachments ./react/style.css": "retired P3: moves to @axiomasoft/chatom (target-structure#npm)",
-                "@axiomasoft/chatom-attachments ./vue": "retired P3: moves to @axiomasoft/chatom (target-structure#npm)",
-                "@axiomasoft/chatom-attachments ./vue/style.css": "retired P3: moves to @axiomasoft/chatom (target-structure#npm)",
                 "@axiomasoft/chatom-testkit ./package.json": "unclassified: absent from knowledge/identities#npm (P1.1 friction)"
             }
         }

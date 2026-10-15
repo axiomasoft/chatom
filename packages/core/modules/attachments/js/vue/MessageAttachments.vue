@@ -1,13 +1,13 @@
 <script setup lang="ts">
 /**
- * `MessageAttachments` — renders a message's `attachments[]`.
+ * `MessageAttachments` — renders a message's `attachments[]` (the core `FileReference` slot).
  *
  *  - `image` → a lazy-loaded thumbnail linking to the full url.
  *  - everything else (`document`/`voice`/`video`) → a file chip with a type icon,
  *    the filename and a human-readable size, linking to the url.
  *
- * Renders nothing when the message has no attachments. Override the whole block
- * via the `MessageAttachments` registry key.
+ * Renders nothing when there are no files. Core message rows render it only when
+ * `attachments()` is registered; without the module a message shows no file list.
  *
  * The attachment `url` is GUARDED with the same `SAFE_PROTOCOL` allowlist as
  * `LinkNode.vue` (http/https — `data:`/`javascript:` are
@@ -16,14 +16,14 @@
  * `javascript:`/`data:` href. Never `v-html`.
  */
 import { computed } from "vue";
-import type { Attachment, StoredMessage } from "@axiomasoft/chatom";
+import type { Attachment, FileReference } from "@axiomasoft/chatom";
 
 const props = defineProps<{
-  /** The message whose attachments to render. */
-  message: StoredMessage;
+  /** The files of the message. */
+  files: readonly FileReference[];
 }>();
 
-const attachments = computed<Attachment[]>(() => props.message.attachments ?? []);
+const attachments = computed<readonly Attachment[]>(() => props.files);
 
 /**
  * Allowlisted protocols for an attachment url. Attachments are downloadable/viewable
@@ -136,3 +136,5 @@ function label(attachment: Attachment): string {
     </template>
   </div>
 </template>
+
+<style src="../files.css"></style>

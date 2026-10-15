@@ -37,6 +37,7 @@ type ChatomTextMark
 type ChatomTextNode
 type ChatomTransport
 type ChatomUnknownNode
+type ClientContext
 type ClientMessageIdFactory
 type ConnectionState
 type CreateChannelInput
@@ -118,22 +119,9 @@ type UnknownChatomEvent
 type UnreadState
 type Unsubscribe
 type UpdateChannelInput
-type UploadAttachmentOptions
 function userChannelName
 type UserId
 type WireFields
-[@axiomasoft/chatom-attachments/package.json]
-asset
-[@axiomasoft/chatom-attachments/react]
-function attachments
-function ImageRenderer
-[@axiomasoft/chatom-attachments/react/style.css]
-asset
-[@axiomasoft/chatom-attachments/vue]
-function attachments
-value ImageRenderer
-[@axiomasoft/chatom-attachments/vue/style.css]
-asset
 [@axiomasoft/chatom-testkit]
 function nodeFixtures
 type NodesManifest
@@ -142,6 +130,24 @@ type RenderedNode
 function renderNode
 type RenderNodeOptions
 [@axiomasoft/chatom-testkit/package.json]
+asset
+[@axiomasoft/chatom/attachments]
+type AttachmentsClient
+function createAttachmentsClient
+type UploadAttachmentOptions
+[@axiomasoft/chatom/attachments/react]
+function attachments
+function ImageRenderer
+[@axiomasoft/chatom/attachments/react/style.css]
+asset
+[@axiomasoft/chatom/attachments/vue]
+function attachments
+value ImageRenderer
+value MessageAttachments
+type StagedAttachment
+function useAttachments
+type UseAttachments
+[@axiomasoft/chatom/attachments/vue/style.css]
 asset
 [@axiomasoft/chatom/forum]
 type AbortOptions
@@ -352,7 +358,6 @@ value LinkNode
 value MentionNode
 type MentionResolver
 value MessageActions
-value MessageAttachments
 value MessageBody
 type MessageContext
 value messageContextKey
@@ -378,12 +383,9 @@ class RendererRegistry
 function resolveComponent
 function resolveExtensionData
 function resolveNode
-type StagedAttachment
 value TextNode
 value TypingIndicator
 value UnknownNode
-function useAttachments
-type UseAttachments
 function useChannel
 type UseChannel
 function useChannels

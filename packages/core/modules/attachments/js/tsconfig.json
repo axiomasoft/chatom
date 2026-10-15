@@ -24,14 +24,17 @@
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "noEmit": true
+    "noEmit": true,
+    "paths": {
+      "@axiomasoft/chatom/attachments": [
+        "./headless/index.ts"
+      ]
+    }
   },
   "include": [
-    "core/**/*.ts",
+    "headless/**/*.ts",
     "vue/**/*.ts",
-    "vue/**/*.vue",
-    "widget/**/*.ts",
-    "widget/**/*.vue"
+    "vue/**/*.vue"
   ],
   "exclude": [
     "**/vite.config.ts",

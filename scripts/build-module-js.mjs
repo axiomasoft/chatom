@@ -1,6 +1,6 @@
 /**
  * Build, declaration, typecheck and test steps of the module JS under packages/core/modules/<m>/js,
- * run from packages/core. Each module keeps one vite/vitest config per entry (`core`, `vue`, `react`),
+ * run from packages/core. Each module keeps one vite/vitest config per entry (`core`/`headless`, `vue`, `react`),
  * all emitting into packages/core/dist/<m>/<entry>. Usage: build-module-js.mjs [build|types|typecheck|test]
  */
 import { existsSync, readdirSync } from "node:fs";
@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const core = resolve(dirname(fileURLToPath(import.meta.url)), "../packages/core");
 const modulesDir = join(core, "modules");
-const entries = ["core", "vue", "react"];
+const entries = ["core", "headless", "vue", "react"];
 
 const modules = readdirSync(modulesDir, { withFileTypes: true })
   .filter((entry) => entry.isDirectory() && existsSync(join(modulesDir, entry.name, "js")))

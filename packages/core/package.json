@@ -44,6 +44,26 @@
       "types": "./dist/widget/chatom-widget.d.ts",
       "default": "./dist/widget/chatom-widget.js"
     },
+    "./attachments": {
+      "types": "./dist/attachments/headless/index.d.ts",
+      "import": "./dist/attachments/headless/index.js"
+    },
+    "./attachments/vue": {
+      "types": "./dist/attachments/vue/index.d.ts",
+      "import": "./dist/attachments/vue/index.js"
+    },
+    "./attachments/vue/style.css": {
+      "types": "./dist/attachments/vue/style.css.d.ts",
+      "default": "./dist/attachments/vue/style.css"
+    },
+    "./attachments/react": {
+      "types": "./dist/attachments/react/index.d.ts",
+      "import": "./dist/attachments/react/index.js"
+    },
+    "./attachments/react/style.css": {
+      "types": "./dist/attachments/react/style.css.d.ts",
+      "default": "./dist/attachments/react/style.css"
+    },
     "./poll/vue": {
       "types": "./dist/poll/vue/index.d.ts",
       "import": "./dist/poll/vue/index.js"

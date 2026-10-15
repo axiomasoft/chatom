@@ -704,12 +704,12 @@ node slugs/versions and framework components; it has no framework dependency or 
 ```ts
 import { createChatom } from "@axiomasoft/chatom/vue";
 import { badge } from "@acme/chatom-badge/vue";
-import { attachments } from "@axiomasoft/chatom-attachments/vue";
+import { attachments } from "@axiomasoft/chatom/attachments/vue";
 import { poll } from "@axiomasoft/chatom/poll/vue";
 import { voiceMessage } from "@axiomasoft/chatom/voice-message/vue";
 import { forum } from "@axiomasoft/chatom/forum/vue";
 import "@axiomasoft/chatom/vue/style.css";
-import "@axiomasoft/chatom-attachments/vue/style.css";
+import "@axiomasoft/chatom/attachments/vue/style.css";
 import "@axiomasoft/chatom/poll/vue/style.css";
 import "@axiomasoft/chatom/voice-message/vue/style.css";
 
@@ -726,10 +726,10 @@ React uses the existing provider with an additional `plugins` prop:
 
 ```tsx
 import { ChatomProvider, ChatomContent } from "@axiomasoft/chatom/react";
-import { attachments } from "@axiomasoft/chatom-attachments/react";
+import { attachments } from "@axiomasoft/chatom/attachments/react";
 import { poll } from "@axiomasoft/chatom/poll/react";
 import { voiceMessage } from "@axiomasoft/chatom/voice-message/react";
-import "@axiomasoft/chatom-attachments/react/style.css";
+import "@axiomasoft/chatom/attachments/react/style.css";
 import "@axiomasoft/chatom/poll/react/style.css";
 import "@axiomasoft/chatom/voice-message/react/style.css";
 
@@ -743,8 +743,11 @@ import "@axiomasoft/chatom/voice-message/react/style.css";
 existing channel action API; preview polls without message ids have disabled controls. Forum has a Vue factory
 and no React adapter; it currently declares no document nodes.
 
-Core supplies only the `chatom.link-card` renderer. Install the attachments factory to render `chatom.image`;
-its renderer and CSS now belong to `@axiomasoft/chatom-attachments`. Unknown slugs render `fallbackText` with
+Core supplies only the `chatom.link-card` renderer. Install the attachments factory to render `chatom.image` and to get the composer file picker and the file list of a
+message; without it the composer is text-only and a message shows no file list. Its renderers and CSS belong to
+`@axiomasoft/chatom/attachments/vue`; the headless upload client is `createAttachmentsClient` from
+`@axiomasoft/chatom/attachments`. The `<chatom-widget>` imports no module: list the factories you want in its
+`plugins` option. Unknown slugs render `fallbackText` with
 `data-node-type="extension"`. A server entry with `status: "unknown"` always takes that fallback, even when a
 renderer for its slug is installed. Both walkers escape text, reject unsafe link protocols and stop at depth 64.
 

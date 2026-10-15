@@ -189,7 +189,7 @@ const bundleSpecifiers = /(?:\bfrom\s*|\bimport\s*\(?\s*)["']([^"']+)["']/g;
 export function checkBundleGraph(repo = root) {
   const dist = join(repo, "packages/core/dist");
   const violations = [];
-  const kinds = { core: [], vue: [/^vue(?:\/|$)/, /^@axiomasoft\/chatom\/vue$/], react: [/^react(?:-dom)?(?:\/|$)/, /^@axiomasoft\/chatom\/react$/] };
+  const kinds = { core: [], headless: [], vue: [/^vue(?:\/|$)/, /^@axiomasoft\/chatom\/vue$/], react: [/^react(?:-dom)?(?:\/|$)/, /^@axiomasoft\/chatom\/react$/] };
   const entries = [];
   for (const name of readdirSync(dist, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name)) {
     if (name in kinds) entries.push({ kind: name, directory: join(dist, name), label: name });
@@ -199,15 +199,17 @@ export function checkBundleGraph(repo = root) {
   }
   if (!entries.length) throw new Error("No built entries under packages/core/dist");
   const own = (specifier) => specifier === "@axiomasoft/chatom";
+  // A module UI reaches its own headless client through the public subpath.
+  const sibling = (label, specifier) => label.includes("/") && specifier === `@axiomasoft/chatom/${label.split("/")[0]}`;
   for (const { kind, directory, label } of entries) {
-    const headless = kind === "core";
+    const headless = kind === "core" || kind === "headless";
     for (const path of walk(directory).filter((file) => file.endsWith(".js"))) {
       const source = readFileSync(path, "utf8");
       for (const [, specifier] of source.matchAll(bundleSpecifiers)) {
         const relativeTarget = specifier.startsWith(".") ? relative(directory, resolve(dirname(path), specifier)) : null;
         const allowed = relativeTarget !== null ? !relativeTarget.startsWith("..") && !isAbsolute(relativeTarget)
           : label === "core" ? false
-          : own(specifier) || (!headless && kinds[kind].some((pattern) => pattern.test(specifier)));
+          : own(specifier) || sibling(label, specifier) || (!headless && kinds[kind].some((pattern) => pattern.test(specifier)));
         if (!allowed) violations.push(`${relative(repo, path)}: ${label} imports "${specifier}"`);
       }
     }

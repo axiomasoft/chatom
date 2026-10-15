@@ -254,14 +254,20 @@
         },
         {
             "rule": "G09",
-            "path": "packages/core/js/vue/components/MessageAttachments.vue",
+            "path": "packages/core/modules/attachments/js/vue/MessageAttachments.vue",
             "contains": "*  - everything else (`document`/`voice`/`video`) → a file chip with a type icon,",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/core/js/vue/components/MessageAttachments.vue",
+            "path": "packages/core/modules/attachments/js/vue/MessageAttachments.vue",
             "contains": "case \"voice\":",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/core/modules/attachments/js/vue/__tests__/MessageAttachments.test.ts",
+            "contains": "{ type: \"voice\", url: \"https://cdn/v/clip.ogg\", size_bytes: 10, name: null, meta: null },",
             "term": "voice"
         },
         {

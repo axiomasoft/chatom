@@ -1,28 +1,35 @@
 [
   {
-    "name": "@axiomasoft/chatom-attachments/vue",
-    "path": "packages/attachments/dist/vue/index.js",
-    "gzip": true,
-    "rolldown": false,
-    "limit": "1.5 kB"
-  },
-  {
-    "name": "@axiomasoft/chatom-attachments/react",
-    "path": "packages/attachments/dist/react/index.js",
-    "gzip": true,
-    "rolldown": false,
-    "limit": "1 kB"
-  },
-  {
-    "name": "@axiomasoft/chatom-attachments/vue/style.css",
-    "path": "packages/attachments/dist/vue/style.css",
+    "name": "@axiomasoft/chatom/attachments",
+    "path": "packages/core/dist/attachments/headless/index.js",
     "gzip": true,
     "rolldown": false,
     "limit": "0.5 kB"
   },
   {
-    "name": "@axiomasoft/chatom-attachments/react/style.css",
-    "path": "packages/attachments/dist/react/style.css",
+    "name": "@axiomasoft/chatom/attachments/vue",
+    "path": "packages/core/dist/attachments/vue/index.js",
+    "gzip": true,
+    "rolldown": false,
+    "limit": "1.5 kB"
+  },
+  {
+    "name": "@axiomasoft/chatom/attachments/react",
+    "path": "packages/core/dist/attachments/react/index.js",
+    "gzip": true,
+    "rolldown": false,
+    "limit": "1 kB"
+  },
+  {
+    "name": "@axiomasoft/chatom/attachments/vue/style.css",
+    "path": "packages/core/dist/attachments/vue/style.css",
+    "gzip": true,
+    "rolldown": false,
+    "limit": "0.5 kB"
+  },
+  {
+    "name": "@axiomasoft/chatom/attachments/react/style.css",
+    "path": "packages/core/dist/attachments/react/style.css",
     "gzip": true,
     "rolldown": false,
     "limit": "0.5 kB"

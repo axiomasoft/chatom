@@ -14,3 +14,6 @@ export const chatomSourceAliases = [
 
 /** Sibling module UI is a test-only dependency (a forum post renders a poll node). */
 export const pollVueSourceAlias = { find: /^@axiomasoft\/chatom\/poll\/vue$/, replacement: source("./modules/poll/js/vue/index.ts") };
+
+/** A module's UI resolves its own headless client through the public subpath. */
+export const attachmentsSourceAlias = { find: /^@axiomasoft\/chatom\/attachments$/, replacement: source("./modules/attachments/js/headless/index.ts") };

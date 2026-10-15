@@ -21,17 +21,20 @@ import {
   onBeforeUnmount,
   reactive,
   shallowRef,
+  toRaw,
   useHost,
   watch,
+  type Component,
 } from "vue";
 import {
   ChatomChat,
   ChatomClient,
   LaravelEchoTransport,
+  RendererRegistry,
   type ChatomTransport,
   type EchoLike,
 } from "@axiomasoft/chatom";
-import { ChatomWidget } from "@axiomasoft/chatom/vue";
+import { ChatomWidget, provideExtensions } from "@axiomasoft/chatom/vue";
 import { resolveAuth, type WidgetConfig } from "./config.js";
 
 const emit = defineEmits<{
@@ -54,6 +57,14 @@ const props = {
     (host as (HTMLElement & { __chatomConfig?: WidgetConfig }) | null)?.__chatomConfig ??
     reactive<WidgetConfig>({}),
 };
+
+// Module renderers are an explicit list (`config.plugins`); nothing is registered by default.
+const modules = new RendererRegistry<Component>();
+// The config bag is deeply reactive: unwrap so components are never proxied.
+for (const plugin of toRaw(props.config.plugins) ?? []) {
+  for (const [slug, renderer] of Object.entries(plugin.renderers ?? {})) modules.register(slug, renderer);
+}
+provideExtensions(modules.freeze());
 
 /** The live chat facade; replaced wholesale when connection config changes. */
 const chat = shallowRef<ChatomChat | null>(null);

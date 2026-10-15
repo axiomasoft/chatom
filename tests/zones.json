@@ -40,8 +40,7 @@
         },
         "attachments": {
             "src": [
-                "packages/core/modules/attachments",
-                "packages/attachments"
+                "packages/core/modules/attachments"
             ],
             "tests": [
                 "packages/core/modules/attachments/tests"

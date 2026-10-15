@@ -3,7 +3,7 @@
  * component-override registry. Each test drives a real `ChatomChat` on the same
  * injectable-fetch + FakeTransport harness as the other component suites.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, type Component } from "vue";
 import { mount } from "@vue/test-utils";
 import {
@@ -16,8 +16,9 @@ import {
 import ChatProvider from "../components/ChatProvider.vue";
 import MessageList from "../components/MessageList.vue";
 import MessageItem from "../components/MessageItem.vue";
+import MessageInput from "../components/MessageInput.vue";
+import { provideExtensions } from "../content/nodes.js";
 import MessageBody from "../components/MessageBody.vue";
-import MessageAttachments from "../components/MessageAttachments.vue";
 import MessageReactions from "../components/MessageReactions.vue";
 import Avatar from "../components/Avatar.vue";
 import ChatomComponents from "../components/ChatomComponents.vue";
@@ -95,83 +96,37 @@ describe("MessageBody", () => {
 });
 
 // ---------------------------------------------------------------------------
-// Attachments
+// File list slot (filled by the attachments module)
 // ---------------------------------------------------------------------------
 
-describe("MessageAttachments", () => {
-  it("renders an image thumbnail and a file chip", () => {
-    const message = serverMessage({
-      id: "m1",
-      attachments: [
-        {
-          type: "image",
-          url: "https://cdn/x.png",
-          size_bytes: 2048,
-          name: "x.png",
-          meta: null,
-        },
-        {
-          type: "document",
-          url: "https://cdn/y.pdf",
-          size_bytes: 1048576,
-          name: "y.pdf",
-          meta: null,
-        },
-      ],
-    });
-    const wrapper = mount(MessageAttachments, { props: { message } });
+describe("message file list slot", () => {
+  const files = [
+    { type: "document", url: "https://cdn/y.pdf", size_bytes: 10, name: "y.pdf", meta: null },
+  ] as const;
 
-    const img = wrapper.find(".chatom-attachment--image img");
-    expect(img.exists()).toBe(true);
-    expect(img.attributes("src")).toBe("https://cdn/x.png");
-    expect(img.attributes("loading")).toBe("lazy");
-
-    const file = wrapper.find(".chatom-attachment--file");
-    expect(file.exists()).toBe(true);
-    expect(file.text()).toContain("y.pdf");
-    expect(file.text()).toContain("1.0 MB");
+  it("renders no file list, and does not fail, when no module fills the slot", () => {
+    const { chat } = makeChat(makeFetch([]).fetch, { userId: "me" });
+    const message = serverMessage({ id: "m1", attachments: [...files] });
+    const wrapper = mount(withChat(chat, () => h(MessageItem, { message })));
+    expect(wrapper.find(".chatom-message__bubble").exists()).toBe(true);
+    expect(wrapper.text()).not.toContain("y.pdf");
   });
 
-  it("renders nothing without attachments", () => {
-    const wrapper = mount(MessageAttachments, {
-      props: { message: serverMessage({ id: "m1" }) },
+  it("hands the message files to the registered renderer, only when there are some", () => {
+    const { chat } = makeChat(makeFetch([]).fetch, { userId: "me" });
+    const FileList = defineComponent({
+      props: { files: { type: Array, required: true } },
+      setup: (props) => () => h("ul", { class: "stub-files" }, (props.files as { name: string }[]).map((file) => h("li", file.name))),
     });
-    expect(wrapper.find(".chatom-attachments").exists()).toBe(false);
-  });
+    const render = (attachments: typeof files | []) => mount(defineComponent({
+      setup() {
+        provideExtensions({ "chatom.attachments.files": FileList });
+        return () => h(ChatProvider, { chat } as never, { default: () => h(MessageItem, { message: serverMessage({ id: "m1", attachments: [...attachments] }) }) });
+      },
+    }));
 
-  it("renders INERT (no anchor/img) for an UNSAFE attachment url", () => {
-    const message = serverMessage({
-      id: "m1",
-      attachments: [
-        // A hostile javascript: url and a data: image — both must be guarded.
-        {
-          type: "document",
-          url: "javascript:alert(1)",
-          size_bytes: 10,
-          name: "evil",
-          meta: null,
-        },
-        {
-          type: "image",
-          url: "data:text/html,<script>x</script>",
-          size_bytes: 10,
-          name: "x",
-          meta: null,
-        },
-      ],
-    });
-    let wrapper!: ReturnType<typeof mount>;
-    expect(() => {
-      wrapper = mount(MessageAttachments, { props: { message } });
-    }).not.toThrow();
-
-    // No live anchor, no img — the unsafe urls are never bound.
-    expect(wrapper.find("a").exists()).toBe(false);
-    expect(wrapper.find("img").exists()).toBe(false);
-    // But the chips are not blank — the filenames still show (inert).
-    expect(wrapper.findAll(".chatom-attachment--unsafe")).toHaveLength(2);
-    expect(wrapper.text()).toContain("evil");
-    expect(wrapper.text()).toContain("x");
+    expect(render(files).find(".stub-files li").text()).toBe("y.pdf");
+    expect(render([]).find(".stub-files").exists()).toBe(false);
   });
 });
 
@@ -481,78 +436,84 @@ describe("component-override registry", () => {
 });
 
 // ---------------------------------------------------------------------------
-// Composer attachments
+// Composer slot (filled by the attachments module)
 // ---------------------------------------------------------------------------
 
-describe("MessageInput attachments", () => {
-  it("uploads a chosen file and stages a preview, then folds it into send", async () => {
-    const { fetch, calls } = makeFetch([
-      {
-        status: 201,
-        json: {
-          type: "image",
-          url: "https://cdn/up.png",
-          size_bytes: 1234,
-          name: "up.png",
-          meta: null,
-        },
-      },
-      {
-        status: 201,
-        json: serverMessage({
-          id: "s1",
-          client_message_id: "cmid-1",
-          body: "with file",
-        }),
-      },
-    ]);
-    const { chat } = makeChat(fetch, {
-      userId: "42",
-      generateId: () => "cmid-1",
-    });
-
-    // Import lazily so the earlier helpers stay shared.
-    const MessageInput = (await import("../components/MessageInput.vue"))
-      .default;
-    const wrapper = mount(
-      withChat(chat, () => h(MessageInput, { channelId: "c" })),
-    );
+describe("MessageInput composer slot", () => {
+  it("is text-only when no module fills the slot", async () => {
+    const { fetch, calls } = makeFetch([{ status: 201, json: serverMessage({ id: "s1", client_message_id: "cmid-1", body: "hello" }) }]);
+    const { chat } = makeChat(fetch, { userId: "42", generateId: () => "cmid-1" });
+    const wrapper = mount(withChat(chat, () => h(MessageInput, { channelId: "c" })));
     await nextTick();
 
-    const file = new File([new Uint8Array([1, 2, 3])], "up.png", {
-      type: "image/png",
-    });
-    const input = wrapper.find('input[type="file"]');
-    // Drive the change handler directly with a files list.
-    Object.defineProperty(input.element, "files", {
-      value: [file],
-      configurable: true,
-    });
-    await input.trigger("change");
-    await flush();
-    await nextTick();
-
-    // Upload was issued and a preview chip is staged.
-    expect(
-      calls.some((c) => c.method === "POST" && c.url.includes("/attachments")),
-    ).toBe(true);
-    expect(wrapper.find(".chatom-attachment-preview").exists()).toBe(true);
-
-    // Sending folds the staged attachment into the send body.
+    expect(wrapper.find('[aria-label="Attach a file"]').exists()).toBe(false);
+    expect(wrapper.find('input[type="file"]').exists()).toBe(false);
+    await wrapper.find("textarea").setValue("hello");
     await wrapper.find("form").trigger("submit");
     await flush();
+    expect(sentJson(calls.find((call) => call.method === "POST")?.body)).toEqual({ body: "hello", client_message_id: "cmid-1" });
+  });
+
+  it("wraps the row in the registered component, folds its staged files into the send and clears it", async () => {
+    const { fetch, calls } = makeFetch([{ status: 201, json: serverMessage({ id: "s1", client_message_id: "cmid-1", body: "" }) }]);
+    const { chat } = makeChat(fetch, { userId: "42", generateId: () => "cmid-1" });
+    const cleared = vi.fn();
+    const staged = { type: "image", url: "https://cdn/up.png", size_bytes: 1, name: "up.png" };
+    const Row = defineComponent({
+      props: { channelId: { type: String, required: true } },
+      emits: ["change"],
+      setup(props, { slots, emit, expose }) {
+        expose({ clear: cleared });
+        return () => h("div", { class: "stub-row", "data-channel": props.channelId }, [
+          h("button", { type: "button", class: "stage", onClick: () => { emit("change", { attachments: [staged], uploading: false }); } }, "stage"),
+          h("button", { type: "button", class: "busy", onClick: () => { emit("change", { attachments: [staged], uploading: true }); } }, "busy"),
+          slots.default?.(),
+        ]);
+      },
+    });
+    const wrapper = mount(defineComponent({
+      setup() {
+        provideExtensions({ "chatom.attachments.input": Row });
+        return () => h(ChatProvider, { chat } as never, { default: () => h(MessageInput, { channelId: "c" }) });
+      },
+    }));
     await nextTick();
 
-    const send = calls.find(
-      (c) =>
-        c.method === "POST" &&
-        new URL(c.url).pathname.endsWith("/channels/c/messages"),
-    );
-    expect(send).toBeDefined();
-    // The preview strip clears after send.
-    expect(wrapper.find(".chatom-attachment-preview").exists()).toBe(false);
+    expect(wrapper.find(".stub-row").attributes("data-channel")).toBe("c");
+    const send = (): HTMLButtonElement => wrapper.find<HTMLButtonElement>('[data-testid="composer-send"]').element;
+    expect(send().disabled).toBe(true);
+    await wrapper.find(".busy").trigger("click");
+    expect(wrapper.find(".chatom-message-input__status").text()).toBe("Uploading…");
+    expect(send().disabled).toBe(true);
+    await wrapper.find(".stage").trigger("click");
+    expect(send().disabled).toBe(false);
+
+    await wrapper.find("form").trigger("submit");
+    await flush();
+
+    expect(cleared).toHaveBeenCalledOnce();
+    expect(sentJson(calls.find((call) => call.method === "POST")?.body)).toMatchObject({ attachments: [staged] });
+  });
+
+  it("ignores the registered component under disableAttachments", () => {
+    const { chat } = makeChat(makeFetch([]).fetch, { userId: "me" });
+    const Row = defineComponent({ setup: () => () => h("div", { class: "stub-row" }) });
+    const wrapper = mount(defineComponent({
+      setup() {
+        provideExtensions({ "chatom.attachments.input": Row });
+        return () => h(ChatProvider, { chat } as never, { default: () => h(MessageInput, { channelId: "c", disableAttachments: true }) });
+      },
+    }));
+    expect(wrapper.find(".stub-row").exists()).toBe(false);
+    expect(wrapper.find(".chatom-message-input__row textarea").exists()).toBe(true);
   });
 });
+
+/** The JSON body of a captured request. */
+function sentJson(body: unknown): unknown {
+  if (typeof body !== "string") throw new Error("Expected a JSON body.");
+  return JSON.parse(body);
+}
 
 /** Narrow an expected value and fail at the owning boundary if absent. */
 function required<T>(value: T | null | undefined): T {
