@@ -24,16 +24,6 @@
             "source": "packages/full/composer.json"
         },
         {
-            "name": "axiomasoft/chatom-poll",
-            "provider": "Chatom\\Poll\\PollServiceProvider",
-            "source": "packages/poll/composer.json"
-        },
-        {
-            "name": "axiomasoft/chatom-voice-message",
-            "provider": "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
-            "source": "packages/voice-message/composer.json"
-        },
-        {
             "name": "axiomasoft/chatom-webhooks",
             "provider": "Chatom\\Webhooks\\WebhooksServiceProvider",
             "source": "packages/webhooks/composer.json"

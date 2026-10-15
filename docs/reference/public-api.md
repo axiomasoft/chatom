@@ -4678,6 +4678,191 @@ Methods:
 - `recoveryFail(string $outcome): void`
 - `sendOutcome(string $operation, string $outcome): void`
 
+## axiomasoft/chatom (poll module) — Application API
+
+### `Chatom\Poll\Data\PollOption` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $id`
+- `readonly string $label`
+
+Methods:
+
+- `__construct(string $id, string $label)`
+- `static fromArray(array $data): \self`
+- `toArray(): array`
+
+## axiomasoft/chatom (poll module) — Extension SPI (implement)
+
+### `Chatom\Poll\Data\PollData` <Badge text="since 1.0" />
+
+readonly class
+
+Implements `Chatom\Documents\Contracts\MessageNodePayload`.
+
+Constants:
+
+- `const MAX_OPTIONS = 10`
+- `const MAX_QUESTION_LENGTH = 255`
+- `const MIN_OPTIONS = 2`
+
+Properties:
+
+- `readonly bool $allowMultiselect`
+- `readonly array $options`
+- `readonly string $question`
+
+Methods:
+
+- `__construct(string $question, array $options, bool $allowMultiselect = false)`
+- `static fromArray(array $data): \self`
+- `hasOption(string $optionId): bool`
+- `optionIds(): array`
+- `rules(): array`
+- `toArray(): array`
+
+## axiomasoft/chatom (poll module) — Extension SPI (call)
+
+### `Chatom\Poll\Enums\PollProjection` <Badge text="since 1.0" />
+
+enum
+
+Implements `Chatom\Repair\Contracts\Projection`.
+
+Enum cases:
+
+- `Tally = 'PRJ-POLL-TALLY'`
+
+### `Chatom\Poll\PollPlugin` <Badge text="since 1.0" />
+
+final class
+
+Implements `Chatom\Plugins\Contracts\Plugin`.
+
+Constants:
+
+- `const ID = 'chatom.poll'`
+
+Methods:
+
+- `manifest(): \Chatom\Plugins\PluginManifest`
+- `register(\Chatom\Plugins\PluginRegistrar $registrar): void`
+
+### `Chatom\Poll\PollServiceProvider` <Badge text="since 1.0" />
+
+final class
+
+Extends `Illuminate\Support\ServiceProvider`.
+
+Constants:
+
+- `const SLUG = 'chatom.poll'`
+
+Methods:
+
+- `boot(): void`
+- `register(): void`
+
+## axiomasoft/chatom (voice-message module) — Application API
+
+### `Chatom\VoiceMessage\Enums\VoiceMessageErrorCode` <Badge text="since 1.0" />
+
+enum
+
+Methods:
+
+- `category(): \Chatom\Errors\Enums\ErrorCategory`
+
+Enum cases:
+
+- `ProbeUnavailable = 'voice_message.probe_unavailable'`
+
+### `Chatom\VoiceMessage\Exceptions\MediaProbeUnavailableException` <Badge text="since 1.0" />
+
+final class
+
+Extends `Chatom\Errors\Exceptions\ChatomException`.
+
+Implements `Stringable`, `Throwable`.
+
+Methods:
+
+- `static binaryMissing(): \self`
+- `static inputRejected(string $code): \self`
+- `static probeFailed(string $reason): \self`
+
+## axiomasoft/chatom (voice-message module) — Extension SPI (implement)
+
+### `Chatom\VoiceMessage\Data\VoiceMessageData` <Badge text="since 1.0" />
+
+readonly class
+
+Implements `Chatom\Documents\Contracts\MessageNodePayload`.
+
+Properties:
+
+- `readonly int $attachmentIndex`
+
+Methods:
+
+- `__construct(int $attachmentIndex)`
+- `static fromArray(array $data): \self`
+- `rules(): array`
+- `toArray(): array`
+
+### `Chatom\VoiceMessage\Testing\FakeMediaProbe` <Badge text="since 1.0" />
+
+class
+
+Implements `Chatom\Storage\Contracts\MediaProbe`.
+
+Constants:
+
+- `const DURATION_MS = 18342`
+- `const WAVEFORM_PEAKS = [3, 12, 27, 41, 58, 66, 72, 80, 88, 95, 91, 84, 77, 69, 60, 52, 44, 38, 31, 25, 20, 16, 22, 29, 37, 46, 55, 63, 71, 79, 86, 93, 97, 90, 82, 74, 65, 57, 49, 42, 35, 28, 23, 18, 14, 10, 17, 24, 33, 43, 53, 62, 70, 78, 85, 92, 96, 89, 81, 73, 64, 50, 30, 8]`
+- `const WAVEFORM_VERSION = 1`
+
+Methods:
+
+- `probe(\Illuminate\Http\UploadedFile $file, \Chatom\Storage\Enums\MediaKind $kind, \Chatom\Storage\Data\MediaProbeResult $current): \Chatom\Storage\Data\MediaProbeResult`
+
+## axiomasoft/chatom (voice-message module) — Extension SPI (call)
+
+### `Chatom\VoiceMessage\VoiceMessagePlugin` <Badge text="since 1.0" />
+
+final class
+
+Implements `Chatom\Plugins\Contracts\Plugin`.
+
+Constants:
+
+- `const CONFIG_SECTIONS = ['Chatom\VoiceMessage\Internal\Sections\VoiceProbeSection', 'Chatom\VoiceMessage\Internal\Sections\VoiceWaveformSection']`
+- `const ID = 'chatom.voice-message'`
+
+Methods:
+
+- `manifest(): \Chatom\Plugins\PluginManifest`
+- `register(\Chatom\Plugins\PluginRegistrar $registrar): void`
+
+### `Chatom\VoiceMessage\VoiceMessageServiceProvider` <Badge text="since 1.0" />
+
+final class
+
+Extends `Illuminate\Support\ServiceProvider`.
+
+Constants:
+
+- `const CONFIG_SECTIONS = ['Chatom\VoiceMessage\Internal\Sections\VoiceProbeSection', 'Chatom\VoiceMessage\Internal\Sections\VoiceWaveformSection']`
+- `const SLUG = 'chatom.voice-message'`
+
+Methods:
+
+- `boot(): void`
+- `register(): void`
+
 ## axiomasoft/chatom-attachments — Application API
 
 ### `Chatom\Attachments\Enums\AttachmentsErrorCode` <Badge text="since 1.0" />
@@ -4954,94 +5139,6 @@ Enum cases:
 - `AcceptAnswer = 'accept_answer'`
 - `ManageTags = 'manage_tags'`
 
-## axiomasoft/chatom-poll — Application API
-
-### `Chatom\Poll\Data\PollOption` <Badge text="since 1.0" />
-
-final readonly class
-
-Properties:
-
-- `readonly string $id`
-- `readonly string $label`
-
-Methods:
-
-- `__construct(string $id, string $label)`
-- `static fromArray(array $data): \self`
-- `toArray(): array`
-
-## axiomasoft/chatom-poll — Extension SPI (implement)
-
-### `Chatom\Poll\Data\PollData` <Badge text="since 1.0" />
-
-readonly class
-
-Implements `Chatom\Documents\Contracts\MessageNodePayload`.
-
-Constants:
-
-- `const MAX_OPTIONS = 10`
-- `const MAX_QUESTION_LENGTH = 255`
-- `const MIN_OPTIONS = 2`
-
-Properties:
-
-- `readonly bool $allowMultiselect`
-- `readonly array $options`
-- `readonly string $question`
-
-Methods:
-
-- `__construct(string $question, array $options, bool $allowMultiselect = false)`
-- `static fromArray(array $data): \self`
-- `hasOption(string $optionId): bool`
-- `optionIds(): array`
-- `rules(): array`
-- `toArray(): array`
-
-## axiomasoft/chatom-poll — Extension SPI (call)
-
-### `Chatom\Poll\Enums\PollProjection` <Badge text="since 1.0" />
-
-enum
-
-Implements `Chatom\Repair\Contracts\Projection`.
-
-Enum cases:
-
-- `Tally = 'PRJ-POLL-TALLY'`
-
-### `Chatom\Poll\PollPlugin` <Badge text="since 1.0" />
-
-final class
-
-Implements `Chatom\Plugins\Contracts\Plugin`.
-
-Constants:
-
-- `const ID = 'chatom.poll'`
-
-Methods:
-
-- `manifest(): \Chatom\Plugins\PluginManifest`
-- `register(\Chatom\Plugins\PluginRegistrar $registrar): void`
-
-### `Chatom\Poll\PollServiceProvider` <Badge text="since 1.0" />
-
-final class
-
-Extends `Illuminate\Support\ServiceProvider`.
-
-Constants:
-
-- `const SLUG = 'chatom.poll'`
-
-Methods:
-
-- `boot(): void`
-- `register(): void`
-
 ## axiomasoft/chatom-testkit — Extension SPI (implement)
 
 ### `Chatom\Testkit\Contracts\HandlerContractTestCase` <Badge text="since 1.0" />
@@ -5273,103 +5370,6 @@ Methods:
 - `migrate(\Chatom\Spaces\Space $space): void`
 - `rollback(\Chatom\Spaces\Space $space): void`
 - `table(\Chatom\Spaces\Space $space, string $entity): void`
-
-## axiomasoft/chatom-voice-message — Application API
-
-### `Chatom\VoiceMessage\Enums\VoiceMessageErrorCode` <Badge text="since 1.0" />
-
-enum
-
-Methods:
-
-- `category(): \Chatom\Errors\Enums\ErrorCategory`
-
-Enum cases:
-
-- `ProbeUnavailable = 'voice_message.probe_unavailable'`
-
-### `Chatom\VoiceMessage\Exceptions\MediaProbeUnavailableException` <Badge text="since 1.0" />
-
-final class
-
-Extends `Chatom\Errors\Exceptions\ChatomException`.
-
-Implements `Stringable`, `Throwable`.
-
-Methods:
-
-- `static binaryMissing(): \self`
-- `static inputRejected(string $code): \self`
-- `static probeFailed(string $reason): \self`
-
-## axiomasoft/chatom-voice-message — Extension SPI (implement)
-
-### `Chatom\VoiceMessage\Data\VoiceMessageData` <Badge text="since 1.0" />
-
-readonly class
-
-Implements `Chatom\Documents\Contracts\MessageNodePayload`.
-
-Properties:
-
-- `readonly int $attachmentIndex`
-
-Methods:
-
-- `__construct(int $attachmentIndex)`
-- `static fromArray(array $data): \self`
-- `rules(): array`
-- `toArray(): array`
-
-### `Chatom\VoiceMessage\Testing\FakeMediaProbe` <Badge text="since 1.0" />
-
-class
-
-Implements `Chatom\Storage\Contracts\MediaProbe`.
-
-Constants:
-
-- `const DURATION_MS = 18342`
-- `const WAVEFORM_PEAKS = [3, 12, 27, 41, 58, 66, 72, 80, 88, 95, 91, 84, 77, 69, 60, 52, 44, 38, 31, 25, 20, 16, 22, 29, 37, 46, 55, 63, 71, 79, 86, 93, 97, 90, 82, 74, 65, 57, 49, 42, 35, 28, 23, 18, 14, 10, 17, 24, 33, 43, 53, 62, 70, 78, 85, 92, 96, 89, 81, 73, 64, 50, 30, 8]`
-- `const WAVEFORM_VERSION = 1`
-
-Methods:
-
-- `probe(\Illuminate\Http\UploadedFile $file, \Chatom\Storage\Enums\MediaKind $kind, \Chatom\Storage\Data\MediaProbeResult $current): \Chatom\Storage\Data\MediaProbeResult`
-
-## axiomasoft/chatom-voice-message — Extension SPI (call)
-
-### `Chatom\VoiceMessage\VoiceMessagePlugin` <Badge text="since 1.0" />
-
-final class
-
-Implements `Chatom\Plugins\Contracts\Plugin`.
-
-Constants:
-
-- `const CONFIG_SECTIONS = ['Chatom\VoiceMessage\Internal\Sections\VoiceProbeSection', 'Chatom\VoiceMessage\Internal\Sections\VoiceWaveformSection']`
-- `const ID = 'chatom.voice-message'`
-
-Methods:
-
-- `manifest(): \Chatom\Plugins\PluginManifest`
-- `register(\Chatom\Plugins\PluginRegistrar $registrar): void`
-
-### `Chatom\VoiceMessage\VoiceMessageServiceProvider` <Badge text="since 1.0" />
-
-final class
-
-Extends `Illuminate\Support\ServiceProvider`.
-
-Constants:
-
-- `const CONFIG_SECTIONS = ['Chatom\VoiceMessage\Internal\Sections\VoiceProbeSection', 'Chatom\VoiceMessage\Internal\Sections\VoiceWaveformSection']`
-- `const SLUG = 'chatom.voice-message'`
-
-Methods:
-
-- `boot(): void`
-- `register(): void`
 
 ## axiomasoft/chatom-webhooks — Application API
 

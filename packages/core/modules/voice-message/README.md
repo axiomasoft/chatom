@@ -1,11 +1,11 @@
-# axiomasoft/chatom-voice-message
+# Voice-message module (axiomasoft/chatom)
 
 Voice messages for chatom: a voice_message node over an audio attachment with a measured duration and waveform.
 
 ## Installation
 
 ```bash
-composer require axiomasoft/chatom-voice-message
+composer require axiomasoft/chatom
 npm install @axiomasoft/chatom-voice-message
 ```
 
@@ -25,7 +25,7 @@ https://github.com/axiomasoft/chatom/blob/main/docs/packages/voice-message/index
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md).
+See the repository [CHANGELOG.md](../../../../CHANGELOG.md).
 
 ## License
 

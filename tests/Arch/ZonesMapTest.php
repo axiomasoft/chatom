@@ -59,8 +59,10 @@ function zoneMapNamespaces(string $root): array
         $package = basename(dirname($manifest));
         $psr4 = json_decode((string) file_get_contents($manifest), true, flags: JSON_THROW_ON_ERROR)['autoload']['psr-4'] ?? [];
 
-        foreach (array_keys($psr4) as $prefix) {
-            $namespaces[$package] = rtrim($prefix, '\\');
+        foreach ($psr4 as $prefix => $path) {
+            // A module of the engine package declares its own prefix under modules/<m>/.
+            $module = preg_match('#^modules/([a-z-]+)/src/?$#', (string) $path, $match) === 1 ? $match[1] : $package;
+            $namespaces[$module] = rtrim($prefix, '\\');
         }
     }
 

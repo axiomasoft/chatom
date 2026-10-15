@@ -26,16 +26,6 @@
             "name": "axiomasoft/chatom-forum",
             "provider": "Chatom\\Forum\\ForumServiceProvider",
             "source": "packages/forum/composer.json"
-        },
-        {
-            "name": "axiomasoft/chatom-poll",
-            "provider": "Chatom\\Poll\\PollServiceProvider",
-            "source": "packages/poll/composer.json"
-        },
-        {
-            "name": "axiomasoft/chatom-voice-message",
-            "provider": "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
-            "source": "packages/voice-message/composer.json"
         }
     ],
     "npm": [

@@ -16,8 +16,8 @@ The monorepo contains ten PHP source packages and one Composer metapackage. Its 
 | `packages/attachments` | `axiomasoft/chatom-attachments` | `Chatom\Attachments\` | `axiomasoft/chatom` |
 | `packages/webhooks` | `axiomasoft/chatom-webhooks` | `Chatom\Webhooks\` | `axiomasoft/chatom` |
 | `packages/forum` | `axiomasoft/chatom-forum` | `Chatom\Forum\` | `axiomasoft/chatom`, `axiomasoft/chatom-attachments` |
-| `packages/poll` | `axiomasoft/chatom-poll` | `Chatom\Poll\` | `axiomasoft/chatom` |
-| `packages/voice-message` | `axiomasoft/chatom-voice-message` | `Chatom\VoiceMessage\` | `axiomasoft/chatom`, `axiomasoft/chatom-attachments` |
+| `packages/core/modules/poll` | `axiomasoft/chatom` (module `chatom.poll`) | `Chatom\Poll\` | `axiomasoft/chatom` |
+| `packages/core/modules/voice-message` | `axiomasoft/chatom` (module `chatom.voice-message`) | `Chatom\VoiceMessage\` | `axiomasoft/chatom`, `axiomasoft/chatom-attachments` (tests) |
 | `packages/testkit` | `axiomasoft/chatom-testkit` | `Chatom\Testkit\` | `axiomasoft/chatom` |
 | `packages/full` | `axiomasoft/chatom-full` | `—` | `axiomasoft/chatom`, `axiomasoft/chatom-attachments`, `axiomasoft/chatom-webhooks` |
 
@@ -31,9 +31,9 @@ chatom-full
 ├── chatom-attachments  → chatom
 └── chatom-webhooks     → chatom
 
-chatom-poll    → chatom
+chatom (poll module)    → chatom
 chatom-forum   → chatom + chatom-attachments
-chatom-voice-message   → chatom + chatom-attachments
+chatom (voice-message module)   → chatom + chatom-attachments
 chatom-testkit → chatom
 ```
 

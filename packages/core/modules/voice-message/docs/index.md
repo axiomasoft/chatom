@@ -15,7 +15,7 @@ The package ships **no migration and no child table**. The only genuinely new lo
 ## Installing the package
 
 ```bash
-composer require axiomasoft/chatom-voice-message
+composer require axiomasoft/chatom
 ```
 
 The `Chatom\VoiceMessage\VoiceMessageServiceProvider` is auto-discovered. On `register()` it:

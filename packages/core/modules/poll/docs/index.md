@@ -15,7 +15,7 @@ It adds **no new engine**: a poll *is* a node in a message document, a vote *is*
 ## Installing the package
 
 ```bash
-composer require axiomasoft/chatom-poll
+composer require axiomasoft/chatom
 ```
 
 The `Chatom\Poll\PollServiceProvider` is auto-discovered and registers one plugin, `Chatom\Poll\PollPlugin` (`chatom.poll`, see [Plugins](/advanced/plugins)). The plugin:

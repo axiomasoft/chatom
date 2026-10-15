@@ -224,18 +224,6 @@
         },
         {
             "rule": "G09",
-            "path": "packages/attachments/src/Contracts/AttachmentProbe.php",
-            "contains": "* kinds carry facts the client must never be trusted for — a voice message's",
-            "term": "voice"
-        },
-        {
-            "rule": "G09",
-            "path": "packages/attachments/src/Enums/AttachmentType.php",
-            "contains": "case Voice = 'voice';",
-            "term": "voice"
-        },
-        {
-            "rule": "G09",
             "path": "tests/Fixtures/Identities/persisted.json",
             "contains": "\"voice\"",
             "term": "voice"
@@ -292,12 +280,6 @@
             "rule": "G09",
             "path": "packages/core/src/Messages/Enums/MessageType.php",
             "contains": "* Media classification (image/video/voice/document) lives on companion metadata; a single message may carry several media values",
-            "term": "voice"
-        },
-        {
-            "rule": "G09",
-            "path": "packages/core/modules/voice-message/composer-dependency-analyser.php",
-            "contains": "// The voice probe extends the attachment pipeline via a core contract; no attachment class is imported.",
             "term": "voice"
         },
         {
@@ -416,24 +398,6 @@
         },
         {
             "rule": "G09",
-            "path": "packages/core/modules/voice-message/src/Internal/Probes/FfprobeAttachmentProbe.php",
-            "contains": "* Server-authoritative media probe for voice attachments (axiomasoft/chatom-voice-message). It shells",
-            "term": "voice"
-        },
-        {
-            "rule": "G09",
-            "path": "packages/core/modules/voice-message/src/Internal/Probes/FfprobeAttachmentProbe.php",
-            "contains": "* short, size-capped voice notes. Research §4 prefers async/queued extraction; that",
-            "term": "voice"
-        },
-        {
-            "rule": "G09",
-            "path": "packages/core/modules/voice-message/src/Testing/FakeAttachmentProbe.php",
-            "contains": "* the voice slice WITHOUT ffprobe/ffmpeg binaries. The test harness binds this over",
-            "term": "voice"
-        },
-        {
-            "rule": "G09",
             "path": "packages/core/modules/voice-message/src/VoiceMessageServiceProvider.php",
             "contains": "* voice upload gains a server-authoritative duration_ms. A host app that binds",
             "term": "voice"
@@ -490,12 +454,6 @@
             "rule": "G09",
             "path": "packages/core/modules/voice-message/tests/Feature/VoiceWaveformReadBackTest.php",
             "contains": "expect($referenced['type'])->toBe('voice')",
-            "term": "voice"
-        },
-        {
-            "rule": "G09",
-            "path": "packages/core/modules/voice-message/tests/Unit/FfprobeAttachmentProbeTest.php",
-            "contains": "* Direct unit coverage of the REAL FfprobeAttachmentProbe (voice slice 1), WITHOUT",
             "term": "voice"
         },
         {
