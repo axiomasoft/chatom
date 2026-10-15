@@ -43,14 +43,14 @@ or a release is the full run on every engine (`scripts/t all`, no path).
 
 ## Which run when
 
-Pick the smallest row that covers the change. Times are wall clock on the shared dev box (12 workers); TBD rows are not measured yet.
+Pick the smallest row that covers the change. Times are wall clock on the shared dev box (12 workers); "not measured" means the full server run was not timed.
 
 | Situation | Command | Time |
 | --- | --- | --- |
 | Every step of a task (refactor, docs, one package) | `scripts/t --changed --db=auto` (server engine only when a database-layer file changed) | 0.5–2 min |
 | Migration, query, repository or schema change | `scripts/t --changed --db` | 2–5 min |
 | Before pushing a database-heavy branch | `scripts/t pgsql --group=database --keep`, `scripts/t mysql --group=database --keep` | PostgreSQL 2.1 min (2369 tests); MySQL 3.5 min (2389 tests) |
-| Closing a plan, a release, or on owner request | `scripts/t all` (no path) | SQLite 2 min (was 4.5); server lanes TBD |
+| Closing a plan, a release, or on owner request | `scripts/t all` (no path) | SQLite 2 min (was 4.5); server lanes not measured |
 
 Explicit-only tools: never part of a regular task or a plan step, only when the task is about them or the owner asks.
 
