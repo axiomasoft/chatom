@@ -11,6 +11,7 @@ use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Pipeline\SentMessage;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
+use Chatom\Realtime\Internal\Drivers\NullBroadcastDriver;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 
 final readonly class PublishMessageCreated implements Stage
@@ -27,6 +28,11 @@ final readonly class PublishMessageCreated implements Stage
         }
 
         $space = $this->spaces->get($context->space());
+
+        // No realtime transport selected for the space: build no envelope.
+        if ($this->manager->broadcastDriver($space->driverOverride('broadcast')) instanceof NullBroadcastDriver) {
+            return;
+        }
         /** @var int|string $key Persisted message primary key. */
         $key = $message->getKey();
         $messageId = (string) $key;

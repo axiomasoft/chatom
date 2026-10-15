@@ -10,6 +10,7 @@ use Chatom\Events\EventFamilyRegistry;
 use Chatom\Outbox\Contracts\OutboxConsumer;
 use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Outbox\Enums\OutboxEvent;
+use Chatom\Realtime\Internal\Drivers\NullBroadcastDriver;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
 
@@ -39,6 +40,12 @@ final readonly class RealtimeOutboxFanout implements OutboxConsumer
         if (! in_array($record->event, self::EVENTS, true) || $record->topic === null) {
             return false;
         }
+        $driver = $this->manager->broadcastDriver($space->driverOverride('broadcast'));
+
+        // No realtime transport selected: nothing was fanned out, so the row settles as it did without the adapter.
+        if ($driver instanceof NullBroadcastDriver) {
+            return false;
+        }
         $family = $this->families->requireWire($record->event);
         $channelId = $record->topic;
         $revision = $record->payload['__resource_revision'] ?? null;
@@ -57,7 +64,6 @@ final readonly class RealtimeOutboxFanout implements OutboxConsumer
             revision: is_int($revision) ? $revision : null,
             position: is_int($position) ? $position : null,
         );
-        $driver = $this->manager->broadcastDriver($space->driverOverride('broadcast'));
         $payload = $this->budget->fit($envelope);
         $spaceId = $space->spaceId();
         $this->transactions->afterCommit($spaceId, static function () use ($driver, $spaceId, $channelId, $family, $payload): void {
