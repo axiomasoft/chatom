@@ -115,13 +115,17 @@ abstract class PackageTestCase extends Orchestra
 
         if (is_dir($directory)) {
             $this->application()->make(Migrator::class)->path($directory);
+        }
 
-            if (static::usesRefreshDatabaseTestingConcern()) {
-                $this->migrateOncePerProcess($directory);
+        // Nothing is generated when the migrations are already files of the providers' own directories, yet the
+        // migration set still differs from one module's application to the next: the check runs either way.
+        if (static::usesRefreshDatabaseTestingConcern()) {
+            $this->migrateOncePerProcess($directory);
 
-                return;
-            }
+            return;
+        }
 
+        if (is_dir($directory)) {
             // Testbench immediately migrates these paths for suites without RefreshDatabase.
             // Include provider migrations so external default-space steps follow their core dependencies.
             $this->loadMigrationsFrom(['--path' => $this->application()->make(Migrator::class)->paths(), '--realpath' => true]);
@@ -131,15 +135,18 @@ abstract class PackageTestCase extends Orchestra
 
     /**
      * RefreshDatabase suites build the schema once per process: the first test runs `migrate:fresh` and every later one only
-     * opens its transaction, instead of Testbench migrating and rolling back through each test. A test whose generated
-     * schema differs from the migrated one forces a fresh build.
+     * opens its transaction, instead of Testbench migrating and rolling back through each test. A test whose migration set
+     * differs from the migrated one (the generated files and the providers' own migration directories: another module's
+     * application) forces a fresh build; otherwise it would find the tables of the module that ran before it.
      */
     private function migrateOncePerProcess(string $directory): void
     {
-        $files = glob($directory.'/*.php');
+        $files = $this->application()->make(MigrationJournal::class)->files();
+        ksort($files);
         $fingerprint = hash('sha256', implode("\n", array_map(
-            static fn (string $file): string => basename($file).':'.hash_file('sha256', $file),
-            $files === false ? [] : $files,
+            static fn (string $name, string $file): string => $name.':'.hash_file('sha256', $file),
+            array_keys($files),
+            array_values($files),
         )));
 
         if (RefreshDatabaseState::$migrated && self::$migratedSchema !== $fingerprint) {
@@ -147,8 +154,11 @@ abstract class PackageTestCase extends Orchestra
         }
 
         self::$migratedSchema = $fingerprint;
-        $this->keepsInMemorySchema = $this->usesSqliteInMemoryDatabaseConnection();
-        load_migration_paths($this->application(), $directory);
+
+        if (is_dir($directory)) {
+            $this->keepsInMemorySchema = $this->usesSqliteInMemoryDatabaseConnection();
+            load_migration_paths($this->application(), $directory);
+        }
     }
 
     /**
