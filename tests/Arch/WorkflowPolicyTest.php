@@ -19,18 +19,35 @@ function workflowViolations(array $workflow): array
         $violations[] = 'permissions: missing top-level permissions';
     }
 
-    if (is_array($triggers) && array_key_exists('pull_request_target', $triggers) || $triggers === 'pull_request_target') {
+    $triggerNames = is_array($triggers) ? array_merge(array_keys($triggers), array_values($triggers)) : [$triggers];
+
+    if (in_array('pull_request_target', $triggerNames, true)) {
         $violations[] = 'pull-request-target: trigger is forbidden';
     }
 
     foreach ($jobs as $id => $job) {
-        if (($job['continue-on-error'] ?? false) === true) {
+        if (($job['continue-on-error'] ?? false) !== false) {
             $violations[] = "continue-on-error: job {$id}";
+        }
+
+        $images = array_filter([$job['container'] ?? null, ...array_values($job['services'] ?? [])]);
+
+        foreach ($images as $container) {
+            $image = is_array($container) ? (string) ($container['image'] ?? '') : (string) $container;
+
+            // postgres and mysql are matrix-driven database services (accepted P4.3 deviation); anything else is digest-pinned.
+            if ($image !== '' && preg_match('/@sha256:[0-9a-f]{64}$/', $image) !== 1 && preg_match('/^(postgres|mysql):/', $image) !== 1) {
+                $violations[] = "unpinned-image: service {$id}";
+            }
         }
 
         foreach ($job['steps'] ?? [] as $index => $step) {
             $where = "{$id}#{$index}";
             $uses = $step['uses'] ?? null;
+
+            if (($step['continue-on-error'] ?? false) !== false) {
+                $violations[] = "continue-on-error: step {$where}";
+            }
 
             if (is_string($uses) && ! str_starts_with($uses, './')) {
                 if (str_starts_with($uses, 'docker://')) {
@@ -47,7 +64,7 @@ function workflowViolations(array $workflow): array
             }
 
             foreach (preg_split('/\s+/', (string) ($step['run'] ?? '')) ?: [] as $token) {
-                if (preg_match('~^(?:[a-z0-9-]+\.)+[a-z]+/[\w./-]+:[\w.-]+(?:@sha256:[0-9a-f]{64})?$~i', $token) === 1
+                if (preg_match('~^(?:[a-z0-9-]+(?:\.[a-z0-9-]+)*/)?[\w-]+/[\w./-]+:[\w.-]+(?:@sha256:[0-9a-f]{64})?$~i', $token) === 1
                     && str_contains((string) $step['run'], 'docker ')
                     && ! str_contains($token, '@sha256:')) {
                     $violations[] = "unpinned-image: {$where}";
@@ -96,6 +113,10 @@ it('catches each violation on its negative fixture', function (string $fixture, 
     ['gate-missing-job', 'gate-needs'],
     ['unpinned-image', 'unpinned-image'],
     ['checkout-credentials', 'checkout-credentials'],
+    ['pull-request-target-list', 'pull-request-target'],
+    ['step-continue-on-error', 'continue-on-error'],
+    ['unpinned-service', 'unpinned-image'],
+    ['unpinned-bare-image', 'unpinned-image'],
 ]);
 
 it('accepts a clean fixture', function (): void {

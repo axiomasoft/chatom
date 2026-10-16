@@ -55,7 +55,7 @@ jobs:
         run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
 
       - name: Cache composer dependencies
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0 # zizmor: ignore[cache-poisoning] restore-only dependency caches verified by lockfile hashes; no released artifact is built here
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by the lockfile hash and saved by read-only pull_request jobs; installs run from the lockfile and no released artifact is built in this job
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: composer-lint-${{ hashFiles('composer.json') }}
@@ -88,7 +88,7 @@ jobs:
 
       - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning] restore-only dependency caches verified by lockfile hashes; no released artifact is built here
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by the lockfile hash and saved by read-only pull_request jobs; installs run from the lockfile and no released artifact is built in this job
         with:
           node-version: '24'
           cache: pnpm
@@ -160,7 +160,7 @@ jobs:
         run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
 
       - name: Cache composer dependencies
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0 # zizmor: ignore[cache-poisoning] restore-only dependency caches verified by lockfile hashes; no released artifact is built here
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by the lockfile hash and saved by read-only pull_request jobs; installs run from the lockfile and no released artifact is built in this job
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: composer-${{ matrix.php }}-${{ matrix.laravel }}-${{ hashFiles('composer.json') }}
@@ -209,7 +209,7 @@ jobs:
         run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
 
       - name: Cache composer dependencies
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0 # zizmor: ignore[cache-poisoning] restore-only dependency caches verified by lockfile hashes; no released artifact is built here
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by the lockfile hash and saved by read-only pull_request jobs; installs run from the lockfile and no released artifact is built in this job
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: composer-coverage-${{ hashFiles('composer.json') }}
@@ -375,7 +375,7 @@ jobs:
         run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
 
       - name: Cache composer dependencies
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0 # zizmor: ignore[cache-poisoning] restore-only dependency caches verified by lockfile hashes; no released artifact is built here
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by the lockfile hash and saved by read-only pull_request jobs; installs run from the lockfile and no released artifact is built in this job
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: composer-laravel-consumer-${{ hashFiles('composer.json') }}
@@ -412,7 +412,7 @@ jobs:
 
       - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning] restore-only dependency caches verified by lockfile hashes; no released artifact is built here
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by the lockfile hash and saved by read-only pull_request jobs; installs run from the lockfile and no released artifact is built in this job
         with:
           node-version: '24'
           cache: pnpm
@@ -581,7 +581,7 @@ jobs:
         run: composer install --prefer-dist --no-interaction --no-progress
 
       - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning] restore-only dependency caches verified by lockfile hashes; no released artifact is built here
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by the lockfile hash and saved by read-only pull_request jobs; installs run from the lockfile and no released artifact is built in this job
         with:
           node-version: '24'
           cache: pnpm
@@ -722,7 +722,7 @@ jobs:
 
       - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning] restore-only dependency caches verified by lockfile hashes; no released artifact is built here
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by the lockfile hash and saved by read-only pull_request jobs; installs run from the lockfile and no released artifact is built in this job
         with:
           node-version: '24'
           cache: pnpm
@@ -753,7 +753,7 @@ jobs:
           tools: composer:v2
       - run: composer install --prefer-dist --no-interaction --no-progress
       - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning] restore-only dependency caches verified by lockfile hashes; no released artifact is built here
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by the lockfile hash and saved by read-only pull_request jobs; installs run from the lockfile and no released artifact is built in this job
         with:
           node-version: ${{ matrix.node }}
           cache: pnpm
