@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P4.3",
   "title": "Безопасность workflows и supply chain: SHA-пины actions, минимальные permissions, zizmor и CodeQL jobs, WorkflowPolicyTest",
-  "status": "in_progress",
+  "status": "done_with_deviations",
   "summary": "Каждый внешний `uses:` во всех workflows закреплён 40-символьным SHA с комментарием версии, docker image — digest; у каждого workflow top-level `permissions`, job-level — минимум; новые ci jobs `workflow-security` (zizmor через `scripts/workflow-lint.sh`) и `codeql` (javascript-typescript, actions) входят в `ci-gate`; `tests/Arch/WorkflowPolicyTest.php` с негативными fixture держит эти правила.",
   "why": "stabilization#audit-decisions P11 и release-gate#pipeline-ci: workflow security lint, least-privilege permissions и pinned actions — часть CI до 1.0. Сейчас 80+ `uses:` на mutable тегах (`actions/checkout@v7`, `shivammathur/setup-php@v2`), gitleaks image по тегу, нет zizmor/CodeQL. Риск: подмена тега action исполняет чужой код с токеном; CodeQL ошибочно выдать за PHP qualification (PHP не поддерживается).",
   "scope": {
@@ -179,12 +179,56 @@
   },
   "result": {
     "started_at": "2026-10-16T06:40:58Z",
+    "finished_at": "2026-10-16T06:58:48Z",
     "executor": {
       "provider": "anthropic",
       "model": "claude-sonnet-5-5",
       "effort": "medium",
       "session": "06de8218-5e7e-4f20-a2fd-4d84e94812f3"
-    }
+    },
+    "notes": "SHA-пины 9 actions + codeql v4.39.0, digest gitleaks/actionlint, jobs workflow-security и codeql в ci-gate, workflow-lint.sh (zizmor 1.31.1), WorkflowPolicyTest + 8 fixtures. Не пушилось; runner-доказательство — P4.9.",
+    "deviations": [
+      "service images postgres/mysql в ci.yml (matrix-версии) не закреплены digest: правило (6) покрывает docker в run:/docker://; actionlint image в quality.yml закреплён дополнительно. Девять cache-poisoning findings zizmor подавлены inline ignore с причиной (restore-only dependency caches, release-артефакты не строятся в ci.yml). zizmor ставится из PyPI wheel (sha256-pin, Linux x86_64): pip/venv на хосте недоступны; ZIZMOR_BIN переопределяет. dependabot.yml не менялся: github-actions ecosystem с directory / уже покрывает все workflows. Таблица pins.txt — справочная, evidence-формат требует check-evidence JSON."
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-16T06:58:48Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P4.3/V1.json"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-16T06:58:48Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P4.3/V2.json"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-16T06:58:48Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P4.3/V3.json"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-16T06:58:48Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P4.3/V4.json"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-16T06:58:48Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P4.3/V5.json"
+      }
+    ],
+    "evidence": [
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P4.3/V1.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P4.3/V2.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P4.3/V3.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P4.3/V4.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P4.3/V5.json"
+    ]
   },
-  "updated_at": "2026-10-16T06:40:58Z"
+  "updated_at": "2026-10-16T06:58:48Z"
 }
