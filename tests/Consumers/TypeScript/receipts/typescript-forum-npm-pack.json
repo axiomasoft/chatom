@@ -2,12 +2,13 @@
     "row_id": "typescript-forum-npm-pack",
     "status": "green",
     "expect": "green",
-    "observed_at": "2026-10-16T05:18:00+00:00",
+    "observed_at": "2026-10-16T19:36:29+00:00",
     "node": "v22.23.3",
     "npm": "10.9.9",
     "command": "scripts/test-typescript-reference-consumer.sh",
     "artifact_sha256": {
-        "axiomasoft-chatom-1.0.0-rc.1.tgz": "e589981823cdd990eb98296c5cafa236c895a3be29f1742259b20c592496af56"
+        "axiomasoft-chatom-1.0.0-rc.1.tgz": "e589981823cdd990eb98296c5cafa236c895a3be29f1742259b20c592496af56",
+        "axiomasoft-chatom-1.0.0.tgz": "c5199ac0a0867e06372be64ee5d8c35ce8b407bbef1f364020379327dd4f661d"
     },
     "report": {
         "exports": {
