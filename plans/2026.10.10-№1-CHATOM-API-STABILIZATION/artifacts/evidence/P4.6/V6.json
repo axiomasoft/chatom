@@ -1,0 +1,28 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:check-evidence:v1",
+  "evidence_id": "PLAN4.P4.6-V6",
+  "check_id": "V6",
+  "subject": "PLAN4.P4.6",
+  "procedure": {
+    "cmd": "! grep -rnE '\\b(PLAN4|D[0-9]{1,2}\\b|P[1-4]\\.[0-9]+)' docs/upgrade.md docs/reference/semver-policy.md UPGRADING.md",
+    "cwd": "."
+  },
+  "candidate": {
+    "head": "d5aa3b3e486dfd4331026832917c434d31e99437"
+  },
+  "exit": 0,
+  "log": {
+    "path": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P4.6/V6.log",
+    "sha256": "6d1b2a2190b50178c0e2d57cb78ebfbc94a9d73847f6ff3182fa42cddb22a83b"
+  },
+  "started_at": "2026-10-16T07:25:22Z",
+  "finished_at": "2026-10-16T07:25:22Z",
+  "producer": {
+    "kind": "executor",
+    "actor": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium"
+    }
+  }
+}

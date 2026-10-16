@@ -1,0 +1,28 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:check-evidence:v1",
+  "evidence_id": "PLAN4.P4.3-V3",
+  "check_id": "V3",
+  "subject": "PLAN4.P4.3",
+  "procedure": {
+    "cmd": "! grep -rPn '^\\s*(-\\s*)?uses:\\s*(?!\\./)[^@\\s]+@(?![0-9a-f]{40}(\\s|$))' .github/workflows",
+    "cwd": "."
+  },
+  "candidate": {
+    "head": "d1030a0df3795e27ee0dd23c7b44dceae3e2292a"
+  },
+  "exit": 0,
+  "log": {
+    "path": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P4.3/V3.log",
+    "sha256": "7209ec54fc5dfbd4e129788bfabb4f5acacf0828218a0ac68989d200e1f4756a"
+  },
+  "started_at": "2026-10-16T06:58:39Z",
+  "finished_at": "2026-10-16T06:58:39Z",
+  "producer": {
+    "kind": "executor",
+    "actor": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium"
+    }
+  }
+}
