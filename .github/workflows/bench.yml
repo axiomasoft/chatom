@@ -45,12 +45,12 @@ jobs:
       DB_USERNAME: bench
       DB_PASSWORD: bench
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'
           extensions: dom, mbstring, pdo_pgsql, pgsql, pdo_sqlite, sqlite3, pcntl, posix
@@ -59,7 +59,7 @@ jobs:
       - name: Check fork support
         run: |
           php -r 'exit(extension_loaded("pcntl") && extension_loaded("posix") ? 0 : 1);'
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/composer
           key: composer-${{ runner.os }}-${{ hashFiles('composer.json', 'packages/*/composer.json') }}
@@ -71,7 +71,7 @@ jobs:
           HEAD_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
           MODE: ${{ inputs.aa && 'aa' || 'pr' }}
         run: bash bench/ci/perf-smoke.sh "$BASE_REVISION" "$HEAD_REVISION" "$MODE"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: perf-smoke-${{ github.run_id }}
@@ -100,11 +100,11 @@ jobs:
       DB_USERNAME: bench
       DB_PASSWORD: bench
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'
           extensions: dom, mbstring, pdo_pgsql, pgsql, pdo_sqlite, sqlite3, pcntl, posix
@@ -120,7 +120,7 @@ jobs:
           BASE_REVISION: ${{ inputs.baseline || 'HEAD^' }}
           HEAD_REVISION: ${{ github.sha }}
         run: bash bench/ci/perf-nightly.sh "$BASE_REVISION" "$HEAD_REVISION"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: perf-nightly-${{ github.run_id }}
@@ -150,11 +150,11 @@ jobs:
       DB_USERNAME: bench
       DB_PASSWORD: bench
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'
           extensions: dom, mbstring, pdo_pgsql, pgsql, pdo_sqlite, sqlite3, pcntl, posix
@@ -162,7 +162,7 @@ jobs:
           tools: composer:v2
       - name: Measured N+1 paired negative control
         run: bash bench/ci/perf-sensitivity.sh HEAD
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: perf-sensitivity-${{ github.run_id }}

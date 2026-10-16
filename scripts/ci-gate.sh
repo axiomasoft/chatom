@@ -29,7 +29,7 @@ contains() {
 }
 
 # Every job of the workflow the gate stands for. A job missing from `needs` would never be checked.
-expected=(lint commits "${product[@]}" js)
+expected=(lint commits "${product[@]}" js workflow-security codeql)
 mapfile -t received < <(jq -r 'keys[]' <<<"$needs")
 status=0
 for job in "${expected[@]}"; do
