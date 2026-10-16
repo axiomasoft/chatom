@@ -1,0 +1,187 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P4.2",
+  "title": "Main зелёный на реальном runner: triage красных jobs CI/Quality/Docs, fix в owning flow, mysql flake",
+  "status": "todo",
+  "summary": "На HEAD main (после push локальных коммитов) CI (`ci-gate` success), Quality и Docs workflows success на GitHub runner; каждый красный job классифицирован и исправлен в owning flow без ослабления проверок; order-dependent mysql fail (seed 1792122856, `chatom_attachments` doesn't exist в w1) имеет найденную причину и регрессионный тест; DB test image пересобирается при изменении Dockerfile.",
+  "why": "CI не исполнялся на runner с ~2026-10-10: P1–P3 доказаны только локально, а матрица CI шире (PHP 8.5, Laravel 12, PostgreSQL 17, MySQL 8.4/9.7, Node 22). Расхождения среды неизвестны до первого реального прогона. Риск: получить green добавлением skip/ослаблением, или исправить среду там, где дефект продукта.",
+  "scope": {
+    "include": [
+      "Push 21+ локальных коммитов main (scope grant) и сбор runs CI/Docs (push) + `gh workflow run quality.yml --ref main` и `gh workflow run docs.yml --ref main`.",
+      "Для каждого failed/cancelled job: `gh run view <id> --log-failed --repo axiomasoft/chatom`; классификация product defect / test defect / CI config / flake → `plan.py log P4.2` с run url.",
+      "Product/test defect: fix в owning module (код + тест), affected checks локально `scripts/t <engine> <path>`; CI config defect: правка `.github/workflows/*.yml`/`scripts/ci-*.sh` без снятия проверок.",
+      "Mysql order-dependent fail из P3.17 (`artifacts/evidence/P3.17/V4-run1-red.log`: Random Order Seed 1792122856, worker w1, `MessageFilesSlotTest`/`InstalledInventory…`, таблица `chatom_attachments` отсутствует): воспроизвести, найти разделяемое состояние схемы между тестами, исправить изоляцию; регрессионный тест или детерминированный repro в suite.",
+      "`scripts/test-db.sh` (`_db_image`): образ пересобирается, когда `tools/testing/php/Dockerfile` изменился (label/digest Dockerfile в образе), а не только при отсутствии образа.",
+      "Повтор до green: CI `ci-gate`, Quality, Docs success на одном HEAD SHA main."
+    ],
+    "exclude": [
+      "Новые jobs, pinning, zizmor/CodeQL (P4.3)",
+      "Gate map и tag triggers (P4.4)",
+      "bc job (P4.5)",
+      "Изменение поддерживаемой поверхности (стоп + D#)"
+    ]
+  },
+  "depends_on": [
+    "P4.1"
+  ],
+  "decisions": [
+    "D6"
+  ],
+  "reads": [
+    {
+      "ref": "knowledge/p4-release",
+      "why": "Модель P4: candidate/stable идентичность, baseline, gate map, evidence, release workflow; нужные секции названы в guidance",
+      "required": true
+    },
+    {
+      "ref": "P3.17",
+      "why": "Итог P3: deviations/open — mysql order-dependent flake (seed 1792122856), rebuild образов chatom-test-php8x для node",
+      "required": true
+    },
+    {
+      "path": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.17/V4-run1-red.log",
+      "why": "Исходный repro mysql fail (seed, worker, SQL)",
+      "required": false
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "why": "Jobs, матрицы и условия, которые исполнит runner",
+      "required": true
+    },
+    {
+      "path": "scripts/ci-gate.sh",
+      "why": "Какие skip допустимы агрегатором",
+      "required": true
+    },
+    {
+      "path": "scripts/t",
+      "why": "Запуск engines, seed/параметры Pest",
+      "required": true
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "why": "Правила тестов на DB engines (MatrixRows::shard, долгие файлы)",
+      "required": false
+    },
+    {
+      "ref": "knowledge/release-gate#pipeline-ci",
+      "why": "Что считается missing vs разрешённым skip",
+      "required": true
+    }
+  ],
+  "task_files": [
+    {
+      "path": "tests/**",
+      "change": "any",
+      "note": "fix тестов/изоляции по triage"
+    },
+    {
+      "path": "packages/core/src/**",
+      "change": "any",
+      "note": "только product defect из triage"
+    },
+    {
+      "path": "packages/core/modules/**",
+      "change": "any",
+      "note": "только product defect из triage"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "change": "modify"
+    },
+    {
+      "path": ".github/workflows/quality.yml",
+      "change": "modify"
+    },
+    {
+      "path": ".github/workflows/docs.yml",
+      "change": "modify"
+    },
+    {
+      "path": "scripts/test-db.sh",
+      "change": "modify"
+    },
+    {
+      "path": "tools/testing/php/Dockerfile",
+      "change": "any"
+    }
+  ],
+  "rules": [
+    "Нормативно как есть: knowledge/identities, knowledge/type-map, knowledge/target-structure, knowledge/upgrade-map, knowledge/contracts. P4 не меняет поддерживаемую поверхность: новый production тип, identity, config key, команда, опция, сигнатура или wire-поле — стоп, `plan.py log` и поправка D# (новая ломка после candidate freeze возвращает план в фазу проверки, release-gate#gate). Новые файлы в scripts/, tests/, .github/ — tooling, не поверхность.",
+    "Красный по существу тест не ослаблять, не skip-ать, не закрывать waiver-ом и не регенерировать snapshot/golden/baseline: fix в owning flow или поправка D#. Локальный pass не считается completed GitHub check.",
+    "В обязательных проверках нет `continue-on-error`, `|| true`, `if: always()` вне агрегатора; skip допускается только правилом support-matrix/ci-gate.sh с причиной.",
+    "Системный php может быть 8.3: запускать php8.4 (симлинк php → /usr/bin/php8.4 первым в PATH); docker только через `sg docker -c \"…\"`; чужие контейнеры не трогать.",
+    "Перед завершением: `vendor/bin/pint --test` и `vendor/bin/phpstan analyse --memory-limit=1G` без новых ошибок; phpstan-baseline.neon не расширять.",
+    "Outward-facing действия (git push, push тегов, gh workflow run/rerun, изменение настроек/rulesets/environments репозитория, gh release) — только при owner grant этого item и только в его scope; иначе стоп и запрос владельцу.",
+    "Один коммит на класс дефекта (Conventional Commits, scope по owner); каждый коммит проходит affected checks до push."
+  ],
+  "guidance": "Пакет фазы содержит knowledge/p4-release; для этого item: `#evidence` — Формат CI receipts.\n\nПорядок: сначала jobs с наименьшим runtime (lint, commits, security), затем test/packages, затем DB/consumers. Flake: `scripts/t mysql --random-order-seed=1792122856` (несколько раз; при `-j 0` тоже) — сравнить, в каком тесте схема attachments пропадает (RefreshDatabase vs тест, вызывающий disable модуля attachments/InstalledInventory). Не лечить retry-ем.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "scripts/t mysql --random-order-seed=1792122856",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "scripts/t all",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "COMPOSER_PROCESS_TIMEOUT=0 composer check",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "git fetch origin && test \"$(git rev-parse HEAD)\" = \"$(git rev-parse origin/main)\"",
+      "expect": "exit 0 (проверяемый SHA опубликован)",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V5",
+      "cmd": "test \"$(gh run list --repo axiomasoft/chatom --workflow ci.yml --commit \"$(git rev-parse HEAD)\" --limit 1 --json conclusion --jq '.[0].conclusion')\" = success",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V6",
+      "cmd": "test \"$(gh run list --repo axiomasoft/chatom --workflow quality.yml --commit \"$(git rev-parse HEAD)\" --limit 1 --json conclusion --jq '.[0].conclusion')\" = success",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V7",
+      "cmd": "test \"$(gh run list --repo axiomasoft/chatom --workflow docs.yml --commit \"$(git rev-parse HEAD)\" --limit 1 --json conclusion --jq '.[0].conclusion')\" = success",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "Triage таблица red jobs → класс → commit (plan.py log + evidence)",
+    "CI/Quality/Docs receipts green на HEAD main",
+    "Fix mysql flake с регрессией",
+    "Rebuild DB image по изменению Dockerfile"
+  ],
+  "route": {
+    "class": "implementation",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "none"
+  },
+  "authority": {
+    "kind": "owner_gate",
+    "gate": "MAIN-PUSH",
+    "scope": "git push origin main коммитов, накопленных до и внутри P4.2; gh workflow run/rerun CI, Quality, Docs на main. Без тегов, релизов и изменения настроек репозитория."
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "result": null,
+  "updated_at": "2026-10-16T05:53:53Z"
+}

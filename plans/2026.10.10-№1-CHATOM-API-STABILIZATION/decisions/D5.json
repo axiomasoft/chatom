@@ -19,8 +19,7 @@
   "decision": "A — Closed core rejection enum + owned provider enum через core contract; space-scoped typed search read и webhook secret SPI; dead indexing/resourceFields obligations удаляются; consumer names stable, Implement calls positional, SpiKind enum.",
   "rationale": "Free strings небезопасны как vocabulary, единый closed enum исключает расширение. Search default-space и secret all-space lookup конфликтуют с легальными одинаковыми IDs.",
   "applies_to": [
-    "P2",
-    "P4"
+    "P2"
   ],
   "evidence": [
     {

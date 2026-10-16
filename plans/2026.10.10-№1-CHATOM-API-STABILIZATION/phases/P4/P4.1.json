@@ -1,0 +1,71 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P4.1",
+  "title": "Восстановление GitHub Actions runner: receipt CI run на main с runner у каждого job (G11 вход)",
+  "status": "todo",
+  "summary": "Владелец/admin устраняет billing/spending limit аккаунта; последний CI run на main исполняет каждый не-skipped job на runner (непустой `runner_name`); receipt run сохранён в evidence. Код не меняется.",
+  "why": "Внешнее entry-условие P4 (phase proof-obligations): без runner ни один G не закрывается completed GitHub check (G11). 2026-10-15/16 runs CI/Docs/Mutation на main завершаются за 3–8 s — job не стартует (stabilization#audit-status: failed payments/spending limit). Риск: принять локальный pass или failure без runner за доказательство.",
+  "scope": {
+    "include": [
+      "Read-only проверка состояния: `gh run list --repo axiomasoft/chatom --limit 10`, `gh api repos/axiomasoft/chatom/actions/runs/<id>/jobs` (runner_name, conclusion, annotations check-run).",
+      "Запрос владельцу: восстановить исполнение Actions (billing/spending limit) — решение вне кода.",
+      "После сигнала владельца — один `gh workflow run ci.yml --repo axiomasoft/chatom --ref main -f quality_only=true` (в scope grant) или ожидание следующего push-run; receipt `artifacts/evidence/P4.1/ci-run.json` (формат knowledge/p4-release#evidence).",
+      "Если run исполнен, но красный по коду — это вход P4.2, не провал P4.1."
+    ],
+    "exclude": [
+      "Исправление красных jobs (P4.2)",
+      "Любые изменения кода, workflows и настроек репозитория"
+    ]
+  },
+  "depends_on": [],
+  "decisions": [],
+  "reads": [
+    {
+      "ref": "knowledge/p4-release",
+      "why": "Модель P4: candidate/stable идентичность, baseline, gate map, evidence, release workflow; нужные секции названы в guidance",
+      "required": true
+    },
+    {
+      "ref": "knowledge/stabilization#audit-status",
+      "why": "Причина: runner не стартует (billing/limit), что не считается дефектом кода",
+      "required": true
+    }
+  ],
+  "task_files": [],
+  "rules": [
+    "Outward-facing действия (git push, push тегов, gh workflow run/rerun, изменение настроек/rulesets/environments репозитория, gh release) — только при owner grant этого item и только в его scope; иначе стоп и запрос владельцу.",
+    "Receipt — evidence: CI его не читает, в repo вне plans/ не копируется.",
+    "Не обходить restriction (self-hosted runner, форк, другой аккаунт) без отдельного решения владельца."
+  ],
+  "guidance": "Пакет фазы содержит knowledge/p4-release; для этого item: `#evidence` — Формат CI receipt; `#obligation-map` — Место P4.1 в O4.1.\n\nReceipt без отдельного скрипта (P4.7 ещё не создал ci-receipt.sh):\n```bash\nRUN=$(gh run list --repo axiomasoft/chatom --workflow ci.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId')\n{ gh api repos/axiomasoft/chatom/actions/runs/$RUN; gh api \"repos/axiomasoft/chatom/actions/runs/$RUN/jobs?per_page=100\"; } > artifacts/evidence/P4.1/ci-run.raw.json\n```\nSkipped jobs (например `commits` на push) имеют пустой runner_name — их не считать.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "RUN=$(gh run list --repo axiomasoft/chatom --workflow ci.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId') && test \"$(gh api \"repos/axiomasoft/chatom/actions/runs/$RUN/jobs?per_page=100\" --jq '[.jobs[] | select(.conclusion != \"skipped\") | select(.runner_name == null or .runner_name == \"\")] | length')\" = 0 && test \"$(gh api \"repos/axiomasoft/chatom/actions/runs/$RUN/jobs?per_page=100\" --jq '[.jobs[] | select(.conclusion != \"skipped\")] | length')\" -ge 3",
+      "expect": "exit 0 (каждый исполненный job последнего CI run на main получил runner; run не пустой)",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "Receipt CI run с runner (artifacts/evidence/P4.1)",
+    "Запись в log, какое действие владельца сняло restriction"
+  ],
+  "route": {
+    "class": "economy",
+    "effort": "low"
+  },
+  "review": {
+    "mode": "none"
+  },
+  "authority": {
+    "kind": "external_gate",
+    "gate": "GH-ACTIONS-RUNNER",
+    "scope": "Owner/admin восстанавливает исполнение GitHub Actions для axiomasoft/chatom (billing/spending limit). Агент только читает состояние и после сигнала владельца запускает один workflow_dispatch CI (quality_only=true) на main."
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "result": null,
+  "updated_at": "2026-10-16T05:53:53Z"
+}

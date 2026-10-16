@@ -39,9 +39,7 @@
       "text": "Принцип: chatom не зависит от конкретной сторонней библиотеки там, где хост выбирает инфраструктуру; он объявляет нейтральный Implement контракт с core default (null/встроенный) и class-string binding, совместимый с config:cache. Ядро корректности (admission, final validation, receipts, outbox, schema engine, space isolation) **не** заменяемо — гибкость не обходит инварианты.\n\n| Шов | Контракт | Default | Статус |\n|:--|:--|:--|:--|\n| Tenancy (stancl, spatie, tenancy/tenancy, собственная) | `TenantContext`, `TenantKey` | `NullTenantContext` | new P2 (D15) |\n| Выбор space из запроса (subdomain, route, header) | `SpaceSelector` | `space` input | new P2 (D15) |\n| Realtime именование (совместимость с prefix bootstrappers) | `ChannelNamer` | `DefaultChannelNamer` | new P2 (D11) |\n| Актёры/пользователи | `ActorProvider`, `ActorDirectory` | Eloquent user provider | exists |\n| Драйверы storage/push/search/presence/broadcast | `DriverFactory` + `DriverKind` | null/array | exists → change P2 |\n| Медиа анализ | `MediaProbe` | нет probe | new P2 |\n| Файлы сообщения | `MessageFileSource` | attachments модуль | new P2 |\n| Секреты/KMS webhooks | `WebhookSecretStore` | encrypted column | exists → change P2 |\n| Audit/telemetry | recorder FQCN (`chatom.operations.*`) | null/DB | exists |\n| ID стратегия | `IdStrategy` (закрытый enum: bigint, uuid7, ulid) | uuid7 | exists; новые стратегии — после 1.0 |\n\nНовый шов добавляется только при показанном потребителе (B5) и fixture, где независимая реализация заменяет default."
     }
   ],
-  "applies_to": [
-    "P4"
-  ],
+  "applies_to": [],
   "provenance": {
     "path": "@plan/artifacts/inventory/baseline.json",
     "note": "Статический разбор main 1f3dd861; решения автора, а не доказательство прохождения будущих тестов."

@@ -25,7 +25,7 @@
   ],
   "applies_to": [
     "P3.17",
-    "P4"
+    "P4.6"
   ],
   "actor": {
     "provider": "anthropic",

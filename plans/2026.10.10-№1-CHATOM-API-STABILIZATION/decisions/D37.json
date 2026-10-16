@@ -1,0 +1,29 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D37",
+  "title": "Immutable baseline BC: git tag через baseline-ref.php, инструменты из базового SHA, защищённые теги",
+  "date": "2026-10-16",
+  "status": "accepted",
+  "question": "Откуда bc-check enforce и диффы не-PHP поверхностей берут immutable baseline так, чтобы обычный PR не мог его заменить? release-gate G10/#pipeline-ci: baseline из release metadata, PR не может подменить его своим HEAD или регенерацией.",
+  "options": [
+    {
+      "id": "A",
+      "text": "Baseline = git tag, вычисляемый скриптом `scripts/release/baseline-ref.php` только из `git tag` (наибольший stable `v<MAJOR.MINOR.PATCH>`, достижимый из HEAD; до первого stable — наибольший `candidate/1.0.0-<N>`, достижимый из HEAD), никогда из файла/входа PR. PHP: `scripts/bc-check.php --mode=enforce --from=<ref>`; остальные поверхности — `scripts/release/surface-diff.php --from=<ref>` над committed contract artifacts (packages/*/resources/contracts/**, tests/Fixtures/Identities/*.json, schema step snapshots, TS public types) с классификацией added=ok / removed|changed=breaking (exit 3), если major HEAD не больше major baseline. В pull_request оба скрипта исполняются из checkout базового SHA (`github.event.pull_request.base.sha`), не из ветки PR. Теги `v*` и `candidate/*` защищены repository ruleset (без delete/force-update) — owner/admin настройка."
+    },
+    {
+      "id": "B",
+      "text": "Скопировать baseline snapshot в tests/Fixtures/Release/baseline-1.0 и защитить тестом «файл не изменён»."
+    }
+  ],
+  "context": "P4 детализация (T12/O4.3), agent decision M3/B14. Существующий `scripts/bc-check.php` уже имеет `--mode=enforce --from=<explicit release tag>` (Roave + final parameter changes, BcSnapshots::requireTag) и `--mode=self-test`; не-PHP диффов по тегу нет.",
+  "decision": "A — Baseline = git tag, вычисляемый скриптом `scripts/release/baseline-ref.php` только из `git tag` (наибольший stable `v<MAJOR.MINOR.PATCH>`, достижимый из HEAD; до первого stable — наибольший `candidate/1.0.0-<N>`, достижимый из HEAD), никогда из файла/входа PR. PHP: `scripts/bc-check.php --mode=enforce --from=<ref>`; остальные поверхности — `scripts/release/surface-diff.php --from=<ref>` над committed contract artifacts (packages/*/resources/contracts/**, tests/Fixtures/Identities/*.json, schema step snapshots, TS public types) с классификацией added=ok / removed|changed=breaking (exit 3), если major HEAD не больше major baseline. В pull_request оба скрипта исполняются из checkout базового SHA (`github.event.pull_request.base.sha`), не из ветки PR. Теги `v*` и `candidate/*` защищены repository ruleset (без delete/force-update) — owner/admin настройка.",
+  "rationale": "Git tag неизменяем при ruleset, вычисляется без файла, который PR может поправить; исполнение инструментов из базового SHA закрывает подмену резолвера в том же PR. B защищается тестом, который PR меняет вместе с fixture. Существующий bc-check уже требует explicit tag; не-PHP поверхности уже committed и проверяются на freshness, дифф по тегу добавляет только классификацию.",
+  "applies_to": [
+    "P4"
+  ],
+  "actor": {
+    "provider": "codex",
+    "model": "gpt-6"
+  },
+  "answered_by": "agent"
+}

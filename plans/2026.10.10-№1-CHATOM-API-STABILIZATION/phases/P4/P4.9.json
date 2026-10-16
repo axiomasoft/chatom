@@ -1,0 +1,127 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P4.9",
+  "title": "Квалификация candidate на GitHub: tag candidate/1.0.0-N, все обязательные workflows success, bc enforce, отчёт G1–G12 (O4.1, O4.3)",
+  "status": "todo",
+  "summary": "Freeze SHA опубликован в main и помечен `candidate/1.0.0-<N>`; CI (ci-gate), Quality (mutation release zones), Bench (perf-smoke), Docs на push тега success на runner; `verify-qualified.sh <SHA>` и `bc-gate.sh` (enforce против candidate tag) green; receipts каждого run и отчёт `artifacts/evidence/P4-final/gates.md` (G1–G12, O4.1–O4.3).",
+  "why": "O4.1/G11: все mandatory jobs имеют runner и success на одном candidate SHA; локальная предквалификация (P4.8) — не GitHub check. Риск: объявить кандидата при одном красном/пропущенном workflow, или «починить» кандидата без нового SHA/тега.",
+  "scope": {
+    "include": [
+      "`git push origin main` (freeze SHA = origin/main), `git tag -a candidate/1.0.0-<N> <SHA> -m \"chatom 1.0.0 candidate <N>\"`, `git push origin candidate/1.0.0-<N>` (N = 1 + максимальный существующий).",
+      "Дождаться runs (`gh run watch`); `gh workflow run` только для workflow из gate-map, не стартовавшего от tag push (тогда P4.4 дефект → log).",
+      "Receipts `scripts/release/ci-receipt.sh <run-id>` для каждого workflow → artifacts/evidence/P4.9/.",
+      "Красный job: классификация и fix в owning flow (commit поверх), повтор P4.8 списка на новом SHA, новый tag `candidate/1.0.0-<N+1>`; прежний tag не двигается; каждая итерация в `plan.py log`.",
+      "Отчёт gates.md: G1–G12 × jobs × run url × conclusion × runner × локальная команда P4.8; O4.1 (green/red), O4.3 (bc-gate enforce против candidate tag: пустой breaking), O4.2 — «ожидает подтверждения владельца» (P4.10)."
+    ],
+    "exclude": [
+      "Tag `v1.0.0` и GitHub Release (P4.10)",
+      "Waiver, rerun-до-зелёного без разбора, ослабление проверки"
+    ]
+  },
+  "depends_on": [
+    "P4.8"
+  ],
+  "decisions": [
+    "D36",
+    "D37",
+    "D6"
+  ],
+  "reads": [
+    {
+      "ref": "knowledge/p4-release",
+      "why": "Модель P4: candidate/stable идентичность, baseline, gate map, evidence, release workflow; нужные секции названы в guidance",
+      "required": true
+    },
+    {
+      "ref": "knowledge/release-gate#gate",
+      "why": "Нельзя закрыть G2–G7, G9–G11 исключением; новая ошибка → новый candidate SHA",
+      "required": true
+    },
+    {
+      "path": "tests/Fixtures/Release/gate-map.json",
+      "why": "required_workflows и jobs по G",
+      "required": true
+    },
+    {
+      "ref": "P4.8",
+      "why": "Результат и notes предквалификации на freeze SHA (отчёт prequal.md в evidence P4.8)",
+      "required": false
+    }
+  ],
+  "task_files": [
+    {
+      "path": "tests/**",
+      "change": "any",
+      "note": "только fix по triage кандидата"
+    },
+    {
+      "path": "packages/core/**",
+      "change": "any",
+      "note": "только fix по triage кандидата"
+    },
+    {
+      "path": ".github/workflows/**",
+      "change": "any",
+      "note": "только fix по triage кандидата"
+    }
+  ],
+  "rules": [
+    "Нормативно как есть: knowledge/identities, knowledge/type-map, knowledge/target-structure, knowledge/upgrade-map, knowledge/contracts. P4 не меняет поддерживаемую поверхность: новый production тип, identity, config key, команда, опция, сигнатура или wire-поле — стоп, `plan.py log` и поправка D# (новая ломка после candidate freeze возвращает план в фазу проверки, release-gate#gate). Новые файлы в scripts/, tests/, .github/ — tooling, не поверхность.",
+    "Красный по существу тест не ослаблять, не skip-ать, не закрывать waiver-ом и не регенерировать snapshot/golden/baseline: fix в owning flow или поправка D#. Локальный pass не считается completed GitHub check.",
+    "В обязательных проверках нет `continue-on-error`, `|| true`, `if: always()` вне агрегатора; skip допускается только правилом support-matrix/ci-gate.sh с причиной.",
+    "Системный php может быть 8.3: запускать php8.4 (симлинк php → /usr/bin/php8.4 первым в PATH); docker только через `sg docker -c \"…\"`; чужие контейнеры не трогать.",
+    "Outward-facing действия (git push, push тегов, gh workflow run/rerun, изменение настроек/rulesets/environments репозитория, gh release) — только при owner grant этого item и только в его scope; иначе стоп и запрос владельцу.",
+    "Существующий candidate tag никогда не переставляется и не удаляется.",
+    "Квалифицирован только SHA, на котором все workflow gate-map success в одном наборе runs; смешивать runs разных SHA нельзя."
+  ],
+  "guidance": "Пакет фазы содержит knowledge/p4-release; для этого item: `#candidate-identity` — Шаги 2–3 и цикл N+1; `#evidence` — Receipts и формат gates.md; `#obligation-map` — O4.1–O4.3 → evidence.\n\nПоследовательность проверки после runs:\n```bash\nT=$(php8.4 scripts/release/baseline-ref.php)   # candidate/1.0.0-<N>\nbash scripts/release/verify-qualified.sh \"$(git rev-parse \"$T^{commit}\")\"\nbash scripts/release/bc-gate.sh\n```",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "T=$(php8.4 scripts/release/baseline-ref.php) && case \"$T\" in candidate/1.0.0-*) bash scripts/release/verify-qualified.sh \"$(git rev-parse \"$T^{commit}\")\";; *) exit 1;; esac",
+      "expect": "exit 0 (последний candidate tag квалифицирован)",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "test \"$(git rev-parse \"$(php8.4 scripts/release/baseline-ref.php)^{commit}\")\" = \"$(git rev-parse HEAD)\"",
+      "expect": "exit 0 (candidate = HEAD)",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "git fetch origin --tags && test \"$(git rev-parse HEAD)\" = \"$(git rev-parse origin/main)\"",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "bash scripts/release/bc-gate.sh",
+      "expect": "exit 0 (enforce против candidate tag: нет breaking)",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "Tag candidate/1.0.0-<N> на квалифицированном SHA",
+    "CI receipts всех workflow gate-map",
+    "artifacts/evidence/P4-final/gates.md (G1–G12, O4.1, O4.3)"
+  ],
+  "route": {
+    "class": "implementation",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "none"
+  },
+  "authority": {
+    "kind": "owner_gate",
+    "gate": "CANDIDATE-TAG",
+    "scope": "git push origin main (freeze commit и fix-коммиты кандидата), создание и push тегов candidate/1.0.0-<N>; gh workflow run/rerun workflows gate-map на этих тегах. Без тегов v*, релизов и изменения настроек репозитория."
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "result": null,
+  "updated_at": "2026-10-16T05:53:53Z"
+}

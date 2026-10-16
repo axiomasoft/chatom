@@ -40,7 +40,7 @@
     }
   ],
   "applies_to": [
-    "P4"
+    "P4.6"
   ],
   "provenance": {
     "path": "@plan/artifacts/inventory/target-map.json",

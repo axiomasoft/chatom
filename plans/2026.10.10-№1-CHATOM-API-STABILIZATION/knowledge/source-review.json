@@ -35,8 +35,7 @@
     }
   ],
   "applies_to": [
-    "P1",
-    "P4"
+    "P1"
   ],
   "provenance": {
     "path": "@plan/artifacts/inventory/baseline.json",
