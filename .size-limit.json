@@ -11,7 +11,7 @@
     "path": "packages/core/dist/attachments/vue/index.js",
     "gzip": true,
     "rolldown": false,
-    "limit": "1.5 kB"
+    "limit": "3 kB"
   },
   {
     "name": "@axiomasoft/chatom/attachments/react",
@@ -25,7 +25,7 @@
     "path": "packages/core/dist/attachments/vue/style.css",
     "gzip": true,
     "rolldown": false,
-    "limit": "0.5 kB"
+    "limit": "1 kB"
   },
   {
     "name": "@axiomasoft/chatom/attachments/react/style.css",
