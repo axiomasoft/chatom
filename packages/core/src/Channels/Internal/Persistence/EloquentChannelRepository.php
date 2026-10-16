@@ -274,6 +274,10 @@ final readonly class EloquentChannelRepository implements ChannelRepository
 
     public function memberOf(string $channelId, ActorRef $userId, ?string $space = null): ?ChannelMember
     {
+        if (! $this->wellFormed(id: $channelId, space: $space)) {
+            return null;
+        }
+
         return $this->member(space: $space)->newQuery()
             ->where('channel_id', $channelId)
             ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
@@ -315,6 +319,10 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         ActorRef $userId,
         ?string $space = null,
     ): ?ChannelMember {
+        if (! $this->wellFormed(id: $channelId, space: $space)) {
+            return null;
+        }
+
         return $this->member(space: $space)->newQuery()
             ->where('channel_id', $channelId)
             ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
