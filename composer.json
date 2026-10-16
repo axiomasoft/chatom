@@ -17,7 +17,7 @@
         "laravel/pint": "^1.18",
         "rector/rector": "^2.0",
         "pestphp/pest": "^5.0",
-        "orchestra/testbench": "^10.12|^11.3",
+        "orchestra/testbench": "^11.3",
         "phpstan/phpstan": "^2.2.14",
         "larastan/larastan": "^3.12",
         "opis/json-schema": "2.3.0",
@@ -87,6 +87,11 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "infection/extension-installer": true
+        },
+        "audit": {
+            "ignore-abandoned": {
+                "symplify/rule-doc-generator-contracts": "Dev-only transitive dependency of driftingly/rector-laravel with no replacement; it is not part of any shipped package"
+            }
         }
     },
     "scripts": {

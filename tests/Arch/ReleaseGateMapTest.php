@@ -357,7 +357,7 @@ it('lets a release tag skip only the pull-request commit check in the aggregator
 it('refuses a quality-only run on a tag ref, with or without reused JS evidence', function (bool $skipJs): void {
     $results = releaseGateAllSuccess();
     // What a quality-only dispatch skips: every product job (and the JS clients when their evidence is reused).
-    $skipped = ['commits', 'test', 'coverage', 'consumer-install', 'consumer-install-floor', 'consumer-install-postgres', 'laravel-reference-consumer', 'typescript-reference-consumer', 'test-postgres', 'gate-sensitivity', 'packages', 'test-mysql', 'security'];
+    $skipped = ['commits', 'test', 'coverage', 'consumer-install', 'consumer-install-postgres', 'laravel-reference-consumer', 'typescript-reference-consumer', 'test-postgres', 'gate-sensitivity', 'packages', 'test-mysql', 'security'];
 
     foreach ($skipJs ? [...$skipped, 'js'] : $skipped as $job) {
         $results[$job] = 'skipped';

@@ -1,14 +1,12 @@
 {
     "$schema": "urn:chatom:consumer-matrix:v1",
     "schema_version": "1.1.0",
-    "pairwise_rationale": "Packed no-dev consumers of the single axiomasoft/chatom archive (O3.5): core-only, each module and all modules on PHP 8.4 × Laravel 13 SQLite; core-only and all-modules also on the Laravel 12 floor (D18) and on PostgreSQL; core-only once more in the minimal runtime image without ext-curl/ext-redis (G1); the independent acme-badge implementer. A profile's modules come from tests/Consumer/projects/<profile>/composer.json.",
+    "pairwise_rationale": "Packed no-dev consumers of the single axiomasoft/chatom archive (O3.5): core-only, each module and all modules on PHP 8.4 × Laravel 13 SQLite; core-only and all-modules also on PostgreSQL; core-only once more in the minimal runtime image without ext-curl/ext-redis (G1); the independent acme-badge implementer. A profile's modules come from tests/Consumer/projects/<profile>/composer.json.",
     "rows": [
         {"id": "cell-php84-l13-sqlite-acme-badge", "baseline": "B-EXT-acme-badge", "php": "8.4", "laravel": "13.*", "database": "sqlite", "profile": "acme-badge", "resolution_mode": "upper", "expect": "green"},
-        {"id": "cell-php84-l12-sqlite-core", "baseline": "B-SUPPORT-laravel-12", "php": "8.4", "laravel": "12.*", "database": "sqlite", "profile": "core-only", "resolution_mode": "pairwise", "expect": "green"},
         {"id": "cell-php84-l13-sqlite-core", "baseline": "B-SUPPORT-laravel-13", "php": "8.4", "laravel": "13.*", "database": "sqlite", "profile": "core-only", "resolution_mode": "upper", "expect": "green"},
         {"id": "cell-php84-l13-sqlite-core-minimal", "baseline": "B-SUPPORT-laravel-13", "php": "8.4", "laravel": "13.*", "database": "sqlite", "profile": "core-only", "runtime": "minimal", "resolution_mode": "upper", "expect": "green", "requires_service": "docker"},
         {"id": "cell-php84-l13-pgsql-core", "baseline": "B-SUPPORT-db-postgresql", "php": "8.4", "laravel": "13.*", "database": "pgsql", "profile": "core-only", "resolution_mode": "upper", "expect": "green", "requires_service": "postgres"},
-        {"id": "cell-php84-l12-sqlite-full", "baseline": "B-SUPPORT-laravel-12", "php": "8.4", "laravel": "12.*", "database": "sqlite", "profile": "all-modules", "resolution_mode": "pairwise", "expect": "green"},
         {"id": "cell-php84-l13-sqlite-full", "baseline": "B-SUPPORT-laravel-13", "php": "8.4", "laravel": "13.*", "database": "sqlite", "profile": "all-modules", "resolution_mode": "upper", "expect": "green"},
         {"id": "cell-php84-l13-pgsql-full", "baseline": "B-SUPPORT-db-postgresql", "php": "8.4", "laravel": "13.*", "database": "pgsql", "profile": "all-modules", "resolution_mode": "upper", "expect": "green", "requires_service": "postgres"},
         {"id": "cell-php84-l13-sqlite-attachments", "baseline": "B-PKG-php-attachments", "php": "8.4", "laravel": "13.*", "database": "sqlite", "profile": "attachments", "resolution_mode": "pairwise", "expect": "green"},

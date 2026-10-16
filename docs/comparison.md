@@ -41,14 +41,14 @@ docs (linked below). Corrections are welcome as issues.
   chat inside an admin panel, bots that answer in channels. chatom gives you a typed API you build on, role
   grants per channel type, separate tables per host entity (spaces), idempotent writes, and an outbox that
   feeds realtime and webhooks after commit, so a rolled-back transaction never notifies anyone.
-- **You need calls, bots and a broad feature set today on Laravel 12**: RTippin/messenger, noting that it has
+- **You need calls, bots and a broad feature set today on an older Laravel release**: RTippin/messenger, noting that it has
   had no release since March 2025.
 
 ## Where chatom is weaker
 
 - **Not released yet.** `1.0.0-rc.1` is installed from source; the others are on Packagist with years of
   production use.
-- **Higher floor.** PHP 8.4 and Laravel 12 or 13. The others also run on older PHP and Laravel releases.
+- **Higher floor.** PHP 8.4 and Laravel 13. The others also run on older PHP and Laravel releases.
 - **No turnkey messenger.** You assemble the UI from the kits or write your own against the REST API.
 - **More concepts.** Spaces, plugins, operations and an outbox are worth learning only when chat is a core
   part of your product.

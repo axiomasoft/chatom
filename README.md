@@ -6,7 +6,7 @@
 [![Docs](https://github.com/axiomasoft/chatom/actions/workflows/docs.yml/badge.svg)](https://github.com/axiomasoft/chatom/actions/workflows/docs.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A chat engine for Laravel 12 and 13: channels, members and messages as a typed PHP API and a REST API, in your
+A chat engine for Laravel 13: channels, members and messages as a typed PHP API and a REST API, in your
 own database. Realtime, webhooks, attachments, search and UI are optional packages around it.
 
 - Your users stay yours. Any model implements `Actor`; bots and guests are actors too.
@@ -85,7 +85,7 @@ This repository is the development monorepo; the packages are released in lockst
 
 ## Requirements
 
-PHP 8.4 or 8.5, Laravel 12 or 13, and PostgreSQL 17/18 (primary), MySQL 8.4/9.7, or SQLite 3.45+ for
+PHP 8.4 or 8.5, Laravel 13, and PostgreSQL 17/18 (primary), MySQL 8.4/9.7, or SQLite 3.45+ for
 development. MariaDB is not supported. Node 22 or 24 for the TypeScript packages.
 
 ## Contributing and security

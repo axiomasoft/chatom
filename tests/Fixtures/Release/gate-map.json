@@ -10,7 +10,7 @@
     "gates": {
         "G1": {
             "title": "Minimal runtime доказан",
-            "jobs": ["ci:consumer-install", "ci:consumer-install-floor", "ci:consumer-install-postgres"],
+            "jobs": ["ci:consumer-install", "ci:consumer-install-postgres"],
             "local": ["bash scripts/test-consumer-install.sh"]
         },
         "G2": {
@@ -60,7 +60,7 @@
         },
         "G9": {
             "title": "Distribution соответствует promises",
-            "jobs": ["ci:consumer-install", "ci:consumer-install-floor", "ci:consumer-install-postgres", "ci:laravel-reference-consumer", "ci:typescript-reference-consumer"],
+            "jobs": ["ci:consumer-install", "ci:consumer-install-postgres", "ci:laravel-reference-consumer", "ci:typescript-reference-consumer"],
             "local": ["bash scripts/test-consumer-install.sh", "composer test:laravel-consumer", "composer test:typescript-consumer"]
         },
         "G10": {

@@ -283,7 +283,7 @@ space, and a later change is rejected as definition drift.
 | Test doubles | `axiomasoft/chatom-testkit`, a separate development package |
 | npm `@chatom/vue` and siblings | `@axiomasoft/chatom`, one package with the subpaths `./vue`, `./react`, `./widget`, `./attachments`, `./poll`, `./voice-message` and `./forum`; `@axiomasoft/chatom-testkit` for tests |
 
-The platform floor is PHP 8.4 and Laravel 12.
+The platform floor is PHP 8.4 and Laravel 13.
 
 ### Names
 

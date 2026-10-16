@@ -9,7 +9,7 @@ chatom is pre-1.0. Only the latest minor of the current pre-1.0 line receives se
 | Latest pre-1.0 minor (current release `1.0.0-rc.1`) | Yes |
 | Older pre-1.0 minors | No |
 
-Supported runtimes, from the support matrix: PHP 8.4 and 8.5, Laravel 12 and 13.
+Supported runtimes, from the support matrix: PHP 8.4 and 8.5, Laravel 13.
 
 ## Reporting a vulnerability
 

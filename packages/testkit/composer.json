@@ -6,11 +6,11 @@
     "require": {
         "php": "^8.4",
         "axiomasoft/chatom": "self.version",
-        "orchestra/testbench": "^10.12|^11.3",
+        "orchestra/testbench": "^11.3",
         "pestphp/pest": "^5.0",
         "symfony/process": "^7.0|^8.0",
         "opis/json-schema": "^2.3.0",
-        "orchestra/testbench-core": "^10.12|^11.3",
+        "orchestra/testbench-core": "^11.3",
         "ext-pdo": "*",
         "ext-pcntl": "*",
         "phpunit/phpunit": "^13.0"
