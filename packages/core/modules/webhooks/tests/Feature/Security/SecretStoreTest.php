@@ -95,7 +95,8 @@ it('persists the decimal rotation version on the default database recorder', fun
     $row = DB::table('chatom_audit_records')->where('outcome', 'secret_rotated')->sole();
     $target = json_decode((string) $row->target, true, 512, JSON_THROW_ON_ERROR);
 
-    expect($target)->toBe([
+    // A JSON column does not keep the order of the keys (MySQL sorts them), so the content is what is compared.
+    expect($target)->toEqual([
         'endpoint_id' => (string) $endpoint->getKey(),
         'version' => '2',
     ])->and(json_encode($row))->not->toContain('whsec_CucPoETPEKD8OIe4X+NnWsxiCn0V5Yjl8fR+iyd4fl8=');

@@ -149,7 +149,7 @@ abstract class PackageTestCase extends Orchestra
             array_values($files),
         )));
 
-        if (RefreshDatabaseState::$migrated && self::$migratedSchema !== $fingerprint) {
+        if (RefreshDatabaseState::$migrated && (self::$migratedSchema !== $fingerprint || ! $this->migrationsStillApplied(array_keys($files)))) {
             ResetRefreshDatabaseState::run();
         }
 
@@ -159,6 +159,17 @@ abstract class PackageTestCase extends Orchestra
             $this->keepsInMemorySchema = $this->usesSqliteInMemoryDatabaseConnection();
             load_migration_paths($this->application(), $directory);
         }
+    }
+
+    /**
+     * Another suite may have wiped or rebuilt the database since this process migrated it (a committed-schema suite, a
+     * race test that drops every table): the journal must still hold each migration of this test's set.
+     *
+     * @param  list<string>  $migrations
+     */
+    private function migrationsStillApplied(array $migrations): bool
+    {
+        return array_diff($migrations, $this->application()->make(MigrationJournal::class)->ran()) === [];
     }
 
     /**
