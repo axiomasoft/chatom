@@ -176,13 +176,12 @@ else
   fail "GATE-REGRESSION self-check did not fail on mutation"
 fi
 
-# GATE-CONSUMER — unknown matrix row must not silently succeed
-row_count="$(php "$ROOT/scripts/consumer-matrix-rows.php" "$ROOT/tests/Consumer/matrix.json" cell-does-not-exist | wc -l)"
-if [[ "$row_count" -eq 0 ]]; then
-  log "GATE-CONSUMER unknown row produces zero install targets"
-else
+# GATE-CONSUMER — unknown matrix row must not silently succeed: the row selector refuses it and selects nothing
+if rows="$(php "$ROOT/scripts/consumer-matrix-rows.php" "$ROOT/tests/Consumer/matrix.json" cell-does-not-exist 2>/dev/null)"; then
   fail "GATE-CONSUMER unknown row unexpectedly resolved"
 fi
+[[ -z "$rows" ]] || fail "GATE-CONSUMER unknown row produced install targets"
+log "GATE-CONSUMER unknown row is refused and produces zero install targets"
 
 # GATE-GLOSSARY — retired vocabulary must redden the live gate
 copy="$TMP/glossary"
