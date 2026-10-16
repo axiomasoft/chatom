@@ -92,6 +92,15 @@ cp "$copy/base.json" "$copy/manifest.json"
 printf '\n// attachment unlisted mutation\n' >> "$copy/packages/core/src/ChatomServiceProvider.php"
 residue_reject unlisted 'unlisted residue'
 sed -i '$d' "$copy/packages/core/src/ChatomServiceProvider.php"
+# The shipped inventory is empty (nothing left to shrink or grow), so the next controls mutate an inventory of their own:
+# one sentinel residue line in a disposable source copy, listed with a limit of one.
+sentinel='// attachment sentinel'
+printf '%s\n' "$sentinel" >> "$copy/packages/core/src/ChatomServiceProvider.php"
+php -r 'file_put_contents($argv[1], json_encode(["schema" => "chatom-core-residue/v1", "entries" => [["path" => "packages/core/src/ChatomServiceProvider.php", "pattern" => "~^// attachment sentinel$~", "max" => 1, "owner" => "P04.3"]]], JSON_THROW_ON_ERROR));' "$copy/base.json"
+cp "$copy/base.json" "$copy/manifest.json"
+CHATOM_CORE_RESIDUE_ROOT="$copy" CHATOM_CORE_RESIDUE_MANIFEST="$copy/manifest.json" CHATOM_CORE_RESIDUE_BASE_PATH="$copy/base.json" \
+  vendor/bin/pest "$ROOT/tests/Arch/CoreCompanionResidueTest.php" > "$copy/sentinel.log" 2>&1 || { cat "$copy/sentinel.log"; fail "GATE-RESIDUE rejects its own listed sentinel"; }
+log "GATE-RESIDUE accepts the listed sentinel"
 php -r '$d=json_decode(file_get_contents($argv[1]),true,flags:JSON_THROW_ON_ERROR); $d["entries"][0]["max"]++; file_put_contents($argv[2],json_encode($d,JSON_THROW_ON_ERROR));' "$copy/base.json" "$copy/manifest.json"
 residue_reject grown 'residue inventory growth'
 php -r '$d=json_decode(file_get_contents($argv[1]),true,flags:JSON_THROW_ON_ERROR); $d["entries"][]=["path"=>"packages/core/src/Missing.php","pattern"=>"~attachment~","max"=>1,"owner"=>"P04.3"]; file_put_contents($argv[2],json_encode($d,JSON_THROW_ON_ERROR));' "$copy/base.json" "$copy/manifest.json"
@@ -100,6 +109,7 @@ cp "$copy/base.json" "$copy/manifest.json"
 php -r '$d=json_decode(file_get_contents($argv[1]),true,flags:JSON_THROW_ON_ERROR); $e=$d["entries"][0]; $p=$argv[2]."/".$e["path"]; $lines=file($p); foreach($lines as $i=>$line) {if(preg_match($e["pattern"],trim($line))) {unset($lines[$i]);}} file_put_contents($p,implode("",$lines));' "$copy/base.json" "$copy"
 residue_reject stale 'residue count'
 cp -a "$ROOT/packages/core/src/." "$copy/packages/core/src/"
+printf '%s\n' "$sentinel" >> "$copy/packages/core/src/ChatomServiceProvider.php"
 php -r '$d=json_decode(file_get_contents($argv[1]),true,flags:JSON_THROW_ON_ERROR); $e=$d["entries"][0]; $p=$argv[2]."/".$e["path"]; foreach(file($p) as $line) {if(preg_match($e["pattern"],trim($line))) {$repeat=$line;break;}} file_put_contents($p,str_repeat($repeat,$e["max"]+1),FILE_APPEND);' "$copy/base.json" "$copy"
 residue_reject excess-count 'residue count'
 
@@ -116,14 +126,9 @@ log "GATE-PLUGIN rejects direct companion config writes"
 # GATE-API — an unmarked public type in a disposable tree must fail classification
 copy="$TMP/api-gate"
 mkdir -p "$copy"
-for manifest in "$ROOT"/packages/*/composer.json; do
-  owner="$(basename "$(dirname "$manifest")")"
-  mkdir -p "$copy/packages/$owner"
-  cp "$manifest" "$copy/packages/$owner/composer.json"
-  if [[ -d "$ROOT/packages/$owner/src" ]]; then
-    cp -a "$ROOT/packages/$owner/src" "$copy/packages/$owner/src"
-  fi
-done
+# The owners catalogue (packages/core/composer.json) declares every source, resource and test root of the core and its
+# modules, so the copy is the whole packages tree without installed or built artifacts.
+tar -C "$ROOT" --exclude=node_modules --exclude=vendor --exclude=dist --exclude=var --exclude=.phpunit.cache -cf - packages | tar -C "$copy" -xf -
 target="$copy/packages/core/src/Support/SensitivityProbe.php"
 [[ ! -e "$target" ]] || fail "GATE-API probe path already exists"
 cat > "$target" <<'PHP'
