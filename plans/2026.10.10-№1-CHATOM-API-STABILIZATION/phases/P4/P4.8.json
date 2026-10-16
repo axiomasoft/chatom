@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P4.8",
   "title": "Candidate freeze: версия 1.0.0 и CHANGELOG [1.0.0] (только код; прогоны — P4.11)",
-  "status": "in_progress",
+  "status": "done_with_deviations",
   "summary": "Версия 1.0.0 синхронно во всех манифестах (`scripts/bump-version.php`), CHANGELOG `[1.0.0]`, производные артефакты с версией перегенерированы. Полная предквалификация G1–G12, пересъём receipts и CI вынесены в P4.11.",
   "why": "D36: candidate SHA уже несёт 1.0.0, чтобы stable tag стоял на том же SHA. Локальная предквалификация отсекает дефекты до дорогого CI release-профиля; она не заменяет CI (P4.9). Риск: stale версия в одном из манифестов (`chatom-full` в path-repository versions), неполный набор проверок, красный прогон «повторён до зелёного» без разбора.",
   "scope": {
@@ -151,12 +151,52 @@
   },
   "result": {
     "started_at": "2026-10-16T19:02:34Z",
+    "finished_at": "2026-10-16T19:04:57Z",
     "executor": {
       "provider": "anthropic",
       "model": "claude-sonnet-5-5",
       "effort": "high",
       "session": "57a76ad1-36aa-4cdc-947f-429c18350128"
-    }
+    },
+    "notes": "Версия 1.0.0 во всех манифестах (check-version.php v1.0.0 ok), CHANGELOG [1.0.0] - 2026-10-16, 12 генераторов --check зелёные, targeted Arch/Unit тесты зелёные",
+    "deviations": [
+      "bump-version.php слепая замена rc.1 исправлена вручную: исторические упоминания возвращены, SECURITY.md и chatom-full правлены; docs-claim-gate красный до пересъёма receipts"
+    ],
+    "pending": [
+      "P4.11: receipts под 1.0.0, docs-claim-gate/docs:check зелёные, полная предквалификация G1–G12"
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-16T19:04:57Z",
+        "evidence": "var/ev/P4.8/V1.json"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-16T19:04:57Z",
+        "evidence": "var/ev/P4.8/V2.json"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-16T19:04:57Z",
+        "evidence": "var/ev/P4.8/V3.json"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-16T19:04:57Z",
+        "evidence": "var/ev/P4.8/V4.json"
+      }
+    ],
+    "evidence": [
+      "var/ev/P4.8/V1.json",
+      "var/ev/P4.8/V2.json",
+      "var/ev/P4.8/V3.json",
+      "var/ev/P4.8/V4.json"
+    ]
   },
-  "updated_at": "2026-10-16T19:02:34Z"
+  "updated_at": "2026-10-16T19:04:57Z"
 }
