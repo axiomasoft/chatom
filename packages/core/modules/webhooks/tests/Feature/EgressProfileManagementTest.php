@@ -79,10 +79,13 @@ it('checks the ability on the locked endpoint and records one profile transition
 
     resolve(EndpointAudience::class)->assignEgressProfile($endpoint, 'corp', ActorRef::of('user', 'owner'));
     $records = resolve(AuditRecorder::class)->recorded();
+    // MySQL JSON columns reorder object keys; compare the map by sorted keys.
+    $target = $records[0]->target;
+    ksort($target);
 
     expect($endpoint->egress_profile)->toBe('corp')->and($endpoint->revision)->toBe(2)
         ->and($records)->toHaveCount(1)->and($records[0]->outcome)->toBe('egress_profile_changed')
-        ->and($records[0]->target)->toBe(['endpoint_id' => (string) $endpoint->getKey(), 'from' => null, 'to' => 'corp'])
+        ->and($target)->toBe(['endpoint_id' => (string) $endpoint->getKey(), 'from' => null, 'to' => 'corp'])
         ->and($records[0]->actor)->toEqual(ActorRef::of('user', 'owner'));
 
     // Ordinary endpoint changes cannot assign a profile.
@@ -164,11 +167,18 @@ it('assigns and clears profiles through the operator command with its audit acto
     $this->artisan('chatom:webhooks:egress-profile', ['endpoint' => $endpoint->getKey(), 'profile' => 'corp'])->assertExitCode(0);
     expect($endpoint->refresh()->egress_profile)->toBe('corp');
     $this->artisan('chatom:webhooks:egress-profile', ['endpoint' => $endpoint->getKey(), '--clear' => true])->assertExitCode(0);
+    // Audit rows carry second-resolution timestamps, so row order is undefined on ties:
+    // select the assign and clear records by their transition, not by position.
     $records = resolve(AuditRecorder::class)->recorded();
+    $assigned = array_values(array_filter($records, static fn (AuditRecord $record): bool => ($record->target['to'] ?? null) === 'corp'));
+    $cleared = array_values(array_filter($records, static fn (AuditRecord $record): bool => ($record->target['from'] ?? null) === 'corp'));
 
     expect($endpoint->refresh()->egress_profile)->toBeNull()->and($endpoint->revision)->toBe(3)
-        ->and($records)->toHaveCount(2)->and($records[1]->actor)->toEqual(ActorRef::of('system', 'cli'))
-        ->and($records[1]->target['from'])->toBe('corp')->and($records[1]->target['to'])->toBeNull();
+        ->and($records)->toHaveCount(2)->and($assigned)->toHaveCount(1)->and($cleared)->toHaveCount(1)
+        ->and($assigned[0]->target['from'])->toBeNull()
+        ->and($assigned[0]->actor)->toEqual(ActorRef::of('system', 'cli'))
+        ->and($cleared[0]->actor)->toEqual(ActorRef::of('system', 'cli'))
+        ->and($cleared[0]->target['to'])->toBeNull();
 });
 
 it('refuses unknown profiles and invalid command arguments without writes', function (): void {

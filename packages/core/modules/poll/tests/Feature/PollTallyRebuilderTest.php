@@ -17,6 +17,28 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
+/**
+ * MySQL JSON columns reorder object keys; compare maps by sorted keys while
+ * the values keep their exact types ('0' vs 0 vs false vs null).
+ *
+ * @param  array<array-key, mixed>  $value
+ * @return array<array-key, mixed>
+ */
+function pollTallyKeySorted(array $value): array
+{
+    foreach ($value as $key => $item) {
+        if (is_array($item)) {
+            $value[$key] = pollTallyKeySorted($item);
+        }
+    }
+
+    if (! array_is_list($value)) {
+        ksort($value);
+    }
+
+    return $value;
+}
+
 test('poll repair compares unordered and scalar tallies without rewriting valid state', function (array $data, int $drifted, int $votes = 1): void {
     $actor = 'cccccccc-cccc-7ccc-8ccc-cccccccccccc';
     $channel = Channel::query()->create(['type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => $actor]);
@@ -39,7 +61,7 @@ test('poll repair compares unordered and scalar tallies without rewriting valid 
         ids: [(string) $instance->getKey()], actor: ActorRef::of('operator', 'repair'),
     );
     expect((new PollTallyRebuilder)->inspect($space, $scope)->drifted)->toBe($drifted)
-        ->and($instance->fresh()->data)->toBe($data);
+        ->and(pollTallyKeySorted($instance->fresh()->data))->toBe(pollTallyKeySorted($data));
 })->with([
     [['tallies' => ['B' => 0, 'A' => 1], 'totalVotes' => 1], 0],
     [['tallies' => ['B' => '0', 'A' => '1'], 'totalVotes' => '1'], 0],

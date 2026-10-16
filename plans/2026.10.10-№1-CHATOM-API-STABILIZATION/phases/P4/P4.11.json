@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P4.11",
   "title": "Отложенные прогоны и triage CI: предквалификация G1–G12 на freeze SHA, receipts, зеркало, фиксы",
-  "status": "todo",
+  "status": "in_progress",
   "summary": "После ночного кода на freeze SHA выполняются все отложенные длинные проверки по gate-map, пересоздаются consumer receipts под 1.0.0, полный pint и phpstan; затем CI на зеркале axsources/chatom-mirror: красные jobs классифицируются и чинятся в owning flow, пока все jobs, кроме CodeQL (D40), не зелёные на одном SHA.",
   "why": "Ночной режим (P4.5, P4.7, P4.8) пишет код без прогонов, CI и пушей: дефекты копятся без обратной связи, а version bump 1.0.0 меняет имена и хэши архивов consumers. Нужен один контролируемый проход: длинные проверки по gate-map на freeze SHA, затем CI на зеркале. Опыт triage 2026-10-16 на axsources/chatom-mirror показал, что локальный pass без runner скрывает дефекты (устаревшие контроли gate-sensitivity, порядок-зависимая схема RefreshDatabase на PostgreSQL/MySQL, umask-зависимый хэш архива).",
   "scope": {
@@ -209,6 +209,14 @@
     "need": "none",
     "status": "not_needed"
   },
-  "result": null,
-  "updated_at": "2026-10-16T18:22:44Z"
+  "result": {
+    "started_at": "2026-10-16T19:09:08Z",
+    "executor": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "session": "57a76ad1-36aa-4cdc-947f-429c18350128"
+    }
+  },
+  "updated_at": "2026-10-16T19:09:08Z"
 }
