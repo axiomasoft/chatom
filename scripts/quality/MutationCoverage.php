@@ -253,7 +253,8 @@ final class MutationCoverage
                 $attribute = $node->tagName === 'testsuite' ? 'name' : 'class';
                 $name = $node->getAttribute($attribute);
                 $path = explode('::', $node->getAttribute('file'), 2)[0];
-                $path = str_starts_with($path, '/') ? $path : $testRoot.'/'.$path;
+                // Pest writes the path relative to the working directory (the repository root) when it lives under it.
+                $path = str_starts_with($path, '/') ? $path : (is_file($this->root.'/'.$path) ? $this->root.'/'.$path : $testRoot.'/'.$path);
 
                 if (! is_file($path) && isset($classes[$name])) {
                     foreach (ClassLoader::getRegisteredLoaders() as $loader) {

@@ -3,8 +3,9 @@ name: CI
 on:
   push:
     branches: [main]
-    # A release tag runs the whole workflow on the exact tagged commit, with the full seeds.
-    tags: ['v*']
+    # A release tag (v*) and a qualification tag (candidate/*) run the whole workflow on the exact tagged commit, with the
+    # full seeds and the full support matrix; scripts/ci-gate.sh then allows no skip but the pull-request commit check.
+    tags: ['v*', 'candidate/*']
   pull_request:
   schedule:
     - cron: '0 4 * * 1'
@@ -85,6 +86,9 @@ jobs:
 
       - name: Shared contract fixtures (PHP)
         run: composer test:contract-fixtures
+
+      - name: Performance envelope matches its host-labelled source
+        run: composer test:perf-envelope
 
       - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
       - name: Setup Node
@@ -262,6 +266,14 @@ jobs:
         env:
           CONSUMER_ROW_ID: ${{ matrix.row }}
         run: bash scripts/test-consumer-install.sh
+
+      # The independent implementer's own suite (G3). It runs after the row, which copies the plugin sources, so the
+      # symlinked vendor of the example never reaches the packed consumer.
+      - name: Independent implementer suite (acme-badge)
+        if: ${{ matrix.row == 'cell-php84-l13-sqlite-acme-badge' }}
+        run: |
+          composer --working-dir=examples/acme-badge install --prefer-dist --no-interaction --no-progress
+          composer --working-dir=examples/acme-badge test
 
   consumer-install-floor:
     if: ${{ !inputs.quality_only }}

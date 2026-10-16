@@ -3,9 +3,12 @@ name: Docs
 # Builds the VitePress site on every pull request that touches documentation and deploys it to
 # GitHub Pages from main. Freshness of generated pages (composer docs:check) stays in CI's lint
 # job, which already has PHP and the workspace installed.
+# A release or qualification tag builds the site too (no deploy: that job runs from main only). GitHub evaluates no path
+# filter for a tag push, so the tag build is not limited to documentation changes.
 on:
   push:
     branches: [main]
+    tags: ['v*', 'candidate/*']
     paths:
       - 'docs/**'
       - 'packages/*/docs/**'
@@ -54,7 +57,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by a manifest hash; the job runs with a read-only token and no secrets, installs run from the lockfile, and no released artifact is built in this job
         with:
           node-version: 24
           cache: npm

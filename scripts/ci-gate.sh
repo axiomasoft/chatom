@@ -9,12 +9,24 @@
 #   EVENT_NAME   github.event_name
 #   QUALITY_ONLY 'true' when the manual run defers product qualification (jobs `if: !inputs.quality_only` are skipped)
 #   SKIP_JS      'true' when the manual run reuses qualified JS evidence
+#   GITHUB_REF   the ref of the run (set by the runner); on a tag (`v*` release, `candidate/*` qualification) the one
+#                job that may be skipped is `commits`, and a quality-only or JS-reusing manual run is refused
 set -euo pipefail
 
 needs="${NEEDS_JSON:?NEEDS_JSON is required}"
 event="${EVENT_NAME:-}"
 quality_only="${QUALITY_ONLY:-false}"
 skip_js="${SKIP_JS:-false}"
+ref="${GITHUB_REF:-}"
+status=0
+
+# A tag qualifies the whole product: a manual run of a tag cannot defer product qualification or reuse JS evidence.
+if [[ "$ref" == refs/tags/* ]]; then
+    if [[ "$quality_only" == true ]]; then printf 'FAILED  %-34s not allowed on %s\n' quality_only "$ref"; status=1; fi
+    if [[ "$skip_js" == true ]]; then printf 'FAILED  %-34s not allowed on %s\n' skip_js "$ref"; status=1; fi
+    quality_only=false
+    skip_js=false
+fi
 
 # Jobs that exist only on pull requests.
 pull_request_only=(commits)
@@ -31,7 +43,6 @@ contains() {
 # Every job of the workflow the gate stands for. A job missing from `needs` would never be checked.
 expected=(lint commits "${product[@]}" js workflow-security codeql)
 mapfile -t received < <(jq -r 'keys[]' <<<"$needs")
-status=0
 for job in "${expected[@]}"; do
     contains "$job" "${received[@]}" || { printf 'FAILED  %-34s not among the jobs the gate needs\n' "$job"; status=1; }
 done

@@ -1,6 +1,8 @@
 name: Mutation quality
 
 on:
+  push:
+    tags: ['v*', 'candidate/*']
   pull_request:
   schedule:
     - cron: '30 0 * * *'
@@ -38,7 +40,7 @@ jobs:
       - name: Validate CI workflows
         run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.7@sha256:887a259a5a534f3c4f36cb02dca341673c6089431057242cdc931e9f133147e9 .github/workflows/quality.yml .github/workflows/ci.yml
       - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by a manifest hash; the job runs with a read-only token and no secrets, installs run from the lockfile, and no released artifact is built in this job
         with:
           node-version: '24'
           cache: pnpm
@@ -93,6 +95,7 @@ jobs:
       - id: plan
         env:
           EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
           DIFF_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           mkdir -p var/mutation
@@ -100,6 +103,14 @@ jobs:
             php scripts/mutation.php --plan --mode=pr --base="$DIFF_BASE" > var/mutation/plan.json
             echo 'mode=pr' >> "$GITHUB_OUTPUT"
             echo "base=$DIFF_BASE" >> "$GITHUB_OUTPUT"
+          elif [ "$EVENT_NAME" = push ] && [ "$REF_TYPE" = tag ]; then
+            # Release profile (v* and candidate/* tags): the security and consistency zones of every package, in full.
+            php scripts/mutation.php --plan --mode=full --zone=security > var/mutation/plan-security.json
+            php scripts/mutation.php --plan --mode=full --zone=consistency > var/mutation/plan-consistency.json
+            jq -s '{include: (map(.include) | add), reason: "Release profile: full security and consistency zones of every package"}' \
+              var/mutation/plan-security.json var/mutation/plan-consistency.json > var/mutation/plan.json
+            echo 'mode=full' >> "$GITHUB_OUTPUT"
+            echo 'base=' >> "$GITHUB_OUTPUT"
           else
             php scripts/mutation.php --plan --mode=full > var/mutation/plan.json
             echo 'mode=full' >> "$GITHUB_OUTPUT"
