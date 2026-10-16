@@ -1,0 +1,10 @@
+name: Docs
+on:
+  push:
+    tags: ['v*', 'candidate/*']
+jobs:
+  lint:
+    name: Docs lint
+    runs-on: ubuntu-latest
+    steps:
+      - run: true

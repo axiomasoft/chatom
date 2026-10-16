@@ -1,0 +1,22 @@
+{
+  "schema": "chatom-release-gate-map/1",
+  "workflows": {
+    "ci": ".github/workflows/ci.yml",
+    "docs": ".github/workflows/docs.yml"
+  },
+  "required_workflows": [
+    "ci",
+    "docs"
+  ],
+  "gates": {
+    "G1": {
+      "title": "fixture",
+      "jobs": [
+        "ci:lint",
+        "ci:test",
+        "ci:cell"
+      ],
+      "local": []
+    }
+  }
+}

@@ -7,10 +7,21 @@ use Symfony\Component\Yaml\Yaml;
 
 const BASELINE_TOOLING_ROOT = __DIR__.'/../..';
 
-/** Runs a tooling self-test with the PHP that runs this suite first on PATH, as the scripts call `php`. */
+/** Runs a tooling self-test with the PHP that runs this suite as `php` on PATH (the scripts call `php`, which may be older). */
 function baselineToolingSelfTest(array $command): Process
 {
-    $process = new Process($command, BASELINE_TOOLING_ROOT, ['PATH' => dirname(PHP_BINARY).PATH_SEPARATOR.(getenv('PATH') ?: '')], timeout: 600);
+    static $directory = null;
+
+    if ($directory === null) {
+        $directory = sys_get_temp_dir().'/chatom-php-'.bin2hex(random_bytes(6));
+        mkdir($directory, 0700);
+        symlink(PHP_BINARY, $directory.'/php');
+        register_shutdown_function(static function () use ($directory): void {
+            @unlink($directory.'/php');
+            @rmdir($directory);
+        });
+    }
+    $process = new Process($command, BASELINE_TOOLING_ROOT, ['PATH' => $directory.PATH_SEPARATOR.(getenv('PATH') ?: '')], timeout: 600);
     $process->run();
 
     return $process;
