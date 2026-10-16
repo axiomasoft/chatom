@@ -1,19 +1,18 @@
+diff --git a/packages/core/src/Messages/Internal/Persistence/EloquentMessageRepository.php b/packages/core/src/Messages/Internal/Persistence/EloquentMessageRepository.php
+index b1b91246..5ae68547 100644
 --- a/packages/core/src/Messages/Internal/Persistence/EloquentMessageRepository.php
 +++ b/packages/core/src/Messages/Internal/Persistence/EloquentMessageRepository.php
-@@ -205,10 +205,15 @@
+@@ -342,7 +342,12 @@ final readonly class EloquentMessageRepository implements MessageRepository
+         $decoded = $cursor !== null ? Cursor::fromEncoded($cursor) : null;
  
-         $query->with(app(PluginContributions::class)->messageEagerLoads($resolvedSpace));
- 
--        return $query->cursorPaginate(
-+        $page = $query->cursorPaginate(
-             perPage: $limit,
-             cursor: $cursor !== null ? Cursor::fromEncoded($cursor) : null,
-         );
-+        foreach ($page as $message) {
-+            $model->newQuery()->find($message->getKey());
-+        }
+         if ($decoded === null) {
+-            return $query->cursorPaginate(perPage: $limit);
++            $page = $query->cursorPaginate(perPage: $limit);
++            foreach ($page as $message) {
++                $model->newQuery()->find($message->getKey());
++            }
 +
-+        return $page;
-     }
++            return $page;
+         }
  
-     public function latestInChannel(string $channelId, ?string $space = null): ?Message
+         $position = Values::integer($decoded->parameter('position'));

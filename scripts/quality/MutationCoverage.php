@@ -181,7 +181,10 @@ final class MutationCoverage
             $output = (string) preg_replace('/\e\[[0-9;]*m/', '', $process->getOutput().$process->getErrorOutput());
             $failed = array_values(array_filter(explode("\n", $output), static fn (string $line): bool => preg_match('/^\s*(FAILED|⨯|Tests:)\b/u', $line) === 1));
 
-            throw new RuntimeException('Original suite failed ('.$process->getExitCode().'): '.$directory.'/original-suite.log'.($failed === [] ? '' : "\n".implode("\n", array_slice($failed, 0, 30))));
+            // A run that ends without a failed test (a fatal error, memory, a killed worker) shows the end of its output.
+            $shown = $failed === [] ? array_slice(array_values(array_filter(explode("\n", trim($output)))), -25) : array_slice($failed, 0, 30);
+
+            throw new RuntimeException('Original suite failed ('.$process->getExitCode().'): '.$directory.'/original-suite.log'.($shown === [] ? '' : "\n".implode("\n", $shown)));
         }
     }
 

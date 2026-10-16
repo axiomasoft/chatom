@@ -26,8 +26,10 @@ if [[ "${DB_CONNECTION:-sqlite}" == pgsql ]]; then
 else
   echo '[bench-sensitivity] index control requires PostgreSQL; SQLite query-count control completed'
 fi
-# Worked examples are negative controls of the numeric CLI gate, not fabricated PostgreSQL measurements.
-(cd "$tmp/repo" && "$php_bin" vendor/bin/pest tests/Unit/Bench/CompareGateTest.php) > "$out/compare-controls.log" 2>&1
+# Worked examples are negative controls of the numeric CLI gate, not fabricated PostgreSQL measurements. They run in the
+# checkout itself (read-only: the final comparison proves it): the launcher controls resolve git revisions, which the
+# disposable copy has no history for.
+(cd "$root" && "$php_bin" vendor/bin/pest tests/Unit/Bench/CompareGateTest.php) > "$out/compare-controls.log" 2>&1
 git -C "$root" status --porcelain > "$tmp/status-after"
 cmp "$tmp/status-before" "$tmp/status-after"
 echo '[bench-sensitivity] working tree unchanged'
