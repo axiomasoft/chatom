@@ -24,7 +24,8 @@ if php scripts/golden.php check-map --dir="$scratch/map" > var/gate-sensitivity/
 fi
 grep -Eq 'Dead rename-map entry' var/gate-sensitivity/golden-dead-map.log
 php -r '$p=$argv[1];$v=json_decode(file_get_contents($p),true,flags:JSON_THROW_ON_ERROR);$v=["schema"=>$v["schema"],"keys"=>["channel_id"=>"space_channel_id"],"values"=>[],"tables"=>[],"columns"=>[],"routes"=>[],"event_types"=>[]];file_put_contents($p,json_encode($v));' "$scratch/map/rename-map.json"
-php scripts/golden.php apply-map --dir="$scratch/map"
+# apply-map refuses to write when CI is set; it writes only this disposable copy, and the CI-write control below keeps CI set.
+env -u CI php scripts/golden.php apply-map --dir="$scratch/map"
 php scripts/golden.php check-map --dir="$scratch/map"
 grep -Eq 'space_channel_id' "$scratch/map/rest/chatom.messages.index.success.json"
 if CHATOM_GOLDEN_DIR="$scratch/map" php -d memory_limit=1G vendor/bin/pest tests/Golden/RestGoldenTest.php --colors=never > var/gate-sensitivity/golden-applied-map.log 2>&1; then

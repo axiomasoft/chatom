@@ -177,7 +177,11 @@ final class MutationCoverage
         file_put_contents($directory.'/original-suite.log', $process->getOutput().$process->getErrorOutput());
 
         if (! $process->isSuccessful()) {
-            throw new RuntimeException('Original suite failed ('.$process->getExitCode().'): '.$directory.'/original-suite.log');
+            // CI keeps no copy of the log, so the message carries what failed (the failing tests and the summary).
+            $output = (string) preg_replace('/\e\[[0-9;]*m/', '', $process->getOutput().$process->getErrorOutput());
+            $failed = array_values(array_filter(explode("\n", $output), static fn (string $line): bool => preg_match('/^\s*(FAILED|⨯|Tests:)\b/u', $line) === 1));
+
+            throw new RuntimeException('Original suite failed ('.$process->getExitCode().'): '.$directory.'/original-suite.log'.($failed === [] ? '' : "\n".implode("\n", array_slice($failed, 0, 30))));
         }
     }
 
