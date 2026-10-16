@@ -20,13 +20,17 @@ final class ApiManifestSignatureProbe
     {
         return new self;
     }
+
+    public function accept(self $other, ?self $maybe = null, ?ApiManifestSignatureProbe $named = null): void {}
 }
 
 it('preserves declared self separately from an explicit class return across PHP versions', function (): void {
     expect(ApiManifest::signature(new ReflectionMethod(ApiManifestSignatureProbe::class, 'implicit')))
         ->toBe('static implicit(): \\self')
         ->and(ApiManifest::signature(new ReflectionMethod(ApiManifestSignatureProbe::class, 'explicit')))
-        ->toBe('static explicit(): \\ApiManifestSignatureProbe');
+        ->toBe('static explicit(): \\ApiManifestSignatureProbe')
+        ->and(ApiManifest::signature(new ReflectionMethod(ApiManifestSignatureProbe::class, 'accept')))
+        ->toBe('accept(\\self $other, ?\\self $maybe = null, ?\\ApiManifestSignatureProbe $named = null): void');
 });
 
 it('keeps every php-api.json manifest in sync with the code', function (): void {

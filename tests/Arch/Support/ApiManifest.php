@@ -147,8 +147,9 @@ final class ApiManifest
     public static function signature(ReflectionMethod $method): string
     {
         $params = [];
-        foreach ($method->getParameters() as $param) {
-            $piece = ReflectionTypeCanonicalizer::type($param->getType()).' ';
+        $declaration = self::declaration($method);
+        foreach ($method->getParameters() as $index => $param) {
+            $piece = self::keepSelf($declaration?->params[$index]->type ?? null, ReflectionTypeCanonicalizer::type($param->getType()), $method).' ';
             $piece .= $param->isPassedByReference() ? '&' : '';
             $piece .= $param->isVariadic() ? '...' : '';
             $piece .= '$'.$param->getName();
@@ -173,14 +174,42 @@ final class ApiManifest
     private static function returnType(ReflectionMethod $method): string
     {
         $printed = ReflectionTypeCanonicalizer::type($method->getReturnType());
+        $type = self::declaration($method)?->returnType;
+        $nullable = $type instanceof Node\NullableType;
+        $type = $nullable ? $type->type : $type;
+
+        if ($type instanceof Node\Name && strtolower($type->toString()) === 'self') {
+            return ($nullable ? '?' : '').'\\self';
+        }
+
+        return $printed;
+    }
+
+    /**
+     * PHP 8.5 reflects `self` in final classes and interfaces as the class name. Recover the declaration so that `self`
+     * and an explicit FQCN stay distinct, whatever the PHP version prints.
+     */
+    private static function keepSelf(?Node $declared, string $printed, ReflectionMethod $method): string
+    {
+        $declared = $declared instanceof Node\NullableType ? $declared->type : $declared;
+
+        if ($declared instanceof Node\Name && strtolower($declared->toString()) === 'self'
+            && ltrim($printed, '?') === '\\'.$method->getDeclaringClass()->getName()) {
+            return (str_starts_with($printed, '?') ? '?' : '').'\\self';
+        }
+
+        return $printed;
+    }
+
+    /** The parsed declaration of a method, found by the file and the start line Reflection reports. */
+    private static function declaration(ReflectionMethod $method): ?Node\Stmt\ClassMethod
+    {
         $file = $method->getFileName();
 
         if (! is_string($file)) {
-            return $printed;
+            return null;
         }
 
-        // PHP 8.5 resolves self in final classes and interfaces. Recover the
-        // declaration so explicit FQCN returns remain distinct from self.
         static $methods = [];
         $methods[$file] ??= (new NodeFinder)->findInstanceOf(
             (new ParserFactory)->createForHostVersion()->parse((string) file_get_contents($file)) ?? [],
@@ -188,22 +217,12 @@ final class ApiManifest
         );
 
         foreach ($methods[$file] as $declaration) {
-            if ($declaration->getStartLine() !== $method->getStartLine()) {
-                continue;
+            if ($declaration->getStartLine() === $method->getStartLine()) {
+                return $declaration;
             }
-
-            $type = $declaration->returnType;
-            $nullable = $type instanceof Node\NullableType;
-            $type = $nullable ? $type->type : $type;
-
-            if ($type instanceof Node\Name && strtolower($type->toString()) === 'self') {
-                return ($nullable ? '?' : '').'\\self';
-            }
-
-            break;
         }
 
-        return $printed;
+        return null;
     }
 
     /** @param array<string, mixed> $manifest */
