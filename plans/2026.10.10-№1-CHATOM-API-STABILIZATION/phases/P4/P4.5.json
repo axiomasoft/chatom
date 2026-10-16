@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P4.5",
   "title": "Stable baseline enforce: baseline-ref, surface-diff не-PHP поверхностей, bc-gate и ci:bc из базового SHA (G10, O4.3)",
-  "status": "todo",
+  "status": "done_with_deviations",
   "summary": "`scripts/release/baseline-ref.php` вычисляет immutable baseline только из git tags (D37); `scripts/release/surface-diff.php --from=<ref>` классифицирует изменения manifest/REST/schemas/events/config/identities/schema steps/TS как added или breaking (exit 3); `scripts/release/bc-gate.sh` объединяет его с `bc-check --mode=enforce`; ci job `bc` в агрегаторе исполняет инструменты из базового SHA на PR. Все три скрипта имеют self-test на временном git repo.",
   "why": "G10/O4.3: после stable tag каждый PR сравнивается с pinned предыдущим stable, и PR не может подменить baseline своим HEAD/регенерацией. Сейчас bc-check умеет `--mode=enforce --from=<tag>` только для PHP (Roave), в CI не вызывается, не-PHP поверхности сверяются лишь на freshness (`--check`), что пропускает согласованную регенерацию. Риск: поломка REST/config/schema проходит как «generated fresh»; PR правит резолвер и сам себя пропускает.",
   "scope": {
@@ -183,6 +183,68 @@
     "need": "none",
     "status": "not_needed"
   },
-  "result": null,
-  "updated_at": "2026-10-16T18:03:11Z"
+  "result": {
+    "started_at": "2026-10-16T18:26:52Z",
+    "finished_at": "2026-10-16T18:47:58Z",
+    "executor": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "session": "57a76ad1-36aa-4cdc-947f-429c18350128"
+    },
+    "notes": "baseline-ref.php, surface-diff.php, bc-gate.sh, ci job bc, ci-gate expected, gate-map G3/G10, ReleaseBaselineToolingTest; ревью: исправлены находки 1(частично),2,3,4,5,6,8; 7 — остаточный риск",
+    "deviations": [
+      "baseline-ref: stable только major>=1 и опция --exclude; bc-gate: new major допускает exit 3 bc-check; V6 красный на tests/Arch/fixtures (до правок)"
+    ],
+    "pending": [
+      "CI-прогон job bc на зеркале и enforce на реальном теге — P4.9/P4.11"
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-16T18:47:58Z",
+        "evidence": "var/ev/P4.5/V1.json"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-16T18:47:58Z",
+        "evidence": "var/ev/P4.5/V2.json"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-16T18:47:58Z",
+        "evidence": "var/ev/P4.5/V3.json"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-16T18:47:58Z",
+        "evidence": "var/ev/P4.5/V4.json"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-16T18:47:58Z",
+        "evidence": "var/ev/P4.5/V5.json"
+      },
+      {
+        "id": "V6",
+        "exit": 1,
+        "at": "2026-10-16T18:47:58Z",
+        "evidence": "var/ev/P4.5/V6.json"
+      }
+    ],
+    "evidence": [
+      "var/ev/P4.5/V1.json",
+      "var/ev/P4.5/V2.json",
+      "var/ev/P4.5/V3.json",
+      "var/ev/P4.5/V4.json",
+      "var/ev/P4.5/V5.json",
+      "var/ev/P4.5/V6.json"
+    ]
+  },
+  "updated_at": "2026-10-16T18:47:58Z"
 }

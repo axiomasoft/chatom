@@ -577,6 +577,55 @@ jobs:
       - name: Run benchmark sensitivity controls
         run: bash scripts/test-bench-sensitivity.sh
 
+  # Public API/SPI and every other public surface against the pinned baseline tag (D37): the latest stable v<semver>,
+  # else the latest candidate/1.0.0-<N>. A pull request runs the tools of its base SHA against its own tree, so it cannot
+  # edit the comparison it is judged by; until the first baseline tag exists the gate says so and passes (bc-gate.sh).
+  bc:
+    if: ${{ !inputs.quality_only }}
+    name: BC against the pinned baseline
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The baseline is a tag: the whole history and every tag are needed to resolve and to snapshot it.
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          extensions: dom, mbstring, pdo_sqlite, sqlite3
+          coverage: none
+          tools: composer:v2
+
+      # --no-scripts: no code of the pull request runs before the gate has picked its baseline tag (a script could create one).
+      - name: Install dependencies
+        run: |
+          composer install --prefer-dist --no-interaction --no-progress --no-scripts
+          composer --working-dir=tools/bc-check install --prefer-dist --no-interaction --no-progress --no-scripts
+
+      - name: Compare with the baseline (tools of the base SHA on a pull request)
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          gate=scripts/release/bc-gate.sh
+          # A base that predates the gate has no tools to trust: this tree's own gate runs, once, until the base has them.
+          if [[ "$EVENT_NAME" == pull_request ]] && git cat-file -e "${BASE_SHA}:scripts/release/bc-gate.sh" 2>/dev/null; then
+            git worktree add --detach var/bc-base "$BASE_SHA"
+            composer --working-dir=var/bc-base install --prefer-dist --no-interaction --no-progress --no-scripts
+            composer --working-dir=var/bc-base/tools/bc-check install --prefer-dist --no-interaction --no-progress --no-scripts
+            gate=var/bc-base/scripts/release/bc-gate.sh
+          fi
+          status=0
+          bash "$gate" || status=$?
+          if [[ -d var/bc-base ]]; then git worktree remove --force var/bc-base; fi
+          exit "$status"
+
   packages:
     if: ${{ !inputs.quality_only }}
     # Fast gate: the server lanes start once the SQLite suite is green, so a red change stops in minutes instead of
@@ -811,6 +860,7 @@ jobs:
       - typescript-reference-consumer
       - test-postgres
       - gate-sensitivity
+      - bc
       - packages
       - test-mysql
       - security

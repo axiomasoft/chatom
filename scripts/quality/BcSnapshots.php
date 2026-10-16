@@ -38,7 +38,8 @@ final class BcSnapshots
 
     public function requireTag(string $ref): void
     {
-        if (! preg_match('/^(?:refs\/tags\/)?v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/D', $ref)) {
+        // A release tag (v1.2.3, 1.0.0-rc.1) or the qualification tag candidate/1.0.0-<N> of the baseline model (D36/D37).
+        if (! preg_match('/^(?:refs\/tags\/)?(?:v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?|candidate\/1\.0\.0-[1-9]\d*)$/D', $ref)) {
             throw new RuntimeException('Enforce requires an explicit release tag');
         }
         self::command(['git', 'show-ref', '--verify', 'refs/tags/'.preg_replace('#^refs/tags/#', '', $ref)], $this->root);

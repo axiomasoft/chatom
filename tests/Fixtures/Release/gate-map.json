@@ -20,7 +20,7 @@
         },
         "G3": {
             "title": "API/SPI поддерживаем и замкнут",
-            "jobs": ["ci:test", "ci:lint", "ci:packages", "ci:consumer-install", "ci:gate-sensitivity"],
+            "jobs": ["ci:test", "ci:lint", "ci:packages", "ci:consumer-install", "ci:gate-sensitivity", "ci:bc"],
             "local": [
                 "composer test:api-manifest",
                 "composer --working-dir=examples/acme-badge test",
@@ -65,8 +65,8 @@
         },
         "G10": {
             "title": "Stable baseline enforce включён",
-            "jobs": ["ci:gate-sensitivity"],
-            "local": ["php scripts/bc-check.php --mode=self-test"]
+            "jobs": ["ci:bc", "ci:gate-sensitivity"],
+            "local": ["bash scripts/release/bc-gate.sh --self-test", "php scripts/bc-check.php --mode=self-test"]
         },
         "G11": {
             "title": "CI действительно выполнен",
