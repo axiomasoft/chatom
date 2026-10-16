@@ -122,3 +122,4 @@ plans/*/views/
 
 # Local query-trace probes used while profiling; never committed.
 /tests/Performance/Scratch/
+plans/*/artifacts/**/*.jsonl
