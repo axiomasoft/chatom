@@ -1,0 +1,7 @@
+> @php scripts/build-contracts.php --check
+> node scripts/validate-asyncapi.mjs docs/reference/contracts/asyncapi.json
+AsyncAPI: 0 errors
+> @php scripts/generate-config-schema.php --check
+config-schema: 5 packages OK (attachments, core, forum, voice-message, webhooks)
+> @php scripts/generate-error-codes.php --check
+rc=0
