@@ -8,8 +8,8 @@ package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versi
 
 ## [Unreleased]
 
-The first public release (`1.0.0-rc.1`). Earlier `0.x` tags were never published to Packagist or npm and have no
-upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12 or 13.
+The first public release. The `1.0.0-rc.1` build was never tagged and is not covered by the compatibility promise, which
+starts at `1.0.0`. Earlier `0.x` tags were never published to Packagist or npm and have no upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12 or 13.
 
 ### Added
 
