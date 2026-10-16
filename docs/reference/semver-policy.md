@@ -9,7 +9,7 @@ outline: [2, 3]
 chatom follows **SemVer 2.0.0**: `MAJOR.MINOR.PATCH`. `MAJOR` is an incompatible change to the public API, `MINOR` is a backward-compatible extension, `PATCH` is a fix that changes neither a signature nor a declared observable behaviour.
 
 ::: tip Compatibility boundary
-The compatibility promise starts at `1.0.0-rc.1`, including the release-candidate series. Earlier interim SPI changes did not require compatibility aliases.
+The compatibility promise starts at `1.0.0`. Nothing before it is covered: the `1.0.0-rc.1` build and every earlier change were free to break, and the one documented transition from `1.0.0-rc.1` to `1.0` is in [Upgrading](/upgrade#from-1-0-0-rc-1-to-1-0).
 :::
 
 ## How to read the classification
@@ -22,7 +22,7 @@ The compatibility promise starts at `1.0.0-rc.1`, including the release-candidat
 
 ## PHP compatibility by layer
 
-SemVer applies from `1.0.0-rc.1`. Before that boundary interim SPI may change without compatibility aliases; from that boundary the declared layer rules apply.
+SemVer applies from `1.0.0`. Before that boundary the API and SPI may change without compatibility aliases; from that boundary the declared layer rules apply.
 
 The [generated PHP public API](/reference/public-api) is the inventory of classified types and signatures. Applications call Application API interfaces; extension authors implement SPI implement contracts and call SPI call services.
 
@@ -67,7 +67,7 @@ Roave must exclude internal namespaces using `#\\Internal\\#` in its baseline. R
 
 ### The rule
 
-In the 1.x line a public element is deprecated in a **MINOR** release and removed no earlier than the next **MAJOR**. At least one MINOR release separates the announcement from the removal. There are no compatibility aliases in 1.0: every rename that happened before `1.0.0-rc.1` was a clean break, and aliases are not added retroactively.
+In the 1.x line a public element is deprecated in a **MINOR** release and removed no earlier than the next **MAJOR**. At least one MINOR release separates the announcement from the removal. There are no compatibility aliases in 1.0: every rename that happened before `1.0.0` was a clean break, and aliases are not added retroactively. When a later release moves a class, `class_alias` may keep only the previous class name working; it never keeps an old schema, npm package, distribution or stored identity alive.
 
 ### What announces a deprecation
 

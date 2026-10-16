@@ -241,6 +241,9 @@ install_and_smoke() {
   printf '%s\n' '<?php' '' "return ['modules' => array_values(array_filter(explode(',', (string) env('CHATOM_MODULES', '')))), ];" > config/chatom.php
   php artisan chatom:install --no-interaction
   php artisan migrate --force --no-interaction
+  # The getting-started walkthrough checks the install with these two commands.
+  php artisan config:show chatom --no-interaction > /dev/null
+  php artisan migrate:status --no-interaction > /dev/null
   php smoke.php > smoke-uncached.txt
   check_smoke_output smoke-uncached.txt "$modules"
   php artisan optimize --no-interaction

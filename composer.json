@@ -106,6 +106,7 @@
         "docs:compatibility": "@php scripts/docs/generate-compatibility.php",
         "docs:language": "bash scripts/docs/language-gate.sh",
         "docs:php": "bash scripts/docs/php-version-gate.sh",
+        "docs:upgrade": "@php scripts/generate-upgrade-guide.php",
         "docs:check": [
             "@docs:language",
             "@docs:php",
@@ -113,6 +114,7 @@
             "@php scripts/docs/generate-commands-reference.php --check",
             "@php scripts/docs/generate-compatibility.php --check",
             "@php scripts/generate-api-reference.php --check",
+            "@php scripts/generate-upgrade-guide.php --check",
             "@test:config-schema",
             "@test:pipelines-doc",
             "@test:data-model-doc",
