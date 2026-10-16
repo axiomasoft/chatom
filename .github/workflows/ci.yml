@@ -150,6 +150,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The suite resolves fixed historical revisions (tests/Unit/Bench/CompareGateTest), so it needs the full history.
+          fetch-depth: 0
 
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
@@ -199,6 +201,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The suite resolves fixed historical revisions (tests/Unit/Bench/CompareGateTest), so it needs the full history.
+          fetch-depth: 0
 
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
@@ -489,6 +493,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The suite resolves fixed historical revisions (tests/Unit/Bench/CompareGateTest), so it needs the full history.
+          fetch-depth: 0
 
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
@@ -672,6 +678,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The suite resolves fixed historical revisions (tests/Unit/Bench/CompareGateTest), so it needs the full history.
+          fetch-depth: 0
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'
@@ -726,8 +734,12 @@ jobs:
           coverage: none
           tools: composer:v2
 
+      # composer.lock is not tracked (every job resolves its own dependencies), so the audit covers the resolution this
+      # run gets: lock it without installing, then audit exactly that lock.
       - name: Composer audit (root)
-        run: composer audit --locked
+        run: |
+          composer update --no-install --no-scripts --no-plugins --no-interaction --no-progress
+          composer audit --locked
 
       - name: Composer audit (packages)
         run: bash scripts/audit-packages.sh
