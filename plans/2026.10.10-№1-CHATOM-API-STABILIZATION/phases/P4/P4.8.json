@@ -1,27 +1,25 @@
 {
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P4.8",
-  "title": "Candidate freeze: версия 1.0.0, CHANGELOG [1.0.0], полная локальная предквалификация G1–G12 на freeze SHA",
+  "title": "Candidate freeze: версия 1.0.0 и CHANGELOG [1.0.0] (только код; прогоны — P4.11)",
   "status": "todo",
-  "summary": "Freeze commit: `scripts/bump-version.php 1.0.0` во всех манифестах, удалена retired запись `axiomasoft/chatom-full`, CHANGELOG `Unreleased` → `[1.0.0]`; на этом SHA локально зелёные все команды `local` gate-map (полные прогоны 3 engines, composer check, JS, consumers, packages, acme-badge, coverage ≥90, mutation security+consistency full, performance, docs, release tooling self-tests, build-archives); отчёт `artifacts/evidence/P4.8/prequal.md` G1–G12 → команда → exit.",
+  "summary": "Версия 1.0.0 синхронно во всех манифестах (`scripts/bump-version.php`), CHANGELOG `[1.0.0]`, производные артефакты с версией перегенерированы. Полная предквалификация G1–G12, пересъём receipts и CI вынесены в P4.11.",
   "why": "D36: candidate SHA уже несёт 1.0.0, чтобы stable tag стоял на том же SHA. Локальная предквалификация отсекает дефекты до дорогого CI release-профиля; она не заменяет CI (P4.9). Риск: stale версия в одном из манифестов (`chatom-full` в path-repository versions), неполный набор проверок, красный прогон «повторён до зелёного» без разбора.",
   "scope": {
     "include": [
       "`php8.4 scripts/bump-version.php 1.0.0` (+ `--check`, если есть); ручная правка только того, что скрипт не покрывает (удалить `axiomasoft/chatom-full` из packages/core/composer.json repositories.options.versions); `check-version.php v1.0.0` green.",
       "CHANGELOG: `## [Unreleased]` → `## [1.0.0] - <дата freeze commit>`, пустой новый `Unreleased`; ссылки сравнения по шаблону файла.",
-      "Пересоздать производные артефакты, зависящие от версии (manifests/contracts, если версия в них есть) генераторами с `--check` green.",
-      "Все команды `local` из tests/Fixtures/Release/gate-map.json по одной, лог каждой в evidence; mutation: `php8.4 scripts/mutation.php --package=all --zone=security --mode=full` и `--zone=consistency`.",
-      "Красный прогон: разбор (`plan.py log`), fix в owning flow отдельным commit, затем повтор **всего** списка на новом SHA (freeze SHA = последний commit).",
-      "prequal.md: G1–G12 × команды × exit × sha256 лога; SHA freeze commit."
+      "Пересоздать производные артефакты, зависящие от версии (manifests/contracts, если версия в них есть) генераторами с `--check` green."
     ],
     "exclude": [
       "Push и теги (P4.9)",
       "Новые проверки/jobs (P4.3–P4.5)",
-      "Изменение поддерживаемой поверхности (стоп + D#)"
+      "Изменение поддерживаемой поверхности (стоп + D#)",
+      "Любые длинные прогоны, пересъём consumer receipts и prequal.md (P4.11)",
+      "Зависимость от P4.1/P4.2: freeze идёт до фиксов CI, фиксы CI ложатся поверх (D36)"
     ]
   },
   "depends_on": [
-    "P4.2",
     "P4.3",
     "P4.4",
     "P4.5",
@@ -99,7 +97,12 @@
     "Перед завершением: `vendor/bin/pint --test` и `vendor/bin/phpstan analyse --memory-limit=1G` без новых ошибок; phpstan-baseline.neon не расширять.",
     "Freeze commit содержит только версию/CHANGELOG/производные артефакты; исправления дефектов — отдельные commits до него или после с повтором всего списка.",
     "Все acceptance команды исполняются на одном итоговом SHA; лог с SHA в первой строке.",
-    "Item не пушит и не ставит тегов."
+    "Item не пушит и не ставит тегов.",
+    "Ночной режим (владельца нет, вопросов не будет): не вызывать AskUserQuestion и не ждать ответа. Неоднозначность решать по рекомендации или умолчанию item и записывать `plan.py log --type assumption`; блокер — `plan.py log --type blocker`, `finish --status blocked --escalation …` для этого item и переход к следующему item очереди, который от него не зависит (зависимые пропускать).",
+    "Ночной режим: никаких git push, тегов, `gh`, `gh workflow run`, правки rulesets/settings; remote `origin` и `mirror` не трогать. Outward-facing шаги отложены до P4.11/P4.9/P4.10.",
+    "Ночной режим: длинные прогоны запрещены — `scripts/t`, `composer test`/`test:packages`/`test:coverage`/`test:performance`/`check`, `pnpm quality:js`, mutation, consumer-ячейки и reference consumers, docker-прогоны, полный phpstan. Они выполнены в P4.11. Допустимо: self-test скриптов item, таргетные Pest-файлы item, `php -l`, `bash -n`, `vendor/bin/pint --test <изменённые пути>`, `bash scripts/workflow-lint.sh`.",
+    "Ночной режим: receipts и evidence других items не пересоздавать, phpstan-baseline и floors не трогать; один commit item через `plan.py commit` (без `--no-verify`, amend, push). Прогоны, отложенные в P4.11, не считаются проваленными проверками item.",
+    "Оркестрация: item делится на units (контракты и тесты, реализация, интеграция), независимые units уходят нативным подагентам через `plan.py unit … dispatch`; оркестратор принимает каждый diff (`unit … accept|rework|reject`), сам запускает только допустимые проверки и коммитит."
   ],
   "guidance": "Пакет фазы содержит knowledge/p4-release; для этого item: `#candidate-identity` — Шаг 1 freeze commit; `#gate-map` — Список локальных команд по G.\n\nПолные прогоны долгие: запускать по одному, `scripts/t all` первым (самый длинный и самый информативный). Coverage floor и mutation floors — из существующих конфигов; отчёт приводит фактические значения, не только exit.",
   "validation": [
@@ -123,92 +126,13 @@
     },
     {
       "id": "V4",
-      "cmd": "scripts/t all",
-      "expect": "exit 0",
-      "kind": "acceptance"
-    },
-    {
-      "id": "V5",
-      "cmd": "COMPOSER_PROCESS_TIMEOUT=0 composer check",
-      "expect": "exit 0",
-      "kind": "acceptance"
-    },
-    {
-      "id": "V6",
-      "cmd": "pnpm quality:js",
-      "expect": "exit 0",
-      "kind": "acceptance"
-    },
-    {
-      "id": "V7",
-      "cmd": "bash scripts/test-consumer-install.sh",
-      "expect": "exit 0",
-      "kind": "acceptance"
-    },
-    {
-      "id": "V8",
-      "cmd": "composer --working-dir=examples/acme-badge test",
-      "expect": "exit 0",
-      "kind": "acceptance"
-    },
-    {
-      "id": "V9",
-      "cmd": "COMPOSER_PROCESS_TIMEOUT=0 composer test:packages",
-      "expect": "exit 0",
-      "kind": "acceptance"
-    },
-    {
-      "id": "V10",
-      "cmd": "COMPOSER_PROCESS_TIMEOUT=0 composer test:coverage",
-      "expect": "exit 0",
-      "kind": "acceptance"
-    },
-    {
-      "id": "V11",
-      "cmd": "php8.4 scripts/mutation.php --package=all --zone=security --mode=full && php8.4 scripts/mutation.php --package=all --zone=consistency --mode=full",
-      "expect": "exit 0",
-      "kind": "acceptance"
-    },
-    {
-      "id": "V12",
-      "cmd": "composer test:performance",
-      "expect": "exit 0",
-      "kind": "acceptance"
-    },
-    {
-      "id": "V13",
-      "cmd": "COMPOSER_PROCESS_TIMEOUT=0 composer docs:check",
-      "expect": "exit 0",
-      "kind": "acceptance"
-    },
-    {
-      "id": "V14",
-      "cmd": "bash scripts/test-laravel-reference-consumer.sh && bash scripts/test-typescript-reference-consumer.sh",
-      "expect": "exit 0",
-      "kind": "acceptance"
-    },
-    {
-      "id": "V15",
-      "cmd": "php8.4 scripts/release/surface-diff.php --self-test && bash scripts/release/bc-gate.sh --self-test && bash scripts/release/verify-qualified.sh --self-test",
-      "expect": "exit 0",
-      "kind": "acceptance"
-    },
-    {
-      "id": "V16",
-      "cmd": "bash scripts/release/build-archives.sh var/release-check && (cd var/release-check && sha256sum -c SHA256SUMS)",
-      "expect": "exit 0",
-      "kind": "acceptance"
-    },
-    {
-      "id": "V17",
       "cmd": "test -z \"$(git status --porcelain -- . ':!plans')\"",
-      "expect": "exit 0 (freeze SHA = проверенное дерево)",
+      "expect": "exit 0",
       "kind": "acceptance"
     }
   ],
   "deliverables": [
     "Freeze commit 1.0.0",
-    "artifacts/evidence/P4.8/prequal.md G1–G12 на freeze SHA",
     "CHANGELOG [1.0.0]"
   ],
   "route": {
@@ -226,5 +150,5 @@
     "status": "not_needed"
   },
   "result": null,
-  "updated_at": "2026-10-16T05:53:53Z"
+  "updated_at": "2026-10-16T18:03:15Z"
 }

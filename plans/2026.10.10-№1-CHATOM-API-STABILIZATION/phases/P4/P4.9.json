@@ -4,14 +4,14 @@
   "title": "Квалификация candidate на GitHub: tag candidate/1.0.0-N, все обязательные workflows success, bc enforce, отчёт G1–G12 (O4.1, O4.3)",
   "status": "todo",
   "summary": "Freeze SHA опубликован в main и помечен `candidate/1.0.0-<N>`; CI (ci-gate), Quality (mutation release zones), Bench (perf-smoke), Docs на push тега success на runner; `verify-qualified.sh <SHA>` и `bc-gate.sh` (enforce против candidate tag) green; receipts каждого run и отчёт `artifacts/evidence/P4-final/gates.md` (G1–G12, O4.1–O4.3).",
-  "why": "O4.1/G11: все mandatory jobs имеют runner и success на одном candidate SHA; локальная предквалификация (P4.8) — не GitHub check. Риск: объявить кандидата при одном красном/пропущенном workflow, или «починить» кандидата без нового SHA/тега.",
+  "why": "O4.1/G11: все mandatory jobs имеют runner и success на одном candidate SHA; локальная предквалификация (P4.11) — не GitHub check. Риск: объявить кандидата при одном красном/пропущенном workflow, или «починить» кандидата без нового SHA/тега.",
   "scope": {
     "include": [
       "`git push origin main` (freeze SHA = origin/main), `git tag -a candidate/1.0.0-<N> <SHA> -m \"chatom 1.0.0 candidate <N>\"`, `git push origin candidate/1.0.0-<N>` (N = 1 + максимальный существующий).",
       "Дождаться runs (`gh run watch`); `gh workflow run` только для workflow из gate-map, не стартовавшего от tag push (тогда P4.4 дефект → log).",
       "Receipts `scripts/release/ci-receipt.sh <run-id>` для каждого workflow → artifacts/evidence/P4.9/.",
-      "Красный job: классификация и fix в owning flow (commit поверх), повтор P4.8 списка на новом SHA, новый tag `candidate/1.0.0-<N+1>`; прежний tag не двигается; каждая итерация в `plan.py log`.",
-      "Отчёт gates.md: G1–G12 × jobs × run url × conclusion × runner × локальная команда P4.8; O4.1 (green/red), O4.3 (bc-gate enforce против candidate tag: пустой breaking), O4.2 — «ожидает подтверждения владельца» (P4.10)."
+      "Красный job: классификация и fix в owning flow (commit поверх), повтор P4.11 списка на новом SHA, новый tag `candidate/1.0.0-<N+1>`; прежний tag не двигается; каждая итерация в `plan.py log`.",
+      "Отчёт gates.md: G1–G12 × jobs × run url × conclusion × runner × локальная команда P4.11; O4.1 (green/red), O4.3 (bc-gate enforce против candidate tag: пустой breaking), O4.2 — «ожидает подтверждения владельца» (P4.10)."
     ],
     "exclude": [
       "Tag `v1.0.0` и GitHub Release (P4.10)",
@@ -19,7 +19,8 @@
     ]
   },
   "depends_on": [
-    "P4.8"
+    "P4.2",
+    "P4.11"
   ],
   "decisions": [
     "D36",
@@ -123,5 +124,5 @@
     "status": "not_needed"
   },
   "result": null,
-  "updated_at": "2026-10-16T05:53:53Z"
+  "updated_at": "2026-10-16T18:04:05Z"
 }

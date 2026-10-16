@@ -10,7 +10,7 @@
       "Получить grant владельца с подтверждением docs/reference/semver-policy.md и docs/upgrade.md (O4.2) — цитата в grant note.",
       "Ruleset (owner или агент по grant): target tag, include `refs/tags/v*` и `refs/tags/candidate/*`, rules deletion + non_fast_forward + update; environment `release` с owner как required reviewer.",
       "`git tag -a v1.0.0 <SHA candidate> -m \"chatom 1.0.0\"`, `git push origin v1.0.0`; release.yml run → owner одобряет environment; receipts.",
-      "Скачать release assets, `sha256sum -c`, `gh attestation verify` для каждого archive; hash core archive = hash build-archives на candidate SHA (P4.8 evidence).",
+      "Скачать release assets, `sha256sum -c`, `gh attestation verify` для каждого archive; hash core archive = hash build-archives на candidate SHA (P4.11 evidence).",
       "После тега: `baseline-ref.php` → `v1.0.0`; CI на main (push или dispatch) — job bc enforce против v1.0.0 success.",
       "ROADMAP#Release остаётся (публикация в registries — отдельный план); итог P4 в `artifacts/evidence/P4-final/gates.md` (O4.2/O4.3 green)."
     ],
@@ -124,5 +124,5 @@
     "status": "not_needed"
   },
   "result": null,
-  "updated_at": "2026-10-16T05:53:53Z"
+  "updated_at": "2026-10-16T18:04:06Z"
 }

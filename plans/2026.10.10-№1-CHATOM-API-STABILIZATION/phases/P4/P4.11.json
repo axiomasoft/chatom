@@ -1,0 +1,214 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P4.11",
+  "title": "Отложенные прогоны и triage CI: предквалификация G1–G12 на freeze SHA, receipts, зеркало, фиксы",
+  "status": "todo",
+  "summary": "После ночного кода на freeze SHA выполняются все отложенные длинные проверки по gate-map, пересоздаются consumer receipts под 1.0.0, полный pint и phpstan; затем CI на зеркале axsources/chatom-mirror: красные jobs классифицируются и чинятся в owning flow, пока все jobs, кроме CodeQL (D40), не зелёные на одном SHA.",
+  "why": "Ночной режим (P4.5, P4.7, P4.8) пишет код без прогонов, CI и пушей: дефекты копятся без обратной связи, а version bump 1.0.0 меняет имена и хэши архивов consumers. Нужен один контролируемый проход: длинные проверки по gate-map на freeze SHA, затем CI на зеркале. Опыт triage 2026-10-16 на axsources/chatom-mirror показал, что локальный pass без runner скрывает дефекты (устаревшие контроли gate-sensitivity, порядок-зависимая схема RefreshDatabase на PostgreSQL/MySQL, umask-зависимый хэш архива).",
+  "scope": {
+    "include": [
+      "Все команды `local` из tests/Fixtures/Release/gate-map.json по одной, лог каждой в evidence; mutation `--zone=security` и `--zone=consistency` с `--mode=full`; начинать с самых дешёвых, `scripts/t all` — до consumer-ячеек.",
+      "Отложенные ночью проверки: полный pint и phpstan, `bash scripts/release/bc-gate.sh`, `scripts/test-consumer-install.sh` по всем ячейкам и оба reference consumer, `build-archives.sh` + `sha256sum -c`.",
+      "Разобрать 7 оставшихся падений MySQL (MembershipAuditTest, EgressProfileManagementTest ×2, PollTallyRebuilderTest ×4, см. guidance) и убедиться, что Postgres 17/18 и MySQL 8.4/9.7 проходят `composer test:packages` и root-набор.",
+      "Пересъём consumer receipts (tests/Consumer/receipts/*, tests/Consumers/**/receipts/*) на версии 1.0.0 теми же скриптами; хэши архива и source-hash должны совпасть в свежем клоне и в рабочем дереве.",
+      "Push main в axsources/chatom-mirror (grant MIRROR-CI) и CI: каждый красный job классифицируется (product defect / test defect / CI config / среда / flake), чинится в owning flow отдельным commit без ослабления проверок; повтор до зелёного на одном SHA, кроме CodeQL (D40).",
+      "prequal.md: G1–G12 × команды × exit × sha256 лога; SHA freeze и SHA, на котором зелёный CI зеркала."
+    ],
+    "exclude": [
+      "Push в origin, теги candidate/* и v*, релиз (P4.9, P4.10)",
+      "Работа с runner на origin (P4.1) и main-green на origin (P4.2)",
+      "Изменение поддерживаемой поверхности (стоп + D#)",
+      "Снижение floors, skip и waiver красных проверок"
+    ]
+  },
+  "depends_on": [
+    "P4.8"
+  ],
+  "decisions": [
+    "D36",
+    "D39",
+    "D40"
+  ],
+  "reads": [
+    {
+      "ref": "knowledge/p4-release",
+      "why": "Модель P4: gate-map, evidence, candidate identity",
+      "required": true
+    },
+    {
+      "path": "tests/Fixtures/Release/gate-map.json",
+      "why": "Машинный список `local` команд по G",
+      "required": true
+    },
+    {
+      "path": "scripts/test-consumer-install.sh",
+      "why": "Пересъём receipts consumers",
+      "required": true
+    }
+  ],
+  "task_files": [
+    {
+      "path": "tests/Consumer/receipts/**",
+      "change": "modify"
+    },
+    {
+      "path": "tests/Consumers/**/receipts/*.json",
+      "change": "modify"
+    },
+    {
+      "path": "scripts/**",
+      "change": "any",
+      "note": "фиксы по результатам прогонов в owning flow"
+    },
+    {
+      "path": ".github/workflows/*.yml",
+      "change": "any",
+      "note": "фиксы CI без снятия проверок"
+    },
+    {
+      "path": "packages/**",
+      "change": "any",
+      "note": "product/test defects, найденные прогонами"
+    },
+    {
+      "path": "tests/**",
+      "change": "any",
+      "note": "test defects, найденные прогонами"
+    }
+  ],
+  "rules": [
+    "Нормативно как есть: knowledge/identities, knowledge/type-map, knowledge/target-structure, knowledge/upgrade-map, knowledge/contracts. Новый production тип, identity, config key, команда, опция, сигнатура или wire-поле — стоп, `plan.py log` и поправка D#.",
+    "Красный по существу тест не ослаблять, не skip-ать, не закрывать waiver-ом и не регенерировать snapshot/golden/baseline: fix в owning flow. Локальный pass не считается completed GitHub check.",
+    "Системный php может быть 8.3: PATH с php8.4 первым; docker только через `sg docker -c \"…\"`, чужие контейнеры не трогать; floors mutation/coverage и seeds не снижаются; phpstan-baseline.neon не расширять.",
+    "Push только в remote `mirror` (axsources/chatom-mirror) и только при grant MIRROR-CI; origin и теги не трогать. После правок core пересобирать receipts: source-hash и архив входят в них.",
+    "Один commit на класс дефекта (Conventional Commits, scope по owner); evidence — в plans/…/artifacts/evidence/P4.11/ через `plan.py finish --evidence`."
+  ],
+  "guidance": "Хэндофф triage на зеркале (2026-10-16, runs 38919671152 … 38938519446, D39/D40). Уже исправлено коммитами `(PLAN4.P4.2, triage на зеркале)`: fetch-depth 0 для jobs с полным Pest (CompareGateTest берёт исторические ревизии), composer audit по свежему lock с ignore-abandoned для symplify/rule-doc-generator-contracts, контроли gate-sensitivity (GATE-RESIDUE sentinel, GATE-API копия packages целиком, GOLDEN без rg и с `env -u CI` для apply-map, ledger без F08/F22/F23, неизвестный consumer-row отклоняется, N+1 патч под текущую историю, compare-controls в checkout), ApiManifest сохраняет `self` в параметрах на PHP 8.5, детерминированный архив consumers (chmod u+rwX,go+rX,go-w) и source-hash по файлам git, бюджет attachments/vue 3 kB / css 1 kB, gitleaks allowlist по точным путям whsec_ фикстур, PackageTestCase: отпечаток по всем файлам мигратора (RefreshDatabase между модулями), PackageTestCase также сверяет журнал миграций (суиты committed-schema форума и PG-гонки пересобирают базу сами), Channels: malformed key в memberOf/lockActiveMember → null, SecretStoreTest сравнивает JSON без порядка ключей (MySQL сортирует ключи), N+1 патч bench под текущую историю сообщений, compare-controls в checkout, Laravel 12 снят (D39).\n\nСостояние на момент записи (все прогоны локальные, CI после последних коммитов не запускался — по решению владельца пуши отложены до P4.11):\n• Postgres, core серийно (`scripts/t pgsql -j 0 -p core`): 1659 passed, 0 failed — до последней правки журнала в PackageTestCase; SQLite core зелёный.\n• MySQL, core серийно (`scripts/t mysql -j 0 -p core`): 7 failed, 1625 passed (было 185 на CI). Осталось: Tests\\Feature\\Audit\\MembershipAuditTest (AUD-ROLE вместо AUD-REMOVE — порядок записей), Modules\\webhooks\\tests\\Feature\\EgressProfileManagementTest ×2 (порядок ключей JSON endpoint_id…; `null` вместо 'corp'), Modules\\poll\\tests\\Feature\\PollTallyRebuilderTest ×4 (порядок ключей JSON `tallies`). Похоже на тот же класс «MySQL сортирует ключи JSON / порядок строк с равным временем»: чинить сравнение содержимого в тестах или явный порядок в запросе, не ослабляя смысл проверки.\n• Consumer receipts НЕ пересняты: закоммиченные отстают от исходников core, поэтому job «Packed Laravel comments consumer» красный по source-hash до пересъёма; пересъём — после bump 1.0.0 (P4.8), имя и хэш архива меняются. Скрипты уже детерминированы (chmod в consumer-archive.sh, source-hash по файлам git).\n• Не подтверждено: job coverage (причина не видна, в сообщение исключения теперь попадают упавшие тесты или конец вывода), JS-часть gate-sensitivity (pnpm на зеркале), tag-профиль P4.4 (quality/bench/docs на `candidate/*`) ни разу не запускался. CodeQL красный на приватных репозиториях по лицензии (D40) — не чинить.\n\nПорядок: сначала то, что дешевле (pint/phpstan, bc-gate, release self-tests), затем `scripts/t all`, затем consumer-ячейки и reference consumers (пересъём receipts под версию 1.0.0 — имя архива изменилось), затем coverage и mutation, в конце push в зеркало и CI. Docker: `DOCKER_CONFIG=<пустой каталог>` обходит отсутствующий docker-credential-desktop. Красный прогон: разбор через `plan.py log`, fix в owning flow отдельным commit, повтор затронутых проверок; перед push на зеркало — полный список заново на новом SHA.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "scripts/t all",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "COMPOSER_PROCESS_TIMEOUT=0 composer check",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "pnpm quality:js",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "bash scripts/test-consumer-install.sh",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V5",
+      "cmd": "composer --working-dir=examples/acme-badge test",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V6",
+      "cmd": "COMPOSER_PROCESS_TIMEOUT=0 composer test:packages",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V7",
+      "cmd": "COMPOSER_PROCESS_TIMEOUT=0 composer test:coverage",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V8",
+      "cmd": "php8.4 scripts/mutation.php --package=all --zone=security --mode=full && php8.4 scripts/mutation.php --package=all --zone=consistency --mode=full",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V9",
+      "cmd": "composer test:performance",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V10",
+      "cmd": "COMPOSER_PROCESS_TIMEOUT=0 composer docs:check",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V11",
+      "cmd": "bash scripts/test-laravel-reference-consumer.sh && bash scripts/test-typescript-reference-consumer.sh",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V12",
+      "cmd": "php8.4 scripts/release/surface-diff.php --self-test && bash scripts/release/bc-gate.sh --self-test && bash scripts/release/verify-qualified.sh --self-test",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V13",
+      "cmd": "bash scripts/release/build-archives.sh var/release-check && (cd var/release-check && sha256sum -c SHA256SUMS)",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V14",
+      "cmd": "vendor/bin/pint --test && vendor/bin/phpstan analyse --memory-limit=1G",
+      "expect": "exit 0 (полный pint и phpstan после ночного кода, baseline не расширять)",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V15",
+      "cmd": "bash scripts/release/bc-gate.sh",
+      "expect": "exit 0 или осознанный exit 2 до первого candidate tag (см. P4.5)",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V16",
+      "cmd": "test -z \"$(git status --porcelain -- . ':!plans')\"",
+      "expect": "exit 0 (дерево чистое, receipts и evidence закоммичены)",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V17",
+      "cmd": "RUN=$(gh run list -R axsources/chatom-mirror --workflow ci.yml --commit \"$(git rev-parse HEAD)\" --limit 1 --json databaseId --jq '.[0].databaseId') && test -n \"$RUN\" && test \"$(gh api \"repos/axsources/chatom-mirror/actions/runs/$RUN/jobs?per_page=100\" --jq '[.jobs[] | select(.conclusion != \"success\" and .conclusion != \"skipped\" and .name != \"CodeQL\")] | length')\" = 0",
+      "expect": "exit 0 (CI на зеркале на этом SHA: все jobs зелёные, кроме CodeQL — D40)",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "artifacts/evidence/P4.11/prequal.md G1–G12 на freeze SHA",
+    "Пересняты consumer receipts под 1.0.0",
+    "Зелёный CI на зеркале (кроме CodeQL) на одном SHA"
+  ],
+  "route": {
+    "class": "implementation",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "none"
+  },
+  "authority": {
+    "kind": "owner_gate",
+    "gate": "MIRROR-CI",
+    "scope": "git push remote mirror (axsources/chatom-mirror) коммитов P4.11 и gh run/workflow на этом зеркале. Без origin, тегов и изменения настроек репозиториев."
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "result": null,
+  "updated_at": "2026-10-16T18:22:44Z"
+}

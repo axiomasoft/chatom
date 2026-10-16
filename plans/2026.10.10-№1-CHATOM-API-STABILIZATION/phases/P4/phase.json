@@ -50,13 +50,13 @@
     "P4.7",
     "P4.8",
     "P4.9",
-    "P4.10"
+    "P4.10",
+    "P4.11"
   ],
   "batches": [
     {
       "id": "B1",
       "items": [
-        "P4.1",
         "P4.3",
         "P4.6"
       ],
@@ -84,16 +84,30 @@
       "mode": "recommended"
     },
     {
-      "id": "B5",
+      "id": "B6",
       "items": [
-        "P4.2"
+        "P4.8"
       ],
       "mode": "recommended"
     },
     {
-      "id": "B6",
+      "id": "BP4-11",
       "items": [
-        "P4.8"
+        "P4.11"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "B9",
+      "items": [
+        "P4.1"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "B5",
+      "items": [
+        "P4.2"
       ],
       "mode": "recommended"
     },
