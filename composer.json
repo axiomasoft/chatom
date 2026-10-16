@@ -23,7 +23,7 @@
         "opis/json-schema": "2.3.0",
         "pestphp/pest-plugin-type-coverage": "^5.0",
         "nette/neon": "^3.4",
-        "axiomasoft/chatom-testkit": "1.0.0-rc.1",
+        "axiomasoft/chatom-testkit": "1.0.0",
         "nikic/php-parser": "^5.4",
         "phpstan/phpdoc-parser": "^2.3",
         "standard-webhooks/standard-webhooks": "^1.0.2",
@@ -57,8 +57,8 @@
             "url": "examples/*",
             "options": {
                 "versions": {
-                    "acme/chatom-badge": "1.0.0-rc.1",
-                    "acme/chatom-echo-bot": "1.0.0-rc.1"
+                    "acme/chatom-badge": "1.0.0",
+                    "acme/chatom-echo-bot": "1.0.0"
                 }
             }
         },
@@ -67,7 +67,7 @@
             "url": "packages/core",
             "options": {
                 "versions": {
-                    "axiomasoft/chatom": "1.0.0-rc.1"
+                    "axiomasoft/chatom": "1.0.0"
                 }
             }
         },
@@ -76,7 +76,7 @@
             "url": "packages/testkit",
             "options": {
                 "versions": {
-                    "axiomasoft/chatom-testkit": "1.0.0-rc.1"
+                    "axiomasoft/chatom-testkit": "1.0.0"
                 }
             }
         }
@@ -219,7 +219,7 @@
                     "playground"
                 ]
             },
-            "release-version": "1.0.0-rc.1"
+            "release-version": "1.0.0"
         }
     }
 }

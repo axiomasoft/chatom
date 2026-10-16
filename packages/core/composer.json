@@ -379,9 +379,8 @@
             "options": {
                 "symlink": true,
                 "versions": {
-                    "axiomasoft/chatom": "1.0.0-rc.1",
-                    "axiomasoft/chatom-full": "1.0.0-rc.1",
-                    "axiomasoft/chatom-testkit": "1.0.0-rc.1"
+                    "axiomasoft/chatom": "1.0.0",
+                    "axiomasoft/chatom-testkit": "1.0.0"
                 }
             }
         }

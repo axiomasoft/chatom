@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P4.8",
   "title": "Candidate freeze: версия 1.0.0 и CHANGELOG [1.0.0] (только код; прогоны — P4.11)",
-  "status": "todo",
+  "status": "in_progress",
   "summary": "Версия 1.0.0 синхронно во всех манифестах (`scripts/bump-version.php`), CHANGELOG `[1.0.0]`, производные артефакты с версией перегенерированы. Полная предквалификация G1–G12, пересъём receipts и CI вынесены в P4.11.",
   "why": "D36: candidate SHA уже несёт 1.0.0, чтобы stable tag стоял на том же SHA. Локальная предквалификация отсекает дефекты до дорогого CI release-профиля; она не заменяет CI (P4.9). Риск: stale версия в одном из манифестов (`chatom-full` в path-repository versions), неполный набор проверок, красный прогон «повторён до зелёного» без разбора.",
   "scope": {
@@ -149,6 +149,14 @@
     "need": "none",
     "status": "not_needed"
   },
-  "result": null,
-  "updated_at": "2026-10-16T18:03:15Z"
+  "result": {
+    "started_at": "2026-10-16T19:02:34Z",
+    "executor": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "session": "57a76ad1-36aa-4cdc-947f-429c18350128"
+    }
+  },
+  "updated_at": "2026-10-16T19:02:34Z"
 }

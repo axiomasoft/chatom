@@ -1,6 +1,6 @@
 {
   "name": "@axiomasoft/chatom",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0",
   "description": "chatom TypeScript SDK: headless client, Vue and React UI kits, embeddable widget.",
   "license": "MIT",
   "type": "module",
