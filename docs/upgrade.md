@@ -104,6 +104,20 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Testkit\StagedAttachment` → `Chatom\Attachments\Testing\StagedAttachment` |
 | `Chatom\VoiceMessage\Testing\FakeAttachmentProbe` → `Chatom\VoiceMessage\Testing\FakeMediaProbe` |
 
+#### Closed or removed types
+
+| Type |
+| --- |
+| `Chatom\Attachments\Contracts\AttachmentProbe` → removed |
+| `Chatom\Attachments\Enums\AttachmentType` → removed |
+| `Chatom\Broadcasting\BroadcastingPlugin` → closed (internal) |
+| `Chatom\Broadcasting\BroadcastingServiceProvider` → removed |
+| `Chatom\Outbox\OutboxRelay` → closed (internal) |
+| `Chatom\Presence\PresencePlugin` → closed (internal) |
+| `Chatom\Presence\PresenceServiceProvider` → removed |
+| `Chatom\Search\SearchPlugin` → closed (internal) |
+| `Chatom\Search\SearchServiceProvider` → removed |
+
 #### Members
 
 | Type | Member | Change |

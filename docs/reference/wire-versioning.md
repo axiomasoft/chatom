@@ -6,7 +6,7 @@ outline: [2, 3]
 
 # Wire versioning
 
-The compatibility boundary starts at `1.0.0-rc.1`, including release candidates. Wire formats are public contracts under [SemVer](/reference/semver-policy). The [generated AsyncAPI](./contracts/asyncapi.json) and [OpenAPI](./contracts/openapi.json) documents describe the current contracts; this page defines how they may evolve.
+The compatibility boundary starts at `1.0.0`. Wire formats are public contracts under [SemVer](/reference/semver-policy). The [generated AsyncAPI](./contracts/asyncapi.json) and [OpenAPI](./contracts/openapi.json) documents describe the current contracts; this page defines how they may evolve.
 
 ## Additive and breaking changes
 

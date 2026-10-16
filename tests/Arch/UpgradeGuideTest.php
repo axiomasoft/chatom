@@ -32,7 +32,9 @@ it('lists every public row of the transition map in the generated section', func
     $missing = [];
 
     foreach ($map['types'] as $row) {
-        if ($row['target_marker'] !== 'internal' && ! str_contains($section, '`'.($row['baseline'] ?? $row['target']).'`')) {
+        $public = $row['target_marker'] !== 'internal' || $row['baseline'] !== null;
+
+        if ($public && ! str_contains($section, '`'.($row['baseline'] ?? $row['target']).'`')) {
             $missing[] = $row['baseline'] ?? $row['target'];
         }
     }
@@ -60,6 +62,7 @@ it('lists every public row of the transition map in the generated section', func
     }
 
     expect($missing)->toBe([])
+        ->and($section)->not->toContain('Internal\\')
         ->and($section)->not->toMatch('/\b(PLAN4|D\d{1,2}|P[1-4]\.\d+)\b/');
 });
 

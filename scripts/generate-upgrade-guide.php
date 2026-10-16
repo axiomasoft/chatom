@@ -71,7 +71,7 @@ function upgradeGuideSection(array $map): string
     $out = "### Changes from `1.0.0-rc.1`\n\n"
         ."This section is generated from the API transition map. It lists every supported type, member, package, configuration key, command and wire surface that differs between `1.0.0-rc.1` and `1.0`; internal types are not listed.\n\n";
 
-    $types = array_values(array_filter($map['types'], static fn (array $row): bool => $row['target_marker'] !== 'internal'));
+    $types = array_values(array_filter($map['types'], static fn (array $row): bool => $row['target_marker'] !== 'internal' || in_array($row['action'], ['close+move', 'retire'], true)));
     usort($types, static fn (array $a, array $b): int => strcmp((string) ($a['baseline'] ?? $a['target']), (string) ($b['baseline'] ?? $b['target'])));
 
     $groups = [
@@ -91,7 +91,7 @@ function upgradeGuideSection(array $map): string
 
             $rows[] = $row['baseline'] === null || $row['baseline'] === $row['target']
                 ? [upgradeGuideCode((string) ($row['target'] ?? $row['baseline']))]
-                : [upgradeGuideCode((string) $row['baseline']).' → '.upgradeGuideCode((string) ($row['target'] ?? 'removed'))];
+                : [upgradeGuideCode((string) $row['baseline']).' → '.($row['target_marker'] === 'internal' ? ($row['action'] === 'retire' ? 'removed' : 'closed (internal)') : upgradeGuideCode((string) ($row['target'] ?? 'removed')))];
         }
 
         if ($rows !== []) {
