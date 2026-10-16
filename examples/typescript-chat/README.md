@@ -9,7 +9,7 @@ workspace, `file:` path into `packages/*/js`, or `npm link`.
 
 ```sh
 pnpm --filter @axiomasoft/chatom pack --pack-destination var/npm-pack
-npm install ./var/npm-pack/axiomasoft-chatom-1.0.0-rc.1.tgz
+npm install ./var/npm-pack/axiomasoft-chatom-1.0.0.tgz
 ```
 
 Documented root exports include `ChatomClient`, `ChatomChat`, `FakeTransport`,

@@ -172,7 +172,7 @@ it("renders v2 text", async () => {
 
 ```bash
 cd examples/acme-badge
-COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install
+COMPOSER_ROOT_VERSION=1.0.0 composer install
 composer test              # the PHP suites, through Pest
 cd ../..
 pnpm --filter @acme/chatom-badge test
@@ -180,7 +180,7 @@ pnpm --filter @acme/chatom-badge test
 
 ```bash
 cd examples/echo-bot
-COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install
+COMPOSER_ROOT_VERSION=1.0.0 composer install
 composer test
 ```
 

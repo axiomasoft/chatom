@@ -10,7 +10,7 @@ cd html
 php -r '
 $versions = [];
 foreach (["/repo/packages/core/composer.json"] as $file) {
-    $versions[json_decode(file_get_contents($file), true)["name"]] = "1.0.0-rc.1";
+    $versions[json_decode(file_get_contents($file), true)["name"]] = "1.0.0";
 }
 echo json_encode(["type" => "path", "url" => "/repo/packages/core", "options" => ["versions" => $versions]], JSON_UNESCAPED_SLASHES);
 ' > /tmp/chatom-repository.json
@@ -18,8 +18,8 @@ composer config repositories.chatom --json "$(cat /tmp/chatom-repository.json)"
 composer config minimum-stability dev && composer config prefer-stable true
 php -r '$f="composer.json";$j=json_decode(file_get_contents($f),true);$j["autoload"]["psr-4"]["Chatom\\Bench\\"]="/repo/bench/src/";file_put_contents($f,json_encode($j,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES)."\n");'
 
-COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer require -W --no-interaction \
-  axiomasoft/chatom:1.0.0-rc.1 \
+COMPOSER_ROOT_VERSION=1.0.0 composer require -W --no-interaction \
+  axiomasoft/chatom:1.0.0 \
   league/flysystem-aws-s3-v3 opis/json-schema:2.3.0
 php -r '$f="bootstrap/providers.php";$s=file_get_contents($f);$s=str_replace("];","    Chatom\\Bench\\Http\\BenchServiceProvider::class,\n];",$s);file_put_contents($f,$s);'
 composer dump-autoload -o

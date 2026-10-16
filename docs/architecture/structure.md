@@ -6,7 +6,7 @@ outline: [2, 3]
 
 # Package structure
 
-The monorepo contains two Composer packages: the engine with its modules, and the testkit. Its root `composer.json` supplies development dependencies and path repositories; installable packages live under `packages/`. The current development release is `1.0.0-rc.1`. Internal package requirements use `self.version`; the root path repository assigns that same version to every package.
+The monorepo contains two Composer packages: the engine with its modules, and the testkit. Its root `composer.json` supplies development dependencies and path repositories; installable packages live under `packages/`. The current development release is `1.0.0`. Internal package requirements use `self.version`; the root path repository assigns that same version to every package.
 
 ## Package composition
 

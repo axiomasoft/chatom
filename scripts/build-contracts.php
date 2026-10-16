@@ -42,7 +42,7 @@ ksort($owners);
 $document = [
     'openapi' => '3.1.1',
     'jsonSchemaDialect' => 'https://spec.openapis.org/oas/3.1/dialect/base',
-    'info' => ['title' => 'Chatom HTTP', 'version' => '1.0.0-rc.1'],
+    'info' => ['title' => 'Chatom HTTP', 'version' => '1.0.0'],
     'paths' => [],
     'components' => [],
 ];
@@ -169,7 +169,7 @@ $sort = function (array $value) use (&$sort): array {
 };
 $asyncapi = [
     'asyncapi' => '3.0.0',
-    'info' => ['title' => 'Chatom realtime and webhooks', 'version' => '1.0.0-rc.1'],
+    'info' => ['title' => 'Chatom realtime and webhooks', 'version' => '1.0.0'],
     'defaultContentType' => 'application/cloudevents+json',
     'channels' => [],
     'operations' => [],

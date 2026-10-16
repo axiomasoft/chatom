@@ -16,7 +16,7 @@ docs (linked below). Corrections are welcome as issues.
 | | chatom | [musonza/chat](https://github.com/musonza/chat) | [Wirechat](https://github.com/wirechat/wirechat) | [Chatify](https://github.com/munafio/chatify) v2 | [cmgmyr/messenger](https://github.com/cmgmyr/laravel-messenger) | [RTippin/messenger](https://github.com/RTippin/messenger) |
 | --- | --- | --- | --- | --- | --- | --- |
 | Shape | Engine + PHP API + REST API; optional UI kits | Models + PHP API; optional routes | Livewire messenger UI | Messenger UI (Vue 3) + JSON API | Thread models | Backend suite + JSON API |
-| Latest release | `1.0.0-rc.1`, not yet on Packagist | v6.15.2 (2026-07) | v0.6.0 (2026-07) | 2.0.0-beta.2 (2026-07); v1 security-only | 2.32.0 (2026-03) | v1.24.0 (2025-03) |
+| Latest release | `1.0.0`, not yet on Packagist | v6.15.2 (2026-07) | v0.6.0 (2026-07) | 2.0.0-beta.2 (2026-07); v1 security-only | 2.32.0 (2026-03) | v1.24.0 (2025-03) |
 | Laravel / PHP | 12–13 / 8.4+ | 12–13 / 8.0+ | 11–13 / 8.2+ | 11–13 / 8.2+ | 5.5–13 / 7.2+ | 8–12 / up to 8.4 |
 | Participants | Any model via `Actor`; bots and guests | Any models, mixed | Any models, mixed | Users | Users | Any models |
 | Direct and group | Yes; direct ids are deterministic | Yes | Yes | Yes | Group threads | Yes |
@@ -46,7 +46,7 @@ docs (linked below). Corrections are welcome as issues.
 
 ## Where chatom is weaker
 
-- **Not released yet.** `1.0.0-rc.1` is installed from source; the others are on Packagist with years of
+- **Not released yet.** `1.0.0` is installed from source; the others are on Packagist with years of
   production use.
 - **Higher floor.** PHP 8.4 and Laravel 13. The others also run on older PHP and Laravel releases.
 - **No turnkey messenger.** You assemble the UI from the kits or write your own against the REST API.

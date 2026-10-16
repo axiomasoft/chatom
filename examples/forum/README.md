@@ -6,7 +6,7 @@ tarball of `@axiomasoft/chatom`.
 
 ```sh
 pnpm --filter @axiomasoft/chatom pack --pack-destination var/npm-pack
-npm install ./var/npm-pack/axiomasoft-chatom-1.0.0-rc.1.tgz
+npm install ./var/npm-pack/axiomasoft-chatom-1.0.0.tgz
 ```
 
 `@axiomasoft/chatom/forum` exports `ForumClient` and `createForumClient`. The

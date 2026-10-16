@@ -79,7 +79,7 @@ main() {
   pack_workspace
 
   local client_tgz
-  client_tgz="${ARTIFACTS}/axiomasoft-chatom-1.0.0-rc.1.tgz"
+  client_tgz="${ARTIFACTS}/axiomasoft-chatom-1.0.0.tgz"
   [[ -f "$client_tgz" ]] || die "missing client tarball"
   assert_tarball "$client_tgz" "package/dist/core/index.js"
   assert_tarball "$client_tgz" "package/dist/vue/index.js"

@@ -1,6 +1,6 @@
 {
   "name": "@axiomasoft/chatom-testkit",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0",
   "description": "Framework adapters and node contract fixtures for Chatom plugin tests.",
   "license": "MIT",
   "type": "module",

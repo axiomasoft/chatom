@@ -50,7 +50,7 @@ Every step below names the real file and quotes the part that matters. Read the 
 
 ```bash
 cd examples/acme-badge
-COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install
+COMPOSER_ROOT_VERSION=1.0.0 composer install
 composer test
 cd ../..
 pnpm install
@@ -65,7 +65,7 @@ The PHP suites pass and the renderer tests pass before you change anything. The 
 {
     "name": "acme/chatom-badge",
     "require": { "php": "^8.4", "axiomasoft/chatom": "^1.0@RC" },
-    "require-dev": { "axiomasoft/chatom-testkit": "1.0.0-rc.1" },
+    "require-dev": { "axiomasoft/chatom-testkit": "1.0.0" },
     "autoload": { "psr-4": { "Acme\\ChatomBadge\\": "src/" } },
     "extra": { "laravel": { "providers": ["Acme\\ChatomBadge\\BadgeServiceProvider"] } }
 }

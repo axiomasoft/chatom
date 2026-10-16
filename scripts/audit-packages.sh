@@ -13,7 +13,7 @@ for manifest in "$root"/packages/*/composer.json; do
     (
         cd "$dir"
         # --no-plugins: audit reads the lockfile and must not activate Pest.
-        COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install -q --no-scripts --no-interaction --no-plugins
+        COMPOSER_ROOT_VERSION=1.0.0 composer install -q --no-scripts --no-interaction --no-plugins
         composer audit --no-plugins
     )
 done
