@@ -5,11 +5,11 @@
     "runtime": "host",
     "expect": "green",
     "status": "green",
-    "observed_at": "2026-10-16T07:22:30+00:00",
+    "observed_at": "2026-10-16T15:40:17+00:00",
     "php_cli": "8.4.26",
     "composer": "Composer version 2.8.2 2024-10-29 16:12:11",
     "artifact_sha256": {
-        "axiomasoft-chatom-1.0.0-rc.1.zip": "aeed712f263034fd9ddcc639cda0f2f1fe82a99bc76c567497dba1588c7e900c"
+        "axiomasoft-chatom-1.0.0-rc.1.zip": "e38a8a9edecc4d5bd6d30d7a896d9f9099f89515f91979dc5f60c7394ba700d5"
     },
     "source_sha256": {
         "axiomasoft/chatom": "16d3d0d0a5dcd9e654381686c731ceb73d33cda9c64764666f9b7335058af38f"

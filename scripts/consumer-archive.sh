@@ -21,6 +21,9 @@ stage_package_archive() {
     $data["version"] = $version;
     file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
   ' "$staging/composer.json" "$PACKAGE_VERSION"
+  # Fixed modes and mtimes: the same tree gives the same archive bytes in any checkout, whatever the umask of the host
+  # (644/755 on a CI runner, 664/775 under a group-writable umask); only the executable bit git tracks survives.
+  chmod -R u+rwX,go+rX,go-w "$staging"
   # Fixed mtimes: the same tree gives the same archive bytes in any checkout.
   find "$staging" -exec touch -h -t 202001010000 {} +
   mkdir -p "$ARTIFACTS"
