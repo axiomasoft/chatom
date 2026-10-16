@@ -1,0 +1,7 @@
+$ composer test:support-matrix
+
+{
+    "ok": true,
+    "errors": []
+}
+> @php scripts/support-matrix-gate.php

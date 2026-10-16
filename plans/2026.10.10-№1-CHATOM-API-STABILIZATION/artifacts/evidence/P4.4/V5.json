@@ -1,0 +1,28 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:check-evidence:v1",
+  "evidence_id": "PLAN4.P4.4-V5",
+  "check_id": "V5",
+  "subject": "PLAN4.P4.4",
+  "procedure": {
+    "cmd": "NEEDS_JSON='{\"lint\":{\"result\":\"success\"}}' EVENT_NAME=push bash scripts/ci-gate.sh; test $? -eq 1",
+    "cwd": "."
+  },
+  "candidate": {
+    "head": "6f1cb017e87f04a3bb04f69ad817437cce302be6"
+  },
+  "exit": 0,
+  "log": {
+    "path": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P4.4/V5.log",
+    "sha256": "a7a10650947f3cf74274876baa171dbb31ed7d93745e9dd63df69e36c5d076b5"
+  },
+  "started_at": "2026-10-16T14:48:14Z",
+  "finished_at": "2026-10-16T14:48:14Z",
+  "producer": {
+    "kind": "executor",
+    "actor": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "effort": "high"
+    }
+  }
+}
