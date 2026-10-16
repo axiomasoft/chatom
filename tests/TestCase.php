@@ -27,6 +27,7 @@ use Chatom\VoiceMessage\VoiceMessageServiceProvider;
 use Chatom\Webhooks\WebhooksServiceProvider;
 use Composer\Autoload\ClassLoader;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Database\Connection;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
@@ -362,23 +363,49 @@ abstract class TestCase extends PackageTestCase
 
     /**
      * Suites without RefreshDatabase expect an empty server database, but RefreshDatabase suites now leave their schema in
-     * place between tests: drop it (and the PostgreSQL functions that survive a wipe) and forget the migrated state.
+     * place between tests: drop it (and the PostgreSQL functions that survive a wipe) and forget the migrated state. A
+     * server database another kind of test left tables or functions in (a rollback that did not undo everything) is
+     * wiped the same way.
      */
     private function wipeSchemaLeftByRefresh(): void
     {
-        if (! RefreshDatabaseState::$migrated && ! self::$leftSharedSchema) {
+        $connection = $this->app['db']->connection();
+        $server = in_array($connection->getDriverName(), ['pgsql', 'mysql'], true);
+
+        if (! RefreshDatabaseState::$migrated && ! self::$leftSharedSchema && ! ($server && $this->serverSchemaLeft($connection))) {
             return;
         }
 
         self::$leftSharedSchema = false;
 
-        $connection = $this->app['db']->connection();
-
-        if (in_array($connection->getDriverName(), ['pgsql', 'mysql'], true)) {
+        if ($server) {
             $this->artisan('db:wipe', ['--force' => true]);
         }
 
+        // db:wipe drops tables, views and types; a PostgreSQL step's trigger function (the forum cycle guard) stays.
+        foreach ($this->serverFunctions($connection) as $signature) {
+            $connection->statement('drop function if exists '.$signature.' cascade');
+        }
+
         ResetRefreshDatabaseState::run();
+    }
+
+    private function serverSchemaLeft(Connection $connection): bool
+    {
+        return $connection->getSchemaBuilder()->getTableListing(schemaQualified: false) !== [] || $this->serverFunctions($connection) !== [];
+    }
+
+    /** @return list<string> the PostgreSQL functions of the current schema that no extension owns */
+    private function serverFunctions(Connection $connection): array
+    {
+        if ($connection->getDriverName() !== 'pgsql') {
+            return [];
+        }
+
+        return array_map(
+            static fn (object $row): string => $row->signature,
+            $connection->select("select p.oid::regprocedure::text as signature from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = current_schema() and p.prokind = 'f' and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')"),
+        );
     }
 
     /**

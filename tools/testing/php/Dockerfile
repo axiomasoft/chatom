@@ -13,3 +13,5 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends python3 \
     && rm -rf /var/lib/apt/lists/*
 RUN docker-php-ext-install -j2 pcntl
+# The ownership guards of the PHP arch suite run scripts/js-ownership.mjs (dependency-free), as in the CI test jobs.
+COPY --from=node:24-bookworm-slim /usr/local/bin/node /usr/local/bin/node

@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P3.17",
   "title": "Выход P3: scan = type-map, transition map P3, полные прогоны, отчёт O3.1–O3.6",
-  "status": "todo",
+  "status": "done_with_deviations",
   "summary": "Scan HEAD (`artifacts/inventory/scan.php`) против target-map + D31 даёт пустой diff, `pending-relocation.json` пуст; transition-map и CHANGELOG содержат все строки P3 upgrade-map (composer/npm/relocation/config/routes); полные прогоны sqlite/pgsql/mysql, `composer check`, `pnpm quality:js`, packed consumers зелёные; отчёт obligations O3.1–O3.6 с evidence → artifacts/evidence/P3-final.",
   "why": "Выход P3 — условие детализации P4 (phase proof-obligations). Без итоговой сверки возможны невыполненные строки карты или регресс между items, которые гоняли только affected проверки. Риск: незаявленное изменение поставки попадает в candidate.",
   "scope": {
@@ -185,6 +185,82 @@
     "need": "none",
     "status": "not_needed"
   },
-  "result": null,
-  "updated_at": "2026-10-14T14:37:56Z"
+  "result": {
+    "started_at": "2026-10-16T03:46:13Z",
+    "finished_at": "2026-10-16T05:22:20Z",
+    "executor": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "session": "919f50a9-92a9-4729-ae01-4f23d22a928a"
+    },
+    "notes": "Exit P3: O3.1–O3.6 green (artifacts/evidence/P3-final/obligations.md). Scan HEAD vs target-map: 1104=1104, empty diff; ratchet empty; scripts/t all green on sqlite/pgsql/mysql, composer check, pnpm quality:js, 13 packed consumer rows, acme-badge, test:packages. Transition map: generator synced + 14 P3 surface rows; D35 closes two upgrade-map gaps; CHANGELOG has every P3 row.",
+    "deviations": [
+      "O3.1 scan via a copy of scan.php with packages/core/modules roots (scan.php only reads packages/*/src); scan.php untouched",
+      "D35 (agent): upgrade-map gains testkit tearDownInteractsWithMigrations (owner commits 5ebcc063/f3f6d0e5) and presence json-schema $id owner prefix presence->core",
+      "Final-run defects fixed outside task_files: tests/TestCase.php (pgsql leftover tables/functions), ModuleBootstrapCacheTest host dir per container, tools/testing/php/Dockerfile node, packages/core/composer-dependency-analyser.php (suggested module deps), examples/acme-badge ImplementersTest (core broadcasting adapter since P3.4); consumer/TS receipts refreshed",
+      "Open: mysql order-dependent flake (seed 1792122856, w1) green on rerun; existing chatom-test-php8x images need a rebuild for node"
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-16T05:22:20Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.17/ev-V1.json"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-16T05:22:20Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.17/ev-V2.json"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-16T05:22:20Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.17/ev-V3.json"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-16T05:22:20Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.17/ev-V4.json"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-16T05:22:20Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.17/ev-V5.json"
+      },
+      {
+        "id": "V6",
+        "exit": 0,
+        "at": "2026-10-16T05:22:20Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.17/ev-V6.json"
+      },
+      {
+        "id": "V7",
+        "exit": 0,
+        "at": "2026-10-16T05:22:20Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.17/ev-V7.json"
+      },
+      {
+        "id": "V8",
+        "exit": 0,
+        "at": "2026-10-16T05:22:20Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.17/ev-V8.json"
+      }
+    ],
+    "evidence": [
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.17/ev-V1.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.17/ev-V2.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.17/ev-V3.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.17/ev-V4.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.17/ev-V5.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.17/ev-V6.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.17/ev-V7.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.17/ev-V8.json"
+    ]
+  },
+  "updated_at": "2026-10-16T05:22:20Z"
 }

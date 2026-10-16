@@ -2,7 +2,7 @@
     "row_id": "typescript-forum-npm-pack",
     "status": "green",
     "expect": "green",
-    "observed_at": "2026-10-15T21:22:09+00:00",
+    "observed_at": "2026-10-16T05:18:00+00:00",
     "node": "v22.23.3",
     "npm": "10.9.9",
     "command": "scripts/test-typescript-reference-consumer.sh",

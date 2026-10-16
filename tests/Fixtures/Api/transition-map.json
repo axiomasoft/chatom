@@ -11,7 +11,9 @@
             "D16",
             "D22",
             "D27",
-            "D28"
+            "D28",
+            "D34",
+            "D35"
         ]
     },
     "types": [
@@ -862,7 +864,7 @@
             "type": "Chatom\\Testkit\\PackageTestCase",
             "member": "methods.tearDownInteractsWithMigrations",
             "change": "added",
-            "basis": "test-run-modes: keep the SQLite in-memory schema between RefreshDatabase tests"
+            "basis": "D35 (test-run-modes: keep the SQLite in-memory schema between RefreshDatabase tests)"
         },
         {
             "type": "Chatom\\Testkit\\Scenarios\\AgentScenario",
@@ -1298,6 +1300,90 @@
             "surface": "js",
             "row": "UserId aliases -> ActorRef",
             "phase": "P2",
+            "verify": "pnpm quality:js"
+        },
+        {
+            "surface": "composer",
+            "row": "axiomasoft/chatom-{attachments,voice-message,poll,webhooks,forum,broadcasting,presence,search,full} removed; code in axiomasoft/chatom",
+            "phase": "P3",
+            "verify": "vendor/bin/pest tests/Integration/PackageGraphTest.php && bash scripts/test-consumer-install.sh"
+        },
+        {
+            "surface": "composer",
+            "row": "installing a companion package no longer enables a module: axiomasoft/chatom + chatom.modules",
+            "phase": "P3",
+            "verify": "vendor/bin/pest tests/Integration/Composition/ModuleActivationTest.php tests/Integration/Composition/ModuleBootstrapCacheTest.php"
+        },
+        {
+            "surface": "config",
+            "row": "Broadcasting/Presence/Search ServiceProvider lines leave bootstrap/providers.php",
+            "phase": "P3",
+            "verify": "vendor/bin/pest tests/Arch/ProviderRegistrationTest.php tests/Integration/PackageGraphTest.php"
+        },
+        {
+            "surface": "rest",
+            "row": "presence/typing/search routes load by chatom.route.endpoints (names and URIs unchanged)",
+            "phase": "P3",
+            "verify": "scripts/t sqlite -p core --filter=EndpointGroup"
+        },
+        {
+            "surface": "rest",
+            "row": "json-schema $id of the presence endpoints urn:chatom:schema:presence:* -> urn:chatom:schema:core:* (bodies unchanged, D35)",
+            "phase": "P3",
+            "verify": "composer test:contracts"
+        },
+        {
+            "surface": "config",
+            "row": "config/chatom-broadcasting.php -> chatom.broadcasting.max_payload_bytes (env unchanged)",
+            "phase": "P3",
+            "verify": "composer test:config-schema"
+        },
+        {
+            "surface": "cli",
+            "row": "chatom:repair + --scan --limit --cursor (fixed cap, D32)",
+            "phase": "P3",
+            "verify": "vendor/bin/pest tests/Integration/Repair/RepairScanTest.php"
+        },
+        {
+            "surface": "cli",
+            "row": "removing a module with a non-empty queue: drain it first; a job of an inactive module ends without effect (D13)",
+            "phase": "P3",
+            "verify": "scripts/t all tests/Integration/Relocation/ModuleRelocationRehearsalTest.php"
+        },
+        {
+            "surface": "js",
+            "row": "@axiomasoft/chatom-attachments/{vue,react} (+ style.css) -> @axiomasoft/chatom/attachments/{vue,react}",
+            "phase": "P3",
+            "verify": "pnpm quality:js && node scripts/check-js-pack.mjs"
+        },
+        {
+            "surface": "js",
+            "row": "@axiomasoft/chatom-poll/* -> @axiomasoft/chatom/poll/*",
+            "phase": "P3",
+            "verify": "pnpm quality:js && node scripts/check-js-pack.mjs"
+        },
+        {
+            "surface": "js",
+            "row": "@axiomasoft/chatom-voice-message/* -> @axiomasoft/chatom/voice-message/*",
+            "phase": "P3",
+            "verify": "pnpm quality:js && node scripts/check-js-pack.mjs"
+        },
+        {
+            "surface": "js",
+            "row": "@axiomasoft/chatom-forum (/vue, /vue/style.css) -> @axiomasoft/chatom/forum (/vue, /vue/style.css)",
+            "phase": "P3",
+            "verify": "pnpm quality:js && node scripts/check-js-pack.mjs"
+        },
+        {
+            "surface": "js",
+            "row": "client.attachments.upload() -> createAttachmentsClient(client) from @axiomasoft/chatom/attachments",
+            "phase": "P3",
+            "verify": "pnpm quality:js"
+        },
+        {
+            "surface": "js",
+            "row": "Vue useAttachments (core ./vue) -> @axiomasoft/chatom/attachments/vue",
+            "phase": "P3",
             "verify": "pnpm quality:js"
         }
     ]

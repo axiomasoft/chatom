@@ -187,7 +187,8 @@ final class ImplementersTest extends PackageTestCase
         $other = $this->channel(SpaceId::from(AcmeSpace::ID));
         $owner = ActorRef::of('badge_user', self::OWNER);
 
-        // Core fans typing and presence out itself; message events belong to the broadcasting module.
+        // Typing and presence go to the presence name; member and message events reach the channel name through the
+        // broadcasting adapter of the engine, on for every host with a broadcast driver.
         $this->app->make(Realtime::class)->startTyping(new StartTyping($default, $owner));
         $this->app->make(Realtime::class)->startTyping(new StartTyping($other, $owner, SpaceId::from(AcmeSpace::ID)));
         $this->app->make(Realtime::class)->heartbeat(new Heartbeat($owner));
@@ -195,13 +196,19 @@ final class ImplementersTest extends PackageTestCase
         $this->sendBadge($other, 'Gold', SpaceId::from(AcmeSpace::ID));
 
         $frames = $this->frames();
+        $realtime = array_map(
+            static fn (string $frame): string => explode(' #', $frame)[0],
+            array_filter($frames, static fn (string $frame): bool => preg_match('/ #chatom\.(member|message)\./', $frame) !== 1),
+        );
         $namer = $this->app->make(ChannelNamer::class);
         $inDefault = 'broadcast '.$namer->presence(SpaceId::from('default'), $default->value);
         $inOther = 'broadcast '.$namer->presence(SpaceId::from(AcmeSpace::ID), $other->value);
         self::assertNotSame($namer->presence(SpaceId::from('default'), 'x'), $namer->presence(SpaceId::from(AcmeSpace::ID), 'x'));
-        self::assertSame(2, count(array_keys($frames, $inDefault, true)), 'typing + presence in the default space');
-        self::assertSame(2, count(array_keys($frames, $inOther, true)), 'typing + presence in the second space');
-        self::assertSame(2, count(array_keys($frames, 'push '.$namer->user(ActorRef::of('badge_user', self::PLAIN)), true)));
+        self::assertSame(2, count(array_keys($realtime, $inDefault, true)), 'typing + presence in the default space');
+        self::assertSame(2, count(array_keys($realtime, $inOther, true)), 'typing + presence in the second space');
+        self::assertSame(2, count(array_keys($realtime, 'push '.$namer->user(ActorRef::of('badge_user', self::PLAIN)), true)));
+        self::assertContains('broadcast '.$namer->channel(SpaceId::from('default'), $default->value).' #chatom.message.created', $frames);
+        self::assertContains('broadcast '.$namer->channel(SpaceId::from(AcmeSpace::ID), $other->value).' #chatom.message.created', $frames);
     }
 
     public function test_a_host_channel_namer_names_the_example_driver_channels(): void
@@ -213,7 +220,13 @@ final class ImplementersTest extends PackageTestCase
         $this->app->make(Realtime::class)->startTyping(new StartTyping($other, ActorRef::of('badge_user', self::OWNER), SpaceId::from(AcmeSpace::ID)));
         $this->sendBadge($other, 'Gold', SpaceId::from(AcmeSpace::ID));
 
-        self::assertSame(['broadcast acme-rt-presence.acme_two.'.$other->value, 'push acme-rt-user.badge_user.plain'], $this->frames());
+        self::assertSame([
+            'broadcast acme-rt.acme_two.'.$other->value.' #chatom.member.added',
+            'broadcast acme-rt.acme_two.'.$other->value.' #chatom.member.added',
+            'broadcast acme-rt-presence.acme_two.'.$other->value.' #chatom.typing.started',
+            'broadcast acme-rt.acme_two.'.$other->value.' #chatom.message.created',
+            'push acme-rt-user.badge_user.plain #push',
+        ], $this->frames());
     }
 
     public function test_the_host_tenant_context_prefixes_the_realtime_channels(): void
@@ -226,7 +239,13 @@ final class ImplementersTest extends PackageTestCase
         $this->sendBadge($channel, 'Gold');
 
         $tenant = 'chatom.tenant.'.TenantKey::from('tenant a')->segment().'.';
-        self::assertSame(['broadcast '.$tenant.'chatom.channel.'.$channel->value, 'push '.$tenant.'chatom.user.badge_user:plain'], $this->frames());
+        self::assertSame([
+            'broadcast '.$tenant.'chatom.channel.'.$channel->value.' #chatom.member.added',
+            'broadcast '.$tenant.'chatom.channel.'.$channel->value.' #chatom.member.added',
+            'broadcast '.$tenant.'chatom.channel.'.$channel->value.' #chatom.typing.started',
+            'broadcast '.$tenant.'chatom.channel.'.$channel->value.' #chatom.message.created',
+            'push '.$tenant.'chatom.user.badge_user:plain #push',
+        ], $this->frames());
     }
 
     public function test_the_host_space_selector_picks_the_space_of_a_request_without_fallback(): void
@@ -296,11 +315,11 @@ final class ImplementersTest extends PackageTestCase
         return json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR);
     }
 
-    /** @return list<string> "<transport> <channel>" of every frame the acme drivers delivered */
+    /** @return list<string> "<transport> <channel> #<event>" of every frame the acme drivers delivered */
     private function frames(): array
     {
         return Event::dispatched(DeliveredFrame::class)
-            ->map(static fn (array $call): string => $call[0]->transport.' '.$call[0]->channel)->values()->all();
+            ->map(static fn (array $call): string => $call[0]->transport.' '.$call[0]->channel.' #'.$call[0]->event)->values()->all();
     }
 
     private function channel(?SpaceId $space = null): ChannelId

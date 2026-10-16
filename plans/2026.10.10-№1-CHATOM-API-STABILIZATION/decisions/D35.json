@@ -1,0 +1,36 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D35",
+  "title": "Поправка upgrade-map: testkit teardown override и owner-префикс $id схем presence-эндпоинтов (итог P3)",
+  "date": "2026-10-16",
+  "status": "accepted",
+  "question": "Итоговая сверка P3.17 нашла две строки поверхности, которых нет в knowledge/upgrade-map в фактическом виде: (1) upgrade-map#members: `Testkit\\PackageTestCase + protected resolveApplicationConfiguration($app)` (D28) — коммит владельца 5ebcc063 убрал этот override (он вызывал @internal хук Testbench за phpstan-ignore, POLICY_SUPPRESSION), chatom.modules ставится в getPackageProviders; коммит f3f6d0e5 добавил protected `tearDownInteractsWithMigrations()` (переиспользование SQLite in-memory схемы между RefreshDatabase тестами); transition-map.json уже несёт новую строку, генератор и карта — нет. (2) P3.4 перенёс JSON schemas presence в core (owner core по identities#routes): `$id` четырёх схем меняет owner-префикс `urn:chatom:schema:presence:json-schema/{online,requests/presence-heartbeat,requests/typing-start,requests/typing-stop}` → `urn:chatom:schema:core:json-schema/…`; тела схем идентичны, openapi `$ref` GET channels/{channel}/online следует за ним.",
+  "options": [
+    {
+      "id": "A",
+      "text": "Принять обе строки как поправку upgrade-map (P4 T12 генерирует UPGRADING из карты + D35): members — `PackageTestCase::resolveApplicationConfiguration` не добавляется, добавляется protected `tearDownInteractsWithMigrations()` (P2, testkit harness); rest-events — `$id` схем presence-эндпоинтов получает owner-префикс core (P3, тела без изменений). CHANGELOG Unreleased и tests/Fixtures/Api (генератор) отражают обе строки."
+    },
+    {
+      "id": "B",
+      "text": "Вернуть прежние формы: восстановить resolveApplicationConfiguration (снова @internal вызов Testbench) и держать `$id` с префиксом presence в core-ресурсах (owner-префикс расходится с владельцем)."
+    }
+  ],
+  "context": "P3.17 (выход P3), agent decision по делегированию M3/B14. Грамматика `urn:chatom:schema:<owner>:json-schema/<path>` выводится из owner ресурса; identities#routes уже меняет owner этих routes на core (changed P3). Testkit — dev-поставка; override — harness, не runtime поведение.",
+  "decision": "A — Принять обе строки как поправку upgrade-map (P4 T12 генерирует UPGRADING из карты + D35): members — `PackageTestCase::resolveApplicationConfiguration` не добавляется, добавляется protected `tearDownInteractsWithMigrations()` (P2, testkit harness); rest-events — `$id` схем presence-эндпоинтов получает owner-префикс core (P3, тела без изменений). CHANGELOG Unreleased и tests/Fixtures/Api (генератор) отражают обе строки.",
+  "rationale": "Обе строки — следствие уже принятых изменений (owner-коммит 5ebcc063/f3f6d0e5 убрал вызов @internal Testbench; identities#routes делает core владельцем presence routes). Тела и поведение не меняются; B вернул бы policy suppression и рассогласовал owner-префикс с владельцем. Карта догоняет код явно, UPGRADING в P4 получает обе строки.",
+  "consequences": [
+    "upgrade-map#members: строка PackageTestCase читается как `+ protected tearDownInteractsWithMigrations()` (D35), resolveApplicationConfiguration не входит в 1.0",
+    "upgrade-map#rest-events: новая строка P3 `urn:chatom:schema:presence:json-schema/*` → `urn:chatom:schema:core:json-schema/*` (тела без изменений)",
+    "scripts/api-transition-map.php MEMBERS синхронизирован с fixture; CHANGELOG Unreleased — запись о `$id`"
+  ],
+  "applies_to": [
+    "P3.17",
+    "P4"
+  ],
+  "actor": {
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "effort": "high"
+  },
+  "answered_by": "agent"
+}

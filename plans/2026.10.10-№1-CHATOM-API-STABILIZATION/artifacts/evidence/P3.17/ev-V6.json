@@ -1,0 +1,25 @@
+{
+ "$schema": "urn:swissknifeman:task:plan:check-evidence:v1",
+ "evidence_id": "PLAN4.P3.17.V6.2026-10-16T04:51:18Z",
+ "check_id": "V6",
+ "subject": "PLAN4.P3.17",
+ "procedure": {
+  "cmd": "pnpm quality:js",
+  "cwd": "."
+ },
+ "candidate": {
+  "head": "13cf12414292570ff0c1ff1d0ae34df80efa7e86",
+  "dirty_paths": 9
+ },
+ "exit": 0,
+ "log": {
+  "path": "plans/2026.10.10-\u21161-CHATOM-API-STABILIZATION/artifacts/evidence/P3.17/V6.log",
+  "sha256": "639ed1b798137050252d391c42cdac1ba283dc70e3c8693171cc059e3f5ba91f"
+ },
+ "started_at": "2026-10-16T04:51:18Z",
+ "finished_at": "2026-10-16T04:53:28Z",
+ "producer": {
+  "kind": "executor",
+  "actor": "anthropic/claude-opus-5-5/high"
+ }
+}

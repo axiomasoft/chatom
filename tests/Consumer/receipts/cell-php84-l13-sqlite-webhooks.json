@@ -5,14 +5,14 @@
     "runtime": "host",
     "expect": "green",
     "status": "green",
-    "observed_at": "2026-10-15T21:17:57+00:00",
+    "observed_at": "2026-10-16T05:15:23+00:00",
     "php_cli": "8.4.26",
     "composer": "Composer version 2.8.2 2024-10-29 16:12:11",
     "artifact_sha256": {
         "axiomasoft-chatom-1.0.0-rc.1.zip": "aeed712f263034fd9ddcc639cda0f2f1fe82a99bc76c567497dba1588c7e900c"
     },
     "source_sha256": {
-        "axiomasoft/chatom": "4d4057a9765bcc366ab93d2be9fbcce5e325e64386c9f38fdec5f2d45b48f1c9"
+        "axiomasoft/chatom": "16d3d0d0a5dcd9e654381686c731ceb73d33cda9c64764666f9b7335058af38f"
     },
     "command": "scripts/test-consumer-install.sh",
     "evidence": {
@@ -105,7 +105,7 @@
         ]
     },
     "resolved": {
-        "laravel/framework": "versions : * v13.36.0",
+        "laravel/framework": "versions : * v13.37.0",
         "axiomasoft/chatom": "versions : * 1.0.0-rc.1"
     }
 }

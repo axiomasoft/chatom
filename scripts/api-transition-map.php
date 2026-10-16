@@ -71,7 +71,7 @@ const MEMBERS = [
     ['Schema\Exceptions\SchemaStateException', 'methods.componentUnavailable', 'added', 'D13 (stabilization T08)'],
     ['Telemetry\Enums\ProjectionCode', 'cases.ThreadRoot', 'added', 'D16'],
     ['Testkit\Contracts\HandlerContractTestCase', 'methods.unauthorizedCallerCanViewChannel', 'added', 'D28 (R7)'],
-    ['Testkit\PackageTestCase', 'methods.resolveApplicationConfiguration', 'added', 'D28 (D8 harness)'],
+    ['Testkit\PackageTestCase', 'methods.tearDownInteractsWithMigrations', 'added', 'D35 (test-run-modes: keep the SQLite in-memory schema between RefreshDatabase tests)'],
     ['Testkit\Scenarios\AgentScenario', 'methods.a_text_mention_triggers_only_by_explicit_opt_in_and_only_as_a_whole_token', 'added', 'D28 (D7 structured trigger)'],
     ['Testkit\Scenarios\AgentScenario', 'methods.an_unmentioned_bot_stays_silent_and_a_mention_is_an_actor_ref_not_an_id_or_text', 'added', 'D28 (D7 structured trigger)'],
     ['Testkit\Scenarios\AgentScenario', 'methods.an_unmentioned_bot_stays_silent_and_typed_ids_do_not_prefix_match', 'removed', 'D28 (D7 structured trigger)'],
@@ -110,11 +110,27 @@ const PLATFORM = [
     ['webhooks', 'command:chatom:relay', 'removed', 'upgrade-map#config-cli: chatom:relay (core) + chatom:webhooks:retry'],
     ['webhooks', 'command:chatom:webhooks:redrive', 'added', 'upgrade-map#config-cli'],
     ['webhooks', 'command:chatom:webhooks:retry', 'added', 'upgrade-map#config-cli'],
+    ['webhooks', 'command:chatom:webhooks:register', 'added', 'identities#commands: chatom:webhooks:{register,list,show,rotate,disable} (new P3), D34'],
+    ['webhooks', 'command:chatom:webhooks:list', 'added', 'identities#commands: chatom:webhooks:{register,list,show,rotate,disable} (new P3), D34'],
+    ['webhooks', 'command:chatom:webhooks:show', 'added', 'identities#commands: chatom:webhooks:{register,list,show,rotate,disable} (new P3), D34'],
+    ['webhooks', 'command:chatom:webhooks:rotate', 'added', 'identities#commands: chatom:webhooks:{register,list,show,rotate,disable} (new P3), D34'],
+    ['webhooks', 'command:chatom:webhooks:disable', 'added', 'identities#commands: chatom:webhooks:{register,list,show,rotate,disable} (new P3), D34'],
     ['webhooks', 'config:chatom-webhooks.enabled', 'removed', 'upgrade-map#config-cli (D9)'],
     ['webhooks', 'config:chatom-webhooks.max_redirects', 'changed', 'upgrade-map#rest-events: redirects off by default (P1)'],
+    ['attachments', 'composer', 'changed', 'upgrade-map#config-cli: axiomasoft/chatom-attachments retires into axiomasoft/chatom (P3.7, T09)'],
+    ['attachments', 'providers', 'changed', 'target-structure#modules: AttachmentsServiceProvider is registered by the single package manifest (P3.7, D8)'],
+    ['poll', 'composer', 'changed', 'upgrade-map#config-cli: axiomasoft/chatom-poll retires into axiomasoft/chatom (P3.5, T09)'],
+    ['poll', 'providers', 'changed', 'target-structure#modules: PollServiceProvider is registered by the single package manifest (P3.5, D8)'],
+    ['core', 'providers', 'changed', 'target-structure#modules: PollServiceProvider joins extra.laravel.providers of axiomasoft/chatom (P3.5, D8)'],
+    ['voice-message', 'composer', 'changed', 'upgrade-map#config-cli: axiomasoft/chatom-voice-message retires into axiomasoft/chatom (P3.6, T09)'],
+    ['voice-message', 'providers', 'changed', 'target-structure#modules: VoiceMessageServiceProvider is registered by the single package manifest (P3.6, D8)'],
+    ['webhooks', 'composer', 'changed', 'upgrade-map#config-cli: axiomasoft/chatom-webhooks retires into axiomasoft/chatom (P3.8, T09)'],
+    ['webhooks', 'providers', 'changed', 'target-structure#modules: WebhooksServiceProvider is registered by the single package manifest (P3.8, D8)'],
+    ['forum', 'composer', 'changed', 'upgrade-map#config-cli: axiomasoft/chatom-forum retires into axiomasoft/chatom (P3.9, T09)'],
+    ['forum', 'providers', 'changed', 'target-structure#modules: ForumServiceProvider is registered by the single package manifest (P3.9, D8)'],
 ];
 
-/** Wire surfaces outside php-api.json: each upgrade-map row of P1/P2 with the check that proves it. */
+/** Surfaces outside php-api.json: each wire/config/CLI/Composer/npm upgrade-map row of P1–P3 with the check that proves it. */
 const SURFACES = [
     ['rest', 'invisible private resource 403 -> 404; visible forbidden action stays 403', 'P1', 'vendor/bin/pest tests/Integration/Security'],
     ['rest', 'thread_root_id in message view/resource/schema/TS', 'P2', 'vendor/bin/pest tests/Golden && pnpm quality:js'],
@@ -128,6 +144,20 @@ const SURFACES = [
     ['js', 'mention click callback (actor: ActorRef)', 'P2', 'pnpm quality:js'],
     ['js', 'channelName(channelId, space?, tenant?), userChannelName(actor, tenant?); tenant option/attribute', 'P2', 'pnpm quality:js'],
     ['js', 'UserId aliases -> ActorRef', 'P2', 'pnpm quality:js'],
+    ['composer', 'axiomasoft/chatom-{attachments,voice-message,poll,webhooks,forum,broadcasting,presence,search,full} removed; code in axiomasoft/chatom', 'P3', 'vendor/bin/pest tests/Integration/PackageGraphTest.php && bash scripts/test-consumer-install.sh'],
+    ['composer', 'installing a companion package no longer enables a module: axiomasoft/chatom + chatom.modules', 'P3', 'vendor/bin/pest tests/Integration/Composition/ModuleActivationTest.php tests/Integration/Composition/ModuleBootstrapCacheTest.php'],
+    ['config', 'Broadcasting/Presence/Search ServiceProvider lines leave bootstrap/providers.php', 'P3', 'vendor/bin/pest tests/Arch/ProviderRegistrationTest.php tests/Integration/PackageGraphTest.php'],
+    ['rest', 'presence/typing/search routes load by chatom.route.endpoints (names and URIs unchanged)', 'P3', 'scripts/t sqlite -p core --filter=EndpointGroup'],
+    ['rest', 'json-schema $id of the presence endpoints urn:chatom:schema:presence:* -> urn:chatom:schema:core:* (bodies unchanged, D35)', 'P3', 'composer test:contracts'],
+    ['config', 'config/chatom-broadcasting.php -> chatom.broadcasting.max_payload_bytes (env unchanged)', 'P3', 'composer test:config-schema'],
+    ['cli', 'chatom:repair + --scan --limit --cursor (fixed cap, D32)', 'P3', 'vendor/bin/pest tests/Integration/Repair/RepairScanTest.php'],
+    ['cli', 'removing a module with a non-empty queue: drain it first; a job of an inactive module ends without effect (D13)', 'P3', 'scripts/t all tests/Integration/Relocation/ModuleRelocationRehearsalTest.php'],
+    ['js', '@axiomasoft/chatom-attachments/{vue,react} (+ style.css) -> @axiomasoft/chatom/attachments/{vue,react}', 'P3', 'pnpm quality:js && node scripts/check-js-pack.mjs'],
+    ['js', '@axiomasoft/chatom-poll/* -> @axiomasoft/chatom/poll/*', 'P3', 'pnpm quality:js && node scripts/check-js-pack.mjs'],
+    ['js', '@axiomasoft/chatom-voice-message/* -> @axiomasoft/chatom/voice-message/*', 'P3', 'pnpm quality:js && node scripts/check-js-pack.mjs'],
+    ['js', '@axiomasoft/chatom-forum (/vue, /vue/style.css) -> @axiomasoft/chatom/forum (/vue, /vue/style.css)', 'P3', 'pnpm quality:js && node scripts/check-js-pack.mjs'],
+    ['js', 'client.attachments.upload() -> createAttachmentsClient(client) from @axiomasoft/chatom/attachments', 'P3', 'pnpm quality:js'],
+    ['js', 'Vue useAttachments (core ./vue) -> @axiomasoft/chatom/attachments/vue', 'P3', 'pnpm quality:js'],
 ];
 
 function fqcn(string $relative): string
@@ -255,7 +285,7 @@ usort($types, static fn (array $a, array $b): int => [$a['baseline'] ?? $a['targ
 $fixture = [
     'schema' => 'chatom.api-transition-map/1',
     'baseline' => BASELINE,
-    'source' => ['target_map_sha256' => hash_file('sha256', $source), 'decisions' => ['D8', 'D9', 'D13', 'D15', 'D16', 'D22', 'D27', 'D28']],
+    'source' => ['target_map_sha256' => hash_file('sha256', $source), 'decisions' => ['D8', 'D9', 'D13', 'D15', 'D16', 'D22', 'D27', 'D28', 'D34', 'D35']],
     'types' => $types,
     'members' => array_map(static fn (array $m): array => ['type' => fqcn($m[0]), 'member' => $m[1], 'change' => $m[2], 'basis' => $m[3]], MEMBERS),
     'platform' => array_map(static fn (array $p): array => [

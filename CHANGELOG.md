@@ -60,10 +60,16 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   `axiomasoft/chatom` and list the modules you use in `chatom.modules`. `packages/` holds only `core` and `testkit`;
   `axiomasoft/chatom-testkit` no longer suggests module packages, and its viewer-projection fixtures moved to the
   core and poll test support directories.
+- **core, attachments, voice-message, poll, webhooks, forum:** **Upgrade order:** jobs of a module keep only the space
+  and a row id, and a job of a module that is not in `chatom.modules` ends without an effect while its state stays in
+  the module's table. Before you remove a companion package whose jobs may still be queued, either keep the module
+  listed in `chatom.modules` after the upgrade or drain its queue first (`queue:work --stop-when-empty`).
 - **core:** **Breaking (routes):** the presence heartbeat and online, typing and search routes (`chatom.presence.*`,
   `chatom.typing.*`, `chatom.channels.search`; URIs and names unchanged) are no longer registered by installing a
   package. List the groups you expose in the new `chatom.route.endpoints` (`presence`, `typing`, `search`; default
-  none) and rebuild `route:cache`. An unknown group is a configuration error.
+  none) and rebuild `route:cache`. An unknown group is a configuration error. Their JSON schemas belong to core now:
+  `urn:chatom:schema:presence:json-schema/{online,requests/presence-heartbeat,requests/typing-start,requests/typing-stop}`
+  → `urn:chatom:schema:core:json-schema/…` (bodies unchanged); update a client that resolves the old `$id`.
 - **core, poll:** **Breaking (packaging):** `axiomasoft/chatom-poll` is removed; its code lives in `axiomasoft/chatom`
   (`Chatom\Poll\*`, plugin id `chatom.poll`, tables, migrations and `PollServiceProvider` unchanged). Remove
   `axiomasoft/chatom-poll` from `composer.json`; the module stays inactive until `chatom.poll` is listed in

@@ -30,10 +30,19 @@ function bootstrapModuleSets(): array
     return $sets;
 }
 
+/**
+ * The test process: its host name and pid. `scripts/t all` runs the pgsql and mysql containers side by side on the same
+ * checkout, where workers of both carry the same pid; the container host name tells them apart.
+ */
+function bootstrapProcess(): string
+{
+    return preg_replace('/[^A-Za-z0-9]+/', '', (string) gethostname()).'-'.getmypid();
+}
+
 /** A host per test process, so two runs of the suite never share a cache directory. */
 function bootstrapHost(string $case, bool $discovery, array $modules): HostApplication
 {
-    return HostApplication::create($case.'-'.getmypid(), $discovery, $modules);
+    return HostApplication::create($case.'-'.bootstrapProcess(), $discovery, $modules);
 }
 
 /**
@@ -144,7 +153,7 @@ function expectModulesActive(array $probe, array $modules, string $context): voi
 }
 
 afterEach(function (): void {
-    foreach (glob(dirname(__DIR__, 3).'/'.HostApplication::ROOT.'/*-'.getmypid()) ?: [] as $directory) {
+    foreach (glob(dirname(__DIR__, 3).'/'.HostApplication::ROOT.'/*-'.bootstrapProcess()) ?: [] as $directory) {
         (new Filesystem)->deleteDirectory($directory);
     }
 });
