@@ -20,7 +20,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.61.1",
-    "@vitejs/plugin-vue": "^5.2.0",
+    "@vitejs/plugin-vue": "^6.0.10",
     "@vue/test-utils": "^2.4.0",
     "happy-dom": "^15.11.0",
     "typescript": "^5.7.2",
