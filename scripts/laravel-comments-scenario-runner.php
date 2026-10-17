@@ -67,7 +67,12 @@ $assert = static function (bool $ok, string $message) use ($fail): void {
 
 $loaded = $app->getLoadedProviders();
 $assert(isset($loaded['Chatom\\ChatomServiceProvider']), 'engine provider missing');
-$assert(! isset($loaded['Chatom\\Webhooks\\WebhooksServiceProvider']), 'delivery must be absent in core-only');
+// The webhooks module ships inside the archive and its provider is discovered (D8): core-only means it is inactive —
+// not listed in chatom.modules, nothing bound, no config root — not that its provider class is missing.
+$deliveryInactive = ! in_array('chatom.webhooks', (array) config('chatom.modules', []), true)
+    && ! $app->bound('Chatom\\Webhooks\\Contracts\\WebhookEndpoints')
+    && config('chatom-webhooks') === null;
+$assert($deliveryInactive, 'delivery must stay inactive in core-only');
 $assert(config('chatom.drivers.broadcast') === 'null', 'broadcast driver must stay null');
 $assert(config('chatom.drivers.storage') === 'null', 'storage driver must stay null');
 $assert(config('chatom.drivers.search') === 'null', 'search driver must stay null');
@@ -79,7 +84,7 @@ $report['optional_absent'] = [
     'redis_cache' => config('cache.default') !== 'redis',
     'queue_sync' => config('queue.default') === 'sync',
     'broadcast_null' => config('chatom.drivers.broadcast') === 'null',
-    'no_delivery_provider' => ! isset($loaded['Chatom\\Webhooks\\WebhooksServiceProvider']),
+    'no_delivery_runtime' => $deliveryInactive,
 ];
 
 $actor = $app->make(HeaderActorProvider::class)->resolveById('aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa');
@@ -141,8 +146,8 @@ $seat = static function (string $space, Actor $sender, ActorRef $senderRef, stri
     ]);
     $memberClass::query()->create([
         'channel_id' => $channelId,
-        'user_type' => $senderRef->type,
-        'user_id' => $senderRef->id,
+        'actor_type' => $senderRef->type,
+        'actor_id' => $senderRef->id,
         'channel_role' => MemberRole::Owner,
         'joined_at' => now(),
         'notifications' => true,

@@ -25,9 +25,11 @@ final class ApiManifestPlatform
             $out[$package] ??= [];
         }
 
+        $catalogue = OwnersCatalogue::fromRoot($root);
+
         foreach (array_keys($out) as $package) {
-            $directory = $root.'/packages/'.$package;
-            $json = json_decode((string) file_get_contents($directory.'/composer.json'), true, flags: JSON_THROW_ON_ERROR);
+            $directory = $catalogue->units()[$package]['dir'] ?? throw new RuntimeException("Unit [{$package}] is not in the ownership catalogue.");
+            $json = json_decode((string) file_get_contents($catalogue->composerManifestOf($package)), true, flags: JSON_THROW_ON_ERROR);
             $out[$package]['composer'] = $json['name'];
             $out[$package]['providers'] = $json['extra']['laravel']['providers'] ?? [];
 
@@ -76,7 +78,8 @@ final class ApiManifestPlatform
 
     public static function packageOfFile(string $file): string
     {
-        if (preg_match('~/packages/([^/]+)/(?:src|resources|config|routes)/~', str_replace('\\', '/', $file), $matches) !== 1) {
+        // packages/<package>/… now, packages/core/modules/<module>/… once a module moved into core.
+        if (preg_match('~/packages/(?:core/modules/)?([^/]+)/(?:src|resources|config|routes)/~', str_replace('\\', '/', $file), $matches) !== 1) {
             throw new RuntimeException('Platform declaration has no package owner: '.$file);
         }
 

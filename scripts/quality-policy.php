@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Tests\Arch\Support\ApiSurface;
+use Chatom\Tests\Arch\Support\OwnersCatalogue;
 use Nette\Neon\Neon;
 use PhpParser\Node;
 use PhpParser\NodeFinder;
@@ -12,23 +13,13 @@ use PhpParser\ParserFactory;
 
 require dirname(__DIR__).'/vendor/autoload.php';
 
-/** @return list<string> */
+/** @return list<string> the src roots of the ownership catalogue, then bench */
 function qualitySourceRoots(string $root): array
 {
-    $roots = [];
-    foreach (glob($root.'/packages/*/composer.json') ?: [] as $manifest) {
-        $package = dirname($manifest);
-        $data = json_decode(file_get_contents($manifest), true, 512, JSON_THROW_ON_ERROR);
-        foreach ($data['autoload']['psr-4'] ?? [] as $paths) {
-            foreach ((array) $paths as $path) {
-                if (rtrim($path, '/') === 'src') {
-                    if (! is_dir($package.'/src')) {
-                        throw new RuntimeException('POLICY_SOURCE_ROOT '.$package.'/src: missing directory');
-                    }
-                    $roots[] = $package.'/src';
-                }
-            }
-        }
+    try {
+        $roots = array_values(OwnersCatalogue::fromRoot($root)->sourceRoots());
+    } catch (InvalidArgumentException $exception) {
+        throw new RuntimeException('POLICY_SOURCE_ROOT '.$exception->getMessage());
     }
 
     if ($roots === []) {
@@ -234,7 +225,7 @@ function qualityMixedCatalog(string $root): array
         if (! is_string($key) || ! preg_match('/^Chatom\\\\[A-Za-z0-9_\\\\]+::(?:[A-Za-z_][A-Za-z0-9_]*#(?:return|param:[A-Za-z_][A-Za-z0-9_]*)|\$[A-Za-z_][A-Za-z0-9_]*)$/', $key)
             || ! is_array($entry) || array_keys($entry) !== ['reason', 'test']
             || ! is_string($entry['reason']) || trim($entry['reason']) === ''
-            || ! is_string($entry['test']) || ! preg_match('#^(?:tests|packages/[^/]+/tests)/.+\.php$#', $entry['test'])
+            || ! is_string($entry['test']) || ! preg_match('#^(?:tests|packages/(?:core/modules/)?[^/]+/tests)/.+\.php$#', $entry['test'])
             || ! is_file($root.'/'.$entry['test'])) {
             throw new RuntimeException('POLICY_MIXED '.$file.': malformed, broad, or undocumented member '.$key);
         }
@@ -411,7 +402,7 @@ function qualityHygienePolicy(string $root): void
         if (! is_string($name) || ! preg_match('/^[A-Za-z_][A-Za-z0-9_]*(?:\\\\[A-Za-z_][A-Za-z0-9_]*)+$/', $name)
             || ! is_array($entry) || array_keys($entry) !== ['reason', 'test']
             || ! is_string($entry['reason']) || trim($entry['reason']) === ''
-            || ! is_string($entry['test']) || ! preg_match('#^(?:tests|packages/[^/]+/tests)/.+\.php$#', $entry['test'])
+            || ! is_string($entry['test']) || ! preg_match('#^(?:tests|packages/(?:core/modules/)?[^/]+/tests)/.+\.php$#', $entry['test'])
             || ! is_file($root.'/'.$entry['test'])) {
             throw new RuntimeException('POLICY_FINAL '.$policyFile.': malformed, broad, or undocumented class '.$name);
         }

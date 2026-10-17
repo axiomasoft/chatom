@@ -1,0 +1,234 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P4.3",
+  "title": "Безопасность workflows и supply chain: SHA-пины actions, минимальные permissions, zizmor и CodeQL jobs, WorkflowPolicyTest",
+  "status": "done_with_deviations",
+  "summary": "Каждый внешний `uses:` во всех workflows закреплён 40-символьным SHA с комментарием версии, docker image — digest; у каждого workflow top-level `permissions`, job-level — минимум; новые ci jobs `workflow-security` (zizmor через `scripts/workflow-lint.sh`) и `codeql` (javascript-typescript, actions) входят в `ci-gate`; `tests/Arch/WorkflowPolicyTest.php` с негативными fixture держит эти правила.",
+  "why": "stabilization#audit-decisions P11 и release-gate#pipeline-ci: workflow security lint, least-privilege permissions и pinned actions — часть CI до 1.0. Сейчас 80+ `uses:` на mutable тегах (`actions/checkout@v7`, `shivammathur/setup-php@v2`), gitleaks image по тегу, нет zizmor/CodeQL. Риск: подмена тега action исполняет чужой код с токеном; CodeQL ошибочно выдать за PHP qualification (PHP не поддерживается).",
+  "scope": {
+    "include": [
+      "Пины: для каждого `owner/repo@tag` — SHA коммита тега (`gh api repos/<owner>/<repo>/git/ref/tags/<tag>`, annotated → `gh api repos/<owner>/<repo>/git/tags/<sha>` до object.type=commit); запись `uses: owner/repo@<sha> # <tag>`; таблица action/tag/sha в evidence `pins.md`.",
+      "gitleaks: `ghcr.io/gitleaks/gitleaks:v8.24.2@sha256:<digest>` (digest через `docker buildx imagetools inspect` или registry API).",
+      "Permissions: top-level `permissions: contents: read` (или `{}`) в ci/quality/bench/docs; job-level только нужное (issues: write у scheduled-failure, pages/id-token у docs deploy, security-events: write у codeql).",
+      "`persist-credentials: false` на каждом `actions/checkout`.",
+      "`scripts/workflow-lint.sh`: устанавливает zizmor точной версией (зафиксированной в скрипте, последняя release на момент исполнения) и запускает `zizmor --offline --min-severity=medium .github/workflows`; findings ≥ medium исправлены (template injection → env, unpinned, excessive permissions), не подавлены без обоснованного inline `# zizmor: ignore[...]` с причиной.",
+      "ci job `workflow-security` (bash scripts/workflow-lint.sh) и `codeql` (github/codeql-action init/analyze, `languages: javascript-typescript, actions`, `build-mode: none`); оба в `ci-gate.needs` и `scripts/ci-gate.sh` (expected/product lists).",
+      "`.github/dependabot.yml` github-actions ecosystem обновляет SHA-пины (уже есть — проверить, что покрывает все workflows).",
+      "WorkflowPolicyTest (symfony/yaml): (1) внешний `uses` только `@[0-9a-f]{40}`; (2) top-level permissions у каждого workflow; (3) нет `continue-on-error: true`; (4) нет `pull_request_target`; (5) `ci-gate.needs` = все jobs ci.yml кроме ci-gate/scheduled-failure; (6) docker images в `run:` с `@sha256:`; (7) каждый checkout с persist-credentials false. Негативные fixture `tests/Fixtures/Workflows/*.yml` — по одной на правило, тест доказывает, что каждое нарушение ловится."
+    ],
+    "exclude": [
+      "release.yml (P4.7)",
+      "Tag triggers, gate map, mutation/bench профили (P4.4)",
+      "bc job (P4.5)",
+      "PHP security через CodeQL (не поддерживается) — PHP остаётся PHPStan/Integration/Security"
+    ]
+  },
+  "depends_on": [],
+  "decisions": [],
+  "reads": [
+    {
+      "ref": "knowledge/p4-release",
+      "why": "Модель P4: candidate/stable идентичность, baseline, gate map, evidence, release workflow; нужные секции названы в guidance",
+      "required": true
+    },
+    {
+      "ref": "knowledge/stabilization#audit-decisions",
+      "why": "Строка P11 Release/security workflows: zizmor, CodeQL JS/TS+workflows, PHP не CodeQL",
+      "required": true
+    },
+    {
+      "ref": "knowledge/release-gate#pipeline-ci",
+      "why": "Workflow security lint, least-privilege, pinned actions; нет continue-on-error",
+      "required": true
+    },
+    {
+      "ref": "knowledge/ecosystem-sources#sources",
+      "why": "CodeQL languages: PHP исключён",
+      "required": true
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "why": "Все jobs, uses, permissions, ci-gate needs",
+      "required": true
+    },
+    {
+      "path": ".github/workflows/quality.yml",
+      "why": "Mutation workflow: uses/permissions",
+      "required": true
+    },
+    {
+      "path": ".github/workflows/bench.yml",
+      "why": "Bench: uses/permissions",
+      "required": true
+    },
+    {
+      "path": ".github/workflows/docs.yml",
+      "why": "Docs deploy: pages permissions",
+      "required": true
+    },
+    {
+      "path": "scripts/ci-gate.sh",
+      "why": "expected/product lists агрегатора",
+      "required": true
+    },
+    {
+      "path": ".github/dependabot.yml",
+      "why": "github-actions ecosystem",
+      "required": true
+    }
+  ],
+  "task_files": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "change": "modify"
+    },
+    {
+      "path": ".github/workflows/quality.yml",
+      "change": "modify"
+    },
+    {
+      "path": ".github/workflows/bench.yml",
+      "change": "modify"
+    },
+    {
+      "path": ".github/workflows/docs.yml",
+      "change": "modify"
+    },
+    {
+      "path": ".github/dependabot.yml",
+      "change": "modify"
+    },
+    {
+      "path": "scripts/workflow-lint.sh",
+      "change": "create"
+    },
+    {
+      "path": "scripts/ci-gate.sh",
+      "change": "modify"
+    },
+    {
+      "path": "tests/Arch/WorkflowPolicyTest.php",
+      "change": "create"
+    },
+    {
+      "path": "tests/Fixtures/Workflows/**",
+      "change": "create"
+    }
+  ],
+  "rules": [
+    "Runtime, scripts и CI не читают plans/; fixtures — tests/Fixtures/<Area>/; evidence — в plans/…/artifacts/evidence/<item>/ только через plan.py finish.",
+    "Красный по существу тест не ослаблять, не skip-ать, не закрывать waiver-ом и не регенерировать snapshot/golden/baseline: fix в owning flow или поправка D#. Локальный pass не считается completed GitHub check.",
+    "В обязательных проверках нет `continue-on-error`, `|| true`, `if: always()` вне агрегатора; skip допускается только правилом support-matrix/ci-gate.sh с причиной.",
+    "Системный php может быть 8.3: запускать php8.4 (симлинк php → /usr/bin/php8.4 первым в PATH); docker только через `sg docker -c \"…\"`; чужие контейнеры не трогать.",
+    "Перед завершением: `vendor/bin/pint --test` и `vendor/bin/phpstan analyse --memory-limit=1G` без новых ошибок; phpstan-baseline.neon не расширять.",
+    "SHA берётся только из GitHub API upstream репозитория action, не из сторонних списков; версия action не меняется ради пина (тот же tag).",
+    "Item не пушит: доказательство на runner — P4.9."
+  ],
+  "guidance": "Пример строки: `uses: actions/checkout@<40hex> # v7.0.1` — комментарий с точным tag, на который указывал мажорный тег на момент пина. Для codeql-action init и analyze — один SHA. В WorkflowPolicyTest парсить все `.github/workflows/*.yml`; правило (5) сравнивает множества, чтобы новый job без включения в агрегатор падал.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "vendor/bin/pest tests/Arch/WorkflowPolicyTest.php",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "bash scripts/workflow-lint.sh",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "! grep -rPn '^\\s*(-\\s*)?uses:\\s*(?!\\./)[^@\\s]+@(?![0-9a-f]{40}(\\s|$))' .github/workflows",
+      "expect": "exit 0 (нет внешнего uses без SHA-пина)",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "NEEDS_JSON='{\"lint\":{\"result\":\"success\"}}' EVENT_NAME=push bash scripts/ci-gate.sh; test $? -eq 1",
+      "expect": "exit 0 (агрегатор падает на отсутствующих jobs, включая новые)",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V5",
+      "cmd": "vendor/bin/pint --test && vendor/bin/phpstan analyse --memory-limit=1G",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "SHA-пины всех actions/images + pins.md",
+    "Jobs workflow-security и codeql в ci-gate",
+    "scripts/workflow-lint.sh",
+    "WorkflowPolicyTest с негативными fixture"
+  ],
+  "route": {
+    "class": "implementation",
+    "effort": "medium"
+  },
+  "review": {
+    "mode": "none"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "result": {
+    "started_at": "2026-10-16T06:40:58Z",
+    "finished_at": "2026-10-16T06:58:48Z",
+    "executor": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "session": "06de8218-5e7e-4f20-a2fd-4d84e94812f3"
+    },
+    "notes": "SHA-пины 9 actions + codeql v4.39.0, digest gitleaks/actionlint, jobs workflow-security и codeql в ci-gate, workflow-lint.sh (zizmor 1.31.1), WorkflowPolicyTest + 8 fixtures. Не пушилось; runner-доказательство — P4.9.",
+    "deviations": [
+      "service images postgres/mysql в ci.yml (matrix-версии) не закреплены digest: правило (6) покрывает docker в run:/docker://; actionlint image в quality.yml закреплён дополнительно. Девять cache-poisoning findings zizmor подавлены inline ignore с причиной (restore-only dependency caches, release-артефакты не строятся в ci.yml). zizmor ставится из PyPI wheel (sha256-pin, Linux x86_64): pip/venv на хосте недоступны; ZIZMOR_BIN переопределяет. dependabot.yml не менялся: github-actions ecosystem с directory / уже покрывает все workflows. Таблица pins.txt — справочная, evidence-формат требует check-evidence JSON."
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-16T06:58:48Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P4.3/V1.json"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-16T06:58:48Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P4.3/V2.json"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-16T06:58:48Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P4.3/V3.json"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-16T06:58:48Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P4.3/V4.json"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-16T06:58:48Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P4.3/V5.json"
+      }
+    ],
+    "evidence": [
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P4.3/V1.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P4.3/V2.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P4.3/V3.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P4.3/V4.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P4.3/V5.json"
+    ]
+  },
+  "updated_at": "2026-10-16T06:58:48Z"
+}

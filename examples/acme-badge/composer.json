@@ -8,7 +8,7 @@
         "axiomasoft/chatom": "^1.0@RC"
     },
     "require-dev": {
-        "axiomasoft/chatom-testkit": "1.0.0-rc.1"
+        "axiomasoft/chatom-testkit": "1.0.0"
     },
     "autoload": { "psr-4": { "Acme\\ChatomBadge\\": "src/" } },
     "autoload-dev": { "psr-4": { "Acme\\ChatomBadge\\Tests\\": "tests/" } },
@@ -16,8 +16,8 @@
     "repositories": [{
         "type": "path", "url": "../../packages/*",
         "options": { "versions": {
-            "axiomasoft/chatom": "1.0.0-rc.1",
-            "axiomasoft/chatom-testkit": "1.0.0-rc.1"
+            "axiomasoft/chatom": "1.0.0",
+            "axiomasoft/chatom-testkit": "1.0.0"
         } }
     }],
     "minimum-stability": "RC",

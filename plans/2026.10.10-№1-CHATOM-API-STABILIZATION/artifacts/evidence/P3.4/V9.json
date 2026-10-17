@@ -1,0 +1,28 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:check-evidence:v1",
+  "check_id": "V9",
+  "candidate": {
+    "head": "de1645ab73fadc69fbed84b0504cc27b179c5d6c",
+    "worktree": "uncommitted P3.4 changes on top of head"
+  },
+  "started_at": "2026-10-15T04:40:22Z",
+  "finished_at": "2026-10-15T04:40:23Z",
+  "evidence_id": "PLAN4.P3.4.V9.de1645ab",
+  "subject": "PLAN4.P3.4",
+  "procedure": {
+    "cmd": "test ! -e packages/broadcasting && test ! -e packages/presence && test ! -e packages/search && ! composer show axiomasoft/chatom-search 2>/dev/null",
+    "cwd": "."
+  },
+  "producer": {
+    "kind": "executor",
+    "actor": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "effort": "high"
+    }
+  },
+  "exit": 0,
+  "logs": [
+    "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.4/V9.log"
+  ]
+}

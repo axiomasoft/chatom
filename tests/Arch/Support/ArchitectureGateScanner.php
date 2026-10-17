@@ -25,10 +25,7 @@ final class ArchitectureGateScanner
         'Chatom\\Poll\\',
         'Chatom\\VoiceMessage\\',
         'Chatom\\Webhooks\\',
-        'Chatom\\Broadcasting\\',
         'Chatom\\Attachments\\',
-        'Chatom\\Presence\\',
-        'Chatom\\Search\\',
     ];
 
     /**
@@ -38,12 +35,19 @@ final class ArchitectureGateScanner
      * @var list<string>
      */
     public const CORE_MODULES = [
-        'Actors', 'Agents', 'Attributes', 'Audit', 'Authorization', 'Capabilities', 'Channels', 'Configuration',
+        'Actors', 'Agents', 'Attributes', 'Audit', 'Authorization', 'Broadcasting', 'Capabilities', 'Channels', 'Configuration',
         'Diagnostics', 'Documents', 'Errors', 'Events', 'Facades', 'Http', 'Internal', 'Members',
-        'Mentions', 'Messages', 'Notifications', 'Operations', 'Outbox', 'Pins', 'Plugins',
-        'Reactions', 'ReadState', 'Realtime', 'Repair', 'Retention', 'Schema', 'Spaces', 'Storage', 'Support',
+        'Mentions', 'Messages', 'Notifications', 'Operations', 'Outbox', 'Pins', 'Plugins', 'Presence',
+        'Reactions', 'ReadState', 'Realtime', 'Repair', 'Retention', 'Schema', 'Search', 'Spaces', 'Storage', 'Support',
         'Telemetry',
     ];
+
+    /**
+     * Short names two adapter zones share on purpose: their FQCNs are frozen, and each factory is private to its zone.
+     *
+     * @var list<string>
+     */
+    public const SHARED_SHORT_NAMES = ['RedisDriverFactory'];
 
     /** @var list<string> */
     public const CORE_ROOT_FILES = ['ChatomServiceProvider.php', 'Chatom.php', 'ChatManager.php'];
@@ -169,7 +173,7 @@ final class ArchitectureGateScanner
         }
 
         foreach ($short as $name => $paths) {
-            if (count($paths) > 1 && $name !== 'Chatom') {
+            if (count($paths) > 1 && $name !== 'Chatom' && ! in_array($name, self::SHARED_SHORT_NAMES, true)) {
                 sort($paths);
                 $hits[] = $name.' is declared twice: '.implode(', ', $paths);
             }

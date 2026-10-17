@@ -23,8 +23,7 @@
     "Implement SPI break BroadcastDriver/PushDriver в единой P2 карте."
   ],
   "applies_to": [
-    "P2",
-    "P4"
+    "P2"
   ],
   "evidence": [
     {

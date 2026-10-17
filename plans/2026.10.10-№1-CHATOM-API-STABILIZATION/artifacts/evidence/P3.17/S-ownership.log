@@ -1,0 +1,30 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Arch\OwnershipNegativeControlsTest[39m
+  [32;1m✓[39;22m[90m [39m[90mnegative control N8: the JS guard reports a sibling source import a[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mphpunit [39m[90m<source>[39m[90m covers exactly the declared source roots[39m
+  [32;1m✓[39;22m[90m [39m[90mevery declared unit and its tests belong to a test zone and a suite[39m
+  [32;1m✓[39;22m[90m [39m[90mnegative control: the owning PHP guard names the injected file with[39m[90m…[39m [90m5.71s[39m  
+  [32;1m✓[39;22m[90m [39m[90mnegative control: the owning PHP guard names the injected file with[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mnegative control: the owning PHP guard names the injected file with[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mnegative control: the owning PHP guard names the injected file with[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mnegative control: the owning PHP guard names the injected file with[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mnegative control: the owning PHP guard names the injected file with[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mnegative control: the owning PHP guard names the injected file with[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mnegative control: the owning PHP guard names the injected file with[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mnegative control: the owning PHP guard names the injected file with[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mthe mutation inventory lists every declared source file exactly onc[39m[90m…[39m [90m4.74s[39m  
+  [32;1m✓[39;22m[90m [39m[90mphpstan analyses every declared source root[39m
+  [32;1m✓[39;22m[90m [39m[90mnegative control N12: tests, scripts and CI neither read the plan n[39m[90m…[39m [90m8.50s[39m  
+  [32;1m✓[39;22m[90m [39m[90mevery negative control of the catalogue has its fixture[39m
+  [32;1m✓[39;22m[90m [39m[90mthe declared tree passes every ownership guard[39m[90m                     [39m [90m17.66s[39m  
+  [32;1m✓[39;22m[90m [39m[90mnegative control N10: publication follows location[39m
+  [32;1m✓[39;22m[90m [39m[90mcatalogue generators walk declared roots only and fail on an empty one[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Arch\GlossaryTest[39m
+  [32;1m✓[39;22m[90m [39m[90mglossary mutation: retired names in a fixture are reported[39m[90m          [39m [90m0.07s[39m  
+  [32;1m✓[39;22m[90m [39m[90mretired glossary names do not appear in code, contracts, clients o[39m[90m…[39m [90m24.76s[39m  
+
+  [90mTests:[39m    [32;1m21 passed[39;22m[90m (83 assertions)[39m
+  [90mDuration:[39m [39m62.09s[39m
+  [90mRandom Order Seed:[39m [39m1792128033[39m
+

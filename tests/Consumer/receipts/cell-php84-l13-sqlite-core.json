@@ -1,29 +1,111 @@
 {
     "row_id": "cell-php84-l13-sqlite-core",
     "baseline": "B-SUPPORT-laravel-13",
+    "profile": "core-only",
+    "runtime": "host",
     "expect": "green",
     "status": "green",
-    "observed_at": "2026-10-09T08:34:24+00:00",
+    "observed_at": "2026-10-16T19:18:03+00:00",
     "php_cli": "8.4.26",
     "composer": "Composer version 2.8.2 2024-10-29 16:12:11",
     "artifact_sha256": {
-        "axiomasoft-chatom-1.0.0-rc.1.zip": "bf129f2291aff70a6b99188a51fded86d013d5b9bcb2254a57b22c1c483112ba",
-        "axiomasoft-chatom-attachments-1.0.0-rc.1.zip": "27219af718b9a68f23a2ed6b80ed4ef3b13db326bd2ea6539474158609e80033",
-        "axiomasoft-chatom-broadcasting-1.0.0-rc.1.zip": "b598c782260b74a788edaaf0c9517a585a629dac0e42ac1bcdee03f2d59f30ad",
-        "axiomasoft-chatom-forum-1.0.0-rc.1.zip": "532a5637694126992b84017c88b8b8e77badf567bb3ba0fd2abe1943aa810eb4",
-        "axiomasoft-chatom-full-1.0.0-rc.1.zip": "8cf9b827c74c5d2ca5c984db6811718fee03357d4717703a45cbeb7557a61bb8",
-        "axiomasoft-chatom-poll-1.0.0-rc.1.zip": "ac140f7ac70307ab91706243a75f10e1856311491a67dcf5bb03ff8bf3a5f507",
-        "axiomasoft-chatom-presence-1.0.0-rc.1.zip": "cda9f29259b5683f9f55fc69047c139689108e6a6ea61ac393ca5f3d7cad233d",
-        "axiomasoft-chatom-search-1.0.0-rc.1.zip": "92b27411bad9e7f2be7c3f8f4e651d9576abf8183c5b763c172fe40155e48f12",
-        "axiomasoft-chatom-voice-1.0.0-rc.1.zip": "56091a88e46df02c10e55d576a8218d120c6ea9692739364c9107aa15dbd15f3",
-        "axiomasoft-chatom-webhooks-1.0.0-rc.1.zip": "593b5ddce7bcc8764d70709b2b77917a0dec0ef298a0970cefba09dfa6cd7cc6"
+        "axiomasoft-chatom-1.0.0.zip": "b125129b9db752686320a25e680ed3a90b76bc0127c7bfab37c6aefd21ad7158"
     },
     "source_sha256": {
-        "axiomasoft/chatom": "827ffe0ca6eb74dfeb4e5e234861b1d1004866318832d38b19138d175dcf9772"
+        "axiomasoft/chatom": "96b0b660f4158ec37d8757854371121675043a6e6cb1ca305edd0713115e0ba3"
     },
     "command": "scripts/test-consumer-install.sh",
+    "evidence": {
+        "archive_check": "archive-check: ok files=1232 owners=attachments,core,forum,poll,voice-message,webhooks",
+        "runtime": {
+            "runtime": "host",
+            "php": "8.4.26",
+            "php_modules": [
+                "bcmath",
+                "calendar",
+                "core",
+                "ctype",
+                "curl",
+                "date",
+                "dom",
+                "exif",
+                "ffi",
+                "fileinfo",
+                "filter",
+                "ftp",
+                "gd",
+                "gettext",
+                "gmp",
+                "hash",
+                "iconv",
+                "igbinary",
+                "intl",
+                "json",
+                "libxml",
+                "mbstring",
+                "mysqli",
+                "mysqlnd",
+                "openssl",
+                "pcntl",
+                "pcov",
+                "pcre",
+                "pdo",
+                "pdo_mysql",
+                "pdo_pgsql",
+                "pdo_sqlite",
+                "pgsql",
+                "phar",
+                "posix",
+                "random",
+                "readline",
+                "redis",
+                "reflection",
+                "session",
+                "shmop",
+                "simplexml",
+                "sockets",
+                "sodium",
+                "spl",
+                "sqlite3",
+                "standard",
+                "sysvmsg",
+                "sysvsem",
+                "sysvshm",
+                "tokenizer",
+                "xml",
+                "xmlreader",
+                "xmlwriter",
+                "xsl",
+                "zend opcache",
+                "zip",
+                "zlib",
+                "zend opcache"
+            ],
+            "optional_dependencies": {
+                "ext-curl": [],
+                "ext-fileinfo": [
+                    "league/flysystem-local",
+                    "league/mime-type-detection"
+                ],
+                "ext-redis": [],
+                "symfony/process": [
+                    "laravel/framework"
+                ],
+                "predis/predis": []
+            },
+            "no_dev": true,
+            "classmap_authoritative": true
+        },
+        "smoke": [
+            "smoke: ok providers=6 routes=24",
+            "chatom-settings=21",
+            "core: send=ok history=ok read=ok",
+            "core: relay=ok",
+            "doctor: errors=0"
+        ]
+    },
     "resolved": {
-        "laravel/framework": "versions : * v13.35.0",
-        "axiomasoft/chatom": "versions : * 1.0.0-rc.1"
+        "laravel/framework": "versions : * v13.37.0",
+        "axiomasoft/chatom": "versions : * 1.0.0"
     }
 }

@@ -26,5 +26,23 @@ test('the packed TypeScript and forum receipt is green', function (): void {
         ->and($receipt['report']['ux04']['vote'])->toBeTrue()
         ->and($receipt['report']['ux04']['accepted_answer'])->toBeTrue()
         ->and($receipt['report']['ux04']['moderation'])->toBeTrue()
-        ->and($receipt['report']['ux04']['server_evidence'])->toBe('packages/forum/tests/Feature');
+        ->and($receipt['report']['ux04']['server_evidence'])->toBe('packages/core/modules/forum/tests/Feature');
+});
+
+test('every packed subpath consumer type-checks and keeps its bundle graph', function (): void {
+    $root = dirname(__DIR__, 3);
+    $receipt = json_decode((string) file_get_contents($root.'/tests/Consumers/TypeScript/receipts/typescript-forum-npm-pack.json'), true, 512, JSON_THROW_ON_ERROR);
+    $consumers = array_map(static fn (string $file): string => basename($file, '.ts'), glob($root.'/tests/Consumers/TypeScript/fixtures/packed/src/*.ts') ?: []);
+
+    expect($consumers)->toContain('headless', 'vue', 'react', 'widget', 'forum', 'forum-vue', 'attachments', 'poll-vue', 'poll-react', 'voice-message-vue', 'voice-message-react')
+        ->and(array_keys($receipt['subpaths'] ?? []))->toEqualCanonicalizing($consumers);
+
+    foreach ($receipt['subpaths'] as $consumer => $graph) {
+        expect($graph['ok'])->toBeTrue("{$consumer}: ".implode(', ', $graph['violations'] ?? []));
+    }
+
+    // Headless entries reach no UI framework, transport or module code.
+    foreach (['headless', 'forum', 'attachments'] as $headless) {
+        expect($receipt['subpaths'][$headless]['libs'])->toBe([]);
+    }
 });

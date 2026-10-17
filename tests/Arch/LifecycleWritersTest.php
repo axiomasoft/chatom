@@ -14,18 +14,18 @@ use PhpParser\ParserFactory;
  */
 const LIFECYCLE_WRITERS = [
     // schema/projection repair — the projection owner rebuilds its own rows
-    'forum/src/Internal/Repair/ForumRankRebuilder.php',
-    'poll/src/Internal/Repair/PollTallyRebuilder.php',
+    'core/modules/forum/src/Internal/Repair/ForumRankRebuilder.php',
+    'core/modules/poll/src/Internal/Repair/PollTallyRebuilder.php',
     // Persist-stage extension writers inside the operation transaction
     'core/src/Documents/Internal/Services/ExtensionChildWriter.php',
-    'poll/src/Internal/Handlers/PollHandler.php',
+    'core/modules/poll/src/Internal/Handlers/PollHandler.php',
     // upload staging and cleanup (attachments)
-    'attachments/src/Internal/Services/AttachmentService.php',
-    'attachments/src/Internal/Console/SweepAttachmentsCommand.php',
+    'core/modules/attachments/src/Internal/Services/AttachmentService.php',
+    'core/modules/attachments/src/Internal/Console/SweepAttachmentsCommand.php',
     // endpoint provisioning and rotation, delivery lease/ack (webhooks)
-    'webhooks/src/Internal/Services/EndpointAudience.php',
-    'webhooks/src/Internal/Services/EncryptedColumnSecretStore.php',
-    'webhooks/src/Internal/Jobs/DeliverWebhook.php',
+    'core/modules/webhooks/src/Internal/Services/EndpointAudience.php',
+    'core/modules/webhooks/src/Internal/Services/EncryptedColumnSecretStore.php',
+    'core/modules/webhooks/src/Internal/Jobs/DeliverWebhook.php',
 ];
 
 const LIFECYCLE_SAVE_METHODS = ['save', 'saveQuietly', 'saveOrFail', 'push'];
@@ -55,7 +55,7 @@ function lifecycleProductionSaves(): array
     $packages = dirname(__DIR__, 2).'/packages';
     $found = [];
 
-    foreach (glob($packages.'/*/src') ?: [] as $root) {
+    foreach ([...glob($packages.'/*/src') ?: [], ...glob($packages.'/core/modules/*/src') ?: []] as $root) {
         if (str_ends_with(dirname($root), '/testkit')) {
             continue;
         }
@@ -108,7 +108,7 @@ it('lists no writer that stopped writing', function (): void {
 it('reports a save outside the registry and accepts a registered writer and a persistence adapter', function (): void {
     $saves = [
         'webhooks/src/Http/Controllers/EndpointController.php' => [12],
-        'webhooks/src/Internal/Services/EndpointAudience.php' => [40],
+        'core/modules/webhooks/src/Internal/Services/EndpointAudience.php' => [40],
         'core/src/Messages/Internal/Persistence/EloquentMessageRepository.php' => [70],
         'core/src/Messages/Internal/Pipeline/Stages/PersistNew.php' => [9],
     ];

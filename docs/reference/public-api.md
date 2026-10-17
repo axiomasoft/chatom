@@ -778,6 +778,16 @@ final class
 
 Extends `Illuminate\Support\Facades\Facade`.
 
+### `Chatom\Http\Enums\EndpointGroup` <Badge text="since 1.0" />
+
+enum
+
+Enum cases:
+
+- `Presence = 'presence'`
+- `Typing = 'typing'`
+- `Search = 'search'`
+
 ### `Chatom\Members\Contracts\Members` <Badge text="since 1.0" />
 
 interface
@@ -3388,7 +3398,7 @@ Extends `Illuminate\Support\ServiceProvider`.
 
 Constants:
 
-- `const CONFIG_SECTIONS = ['Chatom\Configuration\Internal\Sections\UnsafeSection', 'Chatom\Configuration\Internal\Sections\RouteSection', 'Chatom\Configuration\Internal\Sections\ActorsSection', 'Chatom\Configuration\Internal\Sections\StorageSection', 'Chatom\Configuration\Internal\Sections\IdsSection', 'Chatom\Configuration\Internal\Sections\DriversSection', 'Chatom\Configuration\Internal\Sections\PresenceSection', 'Chatom\Configuration\Internal\Sections\WireSection', 'Chatom\Configuration\Internal\Sections\PaginationSection', 'Chatom\Configuration\Internal\Sections\ExtraDataSection', 'Chatom\Configuration\Internal\Sections\MigrationsSection', 'Chatom\Configuration\Internal\Sections\SpacesSection', 'Chatom\Configuration\Internal\Sections\MessagesSection', 'Chatom\Configuration\Internal\Sections\ContentFiltersSection', 'Chatom\Configuration\Internal\Sections\ChannelTypesSection', 'Chatom\Configuration\Internal\Sections\OperationsSection', 'Chatom\Configuration\Internal\Sections\PluginsSection', 'Chatom\Configuration\Internal\Sections\ModulesSection', 'Chatom\Configuration\Internal\Sections\TenancySection', 'Chatom\Configuration\Internal\Sections\HttpSection']`
+- `const CONFIG_SECTIONS = ['Chatom\Configuration\Internal\Sections\UnsafeSection', 'Chatom\Configuration\Internal\Sections\RouteSection', 'Chatom\Configuration\Internal\Sections\ActorsSection', 'Chatom\Configuration\Internal\Sections\StorageSection', 'Chatom\Configuration\Internal\Sections\IdsSection', 'Chatom\Configuration\Internal\Sections\DriversSection', 'Chatom\Configuration\Internal\Sections\PresenceSection', 'Chatom\Broadcasting\Internal\Sections\BroadcastingSection', 'Chatom\Configuration\Internal\Sections\WireSection', 'Chatom\Configuration\Internal\Sections\PaginationSection', 'Chatom\Configuration\Internal\Sections\ExtraDataSection', 'Chatom\Configuration\Internal\Sections\MigrationsSection', 'Chatom\Configuration\Internal\Sections\SpacesSection', 'Chatom\Configuration\Internal\Sections\MessagesSection', 'Chatom\Configuration\Internal\Sections\ContentFiltersSection', 'Chatom\Configuration\Internal\Sections\ChannelTypesSection', 'Chatom\Configuration\Internal\Sections\OperationsSection', 'Chatom\Configuration\Internal\Sections\PluginsSection', 'Chatom\Configuration\Internal\Sections\ModulesSection', 'Chatom\Configuration\Internal\Sections\TenancySection', 'Chatom\Configuration\Internal\Sections\HttpSection']`
 
 Methods:
 
@@ -3503,12 +3513,13 @@ final readonly class
 
 Properties:
 
+- `readonly array $endpoints`
 - `readonly array $middleware`
 - `readonly string $prefix`
 
 Methods:
 
-- `__construct(string $prefix, array $middleware)`
+- `__construct(string $prefix, array $middleware, array $endpoints = [])`
 
 ### `Chatom\Configuration\Data\StorageSettings` <Badge text="since 1.0" />
 
@@ -4667,7 +4678,7 @@ Methods:
 - `recoveryFail(string $outcome): void`
 - `sendOutcome(string $operation, string $outcome): void`
 
-## axiomasoft/chatom-attachments — Application API
+## axiomasoft/chatom (attachments module) — Application API
 
 ### `Chatom\Attachments\Enums\AttachmentsErrorCode` <Badge text="since 1.0" />
 
@@ -4708,7 +4719,7 @@ Methods:
 
 - `static forSpace(string $space): \self`
 
-## axiomasoft/chatom-attachments — Extension SPI (implement)
+## axiomasoft/chatom (attachments module) — Extension SPI (implement)
 
 ### `Chatom\Attachments\Models\Attachment` <Badge text="since 1.0" />
 
@@ -4745,7 +4756,7 @@ Methods:
 - `static query(): \Illuminate\Database\Eloquent\Builder`
 - `protected usesGeneratedStringKey(): bool`
 
-## axiomasoft/chatom-attachments — Extension SPI (call)
+## axiomasoft/chatom (attachments module) — Extension SPI (call)
 
 ### `Chatom\Attachments\AttachmentsPlugin` <Badge text="since 1.0" />
 
@@ -4833,41 +4844,7 @@ Methods:
 
 - `static forSend(\Chatom\Attachments\Data\AttachmentData $data, \Chatom\Actors\Contracts\Actor $sender, \Chatom\Channels\Models\Channel $channel, ?string $space = null): \Chatom\Attachments\Data\AttachmentData`
 
-## axiomasoft/chatom-broadcasting — Extension SPI (call)
-
-### `Chatom\Broadcasting\BroadcastingPlugin` <Badge text="since 1.0" />
-
-final class
-
-Implements `Chatom\Plugins\Contracts\Plugin`.
-
-Constants:
-
-- `const CONFIG_SECTIONS = ['Chatom\Broadcasting\Internal\Sections\BroadcastingSection']`
-- `const ID = 'chatom.broadcasting'`
-
-Methods:
-
-- `manifest(): \Chatom\Plugins\PluginManifest`
-- `register(\Chatom\Plugins\PluginRegistrar $registrar): void`
-- `static stages(): array`
-
-### `Chatom\Broadcasting\BroadcastingServiceProvider` <Badge text="since 1.0" />
-
-final class
-
-Extends `Illuminate\Support\ServiceProvider`.
-
-Constants:
-
-- `const CONFIG_SECTIONS = ['Chatom\Broadcasting\Internal\Sections\BroadcastingSection']`
-
-Methods:
-
-- `boot(): void`
-- `register(): void`
-
-## axiomasoft/chatom-forum — Application API
+## axiomasoft/chatom (forum module) — Application API
 
 ### `Chatom\Forum\Enums\ForumErrorCode` <Badge text="since 1.0" />
 
@@ -4893,7 +4870,7 @@ Methods:
 
 - `static sharedCompanionTable(string $spaceId, string $otherId, string $table): \self`
 
-## axiomasoft/chatom-forum — Extension SPI (implement)
+## axiomasoft/chatom (forum module) — Extension SPI (implement)
 
 ### `Chatom\Forum\ForumSpaceProvider` <Badge text="since 1.0" />
 
@@ -4906,7 +4883,7 @@ Methods:
 - `space(\Chatom\Spaces\Space $space): \Chatom\Spaces\Space`
 - `validate(array $spaces): void`
 
-## axiomasoft/chatom-forum — Extension SPI (call)
+## axiomasoft/chatom (forum module) — Extension SPI (call)
 
 ### `Chatom\Forum\Enums\ForumProjection` <Badge text="since 1.0" />
 
@@ -4977,7 +4954,7 @@ Enum cases:
 - `AcceptAnswer = 'accept_answer'`
 - `ManageTags = 'manage_tags'`
 
-## axiomasoft/chatom-poll — Application API
+## axiomasoft/chatom (poll module) — Application API
 
 ### `Chatom\Poll\Data\PollOption` <Badge text="since 1.0" />
 
@@ -4994,7 +4971,7 @@ Methods:
 - `static fromArray(array $data): \self`
 - `toArray(): array`
 
-## axiomasoft/chatom-poll — Extension SPI (implement)
+## axiomasoft/chatom (poll module) — Extension SPI (implement)
 
 ### `Chatom\Poll\Data\PollData` <Badge text="since 1.0" />
 
@@ -5023,7 +5000,7 @@ Methods:
 - `rules(): array`
 - `toArray(): array`
 
-## axiomasoft/chatom-poll — Extension SPI (call)
+## axiomasoft/chatom (poll module) — Extension SPI (call)
 
 ### `Chatom\Poll\Enums\PollProjection` <Badge text="since 1.0" />
 
@@ -5065,9 +5042,72 @@ Methods:
 - `boot(): void`
 - `register(): void`
 
-## axiomasoft/chatom-presence — Extension SPI (call)
+## axiomasoft/chatom (voice-message module) — Application API
 
-### `Chatom\Presence\PresencePlugin` <Badge text="since 1.0" />
+### `Chatom\VoiceMessage\Enums\VoiceMessageErrorCode` <Badge text="since 1.0" />
+
+enum
+
+Methods:
+
+- `category(): \Chatom\Errors\Enums\ErrorCategory`
+
+Enum cases:
+
+- `ProbeUnavailable = 'voice_message.probe_unavailable'`
+
+### `Chatom\VoiceMessage\Exceptions\MediaProbeUnavailableException` <Badge text="since 1.0" />
+
+final class
+
+Extends `Chatom\Errors\Exceptions\ChatomException`.
+
+Implements `Stringable`, `Throwable`.
+
+Methods:
+
+- `static binaryMissing(): \self`
+- `static inputRejected(string $code): \self`
+- `static probeFailed(string $reason): \self`
+
+## axiomasoft/chatom (voice-message module) — Extension SPI (implement)
+
+### `Chatom\VoiceMessage\Data\VoiceMessageData` <Badge text="since 1.0" />
+
+readonly class
+
+Implements `Chatom\Documents\Contracts\MessageNodePayload`.
+
+Properties:
+
+- `readonly int $attachmentIndex`
+
+Methods:
+
+- `__construct(int $attachmentIndex)`
+- `static fromArray(array $data): \self`
+- `rules(): array`
+- `toArray(): array`
+
+### `Chatom\VoiceMessage\Testing\FakeMediaProbe` <Badge text="since 1.0" />
+
+class
+
+Implements `Chatom\Storage\Contracts\MediaProbe`.
+
+Constants:
+
+- `const DURATION_MS = 18342`
+- `const WAVEFORM_PEAKS = [3, 12, 27, 41, 58, 66, 72, 80, 88, 95, 91, 84, 77, 69, 60, 52, 44, 38, 31, 25, 20, 16, 22, 29, 37, 46, 55, 63, 71, 79, 86, 93, 97, 90, 82, 74, 65, 57, 49, 42, 35, 28, 23, 18, 14, 10, 17, 24, 33, 43, 53, 62, 70, 78, 85, 92, 96, 89, 81, 73, 64, 50, 30, 8]`
+- `const WAVEFORM_VERSION = 1`
+
+Methods:
+
+- `probe(\Illuminate\Http\UploadedFile $file, \Chatom\Storage\Enums\MediaKind $kind, \Chatom\Storage\Data\MediaProbeResult $current): \Chatom\Storage\Data\MediaProbeResult`
+
+## axiomasoft/chatom (voice-message module) — Extension SPI (call)
+
+### `Chatom\VoiceMessage\VoiceMessagePlugin` <Badge text="since 1.0" />
 
 final class
 
@@ -5075,26 +5115,179 @@ Implements `Chatom\Plugins\Contracts\Plugin`.
 
 Constants:
 
-- `const ID = 'chatom.presence'`
+- `const CONFIG_SECTIONS = ['Chatom\VoiceMessage\Internal\Sections\VoiceProbeSection', 'Chatom\VoiceMessage\Internal\Sections\VoiceWaveformSection']`
+- `const ID = 'chatom.voice-message'`
 
 Methods:
 
 - `manifest(): \Chatom\Plugins\PluginManifest`
 - `register(\Chatom\Plugins\PluginRegistrar $registrar): void`
 
-### `Chatom\Presence\PresenceServiceProvider` <Badge text="since 1.0" />
+### `Chatom\VoiceMessage\VoiceMessageServiceProvider` <Badge text="since 1.0" />
 
 final class
 
 Extends `Illuminate\Support\ServiceProvider`.
 
+Constants:
+
+- `const CONFIG_SECTIONS = ['Chatom\VoiceMessage\Internal\Sections\VoiceProbeSection', 'Chatom\VoiceMessage\Internal\Sections\VoiceWaveformSection']`
+- `const SLUG = 'chatom.voice-message'`
+
 Methods:
 
+- `boot(): void`
 - `register(): void`
 
-## axiomasoft/chatom-search — Extension SPI (call)
+## axiomasoft/chatom (webhooks module) — Application API
 
-### `Chatom\Search\SearchPlugin` <Badge text="since 1.0" />
+### `Chatom\Webhooks\Contracts\WebhookEndpoints` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `disable(\Chatom\Webhooks\Data\WebhookEndpointId $id, ?\Chatom\Spaces\Data\SpaceId $space = null): \Chatom\Webhooks\Data\WebhookEndpointView`
+- `find(\Chatom\Webhooks\Data\WebhookEndpointId $id, ?\Chatom\Spaces\Data\SpaceId $space = null): ?\Chatom\Webhooks\Data\WebhookEndpointView`
+- `register(\Chatom\Webhooks\Data\RegisterWebhookEndpoint $command): \Chatom\Webhooks\Data\IssuedWebhookSecret`
+- `revoke(\Chatom\Webhooks\Data\WebhookEndpointId $id, ?\Chatom\Spaces\Data\SpaceId $space = null): \Chatom\Webhooks\Data\WebhookEndpointView`
+- `rotateSecret(\Chatom\Webhooks\Data\WebhookEndpointId $id, ?\Chatom\Spaces\Data\SpaceId $space = null, ?\Chatom\Webhooks\Data\Secret $secret = null): \Chatom\Webhooks\Data\IssuedWebhookSecret`
+
+### `Chatom\Webhooks\Data\IssuedWebhookSecret` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly \Chatom\Webhooks\Data\WebhookEndpointView $endpoint`
+- `readonly \Chatom\Webhooks\Data\Secret $secret`
+
+Methods:
+
+- `__construct(\Chatom\Webhooks\Data\WebhookEndpointView $endpoint, \Chatom\Webhooks\Data\Secret $secret)`
+
+### `Chatom\Webhooks\Data\RegisterWebhookEndpoint` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly ?array $dataAllowlist`
+- `readonly array $events`
+- `readonly ?\Chatom\Webhooks\Data\Secret $secret`
+- `readonly ?\Chatom\Spaces\Data\SpaceId $space`
+- `readonly string $url`
+
+Methods:
+
+- `__construct(string $url, array $events, ?\Chatom\Spaces\Data\SpaceId $space = null, ?\Chatom\Webhooks\Data\Secret $secret = null, ?array $dataAllowlist = null)`
+
+### `Chatom\Webhooks\Data\Secret` <Badge text="since 1.0" />
+
+final readonly class
+
+Implements `JsonSerializable`, `Stringable`.
+
+Methods:
+
+- `__debugInfo(): array`
+- `__serialize(): array`
+- `static __set_state(array $properties): \self`
+- `__toString(): string`
+- `__unserialize(array $data): void`
+- `equals(\self $other): bool`
+- `static fromString(string $value, int $version): \self`
+- `jsonSerialize(): string`
+- `reveal(): string`
+- `version(): int`
+
+### `Chatom\Webhooks\Data\WebhookEndpointId` <Badge text="since 1.0" />
+
+final readonly class
+
+Implements `Stringable`.
+
+Properties:
+
+- `readonly string $value`
+
+Methods:
+
+- `__toString(): string`
+- `equals(\self $other): bool`
+- `static from(string $value): \self`
+
+### `Chatom\Webhooks\Data\WebhookEndpointView` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly bool $active`
+- `readonly ?array $dataAllowlist`
+- `readonly array $events`
+- `readonly \Chatom\Webhooks\Data\WebhookEndpointId $id`
+- `readonly int $revision`
+- `readonly ?\DateTimeImmutable $revokedAt`
+- `readonly int $secretVersion`
+- `readonly \Chatom\Spaces\Data\SpaceId $space`
+- `readonly string $url`
+
+Methods:
+
+- `__construct(\Chatom\Webhooks\Data\WebhookEndpointId $id, \Chatom\Spaces\Data\SpaceId $space, string $url, array $events, ?array $dataAllowlist, bool $active, ?\DateTimeImmutable $revokedAt, int $secretVersion, int $revision)`
+
+### `Chatom\Webhooks\Enums\WebhookEvent` <Badge text="since 1.0" />
+
+enum
+
+Enum cases:
+
+- `MessageCreated = 'message.created'`
+- `MessageUpdated = 'message.updated'`
+- `MessageDeleted = 'message.deleted'`
+- `ChannelCreated = 'channel.created'`
+- `ChannelUpdated = 'channel.updated'`
+- `MemberAdded = 'member.added'`
+- `MemberRemoved = 'member.removed'`
+- `ReactionAdded = 'reaction.added'`
+- `ReactionRemoved = 'reaction.removed'`
+- `MessageRead = 'message.read'`
+- `MessagePinned = 'message.pinned'`
+- `MessageUnpinned = 'message.unpinned'`
+- `ChannelArchived = 'channel.archived'`
+- `MemberRoleChanged = 'member.role_changed'`
+- `ExtensionUpdated = 'extension.updated'`
+- `MessageHidden = 'message.hidden'`
+- `MessageRestored = 'message.restored'`
+
+### `Chatom\Webhooks\Exceptions\UnknownWebhookEndpointException` <Badge text="since 1.0" />
+
+final class
+
+Extends `RuntimeException`.
+
+Implements `Stringable`, `Throwable`.
+
+Methods:
+
+- `__construct()`
+
+## axiomasoft/chatom (webhooks module) — Extension SPI (implement)
+
+### `Chatom\Webhooks\Contracts\WebhookSecretStore` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `current(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Webhooks\Data\WebhookEndpointId $endpoint): \Chatom\Webhooks\Data\Secret`
+- `previous(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Webhooks\Data\WebhookEndpointId $endpoint, \DateTimeImmutable $at): ?\Chatom\Webhooks\Data\Secret`
+- `rotate(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Webhooks\Data\WebhookEndpointId $endpoint, \Chatom\Webhooks\Data\Secret $next, \DateTimeImmutable $graceUntil): int`
+
+## axiomasoft/chatom (webhooks module) — Extension SPI (call)
+
+### `Chatom\Webhooks\WebhooksPlugin` <Badge text="since 1.0" />
 
 final class
 
@@ -5102,21 +5295,27 @@ Implements `Chatom\Plugins\Contracts\Plugin`.
 
 Constants:
 
-- `const ID = 'chatom.search'`
+- `const CONFIG_SECTIONS = ['Chatom\Webhooks\Internal\Sections\WebhooksSection', 'Chatom\Webhooks\Internal\Sections\WebhookStorageSection', 'Chatom\Webhooks\Internal\Sections\EgressProfilesSection']`
+- `const ID = 'chatom.webhooks'`
 
 Methods:
 
 - `manifest(): \Chatom\Plugins\PluginManifest`
 - `register(\Chatom\Plugins\PluginRegistrar $registrar): void`
 
-### `Chatom\Search\SearchServiceProvider` <Badge text="since 1.0" />
+### `Chatom\Webhooks\WebhooksServiceProvider` <Badge text="since 1.0" />
 
 final class
 
 Extends `Illuminate\Support\ServiceProvider`.
 
+Constants:
+
+- `const CONFIG_SECTIONS = ['Chatom\Webhooks\Internal\Sections\WebhooksSection', 'Chatom\Webhooks\Internal\Sections\WebhookStorageSection', 'Chatom\Webhooks\Internal\Sections\EgressProfilesSection']`
+
 Methods:
 
+- `boot(): void`
 - `register(): void`
 
 ## axiomasoft/chatom-testkit — Extension SPI (implement)
@@ -5305,8 +5504,8 @@ Methods:
 - `protected defineDatabaseMigrations(): void`
 - `protected defineEnvironment($app): void`
 - `protected getPackageProviders($app): array`
-- `protected resolveApplicationConfiguration($app): void`
 - `static supportFile(string $file): string`
+- `protected tearDownInteractsWithMigrations(): void`
 
 ### `Chatom\Testkit\PipelineTesting` <Badge text="since 1.0" />
 
@@ -5350,279 +5549,3 @@ Methods:
 - `migrate(\Chatom\Spaces\Space $space): void`
 - `rollback(\Chatom\Spaces\Space $space): void`
 - `table(\Chatom\Spaces\Space $space, string $entity): void`
-
-## axiomasoft/chatom-voice-message — Application API
-
-### `Chatom\VoiceMessage\Enums\VoiceMessageErrorCode` <Badge text="since 1.0" />
-
-enum
-
-Methods:
-
-- `category(): \Chatom\Errors\Enums\ErrorCategory`
-
-Enum cases:
-
-- `ProbeUnavailable = 'voice_message.probe_unavailable'`
-
-### `Chatom\VoiceMessage\Exceptions\MediaProbeUnavailableException` <Badge text="since 1.0" />
-
-final class
-
-Extends `Chatom\Errors\Exceptions\ChatomException`.
-
-Implements `Stringable`, `Throwable`.
-
-Methods:
-
-- `static binaryMissing(): \self`
-- `static inputRejected(string $code): \self`
-- `static probeFailed(string $reason): \self`
-
-## axiomasoft/chatom-voice-message — Extension SPI (implement)
-
-### `Chatom\VoiceMessage\Data\VoiceMessageData` <Badge text="since 1.0" />
-
-readonly class
-
-Implements `Chatom\Documents\Contracts\MessageNodePayload`.
-
-Properties:
-
-- `readonly int $attachmentIndex`
-
-Methods:
-
-- `__construct(int $attachmentIndex)`
-- `static fromArray(array $data): \self`
-- `rules(): array`
-- `toArray(): array`
-
-### `Chatom\VoiceMessage\Testing\FakeMediaProbe` <Badge text="since 1.0" />
-
-class
-
-Implements `Chatom\Storage\Contracts\MediaProbe`.
-
-Constants:
-
-- `const DURATION_MS = 18342`
-- `const WAVEFORM_PEAKS = [3, 12, 27, 41, 58, 66, 72, 80, 88, 95, 91, 84, 77, 69, 60, 52, 44, 38, 31, 25, 20, 16, 22, 29, 37, 46, 55, 63, 71, 79, 86, 93, 97, 90, 82, 74, 65, 57, 49, 42, 35, 28, 23, 18, 14, 10, 17, 24, 33, 43, 53, 62, 70, 78, 85, 92, 96, 89, 81, 73, 64, 50, 30, 8]`
-- `const WAVEFORM_VERSION = 1`
-
-Methods:
-
-- `probe(\Illuminate\Http\UploadedFile $file, \Chatom\Storage\Enums\MediaKind $kind, \Chatom\Storage\Data\MediaProbeResult $current): \Chatom\Storage\Data\MediaProbeResult`
-
-## axiomasoft/chatom-voice-message — Extension SPI (call)
-
-### `Chatom\VoiceMessage\VoiceMessagePlugin` <Badge text="since 1.0" />
-
-final class
-
-Implements `Chatom\Plugins\Contracts\Plugin`.
-
-Constants:
-
-- `const CONFIG_SECTIONS = ['Chatom\VoiceMessage\Internal\Sections\VoiceProbeSection', 'Chatom\VoiceMessage\Internal\Sections\VoiceWaveformSection']`
-- `const ID = 'chatom.voice-message'`
-
-Methods:
-
-- `manifest(): \Chatom\Plugins\PluginManifest`
-- `register(\Chatom\Plugins\PluginRegistrar $registrar): void`
-
-### `Chatom\VoiceMessage\VoiceMessageServiceProvider` <Badge text="since 1.0" />
-
-final class
-
-Extends `Illuminate\Support\ServiceProvider`.
-
-Constants:
-
-- `const CONFIG_SECTIONS = ['Chatom\VoiceMessage\Internal\Sections\VoiceProbeSection', 'Chatom\VoiceMessage\Internal\Sections\VoiceWaveformSection']`
-- `const SLUG = 'chatom.voice-message'`
-
-Methods:
-
-- `boot(): void`
-- `register(): void`
-
-## axiomasoft/chatom-webhooks — Application API
-
-### `Chatom\Webhooks\Contracts\WebhookEndpoints` <Badge text="since 1.0" />
-
-interface
-
-Methods:
-
-- `disable(\Chatom\Webhooks\Data\WebhookEndpointId $id, ?\Chatom\Spaces\Data\SpaceId $space = null): \Chatom\Webhooks\Data\WebhookEndpointView`
-- `find(\Chatom\Webhooks\Data\WebhookEndpointId $id, ?\Chatom\Spaces\Data\SpaceId $space = null): ?\Chatom\Webhooks\Data\WebhookEndpointView`
-- `register(\Chatom\Webhooks\Data\RegisterWebhookEndpoint $command): \Chatom\Webhooks\Data\IssuedWebhookSecret`
-- `revoke(\Chatom\Webhooks\Data\WebhookEndpointId $id, ?\Chatom\Spaces\Data\SpaceId $space = null): \Chatom\Webhooks\Data\WebhookEndpointView`
-- `rotateSecret(\Chatom\Webhooks\Data\WebhookEndpointId $id, ?\Chatom\Spaces\Data\SpaceId $space = null, ?\Chatom\Webhooks\Data\Secret $secret = null): \Chatom\Webhooks\Data\IssuedWebhookSecret`
-
-### `Chatom\Webhooks\Data\IssuedWebhookSecret` <Badge text="since 1.0" />
-
-final readonly class
-
-Properties:
-
-- `readonly \Chatom\Webhooks\Data\WebhookEndpointView $endpoint`
-- `readonly \Chatom\Webhooks\Data\Secret $secret`
-
-Methods:
-
-- `__construct(\Chatom\Webhooks\Data\WebhookEndpointView $endpoint, \Chatom\Webhooks\Data\Secret $secret)`
-
-### `Chatom\Webhooks\Data\RegisterWebhookEndpoint` <Badge text="since 1.0" />
-
-final readonly class
-
-Properties:
-
-- `readonly ?array $dataAllowlist`
-- `readonly array $events`
-- `readonly ?\Chatom\Webhooks\Data\Secret $secret`
-- `readonly ?\Chatom\Spaces\Data\SpaceId $space`
-- `readonly string $url`
-
-Methods:
-
-- `__construct(string $url, array $events, ?\Chatom\Spaces\Data\SpaceId $space = null, ?\Chatom\Webhooks\Data\Secret $secret = null, ?array $dataAllowlist = null)`
-
-### `Chatom\Webhooks\Data\Secret` <Badge text="since 1.0" />
-
-final readonly class
-
-Implements `JsonSerializable`, `Stringable`.
-
-Methods:
-
-- `__debugInfo(): array`
-- `__serialize(): array`
-- `static __set_state(array $properties): \self`
-- `__toString(): string`
-- `__unserialize(array $data): void`
-- `equals(\self $other): bool`
-- `static fromString(string $value, int $version): \self`
-- `jsonSerialize(): string`
-- `reveal(): string`
-- `version(): int`
-
-### `Chatom\Webhooks\Data\WebhookEndpointId` <Badge text="since 1.0" />
-
-final readonly class
-
-Implements `Stringable`.
-
-Properties:
-
-- `readonly string $value`
-
-Methods:
-
-- `__toString(): string`
-- `equals(\self $other): bool`
-- `static from(string $value): \self`
-
-### `Chatom\Webhooks\Data\WebhookEndpointView` <Badge text="since 1.0" />
-
-final readonly class
-
-Properties:
-
-- `readonly bool $active`
-- `readonly ?array $dataAllowlist`
-- `readonly array $events`
-- `readonly \Chatom\Webhooks\Data\WebhookEndpointId $id`
-- `readonly int $revision`
-- `readonly ?\DateTimeImmutable $revokedAt`
-- `readonly int $secretVersion`
-- `readonly \Chatom\Spaces\Data\SpaceId $space`
-- `readonly string $url`
-
-Methods:
-
-- `__construct(\Chatom\Webhooks\Data\WebhookEndpointId $id, \Chatom\Spaces\Data\SpaceId $space, string $url, array $events, ?array $dataAllowlist, bool $active, ?\DateTimeImmutable $revokedAt, int $secretVersion, int $revision)`
-
-### `Chatom\Webhooks\Enums\WebhookEvent` <Badge text="since 1.0" />
-
-enum
-
-Enum cases:
-
-- `MessageCreated = 'message.created'`
-- `MessageUpdated = 'message.updated'`
-- `MessageDeleted = 'message.deleted'`
-- `ChannelCreated = 'channel.created'`
-- `ChannelUpdated = 'channel.updated'`
-- `MemberAdded = 'member.added'`
-- `MemberRemoved = 'member.removed'`
-- `ReactionAdded = 'reaction.added'`
-- `ReactionRemoved = 'reaction.removed'`
-- `MessageRead = 'message.read'`
-- `MessagePinned = 'message.pinned'`
-- `MessageUnpinned = 'message.unpinned'`
-- `ChannelArchived = 'channel.archived'`
-- `MemberRoleChanged = 'member.role_changed'`
-- `ExtensionUpdated = 'extension.updated'`
-- `MessageHidden = 'message.hidden'`
-- `MessageRestored = 'message.restored'`
-
-### `Chatom\Webhooks\Exceptions\UnknownWebhookEndpointException` <Badge text="since 1.0" />
-
-final class
-
-Extends `RuntimeException`.
-
-Implements `Stringable`, `Throwable`.
-
-Methods:
-
-- `__construct()`
-
-## axiomasoft/chatom-webhooks — Extension SPI (implement)
-
-### `Chatom\Webhooks\Contracts\WebhookSecretStore` <Badge text="since 1.0" />
-
-interface
-
-Methods:
-
-- `current(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Webhooks\Data\WebhookEndpointId $endpoint): \Chatom\Webhooks\Data\Secret`
-- `previous(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Webhooks\Data\WebhookEndpointId $endpoint, \DateTimeImmutable $at): ?\Chatom\Webhooks\Data\Secret`
-- `rotate(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Webhooks\Data\WebhookEndpointId $endpoint, \Chatom\Webhooks\Data\Secret $next, \DateTimeImmutable $graceUntil): int`
-
-## axiomasoft/chatom-webhooks — Extension SPI (call)
-
-### `Chatom\Webhooks\WebhooksPlugin` <Badge text="since 1.0" />
-
-final class
-
-Implements `Chatom\Plugins\Contracts\Plugin`.
-
-Constants:
-
-- `const CONFIG_SECTIONS = ['Chatom\Webhooks\Internal\Sections\WebhooksSection', 'Chatom\Webhooks\Internal\Sections\WebhookStorageSection', 'Chatom\Webhooks\Internal\Sections\EgressProfilesSection']`
-- `const ID = 'chatom.webhooks'`
-
-Methods:
-
-- `manifest(): \Chatom\Plugins\PluginManifest`
-- `register(\Chatom\Plugins\PluginRegistrar $registrar): void`
-
-### `Chatom\Webhooks\WebhooksServiceProvider` <Badge text="since 1.0" />
-
-final class
-
-Extends `Illuminate\Support\ServiceProvider`.
-
-Constants:
-
-- `const CONFIG_SECTIONS = ['Chatom\Webhooks\Internal\Sections\WebhooksSection', 'Chatom\Webhooks\Internal\Sections\WebhookStorageSection', 'Chatom\Webhooks\Internal\Sections\EgressProfilesSection']`
-
-Methods:
-
-- `boot(): void`
-- `register(): void`

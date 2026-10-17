@@ -6,14 +6,19 @@ namespace Chatom\Configuration\Data;
 
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
+use Chatom\Http\Enums\EndpointGroup;
 
 /** Compiled route-group settings shared with companion route files. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class RouteSettings
 {
-    /** @param list<string> $middleware */
+    /**
+     * @param  list<string>  $middleware
+     * @param  list<EndpointGroup>  $endpoints  optional endpoint groups the host enables (`chatom.route.endpoints`)
+     */
     public function __construct(
         public string $prefix,
         public array $middleware,
+        public array $endpoints = [],
     ) {}
 }

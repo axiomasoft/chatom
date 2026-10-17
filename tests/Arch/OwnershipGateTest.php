@@ -21,8 +21,14 @@ test('ownership gate: live surfaces have strict ownership', function (): void {
     $before = Schema::getTableListing();
     $runtime = [];
 
-    foreach (['core', 'attachments', 'webhooks', 'broadcasting', 'poll', 'forum', 'voice-message', 'presence', 'search', 'push'] as $package) {
-        $path = $root.'/packages/'.$package.'/database/migrations';
+    $catalogue = $registry->catalogue();
+
+    // Core first: module steps reference the core tables of the space.
+    $databases = $catalogue->directories('database');
+    uksort($databases, static fn (string $a, string $b): int => [$a !== 'core', $a] <=> [$b !== 'core', $b]);
+
+    foreach ($databases as $unit => $directory) {
+        $path = $directory.'/migrations';
 
         if (! is_dir($path)) {
             continue;
@@ -33,7 +39,7 @@ test('ownership gate: live surfaces have strict ownership', function (): void {
             $table = preg_replace('/^main\./', '', $table);
 
             if ($table !== 'migrations') {
-                $runtime[] = ['kind' => 'tables', 'object' => $table, 'found_in' => $package];
+                $runtime[] = ['kind' => 'tables', 'object' => $table, 'found_in' => $catalogue->ownerOfUnit($unit)];
             }
         }
         $before = $now;
@@ -48,12 +54,13 @@ test('ownership gate: live surfaces have strict ownership', function (): void {
         }
         $class = explode('@', $controller)[0];
         $file = (new ReflectionClass($class))->getFileName();
+        $owner = is_string($file) ? $catalogue->ownerOfPath($file) : null;
 
-        if (! is_string($file) || ! preg_match('#^packages/([^/]+)/#', substr($file, strlen($root) + 1), $match)) {
+        if ($owner === null) {
             continue;
         }
         expect($name)->toBeString('Package routes must be named: '.$controller);
-        $runtime[] = ['kind' => 'routes', 'object' => $name, 'found_in' => $match[1]];
+        $runtime[] = ['kind' => 'routes', 'object' => $name, 'found_in' => $owner];
     }
     foreach (app(EventFamilyRegistry::class)->all() as $event) {
         $runtime[] = ['kind' => 'event-types', 'object' => $event->wireKey, 'found_in' => 'core'];
@@ -97,21 +104,32 @@ test('negative control: undeclared-command', function (): void {
     ]);
 });
 
-/** @param array<string, array<string, list<string>>> $declarations */
+/**
+ * A tree whose ownership catalogue declares the given owners; the poll owner gets `$source` as its only source file.
+ *
+ * @param  array<string, array<string, list<string>>>  $declarations  owner => registry kind => entries
+ */
 function ownershipMiniTree(array $declarations, string $source = ''): OwnershipRegistry
 {
     $root = sys_get_temp_dir().'/chatom-ownership-'.bin2hex(random_bytes(8));
 
     try {
-        foreach ($declarations as $package => $owns) {
-            $directory = $root.'/packages/'.$package;
-            mkdir($directory.'/src', 0777, true);
-            file_put_contents($directory.'/composer.json', json_encode(['extra' => ['chatom' => ['owns' => $owns]]], JSON_THROW_ON_ERROR));
+        $owners = [];
+        foreach ($declarations as $owner => $owns) {
+            $paths = [];
 
-            if ($package === 'poll' && $source !== '') {
-                file_put_contents($directory.'/src/Probe.php', "<?php\n".$source);
+            if ($owner === 'poll' && $source !== '') {
+                mkdir($root.'/packages/poll/src', 0777, true);
+                file_put_contents($root.'/packages/poll/src/Probe.php', "<?php\n".$source);
+                $paths[] = 'packages/poll/src';
             }
+            $owners[$owner] = ['paths' => $paths, ...$owns];
         }
+
+        if (! is_dir($root.'/packages/core')) {
+            mkdir($root.'/packages/core', 0777, true);
+        }
+        file_put_contents($root.'/packages/core/composer.json', json_encode(['extra' => ['chatom' => ['owners' => $owners]]], JSON_THROW_ON_ERROR));
 
         return OwnershipRegistry::fromRoot($root);
     } finally {
@@ -177,14 +195,14 @@ SOURCE);
 
 test('missing ownership declarations fail closed', function (): void {
     $root = sys_get_temp_dir().'/chatom-ownership-'.bin2hex(random_bytes(8));
-    mkdir($root.'/packages/poll', 0777, true);
-    file_put_contents($root.'/packages/poll/composer.json', '{}');
+    mkdir($root.'/packages/core', 0777, true);
+    file_put_contents($root.'/packages/core/composer.json', '{}');
 
     try {
-        expect(fn () => OwnershipRegistry::fromRoot($root))->toThrow(InvalidArgumentException::class, 'Missing extra.chatom.owns');
+        expect(fn () => OwnershipRegistry::fromRoot($root))->toThrow(InvalidArgumentException::class, 'Missing extra.chatom.owners');
     } finally {
-        unlink($root.'/packages/poll/composer.json');
-        rmdir($root.'/packages/poll');
+        unlink($root.'/packages/core/composer.json');
+        rmdir($root.'/packages/core');
         rmdir($root.'/packages');
         rmdir($root);
     }

@@ -1,0 +1,21 @@
+Own network ID: 08db5c0b47bc55a77276ddb696e7841ea8ad6a76d2426514cde7e5610efa37a6; own container IDs: 230f01efe960eaaf24b435019469d60c106c692f0c5c5d0352b70b3d405df124
+engine=pgsql workers=12 output=var/quality/test-db/pgsql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1792081295_859480_11883_test","actual_database":"chatom_1792081295_859480_11883_test","configured_user":"chatom","select1":true}
+
+  .......
+
+  Tests:    7 passed (52 assertions)
+  Duration: 1.36s
+  Random Order Seed: 1792081302
+
+[1A  Parallel: 12 processes
+
+engine=pgsql exit=0 seconds=2
+slowest test files (seconds, summed over their tests):
+     0.6  packages/core/modules/webhooks/tests/Feature/WebhookManagementCommandsTest.php::it registers an endpoint and prints the secret once
+     0.1  packages/core/modules/webhooks/tests/Feature/WebhookManagementCommandsTest.php::it pages the list with a limit and a cursor
+     0.1  packages/core/modules/webhooks/tests/Feature/WebhookManagementCommandsTest.php::it rotates the secret and keeps the previous one for the rotation window
+     0.1  packages/core/modules/webhooks/tests/Feature/WebhookManagementCommandsTest.php::it reports an endpoint of another space as not found
+     0.1  packages/core/modules/webhooks/tests/Feature/WebhookManagementCommandsTest.php::it disables an endpoint so that it is no longer active
+     0.1  packages/core/modules/webhooks/tests/Feature/WebhookManagementCommandsTest.php::it shows and lists endpoints without any secret
+     0.1  packages/core/modules/webhooks/tests/Feature/WebhookManagementCommandsTest.php::it rejects an invalid registration

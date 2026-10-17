@@ -1,14 +1,11 @@
 {
-    "$comment": "Fragment merged into disposable Laravel consumers by scripts/test-consumer-install.sh",
+    "$comment": "Profile of scripts/test-consumer-install.sh: the disposable Laravel consumer requires the packed axiomasoft/chatom archive no-dev and lists extra.chatom.modules in config/chatom.php (chatom.modules). The minimal runtime (G1): no module is listed, so none registers anything.",
     "require": {
-        "axiomasoft/chatom": "0.1.0"
+        "axiomasoft/chatom": "@release-version"
     },
-    "repositories": [
-        {
-            "type": "artifact",
-            "url": "../../../var/consumer-artifacts"
+    "extra": {
+        "chatom": {
+            "modules": []
         }
-    ],
-    "minimum-stability": "stable",
-    "prefer-stable": true
+    }
 }

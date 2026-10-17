@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve, relative, join } from "node:path";
 import ts from "typescript";
 
@@ -154,9 +154,16 @@ export function checkPublicTypes(root) {
     if (module) for (const symbol of checker.getExportsOfModule(module)) inspectSymbol(symbol, `${relative(root, path)}:${symbol.name}`);
   }
   if (errors.size) throw new Error([...errors].join("\n"));
-  const runtime = packages.flatMap((pkg) => files(join(pkg.directory, "js"))).filter((path) => /\.(?:ts|tsx|vue)$/.test(path) && !/\.d\.ts$|(?:\.test|\.spec)\./.test(path));
+  // A package's JS sources: its own `js` plus the `js` of every module it hosts.
+  const sourceRoots = (pkg) => [join(pkg.directory, "js"), ...moduleDirectories(pkg.directory).map((module) => join(module, "js"))].filter((path) => existsSync(path));
+  const runtime = packages.flatMap((pkg) => sourceRoots(pkg).flatMap(files)).filter((path) => /\.(?:ts|tsx|vue)$/.test(path) && !/\.d\.ts$|(?:\.test|\.spec)\./.test(path));
   checkRuntimeAssertions(runtime);
   return { packages: packages.map((pkg) => pkg.name), entrypoints: rootNames.length, declarations: declarations.size, runtimeFiles: runtime.length };
+}
+
+function moduleDirectories(directory) {
+  const modules = join(directory, "modules");
+  return existsSync(modules) ? readdirSync(modules, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => join(modules, entry.name)) : [];
 }
 
 function filesIncludingDist(directory) {

@@ -141,6 +141,6 @@ moderators cannot overwrite each other's change. A muted member's send fails wit
 fails with `ChannelArchivedException` (REST `409 channel_archived`) until `unarchive()`. Reading, read receipts and
 message deletion (moderation) still work.
 
-**Live updates.** Install `axiomasoft/chatom-full`, set `CHATOM_BROADCAST=echo` and run a queue worker: Laravel
+**Live updates.** Install `axiomasoft/chatom`, set `CHATOM_BROADCAST=echo` and run a queue worker: Laravel
 queues the broadcasts. Events arrive on `private-chatom.channel.{channelId}` as `chatom.message.created`,
 `chatom.member.added` and so on. See [Realtime and webhooks](/guides/realtime-and-webhooks).

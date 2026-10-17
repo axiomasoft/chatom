@@ -6,11 +6,11 @@
     "require": {
         "php": "^8.4",
         "axiomasoft/chatom": "self.version",
-        "orchestra/testbench": "^10.12|^11.3",
+        "orchestra/testbench": "^11.3",
         "pestphp/pest": "^5.0",
         "symfony/process": "^7.0|^8.0",
-        "opis/json-schema": "2.3.0",
-        "orchestra/testbench-core": "^10.12|^11.3",
+        "opis/json-schema": "^2.3.0",
+        "orchestra/testbench-core": "^11.3",
         "ext-pdo": "*",
         "ext-pcntl": "*",
         "phpunit/phpunit": "^13.0"
@@ -26,19 +26,30 @@
     },
     "extra": {
         "chatom": {
-            "owns": {
-                "namespaces": [
-                    "Chatom\\Testkit\\"
-                ],
-                "tables": [],
-                "config": [],
-                "publish-tags": [],
-                "commands": [],
-                "routes": [],
-                "event-types": [],
-                "npm": [
-                    "@axiomasoft/chatom-testkit"
-                ]
+            "owners": {
+                "testkit": {
+                    "namespaces": [
+                        "Chatom\\Testkit\\"
+                    ],
+                    "paths": [
+                        "packages/testkit/src",
+                        "packages/testkit/resources",
+                        "packages/testkit/docs",
+                        "packages/testkit/js",
+                        "packages/testkit/bin"
+                    ],
+                    "tables": [],
+                    "config": [],
+                    "publish-tags": [],
+                    "commands": [],
+                    "routes": [],
+                    "event-types": [],
+                    "npm-exports": [
+                        "@axiomasoft/chatom-testkit"
+                    ],
+                    "plugin-ids": [],
+                    "schema-components": []
+                }
             }
         }
     },
@@ -52,17 +63,8 @@
             "options": {
                 "symlink": true,
                 "versions": {
-                    "axiomasoft/chatom": "1.0.0-rc.1",
-                    "axiomasoft/chatom-full": "1.0.0-rc.1",
-                    "axiomasoft/chatom-attachments": "1.0.0-rc.1",
-                    "axiomasoft/chatom-presence": "1.0.0-rc.1",
-                    "axiomasoft/chatom-search": "1.0.0-rc.1",
-                    "axiomasoft/chatom-forum": "1.0.0-rc.1",
-                    "axiomasoft/chatom-poll": "1.0.0-rc.1",
-                    "axiomasoft/chatom-voice-message": "1.0.0-rc.1",
-                    "axiomasoft/chatom-webhooks": "1.0.0-rc.1",
-                    "axiomasoft/chatom-broadcasting": "1.0.0-rc.1",
-                    "axiomasoft/chatom-testkit": "1.0.0-rc.1"
+                    "axiomasoft/chatom": "1.0.0",
+                    "axiomasoft/chatom-testkit": "1.0.0"
                 }
             }
         }
@@ -76,8 +78,5 @@
     "prefer-stable": true,
     "scripts": {
         "deps": "vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php"
-    },
-    "suggest": {
-        "axiomasoft/chatom-poll": "Required when using the poll viewer projection fixtures."
     }
 }

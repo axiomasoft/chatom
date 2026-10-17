@@ -40,22 +40,10 @@
         },
         "attachments": {
             "src": [
-                "packages/attachments"
+                "packages/core/modules/attachments"
             ],
             "tests": [
-                "packages/attachments/tests"
-            ],
-            "uses": [
-                "core",
-                "testkit"
-            ]
-        },
-        "broadcasting": {
-            "src": [
-                "packages/broadcasting"
-            ],
-            "tests": [
-                "packages/broadcasting/tests"
+                "packages/core/modules/attachments/tests"
             ],
             "uses": [
                 "core",
@@ -64,10 +52,10 @@
         },
         "forum": {
             "src": [
-                "packages/forum"
+                "packages/core/modules/forum"
             ],
             "tests": [
-                "packages/forum/tests"
+                "packages/core/modules/forum/tests"
             ],
             "uses": [
                 "core",
@@ -77,34 +65,10 @@
         },
         "poll": {
             "src": [
-                "packages/poll"
+                "packages/core/modules/poll"
             ],
             "tests": [
-                "packages/poll/tests"
-            ],
-            "uses": [
-                "core",
-                "testkit"
-            ]
-        },
-        "presence": {
-            "src": [
-                "packages/presence"
-            ],
-            "tests": [
-                "packages/presence/tests"
-            ],
-            "uses": [
-                "core",
-                "testkit"
-            ]
-        },
-        "search": {
-            "src": [
-                "packages/search"
-            ],
-            "tests": [
-                "packages/search/tests"
+                "packages/core/modules/poll/tests"
             ],
             "uses": [
                 "core",
@@ -113,10 +77,10 @@
         },
         "voice-message": {
             "src": [
-                "packages/voice-message"
+                "packages/core/modules/voice-message"
             ],
             "tests": [
-                "packages/voice-message/tests"
+                "packages/core/modules/voice-message/tests"
             ],
             "uses": [
                 "core",
@@ -126,10 +90,10 @@
         },
         "webhooks": {
             "src": [
-                "packages/webhooks"
+                "packages/core/modules/webhooks"
             ],
             "tests": [
-                "packages/webhooks/tests"
+                "packages/core/modules/webhooks/tests"
             ],
             "uses": [
                 "core",
@@ -171,11 +135,8 @@
                 "core",
                 "testkit",
                 "attachments",
-                "broadcasting",
                 "forum",
                 "poll",
-                "presence",
-                "search",
                 "voice-message",
                 "webhooks"
             ]
@@ -194,6 +155,21 @@
                 "webhooks"
             ]
         },
+        "relocation": {
+            "src": [],
+            "tests": [
+                "tests/Integration/Relocation"
+            ],
+            "uses": [
+                "core",
+                "testkit",
+                "attachments",
+                "forum",
+                "poll",
+                "voice-message",
+                "webhooks"
+            ]
+        },
         "security": {
             "src": [],
             "tests": [
@@ -203,8 +179,7 @@
                 "core",
                 "testkit",
                 "forum",
-                "webhooks",
-                "search"
+                "webhooks"
             ]
         },
         "bench": {
@@ -240,6 +215,7 @@
                 "tests/Unit/Quality"
             ],
             "uses": [
+                "core",
                 "attachments",
                 "forum",
                 "poll",
@@ -254,7 +230,6 @@
             "uses": [
                 "core",
                 "testkit",
-                "broadcasting",
                 "webhooks"
             ],
             "tail": true,
@@ -269,8 +244,7 @@
                 "core",
                 "testkit",
                 "forum",
-                "poll",
-                "search"
+                "poll"
             ],
             "tail": true
         },
@@ -303,7 +277,11 @@
                 "tests/Consumers"
             ],
             "uses": [
-                "core"
+                "core",
+                "attachments",
+                "poll",
+                "voice-message",
+                "webhooks"
             ],
             "tail": true
         },
@@ -325,11 +303,8 @@
                 "core",
                 "testkit",
                 "attachments",
-                "broadcasting",
                 "forum",
                 "poll",
-                "presence",
-                "search",
                 "voice-message",
                 "webhooks"
             ],
@@ -354,14 +329,11 @@
         "tests/Consumers/Tenancy/TenancyRecipesTest.php",
         "packages/core/tests",
         "packages/testkit/tests",
-        "packages/attachments/tests",
-        "packages/broadcasting/tests",
-        "packages/forum/tests",
-        "packages/poll/tests",
-        "packages/presence/tests",
-        "packages/search/tests",
-        "packages/voice-message/tests",
-        "packages/webhooks/tests"
+        "packages/core/modules/attachments/tests",
+        "packages/core/modules/forum/tests",
+        "packages/core/modules/poll/tests",
+        "packages/core/modules/voice-message/tests",
+        "packages/core/modules/webhooks/tests"
     ],
     "global": [
         "tests/Pest.php",
@@ -398,7 +370,6 @@
         "var",
         "coverage",
         "node_modules",
-        "packages/full",
         "LICENSE",
         ".gitattributes",
         ".gitignore",

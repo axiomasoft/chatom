@@ -1,0 +1,113 @@
+{
+    "schema": "chatom.php-api/1",
+    "package": "poll",
+    "types": {
+        "Chatom\\Poll\\Data\\PollData": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "modifiers": [
+                "readonly"
+            ],
+            "implements": [
+                "Chatom\\Documents\\Contracts\\MessageNodePayload"
+            ],
+            "constants": {
+                "MAX_OPTIONS": "10",
+                "MAX_QUESTION_LENGTH": "255",
+                "MIN_OPTIONS": "2"
+            },
+            "properties": {
+                "allowMultiselect": "readonly bool",
+                "options": "readonly array",
+                "question": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $question, array $options, bool $allowMultiselect = false)",
+                "fromArray": "static fromArray(array $data): \\self",
+                "hasOption": "hasOption(string $optionId): bool",
+                "optionIds": "optionIds(): array",
+                "rules": "rules(): array",
+                "toArray": "toArray(): array"
+            }
+        },
+        "Chatom\\Poll\\Data\\PollOption": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "id": "readonly string",
+                "label": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $id, string $label)",
+                "fromArray": "static fromArray(array $data): \\self",
+                "toArray": "toArray(): array"
+            }
+        },
+        "Chatom\\Poll\\Enums\\PollProjection": {
+            "kind": "enum",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "implements": [
+                "Chatom\\Repair\\Contracts\\Projection"
+            ],
+            "cases": {
+                "Tally": "PRJ-POLL-TALLY"
+            }
+        },
+        "Chatom\\Poll\\PollPlugin": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "implements": [
+                "Chatom\\Plugins\\Contracts\\Plugin"
+            ],
+            "constants": {
+                "ID": "'chatom.poll'"
+            },
+            "methods": {
+                "manifest": "manifest(): \\Chatom\\Plugins\\PluginManifest",
+                "register": "register(\\Chatom\\Plugins\\PluginRegistrar $registrar): void"
+            }
+        },
+        "Chatom\\Poll\\PollServiceProvider": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Illuminate\\Support\\ServiceProvider",
+            "constants": {
+                "SLUG": "'chatom.poll'"
+            },
+            "methods": {
+                "boot": "boot(): void",
+                "register": "register(): void"
+            }
+        }
+    },
+    "platform": {
+        "composer": "axiomasoft/chatom",
+        "providers": [
+            "Chatom\\Attachments\\AttachmentsServiceProvider",
+            "Chatom\\ChatomServiceProvider",
+            "Chatom\\Forum\\ForumServiceProvider",
+            "Chatom\\Poll\\PollServiceProvider",
+            "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
+            "Chatom\\Webhooks\\WebhooksServiceProvider"
+        ]
+    }
+}

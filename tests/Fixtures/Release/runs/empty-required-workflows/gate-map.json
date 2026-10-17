@@ -1,0 +1,8 @@
+{
+  "schema": "chatom-release-gate-map/1",
+  "workflows": {
+    "ci": ".github/workflows/ci.yml"
+  },
+  "required_workflows": [],
+  "gates": {}
+}

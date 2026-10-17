@@ -1,11 +1,11 @@
 ---
 title: Webhooks & the outbox
 ---
-<!-- Generated from packages/webhooks/docs/outbox-and-relay.md by scripts/docs/sync-package-docs.php. Edit the source. -->
+<!-- Generated from packages/core/modules/webhooks/docs/outbox-and-relay.md by scripts/docs/sync-package-docs.php. Edit the source. -->
 
 # Webhooks & the outbox
 
-Install `axiomasoft/chatom-webhooks` to add webhook delivery to Chatom. Core owns the transactional outbox; webhooks owns endpoint and delivery tables and registers `chatom:webhooks:retry` and `chatom:webhooks:redrive`; the outbox drain `chatom:relay` is a core command. A core-only installation stages events as settled outbox rows when no consumer records work. See [Installation](/getting-started/installation) for the package split.
+Enable the `chatom.webhooks` module of `axiomasoft/chatom` to add webhook delivery to Chatom. Core owns the transactional outbox; webhooks owns endpoint and delivery tables and registers `chatom:webhooks:retry` and `chatom:webhooks:redrive`; the outbox drain `chatom:relay` is a core command. A core-only installation stages events as settled outbox rows when no consumer records work. See [Installation](/getting-started/installation) for the package split.
 
 ## Delivery path
 
@@ -25,7 +25,7 @@ A delivery moves through `pending`, `leased`, then `delivered`, `retryable`, `de
 
 ## Thin payloads and `GET /messages/{message}`
 
-Webhook payloads are thin server-to-server facts: they carry the envelope and the event's identifying fields, not the rich document or any viewer state. The optional realtime-only fields `content` and `partial` ([Broadcasting](/packages/broadcasting/#payload-budget-and-partial-delivery)) do not change webhook payloads. A receiver that needs the full message reads `GET /messages/{message}` (operation `chatom.messages.show`) with its own credentials and the same revision checks it uses for any other read.
+Webhook payloads are thin server-to-server facts: they carry the envelope and the event's identifying fields, not the rich document or any viewer state. The optional realtime-only fields `content` and `partial` ([Broadcasting](/packages/core/broadcasting#payload-budget-and-partial-delivery)) do not change webhook payloads. A receiver that needs the full message reads `GET /messages/{message}` (operation `chatom.messages.show`) with its own credentials and the same revision checks it uses for any other read.
 
 ## Receiver verification
 

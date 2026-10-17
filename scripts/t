@@ -5,21 +5,23 @@
 #
 #   engine      sqlite (default) | mysql | pgsql | all (sqlite, then mysql and pgsql side by side)
 #   --keep      mysql/pgsql: reuse long-lived DB containers (`chatom-keep-<engine>`); the first run pays the start-up,
-#               later ones start in a second. Fixed database `chatom_keep_test`, so do not run two --keep runs of the
-#               same engine at once.
+#               later ones start in a second. Fixed database `chatom_keep_test`: a second --keep run of the same
+#               engine waits for the first (a lock in scripts/test-db.sh).
 #   --stop      remove the kept containers and network, then exit
 #   -j N        worker processes (default: sqlite 8, mysql/pgsql 12; 0 = one process)
 #   -p NAME     run the package packages/NAME with its own suite and vendor/ (instead of the repository suite)
 #   --changed   only the zones the changes touch, and the zones that use them (tests/zones.json; scripts/test-changed.php).
 #               Besides the engine it takes: --base=REF (changes since the merge base with REF), --quick (skip the tail
 #               zones), --dry-run (print the selection and the commands), --db[=mysql,pgsql] (after the selection on
-#               SQLite, run its database slice on the server engines), --files=a,b. A change to the test harness, or a
+#               SQLite, run its database slice on the server engines; --db=auto: on pgsql only when a changed file
+#               touches the database layer), --files=a,b. A change to the test harness, or a
 #               file in no zone, exits 2: only the full suite is a safe answer there.
 #   --near      the quick guess instead: the tests next to the files changed against HEAD (a test file itself, or its
 #               subject by name). It cannot see what else a change reaches.
 #
 # Everything else is Pest: a path (`tests/Integration/Security`), `--filter=Name`, `--group=name`, `--testsuite=Unit`.
-# A package suite: `scripts/t sqlite packages/forum/tests`. Logs of DB runs go to var/quality/test-db (TEST_LOG_DIR).
+# A package suite: `scripts/t sqlite packages/core/modules/forum/tests`; a module inside core: `scripts/t sqlite
+# packages/core/modules/<module>/tests` (root vendor) or `-p core`. Logs of DB runs go to var/quality/test-db (TEST_LOG_DIR).
 #
 # A shortened run never replaces the full run (`scripts/t all`, no path) as evidence for a plan.
 set -euo pipefail
@@ -85,7 +87,7 @@ if ((near)); then
             *Test.php) selected+=("$file") ;;
             *.php)
                 base="$(basename "$file" .php)"
-                while IFS= read -r hit; do selected+=("$hit"); done < <(git ls-files 'tests/*' 'packages/*/tests/*' | grep -E "/${base}[A-Za-z]*Test\.php$" || true)
+                while IFS= read -r hit; do selected+=("$hit"); done < <(git ls-files 'tests/*' 'packages/*/tests/*' 'packages/core/modules/*/tests/*' | grep -E "/${base}[A-Za-z]*Test\.php$" || true)
                 ;;
         esac
     done
@@ -99,6 +101,10 @@ if ((near)); then
 fi
 
 if [[ -n "$package" ]]; then
+    if [[ ! -f "packages/$package/composer.json" && -d "packages/core/modules/$package" ]]; then
+        printf 'Module %s lives in packages/core: run `scripts/t %s packages/core/modules/%s/tests` or `-p core`.\n' "$package" "$engine" "$package" >&2
+        exit 2
+    fi
     [[ -f "packages/$package/composer.json" ]] || { printf 'Unknown package: %s\n' "$package" >&2; exit 2; }
     export TEST_DB_DIR="packages/$package"
 fi

@@ -1,0 +1,64 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Consumers\Docs\GeneratedApiReferenceTest[39m
+  [32;1m✓[39;22m[90m [39m[90mgenerated PHP and TS export pages equal the approved public invento[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mpublic-export generator is byte-identical across two runs[39m[90m           [39m [90m0.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Consumers\TypeScript\TypeScriptReferenceConsumerTest[39m
+  [32;1m✓[39;22m[90m [39m[90mevery packed subpath consumer type-checks and keeps its bundle grap[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mthe packed TypeScript and forum receipt is green[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Consumers\Docs\GovernanceInventoryTest[39m
+  [32;1m✓[39;22m[90m [39m[90mgovernance inventory has a file or an omission reason[39m[90m               [39m [90m0.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Consumers\TypeScript\ExampleSurfaceTest[39m
+  [32;1m✓[39;22m[90m [39m[90mthe TypeScript and forum examples import packed package names[39m[90m       [39m [90m0.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Consumers\Laravel\PackedConsumerMatrixTest[39m
+  [32;1m✓[39;22m[90m [39m[90mevery row has a green receipt with the packed-install evidence with[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mevery row has a green receipt with the packed-install evidence with (['cell-php84-l13-sqlite-attachments', 'B-PKG-php-attachments', '8.4', …])[39m
+  [32;1m✓[39;22m[90m [39m[90mevery row has a green receipt with the packed-install evidence with (['cell-php84-l13-sqlite-core', 'B-SUPPORT-laravel-13', '8.4', …])[39m
+  [32;1m✓[39;22m[90m [39m[90mevery row has a green receipt with the packed-install evidence with (['cell-php84-l13-sqlite-webhooks', 'B-PKG-php-webhooks', '8.4', …])[39m
+  [32;1m✓[39;22m[90m [39m[90mevery row has a green receipt with the packed-install evidence with (['cell-php84-l13-pgsql-full', 'B-SUPPORT-db-postgresql', '8.4', …])[39m
+  [32;1m✓[39;22m[90m [39m[90mevery row has a green receipt with the packed-install evidence with (['cell-php84-l12-sqlite-core', 'B-SUPPORT-laravel-12', '8.4', …])[39m
+  [32;1m✓[39;22m[90m [39m[90mevery row has a green receipt with the packed-install evidence with (['cell-php84-l13-sqlite-poll', 'B-PKG-php-poll', '8.4', …])[39m
+  [32;1m✓[39;22m[90m [39m[90mevery row has a green receipt with the packed-install evidence with (['cell-php84-l13-pgsql-core', 'B-SUPPORT-db-postgresql', '8.4', …])[39m
+  [32;1m✓[39;22m[90m [39m[90mevery row has a green receipt with the packed-install evidence with (['cell-php84-l12-sqlite-full', 'B-SUPPORT-laravel-12', '8.4', …])[39m
+  [32;1m✓[39;22m[90m [39m[90mevery row has a green receipt with the packed-install evidence with (['cell-php84-l13-sqlite-full', 'B-SUPPORT-laravel-13', '8.4', …])[39m
+  [32;1m✓[39;22m[90m [39m[90mevery row has a green receipt with the packed-install evidence with (['cell-php84-l13-sqlite-core-minimal', 'B-SUPPORT-laravel-13', '8.4', …])[39m
+  [32;1m✓[39;22m[90m [39m[90mevery row has a green receipt with the packed-install evidence with (['cell-php84-l13-sqlite-forum', 'B-PKG-php-forum', '8.4', …])[39m
+  [32;1m✓[39;22m[90m [39m[90mthe matrix runs every profile, and each profile lists only installed module ids[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Consumers\Docs\CommandsReferenceTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit keeps docs/reference/artisan-commands.md in sync with the regist[39m[90m…[39m [90m2.54s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Consumers\Laravel\ExampleSurfaceTest[39m
+  [32;1m✓[39;22m[90m [39m[90mthe Laravel comments example uses only documented public seams[39m[90m      [39m [90m0.09s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Consumers\Laravel\LaravelReferenceConsumerTest[39m
+  [32;1m✓[39;22m[90m [39m[90mthe packed Laravel comments receipt is green and bound to the core[39m[90m… [39m [90m0.34s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Consumers\Tenancy\TenancyRecipesTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit reaches the cache keys, channel names and queued jobs through th[39m[90m…[39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reaches the cache keys, channel names and queued jobs through th[39m[90m…[39m [90m0.82s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Consumers\Docs\DocsClaimGateTest[39m
+  [32;1m✓[39;22m[90m [39m[90mdeliberately broken command, import, link and target-as-current are[39m[90m…[39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mcurrent documentation claims bind packed artifacts and pass the rel[39m[90m…[39m [90m0.07s[39m  
+  [32;1m✓[39;22m[90m [39m[90mAPI-reference inputs are a subset of the public inventory[39m[90m           [39m [90m0.01s[39m  
+
+  [90mTests:[39m    [32;1m27 passed[39;22m[90m (359 assertions)[39m
+  [90mDuration:[39m [39m6.52s[39m
+  [90mRandom Order Seed:[39m [39m1792099799[39m
+
+exit=0
+  [90mTests:[39m    [32;1m2 passed[39;22m[90m (8 assertions)[39m
+GlossaryTest exit=0
+  [90mTests:[39m    [32;1m8 passed[39;22m[90m (8 assertions)[39m
+ZonesMapTest exit=0
+  [90mTests:[39m    [32;1m19 passed[39;22m[90m (75 assertions)[39m
+OwnershipNegativeControlsTest exit=0
+  [90mTests:[39m    [32;1m28 passed[39;22m[90m (36 assertions)[39m
+ArchitectureGatesTest exit=0
+  [90mTests:[39m    [32;1m22 passed[39;22m[90m (38 assertions)[39m
+ModuleProviderLifecycleTest exit=0
+{"tool":"pint","result":"passed"}pint exit=0

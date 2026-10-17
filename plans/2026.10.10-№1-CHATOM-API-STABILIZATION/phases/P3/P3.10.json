@@ -1,0 +1,313 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P3.10",
+  "title": "Единый npm пакет: сборка subpaths в packages/core, JS poll/voice-message/forum в modules/*/js (T10, D30)",
+  "status": "done_with_deviations",
+  "summary": "`@axiomasoft/chatom` собирается одной vite workspace конфигурацией в packages/core с entry на каждый subpath; JS poll, voice-message, forum лежит в `packages/core/modules/<m>/js` и публикуется как `./poll/*`, `./voice-message/*`, `./forum*` (target-structure#npm); пакеты `@axiomasoft/chatom-{poll,voice-message,forum}` и каталоги `packages/{poll,voice-message,forum}` удалены; playground/examples импортируют новые subpaths; `pnpm quality:js` зелёный.",
+  "why": "T10, upgrade-map#js (P3). Один runtime npm пакет с независимыми subpaths — часть архитектурного результата (plan#outcome). Риск: headless `.` начнёт тянуть Vue/React/модули через общую сборку; CSS exports потеряются; React forum ложно обещан (forum только headless + vue).",
+  "scope": {
+    "include": [
+      "`git mv packages/{poll,voice-message,forum}/js packages/core/modules/<m>/js` (+ style.css); vite config(s) packages/core: entry на subpaths poll/vue, poll/react, voice-message/vue, voice-message/react, forum, forum/vue (+ style.css каждого); dist `dist/<subpath>/…`.",
+      "`packages/core/package.json` `exports` + новые subpaths (types/import/default как у существующих), `sideEffects` прежний, peers optional; scripts build/typecheck/test/lint покрывают modules/*/js.",
+      "Удалить `packages/{poll,voice-message,forum}` целиком (package.json, dist, node_modules, оставшиеся файлы); `pnpm-workspace.yaml`, `knip.config.ts`, `eslint.config.js`, `tsconfig*.json`, size-limit конфиг, `scripts/js-quality.mjs`, `scripts/check-js-pack.mjs`, `scripts/generate-wire-types.mjs` — на новые пути.",
+      "`apps/playground/package.json` и examples: `@axiomasoft/chatom-{forum,poll,voice-message}` → `@axiomasoft/chatom/<subpath>`; owners каталог `npm-exports` для poll/voice-message/forum.",
+      "Тест bundle graph: headless `dist/core/index.js` и `./forum` не импортируют vue/react/laravel-echo/module UI (расширить существующую проверку js-quality или `tests/Quality`); module UI не импортирует sibling UI.",
+      "CHANGELOG Unreleased (Breaking): строки upgrade-map#js для poll/voice-message/forum; `tests/Fixtures/Identities` npm статусы retired P3."
+    ],
+    "exclude": [
+      "Attachments JS и извлечение `client.attachments`/useAttachments из core (P3.11)",
+      "Testkit npm (остаётся отдельным)",
+      "Новые JS возможности (React forum не добавляется)"
+    ]
+  },
+  "depends_on": [
+    "P3.9"
+  ],
+  "decisions": [
+    "D1",
+    "D30"
+  ],
+  "reads": [
+    {
+      "ref": "knowledge/target-structure#npm",
+      "why": "Целевые exports, сборка, peers, sideEffects",
+      "required": true
+    },
+    {
+      "ref": "knowledge/upgrade-map#js",
+      "why": "Строки P3 import map",
+      "required": true
+    },
+    {
+      "ref": "knowledge/identities#npm",
+      "why": "Retired/frozen subpaths",
+      "required": true
+    },
+    {
+      "ref": "knowledge/api-spi#js",
+      "why": "Различия JS клиентов, которые сохраняются",
+      "required": true
+    },
+    {
+      "path": "packages/core/package.json",
+      "why": "Текущие exports и scripts сборки",
+      "required": true
+    },
+    {
+      "path": "package.json",
+      "why": "quality:js цепочка",
+      "required": true
+    },
+    {
+      "path": "scripts/check-js-pack.mjs",
+      "why": "Проверка packed npm",
+      "required": false
+    },
+    {
+      "ref": "knowledge/stabilization#phase-3",
+      "why": "Потоки T09–T11: проверяемая готовность и совместимость; «модули по одному, полным срезом, старые scaffolds удаляются»",
+      "required": true
+    },
+    {
+      "ref": "knowledge/stabilization#estimation",
+      "why": "PR 1–3 дня с affected checks, behavior→relocation boundary, rollback code-only PR, метрики (statement budgets, bundle graph/size)",
+      "required": true
+    },
+    {
+      "ref": "knowledge/architecture#layout",
+      "why": "Физическая раскладка, optional deps в suggest, headless/sibling JS правила",
+      "required": true
+    },
+    {
+      "ref": "knowledge/source-review#d-review",
+      "why": "D3 npm: сохранить все CSS/theme/widget exports, headless clients, optional peers; forum без React; tree shaking ≠ нулевой размер",
+      "required": true
+    }
+  ],
+  "task_files": [
+    {
+      "path": "packages/poll/**",
+      "change": "delete"
+    },
+    {
+      "path": "packages/voice-message/**",
+      "change": "delete"
+    },
+    {
+      "path": "packages/forum/**",
+      "change": "delete"
+    },
+    {
+      "path": "packages/core/modules/poll/js/**",
+      "change": "create"
+    },
+    {
+      "path": "packages/core/modules/voice-message/js/**",
+      "change": "create"
+    },
+    {
+      "path": "packages/core/modules/forum/js/**",
+      "change": "create"
+    },
+    {
+      "path": "packages/core/package.json",
+      "change": "modify"
+    },
+    {
+      "path": "packages/core/js/**",
+      "change": "modify"
+    },
+    {
+      "path": "packages/core/vite.config.ts",
+      "change": "create"
+    },
+    {
+      "path": "packages/core/composer.json",
+      "change": "modify"
+    },
+    {
+      "path": "pnpm-workspace.yaml",
+      "change": "modify"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "change": "modify"
+    },
+    {
+      "path": "package.json",
+      "change": "modify"
+    },
+    {
+      "path": "knip.config.ts",
+      "change": "modify"
+    },
+    {
+      "path": "eslint.config.js",
+      "change": "modify"
+    },
+    {
+      "path": "tsconfig.eslint.json",
+      "change": "modify"
+    },
+    {
+      "path": "scripts/**",
+      "change": "modify"
+    },
+    {
+      "path": "tests/Quality/**",
+      "change": "modify"
+    },
+    {
+      "path": "tests/Fixtures/Identities/**",
+      "change": "modify"
+    },
+    {
+      "path": "apps/**",
+      "change": "modify"
+    },
+    {
+      "path": "examples/**",
+      "change": "modify"
+    },
+    {
+      "path": "docs/**",
+      "change": "modify"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "change": "modify"
+    }
+  ],
+  "rules": [
+    "Нормативно как есть: knowledge/identities, knowledge/type-map (+D31), knowledge/target-structure, knowledge/upgrade-map. Новый production тип, identity, config key, команда, опция или сигнатура вне них — поправка плана (новый D# через plan.py) до кода; support-классы в tests/ допустимы.",
+    "P3 переносит файлы без смены FQCN и identities (knowledge/p3-relocation#invariants R1–R7); поведение меняется только там, где item это явно называет в scope.",
+    "Изменение supported поверхности (Composer/npm/config/route/CLI) — только строкой upgrade-map фазы P3 и записью в CHANGELOG.md (Unreleased); вне карты — стоп и поправка.",
+    "После перемещения/изменения публичных типов или resources: `php8.4 scripts/generate-api-manifest.php`; diff php-api.json содержит только строки этого item (relocation — пустой diff членов).",
+    "Красный по существу тест или rehearsal не ослаблять, не закрывать waiver-ом и не регенерировать snapshot: остановиться, `plan.py log` friction и предложить поправку указанного D#.",
+    "tests/Fixtures/Relocation создаёт только P3.2 одним коммитом (D29); остальные items его не меняют.",
+    "Runtime, scripts и CI не читают plans/; новые fixtures — в tests/Fixtures/<Area>/.",
+    "Concurrency/isolation/rehearsal — на pgsql и mysql через `scripts/t <engine> <path>`; на sqlite такие тесты skip с причиной не допускаются для rehearsal.",
+    "Перед завершением: `vendor/bin/pint --test` и `vendor/bin/phpstan analyse --memory-limit=1G` без новых ошибок; phpstan-baseline.neon не расширять.",
+    "Системный php может быть 8.3: запускать php8.4 (симлинк php → /usr/bin/php8.4 первым в PATH); docker только через `sg docker -c \"…\"`; чужие контейнеры не трогать.",
+    "Frozen subpaths `.`, `./vue*`, `./react`, `./widget*`, `./package.json` не меняют пути dist и types (identities#npm).",
+    "Node ≥ 22.12 (knip ERR_REQUIRE_ESM на 22.11, P2.20 notes)."
+  ],
+  "guidance": "Можно сохранить по одному vite config на subpath (как сейчас `js/<x>/vite.config.ts`) и вызывать их из `build`; «один workspace config» означает одну npm сборку пакета, не обязательно один файл. Module JS импортирует core только через `@axiomasoft/chatom` (alias на исходники в dev), не относительными путями в `packages/core/js`.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "pnpm install --frozen-lockfile=false && pnpm --filter @axiomasoft/chatom build",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "pnpm quality:js",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "pnpm --filter @axiomasoft/chatom test",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "node scripts/check-js-pack.mjs",
+      "expect": "exit 0 (packed tarball содержит все exports и CSS)",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V5",
+      "cmd": "test ! -e packages/poll && test ! -e packages/voice-message && test ! -e packages/forum",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V6",
+      "cmd": "vendor/bin/pest tests/Arch/FrozenIdentitiesTest.php",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "Единая сборка @axiomasoft/chatom с subpaths poll/voice-message/forum",
+    "Удалены три npm пакета и каталоги packages/<m>"
+  ],
+  "route": {
+    "class": "implementation",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "none"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "result": {
+    "started_at": "2026-10-15T12:17:34Z",
+    "finished_at": "2026-10-15T12:48:40Z",
+    "executor": {
+      "provider": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "session": "1ca90bda-4757-49b8-a772-0934199a92f0"
+    },
+    "notes": "Single @axiomasoft/chatom build with poll/voice-message/forum subpaths; packages/{poll,voice-message,forum} removed; quality:js (incl. new bundle-graph gate), tests, pack check and FrozenIdentities green. Wire-types --check stays stale for attachments until P3.11.",
+    "deviations": [
+      "Touched files outside task_files (testkit js tests/devDeps, typescript-consumer script, tests/Consumers inputs, docs generated exports, glossary/zones fixtures, client-surface snapshot) to keep quality gates green; new vite.aliases.ts and scripts/build-module-js.mjs as per-module build driver."
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-15T12:48:40Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.10/V1.json"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-15T12:48:40Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.10/V2.json"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-15T12:48:40Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.10/V3.json"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-15T12:48:40Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.10/V4.json"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-15T12:48:40Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.10/V5.json"
+      },
+      {
+        "id": "V6",
+        "exit": 0,
+        "at": "2026-10-15T12:48:40Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.10/V6.json"
+      }
+    ],
+    "evidence": [
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.10/V1.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.10/V2.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.10/V3.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.10/V4.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.10/V5.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.10/V6.json"
+    ]
+  },
+  "updated_at": "2026-10-15T12:48:40Z"
+}

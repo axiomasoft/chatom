@@ -22,7 +22,7 @@ test('the packed Laravel comments receipt is green and bound to the core consume
         ->and($receipt['p09_core_sha256'])->toBe($p09['artifact_sha256'][$archive])
         ->and($receipt['p09_core_match'])->toBeTrue()
         ->and($receipt['source_sha256']['axiomasoft/chatom'])->toBe($p09['source_sha256']['axiomasoft/chatom'])
-        ->and($receipt['report']['optional_absent']['no_delivery_provider'])->toBeTrue()
+        ->and($receipt['report']['optional_absent']['no_delivery_runtime'])->toBeTrue()
         ->and($receipt['report']['ux01']['php_send'])->toBeTrue()
         ->and($receipt['report']['ux01']['http_send'])->toBeTrue()
         ->and($receipt['report']['ux03']['http_isolated'])->toBeTrue()

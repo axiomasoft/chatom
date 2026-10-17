@@ -39,7 +39,7 @@ function zoneMapTestFiles(string $root): array
 {
     $files = [];
 
-    foreach (['tests', ...array_map(fn (string $path): string => substr($path, strlen($root) + 1), glob("{$root}/packages/*/tests", GLOB_ONLYDIR) ?: [])] as $directory) {
+    foreach (['tests', ...array_map(fn (string $path): string => substr($path, strlen($root) + 1), [...glob("{$root}/packages/*/tests", GLOB_ONLYDIR) ?: [], ...glob("{$root}/packages/core/modules/*/tests", GLOB_ONLYDIR) ?: []])] as $directory) {
         foreach (zoneMapPhpFiles($root, $directory) as $file) {
             if (str_ends_with($file, 'Test.php') && ! str_contains($file, '/Fixtures/') && ! str_contains($file, '/Support/')) {
                 $files[] = $file;
@@ -59,8 +59,10 @@ function zoneMapNamespaces(string $root): array
         $package = basename(dirname($manifest));
         $psr4 = json_decode((string) file_get_contents($manifest), true, flags: JSON_THROW_ON_ERROR)['autoload']['psr-4'] ?? [];
 
-        foreach (array_keys($psr4) as $prefix) {
-            $namespaces[$package] = rtrim($prefix, '\\');
+        foreach ($psr4 as $prefix => $path) {
+            // A module of the engine package declares its own prefix under modules/<m>/.
+            $module = preg_match('#^modules/([a-z-]+)/src/?$#', (string) $path, $match) === 1 ? $match[1] : $package;
+            $namespaces[$module] = rtrim($prefix, '\\');
         }
     }
 

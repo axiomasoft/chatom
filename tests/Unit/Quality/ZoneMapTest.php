@@ -83,7 +83,7 @@ it('reads the real map', function (): void {
     expect($map->zones)->toHaveKeys(['core', 'testkit', 'forum', 'integration', 'security', 'arch'])
         ->and($map->zoneOfTest('tests/Integration/Security/SecretNoLeakTest.php'))->toBe('security')
         ->and($map->zoneOfTest('tests/Integration/PollVoteRoundTripTest.php'))->toBe('integration')
-        ->and($map->zoneOfSource('packages/forum/src/ForumServiceProvider.php'))->toBe('forum');
+        ->and($map->zoneOfSource('packages/core/modules/forum/src/ForumServiceProvider.php'))->toBe('forum');
 });
 
 /** @param list<string> $arguments */
@@ -96,11 +96,11 @@ function selectChanged(array $arguments): Process
 }
 
 it('scripts/test-changed.php prints the selection and the commands of a change, and runs nothing with --dry-run', function (): void {
-    $process = selectChanged(['--files=packages/presence/src/Anything.php', '--quick']);
+    $process = selectChanged(['--files=packages/core/modules/webhooks/src/Anything.php', '--quick']);
 
     expect($process->getExitCode())->toBe(0)
-        ->and($process->getOutput())->toContain('presence')->toContain('integration')
-        ->and($process->getOutput())->toContain('scripts/t sqlite --group=zone:integration')
+        ->and($process->getOutput())->toContain('webhooks')->toContain('integration')
+        ->and($process->getOutput())->toContain('--group=zone:integration')
         ->and($process->getOutput())->not->toContain('zone:arch');
 });
 
@@ -126,4 +126,12 @@ it('scripts/test-changed.php adds the database slice of the selected zones on th
     $output = selectChanged(['--files=tests/Integration/Security/SecretNoLeakTest.php', '--quick', '--db=pgsql'])->getOutput();
 
     expect($output)->toContain('[pgsql] scripts/t pgsql --group=database:security')->not->toContain('mysql');
+});
+
+it('scripts/test-changed.php --db=auto adds pgsql only for a change to the database layer', function (): void {
+    $migration = selectChanged(['--files=packages/core/database/migrations/any_migration.php', '--quick', '--db=auto'])->getOutput();
+    $codeOnly = selectChanged(['--files=packages/core/modules/webhooks/src/Anything.php', '--quick', '--db=auto'])->getOutput();
+
+    expect($migration)->toContain('the database layer changed')->toContain('[pgsql] scripts/t pgsql')->not->toContain('mysql')
+        ->and($codeOnly)->toContain('server engines are not needed')->not->toContain('[pgsql]');
 });

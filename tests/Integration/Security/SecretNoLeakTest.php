@@ -142,6 +142,11 @@ it('scans logs, failures, queued jobs, audits, telemetry, exports and operator o
         // Redrive is dry-run by default; it has no --dry-run option.
         Artisan::call('chatom:webhooks:redrive', ['--identity' => ['canary-event|'.$delivery->destination_revision]]);
         $scanner->assertNoCanary(Artisan::output());
+
+        foreach (['list' => ['--json' => true], 'show' => ['endpoint' => (string) $endpoint->getKey(), '--json' => true]] as $name => $arguments) {
+            Artisan::call("chatom:webhooks:{$name}", $arguments);
+            $scanner->assertNoCanary(Artisan::output());
+        }
     } finally {
         ini_set('zend.exception_ignore_args', $prior);
     }

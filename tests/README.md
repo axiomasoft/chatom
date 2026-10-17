@@ -20,6 +20,7 @@ and the checks in `tests/Arch/ZonesMapTest.php`. Do not copy it into shell or YA
 | `feature` | | `tests/Feature` |
 | `integration` | | `tests/Integration` (top-level files, Http, Contracts, Pipelines, Repair, Realtime, Configuration, Forum) |
 | `schema` | | `tests/Integration/Schema` |
+| `relocation` | | `tests/Integration/Relocation` |
 | `security` | | `tests/Integration/Security` |
 | `bench` | `bench` | `tests/Unit/Bench`, `tests/Integration/Bench` |
 | `quality` | `scripts`, `tools`, `.github`, lint configuration | `tests/Unit/Quality` |
@@ -39,6 +40,29 @@ dependencies that no import proves.
 What the map cannot see: container bindings, events, configuration and the shared database schema couple zones without
 an import. A zone is chosen by file ownership and imports only. The map is a fast feedback aid; the evidence for a plan
 or a release is the full run on every engine (`scripts/t all`, no path).
+
+## Which run when
+
+Pick the smallest row that covers the change. Times are wall clock on the shared dev box (12 workers); "not measured" means the full server run was not timed.
+
+| Situation | Command | Time |
+| --- | --- | --- |
+| Every step of a task (refactor, docs, one package) | `scripts/t --changed --db=auto` (server engine only when a database-layer file changed) | 0.5–2 min |
+| Migration, query, repository or schema change | `scripts/t --changed --db` | 2–5 min |
+| Before pushing a database-heavy branch | `scripts/t pgsql --group=database --keep`, `scripts/t mysql --group=database --keep` | PostgreSQL 2.1 min (2369 tests); MySQL 3.5 min (2389 tests) |
+| Closing a plan, a release, or on owner request | `scripts/t all` (no path) | SQLite 2 min (was 4.5); server lanes not measured |
+
+Explicit-only tools: never part of a regular task or a plan step, only when the task is about them or the owner asks.
+
+| Tool | Command | Purpose |
+| --- | --- | --- |
+| Load and benchmarks | `bench/`, `composer test:performance`, the `bench` workflow | throughput and latency envelopes |
+| Mutation | `composer test:mutation` | test strength of a zone |
+| Coverage | `composer test:coverage` | the coverage floors |
+| Fuzz depth | `CHATOM_FULL_SEEDS=1` | the 300-seed replay (weekly and tags already do it) |
+
+Two runs against the same `--keep` server queue on a lock (`scripts/test-db.sh`) instead of sharing databases; a run
+without `--keep` gets its own container and port.
 
 ## Groups
 
@@ -94,7 +118,7 @@ not run on a part of the seeds.
 
 | Run | What | Why |
 | --- | --- | --- |
-| Pull request | SQLite on PHP 8.4/8.5 x Laravel 12/13; PostgreSQL 17/18 and MySQL 8.4/9.7 with the full root suite (4 parallel workers, data on tmpfs, one database per worker) and every package suite; quality, consumer and security jobs | the evidence before a merge |
+| Pull request | SQLite on PHP 8.4/8.5 x Laravel 13; PostgreSQL 17/18 and MySQL 8.4/9.7 with the full root suite (4 parallel workers, data on tmpfs, one database per worker) and every package suite; quality, consumer and security jobs | the evidence before a merge |
 | `ci-gate` | one job that needs every other job of the workflow and checks how each ended | one status to require; a job that silently stops running cannot turn it green |
 | Weekly schedule, `v*` tag | the same workflow with `CHATOM_FULL_SEEDS=1`; a red schedule opens or updates one issue | depth that adds no wait to a pull request; the release is proven on the exact tagged commit |
 | Local | `scripts/t --changed`, `scripts/t all` | feedback, and the evidence for a plan |

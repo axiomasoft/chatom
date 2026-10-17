@@ -125,7 +125,7 @@ interface SeedLine {
 const RICH_DEMO_IMAGE: Attachment = demoImage("token-ramp", 265);
 
 /**
- * The single-select poll config. Matches the `@axiomasoft/chatom-poll/vue` contract:
+ * The single-select poll config. Matches the `@axiomasoft/chatom/poll/vue` contract:
  * `{ question, options: [{ id, label }], allowMultiselect }`.
  */
 export const POLL_SINGLE_CONFIG = {
@@ -242,7 +242,7 @@ const RICH_DEMO_DOC: MessageDocument = {
       type: "paragraph",
       content: [
         // A `chatom.poll` extension node. The playground registers the
-        // @axiomasoft/chatom-poll/vue PollRenderer, so this renders as a real poll inline in the
+        // @axiomasoft/chatom/poll/vue PollRenderer, so this renders as a real poll inline in the
         // chat history (no resolved aggregate entry → it starts at 0 votes; the
         // dedicated PollDemo below drives the interactive vote round-trip). An engine
         // WITHOUT the renderer would still fall through to fallbackText.
@@ -328,7 +328,7 @@ const RICH_DEMO_EXTENSIONS: MessageExtension[] = [
     fallbackText: "🔢 Counter: 0",
     data: { count: 0, label: "Increment me" },
   },
-  // Two `chatom.poll` resolved companions — rendered by @axiomasoft/chatom-poll/vue's
+  // Two `chatom.poll` resolved companions — rendered by @axiomasoft/chatom/poll/vue's
   // PollRenderer. The aggregate `data` carries BOTH the poll config (question/
   // options/allowMultiselect — the mock's votePoll reads `options` from here) and
   // the live aggregate (tallies/totalVotes), seeded with a couple of votes so the
@@ -400,7 +400,7 @@ function demoFile(name: string, bytes: number): Attachment {
 
 /**
  * A realistic 64-bar waveform (int 0..100) for the seeded voice message.
- * Varied heights so the `@axiomasoft/chatom-voice-message/vue` player draws a lively bar chart; not
+ * Varied heights so the `@axiomasoft/chatom/voice-message/vue` player draws a lively bar chart; not
  * derived from the actual clip (a demo fixture), which is fine for a render-only
  * player. `waveform_version: 1` matches the current peak encoding.
  */
@@ -432,7 +432,7 @@ const VOICE_NOTE_ATTACHMENT: Attachment = {
 /**
  * A message document carrying a single `chatom.voice-message` extension node.
  * The node references `attachments[0]` (the voice clip) via `attachmentIndex`; the
- * `@axiomasoft/chatom-voice-message/vue` `VoiceMessageRenderer` resolves it and plays it locally. An engine
+ * `@axiomasoft/chatom/voice-message/vue` `VoiceMessageRenderer` resolves it and plays it locally. An engine
  * WITHOUT the renderer falls through to `fallbackText`.
  */
 const VOICE_DEMO_DOC: MessageDocument = {
@@ -533,7 +533,7 @@ const SEEDS: ChannelSeed[] = [
       {
         // A voice message. Its document carries a single `chatom.voice-message`
         // extension node referencing attachments[0] (the bundled OGG clip); the
-        // playground registers @axiomasoft/chatom-voice-message/vue's VoiceMessageRenderer, so this renders as a
+        // playground registers @axiomasoft/chatom/voice-message/vue's VoiceMessageRenderer, so this renders as a
         // real inline player (waveform + duration + seek + speed). An engine
         // without the renderer falls through to the `[voice message]` fallbackText.
         from: "u-chloe",

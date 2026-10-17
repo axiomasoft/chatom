@@ -117,6 +117,12 @@ function chatomApiRefPublicMarkdown(string $root): string
         $composer = chatomApiRefLoadJson(dirname($path, 3).'/composer.json');
         $packages[$composer['name']] = $manifest['types'];
     }
+
+    // A module lives inside the engine package: its section is named after the module, the Composer name is the engine's.
+    foreach (glob($root.'/packages/core/modules/*/resources/contracts/php-api.json') ?: [] as $path) {
+        $manifest = chatomApiRefLoadJson($path);
+        $packages['axiomasoft/chatom ('.basename(dirname($path, 3)).' module)'] = $manifest['types'];
+    }
     ksort($packages, SORT_STRING);
     $lines = [
         '---',

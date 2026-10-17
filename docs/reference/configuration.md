@@ -312,7 +312,7 @@ Five concerns are interfaces resolved by `ChatManager` against these driver name
 | `drivers.presence` | `cache` | `CHATOM_PRESENCE` | `cache`, `array`, `redis` |
 
 ::: tip Realtime is off by default
-`broadcast` ships as `null` (a no-op) so an install does nothing surprising. Set `CHATOM_BROADCAST=echo` (or `redis`) to turn realtime on. See [Realtime broadcasting](/packages/broadcasting/).
+`broadcast` ships as `null` (a no-op) so an install does nothing surprising. Set `CHATOM_BROADCAST=echo` (or `redis`) to turn realtime on. See [Realtime broadcasting](/packages/core/broadcasting).
 :::
 
 Drivers are an **open registry** — register a custom one and reference it by name:
@@ -346,7 +346,7 @@ Online and typing state never touch the database — they live in the [presence 
 | `presence.typing_ttl` | `5` | Seconds a typing indicator lives before it auto-expires. |
 
 ::: tip Tune the heartbeat together with the client
-Pick a `heartbeat_ttl` comfortably above your client's heartbeat interval (e.g. heartbeat every 20s, TTL 30s) so a single dropped beat doesn't flap an actor offline. See [Read receipts, typing & presence](/packages/presence/).
+Pick a `heartbeat_ttl` comfortably above your client's heartbeat interval (e.g. heartbeat every 20s, TTL 30s) so a single dropped beat doesn't flap an actor offline. See [Read receipts, typing & presence](/packages/core/presence).
 :::
 
 ## `chatom-attachments` — validation

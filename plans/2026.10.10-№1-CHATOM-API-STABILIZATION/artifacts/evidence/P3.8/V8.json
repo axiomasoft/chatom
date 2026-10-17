@@ -1,0 +1,28 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:check-evidence:v1",
+  "evidence_id": "PLAN4.P3.8-V8",
+  "check_id": "V8",
+  "subject": "PLAN4.P3.8",
+  "procedure": {
+    "cmd": "composer test:arch && composer test:api-manifest && composer test:contracts && composer test:config-schema && composer test:error-codes",
+    "cwd": "."
+  },
+  "candidate": {
+    "head": "4049d9c88abd539e4d42ecc38d88701330347688"
+  },
+  "exit": 0,
+  "log": {
+    "path": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P3.8/V8.log",
+    "sha256": "165a9e94d7a0a0f766344d99836d547ac6492bec846cacf5d76d207cd37d3713"
+  },
+  "started_at": "2026-10-15T09:31:43Z",
+  "finished_at": "2026-10-15T09:31:43Z",
+  "producer": {
+    "kind": "executor",
+    "actor": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "effort": "high"
+    }
+  }
+}

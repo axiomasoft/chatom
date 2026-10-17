@@ -34,10 +34,7 @@
       "text": "| Сейчас | Цель | Владелец |\n|:--|:--|:--|\n| `packages/core/tests` | без изменений | core |\n| `packages/{broadcasting,presence,search}/tests` | `packages/core/tests/{Broadcasting,Presence,Search}` | core |\n| `packages/<m>/tests` (attachments, voice-message, poll, webhooks, forum) | `packages/core/modules/<m>/tests` | модуль |\n| root `tests/Arch` | `tests/Arch` + owner/classmap/resource scanners по `extra.chatom.owners.paths` | все roots |\n| root `tests/{Unit,Feature,Integration,Golden,Regression,Performance}` | без изменений; файлы, импортирующие ≥2 модуля, — в `tests/Integration/Composition` только через core contracts | core + composition |\n| root `tests/{Consumer,Consumers}` | `tests/Consumers/{CoreOnly,PerModule,Combined,Archive}` packed no-dev/npm consumers | release gate |\n| `examples/acme-badge` | независимый third-party plugin fixture (implementer gate G3/G4), без изменений расположения | examples |\n| `examples/{echo-bot,forum,laravel-comments,typescript-chat}`, `apps/playground` | обновляют require/imports по upgrade-map | examples |\n| `packages/full` | retire (metapackage не нужен при одном runtime пакете) | — |\n| `packages/{attachments,broadcasting,forum,poll,presence,search,voice-message,webhooks}` | удаляются после P3 relocation соответствующего среза | — |\n\nRoot `composer.json` (monorepo): path repositories на `packages/core`, `packages/testkit`, `examples/*`; require только `axiomasoft/chatom` + dev testkit. Coverage/mutation zones (`tests/Arch/mutation-zones.json`, `quality-policy.json`, `phpunit.xml` source roots) переписываются на `extra.chatom.owners.paths`."
     }
   ],
-  "applies_to": [
-    "P3",
-    "P4"
-  ],
+  "applies_to": [],
   "provenance": {
     "path": "@plan/artifacts/inventory/target-map.json",
     "note": "Сгенерировано target_map.py из baseline 1f3dd861 (Claude Code ревью, 2026-10-10). Нормативный эталон; отклонение — поправка плана.",

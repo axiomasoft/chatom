@@ -1,0 +1,109 @@
+> @php vendor/bin/pest
+
+  [30;42;1m PASS [39;49;22m[39m Acme\ChatomBadge\Tests\BadgePluginTest[39m
+  [32;1m✓[39;22m[90m [39m[90mschema two spaces up down doctor clean[39m[90m                              [39m [90m6.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90mnamespace boundary[39m[90m                                                  [39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mconfig cache round trip[39m[90m                                             [39m [90m1.31s[39m  
+  [32;1m✓[39;22m[90m [39m[90mplugin graph compiles[39m[90m                                               [39m [90m0.28s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Acme\ChatomBadge\Tests\BadgeNodeTest[39m
+  [32;1m✓[39;22m[90m [39m[90munknown safe[39m[90m                                                        [39m [90m0.12s[39m  
+  [32;1m✓[39;22m[90m [39m[90minvalid rejected[39m[90m                                                    [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mupgrade chain[39m[90m                                                       [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mround trip[39m[90m                                                          [39m [90m0.03s[39m  
+
+  [39;41;1m FAIL [39;49;22m[39m Acme\ChatomBadge\Tests\ImplementersTest[39m
+  [32;1m✓[39;22m[90m [39m[90mthe host space selector picks the space of a request without fallba[39m[90m…[39m [90m8.28s[39m  
+  [31;1m⨯[39;22m[90m [39m[90ma host channel namer names the example driver channels[39m[90m              [39m [90m0.47s[39m  
+  [32;1m✓[39;22m[90m [39m[90mthe example rejection code reaches the wire[39m[90m                         [39m [90m0.28s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mbroadcast and push reach the example drivers with the space and the[39m[90m…[39m [90m0.24s[39m  
+  [32;1m✓[39;22m[90m [39m[90mdriver factory builds the acme search driver and core reads its ids[39m[90m [39m [90m0.16s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mthe host tenant context prefixes the realtime channels[39m[90m              [39m [90m0.08s[39m  
+  [32;1m✓[39;22m[90m [39m[90mimplementations rename every parameter of their contract[39m[90m            [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mcore probe dispatches the declared kind to the example probe[39m[90m        [39m [90m1.32s[39m  
+  [32;1m✓[39;22m[90m [39m[90mcore hydrates message files and contributed fields from the example[39m[90m [39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mrepair scan pages the example projection without writes then applie[39m[90m…[39m [90m0.50s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Acme\ChatomBadge\Tests\BadgeStageTest[39m
+  [32;1m✓[39;22m[90m [39m[90mstage handles context[39m[90m                                               [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mempty title is rejected before projection[39m[90m                           [39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Acme\ChatomBadge\Tests\BadgeOperationTest[39m
+  [32;1m✓[39;22m[90m [39m[90munauthorized writes nothing[39m[90m                                         [39m [90m0.74s[39m  
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mAcme\ChatomBadge\Tests\ImplementersTest[22m [90m>[39m a host channel namer na…   
+[39;1m  Failed asserting that two arrays are identical.
+  [39;22m[32m Array &0 [[39m[39;1m
+  [39;22m[31m-    0 => 'broadcast acme-rt-presence.acme_two.01a14039-eb37-71ee-b90a-e2c4f843c5ea',[39m[39;1m
+  [39;22m[31m-    1 => 'push acme-rt-user.badge_user.plain',[39m[39;1m
+  [39;22m[32m+    0 => 'broadcast acme-rt.acme_two.01a14039-eb37-71ee-b90a-e2c4f843c5ea',[39m[39;1m
+  [39;22m[32m+    1 => 'broadcast acme-rt.acme_two.01a14039-eb37-71ee-b90a-e2c4f843c5ea',[39m[39;1m
+  [39;22m[32m+    2 => 'broadcast acme-rt-presence.acme_two.01a14039-eb37-71ee-b90a-e2c4f843c5ea',[39m[39;1m
+  [39;22m[32m+    3 => 'broadcast acme-rt.acme_two.01a14039-eb37-71ee-b90a-e2c4f843c5ea',[39m[39;1m
+  [39;22m[32m+    4 => 'push acme-rt-user.badge_user.plain',[39m[39;1m
+  [39;22m[32m ][39m[39;1m
+  [39;22m
+
+  at [32mtests/ImplementersTest.php[39m:[32m216[39m
+    212▕ 
+    213▕         $this->app->make(Realtime::class)->startTyping(new StartTyping($other, ActorRef::of('badge_user', self::OWNER), SpaceId::from(AcmeSpace::ID)));
+    214▕         $this->sendBadge($other, 'Gold', SpaceId::from(AcmeSpace::ID));
+    215▕ 
+  ➜ 216▕         self::assertSame(['broadcast acme-rt-presence.acme_two.'.$other->value, 'push acme-rt-user.badge_user.plain'], $this->frames());
+    217▕     }
+    218▕ 
+    219▕     public function test_the_host_tenant_context_prefixes_the_realtime_channels(): void
+    220▕     {
+
+  [33m1   [39m[39;1mtests/ImplementersTest.php[39;22m:[39;1m216[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mAcme\ChatomBadge\Tests\ImplementersTest[22m [90m>[39m broadcast and push reac…   
+[39;1m  typing + presence in the default space
+Failed asserting that 5 is identical to 2.[39;22m
+
+  at [32mtests/ImplementersTest.php[39m:[32m202[39m
+    198▕         $namer = $this->app->make(ChannelNamer::class);
+    199▕         $inDefault = 'broadcast '.$namer->presence(SpaceId::from('default'), $default->value);
+    200▕         $inOther = 'broadcast '.$namer->presence(SpaceId::from(AcmeSpace::ID), $other->value);
+    201▕         self::assertNotSame($namer->presence(SpaceId::from('default'), 'x'), $namer->presence(SpaceId::from(AcmeSpace::ID), 'x'));
+  ➜ 202▕         self::assertSame(2, count(array_keys($frames, $inDefault, true)), 'typing + presence in the default space');
+    203▕         self::assertSame(2, count(array_keys($frames, $inOther, true)), 'typing + presence in the second space');
+    204▕         self::assertSame(2, count(array_keys($frames, 'push '.$namer->user(ActorRef::of('badge_user', self::PLAIN)), true)));
+    205▕     }
+    206▕
+
+  [33m1   [39m[39;1mtests/ImplementersTest.php[39;22m:[39;1m202[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mAcme\ChatomBadge\Tests\ImplementersTest[22m [90m>[39m the host tenant context…   
+[39;1m  Failed asserting that two arrays are identical.
+  [39;22m[32m Array &0 [[39m[39;1m
+  [39;22m[32m     0 => 'broadcast chatom.tenant.~dGVuYW50IGE.chatom.channel.01a14039-ee54-721a-9980-7c6d29f591d7',[39m[39;1m
+  [39;22m[31m-    1 => 'push chatom.tenant.~dGVuYW50IGE.chatom.user.badge_user:plain',[39m[39;1m
+  [39;22m[32m+    1 => 'broadcast chatom.tenant.~dGVuYW50IGE.chatom.channel.01a14039-ee54-721a-9980-7c6d29f591d7',[39m[39;1m
+  [39;22m[32m+    2 => 'broadcast chatom.tenant.~dGVuYW50IGE.chatom.channel.01a14039-ee54-721a-9980-7c6d29f591d7',[39m[39;1m
+  [39;22m[32m+    3 => 'broadcast chatom.tenant.~dGVuYW50IGE.chatom.channel.01a14039-ee54-721a-9980-7c6d29f591d7',[39m[39;1m
+  [39;22m[32m+    4 => 'push chatom.tenant.~dGVuYW50IGE.chatom.user.badge_user:plain',[39m[39;1m
+  [39;22m[32m ][39m[39;1m
+  [39;22m
+
+  at [32mtests/ImplementersTest.php[39m:[32m229[39m
+    225▕         $this->app->make(Realtime::class)->startTyping(new StartTyping($channel, ActorRef::of('badge_user', self::OWNER)));
+    226▕         $this->sendBadge($channel, 'Gold');
+    227▕ 
+    228▕         $tenant = 'chatom.tenant.'.TenantKey::from('tenant a')->segment().'.';
+  ➜ 229▕         self::assertSame(['broadcast '.$tenant.'chatom.channel.'.$channel->value, 'push '.$tenant.'chatom.user.badge_user:plain'], $this->frames());
+    230▕     }
+    231▕ 
+    232▕     public function test_the_host_space_selector_picks_the_space_of_a_request_without_fallback(): void
+    233▕     {
+
+  [33m1   [39m[39;1mtests/ImplementersTest.php[39;22m:[39;1m229[39;22m
+
+
+  [90mTests:[39m    [31;1m3 failed[39;22m[90m,[39m[39m [39m[32;1m18 passed[39;22m[90m (157 assertions)[39m
+  [90mDuration:[39m [39m24.34s[39m
+  [90mRandom Order Seed:[39m [39m1792078881[39m
+
+Script @php vendor/bin/pest handling the test event returned with error code 1

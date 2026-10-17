@@ -1,0 +1,69 @@
+@layer chatom.tokens, chatom.base, chatom.components, chatom.overrides;
+
+@layer chatom.components {
+  /* ====================================================================== *
+   * Attachments (in a message)                                              *
+   * ====================================================================== */
+  .chatom-attachments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--chatom-spacing-2);
+    margin-block-start: var(--chatom-spacing-1);
+  }
+
+  .chatom-attachment {
+    display: inline-flex;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .chatom-attachment--image {
+    border-radius: var(--chatom-radius-md);
+    overflow: hidden;
+  }
+
+  .chatom-attachment__thumb {
+    display: block;
+    max-inline-size: 12rem;
+    max-block-size: 12rem;
+    object-fit: cover;
+    background: var(--chatom-color-surface-active);
+  }
+
+  .chatom-attachment--file {
+    align-items: center;
+    gap: var(--chatom-spacing-2);
+    padding: var(--chatom-spacing-2) var(--chatom-spacing-3);
+    border: 1px solid var(--chatom-color-border);
+    border-radius: var(--chatom-radius-md);
+    background: var(--chatom-color-surface);
+  }
+
+  .chatom-attachment--file:hover {
+    background: var(--chatom-color-surface-hover);
+  }
+
+  .chatom-attachment__icon {
+    font-size: 1.25rem;
+  }
+
+  .chatom-attachment__meta {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .chatom-attachment__name {
+    font-size: var(--chatom-font-size-sm);
+    font-weight: var(--chatom-font-weight-medium);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-inline-size: 12rem;
+  }
+
+  .chatom-attachment__size {
+    font-size: var(--chatom-font-size-xs);
+    color: var(--chatom-color-text-muted);
+  }
+}

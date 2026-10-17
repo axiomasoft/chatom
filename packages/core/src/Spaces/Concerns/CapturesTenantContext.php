@@ -11,7 +11,7 @@ use Chatom\Spaces\Data\TenantKey;
 use Chatom\Spaces\Exceptions\TenantContextMismatchException;
 
 /**
- * A queued job keeps the tenant it was dispatched in and refuses to run in another one (D15, D27). Call
+ * A queued job keeps the tenant it was dispatched in and refuses to run in another one. Call
  * captureTenantContext() in the constructor and verifyTenantContext() first in handle(), before any read: by then the
  * host tenancy library has restored the tenant of the job, so a mismatch or a missing tenant fails closed.
  */

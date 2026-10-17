@@ -28,15 +28,15 @@ $this->app->singleton(
 
 There are exactly **five driver types**, each tied to one contract:
 
-| Type key   | Contract                                          | Config key (env)                              | Core default | Default with the companion installed |
+| Type key   | Contract                                          | Config key (env)                              | Core default | Default with the shipped adapters or companion |
 | ---------- | ------------------------------------------------- | --------------------------------------------- | ------------ | ------------------------------------ |
-| `broadcast`| `Chatom\Realtime\Contracts\BroadcastDriver`        | `chatom.drivers.broadcast` (`CHATOM_BROADCAST`)| `null`       | still `null`: set `echo` or `redis` explicitly (chatom-broadcasting) |
+| `broadcast`| `Chatom\Realtime\Contracts\BroadcastDriver`        | `chatom.drivers.broadcast` (`CHATOM_BROADCAST`)| `null`       | still `null`: set `echo` or `redis` explicitly (core adapter) |
 | `storage`  | `Chatom\Storage\Contracts\StorageDriver`          | `chatom.drivers.storage` (`CHATOM_STORAGE`)    | `null`       | `flysystem` (chatom-attachments) |
 | `push`     | `Chatom\Notifications\Contracts\PushDriver`        | `chatom.drivers.push` (`CHATOM_PUSH`)          | `null`       | — (no bundled push driver) |
-| `search`   | `Chatom\Messages\Contracts\SearchDriver`           | `chatom.drivers.search` (`CHATOM_SEARCH`)      | `null`       | `database` (chatom-search) |
-| `presence` | `Chatom\Realtime\Contracts\PresenceStore`         | `chatom.drivers.presence` (`CHATOM_PRESENCE`)  | `array`      | `cache` (chatom-presence) |
+| `search`   | `Chatom\Messages\Contracts\SearchDriver`           | `chatom.drivers.search` (`CHATOM_SEARCH`)      | `null`       | still `null`: set `database` explicitly (core adapter) |
+| `presence` | `Chatom\Realtime\Contracts\PresenceStore`         | `chatom.drivers.presence` (`CHATOM_PRESENCE`)  | `array`      | still `array`: set `cache` or `redis` explicitly (core adapter) |
 
-A companion registers its driver as the default for its type, and that default applies while the config value is still the core default. An explicit config value always wins. Verified on 1.0.0-rc.1 with `chatom-full`: storage resolves to `FlysystemStorageDriver` and presence to `CachePresenceStore`, while broadcast stays on whatever `CHATOM_BROADCAST` says.
+The broadcasting, presence and search adapters ship inside `axiomasoft/chatom` and are always registered, but they never become the default: the host picks `echo`/`redis` (broadcast), `cache`/`redis` (presence) or `database` (search) by name, and the core fallbacks (`null`, `array`, `null`) stay until it does. A module plugin may register its driver as the default for its type (storage resolves to `FlysystemStorageDriver` once the attachments module is on); that default applies while the config value is still the core default, and an explicit config value always wins.
 
 You resolve a driver through the manager. Pass `null` (or omit the argument) to use the configured default; pass a name to force a specific driver:
 
@@ -87,7 +87,7 @@ interface BroadcastDriver
 }
 ```
 
-Broadcasting is **best-effort by design** — dropping an event must never break a domain flow, which is why the `null` driver is a valid choice. See [Realtime broadcasting](/packages/broadcasting/) for channel naming and authorization.
+Broadcasting is **best-effort by design** — dropping an event must never break a domain flow, which is why the `null` driver is a valid choice. See [Realtime broadcasting](/packages/core/broadcasting) for channel naming and authorization.
 
 ### StorageDriver
 
@@ -124,7 +124,7 @@ interface SearchDriver
 }
 ```
 
-See [Search](/packages/search/) for how `SearchService` consumes the result.
+See [Search](/packages/core/search) for how `SearchService` consumes the result.
 
 ### PushDriver
 
@@ -168,7 +168,7 @@ interface PresenceStore
 ```
 
 ::: tip Presence lives in `chatom.drivers.presence`, TTLs live in `chatom.presence`
-The store backend is chosen by `chatom.drivers.presence`; the heartbeat (`30s`) and typing (`5s`) TTLs are separate keys under `chatom.presence`. See [Read receipts, typing & presence](/packages/presence/).
+The store backend is chosen by `chatom.drivers.presence`; the heartbeat (`30s`) and typing (`5s`) TTLs are separate keys under `chatom.presence`. See [Read receipts, typing & presence](/packages/core/presence).
 :::
 
 ## Built-in drivers
@@ -382,8 +382,8 @@ A silent fallback would let a misconfigured production deployment *look* healthy
 ## See also
 
 - [Spaces (embeddable modules)](/concepts/spaces) — per-space overrides, table/model/feature isolation
-- [Realtime broadcasting](/packages/broadcasting/) — channel naming, authorization, the broadcast pipeline
+- [Realtime broadcasting](/packages/core/broadcasting) — channel naming, authorization, the broadcast pipeline
 - [Attachments API](/packages/attachments/attachments) — storage and search drivers in context
-- [Read receipts, typing & presence](/packages/presence/) — the presence store in context
+- [Read receipts, typing & presence](/packages/core/presence) — the presence store in context
 - [Extending chatom](/advanced/extending) — operation stages, spaces and channel-type extension points
 - [Configuration](/reference/configuration) — every config key

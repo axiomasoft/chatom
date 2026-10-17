@@ -57,7 +57,7 @@ it('keeps docs/reference/artisan-commands.md in sync with the registered chatom 
 
     // Cross-check against the SemVer snapshot.
     $manifest = [];
-    foreach (glob($root.'/packages/*/resources/contracts/php-api.json') ?: [] as $file) {
+    foreach ([...glob($root.'/packages/*/resources/contracts/php-api.json') ?: [], ...glob($root.'/packages/core/modules/*/resources/contracts/php-api.json') ?: []] as $file) {
         preg_match_all('/"name": "(chatom:[^"]+)"/', (string) file_get_contents($file), $m);
         $manifest = [...$manifest, ...$m[1]];
     }

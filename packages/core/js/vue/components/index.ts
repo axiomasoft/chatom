@@ -11,7 +11,6 @@ export { default as TypingIndicator } from "./TypingIndicator.vue";
 // full message anatomy
 export { default as Avatar } from "./Avatar.vue";
 export { default as MessageBody } from "./MessageBody.vue";
-export { default as MessageAttachments } from "./MessageAttachments.vue";
 export { default as MessageReactions } from "./MessageReactions.vue";
 export { default as MessageActions } from "./MessageActions.vue";
 export { default as ReactionPicker } from "./ReactionPicker.vue";

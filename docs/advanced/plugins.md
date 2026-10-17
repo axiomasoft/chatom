@@ -50,7 +50,7 @@ Every step below names the real file and quotes the part that matters. Read the 
 
 ```bash
 cd examples/acme-badge
-COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install
+COMPOSER_ROOT_VERSION=1.0.0 composer install
 composer test
 cd ../..
 pnpm install
@@ -65,7 +65,7 @@ The PHP suites pass and the renderer tests pass before you change anything. The 
 {
     "name": "acme/chatom-badge",
     "require": { "php": "^8.4", "axiomasoft/chatom": "^1.0@RC" },
-    "require-dev": { "axiomasoft/chatom-testkit": "1.0.0-rc.1" },
+    "require-dev": { "axiomasoft/chatom-testkit": "1.0.0" },
     "autoload": { "psr-4": { "Acme\\ChatomBadge\\": "src/" } },
     "extra": { "laravel": { "providers": ["Acme\\ChatomBadge\\BadgeServiceProvider"] } }
 }
@@ -704,14 +704,14 @@ node slugs/versions and framework components; it has no framework dependency or 
 ```ts
 import { createChatom } from "@axiomasoft/chatom/vue";
 import { badge } from "@acme/chatom-badge/vue";
-import { attachments } from "@axiomasoft/chatom-attachments/vue";
-import { poll } from "@axiomasoft/chatom-poll/vue";
-import { voiceMessage } from "@axiomasoft/chatom-voice-message/vue";
-import { forum } from "@axiomasoft/chatom-forum/vue";
+import { attachments } from "@axiomasoft/chatom/attachments/vue";
+import { poll } from "@axiomasoft/chatom/poll/vue";
+import { voiceMessage } from "@axiomasoft/chatom/voice-message/vue";
+import { forum } from "@axiomasoft/chatom/forum/vue";
 import "@axiomasoft/chatom/vue/style.css";
-import "@axiomasoft/chatom-attachments/vue/style.css";
-import "@axiomasoft/chatom-poll/vue/style.css";
-import "@axiomasoft/chatom-voice-message/vue/style.css";
+import "@axiomasoft/chatom/attachments/vue/style.css";
+import "@axiomasoft/chatom/poll/vue/style.css";
+import "@axiomasoft/chatom/voice-message/vue/style.css";
 
 app.use(createChatom({ chat, plugins: [badge(), attachments(), poll(), voiceMessage(), forum()] }));
 ```
@@ -726,12 +726,12 @@ React uses the existing provider with an additional `plugins` prop:
 
 ```tsx
 import { ChatomProvider, ChatomContent } from "@axiomasoft/chatom/react";
-import { attachments } from "@axiomasoft/chatom-attachments/react";
-import { poll } from "@axiomasoft/chatom-poll/react";
-import { voiceMessage } from "@axiomasoft/chatom-voice-message/react";
-import "@axiomasoft/chatom-attachments/react/style.css";
-import "@axiomasoft/chatom-poll/react/style.css";
-import "@axiomasoft/chatom-voice-message/react/style.css";
+import { attachments } from "@axiomasoft/chatom/attachments/react";
+import { poll } from "@axiomasoft/chatom/poll/react";
+import { voiceMessage } from "@axiomasoft/chatom/voice-message/react";
+import "@axiomasoft/chatom/attachments/react/style.css";
+import "@axiomasoft/chatom/poll/react/style.css";
+import "@axiomasoft/chatom/voice-message/react/style.css";
 
 <ChatomProvider chat={chat} plugins={[attachments(), poll(), voiceMessage()]}>
   <ChatomContent document={message.content} nodes={message.nodes}
@@ -743,8 +743,11 @@ import "@axiomasoft/chatom-voice-message/react/style.css";
 existing channel action API; preview polls without message ids have disabled controls. Forum has a Vue factory
 and no React adapter; it currently declares no document nodes.
 
-Core supplies only the `chatom.link-card` renderer. Install the attachments factory to render `chatom.image`;
-its renderer and CSS now belong to `@axiomasoft/chatom-attachments`. Unknown slugs render `fallbackText` with
+Core supplies only the `chatom.link-card` renderer. Install the attachments factory to render `chatom.image` and to get the composer file picker and the file list of a
+message; without it the composer is text-only and a message shows no file list. Its renderers and CSS belong to
+`@axiomasoft/chatom/attachments/vue`; the headless upload client is `createAttachmentsClient` from
+`@axiomasoft/chatom/attachments`. The `<chatom-widget>` imports no module: list the factories you want in its
+`plugins` option. Unknown slugs render `fallbackText` with
 `data-node-type="extension"`. A server entry with `status: "unknown"` always takes that fallback, even when a
 renderer for its slug is installed. Both walkers escape text, reject unsafe link protocols and stop at depth 64.
 

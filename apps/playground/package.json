@@ -1,6 +1,6 @@
 {
   "name": "playground",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0",
   "private": true,
   "description": "In-memory demo app for @axiomasoft/chatom/vue \u2014 runs the themed chat UI on a fake fetch + FakeTransport (no backend). Not published.",
   "type": "module",
@@ -16,10 +16,7 @@
   },
   "dependencies": {
     "vue": "^3.5.0",
-    "@axiomasoft/chatom": "workspace:*",
-    "@axiomasoft/chatom-forum": "workspace:*",
-    "@axiomasoft/chatom-poll": "workspace:*",
-    "@axiomasoft/chatom-voice-message": "workspace:*"
+    "@axiomasoft/chatom": "workspace:*"
   },
   "devDependencies": {
     "@playwright/test": "^1.61.1",

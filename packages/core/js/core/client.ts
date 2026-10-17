@@ -15,7 +15,6 @@ import {
 } from "./http.js";
 import type {
   AddMemberInput,
-  Attachment,
   Channel,
   ChannelId,
   ChannelMember,
@@ -104,13 +103,14 @@ export class ChatomClient {
   private readonly http: HttpClient;
   private readonly defaultSpace: string | undefined;
 
+  /** The transport of this client, for module clients such as `createAttachmentsClient`. */
+  readonly context: ClientContext;
   readonly channels: ChannelsApi;
   readonly messages: MessagesApi;
   readonly reactions: ReactionsApi;
   readonly nodes: ExtensionsApi;
   readonly pins: PinsApi;
   readonly mentions: MentionsApi;
-  readonly attachments: AttachmentsApi;
   readonly reads: ReadsApi;
   readonly typing: TypingApi;
   readonly presence: PresenceApi;
@@ -124,10 +124,11 @@ export class ChatomClient {
     });
     this.defaultSpace = options.space;
 
-    const ctx: ApiContext = {
+    const ctx: ClientContext = {
       http: this.http,
       space: (override) => override ?? this.defaultSpace,
     };
+    this.context = ctx;
 
     this.channels = new ChannelsApi(ctx);
     this.messages = new MessagesApi(ctx);
@@ -135,7 +136,6 @@ export class ChatomClient {
     this.nodes = new ExtensionsApi(ctx);
     this.pins = new PinsApi(ctx);
     this.mentions = new MentionsApi(ctx);
-    this.attachments = new AttachmentsApi(ctx);
     this.reads = new ReadsApi(ctx);
     this.typing = new TypingApi(ctx);
     this.presence = new PresenceApi(ctx);
@@ -147,8 +147,8 @@ export class ChatomClient {
   }
 }
 
-/** Internal wiring shared with each domain sub-api. */
-interface ApiContext {
+/** Transport wiring shared with each domain sub-api and with module clients built over a {@link ChatomClient}. */
+export interface ClientContext {
   http: HttpClient;
   /** Resolve the effective space (per-call override or client default). */
   space: (override?: string) => string | undefined;
@@ -158,7 +158,7 @@ abstract class BaseApi {
   protected readonly http: HttpClient;
   protected readonly resolveSpace: (override?: string) => string | undefined;
 
-  constructor(ctx: ApiContext) {
+  constructor(ctx: ClientContext) {
     this.http = ctx.http;
     this.resolveSpace = ctx.space;
   }
@@ -525,49 +525,6 @@ class MentionsApi extends BaseApi {
       },
       ...sig(options.signal),
     });
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Attachments
-// ---------------------------------------------------------------------------
-
-/** Options for `attachments.upload`. */
-export interface UploadAttachmentOptions {
-  space?: string;
-  signal?: AbortSignal;
-  /** Optional explicit filename for the multipart part. */
-  filename?: string;
-}
-
-class AttachmentsApi extends BaseApi {
-  /**
-   * `POST channels/{id}/attachments` — multipart upload (`201`). Pass a `Blob`
-   * (browser/Node 18+ `File`) and reference the returned shape in `attachments[]`
-   * when sending a message.
-   */
-  upload(
-    channelId: ChannelId,
-    file: Blob,
-    options: UploadAttachmentOptions = {},
-  ): Promise<Attachment> {
-    const form = new FormData();
-    if (options.filename !== undefined) {
-      form.append("file", file, options.filename);
-    } else {
-      form.append("file", file);
-    }
-
-    return resource<Attachment>(
-      this.http,
-      "POST",
-      `/channels/${enc(channelId)}/attachments`,
-      {
-        form,
-        query: { space: this.resolveSpace(options.space) },
-        ...sig(options.signal),
-      },
-    );
   }
 }
 

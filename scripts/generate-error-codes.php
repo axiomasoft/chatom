@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Chatom\Tests\Arch\Support\OwnersCatalogue;
+
 require __DIR__.'/../vendor/autoload.php';
 
 /*
@@ -10,16 +12,16 @@ require __DIR__.'/../vendor/autoload.php';
  * all of them is docs/reference/contracts/error-codes.json (code => owner). A code two owners declare is an error.
  */
 $root = dirname(__DIR__);
+$catalogue = OwnersCatalogue::fromRoot($root);
 $owned = [];
 $codes = [];
-foreach (glob($root.'/packages/*/src') ?: [] as $directory) {
-    $owner = basename(dirname($directory));
-    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS));
-    foreach ($files as $file) {
-        if (! str_ends_with($file->getFilename(), 'ErrorCode.php')) {
+// The src roots of the ownership catalogue, by unit: a unit keeps the schema of its own codes.
+foreach ($catalogue->sourceRoots() as $owner => $directory) {
+    foreach (OwnersCatalogue::phpFiles($directory) as $file) {
+        if (! str_ends_with($file, 'ErrorCode.php')) {
             continue;
         }
-        $source = (string) file_get_contents($file->getPathname());
+        $source = (string) file_get_contents($file);
 
         if (! preg_match('/namespace ([^;]+);/', $source, $namespace) || ! preg_match('/enum (\w+): string/', $source, $enum)) {
             continue;
@@ -39,7 +41,8 @@ $encode = static fn (array $value): string => json_encode($value, JSON_PRETTY_PR
 $targets = [];
 foreach ($owned as $owner => $values) {
     sort($values);
-    $targets[$root.'/packages/'.$owner.'/resources/contracts/json-schema/error-code.json'] = $encode([
+    $resources = $catalogue->directories('resources')[$owner] ?? throw new RuntimeException("Unit [{$owner}] declares no resources path.");
+    $targets[$resources.'/contracts/json-schema/error-code.json'] = $encode([
         '$schema' => 'https://json-schema.org/draft/2020-12/schema',
         '$id' => 'urn:chatom:schema:'.$owner.':json-schema/error-code',
         'title' => $owner === 'core' ? 'ErrorCode' : ucfirst(str_replace('-', ' ', $owner)).' ErrorCode',
@@ -67,7 +70,7 @@ foreach ($targets as $target => $content) {
 }
 
 // A module that no longer declares a code must not keep a schema of its own.
-foreach (glob($root.'/packages/*/resources/contracts/json-schema/error-code.json') ?: [] as $existing) {
+foreach ([...glob($root.'/packages/*/resources/contracts/json-schema/error-code.json') ?: [], ...glob($root.'/packages/core/modules/*/resources/contracts/json-schema/error-code.json') ?: []] as $existing) {
     if (! isset($targets[$existing])) {
         fwrite(STDERR, 'error-codes: orphan '.substr($existing, strlen($root) + 1)."\n");
         $stale = true;

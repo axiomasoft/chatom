@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ChatomTooling\Quality;
 
+use Chatom\Tests\Arch\Support\OwnersCatalogue;
 use Composer\InstalledVersions;
 use FilesystemIterator;
 use PhpParser\Node\Expr\ArrowFunction;
@@ -57,12 +58,44 @@ final class MutationPlan
     public function packages(): array
     {
         $packages = [];
-        foreach (glob($this->root.'/packages/*/composer.json') ?: [] as $file) {
-            $packages[basename(dirname($file))] = self::json($file);
+        // The units of the ownership catalogue that ship a composer.json (F01: no glob over packages/*).
+        $catalogue = OwnersCatalogue::fromRoot($this->root);
+        foreach ($catalogue->composerManifests() as $unit => $file) {
+            $packages[$unit] = self::json($file);
+        }
+        // A module inside packages/core ships no composer.json: it is its own mutation unit and follows its owner.
+        foreach (array_diff_key($catalogue->sourceRoots(), $packages) as $unit => $source) {
+            $owner = self::json($catalogue->composerManifestOf($unit));
+            $packages[$unit] = ['name' => $owner['name'].'#'.$unit, 'require' => [$owner['name'] => '*']];
         }
         ksort($packages);
 
         return $packages;
+    }
+
+    /** The directory of a mutation unit, relative to the repository root (`packages/testkit`, `packages/core/modules/poll`). */
+    public function unitDirectory(string $unit): string
+    {
+        $source = OwnersCatalogue::fromRoot($this->root)->sourceRoots()[$unit] ?? $this->root.'/packages/'.$unit.'/src';
+
+        return substr(dirname($source), strlen($this->root) + 1);
+    }
+
+    /** The mutation unit a repository-relative path belongs to, by its longest unit directory. */
+    private function unitOf(string $path): ?string
+    {
+        $found = null;
+        $longest = -1;
+        foreach (array_keys($this->packages()) as $unit) {
+            $directory = $this->unitDirectory($unit);
+
+            if (str_starts_with($path, $directory.'/') && strlen($directory) > $longest) {
+                $found = $unit;
+                $longest = strlen($directory);
+            }
+        }
+
+        return $found;
     }
 
     /** @return array<string, mixed> */
@@ -112,7 +145,7 @@ final class MutationPlan
 
         $expected = [];
         foreach ($this->packages() as $package => $manifest) {
-            foreach (self::phpFiles($this->root.'/packages/'.$package.'/src') as $file) {
+            foreach (self::phpFiles($this->root.'/'.$this->unitDirectory($package).'/src') as $file) {
                 $expected[] = substr($file, strlen($this->root) + 1);
             }
         }
@@ -127,7 +160,7 @@ final class MutationPlan
         foreach ($map['files'] as $row) {
             $path = $row['path'];
 
-            if (isset($rows[$path]) || ! in_array($path, $expected, true) || $row['zone'] !== self::zone($path, $securityFiles) || $row['package'] !== explode('/', $path)[1]) {
+            if (isset($rows[$path]) || ! in_array($path, $expected, true) || $row['zone'] !== self::zone($path, $securityFiles) || $row['package'] !== $this->unitOf($path)) {
                 throw new RuntimeException('Invalid/duplicate/stale mutation member: '.$path);
             }
 
@@ -211,15 +244,18 @@ final class MutationPlan
         $affected = [];
         $full = false;
         foreach ($paths as $path) {
-            if (preg_match('#^packages/([^/]+)/src/.*\.php$#', $path, $match)) {
-                $affected[$match[1]]['files'][] = $path;
-                $affected[$match[1]]['full'] ??= false;
+            $unit = $this->unitOf($path);
+            $inside = $unit === null ? '' : substr($path, strlen($this->unitDirectory($unit)) + 1);
+
+            if ($unit !== null && preg_match('#^src/.*\.php$#', $inside)) {
+                $affected[$unit]['files'][] = $path;
+                $affected[$unit]['full'] ??= false;
 
                 if (! is_file($this->root.'/'.$path)) {
-                    $affected[$match[1]]['full'] = true;
+                    $affected[$unit]['full'] = true;
                 }
-            } elseif (preg_match('#^packages/([^/]+)/(tests/|config/|routes/|database/|resources/|scripts/|composer\.(json|lock)$|phpunit\.xml|infection\.json5)#', $path, $match)) {
-                $affected[$match[1]] = ['full' => true, 'files' => []];
+            } elseif ($unit !== null && preg_match('#^(tests/|config/|routes/|database/|resources/|scripts/|composer\.(json|lock)$|phpunit\.xml|infection\.json5)#', $inside)) {
+                $affected[$unit] = ['full' => true, 'files' => []];
             } elseif (str_starts_with($path, 'tests/') || str_starts_with($path, 'scripts/') || str_starts_with($path, '.github/workflows/') || in_array($path, ['composer.json', 'composer.lock', 'phpunit.xml'], true)) {
                 $full = true;
             }
@@ -286,7 +322,7 @@ final class MutationPlan
         $paths = [...self::inputFiles($this->root.'/tests'), ...self::inputFiles($this->root.'/scripts'), ...self::inputFiles($this->root.'/bench/src')];
         foreach (array_keys($this->packages()) as $owner) {
             foreach (['src', 'tests', 'config', 'routes', 'database', 'resources'] as $directory) {
-                $paths = [...$paths, ...self::inputFiles($this->root.'/packages/'.$owner.'/'.$directory)];
+                $paths = [...$paths, ...self::inputFiles($this->root.'/'.$this->unitDirectory($owner).'/'.$directory)];
             }
         }
         // Vendor trees are not source, but installed versions are part of the identity.

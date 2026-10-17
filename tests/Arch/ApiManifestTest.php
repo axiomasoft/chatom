@@ -20,17 +20,25 @@ final class ApiManifestSignatureProbe
     {
         return new self;
     }
+
+    public function accept(self $other, ?self $maybe = null, ?ApiManifestSignatureProbe $named = null): void {}
 }
 
 it('preserves declared self separately from an explicit class return across PHP versions', function (): void {
     expect(ApiManifest::signature(new ReflectionMethod(ApiManifestSignatureProbe::class, 'implicit')))
         ->toBe('static implicit(): \\self')
         ->and(ApiManifest::signature(new ReflectionMethod(ApiManifestSignatureProbe::class, 'explicit')))
-        ->toBe('static explicit(): \\ApiManifestSignatureProbe');
+        ->toBe('static explicit(): \\ApiManifestSignatureProbe')
+        ->and(ApiManifest::signature(new ReflectionMethod(ApiManifestSignatureProbe::class, 'accept')))
+        ->toBe('accept(\\self $other, ?\\self $maybe = null, ?\\ApiManifestSignatureProbe $named = null): void');
 });
 
 it('keeps every php-api.json manifest in sync with the code', function (): void {
     $root = dirname(__DIR__, 2);
+    // The harness switches the optional adapters on; the manifest records the shipped defaults (the routes stay booted).
+    $this->app['config']->set('chatom.route.endpoints', []);
+    $this->app['config']->set('chatom.drivers.presence', 'array');
+    $this->app['config']->set('chatom.drivers.search', 'null');
     $surface = ApiSurface::fromRoot($root);
     $manifests = (new ApiManifest($surface))->build(ApiManifestPlatform::collect($this->app, $root));
 
@@ -49,10 +57,12 @@ it('keeps every php-api.json manifest in sync with the code', function (): void 
     }
     // No orphan manifest for a package that no longer has a surface.
     $expected = array_map(static fn (string $p): string => ApiManifest::path($root, $p), array_keys($manifests));
-    expect(array_values(array_diff(glob($root.'/packages/*/resources/contracts/php-api.json') ?: [], $expected)))->toBe([]);
+    $present = [...glob($root.'/packages/*/resources/contracts/php-api.json') ?: [], ...glob($root.'/packages/core/modules/*/resources/contracts/php-api.json') ?: []];
+    expect(array_values(array_diff($present, $expected)))->toBe([]);
 });
 
 it('identifies package ownership below a parent directory also named packages', function (): void {
     expect(ApiManifestPlatform::packageOfFile('/home/owner/projects/packages/chatom/packages/core/src/Chatom.php'))->toBe('core')
-        ->and(ApiManifestPlatform::packageOfFile('/home/owner/projects/packages/chatom/packages/voice-message/src/VoiceMessageServiceProvider.php'))->toBe('voice-message');
+        ->and(ApiManifestPlatform::packageOfFile('/home/owner/projects/packages/chatom/packages/voice-message/src/VoiceMessageServiceProvider.php'))->toBe('voice-message')
+        ->and(ApiManifestPlatform::packageOfFile('/home/owner/projects/packages/chatom/packages/core/modules/poll/src/PollPlugin.php'))->toBe('poll');
 });

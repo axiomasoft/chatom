@@ -1,0 +1,61 @@
+{
+  "total_count": 7,
+  "jobs": [
+    {
+      "name": "Lint",
+      "status": "completed",
+      "conclusion": "success",
+      "runner_name": "GitHub Actions 1",
+      "started_at": "2026-10-16T10:00:05Z",
+      "completed_at": "2026-10-16T10:05:00Z"
+    },
+    {
+      "name": "Commits",
+      "status": "completed",
+      "conclusion": "skipped",
+      "runner_name": "",
+      "started_at": "2026-10-16T10:00:05Z",
+      "completed_at": "2026-10-16T10:05:00Z"
+    },
+    {
+      "name": "CI gate",
+      "status": "completed",
+      "conclusion": "success",
+      "runner_name": "GitHub Actions 1",
+      "started_at": "2026-10-16T10:00:05Z",
+      "completed_at": "2026-10-16T10:05:00Z"
+    },
+    {
+      "name": "Cell (a)",
+      "status": "completed",
+      "conclusion": "success",
+      "runner_name": "GitHub Actions 1",
+      "started_at": "2026-10-16T10:00:05Z",
+      "completed_at": "2026-10-16T10:05:00Z"
+    },
+    {
+      "name": "Cell (b)",
+      "status": "completed",
+      "conclusion": "success",
+      "runner_name": "GitHub Actions 1",
+      "started_at": "2026-10-16T10:00:05Z",
+      "completed_at": "2026-10-16T10:05:00Z"
+    },
+    {
+      "name": "Nightly",
+      "status": "completed",
+      "conclusion": "skipped",
+      "runner_name": "",
+      "started_at": "2026-10-16T10:00:05Z",
+      "completed_at": "2026-10-16T10:05:00Z"
+    },
+    {
+      "name": "Extra",
+      "status": "completed",
+      "conclusion": "success",
+      "runner_name": "GitHub Actions 1",
+      "started_at": "2026-10-16T10:00:05Z",
+      "completed_at": "2026-10-16T10:05:00Z"
+    }
+  ]
+}

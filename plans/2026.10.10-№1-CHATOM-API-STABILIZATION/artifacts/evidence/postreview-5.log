@@ -1,0 +1,11 @@
+> vendor/bin/pint --test
+{"tool":"pint","result":"passed"}rc=0
+> vendor/bin/phpstan analyse --memory-limit=1G
+Note: Using configuration file /home/vostrikov/projects/packages/chatom/phpstan.neon.
+    0/1172 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0%
+ 1172/1172 [▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓] 100%
+
+
+ [OK] No errors                                                                 
+
+rc=0

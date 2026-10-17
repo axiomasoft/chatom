@@ -8,7 +8,7 @@
  * the demo (the host-page isolation proof); here we pin the wiring contract.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { defineCustomElement, nextTick } from "vue";
+import { defineComponent, defineCustomElement, h, nextTick, toRaw, type Component } from "vue";
 import {
   ChatomWidgetElement,
   defineChatomWidget,
@@ -18,7 +18,7 @@ import {
 } from "../element.js";
 import { ChatomWidget } from "../index.js";
 import WidgetRoot from "../WidgetRoot.vue";
-import type { ChatomChat } from "@axiomasoft/chatom";
+import type { ChatomChat, ChatomPlugin } from "@axiomasoft/chatom";
 
 function flush(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
@@ -302,5 +302,40 @@ describe("Echo transport configuration", () => {
     expect(echo.leaveChannel).toHaveBeenCalledWith("chatom.channel.c");
     expect(echo.disconnect).toHaveBeenCalledOnce();
     expect(chat?.transport.state()).toBe("closed");
+  });
+});
+
+describe("module plugins", () => {
+  const renderer = defineComponent({ setup: () => () => h("span") });
+  const plugin = (id: string, slug: string): ChatomPlugin<Component> => ({ id, renderers: { [slug]: renderer } });
+
+  async function mountWith(tag: string, plugins: readonly ChatomPlugin<Component>[]) {
+    const errors: unknown[] = [];
+    const Element = defineCustomElement(WidgetRoot, { configureApp(app) { app.config.errorHandler = (error) => { errors.push(error); }; } });
+    customElements.define(tag, Element);
+    const el = new Element();
+    Object.assign(hostConfig(el), { baseUrl: "https://api.test/api/v1/chatom", actorId: "me", plugins });
+    document.body.appendChild(el);
+    await flush(); await nextTick();
+    el.remove(); await nextTick();
+    return errors;
+  }
+
+  it("stores the explicit list through configure() and imports no module by default", () => {
+    const el = document.createElement(TAG_NAME) as ChatomWidgetElement;
+    expect(el.getConfig().plugins).toBeUndefined();
+    const list = [plugin("chatom.attachments", "chatom.attachments.files")];
+    el.configure({ plugins: list });
+    expect(toRaw(el.getConfig().plugins)).toBe(list);
+  });
+
+  it("registers the renderers of every listed plugin", async () => {
+    expect(await mountWith("chatom-widget-plugins-test", [plugin("a", "a.node"), plugin("b", "chatom.attachments.input"), { id: "c" }])).toEqual([]);
+  });
+
+  it("rejects two plugins registering the same renderer", async () => {
+    const errors = await mountWith("chatom-widget-duplicate-plugins-test", [plugin("a", "same.node"), plugin("b", "same.node")]);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toMatchObject({ name: "ChatomRegistryError" });
   });
 });

@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use Chatom\Tests\Arch\Support\OwnersCatalogue;
 
 /*
  * One-off generator of tests/Fixtures/Api: the transition map of the supported PHP surface from baseline 1f3dd861 to
@@ -9,7 +10,7 @@ declare(strict_types=1);
  *
  *   php scripts/api-transition-map.php <target-map.json> [--baseline]
  *
- * Type rows come from the target map (actions of phases P1/P2 on a supported side). The rest is written here, each
+ * Type rows come from the target map (actions of phases P1/P2/P3 on a supported side). The rest is written here, each
  * line with its basis: change rows that alter behavior but no signature ("semantic"), member rows of kept types,
  * marker corrections and types added by later plan decisions, and the config/command rows of the platform section.
  * Hand-written type names are relative to the Chatom\ root (fqcn() prefixes them), so the repository's lexical
@@ -50,7 +51,9 @@ const EXTRA_TYPES = [
 /** Member changes of kept types: [type, member key, added|removed|changed, basis]. */
 const MEMBERS = [
     ['Actors\Data\ActorRef', 'constants.TYPE_PATTERN', 'added', 'D28 (P2.13 actor type grammar)'],
-    ['ChatomServiceProvider', 'constants.CONFIG_SECTIONS', 'changed', 'D28 (D15 Tenancy/Http sections)'],
+    ['ChatomServiceProvider', 'constants.CONFIG_SECTIONS', 'changed', 'D28 (D15 Tenancy/Http sections); P3.4 BroadcastingSection (D9)'],
+    ['Configuration\Data\RouteSettings', 'methods.__construct', 'changed', 'P3.4 (D8): endpoints = chatom.route.endpoints groups'],
+    ['Configuration\Data\RouteSettings', 'properties.endpoints', 'added', 'P3.4 (D8): chatom.route.endpoints'],
     ['Errors\Enums\ErrorCode', 'cases.RepairScanUnsupported', 'added', 'D28 (D7 bounded scan)'],
     ['Http\Concerns\ResolvesChatomHttp', 'methods.mayView', 'added', 'D28 (D7 uniform 404)'],
     ['Http\Concerns\ResolvesChatomHttp', 'methods.viewableChannelIds', 'added', 'D28 (D7 uniform 404)'],
@@ -68,7 +71,7 @@ const MEMBERS = [
     ['Schema\Exceptions\SchemaStateException', 'methods.componentUnavailable', 'added', 'D13 (stabilization T08)'],
     ['Telemetry\Enums\ProjectionCode', 'cases.ThreadRoot', 'added', 'D16'],
     ['Testkit\Contracts\HandlerContractTestCase', 'methods.unauthorizedCallerCanViewChannel', 'added', 'D28 (R7)'],
-    ['Testkit\PackageTestCase', 'methods.resolveApplicationConfiguration', 'added', 'D28 (D8 harness)'],
+    ['Testkit\PackageTestCase', 'methods.tearDownInteractsWithMigrations', 'added', 'D35 (test-run-modes: keep the SQLite in-memory schema between RefreshDatabase tests)'],
     ['Testkit\Scenarios\AgentScenario', 'methods.a_text_mention_triggers_only_by_explicit_opt_in_and_only_as_a_whole_token', 'added', 'D28 (D7 structured trigger)'],
     ['Testkit\Scenarios\AgentScenario', 'methods.an_unmentioned_bot_stays_silent_and_a_mention_is_an_actor_ref_not_an_id_or_text', 'added', 'D28 (D7 structured trigger)'],
     ['Testkit\Scenarios\AgentScenario', 'methods.an_unmentioned_bot_stays_silent_and_typed_ids_do_not_prefix_match', 'removed', 'D28 (D7 structured trigger)'],
@@ -78,8 +81,28 @@ const MEMBERS = [
 /** Platform (config/commands/routes/providers) changes: [package, key, added|removed|changed, basis]. */
 const PLATFORM = [
     ['core', 'command:chatom:relay', 'added', 'upgrade-map#config-cli: chatom:relay moves to core (D12)'],
+    ['broadcasting', 'config:chatom-broadcasting.max_payload_bytes', 'removed', 'upgrade-map#config-cli: chatom.broadcasting.max_payload_bytes (D9, P3.4)'],
+    ['core', 'config:chatom.broadcasting.max_payload_bytes', 'added', 'upgrade-map#config-cli (D9, P3.4)'],
+    ['broadcasting', 'composer', 'removed', 'upgrade-map#config-cli: axiomasoft/chatom-broadcasting retires into axiomasoft/chatom (P3.4, F20)'],
+    ['broadcasting', 'providers', 'removed', 'type-map#retired: BroadcastingServiceProvider (P3.4, F20)'],
+    ['broadcasting', 'publishTags', 'removed', 'identities#resources: chatom-broadcasting-config retired (D9, P3.4)'],
     ['core', 'config:chatom.http.space_selector', 'added', 'D15 (contracts#tenancy)'],
     ['core', 'config:chatom.modules', 'added', 'D8'],
+    ['core', 'config:chatom.route.endpoints', 'added', 'upgrade-map#config-cli: presence/typing/search routes by chatom.route.endpoints (D8, P3.4)'],
+    ['core', 'route:GET channels/{channel}/online', 'added', 'identities#routes: endpoint group presence (D8, P3.4)'],
+    ['core', 'route:GET channels/{channel}/search', 'added', 'identities#routes: endpoint group search (D8, P3.4)'],
+    ['core', 'route:POST channels/{channel}/typing/start', 'added', 'identities#routes: endpoint group typing (D8, P3.4)'],
+    ['core', 'route:POST channels/{channel}/typing/stop', 'added', 'identities#routes: endpoint group typing (D8, P3.4)'],
+    ['core', 'route:POST presence/heartbeat', 'added', 'identities#routes: endpoint group presence (D8, P3.4)'],
+    ['presence', 'composer', 'removed', 'upgrade-map#config-cli: axiomasoft/chatom-presence retires into axiomasoft/chatom (P3.4, F20)'],
+    ['presence', 'providers', 'removed', 'type-map#retired: PresenceServiceProvider (P3.4, F20)'],
+    ['presence', 'route:GET channels/{channel}/online', 'removed', 'moves to core, endpoint group presence (P3.4)'],
+    ['presence', 'route:POST channels/{channel}/typing/start', 'removed', 'moves to core, endpoint group typing (P3.4)'],
+    ['presence', 'route:POST channels/{channel}/typing/stop', 'removed', 'moves to core, endpoint group typing (P3.4)'],
+    ['presence', 'route:POST presence/heartbeat', 'removed', 'moves to core, endpoint group presence (P3.4)'],
+    ['search', 'composer', 'removed', 'upgrade-map#config-cli: axiomasoft/chatom-search retires into axiomasoft/chatom (P3.4, F20)'],
+    ['search', 'providers', 'removed', 'type-map#retired: SearchServiceProvider (P3.4, F20)'],
+    ['search', 'route:GET channels/{channel}/search', 'removed', 'moves to core, endpoint group search (P3.4)'],
     ['core', 'config:chatom.tenancy.context', 'added', 'D15 (contracts#tenancy)'],
     ['forum', 'config:chatom-forum.features', 'added', 'D9/D10'],
     ['forum', 'config:chatom-forum.models', 'added', 'D9/D10'],
@@ -87,11 +110,27 @@ const PLATFORM = [
     ['webhooks', 'command:chatom:relay', 'removed', 'upgrade-map#config-cli: chatom:relay (core) + chatom:webhooks:retry'],
     ['webhooks', 'command:chatom:webhooks:redrive', 'added', 'upgrade-map#config-cli'],
     ['webhooks', 'command:chatom:webhooks:retry', 'added', 'upgrade-map#config-cli'],
+    ['webhooks', 'command:chatom:webhooks:register', 'added', 'identities#commands: chatom:webhooks:{register,list,show,rotate,disable} (new P3), D34'],
+    ['webhooks', 'command:chatom:webhooks:list', 'added', 'identities#commands: chatom:webhooks:{register,list,show,rotate,disable} (new P3), D34'],
+    ['webhooks', 'command:chatom:webhooks:show', 'added', 'identities#commands: chatom:webhooks:{register,list,show,rotate,disable} (new P3), D34'],
+    ['webhooks', 'command:chatom:webhooks:rotate', 'added', 'identities#commands: chatom:webhooks:{register,list,show,rotate,disable} (new P3), D34'],
+    ['webhooks', 'command:chatom:webhooks:disable', 'added', 'identities#commands: chatom:webhooks:{register,list,show,rotate,disable} (new P3), D34'],
     ['webhooks', 'config:chatom-webhooks.enabled', 'removed', 'upgrade-map#config-cli (D9)'],
     ['webhooks', 'config:chatom-webhooks.max_redirects', 'changed', 'upgrade-map#rest-events: redirects off by default (P1)'],
+    ['attachments', 'composer', 'changed', 'upgrade-map#config-cli: axiomasoft/chatom-attachments retires into axiomasoft/chatom (P3.7, T09)'],
+    ['attachments', 'providers', 'changed', 'target-structure#modules: AttachmentsServiceProvider is registered by the single package manifest (P3.7, D8)'],
+    ['poll', 'composer', 'changed', 'upgrade-map#config-cli: axiomasoft/chatom-poll retires into axiomasoft/chatom (P3.5, T09)'],
+    ['poll', 'providers', 'changed', 'target-structure#modules: PollServiceProvider is registered by the single package manifest (P3.5, D8)'],
+    ['core', 'providers', 'changed', 'target-structure#modules: PollServiceProvider joins extra.laravel.providers of axiomasoft/chatom (P3.5, D8)'],
+    ['voice-message', 'composer', 'changed', 'upgrade-map#config-cli: axiomasoft/chatom-voice-message retires into axiomasoft/chatom (P3.6, T09)'],
+    ['voice-message', 'providers', 'changed', 'target-structure#modules: VoiceMessageServiceProvider is registered by the single package manifest (P3.6, D8)'],
+    ['webhooks', 'composer', 'changed', 'upgrade-map#config-cli: axiomasoft/chatom-webhooks retires into axiomasoft/chatom (P3.8, T09)'],
+    ['webhooks', 'providers', 'changed', 'target-structure#modules: WebhooksServiceProvider is registered by the single package manifest (P3.8, D8)'],
+    ['forum', 'composer', 'changed', 'upgrade-map#config-cli: axiomasoft/chatom-forum retires into axiomasoft/chatom (P3.9, T09)'],
+    ['forum', 'providers', 'changed', 'target-structure#modules: ForumServiceProvider is registered by the single package manifest (P3.9, D8)'],
 ];
 
-/** Wire surfaces outside php-api.json: each upgrade-map row of P1/P2 with the check that proves it. */
+/** Surfaces outside php-api.json: each wire/config/CLI/Composer/npm upgrade-map row of P1–P3 with the check that proves it. */
 const SURFACES = [
     ['rest', 'invisible private resource 403 -> 404; visible forbidden action stays 403', 'P1', 'vendor/bin/pest tests/Integration/Security'],
     ['rest', 'thread_root_id in message view/resource/schema/TS', 'P2', 'vendor/bin/pest tests/Golden && pnpm quality:js'],
@@ -101,10 +140,24 @@ const SURFACES = [
     ['rest', 'message.attachments = core FileReference[] (type,url,size_bytes,name,meta + index)', 'P2', 'composer test:contracts'],
     ['events', 'realtime chatom.space.{space}.channel.{id} outside default; chatom.tenant.{tenant}. prefix', 'P2', 'vendor/bin/pest tests/Integration/Realtime && pnpm quality:js'],
     ['events', 'message.hidden / message.restored shared families (D22)', 'P2', 'vendor/bin/pest tests/Golden tests/Integration/Contracts'],
-    ['events', 'webhook 3xx: redirects off; opt-in same-origin 307/308 only', 'P1', 'vendor/bin/pest packages/webhooks/tests'],
+    ['events', 'webhook 3xx: redirects off; opt-in same-origin 307/308 only', 'P1', 'vendor/bin/pest packages/core/modules/webhooks/tests'],
     ['js', 'mention click callback (actor: ActorRef)', 'P2', 'pnpm quality:js'],
     ['js', 'channelName(channelId, space?, tenant?), userChannelName(actor, tenant?); tenant option/attribute', 'P2', 'pnpm quality:js'],
     ['js', 'UserId aliases -> ActorRef', 'P2', 'pnpm quality:js'],
+    ['composer', 'axiomasoft/chatom-{attachments,voice-message,poll,webhooks,forum,broadcasting,presence,search,full} removed; code in axiomasoft/chatom', 'P3', 'vendor/bin/pest tests/Integration/PackageGraphTest.php && bash scripts/test-consumer-install.sh'],
+    ['composer', 'installing a companion package no longer enables a module: axiomasoft/chatom + chatom.modules', 'P3', 'vendor/bin/pest tests/Integration/Composition/ModuleActivationTest.php tests/Integration/Composition/ModuleBootstrapCacheTest.php'],
+    ['config', 'Broadcasting/Presence/Search ServiceProvider lines leave bootstrap/providers.php', 'P3', 'vendor/bin/pest tests/Arch/ProviderRegistrationTest.php tests/Integration/PackageGraphTest.php'],
+    ['rest', 'presence/typing/search routes load by chatom.route.endpoints (names and URIs unchanged)', 'P3', 'scripts/t sqlite -p core --filter=EndpointGroup'],
+    ['rest', 'json-schema $id of the presence endpoints urn:chatom:schema:presence:* -> urn:chatom:schema:core:* (bodies unchanged, D35)', 'P3', 'composer test:contracts'],
+    ['config', 'config/chatom-broadcasting.php -> chatom.broadcasting.max_payload_bytes (env unchanged)', 'P3', 'composer test:config-schema'],
+    ['cli', 'chatom:repair + --scan --limit --cursor (fixed cap, D32)', 'P3', 'vendor/bin/pest tests/Integration/Repair/RepairScanTest.php'],
+    ['cli', 'removing a module with a non-empty queue: drain it first; a job of an inactive module ends without effect (D13)', 'P3', 'scripts/t all tests/Integration/Relocation/ModuleRelocationRehearsalTest.php'],
+    ['js', '@axiomasoft/chatom-attachments/{vue,react} (+ style.css) -> @axiomasoft/chatom/attachments/{vue,react}', 'P3', 'pnpm quality:js && node scripts/check-js-pack.mjs'],
+    ['js', '@axiomasoft/chatom-poll/* -> @axiomasoft/chatom/poll/*', 'P3', 'pnpm quality:js && node scripts/check-js-pack.mjs'],
+    ['js', '@axiomasoft/chatom-voice-message/* -> @axiomasoft/chatom/voice-message/*', 'P3', 'pnpm quality:js && node scripts/check-js-pack.mjs'],
+    ['js', '@axiomasoft/chatom-forum (/vue, /vue/style.css) -> @axiomasoft/chatom/forum (/vue, /vue/style.css)', 'P3', 'pnpm quality:js && node scripts/check-js-pack.mjs'],
+    ['js', 'client.attachments.upload() -> createAttachmentsClient(client) from @axiomasoft/chatom/attachments', 'P3', 'pnpm quality:js'],
+    ['js', 'Vue useAttachments (core ./vue) -> @axiomasoft/chatom/attachments/vue', 'P3', 'pnpm quality:js'],
 ];
 
 function fqcn(string $relative): string
@@ -119,6 +172,8 @@ if (! is_file($source)) {
     fwrite(STDERR, "usage: php scripts/api-transition-map.php <target-map.json> [--baseline]\n");
     exit(2);
 }
+
+require dirname(__DIR__).'/vendor/autoload.php';
 
 $root = dirname(__DIR__);
 $out = $root.'/tests/Fixtures/Api';
@@ -146,7 +201,7 @@ $types = [];
 foreach ($map['types'] as $row) {
     $supported = in_array($row['marker'] ?? null, SUPPORTED, true) || in_array($row['target_marker'] ?? null, SUPPORTED, true);
 
-    if (! $supported || ! in_array($row['phase'] ?? null, ['P1', 'P2'], true) || in_array($row['action'], ['keep', 'relocate'], true)) {
+    if (! $supported || ! in_array($row['phase'] ?? null, ['P1', 'P2', 'P3'], true) || in_array($row['action'], ['keep', 'relocate'], true)) {
         continue;
     }
 
@@ -174,7 +229,12 @@ foreach (EXTRA_TYPES as $row) {
 // member, parent or default change of those is a map change too, not a free pass.
 $head = $platform = [];
 
-foreach (glob($root.'/packages/*/resources/contracts/php-api.json') ?: [] as $file) {
+$manifests = array_filter(array_map(
+    static fn (string $resources): string => $resources.'/contracts/php-api.json',
+    OwnersCatalogue::fromRoot($root)->directories('resources'),
+), is_file(...));
+
+foreach ($manifests as $file) {
     $manifest = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
 
     foreach ($manifest['types'] as $fqcn => $type) {
@@ -189,13 +249,27 @@ foreach ($types as &$row) {
 }
 unset($row);
 
-/** The value of one platform line as ApiTransitionMapTest reads it ("config:<key>" or "command:<name>"). */
+/** The value of one platform line as ApiTransitionMapTest reads it ("config:<key>", "command:<name>", "route:<method> <uri>" or a section name). */
 function platformValue(array $platform, string $key): ?string
 {
+    if (! str_contains($key, ':')) {
+        return array_key_exists($key, $platform) ? json_encode($platform[$key], JSON_THROW_ON_ERROR) : null;
+    }
+
     [$section, $name] = explode(':', $key, 2);
 
     if ($section === 'config') {
         return array_key_exists($name, $platform['config'] ?? []) ? json_encode($platform['config'][$name], JSON_THROW_ON_ERROR) : null;
+    }
+
+    if ($section === 'route') {
+        foreach ($platform['routes'] ?? [] as $route) {
+            if ($name === $route['method'].' '.$route['uri']) {
+                return $route['name'] ?? '';
+            }
+        }
+
+        return null;
     }
 
     foreach ($platform['commands'] ?? [] as $command) {
@@ -211,7 +285,7 @@ usort($types, static fn (array $a, array $b): int => [$a['baseline'] ?? $a['targ
 $fixture = [
     'schema' => 'chatom.api-transition-map/1',
     'baseline' => BASELINE,
-    'source' => ['target_map_sha256' => hash_file('sha256', $source), 'decisions' => ['D13', 'D15', 'D16', 'D22', 'D27', 'D28']],
+    'source' => ['target_map_sha256' => hash_file('sha256', $source), 'decisions' => ['D8', 'D9', 'D13', 'D15', 'D16', 'D22', 'D27', 'D28', 'D34', 'D35']],
     'types' => $types,
     'members' => array_map(static fn (array $m): array => ['type' => fqcn($m[0]), 'member' => $m[1], 'change' => $m[2], 'basis' => $m[3]], MEMBERS),
     'platform' => array_map(static fn (array $p): array => [

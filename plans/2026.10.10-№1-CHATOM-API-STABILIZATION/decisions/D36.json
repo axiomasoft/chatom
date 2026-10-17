@@ -1,0 +1,33 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D36",
+  "title": "Идентичность candidate 1.0: версия 1.0.0 в candidate commit, tag candidate/1.0.0-N, stable v1.0.0 на том же SHA",
+  "date": "2026-10-16",
+  "status": "accepted",
+  "question": "Какой идентичностью помечается candidate 1.0 и как stable tag оказывается на том же SHA? Сейчас release-version в манифестах `1.0.0-rc.1`, тегов кроме v0.5.0 нет; release-gate требует одни candidate SHA+tag+digests, а release workflow — только для qualified tag+SHA.",
+  "options": [
+    {
+      "id": "A",
+      "text": "Candidate commit уже несёт `1.0.0` во всех манифестах (`scripts/bump-version.php`); квалификация запускается annotated tag `candidate/1.0.0-<N>` (N=1,2,… — не `v*`, не релиз, ничего не публикует); ci/quality/bench/docs workflows на `candidate/*` и `v*` идут полным профилем (full seeds, release mutation zones, full support matrix). Stable `v1.0.0` ставится на тот же SHA только после зелёной квалификации; провал = fix в owning flow, новый commit, `candidate/1.0.0-<N+1>`."
+    },
+    {
+      "id": "B",
+      "text": "Tag `v1.0.0-rc.2` с rc-версией в манифестах; после квалификации commit bump до 1.0.0 и tag v1.0.0 — новый SHA, требующий повторной квалификации."
+    },
+    {
+      "id": "C",
+      "text": "Сразу tag `v1.0.0`, квалификация задним числом CI-прогоном этого тега."
+    }
+  ],
+  "context": "P4 детализация, agent decision по делегированию M3/B14. knowledge/release-gate#gate (G10–G11), #pipeline-ci (release workflow только для qualified tag+SHA), stabilization#phase-4 T12. Версия — единственный authority `composer.json extra.chatom.release-version` (scripts/bump-version.php).",
+  "decision": "A — Candidate commit уже несёт `1.0.0` во всех манифестах (`scripts/bump-version.php`); квалификация запускается annotated tag `candidate/1.0.0-<N>` (N=1,2,… — не `v*`, не релиз, ничего не публикует); ci/quality/bench/docs workflows на `candidate/*` и `v*` идут полным профилем (full seeds, release mutation zones, full support matrix). Stable `v1.0.0` ставится на тот же SHA только после зелёной квалификации; провал = fix в owning flow, новый commit, `candidate/1.0.0-<N+1>`.",
+  "rationale": "Только A даёт один SHA для candidate и stable: B меняет SHA bump-коммитом и требует повторной квалификации, C квалифицирует задним числом (запрещено release-gate#pipeline-ci). Tag вне v* ничего не публикует и не путается с релизом; N+1 при провале сохраняет историю кандидатов.",
+  "applies_to": [
+    "P4"
+  ],
+  "actor": {
+    "provider": "codex",
+    "model": "gpt-6"
+  },
+  "answered_by": "agent"
+}

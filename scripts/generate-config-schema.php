@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Configuration\Data\CompileContext;
 use Chatom\Configuration\Internal\Services\SectionCompiler;
+use Chatom\Tests\Arch\Support\OwnersCatalogue;
 use Illuminate\Foundation\Auth\User;
 
 require __DIR__.'/../vendor/autoload.php';
@@ -15,18 +16,21 @@ $roots = [];
 $ownerOfRoot = [];
 $packageRoots = [];
 
-foreach (glob($root.'/packages/*/composer.json') ?: [] as $manifest) {
-    $package = basename(dirname($manifest));
-    $json = json_decode((string) file_get_contents($manifest), true, flags: JSON_THROW_ON_ERROR);
+$catalogue = OwnersCatalogue::fromRoot($root);
 
-    foreach ($json['extra']['laravel']['providers'] ?? [] as $provider) {
-        foreach (defined($provider.'::CONFIG_SECTIONS') ? constant($provider.'::CONFIG_SECTIONS') : [] as $class) {
-            $sections[] = new $class;
-            $packageRoots[$package] = explode('.', (new $class)->key())[0];
-        }
+// A provider's config sections belong to the unit its class file lives in (the catalogue paths), not to a manifest.
+foreach ($catalogue->providers() as $provider) {
+    $package = $catalogue->unitOfPath((string) (new ReflectionClass($provider))->getFileName())
+        ?? throw new RuntimeException("Provider [{$provider}] lives outside the ownership catalogue.");
+
+    foreach (defined($provider.'::CONFIG_SECTIONS') ? constant($provider.'::CONFIG_SECTIONS') : [] as $class) {
+        $sections[] = new $class;
+        $packageRoots[$package] = explode('.', (new $class)->key())[0];
     }
+}
 
-    foreach (glob(dirname($manifest).'/config/*.php') ?: [] as $file) {
+foreach ($catalogue->directories('config') as $package => $directory) {
+    foreach (glob($directory.'/*.php') ?: [] as $file) {
         $configRoot = basename($file, '.php');
         $roots[$configRoot] = require $file;
         $ownerOfRoot[$configRoot] = $package;
@@ -48,7 +52,7 @@ $markdown = '';
 $cell = static fn (mixed $value): string => str_replace(['|', "\r", "\n"], ['&#124;', '', '<br>'], (string) $value);
 
 foreach ($packages as $package => $keys) {
-    $outputs[$root.'/packages/'.$package.'/resources/contracts/config-schema.json'] = json_encode([
+    $outputs[($catalogue->directories('resources')[$package] ?? throw new RuntimeException("Unit [{$package}] declares no resources path.")).'/contracts/config-schema.json'] = json_encode([
         '$schema' => 'urn:chatom:config-schema:v1',
         'package' => $package,
         'root' => $packageRoots[$package],

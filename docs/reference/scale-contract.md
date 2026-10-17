@@ -17,8 +17,8 @@ chatom is designed to grow through four levels, each defined by installed packag
 | Level | Installed packages | Typical traffic shape | What it adds | Infrastructure |
 | --- | --- | --- | --- | --- |
 | **L0 — comments** | core only | read-heavy comment threads | nothing beyond the bare core (six tables) | database only |
-| **L1 — team chat / forum** | core + `chatom-delivery` (broadcast branch) + `chatom-attachments` + `chatom-presence`; optionally `axiomasoft-chatom-forum` | team conversations and forum discussions | realtime broadcast, attachments, presence and typing | + Redis or Reverb, object storage, a queue |
-| **L2 — corporate messenger** | L1 + the outbox branch of `chatom-delivery` + `chatom-push` + `chatom-search` with an external engine | mixed corporate messaging and integrations | outgoing integrations, push, external search, an unread cache layer, read-replica reads | + a scheduler, a push gateway, a search engine, replicas |
+| **L1 — team chat / forum** | core (broadcasting and presence adapters) + `chatom-attachments`; optionally `axiomasoft-chatom-forum` | team conversations and forum discussions | realtime broadcast, attachments, presence and typing | + Redis or Reverb, object storage, a queue |
+| **L2 — corporate messenger** | L1 + the outbox branch of `chatom-delivery` + `chatom-push` + the search adapter with an external engine | mixed corporate messaging and integrations | outgoing integrations, push, external search, an unread cache layer, read-replica reads | + a scheduler, a push gateway, a search engine, replicas |
 | **L3 — platform / SaaS** | outside the package's scope | multi-tenant traffic and concentrated hot channels | message partitioning, sharding via a swappable `MessageRepository`, a separate transport layer | outside the package's scope |
 
 ::: tip Upgrading a level is additive

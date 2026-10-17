@@ -138,15 +138,29 @@ db_use() {
     if (( ${DB_PARALLEL:-0} > 0 )); then export CHATOM_TEST_DB_PER_PROCESS=1; else unset CHATOM_TEST_DB_PER_PROCESS; fi
 }
 
+# The runner image is built from tools/testing/php on first use, so a fresh host (or one whose Docker storage was
+# reset) runs the server engines without a manual step. PHP84 and PHP85 differ only in the PHP_VERSION build argument.
+_db_image() {
+    local image="$1" version
+    docker image inspect "$image" >/dev/null 2>&1 && return
+    case "$image" in
+        "$PHP85_IMAGE") version=8.5 ;;
+        *) version=8.4 ;;
+    esac
+    printf 'Building %s (PHP %s) from tools/testing/php, once per host...\n' "$image" "$version" >&2
+    docker build -q --build-arg PHP_VERSION="$version" -t "$image" "$DB_REPO_ROOT/tools/testing/php" >/dev/null
+}
+
 _db_php() {
     local image="$1" own result
     shift
     [[ -n "$DB_NETWORK_ID" && -n "${DB_CONNECTION:-}" ]] || return 1
+    _db_image "$image" || return
     # All Docker options precede image. Preflight and suite share one container env.
     own=$(docker create --network "$DB_NETWORK_ID" -v "$DB_REPO_ROOT:/app" -w "/app${PWD#"$DB_REPO_ROOT"}" \
         -u "$(id -u):$(id -g)" -e APP_ENV=testing -e COMPOSER_HOME=/tmp/composer \
         -e DB_CONNECTION -e DB_HOST -e DB_PORT -e DB_DATABASE -e DB_USERNAME -e DB_PASSWORD \
-        -e CI -e CHATOM_GOLDEN_UPDATE -e CHATOM_TEST_DB_PER_PROCESS \
+        -e CI -e CHATOM_GOLDEN_UPDATE -e CHATOM_RELOCATION_CAPTURE -e CHATOM_TEST_DB_PER_PROCESS \
         --entrypoint bash "$image" -c 'php "$1" || exit; shift; exec "$@"' \
         bash "/app/$DB_PREFLIGHT_REL" "$@") || return
     DB_OWN_IDS+=("$own")

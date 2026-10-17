@@ -15,8 +15,10 @@
  * connection-defining bits change.
  */
 
+import type { Component } from "vue";
 import type {
   AuthHeaders,
+  ChatomPlugin,
   ChatomTransport,
   FetchLike,
   HeaderRecord,
@@ -84,6 +86,12 @@ export interface WidgetConfig {
   transport?: ChatomTransport;
   /** A constructed Laravel Echo instance → wrapped in `LaravelEchoTransport`. */
   echo?: EchoLikeOption;
+  /**
+   * Module renderers enabled in the widget, e.g. `[attachments()]`. The widget imports no module
+   * by default: without a plugin there is no file picker and no file list. Read once, when the
+   * element mounts; the plugin components must come from the same Vue instance as the widget.
+   */
+  plugins?: readonly ChatomPlugin<Component>[];
   /** Author id → display name. */
   nameFor?: (userId: string) => string | undefined;
   /** Author id → avatar url. */

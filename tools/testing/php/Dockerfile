@@ -9,7 +9,10 @@ RUN apt-get update \
 RUN pecl install pcov-1.0.12 && docker-php-ext-enable pcov
 RUN echo 'memory_limit=2G' > /usr/local/etc/php/conf.d/zz-memory.ini
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+# python3, jq and rsync: used by scripts/ci-gate.sh, scripts/release/{verify-qualified,ci-receipt}.sh and scripts/consumer-archive.sh (run by the arch tests), as on CI runners.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends python3 \
+    && apt-get install -y --no-install-recommends python3 jq rsync \
     && rm -rf /var/lib/apt/lists/*
 RUN docker-php-ext-install -j2 pcntl
+# The ownership guards of the PHP arch suite run scripts/js-ownership.mjs (dependency-free), as in the CI test jobs.
+COPY --from=node:24-bookworm-slim /usr/local/bin/node /usr/local/bin/node

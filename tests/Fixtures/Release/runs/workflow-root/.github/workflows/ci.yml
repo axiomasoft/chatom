@@ -1,0 +1,50 @@
+name: CI
+on:
+  push:
+    tags: ['v*', 'candidate/*']
+  pull_request:
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - run: true
+  commits:
+    if: ${{ github.event_name == 'pull_request' }}
+    name: Commits
+    runs-on: ubuntu-latest
+    steps:
+      - run: true
+  test:
+    name: PHP ${{ matrix.php }} (SQLite)
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.4', '8.5']
+    steps:
+      - run: true
+  cell:
+    name: Cell
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        cell: [a, b]
+    steps:
+      - run: true
+  extra:
+    name: Extra
+    runs-on: ubuntu-latest
+    steps:
+      - run: true
+  nightly:
+    if: ${{ github.event_name == 'schedule' }}
+    name: Nightly
+    runs-on: ubuntu-latest
+    steps:
+      - run: true
+  ci-gate:
+    name: CI gate
+    runs-on: ubuntu-latest
+    needs: [lint, commits, test, cell, extra]
+    steps:
+      - run: true

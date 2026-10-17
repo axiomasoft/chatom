@@ -1,0 +1,14 @@
+{
+    "$comment": "Profile of scripts/test-consumer-install.sh: the disposable Laravel consumer requires the packed axiomasoft/chatom archive no-dev and lists extra.chatom.modules in config/chatom.php (chatom.modules). The voice-message module needs a file provider: its media probe runs on an attachments upload (the modules know only core contracts of each other).",
+    "require": {
+        "axiomasoft/chatom": "@release-version"
+    },
+    "extra": {
+        "chatom": {
+            "modules": [
+                "chatom.attachments",
+                "chatom.voice-message"
+            ]
+        }
+    }
+}

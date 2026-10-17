@@ -7,6 +7,10 @@ declare(strict_types=1);
  * Regenerates packages/<package>/resources/contracts/php-api.json (the SemVer snapshot) twice and requires byte-identical
  * output. Usage: php scripts/generate-api-manifest.php [--check]  (--check: no write, exit 1 when stale)
  */
+use Chatom\Tests\Arch\Support\OwnersCatalogue;
+
+require __DIR__.'/../vendor/autoload.php';
+
 $root = dirname(__DIR__);
 $check = in_array('--check', $argv, true);
 $run = static function (bool $write) use ($root): int {
@@ -15,8 +19,12 @@ $run = static function (bool $write) use ($root): int {
 
     return $code;
 };
+// The manifests live in the resource roots the ownership catalogue declares.
+$manifests = array_values(array_filter(array_map(
+    static fn (string $resources): string => $resources.'/contracts/php-api.json', OwnersCatalogue::fromRoot($root)->directories('resources'),
+), is_file(...)));
 $hash = static fn (): string => hash('sha256', implode('', array_map(
-    static fn (string $f): string => $f.hash_file('sha256', $f), glob($root.'/packages/*/resources/contracts/php-api.json') ?: [],
+    static fn (string $f): string => $f.hash_file('sha256', $f), $manifests,
 )));
 
 if ($check) {

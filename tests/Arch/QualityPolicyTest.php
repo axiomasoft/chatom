@@ -24,10 +24,13 @@ function runQualityFixture(Closure $change, bool $final = false, string $mode = 
     mkdir($root, 0777, true);
 
     try {
+        // Source roots come from the ownership catalogue of the tree (OwnersCatalogue), one owner per package.
         foreach (['core', 'testkit'] as $owner) {
             mkdir($root.'/packages/'.$owner.'/src', 0777, true);
+            file_put_contents($root.'/packages/'.$owner.'/src/Stub.php', "<?php\ndeclare(strict_types=1);\n");
             file_put_contents($root.'/packages/'.$owner.'/composer.json', json_encode([
                 'autoload' => ['psr-4' => ['Fixture\\' => 'src/']],
+                'extra' => ['chatom' => ['owners' => [$owner => ['paths' => ['packages/'.$owner.'/src']]]]],
             ], JSON_THROW_ON_ERROR));
         }
         mkdir($root.'/bench/src', 0777, true);
@@ -88,6 +91,7 @@ test('strict policy rejects weakened or incomplete configurations', function (st
             $path = $root.'/phpstan.strict.neon';
             file_put_contents($path, str_replace('        - packages/testkit/src', '', file_get_contents($path)));
         } elseif ($mutation === 'directory') {
+            unlink($root.'/packages/testkit/src/Stub.php');
             rmdir($root.'/packages/testkit/src');
         } elseif ($mutation === 'ignore') {
             file_put_contents($root.'/config/rules.neon', "\n    ignoreErrors: ['#.*#']\n", FILE_APPEND);
@@ -140,7 +144,7 @@ test('final policy accepts an empty baseline', function (): void {
 });
 
 test('quality runner rejects unavailable packages before installation', function (): void {
-    $process = new Process(['bash', dirname(__DIR__, 2).'/scripts/test-quality-packages.sh', '--packages=search,delivery']);
+    $process = new Process(['bash', dirname(__DIR__, 2).'/scripts/test-quality-packages.sh', '--packages=testkit,delivery']);
     $process->run();
     expect($process->getExitCode())->toBe(2)->and($process->getErrorOutput())->toContain('Unknown package: delivery')
         ->and($process->getOutput())->not->toContain('[packages]');

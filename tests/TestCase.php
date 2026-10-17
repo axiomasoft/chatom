@@ -5,19 +5,17 @@ declare(strict_types=1);
 namespace Chatom\Tests;
 
 use Chatom\Attachments\AttachmentsServiceProvider;
-use Chatom\Broadcasting\BroadcastingServiceProvider;
 use Chatom\ChatomServiceProvider;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Forum\ForumServiceProvider;
+use Chatom\Http\Enums\EndpointGroup;
 use Chatom\Plugins\Plugins;
 use Chatom\Poll\PollServiceProvider;
-use Chatom\Presence\PresenceServiceProvider;
 use Chatom\Schema\Internal\Console\MigrationJournal;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Data\SchemaPaths;
 use Chatom\Schema\Internal\Services\SchemaMigrationFiles;
-use Chatom\Search\SearchServiceProvider;
 use Chatom\Storage\Enums\MediaKind;
 use Chatom\Storage\Internal\MediaProbes;
 use Chatom\Testkit\Internal\Providers\TestActorProvider;
@@ -29,6 +27,7 @@ use Chatom\VoiceMessage\VoiceMessageServiceProvider;
 use Chatom\Webhooks\WebhooksServiceProvider;
 use Composer\Autoload\ClassLoader;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Database\Connection;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
@@ -50,6 +49,13 @@ abstract class TestCase extends PackageTestCase
 
     /** True while a `shared-baseline` test runs: the schema outlives it, so its helpers must not roll the application back. */
     public static bool $sharedBaseline = false;
+
+    /**
+     * The test migrated (or reused) the per-process schema on SQLite in memory. Testbench forgets that database after every
+     * test, so each RefreshDatabase test rebuilt the whole schema (about 80% of a SQLite run); keeping the connection
+     * gives SQLite the same build-once, transaction-per-test cycle as the server engines.
+     */
+    private bool $keepsInMemorySchema = false;
 
     /** A shared-baseline suite left its application schema in the database. */
     private static bool $leftSharedSchema = false;
@@ -133,10 +139,8 @@ abstract class TestCase extends PackageTestCase
     {
         return [
             ChatomServiceProvider::class,
-            WebhooksServiceProvider::class, BroadcastingServiceProvider::class,
+            WebhooksServiceProvider::class,
             AttachmentsServiceProvider::class,
-            PresenceServiceProvider::class,
-            SearchServiceProvider::class,
             PollServiceProvider::class,
             ForumServiceProvider::class,
             VoiceMessageServiceProvider::class,
@@ -156,6 +160,11 @@ abstract class TestCase extends PackageTestCase
         tap($app['config'], function ($config): void {
             $config->set('app.key', 'base64:'.base64_encode(str_repeat('a', 32)));
             $config->set('chatom.actors.providers', [TestActorProvider::class]);
+            // The harness exposes every optional endpoint group (presence, typing, search).
+            $config->set('chatom.route.endpoints', array_column(EndpointGroup::cases(), 'value'));
+            // ... and selects the shipped presence and search drivers, as a host that wants them does.
+            $config->set('chatom.drivers.presence', 'cache');
+            $config->set('chatom.drivers.search', 'database');
             $config->set('database.default', 'testing');
             $config->set('database.connections.testing', $this->databaseConnection());
 
@@ -259,6 +268,7 @@ abstract class TestCase extends PackageTestCase
 
         self::$migratedSchema = $fingerprint;
         self::$leftSharedSchema = false;
+        $this->keepsInMemorySchema = $this->usesSqliteInMemoryDatabaseConnection();
         $this->restoreMysqlBaseline($fingerprint);
         load_migration_paths($this->app, $directory);
     }
@@ -353,23 +363,49 @@ abstract class TestCase extends PackageTestCase
 
     /**
      * Suites without RefreshDatabase expect an empty server database, but RefreshDatabase suites now leave their schema in
-     * place between tests: drop it (and the PostgreSQL functions that survive a wipe) and forget the migrated state.
+     * place between tests: drop it (and the PostgreSQL functions that survive a wipe) and forget the migrated state. A
+     * server database another kind of test left tables or functions in (a rollback that did not undo everything) is
+     * wiped the same way.
      */
     private function wipeSchemaLeftByRefresh(): void
     {
-        if (! RefreshDatabaseState::$migrated && ! self::$leftSharedSchema) {
+        $connection = $this->app['db']->connection();
+        $server = in_array($connection->getDriverName(), ['pgsql', 'mysql'], true);
+
+        if (! RefreshDatabaseState::$migrated && ! self::$leftSharedSchema && ! ($server && $this->serverSchemaLeft($connection))) {
             return;
         }
 
         self::$leftSharedSchema = false;
 
-        $connection = $this->app['db']->connection();
-
-        if (in_array($connection->getDriverName(), ['pgsql', 'mysql'], true)) {
+        if ($server) {
             $this->artisan('db:wipe', ['--force' => true]);
         }
 
+        // db:wipe drops tables, views and types; a PostgreSQL step's trigger function (the forum cycle guard) stays.
+        foreach ($this->serverFunctions($connection) as $signature) {
+            $connection->statement('drop function if exists '.$signature.' cascade');
+        }
+
         ResetRefreshDatabaseState::run();
+    }
+
+    private function serverSchemaLeft(Connection $connection): bool
+    {
+        return $connection->getSchemaBuilder()->getTableListing(schemaQualified: false) !== [] || $this->serverFunctions($connection) !== [];
+    }
+
+    /** @return list<string> the PostgreSQL functions of the current schema that no extension owns */
+    private function serverFunctions(Connection $connection): array
+    {
+        if ($connection->getDriverName() !== 'pgsql') {
+            return [];
+        }
+
+        return array_map(
+            static fn (object $row): string => $row->signature,
+            $connection->select("select p.oid::regprocedure::text as signature from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = current_schema() and p.prokind = 'f' and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')"),
+        );
     }
 
     /**
@@ -386,6 +422,12 @@ abstract class TestCase extends PackageTestCase
                 $this->app->instance('chatom.plugins', $this->bootedChatom['plugins']);
                 ChatomConfig::override($this->bootedChatom['config']);
             }
+        }
+
+        // RefreshDatabase already rolled this test back; the in-memory connection and its schema serve the next test,
+        // and migrateOncePerProcess() rebuilds it when the generated schema differs.
+        if ($this->keepsInMemorySchema && $this->cachedTestMigratorProcessors === []) {
+            return;
         }
 
         parent::tearDownInteractsWithMigrations();

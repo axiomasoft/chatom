@@ -1,6 +1,6 @@
 {
   "name": "@axiomasoft/chatom-testkit",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0",
   "description": "Framework adapters and node contract fixtures for Chatom plugin tests.",
   "license": "MIT",
   "type": "module",
@@ -71,10 +71,6 @@
     "@types/react-dom": "^19.0.0",
     "@testing-library/react": "^16.1.0",
     "@testing-library/dom": "^10.4.0",
-    "@axiomasoft/chatom-attachments": "workspace:^",
-    "@axiomasoft/chatom-voice-message": "workspace:^",
-    "@axiomasoft/chatom-poll": "workspace:^",
-    "@axiomasoft/chatom-forum": "workspace:^",
     "standardwebhooks": "^1.1.1",
     "@vitest/coverage-v8": "2.1.9"
   }

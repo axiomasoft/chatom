@@ -1,0 +1,37 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D31",
+  "title": "Поправка type-map: 13 internal типов и трейт CapturesTenantContext, добавленные исполненными пунктами P2",
+  "date": "2026-10-14",
+  "status": "accepted",
+  "question": "scan.php по HEAD 9ad6649e находит 19 типов вне artifacts/inventory/target-map.json: 6 — ожидаемые P3 строки (Broadcasting/Presence/Search Plugin/ServiceProvider: close+move/retire P3), 13 — internal типы, добавленные P2.6/P2.7/P2.11/P2.13/P2.15, и Chatom\\Spaces\\Concerns\\CapturesTenantContext [SpiI] (D27, P2.15 difficulty: type-map не дополнен). O3.1 требует пустого diff кода против карты.",
+  "options": [
+    {
+      "id": "A",
+      "text": "Дополнить карту строками action=new phase=P2 с текущим местом как target (FQCN не меняются); RealtimeOutboxFanout — relocate P3 в packages/core/src/Broadcasting/Internal/Services вместе с broadcasting. Fixture tests/Fixtures/Ownership/target-map.json строится из target-map.json + этих строк."
+    },
+    {
+      "id": "B",
+      "text": "Переместить или удалить новые типы, чтобы совпасть со старой картой (ломает принятые D8/D15/D23/D27)."
+    }
+  ],
+  "context": "P3 design, agent decision (M3/B14). Строки: Chatom\\Configuration\\Internal\\Sections\\{HttpSection,ModulesSection,TenancySection}, Chatom\\Configuration\\Internal\\Settings\\{HttpSettings,ModuleSettings,TenancySettings}, Chatom\\Documents\\Internal\\Services\\MentionTarget, Chatom\\Messages\\Internal\\Data\\ContentRejection, Chatom\\Messages\\Internal\\Services\\RejectionReasons, Chatom\\Messages\\Internal\\Views\\FilelessMessages, Chatom\\Plugins\\Internal\\ModuleActivation (все internal, owner core, packages/core/src/<путь по FQCN>); Chatom\\Broadcasting\\Internal\\Services\\RealtimeOutboxFanout (internal, owner core, target packages/core/src/Broadcasting/Internal/Services/RealtimeOutboxFanout.php, relocate P3); Chatom\\Spaces\\Concerns\\CapturesTenantContext (SpiI trait, owner core, packages/core/src/Spaces/Concerns/CapturesTenantContext.php, new P2, D27). Internal строки не являются обещанием и в upgrade-map не попадают; CapturesTenantContext уже в transition-map P2.20 (D27).",
+  "decision": "A — Дополнить карту строками action=new phase=P2 с текущим местом как target (FQCN не меняются); RealtimeOutboxFanout — relocate P3 в packages/core/src/Broadcasting/Internal/Services вместе с broadcasting. Fixture tests/Fixtures/Ownership/target-map.json строится из target-map.json + этих строк.",
+  "rationale": "Типы приняты исполненными P2 пунктами и решениями D8/D15/D23/D27; карта отстала, код верен.",
+  "consequences": [
+    "Счётчики type-map: new 29 → 43 (13 internal + 1 SpiI); relocate 290 → 291 (RealtimeOutboxFanout)",
+    "tests/Fixtures/Ownership/target-map.json = target-map.json + строки D31 с digest источника",
+    "Тип, появившийся после D31 вне карты, — новая поправка, TargetMapConformanceTest падает"
+  ],
+  "applies_to": [
+    "P3.3",
+    "P3.4",
+    "P3.17"
+  ],
+  "actor": {
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "effort": "high"
+  },
+  "answered_by": "agent"
+}

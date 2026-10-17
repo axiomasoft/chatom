@@ -10,7 +10,7 @@
 #                 writes the PHPUnit event log (`--log-events-text`), which ParaTest does not support.
 #   Output ends with the ten slowest test files from the JUnit log, `<engine>-junit.xml`.
 #   PHP_IMAGE_RUN PHP84 (default) or PHP85.
-#   TEST_DB_DIR   directory to run Pest in, relative to the repository (default `.`); `packages/forum` runs that package's
+#   TEST_DB_DIR   directory to run Pest in, relative to the repository (default `.`); `packages/testkit` runs that package's
 #                 own suite against the database, with its own vendor/.
 #   DB_KEEP       1 reuses long-lived containers instead of starting and removing them (see scripts/db-test-env.sh).
 #   Prefer `scripts/t <engine> ...`, which sets these.
@@ -32,6 +32,16 @@ runner="${PHP_IMAGE_RUN:-PHP84}"
 mkdir -p "$log_dir"
 output="$log_dir/$engine-output.log"
 events="$log_dir/$engine-events.log"
+
+# --keep runs share one long-lived container and one fixed database per engine: a second run on it waits instead of
+# dropping the schema under the first one. Disposable runs own their container and need no lock.
+if [[ "${DB_KEEP:-0}" == 1 ]]; then
+    exec 9>"${TMPDIR:-/tmp}/chatom-keep-$engine.lock"
+    if ! flock -n 9; then
+        printf 'test-db: another --keep run is using chatom-keep-%s; waiting for it...\n' "$engine" >&2
+        flock 9
+    fi
+fi
 
 # shellcheck source=scripts/db-test-env.sh
 source scripts/db-test-env.sh

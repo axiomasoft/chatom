@@ -6,16 +6,17 @@
  * a newline. Emits `typing` on the first keystroke of a draft so a parent can
  * drive `useTyping().start`.
  *
- * Attachments: an attach button opens a file picker, each chosen file is
- * uploaded immediately (`useAttachments` → `attachments.upload`) and shown as a
- * removable preview chip; on send, the staged attachments are folded into the
+ * Attachments: when a module registers the `chatom.attachments.input` renderer (the attachments
+ * module's `attachments()` plugin), it wraps the composer row — attach button, upload and removable
+ * preview chips — and reports the staged files back; on send they are folded into the
  * `send({ body, attachments })` body and cleared. A message with at least one
  * attachment can be sent with an empty body (the core allows body-or-attachment).
+ * Without the module the composer is text-only.
  */
-import { computed, ref } from "vue";
-import type { SendMessageInput } from "@axiomasoft/chatom";
+import { computed, defineComponent, h, ref } from "vue";
+import type { MessageAttachmentInput, SendMessageInput } from "@axiomasoft/chatom";
 import { useSendMessage } from "../composables/useSendMessage.js";
-import { useAttachments } from "../composables/useAttachments.js";
+import { COMPOSER_FILES_SLOT, useExtensions } from "../content/nodes.js";
 
 const props = defineProps<{
   /** The channel to send into. */
@@ -30,24 +31,39 @@ const emit = defineEmits</** Fired when the user begins typing a non-empty draft
 (event: "typing" | "sent") => void>();
 
 const { send, sending, error } = useSendMessage(() => props.channelId);
-const {
-  staged,
-  uploading,
-  hasStaged,
-  upload,
-  remove,
-  clear,
-} = useAttachments(() => props.channelId);
+
+/** The plain composer row used when no module fills the slot. */
+const PlainRow = defineComponent({
+  name: "ChatomComposerRow",
+  setup: (_props, { slots }) => () => h("div", { class: "chatom-message-input__row" }, slots.default?.()),
+});
+
+const renderers = useExtensions();
+const RowComponent = computed(() => (props.disableAttachments ? undefined : renderers[COMPOSER_FILES_SLOT]) ?? PlainRow);
+const slotted = computed(() => RowComponent.value !== PlainRow);
+/** Files count only while the module's row is shown: a hidden row's staged files are neither sent nor counted. */
+const files = computed<readonly MessageAttachmentInput[]>(() => (slotted.value ? staged.value : []));
+let filesRow: { clear: () => void } | null = null;
+
+function setFilesRow(instance: unknown): void {
+  filesRow = slotted.value ? (instance as { clear: () => void } | null) : null;
+}
+const staged = ref<readonly MessageAttachmentInput[]>([]);
+const uploading = ref(false);
+
+function onFilesChange(state: { attachments: MessageAttachmentInput[]; uploading: boolean }): void {
+  staged.value = state.attachments;
+  uploading.value = state.uploading;
+}
 
 const draft = ref("");
-const fileInput = ref<HTMLInputElement | null>(null);
 let typingSignalled = false;
 
 const canSend = computed(
   () =>
     !sending.value &&
     !uploading.value &&
-    (draft.value.trim().length > 0 || hasStaged.value),
+    (draft.value.trim().length > 0 || files.value.length > 0),
 );
 
 function onInput(): void {
@@ -60,30 +76,12 @@ function onInput(): void {
   }
 }
 
-function pickFiles(): void {
-  fileInput.value?.click();
-}
-
-async function onFilesChosen(event: Event): Promise<void> {
-  const input = event.target as HTMLInputElement;
-  const files = input.files ? Array.from(input.files) : [];
-  // Reset so choosing the same file again re-fires `change`.
-  input.value = "";
-  for (const file of files) {
-    try {
-      await upload(file);
-    } catch {
-      // The upload error surfaces via `useAttachments().error`; keep going.
-    }
-  }
-}
-
 async function submit(): Promise<void> {
   const body = draft.value.trim();
   if (!canSend.value) {
     return;
   }
-  const attachments = staged.value.map((item) => item.input);
+  const attachments = [...files.value];
 
   const payload: SendMessageInput = {
     ...(body.length > 0 ? { body } : {}),
@@ -92,7 +90,7 @@ async function submit(): Promise<void> {
 
   draft.value = "";
   typingSignalled = false;
-  clear();
+  filesRow?.clear();
   try {
     await send(payload);
     emit("sent");
@@ -114,60 +112,11 @@ function onKeydown(event: KeyboardEvent): void {
     class="chatom-message-input"
     @submit.prevent="submit"
   >
-    <div
-      v-if="hasStaged"
-      class="chatom-message-input__attachments"
+    <component
+      :is="RowComponent"
+      :ref="setFilesRow"
+      v-bind="slotted ? { channelId, onChange: onFilesChange } : {}"
     >
-      <div
-        v-for="(item, i) in staged"
-        :key="i"
-        class="chatom-attachment-preview"
-      >
-        <img
-          v-if="item.input.type === 'image'"
-          class="chatom-attachment-preview__thumb"
-          :src="item.previewUrl"
-          :alt="item.name"
-        >
-        <span
-          v-else
-          class="chatom-attachment-preview__icon"
-          aria-hidden="true"
-        >
-          📄
-        </span>
-        <span class="chatom-attachment-preview__name">{{ item.name }}</span>
-        <button
-          type="button"
-          class="chatom-attachment-preview__remove"
-          :aria-label="`Remove ${item.name}`"
-          @click="remove(i)"
-        >
-          ×
-        </button>
-      </div>
-    </div>
-
-    <div class="chatom-message-input__row">
-      <button
-        v-if="!disableAttachments"
-        type="button"
-        class="chatom-message-input__attach"
-        aria-label="Attach a file"
-        :disabled="uploading"
-        @click="pickFiles"
-      >
-        📎
-      </button>
-      <input
-        ref="fileInput"
-        type="file"
-        class="chatom-message-input__file"
-        multiple
-        hidden
-        @change="onFilesChosen"
-      >
-
       <textarea
         v-model="draft"
         class="chatom-message-input__textarea"
@@ -186,7 +135,7 @@ function onKeydown(event: KeyboardEvent): void {
       >
         Send
       </button>
-    </div>
+    </component>
 
     <span
       v-if="uploading"

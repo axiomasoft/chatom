@@ -39,9 +39,6 @@ export {
   type UseReadReceipts,
   useMessageActions,
   type UseMessageActions,
-  useAttachments,
-  type UseAttachments,
-  type StagedAttachment,
   useExtensionAction,
   type UseExtensionAction,
   type ExtensionOptimistic,
@@ -59,7 +56,6 @@ export {
   // full message anatomy
   Avatar,
   MessageBody,
-  MessageAttachments,
   MessageReactions,
   MessageActions,
   ReactionPicker,

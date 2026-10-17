@@ -203,7 +203,7 @@ function registerPushSpyDriver(): stdClass
 // B. broadcast override — the spy receives toChannel only on the spy space
 // ===========================================================================
 
-it('leaves broadcast delivery to the broadcasting package', function (): void {
+it('routes the broadcast into the spy on the override space', function (): void {
     $spy = registerBroadcastSpyDriver();
 
     registerDriverSpaces(
@@ -221,7 +221,7 @@ it('leaves broadcast delivery to the broadcasting package', function (): void {
         space: 'realtime',
     ));
 
-    expect($spy->channelCalls)->toBe([]);
+    expect(array_column($spy->channelCalls, 'event'))->toBe(['chatom.message.created']);
 });
 
 it('does NOT route the broadcast into the spy on the default space (parity)', function (): void {

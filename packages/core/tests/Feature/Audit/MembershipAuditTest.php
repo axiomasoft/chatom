@@ -40,7 +40,6 @@ function auditChannelActor(string $id, string $name = 'Actor'): Actor
 }
 
 it('audits role change and remove without bodies or secrets', function (): void {
-    $this->travelTo(now()->startOfSecond());
     $ownerId = '11111111-1111-7111-8111-111111111111';
     $memberId = '22222222-2222-7222-8222-222222222222';
     $service = app(ChannelService::class);
@@ -58,19 +57,20 @@ it('audits role change and remove without bodies or secrets', function (): void 
         expectedRevision: 1,
         caller: auditChannelActor($ownerId),
     );
-    // The recorder stores seconds; give the next event a distinct timestamp.
-    $this->travel(1)->seconds();
     $service->removeMember(
         channel: $channel,
         actor: auditChannelActor($memberId),
         caller: auditChannelActor($ownerId),
     );
 
-    $rows = DB::table('chatom_audit_records')->orderBy('occurred_at')->get();
+    // The recorder stamps whole seconds from the real clock, so row order is undefined on
+    // ties: select the records by action, not by position.
+    $rows = DB::table('chatom_audit_records')->get();
+    $role = $rows->where('action', AuditAction::Role->value)->values();
+    $remove = $rows->where('action', AuditAction::Remove->value)->values();
 
-    expect($rows)->toHaveCount(2)
-        ->and($rows[0]->action)->toBe(AuditAction::Role->value)
-        ->and($rows[1]->action)->toBe(AuditAction::Remove->value);
+    expect($rows)->toHaveCount(2)->and($role)->toHaveCount(1)->and($remove)->toHaveCount(1)
+        ->and($remove[0]->occurred_at >= $role[0]->occurred_at)->toBeTrue();
 
     $payload = json_encode($rows->all());
 
@@ -78,9 +78,9 @@ it('audits role change and remove without bodies or secrets', function (): void 
         ->and($payload)->not->toContain('signing_secret')
         ->and($payload)->toContain($memberId);
 
-    $roleTarget = is_string($rows[0]->target)
-        ? json_decode($rows[0]->target, true, 512, JSON_THROW_ON_ERROR)
-        : (array) $rows[0]->target;
+    $roleTarget = is_string($role[0]->target)
+        ? json_decode($role[0]->target, true, 512, JSON_THROW_ON_ERROR)
+        : (array) $role[0]->target;
 
     expect($roleTarget['role'])->toBe('moderator')
         ->and($roleTarget)->not->toHaveKey('body')

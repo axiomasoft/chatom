@@ -352,7 +352,7 @@ final readonly class ViewerProjection
      * Merge the own_reactions overlay and the per-extension projections into one
      * `viewer_state` block per message, dropping messages with no viewer state.
      *
-     * @param  array<string, Message>  $messages
+     * @param  array<array-key, Message>  $messages
      * @param  array<string, array<int, string>>  $ownReactions
      * @param  array{nodes: array<string, array<int, array{slug: string, instanceId: string}>>, projections: array<string, array<string, array<string, array<string, mixed>>>>}  $extensionState
      * @param  array<string, bool>  $readState
@@ -364,6 +364,8 @@ final readonly class ViewerProjection
         $viewerState = [];
 
         foreach (array_keys($messages) as $messageId) {
+            // A bigint key comes back from the array as an int.
+            $messageId = (string) $messageId;
             $state = [];
 
             if (array_key_exists($messageId, $readState)) {

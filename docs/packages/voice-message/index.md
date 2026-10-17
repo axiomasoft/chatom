@@ -3,7 +3,7 @@ title: Voice messages
 description: The axiomasoft/chatom-voice-message package — a voice_message extension node over an audio attachment, with a server-authoritative ffprobe/ffmpeg duration + waveform probe bound over core's Null default.
 outline: [2, 3]
 ---
-<!-- Generated from packages/voice-message/docs/index.md by scripts/docs/sync-package-docs.php. Edit the source. -->
+<!-- Generated from packages/core/modules/voice-message/docs/index.md by scripts/docs/sync-package-docs.php. Edit the source. -->
 
 # Voice messages
 
@@ -16,7 +16,7 @@ The package ships **no migration and no child table**. The only genuinely new lo
 ## Installing the package
 
 ```bash
-composer require axiomasoft/chatom-voice-message
+composer require axiomasoft/chatom
 ```
 
 The `Chatom\VoiceMessage\VoiceMessageServiceProvider` is auto-discovered. On `register()` it:

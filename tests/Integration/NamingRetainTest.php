@@ -15,7 +15,7 @@ it('keeps the retained glossary spellings loadable', function (): void {
 });
 
 it('keeps accepted_by_member_id as the actor column spelling', function (): void {
-    $source = file_get_contents(dirname(__DIR__, 2).'/packages/forum/src/Topics/Internal/Models/ForumTopic.php');
+    $source = file_get_contents(dirname(__DIR__, 2).'/packages/core/modules/forum/src/Topics/Internal/Models/ForumTopic.php');
 
     expect($source)->toContain('accepted_by_member_id');
 });

@@ -8,7 +8,7 @@ outline: [2, 3]
 
 chatom ships a complete, headless REST surface over the chat domain: thin controllers, Laravel `FormRequest` validation, `JsonResource` responses and a single domain-exception → HTTP-status mapping. Every route runs the configured base middleware (default `api`) plus `chatom.user`, which resolves the acting [Actor](/concepts/members-and-grants) and `401`s when it cannot.
 
-This page documents all 28 **core** routes, grouped by domain, plus authentication, the error contract and cursor pagination. Behaviour beyond the wire — grants per channel type, the send pipeline, broadcasting — lives in the [Concepts](/concepts/channels-and-messages) and [Realtime](/packages/broadcasting/) sections. Companion packages add their own surface under the same prefix and auth — see [Forum package endpoints](#forum-package-endpoints) below.
+This page documents all 28 **core** routes, grouped by domain, plus authentication, the error contract and cursor pagination. Behaviour beyond the wire — grants per channel type, the send pipeline, broadcasting — lives in the [Concepts](/concepts/channels-and-messages) and [Realtime](/packages/core/broadcasting) sections. The presence, typing and search routes are core routes that load only when `chatom.route.endpoints` lists their group (see [Core adapters](/packages/core/)). Companion packages add their own surface under the same prefix and auth — see [Forum package endpoints](#forum-package-endpoints) below.
 
 ## Base URL & route names
 
@@ -555,7 +555,7 @@ Refresh the acting actor's online TTL (refreshed every `chatom.presence.heartbea
 
 ## Forum package endpoints {#forum-package-endpoints}
 
-The optional [`axiomasoft/chatom-forum`](/packages/forum/) package mounts a Q&A surface under the **same** prefix, base middleware and `chatom.user` resolver as core, with the route-name prefix `chatom.forum.`. Full request/response shapes and semantics live on the [Forum feature page](/packages/forum/); the surface at a glance:
+The optional [forum module](/packages/forum/) mounts a Q&A surface under the **same** prefix, base middleware and `chatom.user` resolver as core, with the route-name prefix `chatom.forum.`. Full request/response shapes and semantics live on the [Forum feature page](/packages/forum/); the surface at a glance:
 
 | Method / path | Route name | Auth |
 | --- | --- | --- |

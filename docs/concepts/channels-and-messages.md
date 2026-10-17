@@ -298,5 +298,5 @@ Because messages are soft-deleted, the tombstone keeps thread structure (`reply_
 - [Members, roles & grants](/concepts/members-and-grants) — how `created_by`, roles and the channel-type grant matrix decide who may send, edit, delete and pin.
 - [Spaces (embeddable modules)](/concepts/spaces) — per-space id strategy, table map, feature flags, channel-type scope and pipeline overrides.
 - [Reactions, pins & mentions](/concepts/reactions-pins-mentions) — what `reaction_summary`, the pins table and the mention rows feed.
-- [Realtime broadcasting](/packages/broadcasting/) and [Webhooks & the outbox](/packages/webhooks/outbox-and-relay) — the optional delivery paths after the core operation commits.
+- [Realtime broadcasting](/packages/core/broadcasting) and [Webhooks & the outbox](/packages/webhooks/outbox-and-relay) — the optional delivery paths after the core operation commits.
 - [REST API reference](/reference/rest-api) — the full HTTP surface and the domain-exception → status mapping.

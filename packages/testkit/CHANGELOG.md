@@ -9,3 +9,7 @@ All notable changes to `axiomasoft/chatom-testkit` are documented here. The form
 - `HandlerContractTestCase::unauthorizedCallerCanViewChannel()` (default `true`): `test_unauthorized_writes_nothing` now expects 403 for a refused caller who can view the channel and 404 only when the fixture says it cannot, instead of accepting either. A handler that answers 404 on a visible channel now fails; override the hook to `false` for a fixture whose refused caller sits outside the channel.
 - Initial release candidate.
 - Laravel Boost skill `chatom-plugin-testing`.
+
+### Changed
+
+- `PackageTestCase` keeps the SQLite in-memory schema between `RefreshDatabase` tests of one process (each test still runs in its own rolled-back transaction) instead of rebuilding it before every test.

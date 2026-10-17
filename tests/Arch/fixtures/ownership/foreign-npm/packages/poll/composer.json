@@ -1,1 +1,4 @@
-{"extra":{"chatom":{"owns":{"npm":["@axiomasoft/chatom-poll"]}}}}
+{
+    "name": "fixture/poll",
+    "description": "Ownership lives in the catalogue of packages/core/composer.json."
+}

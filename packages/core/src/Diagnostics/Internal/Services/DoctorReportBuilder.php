@@ -145,7 +145,7 @@ final readonly class DoctorReportBuilder
             );
         }
 
-        // The tenant the report was taken in: a maintenance command runs in the current context only (D15).
+        // The tenant the report was taken in: a maintenance command runs in the current context only.
         return [$findings, ['capability_rows' => count($findings), 'space' => $space->getId(), 'tenant' => resolve(TenantContext::class)->current()?->value]];
     }
 
@@ -322,7 +322,7 @@ final readonly class DoctorReportBuilder
 
     /**
      * Stored values that predate a write rule: extension child rows whose `source_type` is a class name instead of a
-     * morph alias (D17). They keep working; chatom never rewrites them, so the operator migrates them by hand.
+     * morph alias. They keep working; chatom never rewrites them, so the operator migrates them by hand.
      *
      * @return array{0: list<DoctorFinding>, 1: array<string, mixed>}
      */

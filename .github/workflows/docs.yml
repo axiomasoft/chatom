@@ -3,9 +3,12 @@ name: Docs
 # Builds the VitePress site on every pull request that touches documentation and deploys it to
 # GitHub Pages from main. Freshness of generated pages (composer docs:check) stays in CI's lint
 # job, which already has PHP and the workspace installed.
+# A release or qualification tag builds the site too (no deploy: that job runs from main only). GitHub evaluates no path
+# filter for a tag push, so the tag build is not limited to documentation changes.
 on:
   push:
     branches: [main]
+    tags: ['v*', 'candidate/*']
     paths:
       - 'docs/**'
       - 'packages/*/docs/**'
@@ -32,7 +35,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -49,12 +52,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by a manifest hash; the job runs with a read-only token and no secrets, installs run from the lockfile, and no released artifact is built in this job
         with:
           node-version: 24
           cache: npm
@@ -73,7 +76,7 @@ jobs:
 
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@v5
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: docs/.vitepress/dist
 
@@ -95,4 +98,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -44,10 +44,13 @@ function files(directory) {
     .flatMap((entry) => entry.isDirectory() ? files(join(directory, entry.name)) : entry.name.endsWith(".json") ? [join(directory, entry.name)] : []);
 }
 
+// Core owns `packages/core`; every module owns `packages/core/modules/<name>`.
+const ownerRoots = new Map([["core", join(root, "packages/core")],
+  ...readdirSync(join(root, "packages/core/modules"), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => [entry.name, join(root, "packages/core/modules", entry.name)])]);
 const entries = [];
 const byId = new Map();
-for (const owner of readdirSync(join(root, "packages")).sort()) {
-  const directory = join(root, "packages", owner, "resources/contracts");
+for (const owner of [...ownerRoots.keys()].sort()) {
+  const directory = join(ownerRoots.get(owner), "resources/contracts");
   for (const file of [...files(join(directory, "json-schema")), ...files(join(directory, "events"))]) {
     const schema = JSON.parse(readFileSync(file, "utf8"));
     const path = relative(directory, file).slice(0, -5).replaceAll("\\", "/");
@@ -72,7 +75,7 @@ function transform(value, entry, imports) {
     const collision = target.owner !== entry.owner && entries.some((item) => item.owner === entry.owner && item.group === entry.group && item.name === target.name);
     const symbol = collision ? `${pascal(target.owner)}${target.name}` : target.name;
     if (target.owner !== entry.owner || target.group !== entry.group) {
-      const source = target.owner !== entry.owner ? JSON.parse(readFileSync(join(root, "packages", target.owner, "package.json"), "utf8")).name : `./${target.group}.js`;
+      const source = target.owner !== entry.owner ? "@axiomasoft/chatom" : `./${target.group}.js`;
       if (!imports.has(source)) imports.set(source, new Set());
       imports.get(source).add(collision ? `${target.name} as ${symbol}` : target.name);
     }
@@ -139,9 +142,9 @@ for (const owner of [...new Set(entries.map((entry) => entry.owner))].sort()) {
       chunks.push(`export const KNOWN_EVENT_TYPES = ${JSON.stringify(ownedFamilies.map((family) => family.type).sort(), null, 2)} as const;\n`);
     }
     const prefix = [...imports].sort(([a], [b]) => compare(a, b)).map(([source, symbols]) => `import type { ${[...symbols].sort().join(", ")} } from ${JSON.stringify(source)};`).join("\n");
-    outputs.set(join(root, "packages", owner, "js/generated", `${group}.ts`), `${banner}\n${prefix}\n${chunks.length ? chunks.join("\n") : "export {};\n"}`);
+    outputs.set(join(ownerRoots.get(owner), "js/generated", `${group}.ts`), `${banner}\n${prefix}\n${chunks.length ? chunks.join("\n") : "export {};\n"}`);
   }
-  outputs.set(join(root, "packages", owner, "js/generated/index.ts"), `${banner}\nexport * from "./resources.js";\nexport * from "./requests.js";\nexport * from "./events.js";\n`);
+  outputs.set(join(ownerRoots.get(owner), "js/generated/index.ts"), `${banner}\nexport * from "./resources.js";\nexport * from "./requests.js";\nexport * from "./events.js";\n`);
 }
 let stale = false;
 for (const [file, content] of outputs) {

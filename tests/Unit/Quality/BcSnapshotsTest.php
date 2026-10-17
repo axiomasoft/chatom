@@ -102,6 +102,9 @@ it('requires an explicit existing release tag and fails on invalid refs or packa
         ->and(fn (): string => $snapshots->resolve('does-not-exist'))->toThrow(ProcessFailedException::class)
         ->and(fn () => $snapshots->requireTag('HEAD'))->toThrow(RuntimeException::class)
         ->and(fn () => $snapshots->requireTag('1.0.0-rc.1'))->toThrow(ProcessFailedException::class)
+        ->and(fn () => $snapshots->requireTag('candidate/1.0.0-1'))->toThrow(ProcessFailedException::class)
+        ->and(fn () => $snapshots->requireTag('candidate/1.0.0-0'))->toThrow(RuntimeException::class, 'explicit release tag')
+        ->and(fn () => $snapshots->requireTag('candidate/main'))->toThrow(RuntimeException::class, 'explicit release tag')
         ->and(fn (): array => $snapshots->snapshot('unknown', $revision, $this->scratch.'/unknown', false))->toThrow(RuntimeException::class);
 });
 

@@ -54,8 +54,6 @@ export interface ComponentOverrides {
   MessageReactions?: Component;
   /** The emoji picker opened by the "react" action. */
   ReactionPicker?: Component;
-  /** The attachment renderer (images + file chips). */
-  MessageAttachments?: Component;
   /** The message body renderer (mention highlighting). */
   MessageBody?: Component;
   /** The composer / message input. */

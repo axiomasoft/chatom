@@ -20,6 +20,7 @@ use Chatom\Schema\Internal\Components\CoreSchemaComponent;
 use Chatom\Schema\Internal\Data\PlannedStep;
 use Chatom\Schema\Internal\Services\SchemaMigrationFiles;
 use Chatom\Schema\Internal\Services\SchemaNames;
+use Chatom\Tests\Arch\Support\OwnersCatalogue;
 use Chatom\Webhooks\Internal\Schema\WebhooksSchemaComponent;
 
 require __DIR__.'/../vendor/autoload.php';
@@ -40,8 +41,11 @@ $default = new SchemaSpace('default', true, 'default', '', IdStrategy::Uuid7, 'c
 $failed = false;
 $total = 0;
 
+$databases = OwnersCatalogue::fromRoot($root)->directories('database');
+
 foreach ($packages as $package => $classes) {
-    $dir = "{$root}/packages/{$package}/database/migrations";
+    // The database path the ownership catalogue declares for the unit (it moves with the module).
+    $dir = ($databases[$package] ?? throw new RuntimeException("Unit [{$package}] declares no database path.")).'/migrations';
     $expected = [];
 
     foreach ($classes as $class) {

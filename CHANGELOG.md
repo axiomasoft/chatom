@@ -8,11 +8,16 @@ package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versi
 
 ## [Unreleased]
 
-The first public release (`1.0.0-rc.1`). Earlier `0.x` tags were never published to Packagist or npm and have no
-upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12 or 13.
+## [1.0.0] - 2026-10-16
+
+The first public release. The `1.0.0-rc.1` build was never tagged and is not covered by the compatibility promise, which
+starts at `1.0.0`. Earlier `0.x` tags were never published to Packagist or npm and have no upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 13.
 
 ### Added
 
+- **webhooks:** Operator commands `chatom:webhooks:register`, `list`, `show`, `rotate` and `disable` manage endpoints
+  without host code; they exist only while the `chatom.webhooks` module is enabled, take an explicit `--space`, and
+  print a signing secret once, on `register` and `rotate` only.
 - **core:** Transport-agnostic chat domain: spaces, channels (direct, group, public, custom types), members with roles
   and grants, messages with versioned documents, mentions, reactions, pins, read state and exact unread counts.
 - **core:** Spaces: isolated sets of tables, models, id strategy (`uuid7`, `ulid`, `bigint`), connection and features,
@@ -36,12 +41,94 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   The forum adds Q&A topics, threaded answers, votes, accepted answers, moderation, subscriptions and read tracking.
 - **webhooks:** Standard Webhooks v1 signatures with `whsec_` keys and rotation grace, egress profiles with DNS
   pinning, redirect re-checks and private-network denial, a relay and redrive commands.
-- **broadcasting:** Laravel broadcasting driver with a payload budget (`chatom-broadcasting.max_payload_bytes`).
+- **broadcasting:** Laravel broadcasting driver with a payload budget (`chatom.broadcasting.max_payload_bytes`).
 - **testkit:** `PackageTestCase`, test actors, isolated spaces and contract tests for plugin authors.
 - **js:** `@axiomasoft/chatom` client and companion npm packages with unknown-event tolerance and gap recovery.
 
 ### Changed
 
+- **core, broadcasting, presence, search:** **Breaking (packaging):** `axiomasoft/chatom-broadcasting`,
+  `axiomasoft/chatom-presence` and `axiomasoft/chatom-search` are removed; their code lives in `axiomasoft/chatom`
+  (`Chatom\Broadcasting\*`, `Chatom\Presence\*`, `Chatom\Search\*`, namespaces and plugin ids unchanged).
+  `BroadcastingServiceProvider`, `PresenceServiceProvider` and `SearchServiceProvider` are retired: delete them from
+  `bootstrap/providers.php`; `ChatomServiceProvider` registers the echo and redis broadcast drivers, the cache and redis
+  presence stores and the database search driver itself, and the host still picks one by name in `chatom.drivers.*`.
+  `BroadcastingPlugin`, `PresencePlugin` and `SearchPlugin` moved to `Chatom\<Zone>\Internal\` and are no longer
+  public. The adapters are never the default driver: a host that relied on the installed package to select
+  `cache` presence or `database` search now sets `CHATOM_PRESENCE=cache` and `CHATOM_SEARCH=database`
+  (`chatom.drivers.*`), otherwise presence stays `array` and search `null`. `axiomasoft/chatom-full` no longer requires
+  the three packages.
+- **core, testkit:** **Breaking (packaging):** the metapackage `axiomasoft/chatom-full` is removed; require
+  `axiomasoft/chatom` and list the modules you use in `chatom.modules`. `packages/` holds only `core` and `testkit`;
+  `axiomasoft/chatom-testkit` no longer suggests module packages, and its viewer-projection fixtures moved to the
+  core and poll test support directories.
+- **core, attachments, voice-message, poll, webhooks, forum:** **Upgrade order:** jobs of a module keep only the space
+  and a row id, and a job of a module that is not in `chatom.modules` ends without an effect while its state stays in
+  the module's table. Before you remove a companion package whose jobs may still be queued, either keep the module
+  listed in `chatom.modules` after the upgrade or drain its queue first (`queue:work --stop-when-empty`).
+- **core:** **Breaking (routes):** the presence heartbeat and online, typing and search routes (`chatom.presence.*`,
+  `chatom.typing.*`, `chatom.channels.search`; URIs and names unchanged) are no longer registered by installing a
+  package. List the groups you expose in the new `chatom.route.endpoints` (`presence`, `typing`, `search`; default
+  none) and rebuild `route:cache`. An unknown group is a configuration error. Their JSON schemas belong to core now:
+  `urn:chatom:schema:presence:json-schema/{online,requests/presence-heartbeat,requests/typing-start,requests/typing-stop}`
+  → `urn:chatom:schema:core:json-schema/…` (bodies unchanged); update a client that resolves the old `$id`.
+- **core, poll:** **Breaking (packaging):** `axiomasoft/chatom-poll` is removed; its code lives in `axiomasoft/chatom`
+  (`Chatom\Poll\*`, plugin id `chatom.poll`, tables, migrations and `PollServiceProvider` unchanged). Remove
+  `axiomasoft/chatom-poll` from `composer.json`; the module stays inactive until `chatom.poll` is listed in
+  `chatom.modules`. The npm package moves to `@axiomasoft/chatom/poll/*` (see the npm entry below).
+- **core, voice-message:** **Breaking (packaging):** `axiomasoft/chatom-voice-message` is removed; its code lives in
+  `axiomasoft/chatom` (`Chatom\VoiceMessage\*`, plugin id `chatom.voice-message`, config `chatom-voice-message` and its
+  publish tag `chatom-voice-message-config`, and `VoiceMessageServiceProvider` unchanged). Remove
+  `axiomasoft/chatom-voice-message` from `composer.json`; the module stays inactive until `chatom.voice-message` is
+  listed in `chatom.modules`, and it needs the `symfony/process` and `ext-fileinfo` suggestions of the engine. The npm
+  package moves to `@axiomasoft/chatom/voice-message/*` (see the npm entry below).
+- **core, attachments:** **Breaking (packaging):** `axiomasoft/chatom-attachments` is removed; its code lives in
+  `axiomasoft/chatom` (`Chatom\Attachments\*`, plugin id `chatom.attachments`, table `chatom_attachments`, config
+  `chatom-attachments` and its publish tag `chatom-attachments-config`, route `chatom.channels.attachments`, command
+  `chatom:attachments:sweep` and `AttachmentsServiceProvider` unchanged). Remove `axiomasoft/chatom-attachments` from
+  `composer.json`; the module stays inactive until `chatom.attachments` is listed in `chatom.modules`, and it needs the
+  `ext-fileinfo` and `ext-ctype` suggestions of the engine. `axiomasoft/chatom-forum` no longer requires the attachments
+  package. The npm package moves to `@axiomasoft/chatom/attachments*` (see the npm entries below).
+- **core, webhooks:** **Breaking (packaging):** `axiomasoft/chatom-webhooks` is removed; its code lives in
+  `axiomasoft/chatom` (`Chatom\Webhooks\*`, plugin id `chatom.webhooks`, tables `chatom_webhook_endpoints` and
+  `chatom_webhook_deliveries`, config `chatom-webhooks` and its publish tag `chatom-webhooks-config`, commands
+  `chatom:webhooks:{retry,redrive,egress-profile}` and `WebhooksServiceProvider` unchanged). Remove
+  `axiomasoft/chatom-webhooks` from `composer.json`; the module stays inactive until `chatom.webhooks` is listed in
+  `chatom.modules`, and it needs the `ext-curl` suggestion of the engine. `axiomasoft/chatom-full` now installs the engine
+  alone.
+- **core, forum:** **Breaking (packaging):** `axiomasoft/chatom-forum` is removed; its code lives in
+  `axiomasoft/chatom` (`Chatom\Forum\*`, plugin id `chatom.forum`, the `forum_*` tables of its own space, config
+  `chatom-forum` and its publish tag `chatom-forum-config`, the 18 `chatom.forum.*` routes, the command
+  `chatom:forum:rerank` and `ForumServiceProvider` unchanged). Remove `axiomasoft/chatom-forum` from `composer.json`;
+  the module stays inactive until `chatom.forum` is listed in `chatom.modules` next to `chatom.attachments`. The npm
+  package moves to `@axiomasoft/chatom/forum` (see the npm entry below).
+- **core, poll, voice-message, forum, js:** **Breaking (packaging):** `@axiomasoft/chatom-poll`,
+  `@axiomasoft/chatom-voice-message` and `@axiomasoft/chatom-forum` are removed; one npm package `@axiomasoft/chatom`
+  builds all subpaths. Replace the imports (the exported names, CSS and peer dependencies are unchanged; `vue`, `react`
+  and `react-dom` stay optional peers, forum has no React entry):
+  `@axiomasoft/chatom-poll/{vue,react}` and their `style.css` → `@axiomasoft/chatom/poll/{vue,react}`;
+  `@axiomasoft/chatom-voice-message/{vue,react}` → `@axiomasoft/chatom/voice-message/{vue,react}`;
+  `@axiomasoft/chatom-forum` → `@axiomasoft/chatom/forum`, `@axiomasoft/chatom-forum/vue` (and `/vue/style.css`) →
+  `@axiomasoft/chatom/forum/vue`. Remove the three packages from `package.json`.
+- **core, attachments, js:** **Breaking (packaging):** `@axiomasoft/chatom-attachments` is removed and attachments are
+  no longer part of the core UI. `@axiomasoft/chatom-attachments/{vue,react}` and their `style.css` →
+  `@axiomasoft/chatom/attachments/{vue,react}` (same `attachments()` factory, `ImageRenderer` and CSS).
+  `client.attachments.upload(channelId, file, options)` → `createAttachmentsClient(client).upload(channelId, file,
+  options)` from `@axiomasoft/chatom/attachments`; `UploadAttachmentOptions` moves with it and `ChatomClient` gains the
+  read-only `context` (transport) that module clients build on. The Vue `useAttachments` composable (with
+  `UseAttachments` and `StagedAttachment`) and `MessageAttachments` move to `@axiomasoft/chatom/attachments/vue`; the
+  `MessageAttachments` key of `provideComponents` is gone. The core message row and composer render the file list and
+  the file picker through two renderer slots (`chatom.attachments.files`, `chatom.attachments.input`) that
+  `attachments()` fills: install the factory (`createChatom({ plugins: [attachments()] })`), otherwise the composer is
+  text-only and a message shows no file list. `<chatom-widget>` imports no module and takes the explicit list as its
+  new JS option `plugins`. Remove `@axiomasoft/chatom-attachments` from `package.json`.
+- **core:** **Breaking (config):** `config/chatom-broadcasting.php` and its publish tag `chatom-broadcasting-config` are
+  retired; the payload budget is `chatom.broadcasting.max_payload_bytes` (env `CHATOM_BROADCAST_MAX_PAYLOAD_BYTES`
+  unchanged). A published `config/chatom-broadcasting.php` is no longer read and not reported: move its value into
+  `chatom.broadcasting.max_payload_bytes` (or the env variable), delete the file, then clear `config:cache`. `illuminate/redis` is a `suggest` of the engine.
+- **core, js:** `Chatom\Http\Enums\EndpointGroup` and `RouteSettings::$endpoints` added; the generated TypeScript wire
+  types of the presence endpoints (`Online`, `PresenceHeartbeatInput`, `TypingStartInput`, `TypingStopInput`) are now
+  part of `@axiomasoft/chatom`. The composed OpenAPI components of these endpoints are named `core__*`.
 - **core:** **Breaking behavior:** a thread parent (`parent_id`) is accepted only when both the channel type and the
   space enable `threads`; otherwise the send fails with `422 message_rejected`, reason `threads_disabled`. A reply now
   stores `thread_root_id`, the top-level message of its thread; `chatom:repair PRJ-THREAD-ROOT` fills it for replies
@@ -239,6 +326,29 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   `chatom:doctor` counts them in the new `DOC-STORED` slice (`DOC-STORED-001`). The architecture gate for `MessageVisibility` now also catches a relation read as a
   property (`$pin->message`), raw SQL on a messages table and a lookup through a property of another name; the testkit gets a green `HandlerContractTestCase`
   fixture for a refusal in a channel the caller can view (403).
+
+### Fixed
+
+- **core:** The `axiomasoft/chatom` archive no longer ships the modules' tests and JS sources (`modules/*/tests`,
+  `modules/*/js`), `vite.aliases.ts`, `infection.json5` or the BC-check config; every module's `src`, `config`,
+  `database`, `routes` and `resources` still ship.
+- **core:** `php artisan optimize` (and `chatom:optimize`) on a host whose config is already cached compiles the
+  definitions cache in a fresh application, as `config:cache` and `route:cache` do: after a change of `chatom.modules`
+  the cache was written for the previous config, never matched its fingerprint and was recompiled at every boot.
+- **core:** The outbox row key follows the id strategy of the space: a send in a `bigint` space no longer fails on a
+  uuid written into the auto-increment `outbox.id`, and a `ulid` space gets a ulid. `event_id` stays the identity of
+  the event.
+- **attachments:** A space with tables of its own that binds no attachment model of its own no longer stores its files
+  in the default space's `chatom_attachments`: the `attachments` capability is absent there and a send with files is
+  refused with `attachments.disabled`. Bind a per-space model with `chatom:make-space <space> --entities-only` to keep
+  files in the space.
+- **attachments:** Files can be sent in a `bigint` space: the staged upload's channel and message ids are compared as
+  strings, so an integer column no longer rejects every file with `attachment_not_validated`.
+- **core:** Reading or sending a message with nodes in a `bigint` space no longer fails with a type error on the
+  integer message key (`MessageExtensionResolver`, `ViewerProjection`).
+- **webhooks:** Endpoints and deliveries follow the id strategy of their space: a `bigint` space stores deliveries under
+  auto-increment ids and finds its endpoints' signing secrets; a delivery job queued while the module ran ends without
+  an effect when `chatom.webhooks` is no longer in `chatom.modules`, and the delivery stays pending for the retry.
 
 ### Security
 

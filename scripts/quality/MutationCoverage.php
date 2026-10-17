@@ -88,7 +88,7 @@ final class MutationCoverage
             }
         }
         $suites = $tests === [] ? [] : [['tests' => $tests, 'testDirectory' => $this->root.'/tests']];
-        $own = $this->root.'/packages/'.$package.'/tests';
+        $own = $this->root.'/'.(new MutationPlan($this->root))->unitDirectory($package).'/tests';
 
         if (MutationPlan::phpFiles($own) !== []) {
             $suites[] = ['tests' => [$own], 'testDirectory' => $own];
@@ -103,7 +103,7 @@ final class MutationCoverage
 
     public function collect(string $package, string $directory, string $fingerprint): void
     {
-        $sources = [$this->root.'/packages/'.$package.'/src'];
+        $sources = [$this->root.'/'.(new MutationPlan($this->root))->unitDirectory($package).'/src'];
         $parts = [];
         foreach ($this->suites($package) as $index => $suite) {
             if ($this->shared !== null && $suite['testDirectory'] === $this->root.'/tests') {
@@ -144,9 +144,12 @@ final class MutationCoverage
             (new Filesystem)->deleteDirectory($stale);
         }
         $sources = [];
-        foreach (array_keys((new MutationPlan($this->root))->packages()) as $owner) {
-            if (is_dir($this->root.'/packages/'.$owner.'/src')) {
-                $sources[] = $this->root.'/packages/'.$owner.'/src';
+        $plan = new MutationPlan($this->root);
+        foreach (array_keys($plan->packages()) as $owner) {
+            $source = $this->root.'/'.$plan->unitDirectory($owner).'/src';
+
+            if (is_dir($source)) {
+                $sources[] = $source;
             }
         }
         $this->runSuite($this->config($part, $tests, $sources), $this->root.'/tests', $part);
@@ -174,7 +177,14 @@ final class MutationCoverage
         file_put_contents($directory.'/original-suite.log', $process->getOutput().$process->getErrorOutput());
 
         if (! $process->isSuccessful()) {
-            throw new RuntimeException('Original suite failed ('.$process->getExitCode().'): '.$directory.'/original-suite.log');
+            // CI keeps no copy of the log, so the message carries what failed (the failing tests and the summary).
+            $output = (string) preg_replace('/\e\[[0-9;]*m/', '', $process->getOutput().$process->getErrorOutput());
+            $failed = array_values(array_filter(explode("\n", $output), static fn (string $line): bool => preg_match('/^\s*(FAILED|⨯|Tests:)\b/u', $line) === 1));
+
+            // A run that ends without a failed test (a fatal error, memory, a killed worker) shows the end of its output.
+            $shown = $failed === [] ? array_slice(array_values(array_filter(explode("\n", trim($output)))), -25) : array_slice($failed, 0, 30);
+
+            throw new RuntimeException('Original suite failed ('.$process->getExitCode().'): '.$directory.'/original-suite.log'.($shown === [] ? '' : "\n".implode("\n", $shown)));
         }
     }
 
@@ -250,7 +260,8 @@ final class MutationCoverage
                 $attribute = $node->tagName === 'testsuite' ? 'name' : 'class';
                 $name = $node->getAttribute($attribute);
                 $path = explode('::', $node->getAttribute('file'), 2)[0];
-                $path = str_starts_with($path, '/') ? $path : $testRoot.'/'.$path;
+                // Pest writes the path relative to the working directory (the repository root) when it lives under it.
+                $path = str_starts_with($path, '/') ? $path : (is_file($this->root.'/'.$path) ? $this->root.'/'.$path : $testRoot.'/'.$path);
 
                 if (! is_file($path) && isset($classes[$name])) {
                     foreach (ClassLoader::getRegisteredLoaders() as $loader) {

@@ -34,7 +34,7 @@ use Illuminate\Validation\ValidationException;
  */
 final readonly class ExtensionChildWriter
 {
-    /** The grammar of a stored source type: a morph alias, never a class name (D17). */
+    /** The grammar of a stored source type: a morph alias, never a class name. */
     public const string MORPH_ALIAS = '/^[a-z][a-z0-9_.:-]{0,63}\z/';
 
     public function __construct(

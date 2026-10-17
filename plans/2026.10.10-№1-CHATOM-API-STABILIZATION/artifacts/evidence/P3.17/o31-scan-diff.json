@@ -1,0 +1,13 @@
+{
+ "source_digest_matches_plan": true,
+ "amendments": 3,
+ "scan_types": 1104,
+ "map_targets": 1104,
+ "outside_map": [],
+ "wrong_path": [],
+ "wrong_marker": [],
+ "wrong_owner": [],
+ "missing_in_code": [],
+ "retired_still_present": [],
+ "diff_empty": true
+}

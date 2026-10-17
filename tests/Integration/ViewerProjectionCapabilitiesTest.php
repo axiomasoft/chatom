@@ -14,13 +14,12 @@ use Chatom\Messages\Models\Message;
 use Chatom\Messages\ViewerProjection;
 use Chatom\Reactions\Models\Reaction;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
-use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
-require_once PackageTestCase::supportFile('Fixtures/ViewerProjectionFixtures.php');
+require_once dirname(__DIR__, 2).'/packages/core/modules/poll/tests/Support/ViewerPollFixtures.php';
 
 /**
  * Per-message capabilities projection. GET history / the
@@ -38,8 +37,8 @@ require_once PackageTestCase::supportFile('Fixtures/ViewerProjectionFixtures.php
  * So a plain member: can_edit(own)=true, can_delete(own)=true,
  * can_delete(foreign)=false; a moderator/owner: can_delete(foreign)=true.
  *
- * Reuses the vp* fixtures (vpActor/vpService/vpPlainMessage/vpHistory/vpEntry/
- * vpCountHistoryQueries) explicitly loaded from ViewerProjectionFixtures.php.
+ * Reuses the vp* fixtures (vpActor/vpMessages/vpPlainMessage/vpHistory/vpEntry/
+ * vpCountHistoryQueries) explicitly loaded from the core and poll test Support fixtures.
  * Each file configures its own header-driven ActorProvider so it also runs alone.
  */
 uses(RefreshDatabase::class);

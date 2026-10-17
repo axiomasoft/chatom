@@ -20,8 +20,7 @@
   "rationale": "Companion manifests self.version, optional features не самодостаточны. Package-only scans после консолидации теряют защиту; full archive vs minimal runtime различаются.",
   "applies_to": [
     "P2",
-    "P3",
-    "P4"
+    "P3"
   ],
   "evidence": [
     {

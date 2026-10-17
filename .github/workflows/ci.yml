@@ -3,8 +3,9 @@ name: CI
 on:
   push:
     branches: [main]
-    # A release tag runs the whole workflow on the exact tagged commit, with the full seeds.
-    tags: ['v*']
+    # A release tag (v*) and a qualification tag (candidate/*) run the whole workflow on the exact tagged commit, with the
+    # full seeds and the full support matrix; scripts/ci-gate.sh then allows no skip but the pull-request commit check.
+    tags: ['v*', 'candidate/*']
   pull_request:
   schedule:
     - cron: '0 4 * * 1'
@@ -37,13 +38,13 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'
           extensions: dom, mbstring, pdo_sqlite, sqlite3
@@ -55,7 +56,7 @@ jobs:
         run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
 
       - name: Cache composer dependencies
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by a manifest hash; it is saved by jobs that run with a read-only token and no secrets, installs run from the lockfile, and no released artifact is built in this job
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: composer-lint-${{ hashFiles('composer.json') }}
@@ -68,7 +69,9 @@ jobs:
         run: composer quality:php
 
       - name: PHPStan baseline shrink guard
-        run: php scripts/phpstan-baseline-guard.php --base=origin/${{ github.base_ref || 'main' }}
+        env:
+          BASE_REF: ${{ github.base_ref || 'main' }}
+        run: php scripts/phpstan-baseline-guard.php --base="origin/${BASE_REF}"
 
       - name: Ownership gate
         run: composer test:ownership
@@ -84,9 +87,12 @@ jobs:
       - name: Shared contract fixtures (PHP)
         run: composer test:contract-fixtures
 
-      - uses: pnpm/action-setup@v6
+      - name: Performance envelope matches its host-labelled source
+        run: composer test:perf-envelope
+
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
       - name: Setup Node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by a manifest hash; it is saved by jobs that run with a read-only token and no secrets, installs run from the lockfile, and no released artifact is built in this job
         with:
           node-version: '24'
           cache: pnpm
@@ -111,7 +117,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
@@ -129,24 +135,22 @@ jobs:
       fail-fast: false
       matrix:
         php: ['8.4', '8.5']
-        laravel: ['12.*', '13.*']
+        laravel: ['13.*']
         include:
-          - laravel: '12.*'
-            testbench: '^10.12'
-            pest: '^4.4'
-            pest_type_coverage: '^4.0'
           - laravel: '13.*'
             testbench: '^11.3'
             pest: '^5.0'
             pest_type_coverage: '^5.0'
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The suite resolves fixed historical revisions (tests/Unit/Bench/CompareGateTest), so it needs the full history.
+          fetch-depth: 0
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: ${{ matrix.php }}
           extensions: dom, mbstring, pdo_sqlite, sqlite3
@@ -158,7 +162,7 @@ jobs:
         run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
 
       - name: Cache composer dependencies
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by a manifest hash; it is saved by jobs that run with a read-only token and no secrets, installs run from the lockfile, and no released artifact is built in this job
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: composer-${{ matrix.php }}-${{ matrix.laravel }}-${{ hashFiles('composer.json') }}
@@ -190,12 +194,14 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The suite resolves fixed historical revisions (tests/Unit/Bench/CompareGateTest), so it needs the full history.
+          fetch-depth: 0
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'
           extensions: dom, mbstring, pdo_sqlite, sqlite3, pcov
@@ -207,7 +213,7 @@ jobs:
         run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
 
       - name: Cache composer dependencies
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by a manifest hash; it is saved by jobs that run with a read-only token and no secrets, installs run from the lockfile, and no released artifact is built in this job
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: composer-coverage-${{ hashFiles('composer.json') }}
@@ -234,25 +240,22 @@ jobs:
       matrix:
         row:
           - cell-php84-l13-sqlite-core
+          - cell-php84-l13-sqlite-core-minimal
           - cell-php84-l13-sqlite-acme-badge
           - cell-php84-l13-sqlite-full
           - cell-php84-l13-sqlite-forum
           - cell-php84-l13-sqlite-poll
           - cell-php84-l13-sqlite-voice
-          - cell-php84-l13-sqlite-batteries
-          - cell-php84-l13-sqlite-delivery
+          - cell-php84-l13-sqlite-webhooks
           - cell-php84-l13-sqlite-attachments
-          - cell-php84-l13-sqlite-presence
-          - cell-php84-l13-sqlite-search
-          - cell-php84-l13-sqlite-forum-poll
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'
           extensions: dom, mbstring, pdo_sqlite, sqlite3
@@ -264,42 +267,25 @@ jobs:
           CONSUMER_ROW_ID: ${{ matrix.row }}
         run: bash scripts/test-consumer-install.sh
 
-  consumer-install-floor:
-    if: ${{ !inputs.quality_only }}
-    name: Artifact consumer · PHP ${{ matrix.php }} · Laravel ${{ matrix.laravel }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - row: cell-php84-l12-sqlite-core
-            php: '8.4'
-            laravel: '12'
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ matrix.php }}
-          extensions: dom, mbstring, pdo_sqlite, sqlite3
-          coverage: none
-          tools: composer:v2
-
-      - name: Run consumer install row
-        env:
-          CONSUMER_ROW_ID: ${{ matrix.row }}
-        run: bash scripts/test-consumer-install.sh
+      # The independent implementer's own suite (G3). It runs after the row, which copies the plugin sources, so the
+      # symlinked vendor of the example never reaches the packed consumer.
+      - name: Independent implementer suite (acme-badge)
+        if: ${{ matrix.row == 'cell-php84-l13-sqlite-acme-badge' }}
+        run: |
+          composer --working-dir=examples/acme-badge install --prefer-dist --no-interaction --no-progress
+          composer --working-dir=examples/acme-badge test
 
   consumer-install-postgres:
     if: ${{ !inputs.quality_only }}
     name: Artifact consumer · Postgres 18
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        row:
+          - cell-php84-l13-pgsql-core
+          - cell-php84-l13-pgsql-full
     services:
       postgres:
         image: postgres:18
@@ -323,12 +309,12 @@ jobs:
       DB_PASSWORD: secret
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'
           extensions: dom, mbstring, pdo_sqlite, sqlite3, pdo_pgsql, pgsql, pdo_mysql
@@ -340,7 +326,7 @@ jobs:
 
       - name: Run Postgres consumer row
         env:
-          CONSUMER_ROW_ID: cell-php84-l13-pgsql-core
+          CONSUMER_ROW_ID: ${{ matrix.row }}
         run: bash scripts/test-consumer-install.sh
 
   laravel-reference-consumer:
@@ -350,12 +336,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'
           extensions: dom, mbstring, pdo_sqlite, sqlite3
@@ -367,7 +353,7 @@ jobs:
         run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
 
       - name: Cache composer dependencies
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by a manifest hash; it is saved by jobs that run with a read-only token and no secrets, installs run from the lockfile, and no released artifact is built in this job
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: composer-laravel-consumer-${{ hashFiles('composer.json') }}
@@ -391,20 +377,20 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'
           coverage: none
           tools: composer:v2
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
       - name: Setup Node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by a manifest hash; it is saved by jobs that run with a read-only token and no secrets, installs run from the lockfile, and no released artifact is built in this job
         with:
           node-version: '24'
           cache: pnpm
@@ -420,6 +406,9 @@ jobs:
 
   test-postgres:
     if: ${{ !inputs.quality_only }}
+    # Fast gate: the server lanes start once the SQLite suite is green, so a red change stops in minutes instead of
+    # holding the PostgreSQL/MySQL runners for the whole suite.
+    needs: test
     name: PHP 8.4 · PostgreSQL ${{ matrix.postgres }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -463,12 +452,14 @@ jobs:
       DB_PASSWORD: secret
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The suite resolves fixed historical revisions (tests/Unit/Bench/CompareGateTest), so it needs the full history.
+          fetch-depth: 0
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'
           extensions: dom, mbstring, pdo_sqlite, sqlite3, pdo_pgsql, pgsql, pdo_mysql
@@ -518,7 +509,7 @@ jobs:
 
       - name: Keep the run evidence
         if: ${{ always() }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: junit-postgres-${{ matrix.postgres }}
           path: var/ci/
@@ -536,7 +527,7 @@ jobs:
           CHATOM_TEST_FORUM_DATABASE: chatom_forum_test
         run: |
           DB_DATABASE="$CHATOM_TEST_FORUM_DATABASE" php scripts/db-preflight.php
-          composer --working-dir=packages/forum test -- tests/Feature/ForumNamedPostgresTest.php
+          composer --working-dir=packages/core test -- modules/forum/tests/Feature/ForumNamedPostgresTest.php
 
       # Repeat the two-session race harness on the same Postgres service.
       - name: Re-run concurrency harness (repeatability)
@@ -554,12 +545,14 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The bench launcher controls resolve fixed historical revisions.
+          fetch-depth: 0
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'
           extensions: dom, mbstring, pdo_sqlite, sqlite3
@@ -569,8 +562,8 @@ jobs:
       - name: Install dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by a manifest hash; it is saved by jobs that run with a read-only token and no secrets, installs run from the lockfile, and no released artifact is built in this job
         with:
           node-version: '24'
           cache: pnpm
@@ -584,20 +577,72 @@ jobs:
       - name: Run benchmark sensitivity controls
         run: bash scripts/test-bench-sensitivity.sh
 
+  # Public API/SPI and every other public surface against the pinned baseline tag (D37): the latest stable v<semver>,
+  # else the latest candidate/1.0.0-<N>. A pull request runs the tools of its base SHA against its own tree, so it cannot
+  # edit the comparison it is judged by; until the first baseline tag exists the gate says so and passes (bc-gate.sh).
+  bc:
+    if: ${{ !inputs.quality_only }}
+    name: BC against the pinned baseline
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The baseline is a tag: the whole history and every tag are needed to resolve and to snapshot it.
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          extensions: dom, mbstring, pdo_sqlite, sqlite3
+          coverage: none
+          tools: composer:v2
+
+      # --no-scripts: no code of the pull request runs before the gate has picked its baseline tag (a script could create one).
+      - name: Install dependencies
+        run: |
+          composer install --prefer-dist --no-interaction --no-progress --no-scripts
+          composer --working-dir=tools/bc-check install --prefer-dist --no-interaction --no-progress --no-scripts
+
+      - name: Compare with the baseline (tools of the base SHA on a pull request)
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          gate=scripts/release/bc-gate.sh
+          # A base that predates the gate has no tools to trust: this tree's own gate runs, once, until the base has them.
+          if [[ "$EVENT_NAME" == pull_request ]] && git cat-file -e "${BASE_SHA}:scripts/release/bc-gate.sh" 2>/dev/null; then
+            git worktree add --detach var/bc-base "$BASE_SHA"
+            composer --working-dir=var/bc-base install --prefer-dist --no-interaction --no-progress --no-scripts
+            composer --working-dir=var/bc-base/tools/bc-check install --prefer-dist --no-interaction --no-progress --no-scripts
+            gate=var/bc-base/scripts/release/bc-gate.sh
+          fi
+          status=0
+          bash "$gate" || status=$?
+          if [[ -d var/bc-base ]]; then git worktree remove --force var/bc-base; fi
+          exit "$status"
+
   packages:
     if: ${{ !inputs.quality_only }}
+    # Fast gate: the server lanes start once the SQLite suite is green, so a red change stops in minutes instead of
+    # holding the PostgreSQL/MySQL runners for the whole suite.
+    needs: test
     name: Isolated package · ${{ matrix.package }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        package: [attachments, broadcasting, core, forum, poll, presence, search, testkit, voice-message, webhooks]
+        package: [core, testkit]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'
           extensions: dom, mbstring, pdo_sqlite, sqlite3
@@ -611,6 +656,9 @@ jobs:
 
   test-mysql:
     if: ${{ !inputs.quality_only }}
+    # Fast gate: the server lanes start once the SQLite suite is green, so a red change stops in minutes instead of
+    # holding the PostgreSQL/MySQL runners for the whole suite.
+    needs: test
     name: PHP 8.4 · MySQL ${{ matrix.mysql }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -640,10 +688,12 @@ jobs:
       DB_USERNAME: chatom
       DB_PASSWORD: secret
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: shivammathur/setup-php@v2
+          # The suite resolves fixed historical revisions (tests/Unit/Bench/CompareGateTest), so it needs the full history.
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'
           extensions: dom, mbstring, pdo_sqlite, sqlite3, pdo_pgsql, pdo_mysql
@@ -672,7 +722,7 @@ jobs:
       - run: php scripts/db-known-red.php --junit=var/mysql-junit.xml --catalog=tests/Support/db-known-red/mysql.json --version=${{ matrix.mysql }}
       - name: Keep the run evidence
         if: ${{ always() }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: junit-mysql-${{ matrix.mysql }}
           path: var/mysql-junit.xml
@@ -685,27 +735,31 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'
           coverage: none
           tools: composer:v2
 
+      # composer.lock is not tracked (every job resolves its own dependencies), so the audit covers the resolution this
+      # run gets: lock it without installing, then audit exactly that lock.
       - name: Composer audit (root)
-        run: composer audit --locked
+        run: |
+          composer update --no-install --no-scripts --no-plugins --no-interaction --no-progress
+          composer audit --locked
 
       - name: Composer audit (packages)
         run: bash scripts/audit-packages.sh
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
       - name: Setup Node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by a manifest hash; it is saved by jobs that run with a read-only token and no secrets, installs run from the lockfile, and no released artifact is built in this job
         with:
           node-version: '24'
           cache: pnpm
@@ -714,7 +768,7 @@ jobs:
         run: pnpm install --frozen-lockfile && pnpm audit --prod --audit-level high
 
       - name: gitleaks
-        run: docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.24.2 git --redact --config .gitleaks.toml .
+        run: docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.24.2@sha256:b5918eb91b8d2473cec722f066abb4352e4ffdc4ec9f4283ec143aba9ec9ebc4 git --redact --config .gitleaks.toml .
 
   js:
     if: ${{ !inputs.quality_only || !inputs.skip_js }}
@@ -725,30 +779,70 @@ jobs:
       matrix:
         node: ['22', '24']
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'
           extensions: dom, mbstring, pdo_sqlite, sqlite3
           coverage: none
           tools: composer:v2
       - run: composer install --prefer-dist --no-interaction --no-progress
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by a manifest hash; it is saved by jobs that run with a read-only token and no secrets, installs run from the lockfile, and no released artifact is built in this job
         with:
           node-version: ${{ matrix.node }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm quality:js
       - run: bash scripts/check-clients.sh
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: js-quality-${{ matrix.node }}
           path: coverage/
           if-no-files-found: error
+
+  workflow-security:
+    name: Workflow security
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Lint workflows with zizmor
+        run: bash scripts/workflow-lint.sh
+
+  # CodeQL covers the JavaScript/TypeScript clients and the workflow files; it does not support PHP, which stays under
+  # PHPStan, the integration jobs and the security job.
+  codeql:
+    name: CodeQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@6f2ac81f5cd81fe351a197ba0b00d91d03cd2aee # v4.39.0
+        with:
+          languages: javascript-typescript, actions
+          build-mode: none
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@6f2ac81f5cd81fe351a197ba0b00d91d03cd2aee # v4.39.0
+        with:
+          category: /language:javascript-typescript,actions
 
   # The one check a pull request needs. It fails when any job failed, was cancelled, or was skipped where this run
   # expects it to run, and when a job of this workflow is missing from `needs` (scripts/ci-gate.sh knows the set).
@@ -761,21 +855,23 @@ jobs:
       - test
       - coverage
       - consumer-install
-      - consumer-install-floor
       - consumer-install-postgres
       - laravel-reference-consumer
       - typescript-reference-consumer
       - test-postgres
       - gate-sensitivity
+      - bc
       - packages
       - test-mysql
       - security
       - js
+      - workflow-security
+      - codeql
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: scripts/ci-gate.sh

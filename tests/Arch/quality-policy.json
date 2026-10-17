@@ -44,13 +44,25 @@
       "reason": "Разрешение настройки сохраняет scalar, array и null; null остаётся результатом отсутствующего ключа.",
       "test": "packages/core/tests/Unit/SpaceSettingsTest.php"
     },
-    "Chatom\\Support\\Models\\Concerns\\ResolvesConfiguredModel::destroy#param:ids": {
+    "Chatom\\Spaces\\Models\\Concerns\\ResolvesConfiguredModel::destroy#param:ids": {
       "reason": "Trait сохраняет Laravel Eloquent Model::destroy совместимость со всеми поддерживаемыми runtime формами id; native mixed не сужает parent input.",
       "test": "tests/Feature/Spaces/ModelEntryPointsTest.php"
     },
-    "Chatom\\Support\\Models\\Concerns\\ResolvesConfiguredModel::on#param:connection": {
+    "Chatom\\Spaces\\Models\\Concerns\\ResolvesConfiguredModel::on#param:connection": {
       "reason": "Trait повторяет framework-compatible Eloquent Model::on connection input без сужения; downstream возвращает типизированный Builder.",
       "test": "tests/Feature/Spaces/ModelEntryPointsTest.php"
+    },
+    "Chatom\\Storage\\Data\\FileReference::__construct#param:meta": {
+      "reason": "Метаданные файла — расширяемый набор фактов (JSON-схема проверяет их на входе); ссылка хранит их без интерпретации.",
+      "test": "tests/Integration/Composition/MessageFilesSlotTest.php"
+    },
+    "Chatom\\Storage\\Data\\FileReference::toArray#return": {
+      "reason": "Wire-форма ссылки несёт расширяемый meta (array<string, mixed>); PHPDoc фиксирует форму верхнего уровня, значения meta не сужаются.",
+      "test": "tests/Integration/Composition/MessageFilesSlotTest.php"
+    },
+    "Chatom\\Storage\\Data\\MediaProbeResult::__construct#param:facts": {
+      "reason": "Probe может добавлять структурные факты (например, пики waveform); результат хранит их без интерпретации, чтобы пользовательские probes не ограничивались.",
+      "test": "tests/Integration/Composition/MessageFilesSlotTest.php"
     },
     "Chatom\\Attachments\\Data\\AttachmentData::__construct#param:meta": {
       "reason": "Оставляет metadata attachment/probe расширяемой и совместимой с пользовательскими drivers; тест владельца фиксирует enrichment round-trip.",
@@ -62,7 +74,7 @@
     },
     "Chatom\\Attachments\\Data\\ImageData::fromArray#param:data": {
       "reason": "Оставляет metadata attachment/probe расширяемой и совместимой с пользовательскими drivers; тест владельца фиксирует enrichment round-trip.",
-      "test": "packages/voice-message/tests/Unit/VoiceDataTest.php"
+      "test": "packages/core/modules/voice-message/tests/Unit/VoiceDataTest.php"
     },
     "Chatom\\Capabilities\\Contracts\\CapabilityEvaluator::state#param:config": {
       "reason": "Принимает произвольные значения конфигурации, включая framework-типы; ограничения принадлежат компилятору конфигурации и тестам его владельца.",
@@ -106,7 +118,7 @@
     },
     "Chatom\\Diagnostics\\Contracts\\HealthCheck::slice#return": {
       "reason": "Health-check slices расширяются установленными пакетами; общий report сохраняет их данные, а finding остаётся типизированным.",
-      "test": "packages/forum/tests/Feature/ForumPluginTest.php"
+      "test": "packages/core/modules/forum/tests/Feature/ForumPluginTest.php"
     },
     "Chatom\\Diagnostics\\Data\\DoctorReport::__construct#param:slices": {
       "reason": "Health-check slices расширяются установленными пакетами; общий report сохраняет их данные, а finding остаётся типизированным.",
@@ -158,7 +170,7 @@
     },
     "Chatom\\Documents\\Data\\LinkCardData::fromArray#param:data": {
       "reason": "Открытая map сохраняет совместимый контракт владельца; специализированная валидация и интерпретация остаются на его boundary.",
-      "test": "packages/attachments/tests/Unit/NodeRegistryTest.php"
+      "test": "packages/core/modules/attachments/tests/Unit/NodeRegistryTest.php"
     },
     "Chatom\\Documents\\Data\\MessageDocument::__construct#param:content": {
       "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
@@ -290,11 +302,11 @@
     },
     "Chatom\\Notifications\\Data\\PushNotificationData::__construct#param:data": {
       "reason": "Открытая map сохраняет совместимый контракт владельца; специализированная валидация и интерпретация остаются на его boundary.",
-      "test": "packages/attachments/tests/Unit/DataTest.php"
+      "test": "packages/core/modules/attachments/tests/Unit/DataTest.php"
     },
     "Chatom\\Notifications\\Data\\PushNotificationData::from#param:attributes": {
       "reason": "Открытая map сохраняет совместимый контракт владельца; специализированная валидация и интерпретация остаются на его boundary.",
-      "test": "packages/attachments/tests/Unit/DataTest.php"
+      "test": "packages/core/modules/attachments/tests/Unit/DataTest.php"
     },
     "Chatom\\Operations\\Data\\ReceiptRequest::__construct#param:intent": {
       "reason": "Intent map определяет конкретный operation handler; общий receipt transport сохраняет его поля без core-specific coercion.",
@@ -306,7 +318,7 @@
     },
     "Chatom\\Outbox\\Data\\OutboxRecord::__construct#param:payload": {
       "reason": "Payload является версионируемым событием его владельца и хранится/доставляется непрозрачно для core outbox.",
-      "test": "packages/webhooks/tests/Feature/OutboxWriterTest.php"
+      "test": "packages/core/modules/webhooks/tests/Feature/OutboxWriterTest.php"
     },
     "Chatom\\Outbox\\OutboxWriter::completeLocked#param:row": {
       "reason": "Payload является версионируемым событием его владельца и хранится/доставляется непрозрачно для core outbox.",
@@ -326,11 +338,11 @@
     },
     "Chatom\\Poll\\Data\\PollData::fromArray#param:data": {
       "reason": "Открытая map сохраняет совместимый контракт владельца; специализированная валидация и интерпретация остаются на его boundary.",
-      "test": "packages/poll/tests/Unit/PollInputTest.php"
+      "test": "packages/core/modules/poll/tests/Unit/PollInputTest.php"
     },
     "Chatom\\Poll\\Data\\PollOption::fromArray#param:data": {
       "reason": "Открытая map сохраняет совместимый контракт владельца; специализированная валидация и интерпретация остаются на его boundary.",
-      "test": "packages/poll/tests/Unit/PollInputTest.php"
+      "test": "packages/core/modules/poll/tests/Unit/PollInputTest.php"
     },
     "Chatom\\Realtime\\Contracts\\BroadcastDriver::toChannel#param:payload": {
       "reason": "Broadcast payload содержит поля конкретного event family и должен проходить до transport adapter без сужения core.",
@@ -360,7 +372,7 @@
       "reason": "Space settings являются пользовательской конфигурацией с вложенными значениями; setter сохраняет совместимость без новой coercion policy.",
       "test": "tests/Arch/GlossaryTest.php"
     },
-    "Chatom\\Support\\Models\\Concerns\\ResolvesConfiguredModel::__callStatic#param:parameters": {
+    "Chatom\\Spaces\\Models\\Concerns\\ResolvesConfiguredModel::__callStatic#param:parameters": {
       "reason": "Проксирует динамические вызовы Laravel Eloquent model API и сохраняет framework-совместимую форму аргументов.",
       "test": "tests/Feature/Spaces/ModelEntryPointsTest.php"
     },
@@ -370,15 +382,15 @@
     },
     "Chatom\\VoiceMessage\\Data\\VoiceMessageData::fromArray#param:data": {
       "reason": "Оставляет metadata attachment/probe расширяемой и совместимой с пользовательскими drivers; тест владельца фиксирует enrichment round-trip.",
-      "test": "packages/voice-message/tests/Unit/VoiceDataTest.php"
+      "test": "packages/core/modules/voice-message/tests/Unit/VoiceDataTest.php"
     },
     "Chatom\\Webhooks\\Data\\Secret::__set_state#param:properties": {
       "reason": "Сохраняет стандартный PHP serialization contract, передающий map свойств без ограничений типов.",
-      "test": "packages/webhooks/tests/Unit/SecretTest.php"
+      "test": "packages/core/modules/webhooks/tests/Unit/SecretTest.php"
     },
     "Chatom\\Webhooks\\Data\\Secret::__unserialize#param:data": {
       "reason": "Сохраняет стандартный PHP serialization contract, передающий map свойств без ограничений типов.",
-      "test": "packages/webhooks/tests/Unit/SecretTest.php"
+      "test": "packages/core/modules/webhooks/tests/Unit/SecretTest.php"
     },
     "Chatom\\Http\\Resources\\Concerns\\CollectsCursorPages::collection#param:resource": {
       "reason": "Laravel calls the resource collection hook with mixed input; the runtime guard accepts collections, cursor pages, arrays and null and rejects other values.",

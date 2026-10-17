@@ -2,14 +2,14 @@
 
 ## Supported versions
 
-chatom is pre-1.0. Only the latest minor of the current pre-1.0 line receives security fixes. Older pre-1.0 minors do not.
+Only the latest minor of the current line receives security fixes. Older minors and the pre-1.0 builds do not.
 
 | Version | Security fixes |
 | --- | --- |
-| Latest pre-1.0 minor (current release `1.0.0-rc.1`) | Yes |
-| Older pre-1.0 minors | No |
+| Latest `1.x` minor (current release `1.0.0`) | Yes |
+| Older minors and pre-1.0 builds | No |
 
-Supported runtimes, from the support matrix: PHP 8.4 and 8.5, Laravel 12 and 13.
+Supported runtimes, from the support matrix: PHP 8.4 and 8.5, Laravel 13.
 
 ## Reporting a vulnerability
 

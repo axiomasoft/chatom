@@ -1,0 +1,17 @@
+{
+    "$comment": "Profile of scripts/test-consumer-install.sh: the disposable Laravel consumer requires the packed axiomasoft/chatom archive no-dev and lists extra.chatom.modules in config/chatom.php (chatom.modules). Every module of the archive at once.",
+    "require": {
+        "axiomasoft/chatom": "@release-version"
+    },
+    "extra": {
+        "chatom": {
+            "modules": [
+                "chatom.attachments",
+                "chatom.forum",
+                "chatom.poll",
+                "chatom.voice-message",
+                "chatom.webhooks"
+            ]
+        }
+    }
+}

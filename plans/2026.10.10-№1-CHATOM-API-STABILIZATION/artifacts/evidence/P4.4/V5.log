@@ -1,0 +1,19 @@
+$ NEEDS_JSON='{"lint":{"result":"success"}}' EVENT_NAME=push bash scripts/ci-gate.sh; test $? -eq 1
+
+FAILED  commits                            not among the jobs the gate needs
+FAILED  test                               not among the jobs the gate needs
+FAILED  coverage                           not among the jobs the gate needs
+FAILED  consumer-install                   not among the jobs the gate needs
+FAILED  consumer-install-floor             not among the jobs the gate needs
+FAILED  consumer-install-postgres          not among the jobs the gate needs
+FAILED  laravel-reference-consumer         not among the jobs the gate needs
+FAILED  typescript-reference-consumer      not among the jobs the gate needs
+FAILED  test-postgres                      not among the jobs the gate needs
+FAILED  gate-sensitivity                   not among the jobs the gate needs
+FAILED  packages                           not among the jobs the gate needs
+FAILED  test-mysql                         not among the jobs the gate needs
+FAILED  security                           not among the jobs the gate needs
+FAILED  js                                 not among the jobs the gate needs
+FAILED  workflow-security                  not among the jobs the gate needs
+FAILED  codeql                             not among the jobs the gate needs
+ok      lint                               success

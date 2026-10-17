@@ -1,0 +1,82 @@
+{
+    "schema": "chatom-release-gate-map/1",
+    "workflows": {
+        "ci": ".github/workflows/ci.yml",
+        "quality": ".github/workflows/quality.yml",
+        "bench": ".github/workflows/bench.yml",
+        "docs": ".github/workflows/docs.yml"
+    },
+    "required_workflows": ["ci", "quality", "bench", "docs"],
+    "gates": {
+        "G1": {
+            "title": "Minimal runtime доказан",
+            "jobs": ["ci:consumer-install", "ci:consumer-install-postgres"],
+            "local": ["bash scripts/test-consumer-install.sh"]
+        },
+        "G2": {
+            "title": "Все границы закрыты",
+            "jobs": ["ci:test", "ci:lint"],
+            "local": ["vendor/bin/pest --testsuite=Arch", "composer analyse"]
+        },
+        "G3": {
+            "title": "API/SPI поддерживаем и замкнут",
+            "jobs": ["ci:test", "ci:lint", "ci:packages", "ci:consumer-install", "ci:gate-sensitivity", "ci:bc"],
+            "local": [
+                "composer test:api-manifest",
+                "composer --working-dir=examples/acme-badge test",
+                "php scripts/bc-check.php --mode=self-test"
+            ]
+        },
+        "G4": {
+            "title": "Расширение не обходит корректность",
+            "jobs": ["ci:test", "ci:test-postgres", "ci:test-mysql"],
+            "local": ["scripts/t all"]
+        },
+        "G5": {
+            "title": "Схема и форматы stable",
+            "jobs": ["ci:test", "ci:test-postgres", "ci:test-mysql"],
+            "local": ["scripts/t all"]
+        },
+        "G6": {
+            "title": "REST/events/JS согласованы",
+            "jobs": ["ci:test", "ci:lint", "ci:js", "ci:typescript-reference-consumer", "ci:laravel-reference-consumer", "ci:test-postgres"],
+            "local": ["pnpm quality:js", "composer test:golden", "composer test:typescript-consumer"]
+        },
+        "G7": {
+            "title": "Безопасность и isolation proved",
+            "jobs": ["ci:test", "ci:test-postgres", "ci:test-mysql", "ci:security", "ci:workflow-security", "ci:codeql"],
+            "local": ["composer test:security", "bash scripts/workflow-lint.sh"]
+        },
+        "G8": {
+            "title": "Согласованность/performance не деградировали",
+            "jobs": ["ci:test-postgres", "ci:test-mysql", "ci:coverage", "ci:lint", "quality:mutation", "bench:perf-smoke"],
+            "local": [
+                "composer test:coverage",
+                "composer test:performance",
+                "composer test:perf-envelope",
+                "php scripts/mutation.php --package=all --zone=security --mode=full",
+                "php scripts/mutation.php --package=all --zone=consistency --mode=full"
+            ]
+        },
+        "G9": {
+            "title": "Distribution соответствует promises",
+            "jobs": ["ci:consumer-install", "ci:consumer-install-postgres", "ci:laravel-reference-consumer", "ci:typescript-reference-consumer"],
+            "local": ["bash scripts/test-consumer-install.sh", "composer test:laravel-consumer", "composer test:typescript-consumer"]
+        },
+        "G10": {
+            "title": "Stable baseline enforce включён",
+            "jobs": ["ci:bc", "ci:gate-sensitivity"],
+            "local": ["bash scripts/release/bc-gate.sh --self-test", "php scripts/bc-check.php --mode=self-test"]
+        },
+        "G11": {
+            "title": "CI действительно выполнен",
+            "jobs": ["ci:ci-gate", "quality:mutation"],
+            "local": []
+        },
+        "G12": {
+            "title": "Переход описан единожды",
+            "jobs": ["docs:lint", "docs:build", "ci:lint", "ci:test"],
+            "local": ["composer docs:check"]
+        }
+    }
+}

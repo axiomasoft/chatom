@@ -5,7 +5,7 @@ A standalone Composer path example using Chatom's public Agent SPI. `Bot` implem
 The host adds `BotActorProvider` and its human provider to `chatom.actors.providers`, maps `chatom.table_names.bots` to `bots`, and adds bots as channel members. The example fixture creates `users.id=1` and `bots.id=1`; they resolve to different actor models. Two bots mentioned by a human each send one `echo: <text>` reply. Bot-origin echoes do not retrigger either bot. Reply retries replay persisted messages.
 
 ```bash
-COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install
+COMPOSER_ROOT_VERSION=1.0.0 composer install
 composer test
 ```
 

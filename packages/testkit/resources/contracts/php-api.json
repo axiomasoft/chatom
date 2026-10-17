@@ -267,8 +267,8 @@
                 "defineDatabaseMigrations": "protected defineDatabaseMigrations(): void",
                 "defineEnvironment": "protected defineEnvironment($app): void",
                 "getPackageProviders": "protected getPackageProviders($app): array",
-                "resolveApplicationConfiguration": "protected resolveApplicationConfiguration($app): void",
-                "supportFile": "static supportFile(string $file): string"
+                "supportFile": "static supportFile(string $file): string",
+                "tearDownInteractsWithMigrations": "protected tearDownInteractsWithMigrations(): void"
             }
         },
         "Chatom\\Testkit\\PipelineTesting": {

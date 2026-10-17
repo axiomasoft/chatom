@@ -13,7 +13,7 @@ Install chatom into an existing Laravel application with Composer, then run a si
 | Requirement | Constraint |
 | --- | --- |
 | PHP | 8.4 or 8.5 (`^8.4`) |
-| Laravel | 12 or 13 (`illuminate/*` `^12.0\|^13.0`) |
+| Laravel | 13 (`illuminate/*` `^13.0`) |
 | Database | PostgreSQL 17/18 primary; MySQL 8.4/9.7 supported; SQLite 3.45+ dev-only; MariaDB unsupported |
 
 On MySQL, installing the forum schema requires `CREATE TRIGGER` permission. Its self-parent guards use insert/update triggers to preserve `ON DELETE SET NULL`. With binary logging enabled, the database administrator must also permit trigger creation under the server's binary-log policy (for example, `log_bin_trust_function_creators`). The disposable CI database enables this setting for tests.
@@ -35,9 +35,9 @@ composer config minimum-stability RC
 composer config prefer-stable true
 ```
 
-Set this before requiring a companion or the full metapackage. Install `axiomasoft/chatom-full:1.0.0-rc.1` for core, attachments, webhooks, broadcasting and presence. Search, forum, poll and voice-message are separate installs with names `axiomasoft/chatom-search`, `axiomasoft/chatom-forum`, `axiomasoft/chatom-poll` and `axiomasoft/chatom-voice-message`. Forum and voice-message also require attachments. See [Package structure](/architecture/structure) for the graph.
+Set this before requiring the engine. Install `axiomasoft/chatom:1.0.0`. Broadcasting, presence and search are part of `axiomasoft/chatom`; their HTTP endpoints stay off until `chatom.route.endpoints` lists them. Attachments, webhooks, poll, forum and voice-message are modules of `axiomasoft/chatom` that you enable by plugin id in `chatom.modules`. Forum and voice-message also need the attachments module enabled. See [Package structure](/architecture/structure) for the graph.
 
-The current engine version is `1.0.0-rc.1`.
+The current engine version is `1.0.0`.
 
 ```sh chatom-claim=INST-ENGINE-REQUIRE
 composer require axiomasoft/chatom
@@ -226,7 +226,7 @@ The engine's migrations (loaded from the package, not published) create the defa
 `table_names` is keyed by plural logical table names, while the `models` map (here and in a space's `models()`) is keyed by singular entities (`channel`, `member`, `message`, `reaction`, `pin`, `mention`, `receipt`, `outbox`).
 :::
 
-`chatom_attachments` belongs to `axiomasoft/chatom-attachments`; `chatom_webhook_endpoints` and `chatom_webhook_deliveries` belong to `axiomasoft/chatom-webhooks`. Companions install their own migrations.
+`chatom_attachments` belongs to the attachments module of `axiomasoft/chatom`; `chatom_webhook_endpoints` and `chatom_webhook_deliveries` belong to the webhooks module of `axiomasoft/chatom`. Companions install their own migrations.
 
 ## Primary-key strategy
 

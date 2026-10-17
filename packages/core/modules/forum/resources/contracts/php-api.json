@@ -1,0 +1,253 @@
+{
+    "schema": "chatom.php-api/1",
+    "package": "forum",
+    "types": {
+        "Chatom\\Forum\\Enums\\ForumErrorCode": {
+            "kind": "enum",
+            "layer": "api",
+            "since": "1.0",
+            "cases": {
+                "SpaceMisconfigured": "forum.space_misconfigured"
+            },
+            "methods": {
+                "category": "category(): \\Chatom\\Errors\\Enums\\ErrorCategory"
+            }
+        },
+        "Chatom\\Forum\\Enums\\ForumProjection": {
+            "kind": "enum",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "implements": [
+                "Chatom\\Repair\\Contracts\\Projection"
+            ],
+            "cases": {
+                "Vote": "PRJ-FORUM-VOTE",
+                "Rank": "PRJ-FORUM-RANK",
+                "Search": "PRJ-FORUM-SEARCH"
+            }
+        },
+        "Chatom\\Forum\\Exceptions\\ForumSpaceMisconfiguredException": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "methods": {
+                "sharedCompanionTable": "static sharedCompanionTable(string $spaceId, string $otherId, string $table): \\self"
+            }
+        },
+        "Chatom\\Forum\\ForumPlugin": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "implements": [
+                "Chatom\\Plugins\\Contracts\\Plugin"
+            ],
+            "constants": {
+                "ACCEPT_ANSWER": "'forum.accept-answer'",
+                "CAST_VOTE": "'forum.cast-vote'",
+                "CONFIG_SECTIONS": "['Chatom\\Forum\\Internal\\Sections\\ForumSection', 'Chatom\\Forum\\Internal\\Sections\\ForumModerationSection', 'Chatom\\Forum\\Internal\\Sections\\ForumContentLimitsSection']",
+                "CREATE_TOPIC": "'forum.create-topic'",
+                "DELETE_SUBSCRIPTION": "'forum.delete-subscription'",
+                "FLAG_POST": "'forum.flag-post'",
+                "HIDE_POST": "'forum.hide-post'",
+                "ID": "'chatom.forum'",
+                "MARK_READ": "'forum.mark-read'",
+                "RESOLVE_FLAG": "'forum.resolve-flag'",
+                "RESTORE_POST": "'forum.restore-post'",
+                "SET_SUBSCRIPTION": "'forum.set-subscription'",
+                "TYPE": "'forum_topic'"
+            },
+            "methods": {
+                "channelType": "static channelType(): \\Chatom\\Channels\\Data\\ChannelTypeDefinition",
+                "manifest": "manifest(): \\Chatom\\Plugins\\PluginManifest",
+                "register": "register(\\Chatom\\Plugins\\PluginRegistrar $registrar): void",
+                "stages": "static stages(): array"
+            }
+        },
+        "Chatom\\Forum\\ForumServiceProvider": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Illuminate\\Support\\ServiceProvider",
+            "constants": {
+                "CONFIG_SECTIONS": "['Chatom\\Forum\\Internal\\Sections\\ForumSection', 'Chatom\\Forum\\Internal\\Sections\\ForumModerationSection', 'Chatom\\Forum\\Internal\\Sections\\ForumContentLimitsSection']",
+                "TYPE": "'forum_topic'"
+            },
+            "methods": {
+                "boot": "boot(): void",
+                "register": "register(): void"
+            }
+        },
+        "Chatom\\Forum\\ForumSpaceProvider": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "extends": "Chatom\\Spaces\\ChatSpaceProvider",
+            "methods": {
+                "space": "space(\\Chatom\\Spaces\\Space $space): \\Chatom\\Spaces\\Space",
+                "validate": "validate(array $spaces): void"
+            }
+        },
+        "Chatom\\Forum\\Topics\\Enums\\ForumAction": {
+            "kind": "enum",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "implements": [
+                "Chatom\\Channels\\Contracts\\GrantableAction"
+            ],
+            "cases": {
+                "CreateTopic": "create_topic",
+                "AcceptAnswer": "accept_answer",
+                "ManageTags": "manage_tags"
+            }
+        }
+    },
+    "platform": {
+        "composer": "axiomasoft/chatom",
+        "providers": [
+            "Chatom\\Attachments\\AttachmentsServiceProvider",
+            "Chatom\\ChatomServiceProvider",
+            "Chatom\\Forum\\ForumServiceProvider",
+            "Chatom\\Poll\\PollServiceProvider",
+            "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
+            "Chatom\\Webhooks\\WebhooksServiceProvider"
+        ],
+        "config": {
+            "chatom-forum.channel_type": "forum_topic",
+            "chatom-forum.connection": null,
+            "chatom-forum.creator_role": "member",
+            "chatom-forum.features": [],
+            "chatom-forum.forum_mode": "flat",
+            "chatom-forum.forum_modes": [
+                "flat",
+                "flat_with_reply_refs"
+            ],
+            "chatom-forum.models": [],
+            "chatom-forum.moderation.content_limits.below_trust_level": 10,
+            "chatom-forum.moderation.content_limits.max_links": null,
+            "chatom-forum.moderation.content_limits.max_mentions": null,
+            "chatom-forum.moderation.default_trust_level": 100,
+            "chatom-forum.moderation.new_member_trust_level": null,
+            "chatom-forum.space": "forum"
+        },
+        "routes": [
+            {
+                "name": "chatom.forum.categories.index",
+                "method": "GET",
+                "uri": "forum/categories"
+            },
+            {
+                "name": "chatom.forum.flags.resolve",
+                "method": "POST",
+                "uri": "forum/flags/{id}/resolve"
+            },
+            {
+                "name": "chatom.forum.messages.flag",
+                "method": "POST",
+                "uri": "forum/messages/{id}/flag"
+            },
+            {
+                "name": "chatom.forum.messages.hide",
+                "method": "POST",
+                "uri": "forum/messages/{id}/hide"
+            },
+            {
+                "name": "chatom.forum.messages.restore",
+                "method": "POST",
+                "uri": "forum/messages/{id}/restore"
+            },
+            {
+                "name": "chatom.forum.messages.vote",
+                "method": "POST",
+                "uri": "forum/messages/{id}/vote"
+            },
+            {
+                "name": "chatom.forum.search",
+                "method": "GET",
+                "uri": "forum/search"
+            },
+            {
+                "name": "chatom.forum.subscriptions.destroy",
+                "method": "DELETE",
+                "uri": "forum/subscriptions"
+            },
+            {
+                "name": "chatom.forum.subscriptions.index",
+                "method": "GET",
+                "uri": "forum/subscriptions"
+            },
+            {
+                "name": "chatom.forum.subscriptions.store",
+                "method": "POST",
+                "uri": "forum/subscriptions"
+            },
+            {
+                "name": "chatom.forum.subscriptions.update",
+                "method": "PUT",
+                "uri": "forum/subscriptions"
+            },
+            {
+                "name": "chatom.forum.tags.index",
+                "method": "GET",
+                "uri": "forum/tags"
+            },
+            {
+                "name": "chatom.forum.topics.accept",
+                "method": "POST",
+                "uri": "forum/topics/{slug}/accept"
+            },
+            {
+                "name": "chatom.forum.topics.flags",
+                "method": "GET",
+                "uri": "forum/topics/{slug}/flags"
+            },
+            {
+                "name": "chatom.forum.topics.index",
+                "method": "GET",
+                "uri": "forum/topics"
+            },
+            {
+                "name": "chatom.forum.topics.read",
+                "method": "POST",
+                "uri": "forum/topics/{slug}/read"
+            },
+            {
+                "name": "chatom.forum.topics.show",
+                "method": "GET",
+                "uri": "forum/topics/{slug}"
+            },
+            {
+                "name": "chatom.forum.topics.store",
+                "method": "POST",
+                "uri": "forum/topics"
+            }
+        ],
+        "commands": [
+            {
+                "name": "chatom:forum:rerank",
+                "signature": "chatom:forum:rerank [options]"
+            }
+        ],
+        "publishTags": [
+            "chatom-forum-config"
+        ]
+    }
+}

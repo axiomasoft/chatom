@@ -1,0 +1,329 @@
+
+   PASS  Tests\Arch\ArchTest
+  ✓ no debugging leftovers                                               8.67s  
+  ✓ strict types everywhere                                              4.19s  
+
+   PASS  Tests\Arch\PollModelsNotQueuedTest
+  ✓ it keeps poll models out of queued job constructors                  0.07s  
+  ✓ it detects a queued poll model in the negative fixture
+
+   PASS  Tests\Arch\ApiTransitionMapTest
+  ✓ it describes the baseline it diffs against                           0.01s  
+  ✓ it negative control: an unmapped member, a lost row and a wrong mar… 0.01s  
+  ✓ it matches the php-api.json diff from the baseline to the code in b… 0.01s  
+
+   PASS  Tests\Arch\ForumStructureTest
+  ✓ it keeps the ForumServiceProvider at the package src root namespace  0.01s  
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Pipeline\Votes\AuthorizeVote"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Services\Topics\ForumTopicAuthorization"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Pipeline\Topics\PersistCreateTopic"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Enums\Taxonomy\ForumTagType"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Data\Topics\CreateTopicCommand"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Services\Taxonomy\ForumTagRuleValidator"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Taxonomy\ForumCategoryTagRule"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Topics\ForumTopicStoreRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Pipeline\Topics\AuthorizeCreateTopic"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Data\Votes\CastVoteCommand"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Data\Votes\ForumVoteProjection"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Taxonomy\ForumTopicTag"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Controllers\Votes\ForumVoteController"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Controllers\Topics\ForumTopicController"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Taxonomy\ForumTopicTagStoreRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Votes\ForumMessageVoteStat"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Votes\ForumVoteReadRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Pipeline\Votes\PersistCastVote"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Resources\Topics\ForumTopicResource"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Taxonomy\ForumTagGroupMember"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Votes\ForumMessageVote"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Resources\Taxonomy\ForumCategoryResource"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Taxonomy\ForumTagReadRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Taxonomy\ForumTagGroup"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Taxonomy\ForumCategory"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Services\Votes\ForumVoteAuthorization"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Data\Votes\ForumVoteTally"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Resources\Taxonomy\ForumTagResource"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Topics\ForumTopic"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Taxonomy\ForumCategoryTagRuleReadRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Services\Votes\WilsonScore"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Votes\ForumVoteStoreRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Topics\ForumTopicReadRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Taxonomy\ForumCategoryReadRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Requests\Votes\CastVoteRequest"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Requests\Topics\CreateTopicRequest"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Controllers\Taxonomy\ForumTaxonomyController"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Taxonomy\ForumTag"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Resources\Votes\ForumPostVote"
+  ✓ it keeps the forum Schema namespace FLAT (no domain subfolder, like core)
+  ✓ it leaves no forum class in a flat tech-folder namespace after the relocation
+
+   PASS  Tests\Arch\ModuleProviderLifecycleTest
+  ✓ the core provider never calls Plugins::module                        0.03s  
+  ✓ a module provider asks Plugins::module first in register() and guards boot() with the same answer
+  ✓ a module provider declares no $bindings or $singletons property
+  ✓ core source names no module plugin id                                0.09s  
+  ✓ negative control: a provider with a $bindings property or an unguarded boot() is caught
+
+   PASS  Tests\Arch\MessageVisibilityTest
+  ✓ it reads every messages table through MessageVisibility or an expla… 7.28s  
+  ✓ it detects an unnarrowed read, an ungated lookup, a status decision… 0.01s  
+  ✓ it detects a relation read as a property, raw SQL on a messages tab… 0.01s  
+
+   PASS  Tests\Arch\NoRuntimeConfigTest
+  ✓ it detects every rule on the fixtures (negative control)             0.02s  
+  ✓ it reads configuration only through compiled settings                3.53s  
+
+   PASS  Tests\Arch\SafeDefaultsTest
+  ✓ it keeps every numeric setting bounded                               0.01s  
+  ✓ it detects each violation class (negative control)
+
+   PASS  Tests\Arch\PluginRegistrarTypesTest
+  ✓ it refuses closures in plugin registrations at analysis time         1.25s  
+
+   PASS  Tests\Arch\PackageDocsTest
+  ✓ it ships a README with install, docs and changelog sections with ('… 0.01s  
+  ✓ it ships a README with install, docs and changelog sections with ('core')
+
+   PASS  Tests\Arch\ApiManifestTest
+  ✓ it preserves declared self separately from an explicit class return… 0.70s  
+  ✓ it keeps every php-api.json manifest in sync with the code           7.53s  
+  ✓ it identifies package ownership below a parent directory also named… 0.55s  
+
+   PASS  Tests\Arch\NoRawSavepointTest
+  ✓ it keeps raw savepoints and connection transactions inside their ow… 3.34s  
+  ✓ it reports the exact line of a raw-savepoint fixture
+
+   PASS  Tests\Arch\TargetMapConformanceTest
+  ✓ it finds every type the map keeps or introduced before P3 in the co… 3.04s  
+  ✓ it only shrinks the list of relocations still to do                  3.05s  
+  ✓ it places every type of the source roots where the target map says,… 3.03s  
+  ✓ it pins the target map to the inventory it was extracted from
+
+   PASS  Tests\Arch\OwnershipGateTest
+  ✓ negative control: npm names are owned by their actual package direc… 0.55s  
+  ✓ surface globs cannot overlap a foreign exact declaration             0.55s  
+  ✓ missing ownership declarations fail closed                           0.56s  
+  ✓ namespace ownership uses the longest prefix and exact class declara… 0.56s  
+  ✓ negative control: dynamic declarations remain unresolved             0.53s  
+  ✓ AST scan detects named command attributes, config keys and publish…  0.55s  
+  ✓ negative control: foreign-namespace                                  0.54s  
+  ✓ ownership gate: live surfaces have strict ownership                  4.67s  
+  ✓ negative control: double-table                                       0.54s  
+  ✓ negative control: undeclared-command                                 0.55s  
+
+   PASS  Tests\Arch\ClassmapOwnershipTest
+  ✓ it keeps the PSR-4 roots apart                                       0.01s  
+  ✓ it leaves no module directory inside the core source root
+  ✓ it declares every class in exactly one file of the shipped PSR-4 ro… 3.08s  
+  ✓ it gives every class the owner of its namespace and of its file, un… 3.09s  
+
+   PASS  Tests\Arch\ErrorCodesTest
+  ✓ it rejects unsafe diagnostic contexts and malformed codes with dataset "payload"
+  ✓ it rejects unsafe diagnostic contexts and malformed codes with dataset "malformed code"
+  ✓ it rejects unsafe diagnostic contexts and malformed codes with dataset "secret"
+  ✓ it keeps error codes unique and owned by their package               3.05s  
+  ✓ it carries stable identity and safe context with the original cause
+  ✓ it rejects successful transition outcomes as exception identities
+
+   PASS  Tests\Arch\ContractsTest
+  ✓ enums live in the Enums namespace                                    0.01s  
+  ✓ contracts are interfaces
+  ✓ domain exceptions extend the base ChatomException
+
+   PASS  Tests\Arch\ContainerLifecycleTest
+  ✓ it keeps lifecycle dependencies out of package singletons            0.56s  
+  ✓ it detects singleton request capture and static properties exactly   0.57s  
+  ✓ it shares immutable definitions and resets the driver cache per sco… 0.60s  
+  ✓ it has no static properties in package source                        3.08s  
+  ✓ it registers companion driver factories on every new scope           0.55s  
+  ✓ it keeps scoped dependencies out of singleton object graphs          0.57s  
+
+   PASS  Tests\Arch\ArchitectureGatesTest
+  ✓ providers keep I/O out of register()                                 0.01s  
+  ✓ invalid-provider mutation is detected, then live providers stay cle… 0.01s  
+  ✓ every core file lives in a declared module and no type is declared…  0.01s  
+  ✓ stage-persistence mutation: each way a stage can lock a row or reach a table is detected with dataset "lockForUpdate"
+  ✓ stage-persistence mutation: each way a stage can lock a row or reach a table is detected with dataset "Model::query"
+  ✓ stage-persistence mutation: each way a stage can lock a row or reach a table is detected with dataset "instance query"
+  ✓ stage-persistence mutation: each way a stage can lock a row or reach a table is detected with dataset "raw for update"
+  ✓ stage-persistence mutation: each way a stage can lock a row or reach a table is detected with dataset "DB facade"
+  ✓ stage-persistence mutation: each way a stage can lock a row or reach a table is detected with dataset "sharedLock"
+  ✓ stage-persistence mutation: each way a stage can lock a row or reach a table is detected with dataset "lock('for update')"
+  ✓ stage-persistence mutation: each way a stage can lock a row or reach a table is detected with dataset "newQuery"
+  ✓ stage-persistence mutation: each way a stage can lock a row or reach a table is detected with dataset "self find"
+  ✓ stage-persistence mutation: each way a stage can lock a row or reach a table is detected with dataset "lock(true)"
+  ✓ stage-persistence mutation: each way a stage can lock a row or reach a table is detected with dataset "class-string query"
+  ✓ stage-persistence mutation: each way a stage can lock a row or reach a table is detected with dataset "static where"
+  ✓ L4: core does not write companion-owned tables                       0.06s  
+  ✓ resources do not query or persist                                    0.01s  
+  ✓ L3 mutation: injected internal-core import is detected, then compan… 0.01s  
+  ✓ L3: companions do not import internal core prefixes
+  ✓ stage-persistence mutation: an injected lock in a stage is detected
+  ✓ companions require the engine and no other companion
+  ✓ mutation: a stray top-level namespace and a duplicate short name are detected
+  ✓ the provider facade guard permits binding a port whose name ends in Gate
+  ✓ L2: engine composer.json does not require a companion
+  ✓ resource-query mutation is detected, then live resources stay clean  0.01s  
+  ✓ L4 mutation: injected foreign-table write is detected, then core st… 0.02s  
+  ✓ pipeline stages leave locks and model queries to repositories        0.15s  
+  ✓ L1 mutation: injected core→companion import is detected, then the l… 0.03s  
+
+   PASS  Tests\Arch\GlossaryTest
+  ✓ glossary mutation: retired names in a fixture are reported           0.04s  
+  ✓ retired glossary names do not appear in code, contracts, clients o… 22.81s  
+
+   PASS  Tests\Arch\ProviderRegistrationTest
+  ✓ it registers each package publish group commands sections and optim… 0.55s  
+
+   PASS  Tests\Arch\SchemaJsonColumnsTest
+  ✓ it flags a JSON column outside the allowlist in the negative fixtur… 0.55s  
+  ✓ it allows JSON columns only from the documented allowlist            0.57s  
+
+   PASS  Tests\Arch\QualityPolicyTest
+  ✓ strict policy rejects weakened or incomplete configurations with ('… 0.10s  
+  ✓ strict policy rejects weakened or incomplete configurations with ('… 0.09s  
+  ✓ strict policy rejects weakened or incomplete configurations with ('… 0.09s  
+  ✓ strict policy rejects weakened or incomplete configurations with ('… 0.08s  
+  ✓ strict policy rejects weakened or incomplete configurations with ('… 0.09s  
+  ✓ strict policy rejects weakened or incomplete configurations with ('… 0.10s  
+  ✓ strict policy rejects weakened or incomplete configurations with ('… 0.09s  
+  ✓ strict policy rejects weakened or incomplete configurations with ('… 0.08s  
+  ✓ strict policy rejects weakened or incomplete configurations with ('… 0.08s  
+  ✓ baseline emptiness is enforced only on final policy checks with (fa… 0.08s  
+  ✓ baseline emptiness is enforced only on final policy checks with (tr… 0.08s  
+  ✓ final policy accepts an empty baseline                               0.10s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.11s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.10s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.09s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.10s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.10s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.09s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.09s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.10s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.09s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.09s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.09s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.12s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.10s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.11s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.09s  
+  ✓ hygiene scans comments without rejecting literals or qualified rati… 0.09s  
+  ✓ hygiene validates readonly declarations without loading invalid cla… 0.09s  
+  ✓ hygiene validates readonly declarations without loading invalid cla… 0.09s  
+  ✓ hygiene validates readonly declarations without loading invalid cla… 0.12s  
+  ✓ hygiene validates readonly declarations without loading invalid cla… 0.10s  
+  ✓ hygiene validates readonly declarations without loading invalid cla… 0.09s  
+  ✓ hygiene validates readonly declarations without loading invalid cla… 0.10s  
+  ✓ hygiene validates readonly declarations without loading invalid cla… 0.10s  
+  ✓ hygiene validates readonly declarations without loading invalid cla… 0.09s  
+  ✓ hygiene validates readonly declarations without loading invalid cla… 0.11s  
+  ✓ hygiene validates readonly declarations without loading invalid cla… 0.10s  
+  ✓ hygiene validates readonly declarations without loading invalid cla… 0.09s  
+  ✓ hygiene validates readonly declarations without loading invalid cla… 0.11s  
+  ✓ hygiene validates readonly declarations without loading invalid cla… 0.11s  
+  ✓ hygiene enforces concrete finality and exact live extension entries… 0.07s  
+  ✓ hygiene enforces concrete finality and exact live extension entries… 0.09s  
+  ✓ hygiene enforces concrete finality and exact live extension entries… 0.07s  
+  ✓ hygiene enforces concrete finality and exact live extension entries… 0.09s  
+  ✓ hygiene enforces concrete finality and exact live extension entries… 0.09s  
+  ✓ hygiene enforces concrete finality and exact live extension entries… 0.08s  
+  ✓ hygiene enforces concrete finality and exact live extension entries… 0.09s  
+  ✓ hygiene enforces concrete finality and exact live extension entries… 0.09s  
+  ✓ declared extension roots accept consumer subclasses with matching mutability with ('Chatom\Operations\Internal\Mo…eceipt')
+  ✓ declared extension roots accept consumer subclasses with matching mutability with ('Chatom\Authorization\Internal…Policy')
+  ✓ declared extension roots accept consumer subclasses with matching mutability with ('Chatom\Forum\ForumSpaceProvider')
+  ✓ declared extension roots accept consumer subclasses with matching mutability with ('Chatom\Webhooks\Models\Intern…dpoint')
+  ✓ declared extension roots accept consumer subclasses with matching mutability with ('Chatom\Authorization\Policies…Policy')
+  ✓ declared extension roots accept consumer subclasses with matching mutability with ('Chatom\VoiceMessage\Testing\F…aProbe')
+  ✓ declared extension roots accept consumer subclasses with matching mutability with ('Chatom\Webhooks\Models\Intern…livery')
+  ✓ declared extension roots accept consumer subclasses with matching mutability with ('Chatom\Outbox\Internal\Models…essage')
+  ✓ declared extension roots accept consumer subclasses with matching mutability with ('Chatom\Configuration\Exceptio…eption')
+  ✓ declared extension roots accept consumer subclasses with matching mutability with ('Chatom\VoiceMessage\Data\Voic…geData')
+  ✓ declared extension roots accept consumer subclasses with matching mutability with ('Chatom\Poll\Data\PollData')
+  ✓ strict policy accepts all source owners and trusted extension defau… 0.08s  
+  ✓ inline suppression detection reads PHP comments and preserves liter… 0.07s  
+  ✓ inline suppression detection reads PHP comments and preserves liter… 0.08s  
+  ✓ public type policy accepts exact interop members and rejects stale…  0.10s  
+  ✓ public type policy accepts exact interop members and rejects stale…  0.11s  
+  ✓ hygiene requires strict types as the first statement in every sourc… 0.11s  
+  ✓ hygiene requires strict types as the first statement in every sourc… 0.10s  
+  ✓ hygiene requires strict types as the first statement in every sourc… 0.11s  
+  ✓ hygiene requires strict types as the first statement in every sourc… 0.10s  
+  ✓ hygiene requires strict types as the first statement in every sourc… 0.09s  
+  ✓ hygiene requires strict types as the first statement in every sourc… 0.09s  
+  ✓ public type policy rejects untyped trait members and unbounded mixe… 0.10s  
+  ✓ public type policy rejects untyped trait members and unbounded mixe… 0.12s  
+  ✓ public type policy rejects untyped trait members and unbounded mixe… 0.12s  
+  ✓ quality runner rejects unavailable packages before installation      0.06s  
+  ✓ final policy verifies the config used by composer analyse with ('so… 0.08s  
+  ✓ final policy verifies the config used by composer analyse with ('le… 0.10s  
+  ✓ final policy verifies the config used by composer analyse with ('ig… 0.10s  
+
+   PASS  Tests\Arch\CoreCompanionResidueTest
+  ✓ residue terminology renames preserve the inventory and reject large… 0.15s  
+  ✓ core companion residue matches the shrink-only inventory             0.16s  
+
+   PASS  Tests\Arch\PluginRegistrationTest
+  ✓ negative control: a direct chatom.* write is reported
+  ✓ only core writes chatom.* configuration                              0.01s  
+  ✓ the retired registration bridge and manager extension method are absent
+
+   PASS  Tests\Arch\ApiClassificationTest
+  ✓ it reports every rule on the negative fixtures                       0.03s  
+  ✓ it classifies every public type and leaks nothing across layers or…  8.21s  
+  ✓ it covers the testkit surface with marked types and a published man… 3.12s  
+
+   PASS  Tests\Arch\NoFirstPartyListenersTest
+  ✓ it detects the listener fixture at its exact line
+  ✓ it has no first party event listeners in package sources             0.04s  
+
+   PASS  Tests\Arch\LifecycleWritersTest
+  ✓ it keeps model saves inside persistence adapters, stages and the cl… 2.68s  
+  ✓ it lists no writer that stopped writing                              2.66s  
+  ✓ it reports a save outside the registry and accepts a registered writer and a persistence adapter
+  ✓ it recognises a save in a controller as a violation and ignores a query-builder write
+
+   PASS  Tests\Arch\LogicalOwnershipTest
+  ✓ it gives every logical table exactly one owning schema component     0.57s  
+
+   PASS  Tests\Arch\FrozenIdentitiesTest
+  ✓ it keeps HEAD only where Laravel did not derive it from GET          0.63s  
+  ✓ it keeps every frozen identity identical to the code                 0.62s  
+  ✓ it reports a mutated fixture as a divergence                         0.63s  
+  ✓ it keeps first-party code from writing a class name into a type poi… 0.64s  
+
+   PASS  Tests\Arch\PackageBoundaryTest
+  ✓ external examples use only classified Chatom API and SPI types       0.06s  
+  ✓ packages/core source never imports companion namespaces              0.03s  
+  ✓ negative control: a synthetic companion import would fail the boundary scan
+  ✓ negative control: external example internal and unclassified references fail the gate
+
+   PASS  Tests\Arch\BoostResourcesTest
+  ✓ it ships Boost guidelines and skills that name only real symbols an… 0.01s  
+  ✓ it ships the expected skills in core and testkit
+
+   PASS  Tests\Arch\ZonesMapTest
+  ✓ it gives every package a zone that owns its source
+  ✓ it declares every package a zone imports in its uses                 1.21s  
+  ✓ it classifies every tracked file as a zone path, harness or ignored  0.30s  
+  ✓ it lets a zone use only existing zones and never itself
+  ✓ it gives every test file of the repository to a zone                 0.01s  
+  ✓ it keeps every path of the map
+  ✓ it documents every zone in tests/README.md
+  ✓ it puts every test that boots the Chatom TestCase into the database… 0.02s  
+
+   PASS  Tests\Arch\ChatomJobsTenantCaptureTest
+  ✓ it finds the queued jobs chatom ships                                0.08s  
+  ✓ it detects an uncaptured job and a job that reads before it verifies
+  ✓ it captures the tenant in every queued chatom job and verifies it b… 0.06s  
+
+   PASS  Tests\Arch\ImplementerInvocationTest
+  ✓ it finds the Implement methods it guards                             0.03s  
+  ✓ it keeps examples/acme-badge free of Chatom internals                0.12s  
+  ✓ it calls every Implement method positionally from core and the buil… 4.58s  
+  ✓ it negative control: named calls through an Implement contract fail, positional and concrete calls pass
+  ✓ it negative control: an Internal import or class string in the external plugin fails
+
+  Tests:    254 passed (1003 assertions)
+  Duration: 129.54s
+  Random Order Seed: 1792080973
+

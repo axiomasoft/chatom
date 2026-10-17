@@ -75,30 +75,19 @@ describe("message action interaction", () => {
   });
 });
 
-describe("composer keyboard and attachment interaction", () => {
-  it("opens the file picker, removes a staged file, and preserves Shift+Enter drafts", async () => {
-    const { fetch, calls } = makeFetch([{ json: { type: "document", url: "https://cdn.test/a.txt", name: "a.txt", size_bytes: 3, meta: null } }, { json: serverMessage({ id: "sent", body: "hello" }) }]);
+describe("composer keyboard interaction", () => {
+  it("preserves Shift+Enter drafts and sends on Enter", async () => {
+    const { fetch, calls } = makeFetch([{ json: serverMessage({ id: "sent", body: "hello" }) }]);
     const { chat } = makeChat(fetch, { userId: "me" });
     const wrapper = underChat(chat, () => h(MessageInput, { channelId: "c" }));
     const input = wrapper.findComponent(MessageInput);
-    const fileInput = input.find<HTMLInputElement>('input[type="file"]');
-    const click = vi.spyOn(fileInput.element, "click").mockImplementation(() => undefined);
-    await input.find('[aria-label="Attach a file"]').trigger("click");
-    expect(click).toHaveBeenCalledOnce();
-    Object.defineProperty(fileInput.element, "files", { configurable: true, value: [new File(["abc"], "a.txt", { type: "text/plain" })] });
-    await fileInput.trigger("change"); await flush();
-    expect(input.find(".chatom-attachment-preview").text()).toContain("a.txt");
-    const revoke = vi.spyOn(URL, "revokeObjectURL");
-    await input.find('[aria-label="Remove a.txt"]').trigger("click");
-    expect(input.find(".chatom-attachment-preview").exists()).toBe(false);
-    expect(revoke).toHaveBeenCalledOnce();
     const textarea = input.find("textarea");
     await textarea.setValue("hello");
     await textarea.trigger("keydown", { key: "Enter", shiftKey: true });
-    expect(calls).toHaveLength(1);
+    expect(calls).toHaveLength(0);
     expect(textarea.element.value).toBe("hello");
     await textarea.trigger("keydown", { key: "Enter" }); await flush();
-    expect(calls).toHaveLength(2);
+    expect(calls).toHaveLength(1);
     expect(input.emitted("sent")).toEqual([[]]);
     expect(textarea.element.value).toBe("");
   });

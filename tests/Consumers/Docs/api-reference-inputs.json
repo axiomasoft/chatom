@@ -8,49 +8,9 @@
             "source": "packages/core/composer.json"
         },
         {
-            "name": "axiomasoft/chatom-attachments",
-            "provider": "Chatom\\Attachments\\AttachmentsServiceProvider",
-            "source": "packages/attachments/composer.json"
-        },
-        {
-            "name": "axiomasoft/chatom-webhooks",
-            "provider": "Chatom\\Webhooks\\WebhooksServiceProvider",
-            "source": "packages/webhooks/composer.json"
-        },
-        {
-            "name": "axiomasoft/chatom-broadcasting",
-            "provider": "Chatom\\Broadcasting\\BroadcastingServiceProvider",
-            "source": "packages/broadcasting/composer.json"
-        },
-        {
-            "name": "axiomasoft/chatom-full",
-            "provider": "",
-            "source": "packages/full/composer.json"
-        },
-        {
-            "name": "axiomasoft/chatom-presence",
-            "provider": "Chatom\\Presence\\PresenceServiceProvider",
-            "source": "packages/presence/composer.json"
-        },
-        {
-            "name": "axiomasoft/chatom-search",
-            "provider": "Chatom\\Search\\SearchServiceProvider",
-            "source": "packages/search/composer.json"
-        },
-        {
             "name": "axiomasoft/chatom-forum",
             "provider": "Chatom\\Forum\\ForumServiceProvider",
             "source": "packages/forum/composer.json"
-        },
-        {
-            "name": "axiomasoft/chatom-poll",
-            "provider": "Chatom\\Poll\\PollServiceProvider",
-            "source": "packages/poll/composer.json"
-        },
-        {
-            "name": "axiomasoft/chatom-voice-message",
-            "provider": "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
-            "source": "packages/voice-message/composer.json"
         }
     ],
     "npm": [
@@ -65,37 +25,25 @@
                 "./react",
                 "./widget",
                 "./widget/chatom-widget.js",
+                "./attachments",
+                "./attachments/vue",
+                "./attachments/vue/style.css",
+                "./attachments/react",
+                "./attachments/react/style.css",
+                "./poll/vue",
+                "./poll/vue/style.css",
+                "./poll/react",
+                "./poll/react/style.css",
+                "./voice-message/vue",
+                "./voice-message/vue/style.css",
+                "./voice-message/react",
+                "./voice-message/react/style.css",
+                "./forum",
+                "./forum/vue",
+                "./forum/vue/style.css",
                 "./package.json"
             ],
             "source": "packages/core/package.json"
-        },
-        {
-            "name": "@axiomasoft/chatom-forum",
-            "exports": [
-                ".",
-                "./vue",
-                "./vue/style.css",
-                "./package.json"
-            ],
-            "source": "packages/forum/package.json"
-        },
-        {
-            "name": "@axiomasoft/chatom-poll",
-            "exports": [
-                "./vue",
-                "./vue/style.css",
-                "./package.json"
-            ],
-            "source": "packages/poll/package.json"
-        },
-        {
-            "name": "@axiomasoft/chatom-voice-message",
-            "exports": [
-                "./vue",
-                "./vue/style.css",
-                "./package.json"
-            ],
-            "source": "packages/voice-message/package.json"
         }
     ],
     "php": {
@@ -189,9 +137,6 @@
             "Chatom\\ChatomServiceProvider",
             "Chatom\\Attachments\\AttachmentsServiceProvider",
             "Chatom\\Webhooks\\WebhooksServiceProvider",
-            "Chatom\\Broadcasting\\BroadcastingServiceProvider",
-            "Chatom\\Presence\\PresenceServiceProvider",
-            "Chatom\\Search\\SearchServiceProvider",
             "Chatom\\Forum\\ForumServiceProvider",
             "Chatom\\Poll\\PollServiceProvider",
             "Chatom\\VoiceMessage\\VoiceMessageServiceProvider"

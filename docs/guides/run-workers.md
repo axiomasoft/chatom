@@ -5,7 +5,7 @@ description: Which queue workers and scheduled commands a chatom installation ne
 
 # Run workers
 
-<!-- source: packages/webhooks/src/Internal/Console/RelayCommand.php, packages/core/src/Internal/Console/PruneCommand.php, packages/attachments/src/Internal/Console/SweepAttachmentsCommand.php, packages/forum/src/Internal/Console/RerankTopicsCommand.php, packages/core/src/Diagnostics/Internal/Services/DoctorReportBuilder.php -->
+<!-- source: packages/core/modules/webhooks/src/Internal/Console/RelayCommand.php, packages/core/src/Internal/Console/PruneCommand.php, packages/core/modules/attachments/src/Internal/Console/SweepAttachmentsCommand.php, packages/core/modules/forum/src/Internal/Console/RerankTopicsCommand.php, packages/core/src/Diagnostics/Internal/Services/DoctorReportBuilder.php -->
 
 chatom does a lot synchronously, but some work belongs in the background. No chatom package registers schedule entries for you: add the ones you need to your application's scheduler. `chatom:doctor` reports a missing relay tick.
 

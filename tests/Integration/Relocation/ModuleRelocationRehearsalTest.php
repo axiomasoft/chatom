@@ -1,0 +1,346 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Messages\Internal\Data\SendMessageInput;
+use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Spaces\Data\SpaceId;
+use Chatom\Tests\Fixtures\Schema\Populated\Crm\CrmAttachment;
+use Chatom\Tests\Fixtures\Schema\Populated\PopulatedBaseline;
+use Chatom\Tests\Fixtures\Schema\Populated\PopulatedModules;
+use Chatom\Tests\Support\Relocation\RelocationActors;
+use Chatom\Tests\Support\Relocation\RelocationInstallation;
+use Chatom\Tests\Support\Relocation\RelocationJobs;
+use Chatom\Tests\Support\Relocation\WithRelocationRuntime;
+use Chatom\Webhooks\Contracts\Internal\DnsResolver;
+use Chatom\Webhooks\Contracts\WebhookSecretStore;
+use Chatom\Webhooks\Data\WebhookEndpointId;
+use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
+use Chatom\Webhooks\Internal\Services\DeliveryGate;
+use Chatom\Webhooks\Internal\Services\WebhookEgress;
+use Chatom\Webhooks\Internal\Services\WebhookSignature;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
+
+/**
+ * O3.2 / O3.3 (D29, D13): the module relocation rehearsal. Each case builds the populated installation of the current
+ * tree through the real install path and compares it with tests/Fixtures/Relocation, snapshotted once on the tree
+ * before the first module moved: rows, DDL, journal, wrapper names, stored file locators and space fingerprints; the
+ * queued jobs serialized then still run; the webhook secret still decrypts and signs; an idempotent operation writes
+ * the same receipt and replays it without a new row; a new send works in the bigint space crm; and turning the module
+ * off and on again over the populated database changes nothing and runs no step twice.
+ *
+ * A red case here is not fixed by capturing again (one commit, D29): the move is rolled back or the plan is amended.
+ */
+pest()->group('shared-baseline');
+uses(WithRelocationRuntime::class);
+
+const RELOCATION_AT = '2026-10-01 12:00:00';
+
+/** Module id and schema component of each owner; the core adapters are always on and own no tables. */
+const RELOCATION_MODULES = [
+    'attachments' => ['chatom.attachments', 'attachments'],
+    'webhooks' => ['chatom.webhooks', 'webhooks'],
+    'poll' => ['chatom.poll', 'poll'],
+    'voice-message' => ['chatom.voice-message', null],
+    'forum' => ['chatom.forum', 'forum'],
+];
+
+beforeEach(function (): void {
+    relocationClock();
+    $this->installation = RelocationInstallation::build($this->app);
+});
+
+afterEach(function (): void {
+    $this->installation->tearDown();
+    Carbon::setTestNow();
+    Str::createUuidsNormally();
+});
+
+/** Fixed time and uuid sequence: a rebuild and an operation write the same bytes on every tree. */
+function relocationClock(): void
+{
+    Carbon::setTestNow(RELOCATION_AT);
+    $counter = 0x1000;
+    Str::createUuidsUsing(static function () use (&$counter): string {
+        return sprintf('00000000-0000-7000-8000-%012x', ++$counter);
+    });
+}
+
+/** The runtime fakes of the populated host: no queue worker, no network. */
+function relocationFakes(): void
+{
+    Queue::fake();
+    app()->forgetInstance(WebhookEgress::class);
+    app()->forgetInstance(DeliveryGate::class);
+    // Egress pins the resolved address, so the request may leave under another URL: every request answers 200.
+    Http::fake(['*' => Http::response('', 200)]);
+    app()->instance(DnsResolver::class, new class implements DnsResolver
+    {
+        public function resolve(string $host): array
+        {
+            return ['93.184.216.34'];
+        }
+    });
+}
+
+/**
+ * migrate, chatom:schema:sync and chatom:schema:status on the installation as it is.
+ *
+ * @return array{journal: int, written: int, states: array<string, string>}
+ */
+function relocationInstallCommands(): array
+{
+    $before = DB::table('migrations')->count();
+    expect(Artisan::call('migrate'))->toBe(0);
+    expect(Artisan::call('chatom:schema:sync', ['--json' => true]))->toBe(0);
+    $sync = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
+    $code = Artisan::call('chatom:schema:status', ['--json' => true]);
+    $output = Artisan::output();
+    expect($code)->toBe(0, $output);
+    $status = json_decode($output, true, flags: JSON_THROW_ON_ERROR);
+
+    // The retired steps of the journal stay installed without a step to run (D13); they are not part of the comparison.
+    $status = array_values(array_filter($status, static fn (array $row): bool => ! in_array($row['migration'], PopulatedBaseline::RETIRED_JOURNAL, true)));
+
+    return [
+        'journal' => DB::table('migrations')->count() - $before,
+        'written' => $sync['counts']['written'],
+        'states' => array_column($status, 'state', 'migration'),
+    ];
+}
+
+/** Compares the installation part by part, so a failure names what changed. */
+function relocationExpectSnapshot(array $snapshot, array $expected): void
+{
+    foreach (['tables', 'functions', 'journal', 'wrappers', 'locators', 'fingerprints'] as $part) {
+        expect($snapshot[$part])->toBe($expected[$part], "populated.json [{$part}] differs");
+    }
+}
+
+/** @return list<string> canonical receipt rows of a space */
+function relocationReceipts(RelocationInstallation $installation, string $space): array
+{
+    $table = $installation->compiled->space($space)?->table('receipts') ?? throw new RuntimeException("No space [{$space}].");
+
+    return PopulatedBaseline::canonicalRows(DB::connection(RelocationInstallation::CONNECTION), $table);
+}
+
+/**
+ * The idempotent operation of a module, as its client sends it: status and body of the response.
+ *
+ * @return array{space: string, call: Closure(): array{status: int, body: mixed}}
+ */
+function relocationOperation(object $test, string $owner): array
+{
+    $request = static function (string $method, string $route, array $parameters, array $body, array $headers = []) use ($test): array {
+        $response = $test->json($method, route($route, $parameters), $body, ['X-Chatom-Actor' => '1', ...$headers]);
+
+        return ['status' => $response->status(), 'body' => $response->json()];
+    };
+
+    return match ($owner) {
+        'poll' => ['space' => PopulatedBaseline::CRM, 'call' => static fn (): array => $request('POST', 'chatom.nodes.actions',
+            ['message' => (string) PopulatedModules::DOCUMENTS['chatom.poll'], 'instance' => 'poll-2'],
+            ['action_id' => 'vote', 'value' => 'A', 'idempotency_key' => 'relocation-poll', 'space' => PopulatedBaseline::CRM])],
+        'forum' => ['space' => 'forum', 'call' => static fn (): array => $request('POST', 'chatom.forum.topics.store', [],
+            ['title' => 'Relocation topic', 'body' => 'Written before the move'], ['X-Idempotency-Key' => 'relocation-topic'])],
+        'attachments' => ['space' => PopulatedBaseline::CRM, 'call' => static function () use ($request): array {
+            // The upload the client made before sending, validated and owned by the sender (one row, kept on replay).
+            $staged = CrmAttachment::query()->firstOrCreate(['storage_key' => 'crm/relocation.pdf'], [
+                'message_id' => null, 'channel_id' => '1', 'actor_type' => 'user', 'actor_id' => '1', 'state' => 'validated',
+                'storage_driver' => 'flysystem', 'url' => 'staging', 'type' => 'document', 'size_bytes' => 128, 'name' => 'relocation.pdf',
+            ]);
+
+            return $request('POST', 'chatom.messages.store', ['channel' => '1'], [
+                'body' => 'with a file', 'client_message_id' => 'relocation-file', 'space' => PopulatedBaseline::CRM,
+                'attachments' => [['type' => 'document', 'url' => (string) $staged->getKey(), 'size_bytes' => 128, 'name' => 'relocation.pdf']],
+            ]);
+        }],
+    };
+}
+
+/** Runs a queued job of the snapshot the way a worker does. */
+function relocationRun(object $job): void
+{
+    app()->call([$job, 'handle']);
+}
+
+/** @return array<string, string> the snapshot file of every module queued job => its class */
+function relocationJobFiles(): array
+{
+    $files = [];
+
+    foreach (array_keys(RelocationJobs::discover()) as $class) {
+        $files[RelocationJobs::file($class)] = $class;
+    }
+
+    return $files;
+}
+
+it('has a snapshot of every queued job of the modules and the core adapters', function (): void {
+    $discovered = RelocationJobs::discover();
+
+    expect(array_keys($discovered))->toBe(array_keys(RelocationJobs::factories()));
+
+    foreach (relocationJobFiles() as $file => $class) {
+        if (RelocationInstallation::capturing()) {
+            file_put_contents(RelocationInstallation::FIXTURES.'/'.$file, serialize(RelocationJobs::factories()[$class]()));
+        }
+
+        $payload = (string) file_get_contents(RelocationInstallation::FIXTURES.'/'.$file);
+
+        expect($payload)->toContain($class)
+            ->and(unserialize($payload))->toBeInstanceOf($class);
+    }
+});
+
+it('keeps the populated installation of the module through the relocation', function (string $owner): void {
+    relocationFakes();
+    $installation = $this->installation;
+    $engine = RelocationInstallation::engine();
+
+    // 1–2. A no-op install: nothing to migrate, no wrapper to write, nothing pending; the data as snapshotted.
+    $install = relocationInstallCommands();
+    expect($install['journal'])->toBe(0)
+        ->and($install['written'])->toBe(0)
+        ->and(array_filter($install['states'], static fn (string $state): bool => $state !== 'applied'))->toBe([]);
+
+    $snapshot = $installation->snapshot();
+
+    if (RelocationInstallation::capturing()) {
+        RelocationInstallation::write('populated.json', $engine, $snapshot);
+    }
+    relocationExpectSnapshot($snapshot, RelocationInstallation::read('populated.json')[$engine] ?? throw new RuntimeException("populated.json has no [{$engine}] snapshot."));
+
+    // 3. The jobs queued before the move hydrate and run on the same space.
+    foreach (relocationJobFiles() as $file => $class) {
+        if (RelocationJobs::owner($class) !== $owner) {
+            continue;
+        }
+
+        $job = unserialize((string) file_get_contents(RelocationInstallation::FIXTURES.'/'.$file));
+        expect($job)->toBeInstanceOf($class);
+        relocationRun($job);
+
+        if ($job instanceof DeliverWebhook) {
+            $delivery = DB::table('crm_chat_webhook_deliveries')->where('id', PopulatedModules::DELIVERY)->first();
+            expect($delivery->status)->toBe('delivered', json_encode($delivery))
+                ->and((int) $delivery->attempts)->toBe(1);
+            Http::assertSentCount(1);
+        }
+    }
+
+    // 4. The signing secret stored before the move decrypts with the same key and signs the same bytes.
+    if ($owner === 'webhooks') {
+        $secrets = [];
+
+        foreach (['default', PopulatedBaseline::CRM] as $space) {
+            $row = DB::table($installation->compiled->space($space)->table('webhook_endpoints'))->where('id', PopulatedModules::ENDPOINT)->first();
+            $secret = app(WebhookSecretStore::class)->current(SpaceId::from($space), WebhookEndpointId::from((string) PopulatedModules::ENDPOINT));
+            $secrets[$space] = [
+                'endpoint' => PopulatedModules::ENDPOINT,
+                'ciphertext' => $row->signing_secret,
+                'key_version' => (int) $row->secret_version,
+                'plaintext_sha256' => hash('sha256', $secret->reveal()),
+                'signature' => app(WebhookSignature::class)->sign($secret, 'msg_relocation', 1759320000, '{"relocation":true}'),
+            ];
+        }
+
+        if (RelocationInstallation::capturing()) {
+            RelocationInstallation::write('secrets.json', null, $secrets);
+        }
+        expect($secrets)->toBe(RelocationInstallation::read('secrets.json'));
+    }
+
+    // 5. An idempotent operation of the module writes the receipt it wrote before the move and replays it.
+    if (in_array($owner, ['poll', 'forum', 'attachments'], true)) {
+        ['space' => $space, 'call' => $call] = relocationOperation($this, $owner);
+        $first = $call();
+        $receipts = relocationReceipts($installation, $space);
+        $written = $installation->snapshot();
+        $replay = $call();
+
+        // The replay answers from the receipt with the resource as it is now (a topic reranked since shows it), never
+        // a second resource: the same status, and not one row more anywhere.
+        expect($first['status'])->toBeLessThan(300, json_encode($first['body']))
+            ->and($replay['status'])->toBe($first['status'])
+            ->and(relocationReceipts($installation, $space))->toBe($receipts)
+            ->and($installation->snapshot()['tables'])->toBe($written['tables']);
+
+        $recorded = ['response' => $first, 'replay' => $replay, 'receipts' => $receipts];
+
+        if (RelocationInstallation::capturing()) {
+            $all = is_file(RelocationInstallation::FIXTURES.'/receipts.json') ? RelocationInstallation::read('receipts.json') : [];
+            $all[$engine][$owner] = $recorded;
+            RelocationInstallation::write('receipts.json', null, $all);
+        }
+        expect($recorded)->toBe(RelocationInstallation::read('receipts.json')[$engine][$owner] ?? null);
+    }
+
+    // 6. A new operation on the bigint space crm: it changes the rows of crm only.
+    $before = $installation->snapshot()['tables'];
+    $message = app(MessageService::class)->send(new SendMessageInput(
+        channelId: '1', sender: app(RelocationActors::class)->resolveById(1), body: 'after the move', space: PopulatedBaseline::CRM,
+    ));
+    $after = $installation->snapshot()['tables'];
+    $changed = array_keys(array_filter($after, static fn (array $table, string $key): bool => $table !== $before[$key], ARRAY_FILTER_USE_BOTH));
+
+    expect($message->getTable())->toBe('crm_posts')
+        ->and($after['crm.messages']['count'])->toBe($before['crm.messages']['count'] + 1)
+        ->and(array_filter($changed, static fn (string $key): bool => ! str_starts_with($key, PopulatedBaseline::CRM.'.')))->toBe([]);
+
+    // 7. Off and on again over the populated database (O3.3): nothing is dropped or run twice.
+    if (! array_key_exists($owner, RELOCATION_MODULES)) {
+        return;
+    }
+    [$module, $component] = RELOCATION_MODULES[$owner];
+    $populated = $installation->snapshot();
+
+    $this->rebootRelocation($installation, [$module]);
+    relocationClock();
+    relocationFakes();
+    $off = relocationInstallCommands();
+    $notApplied = array_filter($off['states'], static fn (string $state): bool => $state !== 'applied');
+    // A module that declares a space of its own (forum): every journal row of that space, whichever component wrote it.
+    $pattern = $owner === 'forum'
+        ? '/^\d{4}_\d{2}_\d{2}_\d{6}_chatom_forum_[a-z0-9_]+$/'
+        : '/^\d{4}_\d{2}_\d{2}_\d{6}_chatom_[a-z0-9_]+_'.$component.'_[a-z0-9_]+$/';
+    $owned = array_filter(array_keys($off['states']), static fn (string $migration): bool => $component !== null
+        && preg_match($pattern, $migration) === 1);
+
+    // Exactly the steps of the module's component (forum: of its space) are installed-inactive; its rows and ledger stay as they were.
+    expect($off['journal'])->toBe(0)
+        ->and($installation->snapshot())->toBe($populated)
+        ->and(array_keys($notApplied))->toEqualCanonicalizing(array_values($owned))
+        ->and(array_values(array_unique($notApplied)))->toBe($owned === [] ? [] : ['installed-inactive']);
+
+    if ($owner === 'webhooks') {
+        // A job of the inactive module ends without an effect; the delivery stays pending for the retry after re-enable.
+        relocationRun(new DeliverWebhook((string) PopulatedModules::DELIVERY, SpaceId::from('default')));
+        expect(DB::table('chatom_webhook_deliveries')->where('id', PopulatedModules::DELIVERY)->value('status'))->toBe('pending');
+        Http::assertNothingSent();
+    }
+
+    $this->rebootRelocation($installation, null);
+    relocationClock();
+    relocationFakes();
+    $on = relocationInstallCommands();
+
+    expect($on['journal'])->toBe(0)
+        ->and(array_filter($on['states'], static fn (string $state): bool => $state !== 'applied'))->toBe([])
+        ->and($installation->snapshot())->toBe($populated);
+
+    // The module reads its rows again through its own code.
+    match ($owner) {
+        'attachments' => expect(CrmAttachment::query()->findOrFail(2)->storage_key)->toBe('crm/v.ogg'),
+        'webhooks' => expect(app(WebhookSecretStore::class)->current(SpaceId::from(PopulatedBaseline::CRM), WebhookEndpointId::from((string) PopulatedModules::ENDPOINT))->reveal())->toStartWith('whsec_'),
+        default => expect($this->json('GET', route('chatom.messages.show', ['message' => (string) PopulatedModules::DOCUMENTS[match ($owner) {
+            'poll' => 'chatom.poll', 'voice-message' => 'chatom.voice-message', default => 'chatom.image',
+        }]]), ['space' => PopulatedBaseline::CRM], ['X-Chatom-Actor' => '1'])->status())->toBe(200),
+    };
+})->with(['attachments', 'webhooks', 'poll', 'voice-message', 'forum', 'core-adapters']);

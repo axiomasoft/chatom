@@ -129,7 +129,7 @@
         {
             "rule": "G06",
             "path": "docs/architecture/structure.md",
-            "contains": "`axiomasoft/chatom` is the engine. `axiomasoft/chatom-full` has type `metapackage`, no source or autoloader, and installs core, attachments, webhooks, broadcasting and presence. Search, forum, poll, voice-message and testkit are separate installs. The engine requires no companion package. Its other runtime requirements are PHP extensions, Laravel, Illuminate components, Carbon, Ramsey UUID and Symfony HttpFoundation, as declared in its manifest.",
+            "contains": "`axiomasoft/chatom` is the engine; attachments, webhooks, poll, forum and voice-message are its modules. Broadcasting, presence and search are part of the engine package; testkit is a separate install. The engine requires no companion package. Its other runtime requirements are PHP extensions, Laravel, Illuminate components, Carbon, Ramsey UUID and Symfony HttpFoundation, as declared in its manifest.",
             "term": "extensions"
         },
         {
@@ -140,7 +140,7 @@
         },
         {
             "rule": "G09",
-            "path": "packages/attachments/docs/attachments.md",
+            "path": "packages/core/modules/attachments/docs/attachments.md",
             "contains": "`MediaKind` is exactly `image`, `document`, `voice`, `video`. Note `audio/*` maps to **`voice`** (not \"audio\"), and there is no separate generic `file` case — non-media uploads become `document`.",
             "term": "voice"
         },
@@ -152,7 +152,7 @@
         },
         {
             "rule": "G09",
-            "path": "packages/attachments/docs/attachments.md",
+            "path": "packages/core/modules/attachments/docs/attachments.md",
             "contains": "| `audio/*` | `voice` |",
             "term": "voice"
         },
@@ -164,7 +164,7 @@
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/docs/index.md",
+            "path": "packages/core/modules/voice-message/docs/index.md",
             "contains": "- **`waveform.max_seconds`** — set it at or above your longest allowed voice note (a 2–5 min cap is a sensible target).",
             "term": "voice"
         },
@@ -176,7 +176,7 @@
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/docs/index.md",
+            "path": "packages/core/modules/voice-message/docs/index.md",
             "contains": "- [Attachments API](/packages/attachments/attachments) — the upload round trip and the `MediaKind` MIME mapping (`audio/*` → `voice`).",
             "term": "voice"
         },
@@ -188,7 +188,7 @@
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/docs/index.md",
+            "path": "packages/core/modules/voice-message/docs/index.md",
             "contains": "::: warning Synchronous extraction — size-cap your voice notes",
             "term": "voice"
         },
@@ -200,7 +200,7 @@
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/docs/index.md",
+            "path": "packages/core/modules/voice-message/docs/index.md",
             "contains": "`axiomasoft/chatom-voice-message` adds a **voice message** to chatom: a render-only `voice_message` node that points at an audio attachment already carried by the message, enriched at upload with a **server-authoritative** duration and waveform. It is the audio analogue of the built-in `chatom.image` — same shape, same zero-new-storage design, but for audio.",
             "term": "voice"
         },
@@ -224,37 +224,25 @@
         },
         {
             "rule": "G09",
-            "path": "packages/attachments/src/Contracts/AttachmentProbe.php",
-            "contains": "* kinds carry facts the client must never be trusted for — a voice message's",
-            "term": "voice"
-        },
-        {
-            "rule": "G09",
-            "path": "packages/attachments/src/Enums/AttachmentType.php",
-            "contains": "case Voice = 'voice';",
-            "term": "voice"
-        },
-        {
-            "rule": "G09",
             "path": "tests/Fixtures/Identities/persisted.json",
             "contains": "\"voice\"",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/attachments/tests/Feature/AttachmentUploadTest.php",
+            "path": "packages/core/modules/attachments/tests/Feature/AttachmentUploadTest.php",
             "contains": "it('keeps a failed voice probe off the public response', function (): void {",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/attachments/tests/Unit/DataTest.php",
+            "path": "packages/core/modules/attachments/tests/Unit/DataTest.php",
             "contains": "'type' => 'voice',",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/attachments/tests/Unit/EnumsTest.php",
+            "path": "packages/core/modules/attachments/tests/Unit/EnumsTest.php",
             "contains": "->and(MediaKind::Voice->value)->toBe('voice')",
             "term": "voice"
         },
@@ -266,14 +254,20 @@
         },
         {
             "rule": "G09",
-            "path": "packages/core/js/vue/components/MessageAttachments.vue",
+            "path": "packages/core/modules/attachments/js/vue/MessageAttachments.vue",
             "contains": "*  - everything else (`document`/`voice`/`video`) → a file chip with a type icon,",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/core/js/vue/components/MessageAttachments.vue",
+            "path": "packages/core/modules/attachments/js/vue/MessageAttachments.vue",
             "contains": "case \"voice\":",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/core/modules/attachments/js/vue/__tests__/MessageAttachments.test.ts",
+            "contains": "{ type: \"voice\", url: \"https://cdn/v/clip.ogg\", size_bytes: 10, name: null, meta: null },",
             "term": "voice"
         },
         {
@@ -296,277 +290,247 @@
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/composer-dependency-analyser.php",
-            "contains": "// The voice probe extends the attachment pipeline via a core contract; no attachment class is imported.",
-            "term": "voice"
-        },
-        {
-            "rule": "G09",
-            "path": "packages/voice-message/config/chatom-voice-message.php",
+            "path": "packages/core/modules/voice-message/config/chatom-voice-message.php",
             "contains": "| How many peak buckets the voice probe distils a clip into for the",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/js/vue/VoiceMessageRenderer.vue",
+            "path": "packages/core/modules/voice-message/js/vue/VoiceMessageRenderer.vue",
             "contains": "*     `attachments` prop. The voice attachment = `attachments[attachmentIndex]`.",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/js/vue/VoiceMessageRenderer.vue",
+            "path": "packages/core/modules/voice-message/js/vue/VoiceMessageRenderer.vue",
             "contains": "*   - A voice `Attachment.meta` (UNKNOWN-typed on the wire) carries:",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/js/vue/VoiceMessageRenderer.vue",
+            "path": "packages/core/modules/voice-message/js/vue/VoiceMessageRenderer.vue",
             "contains": "* The message's `attachments[]`, threaded by ChatomContent. The voice",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/js/vue/VoiceMessageRenderer.vue",
+            "path": "packages/core/modules/voice-message/js/vue/VoiceMessageRenderer.vue",
             "contains": "* The resolved voice attachment, or `null` when out of range / not a voice",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/js/vue/VoiceMessageRenderer.vue",
+            "path": "packages/core/modules/voice-message/js/vue/VoiceMessageRenderer.vue",
             "contains": "* extension node. A RENDER-ONLY WhatsApp-style voice bubble: play/pause, a",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/js/vue/VoiceMessageRenderer.vue",
+            "path": "packages/core/modules/voice-message/js/vue/VoiceMessageRenderer.vue",
             "contains": "/** The number of bars a peak-less voice message renders as a flat placeholder. */",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/js/vue/VoiceMessageRenderer.vue",
+            "path": "packages/core/modules/voice-message/js/vue/VoiceMessageRenderer.vue",
             "contains": "/** Which attachment this voice node points at (default 0, non-negative integer). */",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/js/vue/VoiceMessageRenderer.vue",
+            "path": "packages/core/modules/voice-message/js/vue/VoiceMessageRenderer.vue",
             "contains": "if (found.type !== \"voice\") {",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/js/vue/__tests__/VoiceMessageRenderer.test.ts",
+            "path": "packages/core/modules/voice-message/js/vue/__tests__/VoiceMessageRenderer.test.ts",
             "contains": "* The renderer is RENDER-ONLY: it resolves the voice attachment from the message",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/js/vue/__tests__/helpers.ts",
+            "path": "packages/core/modules/voice-message/js/vue/__tests__/helpers.ts",
             "contains": "/** A voice `Attachment` with narrowable meta; override what a test needs. */",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/js/vue/__tests__/helpers.ts",
+            "path": "packages/core/modules/voice-message/js/vue/__tests__/helpers.ts",
             "contains": "type: \"voice\",",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/js/vue/__tests__/helpers.ts",
+            "path": "packages/core/modules/voice-message/js/vue/__tests__/helpers.ts",
             "contains": "url: \"https://cdn.test/voice/clip.ogg\",",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/js/vue/index.ts",
+            "path": "packages/core/modules/voice-message/js/vue/index.ts",
             "contains": "* over the `@axiomasoft/chatom/vue` SDK: it makes NO server calls — it resolves the voice",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/js/vue/vite.config.ts",
+            "path": "packages/core/modules/voice-message/js/vue/vite.config.ts",
             "contains": "* The voice player's component styles are scoped to its SFC `<style>` and consume",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/src/Exceptions/MediaProbeUnavailableException.php",
+            "path": "packages/core/modules/voice-message/src/Exceptions/MediaProbeUnavailableException.php",
             "contains": "'Cannot probe voice attachment duration: the `ffprobe` binary was not found. '",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/src/Exceptions/MediaProbeUnavailableException.php",
+            "path": "packages/core/modules/voice-message/src/Exceptions/MediaProbeUnavailableException.php",
             "contains": "* Raised when the server cannot HONESTLY measure a voice message's duration: the",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/src/Exceptions/MediaProbeUnavailableException.php",
+            "path": "packages/core/modules/voice-message/src/Exceptions/MediaProbeUnavailableException.php",
             "contains": "* ffprobe (or bind a different AttachmentProbe) to enable voice uploads.",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/src/Exceptions/MediaProbeUnavailableException.php",
+            "path": "packages/core/modules/voice-message/src/Exceptions/MediaProbeUnavailableException.php",
             "contains": "Cannot probe voice attachment duration: ffprobe failed ({$reason}). ",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/src/Internal/Probes/FfprobeAttachmentProbe.php",
-            "contains": "* Server-authoritative media probe for voice attachments (axiomasoft/chatom-voice-message). It shells",
-            "term": "voice"
-        },
-        {
-            "rule": "G09",
-            "path": "packages/voice-message/src/Internal/Probes/FfprobeAttachmentProbe.php",
-            "contains": "* short, size-capped voice notes. Research §4 prefers async/queued extraction; that",
-            "term": "voice"
-        },
-        {
-            "rule": "G09",
-            "path": "packages/voice-message/src/Testing/FakeAttachmentProbe.php",
-            "contains": "* the voice slice WITHOUT ffprobe/ffmpeg binaries. The test harness binds this over",
-            "term": "voice"
-        },
-        {
-            "rule": "G09",
-            "path": "packages/voice-message/src/VoiceMessageServiceProvider.php",
+            "path": "packages/core/modules/voice-message/src/VoiceMessageServiceProvider.php",
             "contains": "* voice upload gains a server-authoritative duration_ms. A host app that binds",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Feature/VoiceAttachmentProbeSeamTest.php",
+            "path": "packages/core/modules/voice-message/tests/Feature/VoiceAttachmentProbeSeamTest.php",
             "contains": "* Drives the AttachmentProbe seam (voice slice 1, core enrichment) end-to-end through",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Feature/VoiceDefinitionRegistrationTest.php",
+            "path": "packages/core/modules/voice-message/tests/Feature/VoiceDefinitionRegistrationTest.php",
             "contains": "'fallbackText' => '[voice message]',",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Feature/VoiceDefinitionRegistrationTest.php",
+            "path": "packages/core/modules/voice-message/tests/Feature/VoiceDefinitionRegistrationTest.php",
             "contains": "* Pins the config-path registration of the chatom.voice-message definition (voice slice 1):",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Feature/VoiceDefinitionRegistrationTest.php",
+            "path": "packages/core/modules/voice-message/tests/Feature/VoiceDefinitionRegistrationTest.php",
             "contains": "// A registered, well-formed voice node validates cleanly (no throw).",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Feature/VoiceDefinitionRegistrationTest.php",
+            "path": "packages/core/modules/voice-message/tests/Feature/VoiceDefinitionRegistrationTest.php",
             "contains": "// the voice node rides inline in content (storage:attachment — no child row)",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Feature/VoiceDefinitionRegistrationTest.php",
+            "path": "packages/core/modules/voice-message/tests/Feature/VoiceDefinitionRegistrationTest.php",
             "contains": "it('pushes the voice definition into chatom.nodes config without clobbering presets', function (): void {",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Feature/VoiceWaveformReadBackTest.php",
+            "path": "packages/core/modules/voice-message/tests/Feature/VoiceWaveformReadBackTest.php",
             "contains": "'fallbackText' => '[voice]',",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Feature/VoiceWaveformReadBackTest.php",
+            "path": "packages/core/modules/voice-message/tests/Feature/VoiceWaveformReadBackTest.php",
             "contains": "// The voice node carries attachmentIndex 0...",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Feature/VoiceWaveformReadBackTest.php",
+            "path": "packages/core/modules/voice-message/tests/Feature/VoiceWaveformReadBackTest.php",
             "contains": "expect($referenced['type'])->toBe('voice')",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Unit/FfprobeAttachmentProbeTest.php",
-            "contains": "* Direct unit coverage of the REAL FfprobeAttachmentProbe (voice slice 1), WITHOUT",
-            "term": "voice"
-        },
-        {
-            "rule": "G09",
-            "path": "packages/voice-message/tests/Unit/FfprobeWaveformTest.php",
+            "path": "packages/core/modules/voice-message/tests/Unit/FfprobeWaveformTest.php",
             "contains": "* Direct unit coverage of the REAL FfprobeAttachmentProbe waveform path (voice slice",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Unit/FfprobeWaveformTest.php",
+            "path": "packages/core/modules/voice-message/tests/Unit/FfprobeWaveformTest.php",
             "contains": "// config — voice.waveform.peaks is merged and defaults to 64",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Unit/FfprobeWaveformTest.php",
+            "path": "packages/core/modules/voice-message/tests/Unit/FfprobeWaveformTest.php",
             "contains": "it('merges voice.waveform.peaks config defaulting to 64', function (): void {",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Unit/VoiceDataTest.php",
+            "path": "packages/core/modules/voice-message/tests/Unit/VoiceDataTest.php",
             "contains": "$voice = VoiceMessageData::fromArray($data);",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Unit/VoiceDataTest.php",
+            "path": "packages/core/modules/voice-message/tests/Unit/VoiceDataTest.php",
             "contains": "$voice = VoiceMessageData::fromArray(['attachmentIndex' => $index]);",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Unit/VoiceDataTest.php",
+            "path": "packages/core/modules/voice-message/tests/Unit/VoiceDataTest.php",
             "contains": "$voice = VoiceMessageData::fromArray([]);",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Unit/VoiceDataTest.php",
+            "path": "packages/core/modules/voice-message/tests/Unit/VoiceDataTest.php",
             "contains": "->and($voice->toArray())->toBe($data);",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Unit/VoiceDataTest.php",
+            "path": "packages/core/modules/voice-message/tests/Unit/VoiceDataTest.php",
             "contains": "->and($voice->toArray())->toBe(['attachmentIndex' => 0]);",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Unit/VoiceDataTest.php",
+            "path": "packages/core/modules/voice-message/tests/Unit/VoiceDataTest.php",
             "contains": "expect($voice->attachmentIndex)->toBe(0)",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Unit/VoiceDataTest.php",
+            "path": "packages/core/modules/voice-message/tests/Unit/VoiceDataTest.php",
             "contains": "expect($voice->attachmentIndex)->toBe(0);",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Unit/VoiceDataTest.php",
+            "path": "packages/core/modules/voice-message/tests/Unit/VoiceDataTest.php",
             "contains": "expect($voice->attachmentIndex)->toBe(2)",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Unit/VoiceDataTest.php",
+            "path": "packages/core/modules/voice-message/tests/Unit/VoiceDataTest.php",
             "contains": "| VoiceMessageData is the render-only payload for the chatom.voice-extension-node (voice",
             "term": "voice"
         },
@@ -578,7 +542,7 @@
         },
         {
             "rule": "G09",
-            "path": "packages/attachments/resources/contracts/php-api.json",
+            "path": "packages/core/modules/attachments/resources/contracts/php-api.json",
             "contains": "\"voice\",",
             "term": "voice"
         },
@@ -644,19 +608,19 @@
         },
         {
             "rule": "G09",
-            "path": "packages/attachments/resources/contracts/config-schema.json",
+            "path": "packages/core/modules/attachments/resources/contracts/config-schema.json",
             "contains": "\"voice\",",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/js/react/VoiceMessageRenderer.tsx",
+            "path": "packages/core/modules/voice-message/js/react/VoiceMessageRenderer.tsx",
             "contains": "attachment?.type === \"voice\"",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/js/react/__tests__/VoiceMessageRenderer.test.tsx",
+            "path": "packages/core/modules/voice-message/js/react/__tests__/VoiceMessageRenderer.test.tsx",
             "contains": "type: \"voice\",",
             "term": "voice"
         },
@@ -674,7 +638,7 @@
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/js/react/__tests__/playback.test.tsx",
+            "path": "packages/core/modules/voice-message/js/react/__tests__/playback.test.tsx",
             "contains": "type: \"voice\",",
             "term": "voice"
         },
@@ -686,7 +650,7 @@
         },
         {
             "rule": "G09",
-            "path": "packages/attachments/tests/Unit/EnumsTest.php",
+            "path": "packages/core/modules/attachments/tests/Unit/EnumsTest.php",
             "contains": "->and(MediaKind::Voice->value)->toBe('voice')",
             "term": "voice"
         },
@@ -722,7 +686,7 @@
         }
     ],
     "schema": "chatom-glossary-gate/v1",
-    "source": "PLAN2 root/glossary.md (chatom-glossary-v1) + P03 rename rules; regenerate with the plan script, do not edit by hand",
+    "source": "chatom glossary gate chatom-glossary-v1, owned by tests/Arch/GlossaryTest.php and tests/Arch/Support/GlossaryScanner.php: edit the rules in this file, each new rule or allowance with a GlossaryTest fixture case",
     "forbidden": [
         {
             "id": "A01",

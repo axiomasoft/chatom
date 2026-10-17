@@ -1,0 +1,244 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Tests\Support\Relocation;
+
+use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Schema\Internal\Data\CompiledSchema;
+use Chatom\Schema\Internal\Data\SchemaPaths;
+use Chatom\Tests\Fixtures\Schema\Populated\Crm\BigintDefaultSpace;
+use Chatom\Tests\Fixtures\Schema\Populated\Crm\CrmSpace;
+use Chatom\Tests\Fixtures\Schema\Populated\PopulatedBaseline;
+use Chatom\Tests\Fixtures\Schema\Populated\PopulatedModules;
+use Chatom\Tests\Support\Schema\SchemaDump;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Database\Connection;
+use Illuminate\Support\Facades\DB;
+use RuntimeException;
+
+/**
+ * The populated installation of the module relocation rehearsal (knowledge P3 rehearsal method, D29): PopulatedBaseline
+ * and PopulatedModules on a clean database of the current tree, with the runtime spaces the host declares for it
+ * (default and crm on bigint ids). snapshot() is what tests/Fixtures/Relocation/populated.json records per engine:
+ * snapshotted once before the first module moved, compared on every later tree.
+ */
+final class RelocationInstallation
+{
+    public const string CONNECTION = PopulatedBaseline::CONNECTION;
+
+    public const string FIXTURES = __DIR__.'/../../Fixtures/Relocation';
+
+    /** Capture mode: `CHATOM_RELOCATION_CAPTURE=1` writes the snapshot instead of comparing with it (never in CI). */
+    public const string CAPTURE_ENV = 'CHATOM_RELOCATION_CAPTURE';
+
+    /** @var array<string, mixed> runtime configuration of the populated host */
+    public const array RUNTIME = [
+        'chatom.default_space' => BigintDefaultSpace::class,
+        'chatom.spaces' => [CrmSpace::class],
+        'chatom.actors.providers' => [RelocationActors::class],
+    ];
+
+    /**
+     * Columns left out of the row hashes, by logical table, each with the writer that makes it differ between two
+     * builds of the same installation.
+     *
+     * @var array<string, list<string>>
+     */
+    public const array INSTALL_TIME_COLUMNS = [
+        // CreateSpaceState stamps the row with the wall clock of the first migrate (not the application clock).
+        'space_state' => ['created_at', 'updated_at'],
+    ];
+
+    private function __construct(public readonly PopulatedBaseline $baseline, public readonly CompiledSchema $compiled) {}
+
+    public static function build(Application $app): self
+    {
+        ChatomConfig::override(self::RUNTIME);
+        $baseline = new PopulatedBaseline($app);
+        $compiled = $baseline->install();
+        $baseline->populate($compiled);
+        (new PopulatedModules)->populate($compiled);
+        self::resyncSequences();
+
+        return new self($baseline, $compiled);
+    }
+
+    /** pgsql: rows are written with explicit ids, so a later insert of an operation would get id 1 again. */
+    private static function resyncSequences(): void
+    {
+        $connection = DB::connection(self::CONNECTION);
+
+        if ($connection->getDriverName() !== 'pgsql') {
+            return;
+        }
+
+        foreach ($connection->select("select table_name from information_schema.columns where table_schema = current_schema() and column_name = 'id' and (is_identity = 'YES' or column_default like 'nextval%')") as $row) {
+            $table = '"'.str_replace('"', '""', $row->table_name).'"';
+            $connection->statement("select setval(pg_get_serial_sequence('{$table}', 'id'), coalesce((select max(id) from {$table}), 0) + 1, false)");
+        }
+    }
+
+    /** Points a newly booted application at the wrapper files of this installation. */
+    public function rebind(Application $app): void
+    {
+        ChatomConfig::override(self::RUNTIME);
+        $app->instance(SchemaPaths::class, new SchemaPaths($this->baseline->directory()));
+        $app->make('migrator')->path($this->baseline->directory());
+
+        // The wrappers the test application wrote for its own spaces (the forum space) stay where the host keeps them.
+        $application = sys_get_temp_dir().'/chatom-schema-'.getmypid();
+
+        if (is_dir($application)) {
+            $app->make('migrator')->path($application);
+        }
+    }
+
+    public function tearDown(): void
+    {
+        $this->baseline->tearDown();
+    }
+
+    public static function capturing(): bool
+    {
+        return getenv(self::CAPTURE_ENV) === '1';
+    }
+
+    public static function engine(): string
+    {
+        return DB::connection(self::CONNECTION)->getDriverName();
+    }
+
+    /**
+     * Rows, DDL, journal, wrapper names, stored file locators and space fingerprints of the installation: per logical
+     * table of each space its row count, a sha256 of its canonical rows and a sha256 of its normalized DDL.
+     *
+     * @return array{tables: array<string, array{table: string, count: int, rows: string, ddl: string}>, functions: string, journal: list<string>, wrappers: list<string>, locators: array<string, list<array<string, mixed>>>, fingerprints: array<string, list<string>>}
+     */
+    public function snapshot(): array
+    {
+        $connection = DB::connection(self::CONNECTION);
+        [$ddl, $functions] = self::ddl($connection);
+        $tables = $locators = $fingerprints = [];
+
+        foreach ($this->compiled->spaces as $id => $space) {
+            foreach ($this->compiled->applicable[$id] as $component) {
+                foreach ($this->compiled->components[$component]['tables'] as $logical) {
+                    $local = $space->table($logical);
+                    $rows = self::withoutInstallTime($logical, PopulatedBaseline::canonicalRows($connection, $local));
+                    $tables["{$id}.{$logical}"] = [
+                        'table' => $local,
+                        'count' => count($rows),
+                        'rows' => hash('sha256', implode("\n", $rows)),
+                        'ddl' => hash('sha256', $ddl[$connection->getTablePrefix().$local] ?? throw new RuntimeException("No DDL for [{$local}].")),
+                    ];
+                }
+            }
+
+            if ($this->compiled->applies($id, 'attachments')) {
+                $locators[$id] = array_map(
+                    static fn (object $row): array => (array) $row,
+                    $connection->table($space->table('attachments'))->orderBy('id')->get(['id', 'storage_driver', 'storage_key', 'url'])->all(),
+                );
+            }
+
+            $fingerprints[$id] = array_map(strval(...), $connection->table($space->table('space_state'))->pluck('fingerprint')->all());
+        }
+        ksort($tables);
+
+        $journal = array_map(strval(...), $connection->table('migrations')->orderBy('migration')->pluck('migration')->all());
+        $wrappers = array_map(basename(...), glob($this->baseline->directory().'/*.php') ?: []);
+        sort($wrappers);
+
+        return [
+            'tables' => $tables,
+            'functions' => hash('sha256', $functions),
+            'journal' => $journal,
+            'wrappers' => $wrappers,
+            'locators' => $locators,
+            'fingerprints' => $fingerprints,
+        ];
+    }
+
+    /**
+     * @param  list<string>  $rows  canonical rows (JSON objects)
+     * @return list<string>
+     */
+    private static function withoutInstallTime(string $logical, array $rows): array
+    {
+        $columns = self::INSTALL_TIME_COLUMNS[$logical] ?? [];
+
+        if ($columns === []) {
+            return $rows;
+        }
+
+        return array_map(static function (string $row) use ($columns): string {
+            $values = json_decode($row, true, flags: JSON_THROW_ON_ERROR);
+
+            return json_encode(array_diff_key(is_array($values) ? $values : [], array_flip($columns)), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        }, $rows);
+    }
+
+    /**
+     * Normalized DDL per physical table, and the database functions apart (PostgreSQL triggers).
+     *
+     * @return array{0: array<string, string>, 1: string}
+     */
+    private static function ddl(Connection $connection): array
+    {
+        $tables = [];
+        $functions = '';
+        $current = null;
+
+        foreach (explode("\n", SchemaDump::normalize($connection, $connection->getTablePrefix())) as $line) {
+            if (str_starts_with($line, '== ')) {
+                $current = substr($line, 3);
+                $tables[$current] = '';
+
+                continue;
+            }
+
+            if (str_starts_with($line, '  FUNCTION ')) {
+                $functions .= $line."\n";
+            } elseif ($current !== null && $line !== '') {
+                $tables[$current] .= $line."\n";
+            }
+        }
+
+        return [$tables, $functions];
+    }
+
+    /** @return array<string, mixed> */
+    public static function read(string $file): array
+    {
+        $path = self::FIXTURES.'/'.$file;
+
+        if (! is_file($path)) {
+            throw new RuntimeException("The relocation snapshot has no [{$file}]: capture it with ".self::CAPTURE_ENV.'=1 on the tree before the first move.');
+        }
+
+        $decoded = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+
+        return is_array($decoded) ? $decoded : [];
+    }
+
+    /** Capture mode only: stores one engine's (or the shared) part of a snapshot file. */
+    public static function write(string $file, ?string $engine, mixed $data): void
+    {
+        $path = self::FIXTURES.'/'.$file;
+        $current = is_file($path) ? self::read($file) : [];
+
+        if ($engine !== null) {
+            $current[$engine] = $data;
+            ksort($current);
+        } else {
+            $current = $data;
+        }
+
+        if (! is_dir(dirname($path))) {
+            mkdir(dirname($path), 0o755, true);
+        }
+
+        file_put_contents($path, json_encode($current, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)."\n");
+    }
+}

@@ -22,7 +22,7 @@ The documentation, the PHP API and the wire contracts use these terms with exact
 | **Outbox** | The table where an operation records its events in the same transaction; delivery happens after commit. | A queue. |
 | **Plugin** | The registration unit of a feature package: its config, schema, nodes, stages and routes. | A Composer package (one package ships one plugin). |
 | **Engine** | The core Composer package, `axiomasoft/chatom`. | |
-| **Full stack** | The metapackage `axiomasoft/chatom-full`: the engine with attachments, webhooks, broadcasting and presence. | Search, forum, poll, voice-message. |
+| **Full stack** | The engine `axiomasoft/chatom` with the attachments and webhooks modules enabled in `chatom.modules`, plus broadcasting and presence. | Search, forum, poll, voice-message. |
 
 JSON columns use Laravel's `$table->json()`, which is `json` (not `jsonb`) on PostgreSQL.
 

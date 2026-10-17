@@ -6,40 +6,30 @@ outline: [2, 3]
 
 # Package structure
 
-The monorepo contains ten PHP source packages and one Composer metapackage. Its root `composer.json` supplies development dependencies and path repositories; installable packages live under `packages/`. The current development release is `1.0.0-rc.1`. Internal package requirements use `self.version`; the root path repository assigns that same version to every package.
+The monorepo contains two Composer packages: the engine with its modules, and the testkit. Its root `composer.json` supplies development dependencies and path repositories; installable packages live under `packages/`. The current development release is `1.0.0`. Internal package requirements use `self.version`; the root path repository assigns that same version to every package.
 
 ## Package composition
 
 | Directory | Composer package | PSR-4 root | Chatom requirements |
 | --- | --- | --- | --- |
-| `packages/core` | `axiomasoft/chatom` | `Chatom\` | — |
-| `packages/attachments` | `axiomasoft/chatom-attachments` | `Chatom\Attachments\` | `axiomasoft/chatom` |
-| `packages/webhooks` | `axiomasoft/chatom-webhooks` | `Chatom\Webhooks\` | `axiomasoft/chatom` |
-| `packages/broadcasting` | `axiomasoft/chatom-broadcasting` | `Chatom\Broadcasting\` | `axiomasoft/chatom` |
-| `packages/presence` | `axiomasoft/chatom-presence` | `Chatom\Presence\` | `axiomasoft/chatom` |
-| `packages/search` | `axiomasoft/chatom-search` | `Chatom\Search\` | `axiomasoft/chatom` |
-| `packages/forum` | `axiomasoft/chatom-forum` | `Chatom\Forum\` | `axiomasoft/chatom`, `axiomasoft/chatom-attachments` |
-| `packages/poll` | `axiomasoft/chatom-poll` | `Chatom\Poll\` | `axiomasoft/chatom` |
-| `packages/voice-message` | `axiomasoft/chatom-voice-message` | `Chatom\VoiceMessage\` | `axiomasoft/chatom`, `axiomasoft/chatom-attachments` |
+| `packages/core` | `axiomasoft/chatom` | `Chatom\` (the broadcasting, presence and search adapters live in `src/Broadcasting`, `src/Presence`, `src/Search`) | — |
+| `packages/core/modules/attachments` | `axiomasoft/chatom` (module `chatom.attachments`) | `Chatom\Attachments\` | `axiomasoft/chatom` |
+| `packages/core/modules/webhooks` | `axiomasoft/chatom` (module `chatom.webhooks`) | `Chatom\Webhooks\` | `axiomasoft/chatom` |
+| `packages/core/modules/forum` | `axiomasoft/chatom` (module `chatom.forum`) | `Chatom\Forum\` | `axiomasoft/chatom` |
+| `packages/core/modules/poll` | `axiomasoft/chatom` (module `chatom.poll`) | `Chatom\Poll\` | `axiomasoft/chatom` |
+| `packages/core/modules/voice-message` | `axiomasoft/chatom` (module `chatom.voice-message`) | `Chatom\VoiceMessage\` | `axiomasoft/chatom` |
 | `packages/testkit` | `axiomasoft/chatom-testkit` | `Chatom\Testkit\` | `axiomasoft/chatom` |
-| `packages/full` | `axiomasoft/chatom-full` | `—` | `axiomasoft/chatom`, `axiomasoft/chatom-attachments`, `axiomasoft/chatom-presence`, `axiomasoft/chatom-webhooks`, `axiomasoft/chatom-broadcasting` |
 
-`axiomasoft/chatom` is the engine. `axiomasoft/chatom-full` has type `metapackage`, no source or autoloader, and installs core, attachments, webhooks, broadcasting and presence. Search, forum, poll, voice-message and testkit are separate installs. The engine requires no companion package. Its other runtime requirements are PHP extensions, Laravel, Illuminate components, Carbon, Ramsey UUID and Symfony HttpFoundation, as declared in its manifest.
+`axiomasoft/chatom` is the engine; attachments, webhooks, poll, forum and voice-message are its modules. Broadcasting, presence and search are part of the engine package; testkit is a separate install. The engine requires no companion package. Its other runtime requirements are PHP extensions, Laravel, Illuminate components, Carbon, Ramsey UUID and Symfony HttpFoundation, as declared in its manifest.
 
 ## Dependency graph
 
 ```text
-chatom-full
-├── chatom
-├── chatom-attachments  → chatom
-├── chatom-webhooks     → chatom
-├── chatom-broadcasting → chatom
-└── chatom-presence     → chatom
-
-chatom-search  → chatom
-chatom-poll    → chatom
-chatom-forum   → chatom + chatom-attachments
-chatom-voice-message   → chatom + chatom-attachments
+chatom (webhooks module)    → chatom
+chatom (poll module)    → chatom
+chatom (attachments module)    → chatom
+chatom (forum module)   → chatom
+chatom (voice-message module)   → chatom
 chatom-testkit → chatom
 ```
 
@@ -49,15 +39,15 @@ The forum → attachments edge is part of the plugin dependency rule ([core boun
 
 Each PHP package owns its `src/`, its applicable config, routes, migrations and resources, and its `tests/` suite. Package tests run through `scripts/test-packages.sh`; cross-package integration, architecture, consumer and golden tests stay under root `tests/`. `packages/testkit/src` supplies shared Testbench helpers and guards, and has no Laravel service provider. Other source packages declare their provider in `extra.laravel.providers`.
 
-TypeScript code is colocated under `packages/<name>/js`. Six packages publish npm artifacts:
+TypeScript code is colocated under `packages/<name>/js`, and module JavaScript under `packages/core/modules/<module>/js`. Two packages publish npm artifacts; the module subpaths are part of `@axiomasoft/chatom`:
 
 | Directory | npm package | Entry points |
 | --- | --- | --- |
 | `packages/core/js` | `@axiomasoft/chatom` | `.`, `./vue`, `./react`, `./widget`, Vue CSS |
-| `packages/attachments/js` | `@axiomasoft/chatom-attachments` | `./vue`, `./react`, framework CSS |
-| `packages/forum/js` | `@axiomasoft/chatom-forum` | `.`, `./vue`, `./vue/style.css` |
-| `packages/poll/js` | `@axiomasoft/chatom-poll` | `./vue`, `./react`, framework CSS |
-| `packages/voice-message/js` | `@axiomasoft/chatom-voice-message` | `./vue`, `./react`, framework CSS |
+| `packages/core/modules/attachments/js` | `@axiomasoft/chatom` | `./attachments`, `./attachments/vue`, `./attachments/react`, framework CSS |
+| `packages/core/modules/forum/js` | `@axiomasoft/chatom` | `./forum`, `./forum/vue`, `./forum/vue/style.css` |
+| `packages/core/modules/poll/js` | `@axiomasoft/chatom` | `./poll/vue`, `./poll/react`, framework CSS |
+| `packages/core/modules/voice-message/js` | `@axiomasoft/chatom` | `./voice-message/vue`, `./voice-message/react`, framework CSS |
 | `packages/testkit/js` | `@axiomasoft/chatom-testkit` | `.` |
 
 These packages build ESM and declarations into their package-local `dist/`. The root pnpm workspace also contains `apps/playground`, a private application. The VitePress documentation remains under `docs/`. Composer archives exclude JavaScript, package test harnesses and development metadata through each source package's `.gitattributes`; npm artifacts use their own `package.json` file lists.
@@ -87,7 +77,7 @@ Test namespaces mirror the code namespace with `Tests` after the package root: `
 
 Providers use `Illuminate\Support\ServiceProvider`. `register()` installs container bindings and merges the package's own configuration; `boot()` loads its routes and migrations and registers console resources. Companions contribute to core registries through the plugin SPI (`Chatom\Plugins\Plugins::add()` and `PluginRegistrar`); direct writes to `chatom.*` configuration are forbidden outside core. Registrations store class names and scalars for `config:cache` compatibility.
 
-Configuration files use package-owned roots: `chatom`, `chatom-attachments`, `chatom-broadcasting`, `chatom-webhooks`, `chatom-forum` and `chatom-voice-message`. Core owns the driver axes and presence TTL configuration. Packages with migrations load them without requiring publication, and no package publishes migrations; `chatom:schema:sync` writes the files of non-default spaces into the application.
+Configuration files use package-owned roots: `chatom`, `chatom-attachments`, `chatom-webhooks`, `chatom-forum` and `chatom-voice-message`. Core owns the driver axes, the presence TTL configuration, `chatom.broadcasting.max_payload_bytes` and `chatom.route.endpoints`. Packages with migrations load them without requiring publication, and no package publishes migrations; `chatom:schema:sync` writes the files of non-default spaces into the application.
 
 Plugin mechanisms and remaining vocabulary are recorded in [Core boundary](/architecture/core-boundary#residual-core-vocabulary). Dependency and public-surface rules are in [Layer dependency rules](/architecture/layering-rules).
 

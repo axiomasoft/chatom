@@ -1,0 +1,9 @@
+name: Fixture
+on: push
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: docker run --rm ghcr.io/gitleaks/gitleaks:v8.24.2 git .

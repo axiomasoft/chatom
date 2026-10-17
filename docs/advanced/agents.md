@@ -190,7 +190,7 @@ From the repository:
 
 ```bash
 cd examples/echo-bot
-COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install
+COMPOSER_ROOT_VERSION=1.0.0 composer install
 composer test
 ```
 

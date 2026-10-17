@@ -14,12 +14,24 @@
         ]
     },
     {
-        "text": "Realtime broadcasting",
+        "text": "Core adapters",
         "collapsed": true,
         "items": [
             {
+                "text": "Core adapters",
+                "link": "/packages/core/"
+            },
+            {
                 "text": "Realtime broadcasting",
-                "link": "/packages/broadcasting/"
+                "link": "/packages/core/broadcasting"
+            },
+            {
+                "text": "Read receipts, typing & presence",
+                "link": "/packages/core/presence"
+            },
+            {
+                "text": "Search",
+                "link": "/packages/core/search"
             }
         ]
     },
@@ -34,42 +46,12 @@
         ]
     },
     {
-        "text": "Full bundle",
-        "collapsed": true,
-        "items": [
-            {
-                "text": "Full bundle",
-                "link": "/packages/full/"
-            }
-        ]
-    },
-    {
         "text": "Polls",
         "collapsed": true,
         "items": [
             {
                 "text": "Polls",
                 "link": "/packages/poll/"
-            }
-        ]
-    },
-    {
-        "text": "Read receipts, typing & presence",
-        "collapsed": true,
-        "items": [
-            {
-                "text": "Read receipts, typing & presence",
-                "link": "/packages/presence/"
-            }
-        ]
-    },
-    {
-        "text": "Search",
-        "collapsed": true,
-        "items": [
-            {
-                "text": "Search",
-                "link": "/packages/search/"
             }
         ]
     },

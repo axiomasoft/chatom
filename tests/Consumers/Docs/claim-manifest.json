@@ -115,7 +115,7 @@
             "kinds": [
                 "install"
             ],
-            "notes": "Composer name axiomasoft/chatom-forum is current."
+            "notes": "The forum is a module of axiomasoft/chatom; the page has no installable package."
         },
         {
             "path": "docs/packages/poll/index.md",
@@ -160,7 +160,7 @@
             "page": "docs/getting-started/installation.md",
             "artifact": {
                 "package": "axiomasoft/chatom",
-                "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
+                "archive": "axiomasoft-chatom-1.0.0.zip",
                 "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
             },
             "fixture": "tests/Consumers/Docs/fixtures/current/engine-require.md",
@@ -170,41 +170,13 @@
             ]
         },
         {
-            "id": "INST-FULL-REQUIRE",
-            "class": "current",
-            "kind": "install",
-            "page": "docs/architecture/structure.md",
-            "artifact": {
-                "package": "axiomasoft/chatom-full",
-                "archive": "axiomasoft-chatom-full-1.0.0-rc.1.zip",
-                "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-batteries.json"
-            },
-            "fixture": "tests/Consumers/Docs/fixtures/current/full-require.md",
-            "assertion": "composer-package-name",
-            "symbols": []
-        },
-        {
-            "id": "INST-FORUM-REQUIRE",
-            "class": "current",
-            "kind": "install",
-            "page": "docs/packages/forum/index.md",
-            "artifact": {
-                "package": "axiomasoft/chatom-forum",
-                "archive": "axiomasoft-chatom-forum-1.0.0-rc.1.zip",
-                "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-forum.json"
-            },
-            "fixture": "tests/Consumers/Docs/fixtures/current/forum-require.md",
-            "assertion": "composer-package-name",
-            "symbols": []
-        },
-        {
             "id": "INST-PROVIDER-DISCOVERY",
             "class": "current",
             "kind": "install",
             "page": "docs/getting-started/installation.md",
             "artifact": {
                 "package": "axiomasoft/chatom",
-                "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
+                "archive": "axiomasoft-chatom-1.0.0.zip",
                 "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
             },
             "fixture": "packages/core/resources/contracts/php-api.json",
@@ -220,7 +192,7 @@
             "page": "docs/getting-started/installation.md",
             "artifact": {
                 "package": "axiomasoft/chatom",
-                "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
+                "archive": "axiomasoft-chatom-1.0.0.zip",
                 "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
             },
             "fixture": "packages/core/resources/contracts/php-api.json",
@@ -241,7 +213,7 @@
             "page": "docs/reference/public-api.md",
             "artifact": {
                 "package": "axiomasoft/chatom",
-                "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
+                "archive": "axiomasoft-chatom-1.0.0.zip",
                 "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
             },
             "fixture": "packages/core/resources/contracts/php-api.json",
@@ -270,7 +242,7 @@
             "page": "docs/reference/rest-wire.md",
             "artifact": {
                 "package": "axiomasoft/chatom",
-                "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
+                "archive": "axiomasoft-chatom-1.0.0.zip",
                 "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
             },
             "fixture": "packages/core/resources/contracts/json-schema/problem.json",
@@ -284,7 +256,7 @@
             "page": "docs/reference/events-wire.md",
             "artifact": {
                 "package": "axiomasoft/chatom",
-                "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
+                "archive": "axiomasoft-chatom-1.0.0.zip",
                 "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
             },
             "fixture": "packages/core/src/Outbox/Enums/OutboxEvent.php",
@@ -301,7 +273,7 @@
             "page": "docs/operations/diagnosis.md",
             "artifact": {
                 "package": "axiomasoft/chatom",
-                "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
+                "archive": "axiomasoft-chatom-1.0.0.zip",
                 "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
             },
             "fixture": "packages/core/resources/contracts/php-api.json",
@@ -316,7 +288,7 @@
             "page": "docs/operations/recovery.md",
             "artifact": {
                 "package": "axiomasoft/chatom",
-                "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
+                "archive": "axiomasoft-chatom-1.0.0.zip",
                 "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
             },
             "fixture": "packages/core/src/Repair/Internal/Console/RepairCommand.php",

@@ -1,0 +1,25 @@
+Own network ID: 0d0b702b1b83e3e999cb39a20e48f55cb455bb718506e9134eeb99549bc1733a; own container IDs: 771e8608ce062803341486efca979710b049a04de4a005a5b3cb482c611502a7
+engine=pgsql workers=12 output=var/quality/test-db/pgsql-output.log
+{"php":"8.4.26","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1792065303_1542816_9149_test","actual_database":"chatom_1792065303_1542816_9149_test","configured_user":"chatom","select1":true}
+
+  .......
+
+  Tests:    7 passed (185 assertions)
+  Duration: 111.66s
+  Random Order Seed: 1792065321
+
+[1A  Parallel: 12 processes
+
+engine=pgsql exit=0 seconds=119
+slowest test files (seconds, summed over their tests):
+    22.1  tests/Integration/Relocation/ModuleRelocationRehearsalTest.php::it keeps the populated installation of the module through the relocation with data set "('poll')"
+    21.4  tests/Integration/Relocation/ModuleRelocationRehearsalTest.php::it keeps the populated installation of the module through the relocation with data set "('forum')"
+    21.1  tests/Integration/Relocation/ModuleRelocationRehearsalTest.php::it keeps the populated installation of the module through the relocation with data set "('attachments')"
+    17.7  tests/Integration/Relocation/ModuleRelocationRehearsalTest.php::it keeps the populated installation of the module through the relocation with data set "('voice-message')"
+    17.1  tests/Integration/Relocation/ModuleRelocationRehearsalTest.php::it keeps the populated installation of the module through the relocation with data set "('webhooks')"
+     9.3  tests/Integration/Relocation/ModuleRelocationRehearsalTest.php::it keeps the populated installation of the module through the relocation with data set "('core-adapters')"
+     2.5  tests/Integration/Relocation/ModuleRelocationRehearsalTest.php::it has a snapshot of every queued job of the modules and the core adapters
+
+real	2m12.415s
+user	0m1.101s
+sys	0m0.812s

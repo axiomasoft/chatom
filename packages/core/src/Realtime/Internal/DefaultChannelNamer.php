@@ -13,7 +13,7 @@ use Chatom\Spaces\Data\TenantKey;
 /**
  * The frozen channel names: the default space keeps `chatom.channel.{id}`, any other space publishes on
  * `chatom.space.{space}.channel.{id}`, and an actor on `chatom.user.{type}:{id}`. Inside a tenant every name starts with
- * `chatom.tenant.{tenant}.` (D15); outside one the names stay as they are. Laravel matches a `{param}` of a channel
+ * `chatom.tenant.{tenant}.`; outside one the names stay as they are. Laravel matches a `{param}` of a channel
  * pattern as `[^.]+`, so a dynamic segment outside `^[A-Za-z0-9_:@-]+$` is written as `~` + unpadded base64url of its
  * bytes; uuid7, ulid, bigint ids and `type:id` stay as they are. The JS client mirrors this namer.
  */

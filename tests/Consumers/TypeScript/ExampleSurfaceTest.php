@@ -15,9 +15,9 @@ test('the TypeScript and forum examples import packed package names', function (
     $code = (string) file_get_contents($scenario);
 
     expect($code)->toContain('import("@axiomasoft/chatom")')
-        ->and($code)->toContain('import("@axiomasoft/chatom-forum")')
+        ->and($code)->toContain('import("@axiomasoft/chatom/forum")')
         ->and($code)->not->toContain('require("@axiomasoft/chatom")')
-        ->and($code)->not->toContain('require("@axiomasoft/chatom-forum")')
+        ->and($code)->not->toContain('require("@axiomasoft/chatom/forum")')
         ->and($code)->not->toContain('packages/core/js/core/src')
         ->and($code)->not->toContain('file:../packages');
 
@@ -27,5 +27,5 @@ test('the TypeScript and forum examples import packed package names', function (
     expect($chat)->toContain('pnpm --filter')
         ->and($chat)->toContain('@axiomasoft/chatom')
         ->and($forum)->toContain('pnpm --filter')
-        ->and($forum)->toContain('@axiomasoft/chatom-forum');
+        ->and($forum)->toContain('@axiomasoft/chatom/forum');
 });

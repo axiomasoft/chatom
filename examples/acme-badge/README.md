@@ -17,7 +17,7 @@ From the monorepo:
 
 ```sh
 cd examples/acme-badge
-COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install
+COMPOSER_ROOT_VERSION=1.0.0 composer install
 composer test
 cd ../..
 pnpm install
@@ -27,8 +27,8 @@ CONSUMER_ROW_ID=cell-php84-l13-sqlite-acme-badge bash scripts/test-consumer-inst
 ```
 
 For a local Laravel application, declare copied Composer path repositories for `packages/core`
-and this directory (set both versions to `1.0.0-rc.1`, `symlink: false`), then require
-`acme/chatom-badge:1.0.0-rc.1`. Laravel discovers its provider. Run `chatom:schema:sync`, `migrate`
+and this directory (set both versions to `1.0.0`, `symlink: false`), then require
+`acme/chatom-badge:1.0.0`. Laravel discovers its provider. Run `chatom:schema:sync`, `migrate`
 and `chatom:schema:doctor`. SQLite reports catalog definitions it cannot prove as `unverified`;
 the consumer checks zero structural drift without hiding those findings.
 

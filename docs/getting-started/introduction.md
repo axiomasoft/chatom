@@ -45,14 +45,7 @@ The core is `axiomasoft/chatom`. Feature packages depend on the core and never o
 
 | Package | Adds |
 | --- | --- |
-| `axiomasoft/chatom` | The domain, REST API, pipelines, outbox, diagnostics, TypeScript client |
-| `axiomasoft/chatom-attachments` | [File attachments](/packages/attachments/) behind a storage driver |
-| `axiomasoft/chatom-webhooks` | [Signed outgoing webhooks](/packages/webhooks/outbox-and-relay) |
-| `axiomasoft/chatom-broadcasting` | [Realtime events](/packages/broadcasting/) after commit |
-| `axiomasoft/chatom-presence` | [Typing and online presence](/packages/presence/) |
-| `axiomasoft/chatom-full` | A metapackage of the five above |
-| `axiomasoft/chatom-search` | [Message search](/packages/search/) |
-| `axiomasoft/chatom-forum` | [Forum topics, voting and ranking](/packages/forum/) |
+| `axiomasoft/chatom` | The domain, REST API, pipelines, outbox, diagnostics, TypeScript client, and the [realtime events](/packages/core/broadcasting), [typing and online presence](/packages/core/presence) and [message search](/packages/core/search) adapters |
 | `axiomasoft/chatom-poll` | [Polls](/packages/poll/) |
 | `axiomasoft/chatom-voice-message` | [Voice messages](/packages/voice-message/) |
 | `axiomasoft/chatom-testkit` | [Test helpers](/advanced/testing-plugins) for plugin authors (dev only) |
@@ -69,6 +62,6 @@ The core is `axiomasoft/chatom`. Feature packages depend on the core and never o
 
 ## Requirements
 
-PHP 8.4 or 8.5, Laravel 12 or 13, PostgreSQL 17 or 18 (recommended), MySQL 8.4 or 9.7, or SQLite for
+PHP 8.4 or 8.5, Laravel 13, PostgreSQL 17 or 18 (recommended), MySQL 8.4 or 9.7, or SQLite for
 development. Node 22 or 24 for the TypeScript packages. The full matrix is on
 [Compatibility](/reference/compatibility).

@@ -47,6 +47,14 @@ import type { ChannelId, MessageExtension, MessageId } from "@axiomasoft/chatom"
  */
 export type ExtensionRegistry = Record<string, Component | undefined>;
 
+/**
+ * Reserved renderer keys of the core slots a module fills through `createChatom({ plugins })`:
+ * the message row renders the files of a message (`FileReference[]`) through the first, the composer
+ * wraps its row in the second. An unregistered slot renders nothing extra.
+ */
+export const FILE_LIST_SLOT = "chatom.attachments.files";
+export const COMPOSER_FILES_SLOT = "chatom.attachments.input";
+
 /** Injection key carrying the merged extension-renderer map down the tree. */
 const extensionsKey: InjectionKey<Readonly<ExtensionRegistry>> = Symbol(
   "chatom:nodes",

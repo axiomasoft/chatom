@@ -12,6 +12,15 @@ paths = [
   # Planted webhook canaries and package test fixtures.
   '''(^|/)tests/.*/SecretNoLeakTest\.php$''',
   '''(^|/)packages/[^/]+/tests/''',
+  # Standard Webhooks signing secrets invented for tests (`whsec_` plus readable or sequential bytes), flagged by the
+  # generic-api-key rule: the fixtures and reproducers that plant them, and the plan evidence that quotes those lines.
+  '''(^|/)tests/Fixtures/Schema/Populated/PopulatedModules\.php$''',
+  '''(^|/)tests/Fixtures/Contracts/webhooks\.json$''',
+  '''(^|/)tests/Integration/Security/WebhookSecretSpaceIsolationTest\.php$''',
+  '''(^|/)tests/Regression/SpaceIsolationReproducerTest\.php$''',
+  '''(^|/)tests/Feature/Operations/PipelineSafetyMatrixTest\.php$''',
+  '''(^|/)plans/[^/]+/artifacts/P10\.2-grok-review/full-work\.diff$''',
+  '''(^|/)plans/[^/]+/artifacts/reviews/P1\.6-review-prompt-r2b\.md$''',
 ]
 regexes = [
   # File-digest maps: "some/path": "<sha256>". Not a free-form secret assignment.

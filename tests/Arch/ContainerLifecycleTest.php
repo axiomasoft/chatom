@@ -65,7 +65,7 @@ function lifecycleStaticProperties(string $root): array
     $parser = (new ParserFactory)->createForHostVersion();
     $finder = new NodeFinder;
     $violations = [];
-    foreach (glob($root.'/packages/*/src', GLOB_ONLYDIR) ?: [] as $src) {
+    foreach ([...glob($root.'/packages/*/src', GLOB_ONLYDIR) ?: [], ...glob($root.'/packages/core/modules/*/src', GLOB_ONLYDIR) ?: []] as $src) {
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($src, FilesystemIterator::SKIP_DOTS)) as $file) {
             if ($file->getExtension() !== 'php') {
                 continue;

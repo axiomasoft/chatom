@@ -11,28 +11,19 @@
     ],
     "require": {
         "php": "^8.4",
-        "axiomasoft/chatom": "1.0.0-rc.1",
-        "axiomasoft/chatom-full": "1.0.0-rc.1",
-        "axiomasoft/chatom-attachments": "1.0.0-rc.1",
-        "axiomasoft/chatom-presence": "1.0.0-rc.1",
-        "axiomasoft/chatom-search": "1.0.0-rc.1",
-        "axiomasoft/chatom-poll": "1.0.0-rc.1",
-        "axiomasoft/chatom-forum": "1.0.0-rc.1",
-        "axiomasoft/chatom-voice-message": "1.0.0-rc.1",
-        "axiomasoft/chatom-webhooks": "1.0.0-rc.1",
-        "axiomasoft/chatom-broadcasting": "1.0.0-rc.1"
+        "axiomasoft/chatom": "^1.0@RC"
     },
     "require-dev": {
         "laravel/pint": "^1.18",
         "rector/rector": "^2.0",
         "pestphp/pest": "^5.0",
-        "orchestra/testbench": "^10.12|^11.3",
+        "orchestra/testbench": "^11.3",
         "phpstan/phpstan": "^2.2.14",
         "larastan/larastan": "^3.12",
         "opis/json-schema": "2.3.0",
         "pestphp/pest-plugin-type-coverage": "^5.0",
         "nette/neon": "^3.4",
-        "axiomasoft/chatom-testkit": "1.0.0-rc.1",
+        "axiomasoft/chatom-testkit": "1.0.0",
         "nikic/php-parser": "^5.4",
         "phpstan/phpdoc-parser": "^2.3",
         "standard-webhooks/standard-webhooks": "^1.0.2",
@@ -45,10 +36,20 @@
     "autoload-dev": {
         "psr-4": {
             "Chatom\\Tests\\": "tests/",
+            "Chatom\\Attachments\\Tests\\": "packages/core/modules/attachments/tests/",
+            "Chatom\\Webhooks\\Tests\\": "packages/core/modules/webhooks/tests/",
+            "Chatom\\Forum\\Tests\\": "packages/core/modules/forum/tests/",
+            "Chatom\\Poll\\Tests\\": "packages/core/modules/poll/tests/",
+            "Chatom\\VoiceMessage\\Tests\\": "packages/core/modules/voice-message/tests/",
             "Chatom\\Bench\\": "bench/src/",
             "Acme\\EchoBot\\": "examples/echo-bot/src/",
             "Acme\\EchoBot\\Tests\\": "examples/echo-bot/tests/"
-        }
+        },
+        "classmap": [
+            "packages/core/modules/attachments/tests/Fixtures/",
+            "packages/core/modules/webhooks/tests/Fixtures/",
+            "packages/core/modules/forum/tests/Fixtures/"
+        ]
     },
     "repositories": [
         {
@@ -56,27 +57,26 @@
             "url": "examples/*",
             "options": {
                 "versions": {
-                    "acme/chatom-badge": "1.0.0-rc.1",
-                    "acme/chatom-echo-bot": "1.0.0-rc.1"
+                    "acme/chatom-badge": "1.0.0",
+                    "acme/chatom-echo-bot": "1.0.0"
                 }
             }
         },
         {
             "type": "path",
-            "url": "packages/*",
+            "url": "packages/core",
             "options": {
                 "versions": {
-                    "axiomasoft/chatom": "1.0.0-rc.1",
-                    "axiomasoft/chatom-full": "1.0.0-rc.1",
-                    "axiomasoft/chatom-attachments": "1.0.0-rc.1",
-                    "axiomasoft/chatom-presence": "1.0.0-rc.1",
-                    "axiomasoft/chatom-search": "1.0.0-rc.1",
-                    "axiomasoft/chatom-forum": "1.0.0-rc.1",
-                    "axiomasoft/chatom-poll": "1.0.0-rc.1",
-                    "axiomasoft/chatom-voice-message": "1.0.0-rc.1",
-                    "axiomasoft/chatom-webhooks": "1.0.0-rc.1",
-                    "axiomasoft/chatom-broadcasting": "1.0.0-rc.1",
-                    "axiomasoft/chatom-testkit": "1.0.0-rc.1"
+                    "axiomasoft/chatom": "1.0.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "packages/testkit",
+            "options": {
+                "versions": {
+                    "axiomasoft/chatom-testkit": "1.0.0"
                 }
             }
         }
@@ -87,6 +87,11 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "infection/extension-installer": true
+        },
+        "audit": {
+            "ignore-abandoned": {
+                "symplify/rule-doc-generator-contracts": "Dev-only transitive dependency of driftingly/rector-laravel with no replacement; it is not part of any shipped package"
+            }
         }
     },
     "scripts": {
@@ -106,6 +111,7 @@
         "docs:compatibility": "@php scripts/docs/generate-compatibility.php",
         "docs:language": "bash scripts/docs/language-gate.sh",
         "docs:php": "bash scripts/docs/php-version-gate.sh",
+        "docs:upgrade": "@php scripts/generate-upgrade-guide.php",
         "docs:check": [
             "@docs:language",
             "@docs:php",
@@ -113,6 +119,7 @@
             "@php scripts/docs/generate-commands-reference.php --check",
             "@php scripts/docs/generate-compatibility.php --check",
             "@php scripts/generate-api-reference.php --check",
+            "@php scripts/generate-upgrade-guide.php --check",
             "@test:config-schema",
             "@test:pipelines-doc",
             "@test:data-model-doc",
@@ -212,7 +219,7 @@
                     "playground"
                 ]
             },
-            "release-version": "1.0.0-rc.1"
+            "release-version": "1.0.0"
         }
     }
 }

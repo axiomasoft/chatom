@@ -51,8 +51,7 @@
   ],
   "applies_to": [
     "P1",
-    "P3",
-    "P4"
+    "P4.5"
   ],
   "provenance": {
     "path": "@plan/artifacts/inventory/identities-1f3dd861.json",

@@ -129,7 +129,7 @@ it('drops content first and flags partial when the envelope exceeds the budget',
     $full = $spy->calls[array_key_last($spy->calls)]['payload'];
     $withoutContent = $full;
     unset($withoutContent['data']['content']);
-    ChatomConfig::set('chatom-broadcasting.max_payload_bytes', strlen((string) json_encode($withoutContent)) + 32);
+    ChatomConfig::set('chatom.broadcasting.max_payload_bytes', strlen((string) json_encode($withoutContent)) + 32);
 
     mpbSend($channel, $text);
 
@@ -143,7 +143,7 @@ it('drops content first and flags partial when the envelope exceeds the budget',
 
 it('drops the body too when it alone exceeds the budget and keeps required fields', function (): void {
     $spy = mpbSpy();
-    ChatomConfig::set('chatom-broadcasting.max_payload_bytes', 1024);
+    ChatomConfig::set('chatom.broadcasting.max_payload_bytes', 1024);
 
     mpbSend(mpbChannel(), str_repeat('b', 4000));
 
@@ -164,7 +164,7 @@ it('applies the same budget to message.updated', function (): void {
     $small = mpbData($spy, 'message.updated');
     expect($small['content'])->toBeSameJson(MessageDocument::fromPlainText('after')->toArray())->and($small)->not->toHaveKey('partial');
 
-    ChatomConfig::set('chatom-broadcasting.max_payload_bytes', 1024);
+    ChatomConfig::set('chatom.broadcasting.max_payload_bytes', 1024);
     $message->refresh();
     app(MessageService::class)->edit($message, EditMessageInput::forMessage($message, body: str_repeat('c', 4000)), mpbActor());
 
@@ -174,7 +174,7 @@ it('applies the same budget to message.updated', function (): void {
 
 it('publishes the minimal form and logs a diagnostic when even that exceeds the budget', function (): void {
     Log::spy();
-    ChatomConfig::set('chatom-broadcasting.max_payload_bytes', 1024);
+    ChatomConfig::set('chatom.broadcasting.max_payload_bytes', 1024);
     $envelope = ['id' => 'x', 'type' => 'io.chatom.message.created', 'data' => ['id' => '1', 'channel_id' => str_repeat('z', 2000), 'content' => ['type' => 'doc'], 'body' => 'b']];
 
     $fitted = app(PayloadBudget::class)->fit($envelope);
@@ -184,14 +184,14 @@ it('publishes the minimal form and logs a diagnostic when even that exceeds the 
 });
 
 it('rejects a budget below the 1024 byte floor', function (): void {
-    ChatomConfig::set('chatom-broadcasting.max_payload_bytes', 512);
+    ChatomConfig::set('chatom.broadcasting.max_payload_bytes', 512);
 
     expect(fn () => app(BroadcastingSettings::class))->toThrow('max_payload_bytes: must be between 1024 and 1048576');
 });
 
 it('keeps events without content or body untouched and only logs when over budget', function (): void {
     Log::spy();
-    ChatomConfig::set('chatom-broadcasting.max_payload_bytes', 1024);
+    ChatomConfig::set('chatom.broadcasting.max_payload_bytes', 1024);
     $envelope = ['id' => 'x', 'data' => ['message_id' => '1', 'data' => str_repeat('d', 3000)]];
 
     expect(app(PayloadBudget::class)->fit($envelope))->toBe($envelope);

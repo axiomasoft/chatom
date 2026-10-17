@@ -271,6 +271,22 @@ php artisan chatom:forum:rerank [--chunk [CHUNK]]
 
 ## Package `webhooks`
 
+### `chatom:webhooks:disable` {#chatom-webhooks-disable}
+
+Stop deliveries to a webhook endpoint
+
+```sh
+php artisan chatom:webhooks:disable [--space [SPACE]] [--] <endpoint>
+```
+
+| Argument | Required | Description | Default |
+| --- | --- | --- | --- |
+| `endpoint` | yes | Endpoint identifier in the selected space | — |
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--space=` | Space owning the endpoint | `default` |
+
 ### `chatom:webhooks:egress-profile` {#chatom-webhooks-egress-profile}
 
 Assign or clear an audited webhook egress profile
@@ -289,6 +305,21 @@ php artisan chatom:webhooks:egress-profile [--clear] [--space [SPACE]] [--] <end
 | `--clear` | Restore the implicit public profile | — |
 | `--space=` | Space owning the endpoint ledger | `default` |
 
+### `chatom:webhooks:list` {#chatom-webhooks-list}
+
+List webhook endpoints of a space, one page at a time
+
+```sh
+php artisan chatom:webhooks:list [--space [SPACE]] [--limit [LIMIT]] [--cursor [CURSOR]] [--json]
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--space=` | Space owning the endpoints | `default` |
+| `--limit=` | Page size, at most 100 | `20` |
+| `--cursor=` | Identifier the previous page ended on | — |
+| `--json` | Print the page as JSON | — |
+
 ### `chatom:webhooks:redrive` {#chatom-webhooks-redrive}
 
 Dry-run or redrive named dead delivery attempts
@@ -303,6 +334,24 @@ php artisan chatom:webhooks:redrive [--identity [IDENTITY]] [--actor [ACTOR]] [-
 | `--actor=` | Operator actor identifier | `operator` |
 | `--apply` | Transition dead attempts; omit for dry-run | — |
 
+### `chatom:webhooks:register` {#chatom-webhooks-register}
+
+Register a webhook endpoint and print its signing secret once
+
+```sh
+php artisan chatom:webhooks:register [--space [SPACE]] [--json] [--] <url> <events>...
+```
+
+| Argument | Required | Description | Default |
+| --- | --- | --- | --- |
+| `url` | yes | Receiver URL | — |
+| `events` | yes | Event wire keys to subscribe | — |
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--space=` | Space owning the endpoint | `default` |
+| `--json` | Print the result as JSON | — |
+
 ### `chatom:webhooks:retry` {#chatom-webhooks-retry}
 
 Re-dispatch due webhook delivery retries
@@ -314,3 +363,37 @@ php artisan chatom:webhooks:retry [--limit [LIMIT]]
 | Option | Description | Default |
 | --- | --- | --- |
 | `--limit=` | Max due deliveries to re-dispatch this tick | — |
+
+### `chatom:webhooks:rotate` {#chatom-webhooks-rotate}
+
+Rotate the signing secret of a webhook endpoint and print the new one once
+
+```sh
+php artisan chatom:webhooks:rotate [--space [SPACE]] [--json] [--] <endpoint>
+```
+
+| Argument | Required | Description | Default |
+| --- | --- | --- | --- |
+| `endpoint` | yes | Endpoint identifier in the selected space | — |
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--space=` | Space owning the endpoint | `default` |
+| `--json` | Print the result as JSON | — |
+
+### `chatom:webhooks:show` {#chatom-webhooks-show}
+
+Show a webhook endpoint without its signing secret
+
+```sh
+php artisan chatom:webhooks:show [--space [SPACE]] [--json] [--] <endpoint>
+```
+
+| Argument | Required | Description | Default |
+| --- | --- | --- | --- |
+| `endpoint` | yes | Endpoint identifier in the selected space | — |
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--space=` | Space owning the endpoint | `default` |
+| `--json` | Print the result as JSON | — |

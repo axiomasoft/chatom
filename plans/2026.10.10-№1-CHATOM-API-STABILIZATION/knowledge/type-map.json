@@ -59,10 +59,7 @@
       "text": "| Тип | Фаза | Замена/основание |\n|:--|:--|:--|\n| `Chatom\\Attachments\\Contracts\\AttachmentProbe` | P2 | F02: replaced by Chatom\\Storage\\Contracts\\MediaProbe registered per MediaKind |\n| `Chatom\\Attachments\\Enums\\AttachmentType` | P2 | F02: replaced by Chatom\\Storage\\Enums\\MediaKind (same string values; stored column values unchanged) |\n| `Chatom\\Attachments\\Internal\\Services\\NullAttachmentProbe` | P2 | no probe registered = no enrichment; no global default binding |\n| `Chatom\\Broadcasting\\BroadcastingServiceProvider` | P3 | F20: ChatomServiceProvider registers core adapters; remove from bootstrap/providers.php |\n| `Chatom\\Forum\\Internal\\Models\\ForumAttachment` | P2 | F03: forum does not subclass a sibling model; the forum-space attachment model is host-scaffolded |\n| `Chatom\\Presence\\PresenceServiceProvider` | P3 | F20: as above |\n| `Chatom\\Search\\SearchServiceProvider` | P3 | F20: as above |"
     }
   ],
-  "applies_to": [
-    "P3",
-    "P4"
-  ],
+  "applies_to": [],
   "provenance": {
     "path": "@plan/artifacts/inventory/target-map.json",
     "note": "Генерируется target_map.py из baseline.json 1f3dd861; правка — только через генератор и поправку плана.",

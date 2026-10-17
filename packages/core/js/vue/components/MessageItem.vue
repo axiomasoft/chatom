@@ -5,7 +5,7 @@
  * Composes the full message anatomy:
  *   - `Avatar` gutter (url → image, else initials + colour-by-id);
  *   - author label + bubble with mention-highlighted `MessageBody`;
- *   - `MessageAttachments` (image thumbs / file chips);
+ *   - the file list of the message, rendered by the `chatom.attachments.files` renderer slot when a module registers it;
  *   - `MessageReactions` summary strip (toggle to add/remove your own);
  *   - meta: time, edited marker, pending/failed indicator;
  *   - a hover `MessageActions` menu (react/edit/delete/pin/reply);
@@ -24,10 +24,10 @@ import { computed, nextTick, ref, watch, type Component } from "vue";
 import type { ActorRef, StoredMessage } from "@axiomasoft/chatom";
 import { useMessageActions } from "../composables/useMessageActions.js";
 import type { MentionResolver } from "./mentions.js";
+import { FILE_LIST_SLOT, useExtensions } from "../content/nodes.js";
 import { resolveComponent, useComponents } from "./registry.js";
 import DefaultAvatar from "./Avatar.vue";
 import DefaultMessageBody from "./MessageBody.vue";
-import DefaultMessageAttachments from "./MessageAttachments.vue";
 import DefaultMessageReactions from "./MessageReactions.vue";
 import DefaultMessageActions from "./MessageActions.vue";
 
@@ -73,9 +73,8 @@ const AvatarComponent = computed<Component>(() =>
 const BodyComponent = computed<Component>(() =>
   resolveComponent(registry, "MessageBody", DefaultMessageBody),
 );
-const AttachmentsComponent = computed<Component>(() =>
-  resolveComponent(registry, "MessageAttachments", DefaultMessageAttachments),
-);
+const renderers = useExtensions();
+const FileListComponent = computed<Component | undefined>(() => renderers[FILE_LIST_SLOT]);
 const ReactionsComponent = computed<Component>(() =>
   resolveComponent(registry, "MessageReactions", DefaultMessageReactions),
 );
@@ -261,8 +260,9 @@ watch(
           </slot>
 
           <component
-            :is="AttachmentsComponent"
-            :message="message"
+            :is="FileListComponent"
+            v-if="FileListComponent && message.attachments?.length"
+            :files="message.attachments"
           />
         </template>
 

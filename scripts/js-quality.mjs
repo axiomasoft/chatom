@@ -16,6 +16,12 @@ export const packages = {
 };
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+/** Directory of a JS owner: core and testkit are packages, every other owner is a module of core. */
+export function ownerDirectory(repo, name) {
+  const module = join(repo, "packages/core/modules", name);
+  return name === "core" || name === "testkit" || !existsSync(join(module, "js")) ? join(repo, "packages", name) : module;
+}
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 
 /** Locate private-plan references in comments, without treating strings or JSX text as comments. */
@@ -44,11 +50,14 @@ export function historyComments(source, filename = "source.ts") {
 
 export function checkCommentHygiene(repo = root) {
   const violations = [];
-  for (const owner of readdirSync(join(repo, "packages"))) {
-    const directory = join(repo, "packages", owner, "js");
+  const modules = join(repo, "packages/core/modules");
+  const owners = [...readdirSync(join(repo, "packages")).map((owner) => join(repo, "packages", owner)),
+    ...(existsSync(modules) ? readdirSync(modules).map((module) => join(modules, module)) : [])];
+  for (const owner of owners) {
+    const directory = join(owner, "js");
     if (!existsSync(directory)) continue;
     for (const path of walk(directory)) {
-      if (!/\.(?:ts|tsx|vue)$/.test(path) || /\/(?:generated|__tests__|node_modules)\//.test(path)) continue;
+      if (!/\.(?:ts|tsx|vue)$/.test(path) || /[\\/](?:generated|__tests__|node_modules)[\\/]/.test(path)) continue;
       const source = readFileSync(path, "utf8");
       for (const range of historyComments(source, path)) violations.push(`${relative(repo, path)}:${source.slice(0, range.start).split("\n").length}: private-plan reference in comment`);
     }
@@ -133,7 +142,7 @@ export function checkFloors(summary, floors, label) {
 }
 
 export function checkPackageCoverage(repo, name, specification = packages[name]) {
-  const owner = resolve(repo, "packages", name);
+  const owner = ownerDirectory(repo, name);
   const current = sourceFingerprint(owner);
   const reports = [];
   let run;
@@ -170,6 +179,45 @@ export function checkPackageCoverage(repo, name, specification = packages[name])
   return { package: name, contexts: specification.contexts, files: sources.length, summary };
 }
 
+const bundleSpecifiers = /(?:\bfrom\s*|\bimport\s*\(?\s*)["']([^"']+)["']/g;
+
+/**
+ * The published import graph of `@axiomasoft/chatom`: headless entries (`core`, `<module>/core`) import
+ * no framework, Echo or module UI; Vue/React entries import their framework and the core entries only;
+ * no module UI imports a sibling module. Every other specifier or relative escape is a violation.
+ */
+export function checkBundleGraph(repo = root) {
+  const dist = join(repo, "packages/core/dist");
+  const violations = [];
+  const kinds = { core: [], headless: [], vue: [/^vue(?:\/|$)/, /^@axiomasoft\/chatom\/vue$/], react: [/^react(?:-dom)?(?:\/|$)/, /^@axiomasoft\/chatom\/react$/] };
+  const entries = [];
+  for (const name of readdirSync(dist, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name)) {
+    if (name in kinds) entries.push({ kind: name, directory: join(dist, name), label: name });
+    else if (!["widget", "generated"].includes(name)) {
+      for (const kind of Object.keys(kinds)) if (existsSync(join(dist, name, kind))) entries.push({ kind, directory: join(dist, name, kind), label: `${name}/${kind}` });
+    }
+  }
+  if (!entries.length) throw new Error("No built entries under packages/core/dist");
+  const own = (specifier) => specifier === "@axiomasoft/chatom";
+  // A module UI reaches its own headless client through the public subpath.
+  const sibling = (label, specifier) => label.includes("/") && specifier === `@axiomasoft/chatom/${label.split("/")[0]}`;
+  for (const { kind, directory, label } of entries) {
+    const headless = kind === "core" || kind === "headless";
+    for (const path of walk(directory).filter((file) => file.endsWith(".js"))) {
+      const source = readFileSync(path, "utf8");
+      for (const [, specifier] of source.matchAll(bundleSpecifiers)) {
+        const relativeTarget = specifier.startsWith(".") ? relative(directory, resolve(dirname(path), specifier)) : null;
+        const allowed = relativeTarget !== null ? !relativeTarget.startsWith("..") && !isAbsolute(relativeTarget)
+          : label === "core" ? false
+          : own(specifier) || sibling(label, specifier) || (!headless && kinds[kind].some((pattern) => pattern.test(specifier)));
+        if (!allowed) violations.push(`${relative(repo, path)}: ${label} imports "${specifier}"`);
+      }
+    }
+  }
+  if (violations.length) throw new Error(violations.join("\n"));
+  return { entries: entries.map((entry) => entry.label).sort() };
+}
+
 export function collectCoverage(repo = root, selected = Object.keys(packages)) {
   const run = randomUUID();
   for (const name of selected) {
@@ -182,7 +230,7 @@ export function collectCoverage(repo = root, selected = Object.keys(packages)) {
     } catch {
       // Missing, stale or deficient evidence requires a real collection.
     }
-    const owner = resolve(repo, "packages", name);
+    const owner = ownerDirectory(repo, name);
     const sources = sourceFingerprint(owner);
     const inputs = inputFingerprint(owner, repo);
     for (const context of specification.contexts) {
@@ -205,6 +253,13 @@ async function main(command) {
   if (command === "hygiene") {
     checkCommentHygiene();
     console.log("OK JS comment hygiene");
+  } else if (command === "bundle-graph") {
+    console.log(`OK JS bundle graph: ${checkBundleGraph().entries.join(", ")}`);
+    // The same ownership on the sources: relative escapes, sibling subpaths and headless framework imports.
+    const { checkSourceImports } = await import("./js-ownership.mjs");
+    const violations = checkSourceImports(root);
+    if (violations.length) throw new Error(violations.join("\n"));
+    console.log("OK JS source imports");
   } else if (command === "public-types") {
     const { checkPublicTypes } = await import("./js-public-types.mjs");
     console.log(JSON.stringify(await checkPublicTypes(root), null, 2));
@@ -217,7 +272,7 @@ async function main(command) {
     const results = Object.keys(packages).map((name) => checkPackageCoverage(root, name));
     writeFileSync(resolve(root, "coverage", "packages.json"), JSON.stringify(results, null, 2) + "\n");
     for (const result of results) console.log(`${result.package}: ${result.files} runtime files; ${Object.entries(result.summary).map(([key, value]) => `${key}=${value.pct}%`).join(" ")}`);
-  } else throw new Error("Usage: node scripts/js-quality.mjs public-types|hygiene|coverage|coverage-check");
+  } else throw new Error("Usage: node scripts/js-quality.mjs public-types|hygiene|bundle-graph|coverage|coverage-check");
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

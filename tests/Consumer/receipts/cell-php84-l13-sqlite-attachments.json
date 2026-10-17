@@ -1,29 +1,112 @@
 {
     "row_id": "cell-php84-l13-sqlite-attachments",
     "baseline": "B-PKG-php-attachments",
+    "profile": "attachments",
+    "runtime": "host",
     "expect": "green",
     "status": "green",
-    "observed_at": "2026-09-29T11:04:45+00:00",
-    "php_cli": "8.4.1",
-    "composer": "Composer version 2.8.3 2024-11-17 13:13:04",
+    "observed_at": "2026-10-16T19:29:33+00:00",
+    "php_cli": "8.4.26",
+    "composer": "Composer version 2.8.2 2024-10-29 16:12:11",
     "artifact_sha256": {
-        "axiomasoft-chatom-1.0.0-rc.1.zip": "bf3b2041f27f5d22edb3d8511f0f3a15bdb8af070e64c1db839daddcc0822191",
-        "axiomasoft-chatom-attachments-1.0.0-rc.1.zip": "8ac47433984824b02cb70bcf343722e38356e742ca6462a225fa579f0b91be5f",
-        "axiomasoft-chatom-broadcasting-1.0.0-rc.1.zip": "d840a947f4f71e1019ed1990311e56fb85d8e4883d710d851f45952607434ec7",
-        "axiomasoft-chatom-forum-1.0.0-rc.1.zip": "e5fd13a3bd18b06d6ab0e09baf27b657bce28486b071962359e1e9488b1b31ce",
-        "axiomasoft-chatom-full-1.0.0-rc.1.zip": "9b45ba7a6dd85dfb0cd6727559bc5075700394a1b105769f1de7bfeb191c6134",
-        "axiomasoft-chatom-poll-1.0.0-rc.1.zip": "84033f7b12f77da30ff533753d96eb3bb3e3cef62d6329ebf53904cf2ae9e225",
-        "axiomasoft-chatom-presence-1.0.0-rc.1.zip": "68ba19666eaa9fcc9995a6411822095ce583c7f861789269a28f64c35686dcfc",
-        "axiomasoft-chatom-search-1.0.0-rc.1.zip": "d192a6cf0a5816912e85e3f50fee3a47455782a230871064ae923e1a3e963c82",
-        "axiomasoft-chatom-voice-1.0.0-rc.1.zip": "19294c5eeb3142941f2870d0d063a82ac878e52025a44f5e8a78433046ebbee7",
-        "axiomasoft-chatom-webhooks-1.0.0-rc.1.zip": "8f53d1bfdda1de0ceccd8e843358bd0e27d7689b41afcca73f7945ed264cccb7"
+        "axiomasoft-chatom-1.0.0.zip": "b125129b9db752686320a25e680ed3a90b76bc0127c7bfab37c6aefd21ad7158"
     },
     "source_sha256": {
-        "axiomasoft/chatom": "dd8d6eee22470d640796784541d8ab20e0d71fac64a579d7ac44f89c3e9fe77c"
+        "axiomasoft/chatom": "96b0b660f4158ec37d8757854371121675043a6e6cb1ca305edd0713115e0ba3"
     },
     "command": "scripts/test-consumer-install.sh",
+    "evidence": {
+        "archive_check": "archive-check: ok files=1232 owners=attachments,core,forum,poll,voice-message,webhooks",
+        "runtime": {
+            "runtime": "host",
+            "php": "8.4.26",
+            "php_modules": [
+                "bcmath",
+                "calendar",
+                "core",
+                "ctype",
+                "curl",
+                "date",
+                "dom",
+                "exif",
+                "ffi",
+                "fileinfo",
+                "filter",
+                "ftp",
+                "gd",
+                "gettext",
+                "gmp",
+                "hash",
+                "iconv",
+                "igbinary",
+                "intl",
+                "json",
+                "libxml",
+                "mbstring",
+                "mysqli",
+                "mysqlnd",
+                "openssl",
+                "pcntl",
+                "pcov",
+                "pcre",
+                "pdo",
+                "pdo_mysql",
+                "pdo_pgsql",
+                "pdo_sqlite",
+                "pgsql",
+                "phar",
+                "posix",
+                "random",
+                "readline",
+                "redis",
+                "reflection",
+                "session",
+                "shmop",
+                "simplexml",
+                "sockets",
+                "sodium",
+                "spl",
+                "sqlite3",
+                "standard",
+                "sysvmsg",
+                "sysvsem",
+                "sysvshm",
+                "tokenizer",
+                "xml",
+                "xmlreader",
+                "xmlwriter",
+                "xsl",
+                "zend opcache",
+                "zip",
+                "zlib",
+                "zend opcache"
+            ],
+            "optional_dependencies": {
+                "ext-curl": [],
+                "ext-fileinfo": [
+                    "league/flysystem-local",
+                    "league/mime-type-detection"
+                ],
+                "ext-redis": [],
+                "symfony/process": [
+                    "laravel/framework"
+                ],
+                "predis/predis": []
+            },
+            "no_dev": true,
+            "classmap_authoritative": true
+        },
+        "smoke": [
+            "smoke: ok providers=6 routes=25",
+            "chatom-settings=22",
+            "core: send=ok history=ok read=ok",
+            "core: relay=ok",
+            "attachments: upload=ok type=image",
+            "doctor: errors=0"
+        ]
+    },
     "resolved": {
-        "laravel/framework": "versions : * v13.33.0",
-        "axiomasoft/chatom": "versions : * 1.0.0-rc.1"
+        "laravel/framework": "versions : * v13.37.0",
+        "axiomasoft/chatom": "versions : * 1.0.0"
     }
 }

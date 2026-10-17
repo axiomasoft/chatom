@@ -6,7 +6,7 @@
 [![Docs](https://github.com/axiomasoft/chatom/actions/workflows/docs.yml/badge.svg)](https://github.com/axiomasoft/chatom/actions/workflows/docs.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A chat engine for Laravel 12 and 13: channels, members and messages as a typed PHP API and a REST API, in your
+A chat engine for Laravel 13: channels, members and messages as a typed PHP API and a REST API, in your
 own database. Realtime, webhooks, attachments, search and UI are optional packages around it.
 
 - Your users stay yours. Any model implements `Actor`; bots and guests are actors too.
@@ -37,8 +37,8 @@ php artisan chatom:install
 ```
 
 Implement `Chatom\Actors\Contracts\Actor` on your `User` model, then follow the
-**[quick start](docs/getting-started/quick-start.md)**. For realtime, webhooks, attachments and presence in one
-step, require `axiomasoft/chatom-full` instead; see [Realtime and webhooks](docs/guides/realtime-and-webhooks.md).
+**[quick start](docs/getting-started/quick-start.md)**. For realtime, webhooks, attachments and presence, enable the
+modules in `chatom.modules`; see [Realtime and webhooks](docs/guides/realtime-and-webhooks.md).
 
 Until the first stable release, set `composer config minimum-stability RC` and `composer config prefer-stable true`
 first.
@@ -76,14 +76,7 @@ first.
 
 | Package | Contents |
 |---|---|
-| [`axiomasoft/chatom`](packages/core) | The engine: channels, members, messages, REST API, pipelines, outbox, spaces, diagnostics |
-| [`axiomasoft/chatom-full`](packages/full) | Metapackage: the engine with attachments, webhooks, broadcasting and presence |
-| [`axiomasoft/chatom-attachments`](packages/attachments) | File uploads behind a storage driver |
-| [`axiomasoft/chatom-broadcasting`](packages/broadcasting) | Realtime events after commit |
-| [`axiomasoft/chatom-webhooks`](packages/webhooks) | Signed outgoing webhooks from the outbox |
-| [`axiomasoft/chatom-presence`](packages/presence) | Typing, online presence and read receipts |
-| [`axiomasoft/chatom-search`](packages/search) | Message search |
-| [`axiomasoft/chatom-forum`](packages/forum) | Forum topics, answers, voting and moderation |
+| [`axiomasoft/chatom`](packages/core) | The engine: channels, members, messages, REST API, pipelines, outbox, spaces, diagnostics, and the realtime broadcasting, presence and search adapters |
 | [`axiomasoft/chatom-poll`](packages/poll) | Polls as message nodes |
 | [`axiomasoft/chatom-voice-message`](packages/voice-message) | Voice messages |
 | [`axiomasoft/chatom-testkit`](packages/testkit) | Test helpers and contract suites for plugin authors (dev only) |
@@ -92,7 +85,7 @@ This repository is the development monorepo; the packages are released in lockst
 
 ## Requirements
 
-PHP 8.4 or 8.5, Laravel 12 or 13, and PostgreSQL 17/18 (primary), MySQL 8.4/9.7, or SQLite 3.45+ for
+PHP 8.4 or 8.5, Laravel 13, and PostgreSQL 17/18 (primary), MySQL 8.4/9.7, or SQLite 3.45+ for
 development. MariaDB is not supported. Node 22 or 24 for the TypeScript packages.
 
 ## Contributing and security

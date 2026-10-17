@@ -3,7 +3,7 @@ import vue from "@vitejs/plugin-vue";
 
 /**
  * Unit tests for the playground — the render-only `MapRenderer` demo.
- * The interactive poll round-trip is covered in `@axiomasoft/chatom-poll/vue`; here we only keep
+ * The interactive poll round-trip is covered in `@axiomasoft/chatom/poll/vue`; here we only keep
  * the playground-only render-only map covered by a light unit test. Browser E2E
  * (Playwright) lives under `e2e/` and is configured separately.
  */

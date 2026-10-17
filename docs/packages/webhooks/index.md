@@ -1,11 +1,11 @@
 ---
 title: Webhooks
 ---
-<!-- Generated from packages/webhooks/docs/index.md by scripts/docs/sync-package-docs.php. Edit the source. -->
+<!-- Generated from packages/core/modules/webhooks/docs/index.md by scripts/docs/sync-package-docs.php. Edit the source. -->
 
 # Webhooks
 
-Install `axiomasoft/chatom-webhooks`, then provision its component for every space:
+The module ships inside `axiomasoft/chatom`. Enable `chatom.webhooks` in `chatom.modules`, then provision its component for every space:
 
 ```sh
 php artisan chatom:schema:sync

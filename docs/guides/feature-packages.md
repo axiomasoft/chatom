@@ -5,16 +5,16 @@ description: Add a feature package to a chatom installation, see how its plugin 
 
 # Getting started with plugins
 
-<!-- source: packages/core/config/chatom.php, packages/poll/src/PollPlugin.php, packages/poll/src/PollServiceProvider.php, packages/forum/src/ForumPlugin.php, packages/core/src/Operations/Internal/Console/PipelinesCommand.php -->
+<!-- source: packages/core/config/chatom.php, packages/poll/src/PollPlugin.php, packages/poll/src/PollServiceProvider.php, packages/core/modules/forum/src/ForumPlugin.php, packages/core/src/Operations/Internal/Console/PipelinesCommand.php -->
 
 Everything beyond the core in chatom is a **plugin**: a class that declares what a package adds — schema, document nodes, pipeline stages, operations, drivers. Each feature package ships exactly one. This tutorial installs a feature package, shows how to confirm it is active and how to switch it off. Writing a plugin of your own is covered in [Writing a plugin](/advanced/plugins).
 
 ## 1. Install a feature package
 
-Poll is a small package that adds an interactive poll node and two tables. Install it next to the core or the full stack:
+Poll is a small module of the engine package that adds an interactive poll node and two tables. It ships inside `axiomasoft/chatom`; there is nothing more to install. Switch it on with its plugin id:
 
 ```sh
-composer require axiomasoft/chatom-poll
+# config/chatom.php: 'modules' => ['chatom.poll'],
 php artisan chatom:schema:sync
 php artisan migrate
 ```
@@ -27,14 +27,13 @@ The other feature packages work the same way:
 
 | Package | Plugin id | Adds |
 | --- | --- | --- |
-| `axiomasoft/chatom-attachments` | `chatom.attachments` | Uploads and attachment validation. |
-| `axiomasoft/chatom-broadcasting` | `chatom.broadcasting` | Realtime publishing stages. |
-| `axiomasoft/chatom-forum` | `chatom.forum` | Forum topics, voting and ranking. Requires attachments. |
-| `axiomasoft/chatom-poll` | `chatom.poll` | The poll node. |
-| `axiomasoft/chatom-presence` | `chatom.presence` | Typing indicators and online presence. Read state is part of the core. |
-| `axiomasoft/chatom-search` | `chatom.search` | Message search. |
-| `axiomasoft/chatom-voice-message` | `chatom.voice-message` | Voice-message node. Requires attachments. |
-| `axiomasoft/chatom-webhooks` | `chatom.webhooks` | Outgoing webhooks. |
+| `axiomasoft/chatom` (attachments module) | `chatom.attachments` | Uploads and attachment validation. |
+| `axiomasoft/chatom` (forum module) | `chatom.forum` | Forum topics, voting and ranking. Requires attachments. |
+| `axiomasoft/chatom` (poll module) | `chatom.poll` | The poll node. |
+| `axiomasoft/chatom` (voice-message module) | `chatom.voice-message` | Voice-message node. Requires attachments. |
+| `axiomasoft/chatom` (webhooks module) | `chatom.webhooks` | Outgoing webhooks. |
+
+Broadcasting, presence and search are plugins too (`chatom.broadcasting`, `chatom.presence`, `chatom.search`), but they ship inside `axiomasoft/chatom` and are always registered; their HTTP endpoints load only when `chatom.route.endpoints` lists them (see [Core adapters](/packages/core/)).
 
 A plugin names no other plugin. Attachments, voice-message, poll, forum and webhooks are modules: they run only when `chatom.modules` lists their plugin id (see [Enabling modules](/advanced/plugins#enabling-modules)).
 

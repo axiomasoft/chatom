@@ -27,6 +27,13 @@ abstract class PackageTestCase extends Orchestra
     /** Fingerprint of the schema this process migrated for RefreshDatabase suites. */
     private static ?string $migratedSchema = null;
 
+    /**
+     * The test migrated (or reused) the per-process schema on SQLite in memory. Testbench forgets that database after
+     * every test, so each RefreshDatabase test would rebuild the whole schema; keeping the connection gives SQLite the
+     * same build-once, transaction-per-test cycle as the server engines.
+     */
+    private bool $keepsInMemorySchema = false;
+
     protected function application(): Application
     {
         if ($this->app === null) {
@@ -42,7 +49,12 @@ abstract class PackageTestCase extends Orchestra
     /** @param Application $app */
     protected function getPackageProviders($app): array
     {
-        return $this->chatomProviders();
+        $providers = $this->chatomProviders();
+        // Testbench asks for the providers right after the configuration loads and before it registers them; a module
+        // provider reads `chatom.modules` while registering, so the list is set here and not in defineEnvironment().
+        $app['config']->set('chatom.modules', $this->chatomModules($providers));
+
+        return $providers;
     }
 
     /**
@@ -76,20 +88,6 @@ abstract class PackageTestCase extends Orchestra
         return $modules;
     }
 
-    /**
-     * Providers register right after the configuration loads, before defineEnvironment(): a module provider reads
-     * `chatom.modules` while registering, so the list is set here.
-     *
-     * @param  Application  $app
-     */
-    protected function resolveApplicationConfiguration($app): void
-    {
-        parent::resolveApplicationConfiguration($app); // @phpstan-ignore method.internal (the hook Testbench documents for early configuration)
-        /** @var list<class-string> $providers */
-        $providers = $this->getPackageProviders($app);
-        $app['config']->set('chatom.modules', $this->chatomModules($providers));
-    }
-
     /** @param Application $app */
     protected function defineEnvironment($app): void
     {
@@ -117,13 +115,17 @@ abstract class PackageTestCase extends Orchestra
 
         if (is_dir($directory)) {
             $this->application()->make(Migrator::class)->path($directory);
+        }
 
-            if (static::usesRefreshDatabaseTestingConcern()) {
-                $this->migrateOncePerProcess($directory);
+        // Nothing is generated when the migrations are already files of the providers' own directories, yet the
+        // migration set still differs from one module's application to the next: the check runs either way.
+        if (static::usesRefreshDatabaseTestingConcern()) {
+            $this->migrateOncePerProcess($directory);
 
-                return;
-            }
+            return;
+        }
 
+        if (is_dir($directory)) {
             // Testbench immediately migrates these paths for suites without RefreshDatabase.
             // Include provider migrations so external default-space steps follow their core dependencies.
             $this->loadMigrationsFrom(['--path' => $this->application()->make(Migrator::class)->paths(), '--realpath' => true]);
@@ -133,23 +135,54 @@ abstract class PackageTestCase extends Orchestra
 
     /**
      * RefreshDatabase suites build the schema once per process: the first test runs `migrate:fresh` and every later one only
-     * opens its transaction, instead of Testbench migrating and rolling back through each test. A test whose generated
-     * schema differs from the migrated one forces a fresh build.
+     * opens its transaction, instead of Testbench migrating and rolling back through each test. A test whose migration set
+     * differs from the migrated one (the generated files and the providers' own migration directories: another module's
+     * application) forces a fresh build; otherwise it would find the tables of the module that ran before it.
      */
     private function migrateOncePerProcess(string $directory): void
     {
-        $files = glob($directory.'/*.php');
+        $files = $this->application()->make(MigrationJournal::class)->files();
+        ksort($files);
         $fingerprint = hash('sha256', implode("\n", array_map(
-            static fn (string $file): string => basename($file).':'.hash_file('sha256', $file),
-            $files === false ? [] : $files,
+            static fn (string $name, string $file): string => $name.':'.hash_file('sha256', $file),
+            array_keys($files),
+            array_values($files),
         )));
 
-        if (RefreshDatabaseState::$migrated && self::$migratedSchema !== $fingerprint) {
+        if (RefreshDatabaseState::$migrated && (self::$migratedSchema !== $fingerprint || ! $this->migrationsStillApplied(array_keys($files)))) {
             ResetRefreshDatabaseState::run();
         }
 
         self::$migratedSchema = $fingerprint;
-        load_migration_paths($this->application(), $directory);
+
+        if (is_dir($directory)) {
+            $this->keepsInMemorySchema = $this->usesSqliteInMemoryDatabaseConnection();
+            load_migration_paths($this->application(), $directory);
+        }
+    }
+
+    /**
+     * Another suite may have wiped or rebuilt the database since this process migrated it (a committed-schema suite, a
+     * race test that drops every table): the journal must still hold each migration of this test's set.
+     *
+     * @param  list<string>  $migrations
+     */
+    private function migrationsStillApplied(array $migrations): bool
+    {
+        return array_diff($migrations, $this->application()->make(MigrationJournal::class)->ran()) === [];
+    }
+
+    /**
+     * RefreshDatabase already rolled the test back; the in-memory connection and its schema serve the next test, and
+     * migrateOncePerProcess() rebuilds it when the generated schema differs.
+     */
+    protected function tearDownInteractsWithMigrations(): void
+    {
+        if ($this->keepsInMemorySchema && $this->cachedTestMigratorProcessors === []) {
+            return;
+        }
+
+        parent::tearDownInteractsWithMigrations();
     }
 
     /**

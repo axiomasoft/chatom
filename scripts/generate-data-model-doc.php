@@ -19,6 +19,7 @@ use Chatom\Schema\Internal\Services\ConnectionIdentity;
 use Chatom\Schema\Internal\Services\RecordingSchemaWriter;
 use Chatom\Schema\Internal\Services\SchemaCompiler;
 use Chatom\Schema\Internal\Services\SpaceSchemaFactory;
+use Chatom\Tests\Arch\Support\OwnersCatalogue;
 use Chatom\Webhooks\Internal\Schema\WebhooksSchemaComponent;
 use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\SQLiteConnection;
@@ -30,6 +31,19 @@ $path = $root.'/docs/reference/data-model.md';
 $check = in_array('--check', $argv, true);
 $begin = '<!-- generated:data-model -->';
 $end = '<!-- /generated:data-model -->';
+
+// The documented components are every schema component the ownership catalogue assigns to an owner.
+$documented = ['core', 'audit', 'attachments', 'webhooks', 'poll', 'forum'];
+$catalogued = array_merge(...array_map(
+    static fn (array $categories): array => $categories['schema-components'], array_values(OwnersCatalogue::fromRoot($root)->declarations()),
+));
+sort($documented);
+sort($catalogued);
+
+if ($documented !== $catalogued) {
+    fwrite(STDERR, 'data-model: documented components ['.implode(', ', $documented).'] differ from the ownership catalogue ['.implode(', ', $catalogued)."]\n");
+    exit(1);
+}
 
 $connection = new SQLiteConnection(new PDO('sqlite::memory:'), ':memory:', '', ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']);
 $compiled = (new SchemaCompiler)->compile(

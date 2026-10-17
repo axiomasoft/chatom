@@ -37,6 +37,7 @@ type ChatomTextMark
 type ChatomTextNode
 type ChatomTransport
 type ChatomUnknownNode
+type ClientContext
 type ClientMessageIdFactory
 type ConnectionState
 type CreateChannelInput
@@ -118,23 +119,37 @@ type UnknownChatomEvent
 type UnreadState
 type Unsubscribe
 type UpdateChannelInput
-type UploadAttachmentOptions
 function userChannelName
 type UserId
 type WireFields
-[@axiomasoft/chatom-attachments/package.json]
+[@axiomasoft/chatom-testkit]
+function nodeFixtures
+type NodesManifest
+function nodeVersionMatches
+type RenderedNode
+function renderNode
+type RenderNodeOptions
+[@axiomasoft/chatom-testkit/package.json]
 asset
-[@axiomasoft/chatom-attachments/react]
+[@axiomasoft/chatom/attachments]
+type AttachmentsClient
+function createAttachmentsClient
+type UploadAttachmentOptions
+[@axiomasoft/chatom/attachments/react]
 function attachments
 function ImageRenderer
-[@axiomasoft/chatom-attachments/react/style.css]
+[@axiomasoft/chatom/attachments/react/style.css]
 asset
-[@axiomasoft/chatom-attachments/vue]
+[@axiomasoft/chatom/attachments/vue]
 function attachments
 value ImageRenderer
-[@axiomasoft/chatom-attachments/vue/style.css]
+value MessageAttachments
+type StagedAttachment
+function useAttachments
+type UseAttachments
+[@axiomasoft/chatom/attachments/vue/style.css]
 asset
-[@axiomasoft/chatom-forum]
+[@axiomasoft/chatom/forum]
 type AbortOptions
 type AcceptAnswerInput
 type CastVoteInput
@@ -183,9 +198,7 @@ type RestorePostInput
 type SearchOptions
 type SetSubscriptionInput
 type TopicSlug
-[@axiomasoft/chatom-forum/package.json]
-asset
-[@axiomasoft/chatom-forum/vue]
+[@axiomasoft/chatom/forum/vue]
 type ApplyVoteProjection
 function createAcceptAnswer
 function createCreateTopic
@@ -222,46 +235,21 @@ type UseForumTopics
 type UseForumTopicsOptions
 function useForumVote
 type UseForumVote
-[@axiomasoft/chatom-forum/vue/style.css]
+[@axiomasoft/chatom/forum/vue/style.css]
 asset
-[@axiomasoft/chatom-poll/package.json]
+[@axiomasoft/chatom/package.json]
 asset
-[@axiomasoft/chatom-poll/react]
+[@axiomasoft/chatom/poll/react]
 function poll
 function PollRenderer
-[@axiomasoft/chatom-poll/react/style.css]
+[@axiomasoft/chatom/poll/react/style.css]
 asset
-[@axiomasoft/chatom-poll/vue]
+[@axiomasoft/chatom/poll/vue]
 function poll
 value POLL_EXTENSION_SLUG
 value pollExtensions
 value PollRenderer
-[@axiomasoft/chatom-poll/vue/style.css]
-asset
-[@axiomasoft/chatom-testkit]
-function nodeFixtures
-type NodesManifest
-function nodeVersionMatches
-type RenderedNode
-function renderNode
-type RenderNodeOptions
-[@axiomasoft/chatom-testkit/package.json]
-asset
-[@axiomasoft/chatom-voice-message/package.json]
-asset
-[@axiomasoft/chatom-voice-message/react]
-function voiceMessage
-function VoiceMessageRenderer
-[@axiomasoft/chatom-voice-message/react/style.css]
-asset
-[@axiomasoft/chatom-voice-message/vue]
-value VOICE_EXTENSION_SLUG
-value voiceExtensions
-function voiceMessage
-value VoiceMessageRenderer
-[@axiomasoft/chatom-voice-message/vue/style.css]
-asset
-[@axiomasoft/chatom/package.json]
+[@axiomasoft/chatom/poll/vue/style.css]
 asset
 [@axiomasoft/chatom/react]
 function Avatar
@@ -322,6 +310,18 @@ type UseSendMessage
 function useSignal
 function useTyping
 type UseTyping
+[@axiomasoft/chatom/voice-message/react]
+function voiceMessage
+function VoiceMessageRenderer
+[@axiomasoft/chatom/voice-message/react/style.css]
+asset
+[@axiomasoft/chatom/voice-message/vue]
+value VOICE_EXTENSION_SLUG
+value voiceExtensions
+function voiceMessage
+value VoiceMessageRenderer
+[@axiomasoft/chatom/voice-message/vue/style.css]
+asset
 [@axiomasoft/chatom/vue]
 value Avatar
 value BASE_NODES
@@ -358,7 +358,6 @@ value LinkNode
 value MentionNode
 type MentionResolver
 value MessageActions
-value MessageAttachments
 value MessageBody
 type MessageContext
 value messageContextKey
@@ -384,12 +383,9 @@ class RendererRegistry
 function resolveComponent
 function resolveExtensionData
 function resolveNode
-type StagedAttachment
 value TextNode
 value TypingIndicator
 value UnknownNode
-function useAttachments
-type UseAttachments
 function useChannel
 type UseChannel
 function useChannels

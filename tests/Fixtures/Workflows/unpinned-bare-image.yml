@@ -1,0 +1,9 @@
+name: Fixture
+on: push
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: docker run --rm rhysd/actionlint:1.7.7 -color

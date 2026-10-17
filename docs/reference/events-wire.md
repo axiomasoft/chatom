@@ -60,7 +60,7 @@ For example, a message-created fact has a thin message projection in `data`:
 `message.created` and `message.updated` may also carry two optional fields, both additive:
 
 - `content`: the canonical message document (the same JSON as the REST `content` field). It is viewer-independent: `viewer_state`, resolved node projections and other per-viewer data never appear in a channel broadcast.
-- `partial`: `true` when the publisher dropped `content`, and then `body`, to stay under its [byte budget](/packages/broadcasting/#payload-budget-and-partial-delivery). Required fields are never dropped.
+- `partial`: `true` when the publisher dropped `content`, and then `body`, to stay under its [byte budget](/packages/core/broadcasting#payload-budget-and-partial-delivery). Required fields are never dropped.
 
 A consumer renders `content` when present. When `partial` is `true`, or an event carries no document, it reads the full message with `GET /messages/{message}` (operation `chatom.messages.show`), which returns the same resource and `viewer_state` as a history element. Documents containing extension nodes also need a read for companion resources and viewer projection, even when `content` fits the budget. Coalesce reads per message id, keep the highest revision an event announced, discard an answer older than the stored revision, and do not resurrect a message deleted while the read was in flight. Webhook payloads are unchanged: they stay thin, and receivers use the same `GET`.
 
@@ -80,7 +80,7 @@ Shared domain facts go to the channel audience and eligible webhook destinations
 
 The generated [AsyncAPI contract](./contracts/asyncapi.json) describes the current families and their audience/recovery metadata. Delivery receipts are not published by the current registry.
 
-Persisted mutation broadcasts run after the space transaction commits. Realtime is best-effort; installed webhooks provide at-least-once delivery through the transactional outbox. Presence and typing are ephemeral transitions rather than persisted mutation facts. See [Broadcasting](/packages/broadcasting/) and [Webhooks](/packages/webhooks/outbox-and-relay) for transport details.
+Persisted mutation broadcasts run after the space transaction commits. Realtime is best-effort; installed webhooks provide at-least-once delivery through the transactional outbox. Presence and typing are ephemeral transitions rather than persisted mutation facts. See [Broadcasting](/packages/core/broadcasting) and [Webhooks](/packages/webhooks/outbox-and-relay) for transport details.
 
 ## Consumer behavior
 

@@ -21,8 +21,13 @@ if [ "$selection" != all ]; then
     done
 fi
 
+ran=0
 for dir in "$ROOT"/packages/*/; do
     package="$(basename "$dir")"
+    # Only Composer packages have a suite of their own; a module inside packages/core runs in the core suite.
+    if [ ! -f "$dir/composer.json" ]; then
+        continue
+    fi
     if [ "$selection" != all ] && [[ ",$selection," != *",$package,"* ]]; then
         continue
     fi
@@ -31,6 +36,7 @@ for dir in "$ROOT"/packages/*/; do
         continue
     fi
     printf '[packages] %s\n' "$package"
+    ran=$((ran + 1))
     (
         cd "$dir"
         composer install --no-interaction --no-progress -q
@@ -49,3 +55,9 @@ for dir in "$ROOT"/packages/*/; do
         composer deps
     )
 done
+
+# A run that selected no package is a skipped gate, not a green one.
+if [ "$ran" -eq 0 ]; then
+    printf '[packages] no package ran (selection: %s)\n' "$selection" >&2
+    exit 1
+fi

@@ -2,17 +2,13 @@
 
 declare(strict_types=1);
 
-use Chatom\Poll\PollServiceProvider;
 use ShipMonk\ComposerDependencyAnalyser\Config\Configuration;
 use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
 
 $config = new Configuration;
 
-// Optional fixtures run only in a consumer that installed the named companion.
-// Keeping these optional preserves the core-only package installation.
-$config->ignoreUnknownClasses([
-    PollServiceProvider::class,
-]);
+// Pest is the runner the contract suites are written for; consumers of the testkit provide it.
+$config->ignoreErrorsOnPackage('pestphp/pest', [ErrorType::UNUSED_DEPENDENCY]);
 
 // The Testbench distribution supplies the supported harness and CLI.
 $config->ignoreErrorsOnPackage('orchestra/testbench', [ErrorType::UNUSED_DEPENDENCY]);

@@ -9,3 +9,8 @@
 /composer-dependency-analyser.php export-ignore
 /.gitattributes export-ignore
 /.phpunit.cache export-ignore
+/modules/*/tests export-ignore
+/modules/*/js export-ignore
+/vite.aliases.ts export-ignore
+/infection.json5 export-ignore
+/.roave-backward-compatibility-check.xml export-ignore

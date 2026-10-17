@@ -19,10 +19,7 @@
       "text": "Raw evidence: `artifacts/inventory/scan.php` (PHP-parser AST scanner), `baseline.json` (files/types/imports/literal FQCNs/manifests/counts/logical target owners), `source-digests.json` (прочитанные нормативные документы и SHA), `verification.json` (состояние самопроверки плана). Scanner не заменяет dataflow analysis и не утверждает, что каждый `object`/string dependency виден; это явное ограничение raw map.\n\nПовторить inventory: `php plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/inventory/scan.php /absolute/path/to/chatom /tmp/chatom-baseline.json`. Нужен vendor с nikic/php-parser; command только читает code и пишет указанный evidence file. После изменения baseline переснимать map, не выводить текущую истину из старых counts.\n\nПроверить plan schema/freshness через локальный Task CLI `plan.py check PLAN4` и `plan.py render PLAN4 --check`. Agent читает canonical plan API/knowledge JSON, human views — generated presentation. Следующая работа по уточнению владельца: независимое Claude review перед детализацией P1; production implementation требует отдельного запроса владельца. Для reviewer сначала knowledge/source-review и release-gate, затем спорные file-model/activation/normalization seams.\n\nТехнические reasoning/feasibility gaps сохранены в knowledge/design-detail; исходная задача, proof limits и полный reproducible prompt — knowledge/review-handoff. artifacts/review/prepare-review.py собирает derived prompt и report через native API, не запуская production suites."
     }
   ],
-  "applies_to": [
-    "P3",
-    "P4"
-  ],
+  "applies_to": [],
   "provenance": {
     "path": "@plan/artifacts/inventory/baseline.json",
     "note": "Статический разбор main 1f3dd861; решения автора, а не доказательство прохождения будущих тестов."

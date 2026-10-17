@@ -3,26 +3,20 @@
 declare(strict_types=1);
 
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Tests\Arch\Support\OwnersCatalogue;
 use Illuminate\Contracts\Console\Kernel;
 
 require __DIR__.'/../vendor/autoload.php';
 
 $root = dirname(__DIR__);
 $check = in_array('--check', $argv, true);
-$providers = [];
-
-foreach (glob($root.'/packages/*/composer.json') ?: [] as $path) {
-    $manifest = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
-    // The full metapackage duplicates providers; registration is deduplicated below.
-    $providers = [...$providers, ...($manifest['extra']['laravel']['providers'] ?? [])];
-}
-$providers = array_values(array_unique($providers));
-sort($providers);
+$catalogue = OwnersCatalogue::fromRoot($root);
+$providers = $catalogue->providers();
 
 $app = (require __DIR__.'/all-modules-application.php')($providers);
 $app->make(Kernel::class)->bootstrap();
 $graph = $app->make(RuntimeDefinitions::class)->plugins;
-$owners = ['core' => $root.'/packages/core/resources', ...array_filter($graph->resourceRoots, is_string(...))];
+$owners = ['core' => $catalogue->directories('resources')['core'], ...array_filter($graph->resourceRoots, is_string(...))];
 $stale = false;
 
 foreach ($owners as $id => $resourceRoot) {

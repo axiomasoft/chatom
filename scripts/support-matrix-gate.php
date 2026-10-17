@@ -53,6 +53,44 @@ function matrixSetEqual(array $actual, array $expected): bool
     return $actual === $expected;
 }
 
+/**
+ * Service images, matrix rows and tool versions of the jobs of one workflow against the support matrix.
+ *
+ * @param  array<string, array<string, mixed>>  $jobs
+ * @return list<string>
+ */
+function checkJobVersions(array $jobs, string $label, array $matrix): array
+{
+    $errors = [];
+    foreach ($jobs as $id => $job) {
+        foreach ($job['services'] ?? [] as $service) {
+            if (preg_match('/^(postgres|mysql):(.+)$/', $service['image'] ?? '', $match)
+                && ! str_contains($match[2], '${{')
+                && ! in_array($match[2], $matrix['databases'][$match[1] === 'postgres' ? 'pgsql' : 'mysql']['versions'], true)) {
+                $errors[] = "{$label}: {$id} unsupported service image";
+            }
+        }
+        foreach ($job['strategy']['matrix']['include'] ?? [] as $row) {
+            foreach (['php', 'laravel'] as $axis) {
+                if (isset($row[$axis]) && ! in_array(str_replace('.*', '', (string) $row[$axis]), $matrix[$axis], true)) {
+                    $errors[] = "{$label}: {$id} unsupported {$axis} row";
+                }
+            }
+        }
+        foreach ($job['steps'] ?? [] as $step) {
+            foreach (['php-version' => 'php', 'node-version' => 'node'] as $key => $axis) {
+                $value = (string) ($step['with'][$key] ?? '');
+
+                if ($value !== '' && ! str_contains($value, '${{') && ! in_array($value, $matrix[$axis], true)) {
+                    $errors[] = "{$label}: {$id} unsupported {$key} {$value}";
+                }
+            }
+        }
+    }
+
+    return $errors;
+}
+
 function checkWorkflow(array $workflow, array $matrix): array
 {
     $errors = [];
@@ -79,30 +117,20 @@ function checkWorkflow(array $workflow, array $matrix): array
     if ($testbench !== $matrix['testbench']) {
         $errors[] = 'workflow: Testbench rows differ from support matrix';
     }
-    foreach ($jobs as $id => $job) {
-        foreach ($job['services'] ?? [] as $service) {
-            if (preg_match('/^(postgres|mysql):(.+)$/', $service['image'] ?? '', $match)
-                && ! str_contains($match[2], '${{')
-                && ! in_array($match[2], $matrix['databases'][$match[1] === 'postgres' ? 'pgsql' : 'mysql']['versions'], true)) {
-                $errors[] = "workflow: {$id} unsupported service image";
-            }
-        }
-        foreach ($job['strategy']['matrix']['include'] ?? [] as $row) {
-            foreach (['php', 'laravel'] as $axis) {
-                if (isset($row[$axis]) && ! in_array(str_replace('.*', '', (string) $row[$axis]), $matrix[$axis], true)) {
-                    $errors[] = "workflow: {$id} unsupported {$axis} row";
-                }
-            }
-        }
-        foreach ($job['steps'] ?? [] as $step) {
-            foreach (['php-version' => 'php', 'node-version' => 'node'] as $key => $axis) {
-                $value = (string) ($step['with'][$key] ?? '');
 
-                if ($value !== '' && ! str_contains($value, '${{') && ! in_array($value, $matrix[$axis], true)) {
-                    $errors[] = "workflow: {$id} unsupported {$key} {$value}";
-                }
-            }
-        }
+    return [...$errors, ...checkJobVersions($jobs, 'workflow', $matrix)];
+}
+
+/**
+ * @param  array<string, array<string, mixed>>  $workflows  parsed workflow by name
+ * @return list<string>
+ */
+function checkAuxiliaryWorkflows(array $workflows, array $matrix): array
+{
+    $errors = [];
+
+    foreach ($workflows as $name => $workflow) {
+        array_push($errors, ...checkJobVersions($workflow['jobs'] ?? [], "workflow {$name}", $matrix));
     }
 
     return $errors;
@@ -167,7 +195,7 @@ function checkDocs(string $directory, array $matrix): array
     return $errors;
 }
 
-function negative(string $root, array $matrix, array $workflow): array
+function negative(string $root, array $matrix, array $workflow, array $auxiliary): array
 {
     $errors = [];
     $bad = $matrix;
@@ -181,6 +209,24 @@ function negative(string $root, array $matrix, array $workflow): array
 
     if (checkWorkflow($badWorkflow, $matrix) === []) {
         $errors[] = 'negative: missing mysql:9.7 accepted';
+    }
+    $badBench = $auxiliary;
+    $badBench['bench']['jobs']['perf-smoke']['steps'][] = ['uses' => 'shivammathur/setup-php@v2', 'with' => ['php-version' => '8.3']];
+
+    if (checkAuxiliaryWorkflows($badBench, $matrix) === []) {
+        $errors[] = 'negative: PHP 8.3 in the bench workflow accepted';
+    }
+    $badDocs = $auxiliary;
+    $badDocs['docs']['jobs']['build']['steps'][] = ['uses' => 'actions/setup-node@v6', 'with' => ['node-version' => '20']];
+
+    if (checkAuxiliaryWorkflows($badDocs, $matrix) === []) {
+        $errors[] = 'negative: Node 20 in the docs workflow accepted';
+    }
+    $badService = $auxiliary;
+    $badService['bench']['jobs']['perf-smoke']['services']['postgres']['image'] = 'postgres:16';
+
+    if (checkAuxiliaryWorkflows($badService, $matrix) === []) {
+        $errors[] = 'negative: unsupported PostgreSQL service in the bench workflow accepted';
     }
     $directory = sys_get_temp_dir().'/chatom-support-'.bin2hex(random_bytes(8));
     mkdir($directory);
@@ -222,8 +268,13 @@ try {
     $root = dirname(__DIR__);
     $matrix = loadMatrix($root.'/docs/support-matrix.json');
     $workflow = Yaml::parseFile($root.'/.github/workflows/ci.yml');
-    $errors = ($argv[1] ?? '') === 'negative' ? negative($root, $matrix, $workflow) : [
-        ...checkManifests($root, $matrix), ...checkWorkflow($workflow, $matrix),
+    // The release profile runs quality, bench and docs on the same tags: their tool and service versions are the matrix too.
+    $auxiliary = [];
+    foreach (['quality', 'bench', 'docs'] as $name) {
+        $auxiliary[$name] = Yaml::parseFile($root.'/.github/workflows/'.$name.'.yml');
+    }
+    $errors = ($argv[1] ?? '') === 'negative' ? negative($root, $matrix, $workflow, $auxiliary) : [
+        ...checkManifests($root, $matrix), ...checkWorkflow($workflow, $matrix), ...checkAuxiliaryWorkflows($auxiliary, $matrix),
         ...checkConsumerMatrix($root.'/tests/Consumer/matrix.json', $matrix), ...checkDocs($root.'/docs', $matrix),
     ];
     echo json_encode(['ok' => $errors === [], 'errors' => $errors], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES).PHP_EOL;

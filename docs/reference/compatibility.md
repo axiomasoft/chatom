@@ -14,14 +14,13 @@ Every chatom package of one application is installed at the same version. These 
 | Component | Supported versions |
 | --- | --- |
 | PHP | `8.4`, `8.5` |
-| Laravel | `12`, `13` |
+| Laravel | `13` |
 | Node (TypeScript clients) | `22`, `24` |
 
 ## Test harness
 
 | Laravel | Orchestra Testbench |
 | --- | --- |
-| `12` | `^10.12` |
 | `13` | `^11.3` |
 
 ## Databases
@@ -41,7 +40,5 @@ Every PHP version is combined with every Laravel version.
 
 | PHP | Laravel | Testbench |
 | --- | --- | --- |
-| `8.4` | `12` | `^10.12` |
 | `8.4` | `13` | `^11.3` |
-| `8.5` | `12` | `^10.12` |
 | `8.5` | `13` | `^11.3` |

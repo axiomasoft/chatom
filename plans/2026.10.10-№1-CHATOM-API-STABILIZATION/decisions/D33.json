@@ -1,0 +1,33 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D33",
+  "title": "D13 для space выключенного модуля: journal rows — installed-inactive",
+  "date": "2026-10-14",
+  "status": "accepted",
+  "question": "chatom.forum выключен: space forum снят с компиляции, 29 journal rows space получают orphaned, chatom:schema:status exit 1 (D13 ждёт installed-inactive, exit 0). Как core узнаёт space выключенного модуля?",
+  "options": [
+    {
+      "id": "A",
+      "text": "Провайдер выключенного модуля регистрирует в контейнере имя своего space (ключ chatom.modules.offered-spaces, без нового public API); SchemaStatus относит journal rows с slug этого space к installed-inactive; предикат шага 7 rehearsal — все строки space."
+    },
+    {
+      "id": "B",
+      "text": "Принять orphaned/exit 1 для forum и ослабить O3.3."
+    }
+  ],
+  "decision": "A — Провайдер выключенного модуля регистрирует в контейнере имя своего space (ключ chatom.modules.offered-spaces, без нового public API); SchemaStatus относит journal rows с slug этого space к installed-inactive; предикат шага 7 rehearsal — все строки space.",
+  "rationale": "Владелец выбрал (a) по рекомендации ревью R2: rows и ledger сохраняются, exit 0, тест O3.3 не ослаблен; публичный API не меняется.",
+  "consequences": [
+    "Не покрыто: model keys выключенного модуля в host space (attachments) — CrmSpace по-прежнему снимает ключ при выключенном модуле; отдельный пункт при необходимости.",
+    "Другие модули со своим space (если появятся) регистрируют имя так же."
+  ],
+  "applies_to": [
+    "P3.2",
+    "P3.3"
+  ],
+  "actor": {
+    "provider": "codex",
+    "model": "gpt-6"
+  },
+  "answered_by": "owner"
+}

@@ -11,11 +11,6 @@ export { useReactions, type UseReactions } from "./useReactions.js";
 export { useReadReceipts, type UseReadReceipts } from "./useReadReceipts.js";
 export { useMessageActions, type UseMessageActions } from "./useMessageActions.js";
 export {
-  useAttachments,
-  type UseAttachments,
-  type StagedAttachment,
-} from "./useAttachments.js";
-export {
   useExtensionAction,
   type UseExtensionAction,
   type ExtensionOptimistic,

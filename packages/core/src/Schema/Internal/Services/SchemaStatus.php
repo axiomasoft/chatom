@@ -22,9 +22,10 @@ final class SchemaStatus
     /**
      * @param  list<string>  $journal  migration names in the migrations table
      * @param  array<string, string>  $files  migration name => path
+     * @param  list<string>  $offeredSpaces  spaces of inactive modules (Plugins::offeredSpaces): their journal rows are installed-inactive
      * @return list<array{space: string, component: string, step: string, migration: string, state: string}>
      */
-    public function rows(CompiledSchema $schema, array $journal, array $files, ?string $space = null): array
+    public function rows(CompiledSchema $schema, array $journal, array $files, ?string $space = null, array $offeredSpaces = []): array
     {
         $ran = array_flip($journal);
         $rows = [];
@@ -49,7 +50,7 @@ final class SchemaStatus
                 if (preg_match(self::CHATOM_MIGRATION, $name) !== 1 || isset($expected[$name])) {
                     continue;
                 }
-                $owner = isset($ran[$name]) ? self::spaceOf($schema, $name) : null;
+                $owner = isset($ran[$name]) ? self::spaceOf($schema, $name, $offeredSpaces) : null;
                 $rows[] = $owner === null
                     ? ['space' => '?', 'component' => '?', 'step' => '?', 'migration' => $name, 'state' => 'orphaned']
                     : ['space' => $owner, 'component' => '?', 'step' => '?', 'migration' => $name, 'state' => 'installed-inactive'];
@@ -83,12 +84,16 @@ final class SchemaStatus
         return array_keys($spaces);
     }
 
-    /** The compiled space whose slug starts the name after `chatom_` (the longest slug wins), or null. */
-    private static function spaceOf(CompiledSchema $schema, string $migration): ?string
+    /**
+     * The compiled or offered space whose slug starts the name after `chatom_` (the longest slug wins), or null.
+     *
+     * @param  list<string>  $offeredSpaces
+     */
+    private static function spaceOf(CompiledSchema $schema, string $migration, array $offeredSpaces = []): ?string
     {
         $best = null;
 
-        foreach (array_keys($schema->spaces) as $id) {
+        foreach ([...array_keys($schema->spaces), ...$offeredSpaces] as $id) {
             $slug = SchemaNames::spaceSlug($id);
 
             if (preg_match('/^\d{4}_\d{2}_\d{2}_\d{6}_chatom_'.preg_quote($slug, '/').'_/', $migration) === 1 && ($best === null || strlen($slug) > strlen(SchemaNames::spaceSlug($best)))) {

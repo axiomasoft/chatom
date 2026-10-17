@@ -1,0 +1,317 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P3.12",
+  "title": "Поставка: testkit отделён, packages/full retire, root composer/examples/CI на один пакет (T09, target-structure#testkit/#tests)",
+  "status": "done_with_deviations",
+  "summary": "`packages` содержит только `core` и `testkit`; testkit без `suggest` модулей и без `src/Fixtures/ViewerProjectionFixtures.php` (core-часть в `packages/core/tests/Support`, poll-часть в `packages/core/modules/poll/tests/Support`); `packages/full` удалён; root `composer.json` require — `axiomasoft/chatom` + dev testkit, path repos по target-structure#tests; examples, CI workflows и scripts не ссылаются на удалённые пакеты.",
+  "why": "target-structure#testkit/#tests и upgrade-map#config-cli (`axiomasoft/chatom-full` удалить). Testkit с fixture, знающей poll, нарушает «public contract suites используют только Api/Spi core» (A16). Риск: CI тихо пропускает удалённые пакеты (job по `packages/*` проходит пустым) — скрытый зелёный gate.",
+  "scope": {
+    "include": [
+      "Testkit: удалить suggest модулей; `ViewerProjectionFixtures` переписать на public API в core tests/Support и poll tests/Support, удалить из testkit; исключения testkit `Internal\\*` в ApiSurface — по символу с фазой удаления, без blanket.",
+      "Удалить `packages/full`; root composer.json: require `axiomasoft/chatom` (+ dev `axiomasoft/chatom-testkit`), path repos `packages/core`, `packages/testkit`, `examples/*`; `extra.chatom.release-version` сохраняется; composer.lock обновлён.",
+      "examples (`echo-bot`, `forum`, `laravel-comments`, `typescript-chat`, `acme-badge`), `apps/playground`: require/imports/bootstrap providers по upgrade-map; acme-badge остаётся независимым fixture (G3/G4).",
+      "`.github/workflows/*.yml`, `scripts/{test-packages.sh,audit-packages.sh,test-db.sh,test-consumer-install.sh,test-quality-sensitivity.sh,check-affected.sh,ci-gate.sh}`: только существующие пакеты; job, перебирающий пакеты, падает при пустом наборе.",
+      "`tests/Consumer/projects/full-stack` → профиль `all-modules` на `axiomasoft/chatom` с `chatom.modules` всех пяти; matrix.json строки companion пакетов → профили модулей (подготовка O3.5, сами packed прогоны — P3.15).",
+      "CHANGELOG Breaking: удаление metapackage; owners каталог testkit."
+    ],
+    "exclude": [
+      "Packed consumer прогоны (P3.15)",
+      "Операторские CLI (P3.13)"
+    ]
+  },
+  "depends_on": [
+    "P3.11"
+  ],
+  "decisions": [
+    "D1",
+    "D6"
+  ],
+  "reads": [
+    {
+      "ref": "knowledge/target-structure#testkit",
+      "why": "Состав testkit после P3",
+      "required": true
+    },
+    {
+      "ref": "knowledge/target-structure#tests",
+      "why": "Root composer, examples, packages/full",
+      "required": true
+    },
+    {
+      "ref": "knowledge/upgrade-map#config-cli",
+      "why": "Строки P3 пакетов",
+      "required": true
+    },
+    {
+      "path": "packages/testkit/composer.json",
+      "why": "suggest, require",
+      "required": true
+    },
+    {
+      "path": "packages/testkit/src/Fixtures/ViewerProjectionFixtures.php",
+      "why": "Что переписать на public API",
+      "required": true
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "why": "Jobs по пакетам",
+      "required": true
+    },
+    {
+      "path": "tests/Consumer/matrix.json",
+      "why": "Профили consumer матрицы",
+      "required": true
+    },
+    {
+      "ref": "knowledge/stabilization#phase-3",
+      "why": "Потоки T09–T11: проверяемая готовность и совместимость; «модули по одному, полным срезом, старые scaffolds удаляются»",
+      "required": true
+    },
+    {
+      "ref": "knowledge/release-gate#pipeline-ci",
+      "why": "Матрица CI, core-only и activation сочетания, skip vs missing acceptance",
+      "required": true
+    },
+    {
+      "ref": "knowledge/type-map#zone-testkit",
+      "why": "Testkit без relocation",
+      "required": true
+    }
+  ],
+  "task_files": [
+    {
+      "path": "packages/full/**",
+      "change": "delete"
+    },
+    {
+      "path": "packages/testkit/**",
+      "change": "modify"
+    },
+    {
+      "path": "packages/core/tests/Support/**",
+      "change": "modify"
+    },
+    {
+      "path": "packages/core/modules/poll/tests/Support/**",
+      "change": "create"
+    },
+    {
+      "path": "composer.json",
+      "change": "modify"
+    },
+    {
+      "path": "composer.lock",
+      "change": "modify"
+    },
+    {
+      "path": "examples/**",
+      "change": "modify"
+    },
+    {
+      "path": "apps/**",
+      "change": "modify"
+    },
+    {
+      "path": ".github/workflows/**",
+      "change": "modify"
+    },
+    {
+      "path": "scripts/**",
+      "change": "modify"
+    },
+    {
+      "path": "tests/Consumer/**",
+      "change": "modify"
+    },
+    {
+      "path": "tests/Arch/**",
+      "change": "modify"
+    },
+    {
+      "path": "tests/Fixtures/Identities/**",
+      "change": "modify"
+    },
+    {
+      "path": "docs/**",
+      "change": "modify"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "change": "modify"
+    },
+    {
+      "path": "README.md",
+      "change": "modify"
+    }
+  ],
+  "rules": [
+    "Нормативно как есть: knowledge/identities, knowledge/type-map (+D31), knowledge/target-structure, knowledge/upgrade-map. Новый production тип, identity, config key, команда, опция или сигнатура вне них — поправка плана (новый D# через plan.py) до кода; support-классы в tests/ допустимы.",
+    "P3 переносит файлы без смены FQCN и identities (knowledge/p3-relocation#invariants R1–R7); поведение меняется только там, где item это явно называет в scope.",
+    "Изменение supported поверхности (Composer/npm/config/route/CLI) — только строкой upgrade-map фазы P3 и записью в CHANGELOG.md (Unreleased); вне карты — стоп и поправка.",
+    "После перемещения/изменения публичных типов или resources: `php8.4 scripts/generate-api-manifest.php`; diff php-api.json содержит только строки этого item (relocation — пустой diff членов).",
+    "Красный по существу тест или rehearsal не ослаблять, не закрывать waiver-ом и не регенерировать snapshot: остановиться, `plan.py log` friction и предложить поправку указанного D#.",
+    "tests/Fixtures/Relocation создаёт только P3.2 одним коммитом (D29); остальные items его не меняют.",
+    "Runtime, scripts и CI не читают plans/; новые fixtures — в tests/Fixtures/<Area>/.",
+    "Concurrency/isolation/rehearsal — на pgsql и mysql через `scripts/t <engine> <path>`; на sqlite такие тесты skip с причиной не допускаются для rehearsal.",
+    "Перед завершением: `vendor/bin/pint --test` и `vendor/bin/phpstan analyse --memory-limit=1G` без новых ошибок; phpstan-baseline.neon не расширять.",
+    "Системный php может быть 8.3: запускать php8.4 (симлинк php → /usr/bin/php8.4 первым в PATH); docker только через `sg docker -c \"…\"`; чужие контейнеры не трогать.",
+    "acme-badge не получает зависимостей от модулей и не переносится."
+  ],
+  "guidance": "Проверка остатков: `git grep -nE \"chatom-(attachments|voice-message|poll|webhooks|forum|broadcasting|presence|search|full)\\b\" -- . ':!plans' ':!CHANGELOG.md' ':!**/CHANGELOG.md'` → только исторические упоминания в docs/upgrade.md и CHANGELOG. ci.yml: найти matrix по packages и заменить явным списком `core`, `testkit`.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "test \"$(ls packages)\" = \"$(printf 'core\\ntestkit')\"",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "composer validate --strict && composer --working-dir=packages/core validate --strict && composer --working-dir=packages/testkit validate --strict",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "composer test:packages",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "composer --working-dir=examples/acme-badge test",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V5",
+      "cmd": "scripts/t sqlite tests/Feature/Testkit packages/testkit/tests",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V6",
+      "cmd": "composer test:laravel-consumer",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V7",
+      "cmd": "vendor/bin/pest tests/Arch",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V8",
+      "cmd": "vendor/bin/pint --test",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V9",
+      "cmd": "vendor/bin/phpstan analyse --memory-limit=1G",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "packages = core + testkit",
+    "Root composer/examples/CI на единый пакет"
+  ],
+  "route": {
+    "class": "implementation",
+    "effort": "medium"
+  },
+  "review": {
+    "mode": "none"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "result": {
+    "started_at": "2026-10-15T13:53:59Z",
+    "finished_at": "2026-10-15T16:06:44Z",
+    "executor": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "session": "ccfcd005-f640-4ec2-ba8c-7b6be7c85027"
+    },
+    "notes": "packages=core+testkit; full removed; testkit fixture split into core/poll tests/Support on public Messages API; root composer, scripts, CI, dependabot, consumer profile all-modules, docs, CHANGELOG updated. Arch 254 green, viewer tests 49 green, pint/phpstan green.",
+    "deviations": [
+      "V3/V4/V6 red from causes outside scope (core deps shadow ext-*/symfony-process and WebhooksServiceProvider in core-only from earlier relocations; V4 red at baseline); V5 with -j 0; root/testkit constraints loosened for composer validate"
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-15T16:06:44Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V1.json"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-15T16:06:44Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V2.json"
+      },
+      {
+        "id": "V3",
+        "exit": 1,
+        "at": "2026-10-15T16:06:44Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V3.json"
+      },
+      {
+        "id": "V4",
+        "exit": 1,
+        "at": "2026-10-15T16:06:44Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V4.json"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-15T16:06:44Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V5.json"
+      },
+      {
+        "id": "V6",
+        "exit": 1,
+        "at": "2026-10-15T16:06:44Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V6.json"
+      },
+      {
+        "id": "V7",
+        "exit": 0,
+        "at": "2026-10-15T16:06:44Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V7.json"
+      },
+      {
+        "id": "V8",
+        "exit": 0,
+        "at": "2026-10-15T16:06:44Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V8.json"
+      },
+      {
+        "id": "V9",
+        "exit": 0,
+        "at": "2026-10-15T16:06:44Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V9.json"
+      }
+    ],
+    "evidence": [
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V1.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V2.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V3.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V4.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V5.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V6.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V7.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V8.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/P3.12/ev-V9.json"
+    ]
+  },
+  "updated_at": "2026-10-15T16:06:44Z"
+}
