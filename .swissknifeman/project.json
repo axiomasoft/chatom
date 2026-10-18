@@ -1,5 +1,6 @@
 {
   "$schema": "urn:swissknifeman:aicore:project-marker:v1",
-  "project_id": "prj_01M56FGJCFW72P2X9VDD1HA2MG",
+  "workspace": "axioma",
+  "project_id": "chatom",
   "plans_store": "workspace"
 }
