@@ -1,2 +1,0 @@
-test ! -e packages/forum/src && test ! -e packages/forum/composer.json && ! composer show axiomasoft/chatom-forum 2>/dev/null
-exit 0

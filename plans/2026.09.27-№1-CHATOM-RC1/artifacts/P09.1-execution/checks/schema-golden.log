@@ -1,9 +1,0 @@
-{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791044002_3894476_3206_test","actual_database":"chatom_1791044002_3894476_3206_test","configured_user":"chatom","select1":true}
-
-   PASS  Tests\Golden\SchemaGoldenTest
-  ✓ it preserves the PostgreSQL default space schema                     0.41s  
-
-  Tests:    1 passed (1 assertions)
-  Duration: 0.45s
-  Random Order Seed: 1791044010
-

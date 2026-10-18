@@ -1,8 +1,0 @@
-{
-  "kind": "one deterministic audit-owned carrier correction",
-  "finding": "Batch must equal exact Routing batch ID B00-A; extra member prose rejected by plan-lint",
-  "repair": "Batch=B00-A; semantic Model=implementation; range required by handoff parser, then whole batch blocked by future P00.1 output; manual root recommendation retains exact B00-A target and order",
-  "journal_events_added_by_repair": 0,
-  "product_changes": false,
-  "plan_lint_exit": 0
-}

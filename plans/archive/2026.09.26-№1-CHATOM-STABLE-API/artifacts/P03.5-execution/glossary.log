@@ -1,7 +1,0 @@
-PASS  Tests\Arch\GlossaryTest
-  ✓ glossary mutation: retired names in a fixture are reported           0.01s
-  ✓ retired glossary names do not appear in code, contracts, clients or… 3.84s
-
-  Tests:    2 passed (8 assertions)
-  Duration: 3.88s
-  Random Order Seed: 1790608315

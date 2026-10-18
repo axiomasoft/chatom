@@ -1,1 +1,0 @@
-smoke: failed Chatom\Actors\Exceptions\UnknownActorTypeException: No actor provider recognizes [Chatom\Actors\Contracts\Actor@anonymous\0/home/vostrikov/projects/packages/chatom/var/consumer-work/cell-php84-l12-sqlite-core.J4WJCI/smoke-negative.php:84$0].

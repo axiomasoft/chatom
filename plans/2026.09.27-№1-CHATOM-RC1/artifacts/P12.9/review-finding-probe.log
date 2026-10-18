@@ -1,8 +1,0 @@
-enum_string legacy=true candidate=true spaceship=1 no exception
-null_array legacy=false candidate=false spaceship=0 no exception
-array_order legacy=false candidate=false spaceship=0 no exception
-reaction_order legacy=false candidate=false spaceship=0 no exception
-SeedManifest seconds=0 json_type=int read_type=float value=0 no exception
-SeedManifest seconds=1 json_type=int read_type=float value=1 no exception
-SeedManifest seconds=1.25 json_type=float read_type=float value=1.25 no exception
-All three reviewer findings disproved by PHP 8.4.26; source unchanged.

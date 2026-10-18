@@ -1,9 +1,0 @@
-{
-  "pre_mutation": "allow",
-  "pre_final": "allow",
-  "reason_codes": {
-    "pre_mutation": null,
-    "pre_final": null
-  },
-  "content_hash": "6e8caa2b4ad5cf0030fc64220edbc220d233d5d7cb64526a70fcca81026cb26b"
-}

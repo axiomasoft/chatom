@@ -1,8 +1,0 @@
-bash scripts/test-quality-packages.sh --packages='attachments,broadcasting,core,forum,poll,presence,search,testkit,voice-message,webhooks'
-composer test
-composer quality:php
-composer test:api-manifest
-composer test:api-classification
-composer test:ownership
-php -d memory_limit=1G vendor/bin/pest tests/Arch
-php scripts/phpstan-baseline-guard.php

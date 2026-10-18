@@ -1,8 +1,0 @@
-composer test
-composer quality:php
-composer test:api-manifest
-composer test:api-classification
-composer test:ownership
-php -d memory_limit=1G vendor/bin/pest tests/Arch
-php scripts/phpstan-baseline-guard.php
-# Mutation: explicit empty PHP owner selection; PR runner verifies the base separately.

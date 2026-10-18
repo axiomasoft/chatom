@@ -1,8 +1,0 @@
-packages/webhooks/tests/Feature/MigrationReversibilityTest.php:80:        ->and((bool) DB::table($table)->where('id', $endpoint->getKey())->value('allow_private_network'))->toBeFalse();
-packages/webhooks/tests/Feature/MigrationReversibilityTest.php:81:    DB::table($table)->where('id', $endpoint->getKey())->update(['allow_private_network' => true]);
-packages/webhooks/tests/Feature/MigrationReversibilityTest.php:84:    expect(Schema::hasColumn($table, 'allow_private_network'))->toBeFalse()
-packages/webhooks/src/Internal/Schema/Steps/V1/CreateWebhookEndpoints.php:37:            $table->boolean('allow_private_network')->default(false);
-packages/webhooks/src/Internal/Schema/Steps/V2/ReplacePrivateNetworkFlag.php:18:            $table->dropColumn('allow_private_network');
-packages/webhooks/src/Internal/Schema/Steps/V2/ReplacePrivateNetworkFlag.php:25:            $table->boolean('allow_private_network')->default(false);
-
-Runtime references: 0; immutable V1, V2 reversal and migration proof only.

@@ -1,5 +1,0 @@
-> php scripts/generate-api-reference.php
-{
-    "ok": true,
-    "errors": []
-}

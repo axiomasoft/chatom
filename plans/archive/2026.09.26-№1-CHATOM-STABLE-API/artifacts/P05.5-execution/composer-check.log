@@ -1,8 +1,0 @@
-Complete local output: var/P05.5/check-final.log
-SHA-256: 82506dc16399579549bb8bdcfe7fd8c7086a3f421b6765b1091b7bc812ce5ec1
-
-{"tool":"pint","result":"passed"}
- [OK] No errors
- [OK] Rector is done!
-  Tests:    4 skipped, 692 passed (4395 assertions)
-  Duration: 112.83s

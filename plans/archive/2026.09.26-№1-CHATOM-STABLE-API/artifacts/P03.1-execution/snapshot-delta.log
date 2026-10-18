@@ -1,3 +1,0 @@
-contracts added=[] lost=[]
-exceptions added=["Chatom\\Events\\Exceptions\\UnknownEventException"] lost=[]
-enums added=["Chatom\\Capabilities\\Enums\\Capability","Chatom\\Capabilities\\Enums\\CapabilityState","Chatom\\Events\\Enums\\EventAudience","Chatom\\Events\\Enums\\EventKind","Chatom\\Outbox\\Enums\\OutboxEvent"] lost=[]

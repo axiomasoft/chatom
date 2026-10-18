@@ -1,9 +1,0 @@
-composer lint:check exit=0
-composer analyse exit=0
-composer refactor:check exit=0
-composer test:config-schema exit=0
-composer test:pipelines-doc exit=0
-composer test:data-model-doc exit=0
-generate-api-reference --check exit=0
-generate-schema-migrations --check exit=0
-composer test:api-manifest exit=0

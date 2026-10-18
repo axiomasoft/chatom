@@ -1,8 +1,0 @@
-{
-  "docs/realtime/broadcasting.md": "packages/broadcasting/docs/index.md",
-  "examples/acme-badge/resources/contracts/badge-awarded.schema.json": "examples/acme-badge/resources/contracts/events/acme.badge.awarded.json",
-  "packages/webhooks/src/Legacy/Internal/WebhookBacklogDoctorSlice.php": "packages/webhooks/src/Internal/Plugin/WebhookBacklogDoctorSlice.php",
-  "packages/webhooks/src/Legacy/Internal/WebhookDeliveryPruner.php": "packages/webhooks/src/Internal/Plugin/WebhookDeliveryPruner.php",
-  "packages/webhooks/src/Legacy/Internal/WebhookPurgeGuard.php": "packages/webhooks/src/Internal/Plugin/WebhookPurgeGuard.php",
-  "packages/webhooks/src/Legacy/Internal/WebhookWorkerDoctorSlice.php": "packages/webhooks/src/Internal/Plugin/WebhookWorkerDoctorSlice.php"
-}

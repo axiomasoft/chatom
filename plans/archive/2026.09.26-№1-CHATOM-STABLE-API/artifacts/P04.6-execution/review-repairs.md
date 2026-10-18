@@ -1,8 +1,0 @@
-# Round 1 adjudication and repair delta
-
-- Reviewer blocker: non-null extra_data cast is ArrayObject, both channel/message mappers lost it. Accepted and repaired: native ArrayObject::getArrayCopy creates a primitive snapshot; real null and [] remain distinct.
-- Executor finding: MentionViewMapper loaded message for channelId, thereby accidentally promoting an unloaded relation to the nested wire field. Repaired: resolve an unloaded relation through its query without changing relationLoaded, and populate messageView only when it was already loaded. List paths retain eager loading and batch projection.
-- Reviewer note: new forum listener comments overstated space guards for edit/delete. Corrected the comments to describe the retained baseline behavior; no runtime scope expansion. These handlers still use the forum-owned topic store / message id, as independently traced in round 1.
-- Regression evidence: review-regression-red.log reproduces both defects; review-regression-green.log passes six tests/56 assertions, including actual channel/message events with non-empty extra_data, persisted null/[]/nested values, snapshot isolation and query-free Resource serialization, and unloaded mention omission without mutation of the source relation.
-- Final affected validation: Golden 84 passed unchanged, core package 593 passed, PHPStan/Rector green. Full composer check/packages/manifest/classification/docs proofs retained for unaffected inputs.
-- Round 1 candidate preserved as candidate-round1.patch/json. Final candidate is candidate.patch/json. Product delta is limited to ChannelViewMapper, MessageViewMapper, MentionViewMapper, DomainViewWireTest and two forum comment sentences. No public signature, manifest, fixture or baseline change in this delta.

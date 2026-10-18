@@ -1,2 +1,0 @@
-$ test ! -e packages/broadcasting && test ! -e packages/presence && test ! -e packages/search && ! composer show axiomasoft/chatom-search 2>/dev/null
-exit 0

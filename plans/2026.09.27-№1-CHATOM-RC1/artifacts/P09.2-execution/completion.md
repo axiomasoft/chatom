@@ -1,9 +1,0 @@
-# P09.2 implementation
-
-Added WebhookSecretStore SPI, redacting Secret backed by native SensitiveParameterValue, unknown endpoint error and an encrypted-column adapter. No process-global secret state. Rotation locks through SpaceTransactions, advances stored versions regardless of proposed version, retains only the most recent predecessor strictly before expiry, bumps revision and audits identity/version; audit failure rolls back the column store. Host bindIf overrides are preserved. Delivery signs with the store key/version and records fixed transport failure text.
-
-Checks: PHP 8.4.1 composer check GREEN, 1071 passed / 37 environmental skips / 5328 assertions; webhooks 178 passed / 2 PostgreSQL-only skips / 620 assertions; no-leak six paths cover log, trace, queued job, audit, telemetry, object export and CLI output. Initial full check exposed two architecture violations, repaired with native SensitiveParameterValue and SpaceTransactions; affected architecture/no-leak delta 14 passed. Negative control logs plaintext before HMAC: four expected failures, two egress paths never sign. API manifest/reference regenerated. AuditRecord target is string-valued, so version is recorded as a decimal string. Redrive is already dry-run by default and exposes no --dry-run option.
-
-Owner-requested Grok 4.7 review is a separate read-only deliverable for this invocation; results will be attached when returned. No review verdict is asserted here.
-
-Review follow-up: exact previous-key expiry mismatch was demonstrated red, repaired to strict `>`, and regression passed. Full webhooks after repair: 179 passed, 2 PostgreSQL-only skips, 624 assertions. Final current-diff Grok 4.7 verdict GREEN; review/triage: ../P09.2-P09.4-grok-review/. The pre-existing stale endpoint update loses one revision increment; it is retained as a separate owning continuation. Final root Composer check (including this repair and P09.4) passed: 1673 tests, 37 skipped, 6656 assertions.

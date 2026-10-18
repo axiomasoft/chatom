@@ -1,6 +1,0 @@
-@axiomasoft/chatom-attachments: npm pack --dry-run (28 files) OK
-@axiomasoft/chatom: npm pack --dry-run (241 files) OK
-@axiomasoft/chatom-forum: npm pack --dry-run (57 files) OK
-@axiomasoft/chatom-poll: npm pack --dry-run (28 files) OK
-@axiomasoft/chatom-testkit: npm pack --dry-run (6 files) OK
-@axiomasoft/chatom-voice-message: npm pack --dry-run (28 files) OK

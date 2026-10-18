@@ -1,1 +1,0 @@
-PASS: event serializers have no legacy emitted map keys; all event/ActorRef schemas are open and have no legacy properties.

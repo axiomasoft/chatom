@@ -1,9 +1,0 @@
-{
-  "schema_version": "owner-review-withdrawal/v1",
-  "item_id": "P10.6",
-  "owner_instruction": "продолжай, заканчивай без ревью",
-  "disposition": "review-not-required",
-  "original_request": "owner-review/request.withdrawn.json",
-  "review_status": "started then interrupted; no completed verdict",
-  "recorded_at": "2026-10-05T06:45:38.946056+00:00"
-}

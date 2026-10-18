@@ -1,7 +1,0 @@
-{"R2":287,"R6":498}
-R2 Chatom\Testkit\ContractSchema unclassified
-R2 Chatom\Testkit\Exceptions\BarrierTimeoutException unclassified
-R2 Chatom\Testkit\Exceptions\SharedConnectionDetectedException unclassified
-R2 Chatom\Testkit\Exceptions\UnsafeTestDatabaseException unclassified
-R2 Chatom\Testkit\PackageTestCase unclassified
-R2 Chatom\Testkit\StagedAttachment unclassified

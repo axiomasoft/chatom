@@ -1,7 +1,0 @@
-{
-  "code": "PHASE_REENTRY_UNJUSTIFIED",
-  "message": "PHASE_REENTRY_UNJUSTIFIED: PLAN_DESIGN_NOT_NEEDED: phase P01 already has detailed unfinished items; use plan-exec",
-  "automatic_continuation": "design-phase: task:plan-design 2026.09.26-№1-CHATOM-STABLE-API P01",
-  "owner_revision_already_authorized": true,
-  "action": "persist manual root-to-author recommendation; no new permission request; no execution"
-}

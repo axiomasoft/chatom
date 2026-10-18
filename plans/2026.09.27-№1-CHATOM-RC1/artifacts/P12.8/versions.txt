@@ -1,8 +1,0 @@
-larastan/larastan v3.12.2
-laravel/pint v1.32.1
-phpstan/phpstan 2.2.16
-phpstan/phpstan-deprecation-rules 2.0.5
-phpstan/phpstan-strict-rules 2.0.12
-rector/rector 2.6.7
-PHP 8.4.1 (cli) (built: Nov 21 2024 08:58:25) (NTS)
-PHP 8.4.26 (cli) (built: Sep 24 2026 17:15:37) (NTS)

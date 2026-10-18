@@ -1,2 +1,0 @@
-$ php8.4 scripts/generate-upgrade-guide.php --check
-docs/upgrade.md matches the transition map

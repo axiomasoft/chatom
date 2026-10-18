@@ -1,7 +1,0 @@
-{
-  "tested_workspace_base_head": "62987df55f375972c8575ee99afd04ebdc8f912f",
-  "current_head": "978e262d659d98def7dabaaa91145d12fd7b4089",
-  "product_snapshot": "product-snapshot.json",
-  "product_unchanged_after_validation": true,
-  "reason": "Only the scoped commit changed Git identity after tests; all 40 verified product file digests are unchanged."
-}

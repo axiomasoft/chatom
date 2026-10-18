@@ -1,5 +1,0 @@
-OK: bench/baselines/ci
-make: Entering directory '/home/vostrikov/projects/packages/chatom/bench'
-php /home/vostrikov/projects/packages/chatom/bench/bin/host-profile.php check /home/vostrikov/projects/packages/chatom/bench/host.local.json
-OK: /home/vostrikov/projects/packages/chatom/bench/host.local.json [vostrikov-dev-i7-14700k]
-make: Leaving directory '/home/vostrikov/projects/packages/chatom/bench'

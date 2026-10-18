@@ -1,1 +1,0 @@
-<?php it("kills owning arithmetic", function (): void { expect(\ChatomMutationFixture\Covered::next(2))->toBe(3); }); it("leaves an assertion gap", function (): void { expect(\ChatomMutationFixture\Escaped::next(2))->toBeInt(); });

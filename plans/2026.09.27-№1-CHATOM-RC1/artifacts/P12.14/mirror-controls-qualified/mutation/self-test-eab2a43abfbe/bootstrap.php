@@ -1,1 +1,0 @@
-<?php require '/home/runner/work/chatom-mirror/chatom-mirror/scripts/quality/mutation-bootstrap.php'; foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(__DIR__."/src")) as $file) { if ($file->isFile() && $file->getExtension() === "php") { require_once $file->getPathname(); } }

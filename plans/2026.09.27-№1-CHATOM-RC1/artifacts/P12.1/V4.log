@@ -1,6 +1,0 @@
-Affected Pint check (exit 0):
-{"tool":"pint","result":"passed"}
-Existing Rector dry-run (exit 0):
-
- [OK] Rector is done!                                                           
-

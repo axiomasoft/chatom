@@ -1,8 +1,0 @@
-
-   PASS  Tests\Integration\GoldenRenameMapTest
-  ✓ golden rename maps apply cumulatively and verify the resulting fixt… 0.17s  
-
-  Tests:    1 passed (16 assertions)
-  Duration: 0.25s
-  Random Order Seed: 1790600848
-

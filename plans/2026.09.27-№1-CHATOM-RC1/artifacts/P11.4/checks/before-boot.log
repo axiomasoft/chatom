@@ -1,5 +1,0 @@
-load:cached                  p50     2.391  p95     2.534  p99     3.292  cv 0.008      398.9/s
-load:uncached                p50     2.089  p95     2.183  p99     2.267  cv 0.008      443.2/s
-
-   INFO  /repo/bench/results/P11.4-before/D-BOOT.json.  
-

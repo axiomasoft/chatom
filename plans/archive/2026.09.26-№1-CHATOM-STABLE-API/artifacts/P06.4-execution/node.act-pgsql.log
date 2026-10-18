@@ -1,7 +1,0 @@
-
-   PASS  Tests\Feature\Evidence\PostgresExtensionActionRaceTest
-  ✓ it gives one session the extension transition and the other a repla… 1.46s
-
-  Tests:    1 passed (9 assertions)
-  Duration: 1.50s
-  Random Order Seed: 1790694508

@@ -1,6 +1,0 @@
-{
-  "purpose": "Verify PDO drivers compiled into official php:8.4 CLI base; neither PDO PostgreSQL nor PDO MySQL is enabled.",
-  "retrieved_at": "2026-09-27T07:48:15.851133+00:00",
-  "sha256": "d5937b3c454eac6d1fa8e5580fdb02d6a7efae6fa5195fa787e822e27ed3678c",
-  "url": "https://raw.githubusercontent.com/docker-library/php/master/8.4/trixie/cli/Dockerfile"
-}

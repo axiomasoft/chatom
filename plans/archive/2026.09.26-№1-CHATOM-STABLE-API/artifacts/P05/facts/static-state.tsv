@@ -1,6 +1,0 @@
-file	line	declaration
-packages/core/src/Events/EventFamilyRegistry.php	20	private static ?array $byWire = null;
-packages/core/src/Events/EventFamilyRegistry.php	23	private static ?array $byFamily = null;
-packages/testkit/src/Internal/Services/IsolatedSpaceDatabase.php	19	private static array $sqliteFiles = [];
-packages/testkit/src/Internal/Services/IsolatedSpaceDatabase.php	22	private static array $sqliteConnections = [];
-packages/testkit/src/Internal/Services/IsolatedSpaceDatabase.php	25	private static array $postgresSchemas = [];

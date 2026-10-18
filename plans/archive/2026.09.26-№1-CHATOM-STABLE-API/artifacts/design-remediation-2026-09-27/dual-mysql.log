@@ -1,2 +1,0 @@
-mysql: isolated chatom_remediation_test, SELECT 1 OK
-mysql: real dual-port adapter, outer commit/rollback, nested rollback, explicit routing, immediate callback OK

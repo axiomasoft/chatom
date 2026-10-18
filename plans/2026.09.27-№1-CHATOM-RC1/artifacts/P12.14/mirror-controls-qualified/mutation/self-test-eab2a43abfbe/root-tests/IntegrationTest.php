@@ -1,1 +1,0 @@
-<?php it("covers root-only integration", function (): void { expect(\ChatomMutationFixture\RootOnly::next(2))->toBe(4); });

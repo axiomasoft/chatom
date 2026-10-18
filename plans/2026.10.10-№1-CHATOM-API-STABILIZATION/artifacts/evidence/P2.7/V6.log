@@ -1,5 +1,0 @@
-{"tool":"pint","result":"fail","files":[{"path":"bench\/results\/dbg.php","fixers":["declare_strict_types","blank_line_after_opening_tag"]}]}Note: Using configuration file /home/vostrikov/projects/packages/chatom/phpstan.neon.
-
- [OK] No errors                                                                 
-
-pint=1 phpstan=0

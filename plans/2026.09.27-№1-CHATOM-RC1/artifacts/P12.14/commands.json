@@ -1,7 +1,0 @@
-{
-  "V1": "composer lint:check && composer analyse && composer refactor:check && composer test:types && php8.4 scripts/quality-policy.php --mode=all --final",
-  "V2": "composer test:api-manifest && composer test:api-classification && composer test:contracts && composer test:ownership",
-  "V3": "pnpm lint && pnpm typecheck && pnpm build && pnpm lint:packages && pnpm exec knip --config knip.config.ts && node scripts/js-quality.mjs public-types && node scripts/js-quality.mjs coverage",
-  "V4": "php8.4 scripts/mutation.php --package=all --config-check",
-  "V6": "composer test:docs-claims && php8.4 scripts/bc-check.php --mode=self-test"
-}
