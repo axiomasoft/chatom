@@ -90,7 +90,7 @@ jobs:
       - name: Performance envelope matches its host-labelled source
         run: composer test:perf-envelope
 
-      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by a manifest hash; it is saved by jobs that run with a read-only token and no secrets, installs run from the lockfile, and no released artifact is built in this job
         with:
@@ -388,7 +388,7 @@ jobs:
           coverage: none
           tools: composer:v2
 
-      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by a manifest hash; it is saved by jobs that run with a read-only token and no secrets, installs run from the lockfile, and no released artifact is built in this job
         with:
@@ -562,7 +562,7 @@ jobs:
       - name: Install dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
-      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by a manifest hash; it is saved by jobs that run with a read-only token and no secrets, installs run from the lockfile, and no released artifact is built in this job
         with:
           node-version: '24'
@@ -757,7 +757,7 @@ jobs:
       - name: Composer audit (packages)
         run: bash scripts/audit-packages.sh
 
-      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by a manifest hash; it is saved by jobs that run with a read-only token and no secrets, installs run from the lockfile, and no released artifact is built in this job
         with:
@@ -789,7 +789,7 @@ jobs:
           coverage: none
           tools: composer:v2
       - run: composer install --prefer-dist --no-interaction --no-progress
-      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by a manifest hash; it is saved by jobs that run with a read-only token and no secrets, installs run from the lockfile, and no released artifact is built in this job
         with:
           node-version: ${{ matrix.node }}
