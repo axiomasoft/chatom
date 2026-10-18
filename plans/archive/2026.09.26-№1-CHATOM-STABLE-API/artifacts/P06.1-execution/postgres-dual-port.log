@@ -1,9 +1,0 @@
-{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790686175_2459926_11604_test","actual_database":"chatom_1790686175_2459926_11604_test","configured_user":"chatom","select1":true}
-
-   PASS  Tests\Feature\Operations\SpaceTransactionsTest
-  ✓ it routes both real transaction ports and discards callbacks for ne… 0.07s
-  ✓ it rolls back leaked stage writes while preserving already committe… 0.02s
-
-  Tests:    2 passed (13 assertions)
-  Duration: 0.13s
-  Random Order Seed: 1790686183

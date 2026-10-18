@@ -1,2 +1,0 @@
-$ vue-tsc -p js/tsconfig.json --noEmit && tsc -p js/react/tsconfig.json --noEmit
-$ vue-tsc -p js/tsconfig.json --noEmit

@@ -1,2 +1,0 @@
-
-Fatal error: Declaration of Chatom\Spaces\Internal\Services\ConnectionSpaceTransactions::afterCommit(Chatom\Spaces\Data\SpaceId $space, Closure $callback): void must be compatible with Chatom\Operations\Internal\Pipeline\Contracts\OperationTransactions::afterCommit(string $connection, Closure $callback): void in /home/vostrikov/projects/packages/chatom/plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/code/packages/core/src/Spaces/Internal/Services/ConnectionSpaceTransactions.php on line 37

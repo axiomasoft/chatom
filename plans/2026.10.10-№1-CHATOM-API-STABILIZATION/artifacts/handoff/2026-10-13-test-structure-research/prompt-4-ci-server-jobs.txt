@@ -1,9 +1,0 @@
-Отвечай по-русски, со ссылками на первоисточники (доки GitHub Actions, Pest/PHPUnit/ParaTest, Laravel, MySQL/PostgreSQL). Различай факты и свою рекомендацию; спорное помечай.
-Проект: PHP 8.4 монорепо Laravel-пакета (Pest, Testbench, ParaTest), ≈3250 тестов в корне + 10 пакетов со своими сьютами. PR-CI уже гоняет полный набор на SQLite (PHP 8.4/8.5 x Laravel 12/13), а также на PostgreSQL 17/18 и MySQL 8.4/9.7 через GitHub service containers (PHP 8.4), но ПОСЛЕДОВАТЕЛЬНО (один процесс, без --parallel), плюс composer test:packages на тех же БД. Локально на 32 ядрах: параллельно 8-12 воркеров, полный набор около 4-6 минут; на каждый воркер отдельная БД <имя>_wN_test. Раннер GitHub ubuntu-latest: 4 vCPU, 16 ГБ.
-Вопросы:
-1. Сколько воркеров ParaTest разумно на 4-vCPU раннере для DB-тяжёлого набора, если БД в service container на том же раннере (CPU делится с СУБД)? Типичные цифры -p 3/4/6?
-2. Service container или docker run с tmpfs и fsync=off: что общепринято для ускорения тестов в CI (PostgreSQL: fsync=off, synchronous_commit=off, full_page_writes=off; MySQL: innodb_flush_log_at_trx_commit=0, skip-log-bin)? Можно ли передать args в service container (options/command)? Есть ли ограничения?
-3. Как создать N БД воркеров до старта тестов и убедиться, что СУБД готова (реальное соединение, а не pg_isready)?
-4. Какие типичные флапы серверных DB-тестов в CI (lock wait, deadlock, таймауты) и какие таймауты/retry допустимы без маскирования ошибок? Retry только старта инфраструктуры?
-5. Нужен ли timeout-minutes на job и какое значение ставить относительно измеренного p95?
-Нужен минимально достаточный набор рекомендаций.

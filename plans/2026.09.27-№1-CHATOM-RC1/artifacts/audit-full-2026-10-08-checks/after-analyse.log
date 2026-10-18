@@ -1,8 +1,0 @@
-> vendor/bin/phpstan analyse --memory-limit=1G
-Note: Using configuration file /home/vostrikov/projects/packages/chatom/phpstan.neon.
-    0/1107 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0%
- 1107/1107 [▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓] 100%
-
-
- [OK] No errors                                                                 
-

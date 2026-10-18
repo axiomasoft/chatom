@@ -1,5 +1,0 @@
-   PASS  Tests\Golden\RestGoldenTest
-   PASS  Tests\Golden\EventGoldenTest
-   PASS  Tests\Golden\AttachmentGoldenTest
-   PASS  Tests\Golden\NormalizerTest
-  Tests:    1 skipped, 82 passed (1328 assertions)

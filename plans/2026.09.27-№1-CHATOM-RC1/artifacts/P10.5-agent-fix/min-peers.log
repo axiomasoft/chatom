@@ -1,4 +1,0 @@
-(node:2978268) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
---import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./css-loader.mjs", pathToFileURL("./"));'
-(Use `node --trace-warnings ...` to show where the warning was created)
-{"status":"green","vue":"3.3.0","react":"18.0.0","reactDom":"18.0.0","echo":"1.16.0","checks":["packed imports","Vue agent rendering","React agent rendering","real Echo listenToAll unknown event"]}

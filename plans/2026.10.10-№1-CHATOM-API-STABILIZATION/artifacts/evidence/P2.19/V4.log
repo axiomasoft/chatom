@@ -1,7 +1,0 @@
-{"tool":"pint","result":"passed"}Note: Using configuration file /home/vostrikov/projects/packages/chatom/phpstan.neon.
-    0/1170 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0%
- 1170/1170 [▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓] 100%
-
-
- [OK] No errors                                                                 
-

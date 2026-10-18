@@ -1,5 +1,0 @@
-Combined run: P2.4–P2.6 were implemented first and verified once on the shared tree (owner's request), not once per item.
-
-> @php scripts/generate-config-schema.php --check
-config-schema: 6 packages OK (attachments, broadcasting, core, forum, voice-message, webhooks)
-> @php scripts/generate-error-codes.php --check

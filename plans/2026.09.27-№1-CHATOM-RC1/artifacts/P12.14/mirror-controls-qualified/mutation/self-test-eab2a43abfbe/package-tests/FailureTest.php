@@ -1,1 +1,0 @@
-<?php it("refuses the broken original suite", function (): void { expect(1)->toBe(2); });

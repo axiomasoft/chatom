@@ -1,7 +1,0 @@
-{
-    "delivered_forum_prefix": null,
-    "unconditional_P07_1_projection": [
-        "space [forum]: a space with its own tables needs tablePrefix(); tables() only overrides single tables"
-    ],
-    "boundary": "no application boot, DB, product edit or future product suite"
-}

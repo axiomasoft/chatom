@@ -1,6 +1,0 @@
-DROP INDEX
-CREATE INDEX
- chatom-bench-app-1 Copying packages/core/src/Channels/Internal/Persistence/EloquentChannelRepository.php to chatom-bench-app-1:/repo/packages/core/src/Channels/Internal/Persistence/EloquentChannelRepository.php
- chatom-bench-app-1 Copied packages/core/src/Channels/Internal/Persistence/EloquentChannelRepository.php to chatom-bench-app-1:/repo/packages/core/src/Channels/Internal/Persistence/EloquentChannelRepository.php
- chatom-bench-app-1 Copying packages/core/src/Reactions/Internal/Persistence/EloquentReactionRepository.php to chatom-bench-app-1:/repo/packages/core/src/Reactions/Internal/Persistence/EloquentReactionRepository.php
- chatom-bench-app-1 Copied packages/core/src/Reactions/Internal/Persistence/EloquentReactionRepository.php to chatom-bench-app-1:/repo/packages/core/src/Reactions/Internal/Persistence/EloquentReactionRepository.php

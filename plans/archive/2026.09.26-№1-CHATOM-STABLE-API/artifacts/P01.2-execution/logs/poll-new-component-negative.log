@@ -1,9 +1,0 @@
-{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790523063_1165730_26303_test","actual_database":"chatom_1790523063_1165730_26303_test","configured_user":"chatom","select1":true}
-Using config /app/var/p012-validation/negative/poll/composer-dependency-analyser.php
-
-Error while loading configuration from '/app/var/p012-validation/negative/poll/composer-dependency-analyser.php':
-
-RuntimeException in /app/var/p012-validation/negative/poll/composer-dependency-analyser.php:55
- > Shadow dependencies: {"illuminate\/cache":"Illuminate\\Cache\\Repository"}
-
-Script vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php handling the deps event returned with error code 1

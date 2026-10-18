@@ -1,1 +1,0 @@
-Final source check: composer test:api-manifest && composer test:api-classification && composer test:contracts && composer test:ownership — exit 0. API manifest: 3 tests/23 assertions; classification: 2 tests/2 assertions; AsyncAPI: 0 errors; ownership: 10 tests/75 assertions. Command output captured in session tool evidence; V2.log retains the initial aggregate run.

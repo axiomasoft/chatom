@@ -1,2 +1,0 @@
-> @php bench/bin/render-envelope.php --check
-OK: generated performance evidence matches the host-labelled source.

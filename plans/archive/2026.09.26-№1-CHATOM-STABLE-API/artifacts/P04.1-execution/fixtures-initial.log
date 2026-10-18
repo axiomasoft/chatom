@@ -1,7 +1,0 @@
-
-   PASS  Tests\Arch\ApiClassificationTest
-  ✓ it reports every rule on the negative fixtures                       0.03s
-
-  Tests:    1 passed (1 assertions)
-  Duration: 0.07s
-  Random Order Seed: 1790610985

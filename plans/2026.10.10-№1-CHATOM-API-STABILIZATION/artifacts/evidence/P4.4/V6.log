@@ -1,8 +1,0 @@
-$ bash scripts/workflow-lint.sh
-
-No findings to report. Good job! (12 ignored, 19 suppressed)
- INFO zizmor: 🌈 zizmor v1.31.1
- INFO audit: zizmor: 🌈 completed .github/workflows/bench.yml
- INFO audit: zizmor: 🌈 completed .github/workflows/ci.yml
- INFO audit: zizmor: 🌈 completed .github/workflows/docs.yml
- INFO audit: zizmor: 🌈 completed .github/workflows/quality.yml

@@ -1,6 +1,0 @@
-{
-  "requested": "design-phase: task:plan-design 2026.09.26-№1-CHATOM-STABLE-API P07",
-  "code": "PHASE_REENTRY_UNJUSTIFIED",
-  "detail": "PHASE_REENTRY_UNJUSTIFIED: PLAN_DESIGN_NOT_NEEDED: phase P07 already has detailed unfinished items; use plan-exec",
-  "fallback": "manual owner-invoked author continuation; no Task source modification"
-}

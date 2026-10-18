@@ -1,6 +1,0 @@
-Oct 07 10:49:22 vostrikov-dev kernel: traps: postgres[22713] trap invalid opcode ip:5d3652a7cc85 sp:b9e error:0 in postgres[263c85,5d36528f6000+5bf000]
-Oct 07 10:56:11 vostrikov-dev kernel: mce: [Hardware Error]: Machine check events logged
-Oct 07 10:59:30 vostrikov-dev kernel: mce: [Hardware Error]: Machine check events logged
-Oct 07 10:59:30 vostrikov-dev kernel: mce: [Hardware Error]: Machine check events logged
-Oct 07 11:02:15 vostrikov-dev kernel: mce: [Hardware Error]: Machine check events logged
-Oct 07 11:07:31 vostrikov-dev kernel: traps: postgres[125731] trap invalid opcode ip:5586c42c0c85 sp:0 error:0 in postgres[263c85,5586c413a000+5bf000]

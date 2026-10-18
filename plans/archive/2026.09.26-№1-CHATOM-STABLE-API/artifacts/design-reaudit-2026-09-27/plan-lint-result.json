@@ -1,8 +1,0 @@
-{
-  "command": [
-    "python3",
-    "/home/vostrikov/projects/packages/swissknifeman/packages/task/scripts/plan-lint.py",
-    "/home/vostrikov/projects/packages/chatom/plans/2026.09.26-№1-CHATOM-STABLE-API"
-  ],
-  "exit_code": 0
-}

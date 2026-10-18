@@ -1,5 +1,0 @@
-reaction_remove              p50   128.975  p95   262.094  p99   300.033  cv 0.299      110.9/s
-reaction_add                 p50   134.727  p95   233.240  p99   302.792  cv 0.307      108.9/s
-
-   INFO  UNSTABLE (cv p95 > 10%) /repo/bench/results/P11.4-before/D-REACTION-STORM.json.  
-

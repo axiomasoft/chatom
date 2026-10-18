@@ -1,1 +1,0 @@
-P03.5 GREEN. Generated rules/data and live glossary gate are ready for P03.6. Continue the admitted B03-D workset in this root. No product behavior or public export changes. D42 records bounded executable acceptance corrections.

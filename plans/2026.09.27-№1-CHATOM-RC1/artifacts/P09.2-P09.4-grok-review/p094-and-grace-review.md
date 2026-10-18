@@ -1,7 +1,0 @@
-**GREEN.** P09.4 matches the task contract, and the P09.2 grace-deadline repair is consistent with the store.
-
-The matrix is the expectation source for the generated role × entry cases. Deny rows require the declared code and an unchanged snapshot. Allow rows for compiled operations, uploads, egress assignment, and the agent job require a real snapshot change. Coverage fails on a missing or invented compiled operation and on an uncovered mutating `chatom.*` route. Sensitivity no-ops `authorize` / `reauthorize`, relaxes `Authorizer`, and requires both `allow` and a changed snapshot. These accepted behaviors are encoded in the table: `read.mark` PHP no-op versus HTTP `not_a_member`, forum subscription `validation_failed` versus `http_422`, and the agent job denying later message writes after the host callback.
-
-`WebhookSignature::secretForVersion` now accepts the previous key only while `previousExpiresAt > $now` (`packages/webhooks/src/Internal/Services/WebhookSignature.php:147`). The verifier rejects the exact deadline as `unknown_key` and accepts one second earlier. The store returns `previous()` as null at that same instant and still reveals the key one second earlier.
-
-**Baseline, unchanged by this diff.** A stale `EndpointAudience::update` still drops a revision increment: the reproduction ends at revision 2, not 3, while Eloquent dirty-checking keeps the newer URL. The earlier claims that a stale penalty reactivates a disabled endpoint, or that a stale update overwrites the URL, stay false.

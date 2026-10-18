@@ -1,6 +1,0 @@
-Own network ID: 40c98348c421e6fb86c2ae07a1d0bcf1e456536dec4821c25503218b2a2d071e; own container IDs: 258dbb4951bf40173f697238cabf9b59dfc8f9a53787c0602ad7439fb8d636b5 d19a9b8bf4512517c41dc1ba5a8c1d4a3bbb24923ef3aaa5a990616f6e987feb
-{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791352873_16882_27226_test","actual_database":"chatom_1791352873_16882_27226_test","configured_user":"chatom","select1":true}
-CALIBRATION_RUN=1
-wrote /app/var/bench/aa-20261007060121_8_31354/host.local.json for [ci-20261007060121_8_31354]
-[perf-smoke] pair=1 profile=D-SEND-MANY side=base
-CALIBRATION_EXIT=1

@@ -1,6 +1,0 @@
-Complete local output: var/P05.5/golden.log
-SHA-256: 6f3eef94c6955a274fe9b9519c618ec1d25082ebd5dcd285862b0365395adad4
-
-> @php -d memory_limit=1G vendor/bin/pest --testsuite=Golden
-  Tests:    1 skipped, 84 passed (1330 assertions)
-  Duration: 25.16s

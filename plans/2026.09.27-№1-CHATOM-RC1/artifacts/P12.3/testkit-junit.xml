@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuites>
-  <testsuite name="Packages\testkit\tests\Unit\StoredValueTest" file="packages/testkit/tests/Unit/StoredValueTest.php" tests="1" assertions="5" errors="0" failures="0" skipped="0" time="0.003181">
-    <testcase name="it keeps scalar identifiers and refuses compound storage input" file="packages/testkit/tests/Unit/StoredValueTest.php::it keeps scalar identifiers and refuses compound storage input" class="Packages\testkit\tests\Unit\StoredValueTest" classname="Packages.testkit.tests.Unit.StoredValueTest" assertions="5" time="0.003181"/>
-  </testsuite>
-</testsuites>

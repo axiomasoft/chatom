@@ -1,1 +1,0 @@
-Run as separate commands: pest --testsuite=Arch (first run 3 failed: LifecycleWritersTest x2, ModuleProviderLifecycleTest; fixed, those + Glossary/ZonesMap rerun green: 19 passed); test:api-manifest, test:config-schema, test:error-codes, test:contracts exit 0. Full Arch suite not rerun after the 3 fixes.

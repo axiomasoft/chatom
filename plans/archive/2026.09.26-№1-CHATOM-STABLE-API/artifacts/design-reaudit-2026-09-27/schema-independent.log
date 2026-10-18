@@ -1,5 +1,0 @@
-SQLite real inspector + comparator + repair command: exact integer schema accepted, one migration recorded
-SQLite varchar length unprovable: repair_refused, command exit1, journal unchanged
-pgsql real recorder + comparator on synthetic full-type/server-rendering fixtures: length/scale/precision/unsigned and literal/operator/CHECK drift refused; functions/triggers unverified
-mysql real recorder + comparator on synthetic full-type/server-rendering fixtures: length/scale/precision/unsigned and literal/operator/CHECK drift refused; functions/triggers unverified
-Unsupported CHECK strings/casts/boolean forms remain unverified; defaults outside the stated contract

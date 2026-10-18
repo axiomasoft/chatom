@@ -1,2 +1,0 @@
-{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790521052_879664_7608_test","actual_database":"chatom_1790521052_879664_7608_test","configured_user":"chatom","select1":true}
-OK baseline entries=1 (base=1)

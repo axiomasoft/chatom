@@ -1,7 +1,0 @@
-
-   PASS  Tests\Feature\Evidence\PostgresDirectChannelRaceTest
-  ✓ it converges on one direct channel after two concurrent inserts con… 0.55s
-
-  Tests:    1 passed (6 assertions)
-  Duration: 0.59s
-  Random Order Seed: 1790693600

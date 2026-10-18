@@ -1,3 +1,0 @@
-$ node scripts/generate-wire-types.mjs --check
-wire types: 25 files current
-AsyncAPI: 0 errors

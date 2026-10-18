@@ -1,8 +1,0 @@
-  ✓ negative control: a direct chatom.* write is reported
-  ✓ only LegacyRegistration writes core chatom.* configuration           0.01s  
-  ✓ each temporary plugin seam has a documented removal owner
-
-  Tests:    15 passed (198 assertions)
-  Duration: 1.79s
-  Random Order Seed: 1790981537
-

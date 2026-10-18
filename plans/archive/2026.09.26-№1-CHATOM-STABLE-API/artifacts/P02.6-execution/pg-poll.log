@@ -1,9 +1,0 @@
-{"php":"8.4.26","drivers":["mysql","pgsql","sqlite"],"driver":"pgsql","host":"127.0.0.1","port":"55462","configured_database":"chatom_p026_poll_test","actual_database":"chatom_p026_poll_test","configured_user":"chatom","select1":true}
-
-   PASS  Tests\Feature\PollPostgresRaceTest
-  ✓ it serializes poll votes and close on a populated PostgreSQL instan… 1.05s
-
-  Tests:    1 passed (15 assertions)
-  Duration: 1.10s
-  Random Order Seed: 1790581829
-

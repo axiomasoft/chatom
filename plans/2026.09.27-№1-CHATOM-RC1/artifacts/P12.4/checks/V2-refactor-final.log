@@ -1,4 +1,0 @@
-> vendor/bin/rector process --dry-run
-
- [OK] Rector is done!                                                           
-

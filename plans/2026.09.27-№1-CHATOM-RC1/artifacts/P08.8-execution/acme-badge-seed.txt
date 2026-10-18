@@ -1,4 +1,0 @@
-written 2026_10_02_000001_chatom_default_acme_badge_create_badge_awards database/migrations/chatom/2026_10_02_000001_chatom_default_acme_badge_create_badge_awards.php 
-chatom:schema:sync {"present":10,"written":1}
-chatom:schema:doctor structural-findings=0 unverified=90
-acme-badge: seed-v1 ok awards=1 replay-events=1

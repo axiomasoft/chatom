@@ -1,2 +1,0 @@
-> @php scripts/generate-pipelines-doc.php --check
-pipelines-doc: current

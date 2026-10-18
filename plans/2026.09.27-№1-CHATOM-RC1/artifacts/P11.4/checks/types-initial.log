@@ -1,9 +1,0 @@
-$ vue-tsc -p js/tsconfig.json --noEmit && tsc -p js/react/tsconfig.json --noEmit
-js/core/__tests__/store.test.ts(280,24): error TS2339: Property 'value' does not exist on type 'ReadableSignal<NormalizedState>'.
-js/vue/widget/ChatomWidget.vue(114,56): error TS2339: Property 'unread_count' does not exist on type 'ChannelMember'.
-[ELIFECYCLE] Command failed with exit code 2.
-Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
-
-  × "pnpm recursive run" failed in /home/vostrikov/projects/packages/chatom/
-  │ packages/core
-

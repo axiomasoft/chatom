@@ -1,8 +1,0 @@
-
-   PASS  Tests\Feature\Evidence\PostgresReadWatermarkRaceTest
-  ✓ it keeps the greater watermark when low and high marks race          1.00s
-  ✓ it linearizes concurrent duplicate mark as one created and one unch… 1.11s
-
-  Tests:    2 passed (9 assertions)
-  Duration: 2.15s
-  Random Order Seed: 1790693478

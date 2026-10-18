@@ -1,4 +1,0 @@
-chatom:schema:sync {"present":11}
-chatom:schema:doctor structural-findings=0 unverified=90
-chatom:nodes:upgrade node=acme.badge scanned=1 upgraded=1 conflicts=0 invalid=0
-acme-badge: ok lazy=v2 eager=v2 awards=1 replay-events=1 route=200/403 disabled=unknown

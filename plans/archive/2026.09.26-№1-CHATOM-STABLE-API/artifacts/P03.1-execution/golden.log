@@ -1,7 +1,0 @@
-   PASS  Tests\Golden\NormalizerTest
-   PASS  Tests\Golden\RestGoldenTest
-   PASS  Tests\Golden\AttachmentGoldenTest
-   PASS  Tests\Golden\EventGoldenTest
-  Tests:    1 skipped, 82 passed (1328 assertions)
-  Duration: 8.99s
-  Random Order Seed: 1790595853

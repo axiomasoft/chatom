@@ -1,4 +1,0 @@
-context/
-.lock
-# Generated executor context duplicates; unit state and results remain source.
-phases/**/brief.json

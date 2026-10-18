@@ -1,1 +1,0 @@
-{"tool":"pint","result":"fixed","files":[{"path":"packages\/core\/src\/Messages\/Internal\/Pipeline\/ParseMentions.php","fixers":["ordered_imports"]},{"path":"packages\/core\/src\/Operations\/Internal\/Services\/MessageSendFingerprint.php","fixers":["fully_qualified_strict_types","ordered_imports"]}]}

@@ -1,5 +1,0 @@
-keys.channel_id applied=49
-GOLDEN-MAP check-map green
-keys.channel_id applied=49
-GOLDEN-MAP apply-map green
-GATE-GOLDEN: field drift, missing coverage, dead map, applied map and CI writing rejected

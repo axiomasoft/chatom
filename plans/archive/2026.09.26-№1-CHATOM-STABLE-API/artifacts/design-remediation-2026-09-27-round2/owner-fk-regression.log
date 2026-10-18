@@ -1,2 +1,0 @@
-pgsql ON UPDATE CASCADE instead of expected default NO ACTION findings=1
-mysql ON UPDATE CASCADE instead of expected default NO ACTION findings=1

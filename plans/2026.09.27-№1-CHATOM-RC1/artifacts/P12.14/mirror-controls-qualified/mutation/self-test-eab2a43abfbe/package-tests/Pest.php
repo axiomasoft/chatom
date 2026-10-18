@@ -1,1 +1,0 @@
-<?php beforeEach(function (): void { expect(true)->toBeTrue(); });

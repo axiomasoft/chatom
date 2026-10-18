@@ -1,1 +1,0 @@
-$ ! grep -rnE '\b(PLAN4|D[0-9]{1,2}\b|P[1-4]\.[0-9]+)' docs/upgrade.md docs/reference/semver-policy.md UPGRADING.md

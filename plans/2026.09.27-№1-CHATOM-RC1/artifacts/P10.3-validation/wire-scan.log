@@ -1,4 +1,0 @@
-Full diagnostic:
-packages/core/src/Diagnostics/Internal/Console/DoctorCommand.php:53: 'error' => $this->components->error($line),
-HTTP acceptance:
-GREEN: no legacy error key in HTTP serializers or middleware.

@@ -1,1 +1,0 @@
-{"errors":[{"description":"Parameter content was added to Method send() of class BcFixture\\Foo","path":"/src/Foo.php","line":1,"column":40,"modificationType":"added"},{"description":"Parameter 0 of BcFixture\\Foo#send() changed name from message to content","path":"/src/Foo.php","line":1,"column":40,"modificationType":"changed"}]}

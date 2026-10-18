@@ -1,7 +1,0 @@
-
-   PASS  Tests\Feature\Evidence\PostgresMessageRevisionRaceTest
-  ✓ it rejects a concurrent edit at the same expected revision           0.96s
-
-  Tests:    1 passed (4 assertions)
-  Duration: 1.00s
-  Random Order Seed: 1790692466
