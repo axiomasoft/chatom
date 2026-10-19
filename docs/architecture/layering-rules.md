@@ -1,77 +1,71 @@
 ---
 title: Layer dependency rules
-description: The direction dependencies are allowed to point in chatom — core, feature packages, consumer, host application — the mechanisms allowed to cross a layer boundary, and the forms of coupling that are forbidden.
+description: Target package graph, public seams, operation boundaries and data ownership for 1.0.
 outline: [2, 3]
 ---
 
+> Status: target architecture for 1.0 (ADR-0006…0009); the repository reaches it at the end of the extraction.
+
 # Layer dependency rules
 
-chatom's architecture is layered, and the layering is meant to be a checkable rule, not just a diagram. This page names what each layer is allowed to know about the layers around it, which mechanisms are legitimate ways to reach across a package boundary, and which forms of coupling are forbidden outright.
-
-**Current graph.** "Core" in the rules below is the engine package `axiomasoft/chatom`. Companions require that engine and do not require each other; the forum module needs the `chatom.attachments` module of the engine; `axiomasoft/chatom-voice-message` registers its probe through the core `MediaProbe` contract and suggests it. The engine does not require a companion. Search is a `suggest` entry, not part of `axiomasoft/chatom-full`.
+Dependencies point from consumers to declared public contracts. Core provides the shared protocol and chat domain; features can depend on core and on other required features. Package dependencies are explicit and acyclic. [ADR-0007](/architecture/adr/0007-package-dependency-graph) replaces the earlier sibling/module prohibition.
 
 ## Layers and what each is allowed to know
 
-| Layer | Allowed to know | Not allowed to know |
+| Layer | Allowed knowledge | Boundary |
 | --- | --- | --- |
-| **Core** | Laravel (`illuminate/*`) and its own public module types (outside `\Internal\`) | Nothing about feature-package namespaces; nothing about a specific host application |
-| **Feature package** (forum, poll, voice-message, webhooks, broadcasting, attachments, presence, search) | The core's public surface — contracts, facade, declared extension points | Internal (unpublished) core classes; the internals of another feature package |
-| **Consumer** | The public surface of *every installed package* — contracts, facades, config, resources | The internal implementation of any package, beyond what that package declares public |
-| **Host application** | Is the source of `auth`/entities (a `Actor`, a `ActorProvider`) that packages consume through a contract | — the host is not a chatom package; the direction is reversed: packages read the host through a declared contract, never the other way around |
-
-Knowledge flows strictly downward through this list. The host application sits outside the pyramid as a *supplier* of contract implementations, not as a layer of it.
-
-The forum → attachments edge is a Composer edge only (the manifest names no plugin) and is accepted by the [plugin dependency rule](/architecture/core-boundary#plugin-dependency-edges). All internal Composer edges use `self.version`. Core outbox owns intent and generic fanout; webhooks and broadcasting own delivery mechanisms. Contributions use the plugin SPI ([Plugins](/advanced/plugins)); companions never write directly to core configuration.
+| Core | Its own modules and declared framework/dependency types | No dependency on optional Chatom packages or a specific host |
+| Feature package | Its own implementation and public `#[Api]`/`#[Spi]` types from Composer-required packages | No foreign `\Internal\`, implicit `suggest` edge or foreign config-root reads |
+| Package tests | Public types from `require` plus `require-dev` | Foreign `\Internal\` remains forbidden |
+| Consumer / host application | Installed packages' public surfaces; implementations of declared host contracts | Packages receive host entities and services through contracts |
 
 ## The invariants
 
-These are the checkable rules the layering above reduces to. Treat them as the minimum required set — extending them is fine, weakening any of them is not.
+1. A runtime edge `A → B` exists exactly when A's Composer `require` names B. `src/` references must follow those edges, including `use`, FQCN strings, `::class` and `class_exists` references. References may also use the package's own namespace, Illuminate/Symfony/PSR and its own Composer dependencies.
+2. Cross-package references use only `#[Api]`/`#[Spi]` types. Another package's `\Internal\` namespace is forbidden in both production and test code.
+3. The graph is acyclic; core requires no `axiomasoft/*` package.
+4. `suggest` grants no import right. Voice-message uses core's `MessageFileSource` SPI rather than importing attachments. Branching on another package's existence through `class_exists` is forbidden.
+5. Schema foreign keys target only tables of components listed in `dependsOn()`, within the same space. Component dependencies name only core or Composer-required packages.
+6. Code does not name another package's plugin ID, except in composition tests. A neighboring feature is requested through a capability or core SPI.
+7. `packages/<slug>/tests` may additionally import public types of packages in `require-dev`. Voice-message and forum use attachments for upload tests this way; that does not establish a runtime edge.
 
-| # | Invariant | How it's checked |
-| --- | --- | --- |
-| L1 | The core contains not a single `use` from a feature-package namespace | `tests/Arch/ArchitectureGatesTest.php` (scanner + core-companion mutation fixture) |
-| L2 | The core's composer requirements do not include any of chatom's own feature packages | Reading the core's `composer.json` `require` section → expect `0` self-referential entries |
-| L3 | A feature package reaches the core only through its declared public surface (contracts, facade, declared extension points) | `tests/Arch/ArchitectureGatesTest.php` checks the `\Internal\` segment and an internal-core mutation fixture |
-| L4 | No package writes into another package's tables | `tests/Arch/ArchitectureGatesTest.php` foreign-table scanner + mutation fixture |
-| L5 | Operation stage anchors and core order are declared; installed packages cannot remove or reorder core stages | Operation compiler tests with multiple companion contributions |
-| L6 | The core boots and passes its own test suite with zero feature packages installed | A dedicated "core alone" Testbench bootstrap, run as its own CI job; its failure blocks release |
-| L7 | A consumer is never required to know the internal structure of any installed package — only its public surface | Documentation coverage plus facade/public-API parity review |
+`tests/Arch/PackageGraphTest.php` checks production references against `require` and test references against `require` plus `require-dev`. Module-layout, package-boundary and ownership gates complement it. See the [dependency diagram](/architecture/adr/0007-package-dependency-graph#graph).
+
+A future `forum → comments → core` graph is valid. Forum adds a real comments requirement; it uses comments' public ports. Composer requirements between packages start at `^1.0`; independent package versions replace `self.version` lockstep. See [ADR-0009](/architecture/adr/0009-versioning-and-publishing).
 
 ## Allowed mechanisms of extension
 
-Every legitimate way a feature package reaches into the core is one of these; anything else is a violation of L3.
-
-| Mechanism | How it's declared | Example |
+| Task | Mechanism | Example |
 | --- | --- | --- |
-| **Manager / driver** (the five driver axes: broadcast, storage, push, search, presence) | `ChatManager`: `chatom.drivers.{type}` name resolves to a factory; declared via `PluginRegistrar::driver()`; fails fast on an unknown name | `Contracts\Drivers\{BroadcastDriver,PushDriver,SearchDriver,StorageDriver}`, `Contracts\Presence\PresenceStore` |
-| **Space provider** | An abstract `ChatSpaceProvider` base class listed by fully-qualified class name in `chatom.spaces[]` (config-cache safe) | A forum space provider extending `ChatSpaceProvider` |
-| **Node registry** (document nodes) | `PluginRegistrar::node(NodeDefinition)` in a plugin; the compiled plugin graph feeds the `NodeRegistry`; each node names a codec, an upgrade chain and, when interactive, a handler | The built-in link card; poll and voice-message packages contribute their own node types |
-| **Config-swappable FQCN** | A contract plus a `chatom.<key>` config value naming the implementing class, with a default | `ActorProvider` (`chatom.actors.providers`), driver selection (`chatom.drivers`) |
-| **Repository swap seam** | Repository contracts bound with `bind()` (not `singleton()`), so a non-Eloquent store can replace the default at any time | The core channel/message/reaction/pin/mention repository contracts; attachment repositories belong to attachments |
-| **Container tags** | A class constant names the tag; multiple implementations of one role are collected under it | Available as a mechanism; not every axis in the package uses it today, but it is the sanctioned way to add a "list of providers" seam |
+| Change state | `OperationDefinition` and stages | `forum.cast-vote` |
+| Query / immediate answer | Contract or `#[Spi(Call)]` port | `Messages::find()`, `MessageReader` |
+| Add work to an operation | `StageDefinition` in Authorize, Validate, Project, Record or AfterCommit; never replace Persist | `forum.content-limits` in `message.send` |
+| Declare availability in a space | `CapabilityDefinition` | Attachments available in a forum space |
+| Supply an extension implementation | Typed `PluginRegistrar` method | `messageFiles()`, `mediaProbe()` |
+| Required reaction after commit | Outbox consumer with durable state written in its transaction | Webhook deliveries |
+| Best-effort reaction after commit | Allowlisted AfterCommit stage | Broadcasting |
+| Add serialized content | Document node | Poll or voice-message |
+| Extend core entity data | Owned companion table | Forum topics keyed by `channel_id` |
+| Add HTTP endpoints | `PluginRegistrar::routes()` within `chatom.api` | Forum routes |
+| Rebuild a projection | `ProjectionRebuilder` | Forum ranking/search |
+
+Capabilities express space availability; typed registrar methods connect implementations. No service locator is introduced. State changes retain the fixed operation phases, receipts, outbox and reauthorization under lock. Required work after commit is recorded before commit; AfterCommit alone cannot guarantee it.
 
 ## Forbidden forms of coupling
 
-| Form | Why it's forbidden |
-| --- | --- |
-| **Reaching an unpublished core class** (any type under a module's `\Internal\` namespace) | Breaks L3 — a feature package becomes dependent on an internal detail the core is free to change without regard for semantic versioning |
-| **Writing into another package's tables** | Breaks L4 — the table's owner loses control over its own invariants (who writes, and how) |
-| **A cross-package foreign key added by another package's migration** (an `ALTER TABLE` against a table it doesn't own) | Breaks the "zero `ALTER`s on core tables" guarantee that lets a consumer upgrade a layer without a schema surprise |
-| **Inheriting from a core class that isn't a declared extension point** — overriding a `protected` method instead of composing through a declared contract | Silently bypasses "reach the core only through its public surface" — inheriting from an internal class breaks on any core refactor without warning |
-| **Reading another package's configuration directly, bypassing its contract or typed config wrapper** | Breaks configuration predictability — a package reads keys it doesn't own and has no way to learn when their shape changes |
+- Importing another package's unpublished types or inheriting from a class that is not a declared extension point.
+- Sending a query or command through events as RPC.
+- Reading another package's configuration root instead of its contract.
+- Writing another owner's rows except through that owner's operation/port, or altering foreign tables.
+- Cross-space foreign keys or transactions.
+- Passing another package's Eloquent model as a substitute for a public port.
 
-## Exceptions require three things at once
+The model-backed core facts in [ADR-0005](/architecture/adr/0005-operation-facts-at-package-seams) are retained: `SentMessage`, `MessageTransition` and `MessageMutation` allow stages to read core `Message` attributes in the same transaction. Foreign-package `save()`/`update()` calls and lazy relation loading are forbidden. Outside the pipeline, read through ports returning views such as `MessageView`.
 
-A silent exception to any invariant above is not permitted. An exception is only legitimate when it carries, together:
-
-1. **An ADR** stating which invariant is being broken, why, and what the alternative would cost.
-2. **A decision record** cross-referencing the ADR.
-3. **An explicit allowlist entry in the architecture test** — the test keeps catching every *other* violation of the same invariant; it is never simply disabled.
-
-Feature modules and the `\Internal\` boundary replaced the earlier per-feature bridges and public-prefix lists. The architecture suite checks module placement, duplicate short type names (except the root/facade `Chatom` pair), and L3 imports with negative controls. Missing any of the three requirements above means a new exception violates the layering rule.
+Data ownership, globally unique logical table names, component dependencies and registry-backed uninstall are specified in [ADR-0008](/architecture/adr/0008-data-extension-and-component-lifecycle). A package can extend another required package with its own companion tables; it cannot modify that package's schema.
 
 ## See also
 
-- [Core boundary](/architecture/core-boundary) — what the core and companion packages actually contain, which this page's rules protect.
-- [Package structure](/architecture/structure) — the composer graph and namespace scheme these invariants are checked against.
-- [Design philosophy](/architecture/philosophy) — why extensibility is treated as something that must be proven, not asserted.
+- [Core boundary](/architecture/core-boundary)
+- [Package structure](/architecture/structure)
+- [Design philosophy](/architecture/philosophy)

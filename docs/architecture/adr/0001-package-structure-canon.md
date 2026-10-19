@@ -8,6 +8,8 @@ outline: [2, 3]
 
 ## Status
 
+Superseded in part by ADR-0006: [Package boundary for 1.0](/architecture/adr/0006-package-boundary-1-0) replaces the single-package distribution with core and independently delivered feature packages. [ADR-0007](/architecture/adr/0007-package-dependency-graph), [ADR-0008](/architecture/adr/0008-data-extension-and-component-lifecycle) and [ADR-0009](/architecture/adr/0009-versioning-and-publishing) define dependencies, data ownership and releases. Module-first organization remains the layout within each package.
+
 Superseded by the feature-module layout described in [Package structure](/architecture/structure#feature-modules): every core capability is now a module (`Chatom\<Module>\{Contracts,Data,Enums,Events,Exceptions,Models}` with the implementation under `Internal\`), enforced by the architecture suite. This record is kept for the reasoning that led there.
 
 ## Context
