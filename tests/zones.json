@@ -158,7 +158,7 @@
         "relocation": {
             "src": [],
             "tests": [
-                "tests/Integration/Relocation"
+                "tests/Integration/Extraction"
             ],
             "uses": [
                 "core",
@@ -365,6 +365,7 @@
     ],
     "ignore": [
         "plans",
+        ".swissknifeman",
         "art",
         "audits",
         "var",

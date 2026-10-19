@@ -151,7 +151,7 @@ const SURFACES = [
     ['rest', 'json-schema $id of the presence endpoints urn:chatom:schema:presence:* -> urn:chatom:schema:core:* (bodies unchanged, D35)', 'P3', 'composer test:contracts'],
     ['config', 'config/chatom-broadcasting.php -> chatom.broadcasting.max_payload_bytes (env unchanged)', 'P3', 'composer test:config-schema'],
     ['cli', 'chatom:repair + --scan --limit --cursor (fixed cap, D32)', 'P3', 'vendor/bin/pest tests/Integration/Repair/RepairScanTest.php'],
-    ['cli', 'removing a module with a non-empty queue: drain it first; a job of an inactive module ends without effect (D13)', 'P3', 'scripts/t all tests/Integration/Relocation/ModuleRelocationRehearsalTest.php'],
+    ['cli', 'removing a module with a non-empty queue: drain it first; a job of an inactive module ends without effect (D13)', 'P3', 'scripts/t all tests/Integration/Extraction/PackageExtractionRehearsalTest.php'],
     ['js', '@axiomasoft/chatom-attachments/{vue,react} (+ style.css) -> @axiomasoft/chatom/attachments/{vue,react}', 'P3', 'pnpm quality:js && node scripts/check-js-pack.mjs'],
     ['js', '@axiomasoft/chatom-poll/* -> @axiomasoft/chatom/poll/*', 'P3', 'pnpm quality:js && node scripts/check-js-pack.mjs'],
     ['js', '@axiomasoft/chatom-voice-message/* -> @axiomasoft/chatom/voice-message/*', 'P3', 'pnpm quality:js && node scripts/check-js-pack.mjs'],

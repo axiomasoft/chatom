@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Tests\Support\Relocation;
+namespace Chatom\Tests\Support\Extraction;
 
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Tests\Fixtures\Schema\Populated\PopulatedBaseline;

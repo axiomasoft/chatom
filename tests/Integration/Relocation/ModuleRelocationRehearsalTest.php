@@ -2,16 +2,21 @@
 
 declare(strict_types=1);
 
+use Chatom\Attachments\AttachmentsServiceProvider;
+use Chatom\Forum\ForumServiceProvider;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Poll\PollServiceProvider;
+use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Tests\Fixtures\Schema\Populated\Crm\CrmAttachment;
 use Chatom\Tests\Fixtures\Schema\Populated\PopulatedBaseline;
 use Chatom\Tests\Fixtures\Schema\Populated\PopulatedModules;
-use Chatom\Tests\Support\Relocation\RelocationActors;
-use Chatom\Tests\Support\Relocation\RelocationInstallation;
-use Chatom\Tests\Support\Relocation\RelocationJobs;
-use Chatom\Tests\Support\Relocation\WithRelocationRuntime;
+use Chatom\Tests\Support\Extraction\RelocationActors;
+use Chatom\Tests\Support\Extraction\RelocationInstallation;
+use Chatom\Tests\Support\Extraction\RelocationJobs;
+use Chatom\Tests\Support\Extraction\WithRelocationRuntime;
+use Chatom\VoiceMessage\VoiceMessageServiceProvider;
 use Chatom\Webhooks\Contracts\Internal\DnsResolver;
 use Chatom\Webhooks\Contracts\WebhookSecretStore;
 use Chatom\Webhooks\Data\WebhookEndpointId;
@@ -19,6 +24,7 @@ use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Internal\Services\DeliveryGate;
 use Chatom\Webhooks\Internal\Services\WebhookEgress;
 use Chatom\Webhooks\Internal\Services\WebhookSignature;
+use Chatom\Webhooks\WebhooksServiceProvider;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -27,27 +33,29 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 
 /**
- * O3.2 / O3.3 (D29, D13): the module relocation rehearsal. Each case builds the populated installation of the current
- * tree through the real install path and compares it with tests/Fixtures/Relocation, snapshotted once on the tree
- * before the first module moved: rows, DDL, journal, wrapper names, stored file locators and space fingerprints; the
- * queued jobs serialized then still run; the webhook secret still decrypts and signs; an idempotent operation writes
- * the same receipt and replays it without a new row; a new send works in the bigint space crm; and turning the module
- * off and on again over the populated database changes nothing and runs no step twice.
+ * The package extraction rehearsal. Each case builds the populated installation of the current tree through the real
+ * install path and compares it with tests/Fixtures/Relocation, snapshotted once on the tree before the first package
+ * moved: rows, DDL, journal, wrapper names, stored file locators and space fingerprints; the queued jobs serialized
+ * then still run; the webhook secret still decrypts and signs; an idempotent operation writes the same receipt and
+ * replays it without a new row; a new send works in the bigint space crm; and a package whose provider is no longer
+ * registered, then registered again, over the populated database changes nothing and runs no step twice. The snapshot
+ * predates the schema registry: RelocationInstallation::ADDED_AFTER_SNAPSHOT names the only part of the tree left out
+ * of that comparison.
  *
- * A red case here is not fixed by capturing again (one commit, D29): the move is rolled back or the plan is amended.
+ * A red case here is not fixed by capturing again: the move is undone or amended.
  */
 pest()->group('shared-baseline');
 uses(WithRelocationRuntime::class);
 
 const RELOCATION_AT = '2026-10-01 12:00:00';
 
-/** Module id and schema component of each owner; the core adapters are always on and own no tables. */
-const RELOCATION_MODULES = [
-    'attachments' => ['chatom.attachments', 'attachments'],
-    'webhooks' => ['chatom.webhooks', 'webhooks'],
-    'poll' => ['chatom.poll', 'poll'],
-    'voice-message' => ['chatom.voice-message', null],
-    'forum' => ['chatom.forum', 'forum'],
+/** Service provider and schema component of each owner; the core adapters are always on and own no tables. */
+const RELOCATION_PROVIDERS = [
+    'attachments' => [AttachmentsServiceProvider::class, 'attachments'],
+    'webhooks' => [WebhooksServiceProvider::class, 'webhooks'],
+    'poll' => [PollServiceProvider::class, 'poll'],
+    'voice-message' => [VoiceMessageServiceProvider::class, null],
+    'forum' => [ForumServiceProvider::class, 'forum'],
 ];
 
 beforeEach(function (): void {
@@ -104,7 +112,7 @@ function relocationInstallCommands(): array
     expect($code)->toBe(0, $output);
     $status = json_decode($output, true, flags: JSON_THROW_ON_ERROR);
 
-    // The retired steps of the journal stay installed without a step to run (D13); they are not part of the comparison.
+    // The retired steps of the journal stay installed without a step to run; they are not part of the comparison.
     $status = array_values(array_filter($status, static fn (array $row): bool => ! in_array($row['migration'], PopulatedBaseline::RETIRED_JOURNAL, true)));
 
     return [
@@ -114,9 +122,11 @@ function relocationInstallCommands(): array
     ];
 }
 
-/** Compares the installation part by part, so a failure names what changed. */
+/** Compares the installation with the snapshot file part by part, so a failure names what changed. */
 function relocationExpectSnapshot(array $snapshot, array $expected): void
 {
+    $snapshot = RelocationInstallation::withoutAddedAfterSnapshot($snapshot);
+
     foreach (['tables', 'functions', 'journal', 'wrappers', 'locators', 'fingerprints'] as $part) {
         expect($snapshot[$part])->toBe($expected[$part], "populated.json [{$part}] differs");
     }
@@ -213,7 +223,7 @@ it('keeps the populated installation of the module through the relocation', func
     $snapshot = $installation->snapshot();
 
     if (RelocationInstallation::capturing()) {
-        RelocationInstallation::write('populated.json', $engine, $snapshot);
+        RelocationInstallation::write('populated.json', $engine, RelocationInstallation::withoutAddedAfterSnapshot($snapshot));
     }
     relocationExpectSnapshot($snapshot, RelocationInstallation::read('populated.json')[$engine] ?? throw new RuntimeException("populated.json has no [{$engine}] snapshot."));
 
@@ -294,33 +304,41 @@ it('keeps the populated installation of the module through the relocation', func
         ->and($after['crm.messages']['count'])->toBe($before['crm.messages']['count'] + 1)
         ->and(array_filter($changed, static fn (string $key): bool => ! str_starts_with($key, PopulatedBaseline::CRM.'.')))->toBe([]);
 
-    // 7. Off and on again over the populated database (O3.3): nothing is dropped or run twice.
-    if (! array_key_exists($owner, RELOCATION_MODULES)) {
+    // 7. Unregister and register again over the populated database: nothing is dropped or run twice. The application
+    // is built without the owner's provider (package discovery is off), so its definitions are compiled without the
+    // owner's component, as on a host that listed the package in `dont-discover`.
+    if (! array_key_exists($owner, RELOCATION_PROVIDERS)) {
         return;
     }
-    [$module, $component] = RELOCATION_MODULES[$owner];
+    [$provider, $component] = RELOCATION_PROVIDERS[$owner];
     $populated = $installation->snapshot();
 
-    $this->rebootRelocation($installation, [$module]);
+    $this->rebootRelocation($installation, [$provider]);
     relocationClock();
     relocationFakes();
+    expect($this->app->getProviders($provider))->toBe([]);
+
+    if ($component !== null) {
+        expect($this->app->make(CompiledSchema::class)->components)->not->toHaveKey($component);
+    }
     $off = relocationInstallCommands();
     $notApplied = array_filter($off['states'], static fn (string $state): bool => $state !== 'applied');
-    // A module that declares a space of its own (forum): every journal row of that space, whichever component wrote it.
+    // A package that declares a space of its own (forum): every journal row of that space, whichever component wrote it.
     $pattern = $owner === 'forum'
         ? '/^\d{4}_\d{2}_\d{2}_\d{6}_chatom_forum_[a-z0-9_]+$/'
         : '/^\d{4}_\d{2}_\d{2}_\d{6}_chatom_[a-z0-9_]+_'.$component.'_[a-z0-9_]+$/';
     $owned = array_filter(array_keys($off['states']), static fn (string $migration): bool => $component !== null
         && preg_match($pattern, $migration) === 1);
 
-    // Exactly the steps of the module's component (forum: of its space) are unregistered; its rows and ledger stay as they were.
+    // Exactly the steps of the owner's component (forum: of its space) are unregistered, the commands exit 0, and the
+    // rows, the ledger (the registry included) and the files stay as they were.
     expect($off['journal'])->toBe(0)
         ->and($installation->snapshot())->toBe($populated)
         ->and(array_keys($notApplied))->toEqualCanonicalizing(array_values($owned))
         ->and(array_values(array_unique($notApplied)))->toBe($owned === [] ? [] : ['unregistered']);
 
     if ($owner === 'webhooks') {
-        // A job of the inactive module ends without an effect; the delivery stays pending for the retry after re-enable.
+        // A job of the unregistered package ends without an effect; the delivery stays pending for the retry after it is registered again.
         relocationRun(new DeliverWebhook((string) PopulatedModules::DELIVERY, SpaceId::from('default')));
         expect(DB::table('chatom_webhook_deliveries')->where('id', PopulatedModules::DELIVERY)->value('status'))->toBe('pending');
         Http::assertNothingSent();
@@ -329,13 +347,14 @@ it('keeps the populated installation of the module through the relocation', func
     $this->rebootRelocation($installation, null);
     relocationClock();
     relocationFakes();
+    expect($this->app->getProviders($provider))->toHaveCount(1);
     $on = relocationInstallCommands();
 
     expect($on['journal'])->toBe(0)
         ->and(array_filter($on['states'], static fn (string $state): bool => $state !== 'applied'))->toBe([])
         ->and($installation->snapshot())->toBe($populated);
 
-    // The module reads its rows again through its own code.
+    // The package reads its rows again through its own code.
     match ($owner) {
         'attachments' => expect(CrmAttachment::query()->findOrFail(2)->storage_key)->toBe('crm/v.ogg'),
         'webhooks' => expect(app(WebhookSecretStore::class)->current(SpaceId::from(PopulatedBaseline::CRM), WebhookEndpointId::from((string) PopulatedModules::ENDPOINT))->reveal())->toStartWith('whsec_'),

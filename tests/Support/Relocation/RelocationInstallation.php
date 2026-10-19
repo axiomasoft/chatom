@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Tests\Support\Relocation;
+namespace Chatom\Tests\Support\Extraction;
 
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Schema\Internal\Data\CompiledSchema;
@@ -18,16 +18,31 @@ use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /**
- * The populated installation of the module relocation rehearsal (knowledge P3 rehearsal method, D29): PopulatedBaseline
+ * The populated installation of the package extraction rehearsal: PopulatedBaseline
  * and PopulatedModules on a clean database of the current tree, with the runtime spaces the host declares for it
  * (default and crm on bigint ids). snapshot() is what tests/Fixtures/Relocation/populated.json records per engine:
  * snapshotted once before the first module moved, compared on every later tree.
+ *
+ * @phpstan-type Snapshot array{tables: array<string, array{table: string, count: int, rows: string, ddl: string}>, functions: string, journal: list<string>, wrappers: list<string>, locators: array<string, list<array<string, mixed>>>, fingerprints: array<string, list<string>>}
  */
 final class RelocationInstallation
 {
     public const string CONNECTION = PopulatedBaseline::CONNECTION;
 
+    /** The snapshot is still the one of the tree before the first module moved: its directory keeps its name. */
     public const string FIXTURES = __DIR__.'/../../Fixtures/Relocation';
+
+    /**
+     * What the tree gained after the snapshot was taken, by part of snapshot(): the registry component, its table and
+     * the journal row of its step. Only these are left out of the comparison with the snapshot files; every other
+     * table, row, DDL, journal row, wrapper, locator and fingerprint is compared as it was captured.
+     *
+     * @var array{tables: list<string>, journal: list<string>}
+     */
+    public const array ADDED_AFTER_SNAPSHOT = [
+        'tables' => ['default.schema_registry'],
+        'journal' => ['2026_10_20_000001_chatom_default_registry_create_schema_registry'],
+    ];
 
     /** Capture mode: `CHATOM_RELOCATION_CAPTURE=1` writes the snapshot instead of comparing with it (never in CI). */
     public const string CAPTURE_ENV = 'CHATOM_RELOCATION_CAPTURE';
@@ -113,7 +128,7 @@ final class RelocationInstallation
      * Rows, DDL, journal, wrapper names, stored file locators and space fingerprints of the installation: per logical
      * table of each space its row count, a sha256 of its canonical rows and a sha256 of its normalized DDL.
      *
-     * @return array{tables: array<string, array{table: string, count: int, rows: string, ddl: string}>, functions: string, journal: list<string>, wrappers: list<string>, locators: array<string, list<array<string, mixed>>>, fingerprints: array<string, list<string>>}
+     * @return Snapshot
      */
     public function snapshot(): array
     {
@@ -158,6 +173,20 @@ final class RelocationInstallation
             'locators' => $locators,
             'fingerprints' => $fingerprints,
         ];
+    }
+
+    /**
+     * The part of a snapshot that exists in the snapshot files: without what ADDED_AFTER_SNAPSHOT names.
+     *
+     * @param  Snapshot  $snapshot
+     * @return Snapshot
+     */
+    public static function withoutAddedAfterSnapshot(array $snapshot): array
+    {
+        $snapshot['tables'] = array_diff_key($snapshot['tables'], array_flip(self::ADDED_AFTER_SNAPSHOT['tables']));
+        $snapshot['journal'] = array_values(array_diff($snapshot['journal'], self::ADDED_AFTER_SNAPSHOT['journal']));
+
+        return $snapshot;
     }
 
     /**

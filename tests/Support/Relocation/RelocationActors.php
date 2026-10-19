@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Tests\Support\Relocation;
+namespace Chatom\Tests\Support\Extraction;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;

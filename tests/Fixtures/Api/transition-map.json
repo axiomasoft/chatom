@@ -1348,7 +1348,7 @@
             "surface": "cli",
             "row": "removing a module with a non-empty queue: drain it first; a job of an inactive module ends without effect (D13)",
             "phase": "P3",
-            "verify": "scripts/t all tests/Integration/Relocation/ModuleRelocationRehearsalTest.php"
+            "verify": "scripts/t all tests/Integration/Extraction/PackageExtractionRehearsalTest.php"
         },
         {
             "surface": "js",
