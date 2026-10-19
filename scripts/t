@@ -8,7 +8,8 @@
 #               later ones start in a second. Fixed database `chatom_keep_test`: a second --keep run of the same
 #               engine waits for the first (a lock in scripts/test-db.sh).
 #   --stop      remove the kept containers and network, then exit
-#   -j N        worker processes (default: sqlite 8, mysql/pgsql 12; 0 = one process)
+#   -j N        worker processes (default: sqlite 8, mysql/pgsql 12; 0 = one process).
+#               SQLite runs multiple paths in one process because ParaTest accepts only one path.
 #   -p NAME     run the package packages/NAME with its own suite and vendor/ (instead of the repository suite)
 #   --changed   only the zones the changes touch, and the zones that use them (tests/zones.json; scripts/test-changed.php).
 #               Besides the engine it takes: --base=REF (changes since the merge base with REF), --quick (skip the tail
@@ -112,10 +113,16 @@ fi
 run_sqlite() {
     [[ -z "$package" ]] || cd "packages/$package"
     local n="${workers:-8}"
+    local path_count=0 arg
+    for arg in "${pest_args[@]}"; do
+        if [[ "$arg" != -* && -e "$arg" ]]; then
+            path_count=$((path_count + 1))
+        fi
+    done
     local log_dir="${TEST_LOG_DIR:-var/quality/test-db}"
     mkdir -p "$log_dir"
     local args=(php -d memory_limit=1G vendor/bin/pest --colors=never --log-junit "$log_dir/sqlite-junit.xml")
-    if ((n > 1)); then args+=(--parallel --processes="$n" --passthru-php="'-d' 'memory_limit=1G'"); fi
+    if ((n > 1 && path_count <= 1)); then args+=(--parallel --processes="$n" --passthru-php="'-d' 'memory_limit=1G'"); fi
     "${args[@]}" "${pest_args[@]}"
 }
 
