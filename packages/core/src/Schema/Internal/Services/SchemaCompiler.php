@@ -117,12 +117,6 @@ final class SchemaCompiler
                 continue;
             }
 
-            foreach (array_keys($space->tables) as $logical) {
-                if (! isset($tableOwner[$logical])) {
-                    $problems[] = "space [{$space->id}]: table override [{$logical}] names no logical table of a registered component";
-                }
-            }
-
             $schemaSpaces[$space->id] = $space;
             $applicable[$space->id] = [];
 

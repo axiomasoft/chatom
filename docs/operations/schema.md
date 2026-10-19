@@ -32,6 +32,8 @@ Writes the thin migration file of every step of every non-default space (and of 
 
 By default the command prints one summary line, for example `Wrote 14 migration files, 10 already up to date.` Files that need action are listed above it: `Missing` (with `--check`) and `Changed` (a file with that name exists but its content differs; delete it and sync again unless the edit is intentional). Exit code `1` when `--check` finds a missing file or any file conflicts.
 
+Without `--check` it also reconciles the [schema registry](#the-schema-registry): every step of a registered component that is in the migrations journal but has no registry row gets one. Rows that exist are left as they are, so the command is safe to repeat. It never touches the steps of a component whose package is not registered.
+
 ## `chatom:schema:status`
 
 ```
@@ -46,11 +48,14 @@ Lists every expected step with its state:
 | `pending` | File present, not migrated yet. |
 | `missing-file` | Neither file nor journal row — run `chatom:schema:sync`. |
 | `applied-without-file` | Journalled, but the file was deleted. |
-| `orphaned` | A chatom migration no installed component expects any more (only without `--space`). |
+| `unregistered` | The registry has a row for a component that is not in the compiled schema any more: its package was removed, is in `extra.laravel.dont-discover` or in `chatom.plugins.disabled`. Its space may be gone too (the forum space disappears with the forum package). The row shows the space, connection and tables the registry recorded. Tables and rows stay. |
+| `orphaned` | A chatom migration file or journal row that is neither expected by a compiled component nor in the registry (only without `--space`). |
 | `missing-object` | `applied`, but a table the step created is gone. |
 | `unexpected-object` | `pending`, but the table already exists. |
 
-Exit code `1` for any state other than `applied` and `pending`.
+Exit code `1` for any state other than `applied`, `pending` and `unregistered`. A step that a component retired stays in an old journal without a step to run; it is not listed and is not `orphaned`.
+
+`migrate` and `chatom:schema:sync` never run, change or drop anything of an `unregistered` component. Registering the package again makes its steps `applied` again: the journal gets no new row and the registry stays as it was.
 
 ## `chatom:schema:doctor`
 
@@ -70,6 +75,13 @@ Compares the tables, columns, primary keys, indexes, foreign keys, CHECK constra
 
 Exit code `1` on any finding, including unverified ones: `findings=0` means every compared shape was proven. `chatom:doctor` reports the same findings in its `DOC-SCHEMA` slice as `schema.<kind>` (unverified ones as warnings).
 
+The doctor also prints warnings. A warning never changes the exit code; with `--json` it is a row with `"severity": "warning"` and the code in `kind` (findings carry `"severity": "error"`):
+
+| Code | Meaning |
+| --- | --- |
+| `SCHEMA_COMPONENT_UNREGISTERED [<space>] <component>: package not registered; <n> tables kept (<tables>). Reinstall the package, or run chatom:schema:uninstall --space=<space> --component=<component> --force while it is installed.` | The registry has rows for a component that is not in the compiled schema. Its tables are not reported as `unexpected-table`. |
+| `SPACE_TABLE_OVERRIDE_UNKNOWN [<space>] <table>` | A table override of the space (`chatom.spaces.<space>.tables`) names a logical table no compiled component has: the package that owned it is not registered, or the name has a typo. The application still boots. |
+
 ## `chatom:schema:repair`
 
 ```
@@ -77,7 +89,7 @@ chatom:schema:repair --space=<id> --component=<id> --step=<id>
 chatom:schema:repair --space=<id> --accept-definition
 ```
 
-Never creates, alters or drops a database object. The first form writes the journal row of one step, only when every object the step creates exists exactly as recorded and nothing is unverified. The second form rewrites the `space_state` row after you changed the space definition and renamed the objects by hand, only when `chatom:schema:doctor` finds nothing for that space. Otherwise it exits `1` with `repair_refused` and the differences, and writes nothing. Steps that create no table are not repairable.
+Never creates, alters or drops a database object. The first form writes the journal row (and the registry row) of one step, only when every object the step creates exists exactly as recorded and nothing is unverified. The second form rewrites the `space_state` row after you changed the space definition and renamed the objects by hand, only when `chatom:schema:doctor` finds nothing for that space. Otherwise it exits `1` with `repair_refused` and the differences, and writes nothing. Steps that create no table are not repairable.
 
 ## `chatom:schema:uninstall`
 
@@ -85,7 +97,23 @@ Never creates, alters or drops a database object. The first form writes the jour
 chatom:schema:uninstall --space=<id> --component=<id> [--force]
 ```
 
-Destroys data. Runs the `down()` of the component's applied steps in reverse order and removes their journal rows. Refused while an applied component depends on it. In production and non-interactive runs it requires `--force`; interactively it asks for confirmation. PostgreSQL runs each `down()` in a transaction; on MySQL and SQLite a failure leaves the objects dropped so far.
+Destroys data. Runs the `down()` of the component's applied steps in reverse order and removes their journal and registry rows. The component must be compiled (the command needs its step classes), so remove the data of a package while it is still installed. In production and non-interactive runs it requires `--force`; interactively it asks for confirmation. PostgreSQL runs each `down()` in a transaction; on MySQL and SQLite a failure leaves the objects dropped so far.
+
+Refused with exit code `1` and no change while another component of the same space depends on it, whether that component is registered or not: the registry lists the dependents of every installed step.
+
+```
+SCHEMA_UNINSTALL_DEPENDENT [<space>] <component> is required by <dependent>
+```
+
+Uninstall the dependent first.
+
+## The schema registry
+
+The `registry` component (default space only) owns the `schema_registry` table, one row per applied step: the original space id, the connection of the space, the component and step ids, the component's dependencies and tables, and when the step was applied (see [Data model](/reference/data-model)). The generated migration writes the row after the step runs and deletes it when the step is rolled back, `chatom:schema:repair` writes the row of a step it records, and `chatom:schema:uninstall` deletes the rows of the steps it drops.
+
+The registry is how the commands know a component whose package is gone. A migration name is never taken apart for that: space ids and component ids both contain `_`, so `sales_eu` + `comments` and `sales` + `eu_comments` would read the same.
+
+Before you remove a package, run `chatom:schema:sync` and `migrate` on the current version so that every applied step has its row, and wait until the queue of the package is empty (a job of a removed package is not deserialized).
 
 ## What a migration refuses
 

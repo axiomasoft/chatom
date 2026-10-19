@@ -18,6 +18,15 @@ use Chatom\Schema\Internal\Data\SchemaFinding;
  */
 final readonly class SchemaDoctor
 {
+    /** A registry row whose component is not in the compiled graph (warning). */
+    public const string COMPONENT_UNREGISTERED = 'SCHEMA_COMPONENT_UNREGISTERED';
+
+    /** Uninstall refused: another component of the space requires this one. */
+    public const string UNINSTALL_DEPENDENT = 'SCHEMA_UNINSTALL_DEPENDENT';
+
+    /** A table override of a space names no table of a compiled component (warning). */
+    public const string TABLE_OVERRIDE_UNKNOWN = 'SPACE_TABLE_OVERRIDE_UNKNOWN';
+
     public function __construct(
         private CompiledSchema $schema,
         private SchemaStepRunner $runner,
@@ -49,13 +58,53 @@ final readonly class SchemaDoctor
 
         $compared = $this->comparator->compare($expected, $actual, $connection->getDriverName(), $this->candidates($space, $all));
 
-        // An inactive module keeps its tables: with installed steps no enabled component owns, a table nobody expects is
-        // not a finding (chatom:schema:status reports the steps as installed-inactive).
-        if (in_array($space->id, (new SchemaStatus)->inactiveSpaces($this->schema, $journal), true)) {
-            $compared = array_values(array_filter($compared, static fn (SchemaFinding $finding): bool => $finding->kind !== 'unexpected-table'));
-        }
+        // An unregistered component keeps its tables: a table the registry lists for it is not a finding (the doctor
+        // warns about the component instead).
+        $kept = array_flip($this->keptTables());
+        $compared = array_values(array_filter($compared, static fn (SchemaFinding $finding): bool => $finding->kind !== 'unexpected-table' || ! isset($kept[$finding->table])));
 
         return [...$findings, ...$compared];
+    }
+
+    /**
+     * Lifecycle notes that do not make the schema wrong: components whose package is not registered any more and
+     * table overrides that name no table of a compiled component.
+     *
+     * @return list<array{code: string, space: string, line: string}>
+     */
+    public function warnings(?string $spaceId = null): array
+    {
+        $warnings = [];
+        $components = [];
+
+        foreach (SchemaStatus::unregistered($this->schema, $this->runner->registryRows()) as $row) {
+            $components[$row['space']][$row['component']] = array_values(array_unique([...$components[$row['space']][$row['component']] ?? [], ...$row['tables']]));
+        }
+
+        foreach ($components as $space => $byComponent) {
+            foreach ($byComponent as $component => $tables) {
+                if ($spaceId === null || $spaceId === $space) {
+                    $warnings[] = ['code' => self::COMPONENT_UNREGISTERED, 'space' => $space, 'line' => sprintf(
+                        '%s [%s] %s: package not registered; %d tables kept (%s). Reinstall the package, or run chatom:schema:uninstall --space=%s --component=%s --force while it is installed.',
+                        self::COMPONENT_UNREGISTERED, $space, $component, count($tables), implode(', ', $tables), $space, $component,
+                    )];
+                }
+            }
+        }
+
+        $known = array_merge(...array_map(static fn (array $component): array => $component['tables'], array_values($this->schema->components)));
+
+        foreach ($this->schema->spaces as $space) {
+            if ($spaceId !== null && $spaceId !== $space->id) {
+                continue;
+            }
+
+            foreach (array_diff(array_keys($space->tables), $known) as $logical) {
+                $warnings[] = ['code' => self::TABLE_OVERRIDE_UNKNOWN, 'space' => $space->id, 'line' => sprintf('%s [%s] %s', self::TABLE_OVERRIDE_UNKNOWN, $space->id, $logical)];
+            }
+        }
+
+        return $warnings;
     }
 
     /**
@@ -122,7 +171,8 @@ final readonly class SchemaDoctor
     }
 
     /**
-     * Applied steps of one component in reverse order, refusing while an applied component depends on it.
+     * Applied steps of one component in reverse order, refusing while another component of the space depends on it —
+     * one the registry lists (registered or not) or an applied compiled one.
      *
      * @param  list<string>  $journal
      * @return list<PlannedStep>
@@ -130,17 +180,25 @@ final readonly class SchemaDoctor
     public function uninstallPlan(string $spaceId, string $component, array $journal): array
     {
         $space = $this->space($spaceId);
+        $dependents = [];
+
+        foreach ($this->runner->registryRows($spaceId) as $row) {
+            if ($row['component'] !== $component && in_array($component, $row['depends_on'], true)) {
+                $dependents[$row['component']] = true;
+            }
+        }
 
         foreach ($this->schema->components as $id => $definition) {
-            if (! in_array($component, $definition['depends_on'], true)) {
-                continue;
+            if (in_array($component, $definition['depends_on'], true) && array_any($this->applied($spaceId, $journal), static fn (PlannedStep $step): bool => $step->component === $id)) {
+                $dependents[$id] = true;
             }
+        }
 
-            foreach ($this->applied($spaceId, $journal) as $step) {
-                if ($step->component === $id) {
-                    throw SchemaStateException::repairRefused("Component [{$id}] is applied in space [{$spaceId}] and depends on [{$component}]; uninstall it first.");
-                }
-            }
+        if ($dependents !== []) {
+            $names = array_keys($dependents);
+            sort($names);
+
+            throw SchemaStateException::repairRefused(sprintf('%s [%s] %s is required by %s', self::UNINSTALL_DEPENDENT, $spaceId, $component, implode(', ', $names)));
         }
 
         $steps = array_values(array_filter($this->applied($spaceId, $journal), static fn (PlannedStep $step): bool => $step->component === $component));
@@ -177,6 +235,15 @@ final readonly class SchemaDoctor
         }
 
         return $steps;
+    }
+
+    /** @return list<string> database tables of every unregistered component, in any space */
+    private function keptTables(): array
+    {
+        return array_values(array_unique(array_merge([], ...array_map(
+            static fn (array $row): array => $row['tables'],
+            SchemaStatus::unregistered($this->schema, $this->runner->registryRows()),
+        ))));
     }
 
     /**

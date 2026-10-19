@@ -17,7 +17,7 @@ use Illuminate\Foundation\Application;
 /**
  * Fixture applications use only spaces that own a prefix; the delivered forum space still relies on explicit
  * table names until the atomic B07-C baseline converts it. The companion components are replaced by the fixture
- * classes (registered through fixture plugins); the core and audit components are part of every graph.
+ * classes (registered through fixture plugins); the core, audit and registry components are part of every graph.
  *
  * @param  list<class-string>  $classes
  */
@@ -34,10 +34,10 @@ function schemaFixtureLoader(array $classes = [FixtureComponent::class]): Defini
     return new DefinitionsLoader(app());
 }
 
-/** @return list<string> component ids besides the built-in core and audit components and the schema components of the installed plugins */
+/** @return list<string> component ids besides the built-in core, audit and registry components and the schema components of the installed plugins */
 function fixtureComponentIds(RuntimeDefinitions $definitions): array
 {
-    return array_values(array_diff(array_keys($definitions->compiledSchema->components), ['core', 'audit', 'attachments', 'forum', 'poll', 'webhooks']));
+    return array_values(array_diff(array_keys($definitions->compiledSchema->components), ['core', 'audit', 'registry', 'attachments', 'forum', 'poll', 'webhooks']));
 }
 
 function cachedFingerprint(DefinitionsLoader $loader): string

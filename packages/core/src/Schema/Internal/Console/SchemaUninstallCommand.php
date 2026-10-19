@@ -12,8 +12,8 @@ use Illuminate\Console\Command;
 
 /**
  * Drops one component's tables in one space by running its steps' down() in reverse and removing their journal rows.
- * Destroys data: refused in production without --force, asks for confirmation interactively, refused while a
- * dependent component is applied.
+ * Destroys data: refused in production without --force, asks for confirmation interactively, refused while another
+ * component of the space that depends on it is applied or listed in the schema registry.
  */
 final class SchemaUninstallCommand extends Command
 {
@@ -55,6 +55,7 @@ final class SchemaUninstallCommand extends Command
         foreach ($steps as $step) {
             $runner->downAtomically($step->space, $step->component, $step->step);
             $journal->forget($step->migration);
+            $runner->forgetInRegistry($step->migration);
             $this->components->twoColumnDetail('rolled back', $step->migration);
         }
 

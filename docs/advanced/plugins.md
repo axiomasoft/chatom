@@ -634,7 +634,7 @@ The provider of an unlisted module registers and boots nothing: no config root, 
 migration path or publish. Its tables and rows stay. Run `config:cache` and `route:cache` again after a change: a cached
 route file keeps the old set until it is rebuilt. An id that no installed module offers fails the compile with
 `MODULE_UNKNOWN`; an id that is also in `chatom.plugins.disabled` fails with `MODULE_DISABLED_CONFLICT`.
-`chatom:schema:status` shows the steps of an installed module that is not enabled as `installed-inactive`; enabling it
+`chatom:schema:status` shows the steps of an installed module that is not enabled as `unregistered`; enabling it
 again finds the tables and repeats no step. A module provider written by a third party follows the same rules:
 
 ```php

@@ -36,6 +36,7 @@ use Chatom\Retention\Contracts\RetentionPruner;
 use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Schema\Internal\Components\AuditSchemaComponent;
 use Chatom\Schema\Internal\Components\CoreSchemaComponent;
+use Chatom\Schema\Internal\Components\RegistrySchemaComponent;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Storage\Contracts\MediaProbe;
 use Chatom\Storage\Contracts\MessageFileSource;
@@ -62,7 +63,7 @@ use ReflectionEnum;
 final class PluginGraphCompiler
 {
     /** Core contributions compiled into every graph; not a plugin. @var list<class-string<SchemaComponent>> */
-    public const array CORE_SCHEMA_COMPONENTS = [CoreSchemaComponent::class, AuditSchemaComponent::class];
+    public const array CORE_SCHEMA_COMPONENTS = [CoreSchemaComponent::class, AuditSchemaComponent::class, RegistrySchemaComponent::class];
 
     /** `vendor.kind`, the slug of a document node. */
     private const string NODE_SLUG = '/^[a-z0-9]+(?:-[a-z0-9]+)*\.[a-z0-9]+(?:-[a-z0-9]+)*$/';

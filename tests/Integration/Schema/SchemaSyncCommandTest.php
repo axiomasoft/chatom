@@ -109,7 +109,7 @@ it('makes a newly created migration directory visible to migrate in the same pro
     $compiled = SchemaDdl::compile([
         ...array_values($baseline->spaces),
         new SchemaSpace('sales', false, 'testing', '', IdStrategy::Ulid, 'sales'),
-    ]);
+    ], withRegistry: true);
     $this->app->instance(CompiledSchema::class, $compiled);
     $this->app->instance(SchemaPaths::class, new SchemaPaths($directory));
     expect($this->app['migrator']->paths())->not->toContain($directory);

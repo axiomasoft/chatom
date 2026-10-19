@@ -7,13 +7,17 @@ namespace Chatom\Schema\Internal\Services;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 
 /**
- * Journal/file state of every expected migration plus the orphans. Pure: the caller passes the journal (migrations
- * table) and the migration files the migrator sees. Table presence (missing-object/unexpected-object) is added by the
- * command from hasTable() on the space connection.
+ * Journal/file state of every expected migration plus the registered-but-gone and the orphans. Pure: the caller passes
+ * the journal (migrations table), the migration files the migrator sees and the schema registry rows. Table presence
+ * (missing-object/unexpected-object) is added by the command from hasTable() on the space connection.
  *
  * States: applied · pending (file, no journal) · missing-file (neither; run chatom:schema:sync) ·
- * applied-without-file (journal, file deleted) · installed-inactive (journal, no compiled owner: the module is not
- * in chatom.modules, its tables and rows stay) · orphaned (a chatom migration file that is no longer expected).
+ * applied-without-file (journal, file deleted) · unregistered (a registry row whose component is not in the compiled
+ * graph: the package is not registered, its tables and rows stay) · orphaned (a chatom migration file or journal row
+ * that is neither expected nor in the registry). A step a compiled component retired stays in old journals without a
+ * step to run: it is neither orphaned nor listed.
+ *
+ * @phpstan-import-type RegistryRow from SchemaStepRunner
  */
 final class SchemaStatus
 {
@@ -22,10 +26,10 @@ final class SchemaStatus
     /**
      * @param  list<string>  $journal  migration names in the migrations table
      * @param  array<string, string>  $files  migration name => path
-     * @param  list<string>  $offeredSpaces  spaces of inactive modules (Plugins::offeredSpaces): their journal rows are installed-inactive
-     * @return list<array{space: string, component: string, step: string, migration: string, state: string}>
+     * @param  list<RegistryRow>  $registry  rows of the schema registry
+     * @return list<array{space: string, component: string, step: string, migration: string, state: string, connection?: string, tables?: list<string>}>
      */
-    public function rows(CompiledSchema $schema, array $journal, array $files, ?string $space = null, array $offeredSpaces = []): array
+    public function rows(CompiledSchema $schema, array $journal, array $files, ?string $space = null, array $registry = []): array
     {
         $ran = array_flip($journal);
         $rows = [];
@@ -42,18 +46,27 @@ final class SchemaStatus
             $rows[] = ['space' => $step->space, 'component' => $step->component, 'step' => $step->step, 'migration' => $step->migration, 'state' => $state];
         }
 
+        foreach (self::unregistered($schema, $registry) as $entry) {
+            if ($space !== null && $entry['space'] !== $space) {
+                continue;
+            }
+
+            $expected[$entry['migration']] = true;
+            $rows[] = [
+                'space' => $entry['space'], 'component' => $entry['component'], 'step' => $entry['step'], 'migration' => $entry['migration'],
+                'state' => 'unregistered', 'connection' => $entry['connection'], 'tables' => $entry['tables'],
+            ];
+        }
+
         if ($space === null) {
+            $retired = self::retired($schema);
             $names = array_unique([...$journal, ...array_keys($files)]);
             sort($names);
 
             foreach ($names as $name) {
-                if (preg_match(self::CHATOM_MIGRATION, $name) !== 1 || isset($expected[$name])) {
-                    continue;
+                if (preg_match(self::CHATOM_MIGRATION, $name) === 1 && ! isset($expected[$name]) && ! isset($retired[$name])) {
+                    $rows[] = ['space' => '?', 'component' => '?', 'step' => '?', 'migration' => $name, 'state' => 'orphaned'];
                 }
-                $owner = isset($ran[$name]) ? self::spaceOf($schema, $name, $offeredSpaces) : null;
-                $rows[] = $owner === null
-                    ? ['space' => '?', 'component' => '?', 'step' => '?', 'migration' => $name, 'state' => 'orphaned']
-                    : ['space' => $owner, 'component' => '?', 'step' => '?', 'migration' => $name, 'state' => 'installed-inactive'];
             }
         }
 
@@ -61,46 +74,29 @@ final class SchemaStatus
     }
 
     /**
-     * Space ids that have installed steps no compiled component owns: an inactive module keeps its journal rows.
+     * Registry rows whose (space, component) is not in the compiled graph: the package is not registered any more.
      *
-     * @param  list<string>  $journal
-     * @return list<string>
+     * @param  list<RegistryRow>  $rows
+     * @return list<RegistryRow>
      */
-    public function inactiveSpaces(CompiledSchema $schema, array $journal): array
+    public static function unregistered(CompiledSchema $schema, array $rows): array
     {
-        $expected = [];
-
-        foreach ($schema->plan() as $step) {
-            $expected[$step->migration] = true;
-        }
-        $spaces = [];
-
-        foreach ($journal as $name) {
-            if (preg_match(self::CHATOM_MIGRATION, $name) === 1 && ! isset($expected[$name]) && ($owner = self::spaceOf($schema, $name)) !== null) {
-                $spaces[$owner] = true;
-            }
-        }
-
-        return array_keys($spaces);
+        return array_values(array_filter($rows, static fn (array $row): bool => ! $schema->applies($row['space'], $row['component'])));
     }
 
-    /**
-     * The compiled or offered space whose slug starts the name after `chatom_` (the longest slug wins), or null.
-     *
-     * @param  list<string>  $offeredSpaces
-     */
-    private static function spaceOf(CompiledSchema $schema, string $migration, array $offeredSpaces = []): ?string
+    /** @return array<string, true> migration names of the retired steps of the components that apply to each space */
+    private static function retired(CompiledSchema $schema): array
     {
-        $best = null;
+        $retired = [];
 
-        foreach ([...array_keys($schema->spaces), ...$offeredSpaces] as $id) {
-            $slug = SchemaNames::spaceSlug($id);
-
-            if (preg_match('/^\d{4}_\d{2}_\d{2}_\d{6}_chatom_'.preg_quote($slug, '/').'_/', $migration) === 1 && ($best === null || strlen($slug) > strlen(SchemaNames::spaceSlug($best)))) {
-                $best = $id;
+        foreach ($schema->applicable as $spaceId => $componentIds) {
+            foreach ($componentIds as $componentId) {
+                foreach (array_keys($schema->components[$componentId]['retired'] ?? []) as $stepId) {
+                    $retired[SchemaNames::migration(SchemaNames::spaceSlug($spaceId), $componentId, $stepId)] = true;
+                }
             }
         }
 
-        return $best;
+        return $retired;
     }
 }

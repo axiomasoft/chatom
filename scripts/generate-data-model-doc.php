@@ -15,6 +15,7 @@ use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Schema\Internal\Components\AuditSchemaComponent;
 use Chatom\Schema\Internal\Components\CoreSchemaComponent;
+use Chatom\Schema\Internal\Components\RegistrySchemaComponent;
 use Chatom\Schema\Internal\Services\ConnectionIdentity;
 use Chatom\Schema\Internal\Services\RecordingSchemaWriter;
 use Chatom\Schema\Internal\Services\SchemaCompiler;
@@ -33,7 +34,7 @@ $begin = '<!-- generated:data-model -->';
 $end = '<!-- /generated:data-model -->';
 
 // The documented components are every schema component the ownership catalogue assigns to an owner.
-$documented = ['core', 'audit', 'attachments', 'webhooks', 'poll', 'forum'];
+$documented = ['core', 'audit', 'registry', 'attachments', 'webhooks', 'poll', 'forum'];
 $catalogued = array_merge(...array_map(
     static fn (array $categories): array => $categories['schema-components'], array_values(OwnersCatalogue::fromRoot($root)->declarations()),
 ));
@@ -47,7 +48,7 @@ if ($documented !== $catalogued) {
 
 $connection = new SQLiteConnection(new PDO('sqlite::memory:'), ':memory:', '', ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']);
 $compiled = (new SchemaCompiler)->compile(
-    [new CoreSchemaComponent, new AuditSchemaComponent, new AttachmentsSchemaComponent, new WebhooksSchemaComponent, new PollSchemaComponent, new ForumSchemaComponent('forum')],
+    [new CoreSchemaComponent, new AuditSchemaComponent, new RegistrySchemaComponent, new AttachmentsSchemaComponent, new WebhooksSchemaComponent, new PollSchemaComponent, new ForumSchemaComponent('forum')],
     [new SchemaSpace('default', true, 'doc', '', IdStrategy::Uuid7, 'chatom'), new SchemaSpace('forum', false, 'doc', '', IdStrategy::Uuid7, 'chatom_forum')],
     ['doc' => ConnectionIdentity::of('doc', ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => ''])],
 );

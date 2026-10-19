@@ -65,6 +65,16 @@ it('plans only the components that apply to a space', function (): void {
         ->and($compiled->plan('forum')[1]->migration)->toBe('2026_10_01_000401_chatom_forum_forum_create_topics');
 });
 
+it('compiles a table override that names no logical table of a compiled component and keeps it on the space', function (): void {
+    $compiled = (new SchemaCompiler)->compile(
+        [schemaComponent('core', ['channels'], ['2026_10_01_000001_create_channels' => FixtureStep::class])],
+        [defaultSpace('chatom', ['forum_topics' => 'legacy_topics'])],
+        ['app' => 'sqlite::memory:@app'],
+    );
+
+    expect($compiled->space('default')?->tables)->toBe(['forum_topics' => 'legacy_topics']);
+});
+
 it('keeps the space fingerprint independent of the connection but not of the id strategy', function (): void {
     $crm = new SchemaSpace('crm', false, 'app', '', IdStrategy::Bigint, 'crm_chat', ['attachments' => 'crm_files']);
     $moved = new SchemaSpace('crm', false, 'eu', 'x_', IdStrategy::Bigint, 'crm_chat', ['attachments' => 'crm_files']);
@@ -111,7 +121,7 @@ it('reports every problem at once', function (): void {
         ->toContain('component [ghost] depends on unknown component [missing]')
         ->toContain('components depend on each other in a cycle: [a, b]')
         ->toContain('logical table [channels] is declared by [core] and [dup]')
-        ->toContain('space [default]: table override [nope] names no logical table of a registered component')
+        ->not->toContain('space [default]: table override [nope] names no logical table of a registered component')
         ->toContain('space [far]: connection [nowhere] is not configured')
         ->toContain('space [main]: only the space with id [default] is the default space')
         ->toContain('space [mssql]: connection [ms] uses an unsupported driver (pgsql, mysql, sqlite)')

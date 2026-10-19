@@ -9,7 +9,7 @@
 #               engine waits for the first (a lock in scripts/test-db.sh).
 #   --stop      remove the kept containers and network, then exit
 #   -j N        worker processes (default: sqlite 8, mysql/pgsql 12; 0 = one process).
-#               SQLite runs multiple paths in one process because ParaTest accepts only one path.
+#               Several paths run in one process because ParaTest accepts only one path.
 #   -p NAME     run the package packages/NAME with its own suite and vendor/ (instead of the repository suite)
 #   --changed   only the zones the changes touch, and the zones that use them (tests/zones.json; scripts/test-changed.php).
 #               Besides the engine it takes: --base=REF (changes since the merge base with REF), --quick (skip the tail
@@ -110,15 +110,22 @@ if [[ -n "$package" ]]; then
     export TEST_DB_DIR="packages/$package"
 fi
 
+# Number of Pest arguments that are existing paths under the directory $1.
+count_test_paths() {
+    local count=0 arg
+    for arg in "${pest_args[@]}"; do
+        if [[ "$arg" != -* && -e "$1/$arg" ]]; then
+            count=$((count + 1))
+        fi
+    done
+    printf '%s' "$count"
+}
+
 run_sqlite() {
     [[ -z "$package" ]] || cd "packages/$package"
     local n="${workers:-8}"
-    local path_count=0 arg
-    for arg in "${pest_args[@]}"; do
-        if [[ "$arg" != -* && -e "$arg" ]]; then
-            path_count=$((path_count + 1))
-        fi
-    done
+    local path_count
+    path_count="$(count_test_paths .)"
     local log_dir="${TEST_LOG_DIR:-var/quality/test-db}"
     mkdir -p "$log_dir"
     local args=(php -d memory_limit=1G vendor/bin/pest --colors=never --log-junit "$log_dir/sqlite-junit.xml")
@@ -128,6 +135,7 @@ run_sqlite() {
 
 run_db() {
     local db="$1" n="${2:-${workers:-12}}"
+    if (($(count_test_paths "${TEST_DB_DIR:-.}") > 1)); then n=1; fi
     export DB_KEEP="$keep" DB_PARALLEL="$n" TEST_LOG_DIR="${TEST_LOG_DIR:-var/quality/test-db}"
     if docker info >/dev/null 2>&1; then
         bash scripts/test-db.sh "$db" "${pest_args[@]}"

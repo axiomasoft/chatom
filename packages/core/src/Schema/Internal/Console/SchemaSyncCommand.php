@@ -8,6 +8,7 @@ use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Data\SchemaPaths;
 use Chatom\Schema\Internal\Enums\MigrationFileStatus;
 use Chatom\Schema\Internal\Services\SchemaMigrationFiles;
+use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Illuminate\Console\Command;
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Support\Str;
@@ -15,7 +16,8 @@ use Illuminate\Support\Str;
 /**
  * Writes missing thin migrations of every space, including external default-space components (never overwrites).
  * Prints a summary by default; conflicts and, with --check, missing files are listed because they need action.
- * Written files are listed only with -v. --json prints the full per-file report.
+ * Written files are listed only with -v. --json prints the full per-file report. Unless --check, it also adds the schema
+ * registry rows of steps that are in the migrations journal but were applied before the registry existed.
  */
 final class SchemaSyncCommand extends Command
 {
@@ -26,7 +28,7 @@ final class SchemaSyncCommand extends Command
 
     protected $description = 'Write the chatom migration files of every space into the application';
 
-    public function handle(CompiledSchema $schema, SchemaMigrationFiles $files, MigrationJournal $journal, SchemaPaths $paths, Migrator $migrator): int
+    public function handle(CompiledSchema $schema, SchemaMigrationFiles $files, MigrationJournal $journal, SchemaPaths $paths, Migrator $migrator, SchemaStepRunner $runner): int
     {
         $space = $this->option('space');
         $check = $this->option('check');
@@ -40,6 +42,10 @@ final class SchemaSyncCommand extends Command
 
         if (! $check && is_dir($paths->spaceMigrations)) {
             $migrator->path($paths->spaceMigrations);
+        }
+
+        if (! $check) {
+            $runner->reconcileRegistry($journal->ran(), is_string($space) ? $space : null);
         }
 
         $failed = $byStatus[MigrationFileStatus::Conflict->value] !== [] || $byStatus[MigrationFileStatus::WouldWrite->value] !== [];

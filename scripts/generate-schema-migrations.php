@@ -17,6 +17,7 @@ use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Schema\Internal\Components\AuditSchemaComponent;
 use Chatom\Schema\Internal\Components\CoreSchemaComponent;
+use Chatom\Schema\Internal\Components\RegistrySchemaComponent;
 use Chatom\Schema\Internal\Data\PlannedStep;
 use Chatom\Schema\Internal\Services\SchemaMigrationFiles;
 use Chatom\Schema\Internal\Services\SchemaNames;
@@ -30,7 +31,7 @@ $check = in_array('--check', $argv, true);
 
 /** Package => components it registers (append when a package adds a component). */
 $packages = [
-    'core' => [CoreSchemaComponent::class, AuditSchemaComponent::class],
+    'core' => [CoreSchemaComponent::class, AuditSchemaComponent::class, RegistrySchemaComponent::class],
     'attachments' => [AttachmentsSchemaComponent::class],
     'webhooks' => [WebhooksSchemaComponent::class],
     'poll' => [PollSchemaComponent::class],

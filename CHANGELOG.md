@@ -8,6 +8,26 @@ package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versi
 
 ## [Unreleased]
 
+### Added
+
+- **core:** The schema registry. The new `registry` component (default space, step `2026_10_20_000001_create_schema_registry`)
+  owns the `schema_registry` table, one row per applied schema step with the space id, connection, component, step,
+  `depends_on` and `tables`. The generated migrations write and delete the rows, `chatom:schema:sync` adds the rows of steps
+  applied before the registry existed, and `chatom:schema:uninstall` and `chatom:schema:repair` keep it in step.
+- **core:** `chatom:schema:status` reports the steps of a component whose package is not registered as `unregistered`
+  (exit 0), taking space, connection and tables from the registry. `chatom:schema:doctor` warns with
+  `SCHEMA_COMPONENT_UNREGISTERED` and no longer reports the kept tables as `unexpected-table`; its `--json` rows gain a
+  `severity` (`error` or `warning`) and warnings never change the exit code.
+- **core:** `chatom:schema:uninstall` refuses with `SCHEMA_UNINSTALL_DEPENDENT` while another component of the space
+  that depends on the target is in the registry, registered or not.
+
+### Changed
+
+- **core:** The state `installed-inactive` of `chatom:schema:status` is replaced by `unregistered`; it no longer reads the
+  `chatom.modules.offered-spaces` container key. Run `chatom:schema:sync` and `migrate` before removing a package.
+- **core:** A table override (`chatom.spaces.<space>.tables`) for a logical table no compiled component has no longer
+  fails the schema compile; `chatom:schema:doctor` warns with `SPACE_TABLE_OVERRIDE_UNKNOWN` instead.
+
 ## [1.0.0] - 2026-10-16
 
 The first public release. The `1.0.0-rc.1` build was never tagged and is not covered by the compatibility promise, which

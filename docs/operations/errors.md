@@ -100,6 +100,16 @@ Docs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#i
 
 `php artisan chatom:schema:doctor` compares the compiled schema with the database; see [Schema commands](/operations/schema).
 
+### Schema lifecycle codes
+
+The schema commands print these codes in front of a message. They are not compile errors and not response codes.
+
+| Code | Where | Meaning | Fix |
+| --- | --- | --- | --- |
+| `SCHEMA_COMPONENT_UNREGISTERED` | `chatom:schema:doctor` (warning) | The schema registry has steps of a component that is not in the compiled schema | Reinstall the package, or run `chatom:schema:uninstall --space=<space> --component=<component> --force` while it is installed |
+| `SCHEMA_UNINSTALL_DEPENDENT` | `chatom:schema:uninstall` (exit 1) | Another component of the space, registered or not, depends on the one you are removing | Uninstall the dependent first |
+| `SPACE_TABLE_OVERRIDE_UNKNOWN` | `chatom:schema:doctor` (warning) | A table override of a space names no logical table of a compiled component | Remove the override, or fix the table name |
+
 ## Invalid pipeline
 
 The stage graph cannot be compiled: a malformed or duplicate operation or stage id, a stage that names an unknown operation or capability, a stage placed in a phase that only core may write to, or a plugin operation without its own `authorize` stage.

@@ -97,7 +97,8 @@
                 "2026_10_01_000201_chatom_default_webhooks_create_webhook_endpoints": "webhooks/2026_10_01_000201_create_webhook_endpoints",
                 "2026_10_01_000202_chatom_default_webhooks_create_webhook_deliveries": "webhooks/2026_10_01_000202_create_webhook_deliveries",
                 "2026_10_01_000301_chatom_default_poll_create_polls": "poll/2026_10_01_000301_create_polls",
-                "2026_10_01_000302_chatom_default_poll_create_poll_votes": "poll/2026_10_01_000302_create_poll_votes"
+                "2026_10_01_000302_chatom_default_poll_create_poll_votes": "poll/2026_10_01_000302_create_poll_votes",
+                "2026_10_20_000001_chatom_default_registry_create_schema_registry": "registry/2026_10_20_000001_create_schema_registry"
             },
             "unfrozen": {}
         },
@@ -159,6 +160,12 @@
                     "retired": [
                         "2026_10_01_000301_create_poll_extensions"
                     ]
+                },
+                "registry": {
+                    "steps": [
+                        "2026_10_20_000001_create_schema_registry"
+                    ],
+                    "retired": []
                 },
                 "webhooks": {
                     "steps": [

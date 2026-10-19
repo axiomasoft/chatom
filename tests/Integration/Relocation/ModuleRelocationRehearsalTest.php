@@ -313,11 +313,11 @@ it('keeps the populated installation of the module through the relocation', func
     $owned = array_filter(array_keys($off['states']), static fn (string $migration): bool => $component !== null
         && preg_match($pattern, $migration) === 1);
 
-    // Exactly the steps of the module's component (forum: of its space) are installed-inactive; its rows and ledger stay as they were.
+    // Exactly the steps of the module's component (forum: of its space) are unregistered; its rows and ledger stay as they were.
     expect($off['journal'])->toBe(0)
         ->and($installation->snapshot())->toBe($populated)
         ->and(array_keys($notApplied))->toEqualCanonicalizing(array_values($owned))
-        ->and(array_values(array_unique($notApplied)))->toBe($owned === [] ? [] : ['installed-inactive']);
+        ->and(array_values(array_unique($notApplied)))->toBe($owned === [] ? [] : ['unregistered']);
 
     if ($owner === 'webhooks') {
         // A job of the inactive module ends without an effect; the delivery stays pending for the retry after re-enable.

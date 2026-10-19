@@ -14,6 +14,8 @@ How the steps reach your database is described in [Schema lifecycle](/advanced/s
 
 A table is named `<table prefix>_<table>`. The default space uses `chatom`, the forum space `chatom_forum`; every other space declares its own prefix, and an optional connection prefix is added in front by Laravel. Two spaces never share a table: isolation is the physical table, never a discriminator column. Each space also owns one `space_state` table that records the id strategy, prefix and table map the space was installed with (see `space-drift` in [Commands](/operations/schema)).
 
+The default space alone also owns `schema_registry`, the table of the `registry` component. It has one row per applied step, written by the generated migration after the step runs and deleted when the step is rolled back: the original space id, the connection of the space, the component and step ids, the component's `depends_on` and the physical `tables` it created in that space, and `applied_at`. A migration name is never taken apart to find these facts (space ids and component ids both contain `_`), and the registry still describes a component after its package is gone, which is how `chatom:schema:status` reports it as `unregistered`. `chatom:schema:sync` adds the rows of steps that were applied before the registry existed. See [Commands](/operations/schema).
+
 ## Keys
 
 The primary key of a space follows its id strategy: `uuid7` (a `uuid` column), `ulid` (`char(26)`) or `bigint` (an auto-increment `bigint`). Columns that point at a row of the same space use the same type.
@@ -34,6 +36,7 @@ JSON columns hold opaque application data that is read as a whole. They are neve
 | `outbox.payload`, `webhook_deliveries.payload` | event body |
 | `webhook_endpoints.events`, `data_allowlist`, `scope_allowlist` | filtered in PHP after the endpoints of a space are loaded, not in SQL |
 | `space_state.table_map` | drift diagnostics |
+| `schema_registry.depends_on`, `schema_registry.tables` | lifecycle metadata of a component, read as a whole |
 | `audit_records.target` | audit record body |
 | `categories.config`, `topics.seo_meta` | forum settings and SEO data read as a whole |
 
@@ -470,6 +473,25 @@ Primary key: `id`.
 | Foreign key | Columns | References | On delete |
 | --- | --- | --- | --- |
 | `chatom_poll_votes_poll_instance_id_fk` | `poll_instance_id` | `chatom_polls`(`id`) | cascade |
+
+#### `chatom_schema_registry` — component `registry`
+
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `migration` | string(255) | no | — |
+| `space` | string(64) | no | — |
+| `connection` | string(64) | no | — |
+| `component` | string(24) | no | — |
+| `step` | string(255) | no | — |
+| `depends_on` | json | no | — |
+| `tables` | json | no | — |
+| `applied_at` | dateTime | no | — |
+
+Primary key: `migration`.
+
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_schema_registry_space_component_idx` | `space`, `component` | no |
 
 ### Forum space (`chatom_forum_` tables owned by the `forum` component; the core tables repeat the default space)
 

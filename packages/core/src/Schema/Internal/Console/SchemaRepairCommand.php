@@ -6,6 +6,7 @@ namespace Chatom\Schema\Internal\Console;
 
 use Chatom\Schema\Exceptions\SchemaStateException;
 use Chatom\Schema\Internal\Services\SchemaDoctor;
+use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Illuminate\Console\Command;
 
 /**
@@ -18,7 +19,7 @@ final class SchemaRepairCommand extends Command
 
     protected $description = 'Record an applied chatom step or accept a changed space definition, after verifying the database';
 
-    public function handle(SchemaDoctor $doctor, MigrationJournal $journal): int
+    public function handle(SchemaDoctor $doctor, MigrationJournal $journal, SchemaStepRunner $runner): int
     {
         $space = (string) $this->option('space');
 
@@ -32,6 +33,7 @@ final class SchemaRepairCommand extends Command
 
             $migration = $doctor->repairStep($space, (string) $this->option('component'), (string) $this->option('step'), $journal->ran());
             $journal->record($migration);
+            $runner->recordInRegistry($space, (string) $this->option('component'), (string) $this->option('step'));
             $this->components->info("Recorded [{$migration}] in the migrations journal.");
 
             return self::SUCCESS;

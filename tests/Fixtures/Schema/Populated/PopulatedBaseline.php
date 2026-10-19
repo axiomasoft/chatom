@@ -11,6 +11,7 @@ use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Schema\Internal\Components\AuditSchemaComponent;
 use Chatom\Schema\Internal\Components\CoreSchemaComponent;
+use Chatom\Schema\Internal\Components\RegistrySchemaComponent;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Data\SchemaPaths;
 use Chatom\Schema\Internal\Services\ConnectionIdentity;
@@ -157,7 +158,7 @@ final class PopulatedBaseline
         $prefix = is_string($config['prefix'] ?? null) ? $config['prefix'] : '';
 
         return (new SchemaCompiler)->compile([
-            new CoreSchemaComponent, new AuditSchemaComponent, new AttachmentsSchemaComponent,
+            new CoreSchemaComponent, new AuditSchemaComponent, new RegistrySchemaComponent, new AttachmentsSchemaComponent,
             new WebhooksSchemaComponent, new PollSchemaComponent, new ForumSchemaComponent('forum'),
         ], [
             new SchemaSpace('default', true, self::CONNECTION, $prefix, IdStrategy::Bigint, 'chatom'),

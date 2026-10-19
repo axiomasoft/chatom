@@ -11,6 +11,7 @@ use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Schema\Internal\Components\AuditSchemaComponent;
 use Chatom\Schema\Internal\Components\CoreSchemaComponent;
+use Chatom\Schema\Internal\Components\RegistrySchemaComponent;
 use Chatom\Schema\Internal\Contracts\SchemaWriter;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Data\SchemaObject;
@@ -26,8 +27,12 @@ use Illuminate\Support\Facades\DB;
 
 final class SchemaDdl
 {
-    /** @param list<SchemaSpace> $spaces */
-    public static function compile(array $spaces): CompiledSchema
+    /**
+     * The frozen baseline graph; the registry component came after the baseline DDL was accepted, so it joins on request.
+     *
+     * @param  list<SchemaSpace>  $spaces
+     */
+    public static function compile(array $spaces, bool $withRegistry = false): CompiledSchema
     {
         $identities = [];
         foreach ($spaces as $space) {
@@ -37,6 +42,7 @@ final class SchemaDdl
         return (new SchemaCompiler)->compile([
             new CoreSchemaComponent, new AuditSchemaComponent, new AttachmentsSchemaComponent,
             new WebhooksSchemaComponent, new PollSchemaComponent, new ForumSchemaComponent('forum'),
+            ...($withRegistry ? [new RegistrySchemaComponent] : []),
         ], $spaces, $identities);
     }
 

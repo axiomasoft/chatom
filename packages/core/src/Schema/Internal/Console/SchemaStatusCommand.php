@@ -12,9 +12,9 @@ use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Illuminate\Console\Command;
 
 /**
- * space × component × step table: applied | pending | missing-file | applied-without-file | installed-inactive | orphaned, refined with
+ * space × component × step table: applied | pending | missing-file | applied-without-file | unregistered | orphaned, refined with
  * table presence (missing-object: applied but a created table is absent; unexpected-object: pending but present).
- * Exit 1 when anything but applied, pending or installed-inactive is found.
+ * Exit 1 when anything but applied, pending or unregistered is found.
  */
 final class SchemaStatusCommand extends Command
 {
@@ -25,7 +25,7 @@ final class SchemaStatusCommand extends Command
     public function handle(CompiledSchema $schema, SchemaStatus $status, SchemaStepRunner $runner, MigrationJournal $journal): int
     {
         $space = $this->option('space');
-        $rows = $status->rows($schema, $journal->ran(), $journal->files(), is_string($space) ? $space : null, $this->offeredSpaces());
+        $rows = $status->rows($schema, $journal->ran(), $journal->files(), is_string($space) ? $space : null, $runner->registryRows());
 
         foreach ($rows as $i => $row) {
             $target = $schema->space($row['space']);
@@ -53,16 +53,8 @@ final class SchemaStatusCommand extends Command
             $this->table(['space', 'component', 'step', 'state'], array_map(static fn (array $row): array => [$row['space'], $row['component'], $row['step'], $row['state']], $rows));
         }
 
-        $bad = array_filter($rows, static fn (array $row): bool => ! in_array($row['state'], ['applied', 'pending', 'installed-inactive'], true));
+        $bad = array_filter($rows, static fn (array $row): bool => ! in_array($row['state'], ['applied', 'pending', 'unregistered'], true));
 
         return $bad === [] ? self::SUCCESS : self::FAILURE;
-    }
-
-    /** @return list<string> spaces named by inactive modules (module providers register them under this key) */
-    private function offeredSpaces(): array
-    {
-        $spaces = $this->laravel->bound('chatom.modules.offered-spaces') ? $this->laravel->make('chatom.modules.offered-spaces') : [];
-
-        return is_array($spaces) ? array_values(array_filter($spaces, is_string(...))) : [];
     }
 }

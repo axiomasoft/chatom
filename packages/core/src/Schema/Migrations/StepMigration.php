@@ -6,6 +6,8 @@ namespace Chatom\Schema\Migrations;
 
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
+use Chatom\Schema\Internal\Console\MigrationJournal;
+use Chatom\Schema\Internal\Services\SchemaNames;
 use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Illuminate\Container\Container;
 use Illuminate\Database\Migrations\Migration;
@@ -38,11 +40,19 @@ abstract class StepMigration extends Migration
     public function up(): void
     {
         $this->runner()->up($this->space, $this->component, $this->step);
+
+        // Steps that ran before the registry table existed are added when the registry itself is created.
+        if ($this->component === SchemaStepRunner::REGISTRY_COMPONENT) {
+            $this->runner()->reconcileRegistry(Container::getInstance()->make(MigrationJournal::class)->ran());
+        }
+
+        $this->runner()->recordInRegistry($this->space, $this->component, $this->step);
     }
 
     public function down(): void
     {
         $this->runner()->down($this->space, $this->component, $this->step);
+        $this->runner()->forgetInRegistry(SchemaNames::migration(SchemaNames::spaceSlug($this->space), $this->component, $this->step));
     }
 
     private function runner(): SchemaStepRunner

@@ -12,6 +12,7 @@ use Illuminate\Support\Str;
 /**
  * Compares each space's actual schema with the schema its applied steps produce. Read-only.
  * Exit 1 on any finding, including definitions the database cannot report (SQLite); the summary separates the two.
+ * Warnings (a component whose package is not registered, a table override nobody uses) are listed but never fail it.
  */
 final class SchemaDoctorCommand extends Command
 {
@@ -32,16 +33,25 @@ final class SchemaDoctorCommand extends Command
             }
 
             foreach ($doctor->inspect($space, $ran) as $finding) {
-                $all[] = ['space' => $space, 'finding' => $finding->line(), 'kind' => $finding->kind];
+                $all[] = ['space' => $space, 'finding' => $finding->line(), 'kind' => $finding->kind, 'severity' => 'error'];
                 $unverified += $finding->unverified() ? 1 : 0;
             }
         }
 
+        $warnings = $doctor->warnings(is_string($only) ? $only : null);
+
         if ($this->option('json')) {
-            $this->line(json_encode($all, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+            $rows = [...$all, ...array_map(static fn (array $warning): array => [
+                'space' => $warning['space'], 'finding' => $warning['line'], 'kind' => $warning['code'], 'severity' => 'warning',
+            ], $warnings)];
+            $this->line(json_encode($rows, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
         } else {
             foreach ($all as $row) {
                 $this->line("[{$row['space']}] {$row['finding']}");
+            }
+
+            foreach ($warnings as $warning) {
+                $this->components->warn($warning['line']);
             }
 
             $this->printSummary(total: count($all), unverified: $unverified);

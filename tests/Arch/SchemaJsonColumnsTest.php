@@ -35,6 +35,8 @@ const SCHEMA_JSON_ALLOWLIST = [
     'webhook_endpoints.data_allowlist' => 'filtered in PHP after loading the endpoints of a space',
     'webhook_endpoints.scope_allowlist' => 'filtered in PHP after loading the endpoints of a space',
     'space_state.table_map' => 'drift diagnostics',
+    'schema_registry.depends_on' => 'lifecycle metadata read as a whole',
+    'schema_registry.tables' => 'lifecycle metadata read as a whole',
     'audit_records.target' => 'audit record body',
     'categories.config' => 'settings read as a whole',
     'topics.seo_meta' => 'SEO data read as a whole',
@@ -62,7 +64,7 @@ it('allows JSON columns only from the documented allowlist', function (): void {
     $compiled = SchemaDdl::compile([
         new SchemaSpace('default', true, 'testing', '', IdStrategy::Uuid7, 'chatom'),
         new SchemaSpace('forum', false, 'testing', '', IdStrategy::Uuid7, 'chatom_forum'),
-    ]);
+    ], withRegistry: true);
     $runner = new SchemaStepRunner($compiled, app('db'));
     $found = [];
 

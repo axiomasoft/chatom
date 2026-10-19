@@ -30,6 +30,7 @@ use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Schema\Internal\Components\AuditSchemaComponent;
 use Chatom\Schema\Internal\Components\CoreSchemaComponent;
+use Chatom\Schema\Internal\Components\RegistrySchemaComponent;
 use Chatom\Testkit\ContractSchema;
 use Chatom\Tests\Unit\Plugins\Support\FixturePlugin;
 use Chatom\Tests\Unit\Plugins\Support\NeedsArguments;
@@ -222,7 +223,7 @@ it('builds the core schema components into every graph and merges contributions 
     $b = BPlugin::define(new PluginManifest('acme.b'), static fn (PluginRegistrar $r) => $r->telemetryLabels('kind', 'y', 'x'));
     $graph = graphOf([$b, $a]);
 
-    expect($graph->schemaComponents)->toBe([CoreSchemaComponent::class, AuditSchemaComponent::class])
+    expect($graph->schemaComponents)->toBe([CoreSchemaComponent::class, AuditSchemaComponent::class, RegistrySchemaComponent::class])
         ->and($graph->telemetryLabels)->toBe(['kind' => ['x', 'y']])
         ->and($graph->capabilityIds())->toBe(['a_cap'])
         ->and($graph->resourceRoots)->toBe(['acme.a' => null, 'acme.b' => null])

@@ -12,17 +12,32 @@ use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Data\ExpectedSchema;
 use Chatom\Schema\Internal\Data\PlannedStep;
 use Chatom\Schema\SpaceSchema;
+use Chatom\Support\Internal\Values;
 use Illuminate\Database\Connection;
 use Illuminate\Database\ConnectionResolverInterface;
 
 /**
  * Runs one planned step for StepMigration and replays steps for doctor/repair/status. The migrator has already
  * opened the transaction on the space connection when the grammar supports DDL transactions (PostgreSQL).
+ *
+ * It also keeps the schema registry: one row per applied step in the table of the registry component (default space),
+ * holding what a migration name cannot give back — the original space id, its connection, the component and its
+ * dependencies and tables — so a component whose package is gone is still known. Every registry method is a no-op
+ * until the registry component is compiled and its table exists.
+ *
+ * @phpstan-type RegistryRow array{migration: string, space: string, connection: string, component: string, step: string, depends_on: list<string>, tables: list<string>}
  */
 final readonly class SchemaStepRunner
 {
     /** The step that creates space_state; every later step checks the space against it. */
     public const string STATE_STEP = '2026_10_01_000001_create_space_state';
+
+    /** The component whose table is the schema registry. */
+    public const string REGISTRY_COMPONENT = 'registry';
+
+    private const string REGISTRY_TABLE = 'schema_registry';
+
+    private const array REGISTRY_COLUMNS = ['space', 'connection', 'component', 'step', 'depends_on', 'tables', 'applied_at'];
 
     public function __construct(
         private CompiledSchema $schema,
@@ -143,6 +158,136 @@ final readonly class SchemaStepRunner
         $fingerprint = $connection->table($table)->where('space', $space->id)->value('fingerprint');
 
         return is_string($fingerprint) ? $fingerprint : null;
+    }
+
+    /** Upserts the registry row of a step that has just been applied. */
+    public function recordInRegistry(string $space, string $component, string $step): void
+    {
+        $planned = $this->schema->find($space, $component, $step);
+        $target = $this->registry();
+
+        if ($planned instanceof PlannedStep && $target !== null) {
+            [$connection, $table] = $target;
+            $connection->table($table)->upsert([$this->registryRow($planned)], ['migration'], self::REGISTRY_COLUMNS);
+        }
+    }
+
+    /** Deletes the registry row of a step that has just been rolled back. */
+    public function forgetInRegistry(string $migration): void
+    {
+        $target = $this->registry();
+
+        if ($target !== null) {
+            [$connection, $table] = $target;
+            $connection->table($table)->where('migration', $migration)->delete();
+        }
+    }
+
+    /**
+     * Inserts the rows of steps that are in the journal but not in the registry (installations that applied them
+     * before the registry existed). Existing rows are left as they are. Returns the number of rows added.
+     *
+     * @param  list<string>  $journal  migration names in the migrations table
+     */
+    public function reconcileRegistry(array $journal, ?string $space = null): int
+    {
+        $target = $this->registry();
+
+        if ($target === null) {
+            return 0;
+        }
+
+        [$connection, $table] = $target;
+        $ran = array_flip($journal);
+        $known = array_flip(array_column($this->registryRows($space), 'migration'));
+        $missing = [];
+
+        foreach ($this->schema->plan($space) as $planned) {
+            if (isset($ran[$planned->migration]) && ! isset($known[$planned->migration])) {
+                $missing[] = $this->registryRow($planned);
+            }
+        }
+
+        foreach (array_chunk($missing, 100) as $chunk) {
+            $connection->table($table)->insertOrIgnore($chunk);
+        }
+
+        return count($missing);
+    }
+
+    /** @return list<RegistryRow> ordered by migration name; empty while there is no registry table */
+    public function registryRows(?string $space = null): array
+    {
+        $target = $this->registry();
+
+        if ($target === null) {
+            return [];
+        }
+
+        [$connection, $table] = $target;
+        $query = $connection->table($table)->orderBy('migration');
+
+        if ($space !== null) {
+            $query->where('space', $space);
+        }
+
+        $rows = [];
+
+        foreach ($query->get() as $row) {
+            $rows[] = [
+                'migration' => Values::string($row->migration),
+                'space' => Values::string($row->space),
+                'connection' => Values::string($row->connection),
+                'component' => Values::string($row->component),
+                'step' => Values::string($row->step),
+                'depends_on' => self::list($row->depends_on),
+                'tables' => self::list($row->tables),
+            ];
+        }
+
+        return $rows;
+    }
+
+    /** @return array<string, mixed> */
+    private function registryRow(PlannedStep $planned): array
+    {
+        /** @var SchemaSpace $space */
+        $space = $this->schema->space($planned->space);
+        $component = $this->schema->components[$planned->component];
+
+        return [
+            'migration' => $planned->migration,
+            'space' => $planned->space,
+            'connection' => $space->connection,
+            'component' => $planned->component,
+            'step' => $planned->step,
+            'depends_on' => json_encode($component['depends_on'], JSON_THROW_ON_ERROR),
+            'tables' => json_encode(array_map($space->databaseTable(...), $component['tables']), JSON_THROW_ON_ERROR),
+            'applied_at' => gmdate('Y-m-d H:i:s'),
+        ];
+    }
+
+    /** @return array{0: Connection, 1: string}|null the default-space connection and the table, or null without a registry */
+    private function registry(): ?array
+    {
+        $default = $this->schema->space('default');
+
+        if (! $default instanceof SchemaSpace || ! $this->schema->applies('default', self::REGISTRY_COMPONENT)) {
+            return null;
+        }
+
+        $connection = $this->connection($default);
+        $table = $default->table(self::REGISTRY_TABLE);
+
+        return $connection->getSchemaBuilder()->hasTable($table) ? [$connection, $table] : null;
+    }
+
+    /** @return list<string> */
+    private static function list(mixed $json): array
+    {
+        $decoded = is_string($json) ? json_decode($json, true) : $json;
+
+        return is_array($decoded) ? array_values(array_filter($decoded, is_string(...))) : [];
     }
 
     private function spaceSchema(SchemaSpace $space, string $component, SchemaWriter $writer): SpaceSchema

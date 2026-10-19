@@ -20,6 +20,7 @@
         "polls": "poll",
         "reactions": "core",
         "receipts": "core",
+        "schema_registry": "registry",
         "search_document": "forum",
         "space_state": "core",
         "subscriptions": "forum",

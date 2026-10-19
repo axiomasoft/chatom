@@ -31,10 +31,10 @@ final class ForumServiceProvider extends ServiceProvider
     /** Whether `chatom.modules` lists this module; an inactive module registers and boots nothing. */
     private bool $active = false;
 
-    /** Container key chatom:schema:status reads: spaces of inactive modules (their journal rows are installed-inactive). */
     /** The space name of the config default; a renamed space is read from config only while the module is active. */
     private const string DEFAULT_SPACE = 'forum';
 
+    /** Container key with the spaces inactive modules name. The schema status no longer reads it: the schema registry knows the space. */
     private const string OFFERED_SPACES = 'chatom.modules.offered-spaces';
 
     public function register(): void
@@ -72,8 +72,8 @@ final class ForumServiceProvider extends ServiceProvider
     }
 
     /**
-     * An inactive module still names its space: its journal rows stay installed-inactive, not orphaned. Not
-     * registration: the key only carries a name, nothing is bound, booted or resolved.
+     * An inactive module still names its space under a container key. Not registration: the key only carries a name,
+     * nothing is bound, booted or resolved.
      */
     private function offerInactiveSpace(): void
     {

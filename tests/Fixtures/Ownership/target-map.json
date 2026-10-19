@@ -4,6 +4,10 @@
     "source_digest": "f0240d6fb79bc18ad3c59d202505877cbc619dd588dff76855a486f1d22afd59",
     "baseline": "1f3dd861695256b3d096b12661f030639df44f3b",
     "amendments": {
+        "D18": [
+            "Chatom\\Schema\\Internal\\Components\\RegistrySchemaComponent",
+            "Chatom\\Schema\\Internal\\Steps\\V1\\CreateSchemaRegistry"
+        ],
         "D28": [
             "Chatom\\VoiceMessage\\Testing\\FakeMediaProbe",
             "Chatom\\Messages\\Contracts\\RejectionReason"
@@ -8793,6 +8797,16 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Schema\\Internal\\Components\\RegistrySchemaComponent",
+            "owner": "core",
+            "target": "Chatom\\Schema\\Internal\\Components\\RegistrySchemaComponent",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Schema/Internal/Components/RegistrySchemaComponent.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P1"
+        },
+        {
             "fqcn": "Chatom\\Schema\\Internal\\Console\\MigrationJournal",
             "owner": "core",
             "target": "Chatom\\Schema\\Internal\\Console\\MigrationJournal",
@@ -9241,6 +9255,16 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Schema\\Internal\\Steps\\V1\\CreateSchemaRegistry",
+            "owner": "core",
+            "target": "Chatom\\Schema\\Internal\\Steps\\V1\\CreateSchemaRegistry",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Schema/Internal/Steps/V1/CreateSchemaRegistry.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P1"
         },
         {
             "fqcn": "Chatom\\Schema\\Internal\\Steps\\V1\\CreateSpaceState",

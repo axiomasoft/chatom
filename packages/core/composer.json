@@ -100,6 +100,7 @@
                         "chatom_pins",
                         "chatom_reactions",
                         "chatom_receipts",
+                        "chatom_schema_registry",
                         "chatom_space_state",
                         "chatom_outbox"
                     ],
@@ -169,7 +170,8 @@
                     ],
                     "schema-components": [
                         "core",
-                        "audit"
+                        "audit",
+                        "registry"
                     ]
                 },
                 "attachments": {

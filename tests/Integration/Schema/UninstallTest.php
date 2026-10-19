@@ -33,7 +33,7 @@ afterEach(function (): void {
 it('refuses to uninstall a component an applied component depends on', function (): void {
     [$code, $output] = Harness::command('chatom:schema:uninstall', ['--space' => 'sales', '--component' => 'core', '--force' => true]);
 
-    expect($code)->toBe(1)->and($output)->toContain('depends on [core]')->and(Schema::hasTable('sales_fixture'))->toBeTrue();
+    expect($code)->toBe(1)->and($output)->toContain('SCHEMA_UNINSTALL_DEPENDENT')->and(Schema::hasTable('sales_fixture'))->toBeTrue();
 });
 
 it('refuses without --force when the run is not interactive', function (): void {
@@ -157,5 +157,5 @@ it('refuses to uninstall the core while a real dependent component is applied', 
 
     [$code, $output] = Harness::command('chatom:schema:uninstall', ['--space' => 'sales', '--component' => 'core', '--force' => true]);
 
-    expect($code)->toBe(1)->and($output)->toContain('depends on [core]')->and(Schema::hasTable('sales_channels'))->toBeTrue();
+    expect($code)->toBe(1)->and($output)->toContain('SCHEMA_UNINSTALL_DEPENDENT')->and(Schema::hasTable('sales_channels'))->toBeTrue();
 });

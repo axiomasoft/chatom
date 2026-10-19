@@ -9,7 +9,7 @@ use Chatom\Tests\Support\Bootstrap\ProviderLifecycleRules;
  * D8: Laravel processes `$bindings`/`$singletons` of a provider even when register() returns early, and boot() runs
  * for every registered provider. A module provider therefore declares neither property and gates both phases on the
  * answer of Plugins::module(); core never decides for a module. The one exception while inactive: a module that owns a
- * space of its own may name it (`offerInactiveSpace()`, D33) so its journal rows stay installed-inactive. The rules are
+ * space of its own may name it (`offerInactiveSpace()`, D33). The rules are
  * checked on the syntax tree (ProviderLifecycleRules); the providers are the ones the package ships for discovery
  * whose namespace belongs to a module owner of the catalogue.
  */
