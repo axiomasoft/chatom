@@ -42,7 +42,7 @@ A future `forum → comments → core` graph is valid. Forum adds a real comment
 | Add work to an operation | `StageDefinition` in Authorize, Validate, Project, Record or AfterCommit; never replace Persist | `forum.content-limits` in `message.send` |
 | Declare availability in a space | `CapabilityDefinition` | Attachments available in a forum space |
 | Supply an extension implementation | Typed `PluginRegistrar` method | `messageFiles()`, `mediaProbe()` |
-| Required reaction after commit | Outbox consumer with durable state written in its transaction | Webhook deliveries |
+| Required reaction after commit | Outbox consumer with durable state recorded in its own table in the originating operation's transaction, before commit | Webhook deliveries |
 | Best-effort reaction after commit | Allowlisted AfterCommit stage | Broadcasting |
 | Add serialized content | Document node | Poll or voice-message |
 | Extend core entity data | Owned companion table | Forum topics keyed by `channel_id` |

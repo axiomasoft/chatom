@@ -80,7 +80,9 @@ Package installation and schema installation are separate:
 
 | State | Meaning and observable behavior |
 | --- | --- |
-| Installed / registered package | Provider is autoloadable and its plugin participates in the compiled graph; schema may still be pending |
+| Installed package | Composer makes the provider autoloadable; installation alone does not apply schema steps |
+| Registered package | Laravel auto-discovery registers the plugin through `Plugins::add()`; it participates in the compiled graph unless globally disabled, and schema may still be pending |
+| Active in a space | The space enables the feature's capability; its operations and stages can run in that space |
 | `pending` | A compiled component has unapplied steps; existing status behavior is retained |
 | Installed component: `applied` | A compiled step is in its space's journal; status exits 0 |
 | `unregistered` | Registry row's `(space, component)` has no compiled owner, because the package was removed or disabled; status exits 0 and tables remain |
