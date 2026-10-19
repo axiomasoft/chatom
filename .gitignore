@@ -123,3 +123,6 @@ plans/*/views/
 # Local query-trace probes used while profiling; never committed.
 /tests/Performance/Scratch/
 plans/*/artifacts/**/*.jsonl
+
+# previous version of moved residue packages (not committed)
+# /old/
