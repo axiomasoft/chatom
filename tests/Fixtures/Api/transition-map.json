@@ -802,12 +802,6 @@
         },
         {
             "type": "Chatom\\Errors\\Enums\\ErrorCode",
-            "member": "cases.MessageFilesRequired",
-            "change": "added",
-            "basis": "D22: attachments require a message file provider"
-        },
-        {
-            "type": "Chatom\\Errors\\Enums\\ErrorCode",
             "member": "cases.RepairScanUnsupported",
             "change": "added",
             "basis": "D28 (D7 bounded scan)"

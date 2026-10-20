@@ -1732,7 +1732,6 @@
                 "$id": "urn:chatom:schema:core:json-schema/error-code",
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
                 "enum": [
-                    "CAP-FILES-002",
                     "action_not_allowed",
                     "actor_not_found",
                     "capability_absent",

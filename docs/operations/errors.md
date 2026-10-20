@@ -33,7 +33,7 @@ Fix the listed keys, then rebuild the cache with `php artisan chatom:optimize` i
 | --- | --- | --- |
 | `CAP-FILES-002` | A space enables `attachments`, but the compiled plugin graph has no `MessageFileSource` | Install and enable `axiomasoft/chatom-attachments`, register a custom provider with `PluginRegistrar::messageFiles()`, or disable the feature in every space |
 
-The problem names each affected space:
+`CAP-FILES-002` is a compile diagnostic; the exception's wire error code remains `invalid_configuration`. The problem names each affected space:
 
 ```text
 CAP-FILES-002 [<space>] attachments are enabled but no message file provider is registered. Install axiomasoft/chatom-attachments or register a MessageFileSource via PluginRegistrar::messageFiles().

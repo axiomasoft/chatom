@@ -687,7 +687,6 @@ Enum cases:
 - `UnknownEvent = 'unknown_event'`
 - `ActionNotAllowed = 'action_not_allowed'`
 - `CapabilityAbsent = 'capability_absent'`
-- `MessageFilesRequired = 'CAP-FILES-002'`
 - `ChannelArchived = 'channel_archived'`
 - `ChannelNotFound = 'channel_not_found'`
 - `DirectChannelsUnsupported = 'direct_channels_unsupported'`

@@ -16,7 +16,6 @@ use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Internal\Settings\SpaceProviders;
 use Chatom\Diagnostics\Internal\Services\ConfigurationDiagnostics;
 use Chatom\Documents\Internal\NodeRegistry;
-use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Plugins\Internal\CompiledPluginGraph;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
 use Chatom\Spaces\ChatSpaceProvider;
@@ -96,7 +95,8 @@ it('rejects an enabled non-default space without a provider or a capability decl
         compileMessageFilesRequired(new CompiledPluginGraph, [MessageFilesRequiredEnabledSpace::class]);
         $this->fail('Expected enabled attachments without a provider to fail compilation.');
     } catch (InvalidConfigurationException $exception) {
-        expect($exception->problems())->toBe([messageFilesRequiredProblem('files')]);
+        expect($exception->problems())->toBe([messageFilesRequiredProblem('files')])
+            ->and($exception->errorCode())->toBe('invalid_configuration');
     }
 });
 
@@ -137,7 +137,7 @@ it('registers the missing provider diagnostic with its space and remediation', f
     );
     $snapshot = new RuntimeDefinitions([], $spaces, $capabilities, 'diagnostics-fixture', [], []);
     $diagnostics = ConfigurationDiagnostics::collectArrays($snapshot);
-    $missingFiles = array_values(array_filter($diagnostics, static fn (array $row): bool => $row['code'] === ErrorCode::MessageFilesRequired->value));
+    $missingFiles = array_values(array_filter($diagnostics, static fn (array $row): bool => $row['code'] === 'CAP-FILES-002'));
 
     expect($missingFiles)->toBe([[
         'code' => 'CAP-FILES-002',

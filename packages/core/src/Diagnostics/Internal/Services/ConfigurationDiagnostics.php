@@ -10,7 +10,6 @@ use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Diagnostics\Data\CapabilityDiagnostic;
 use Chatom\Diagnostics\Enums\Severity;
-use Chatom\Errors\Enums\ErrorCode;
 
 /**
  * No-I/O configuration/readiness diagnostics from the compiled snapshot.
@@ -37,7 +36,7 @@ final class ConfigurationDiagnostics
         foreach ($definitions->capabilities->all() as $spaceId => $capabilities) {
             if ($definitions->plugins->messageFiles === null && $definitions->spaces->get($spaceId)->featureEnabled(Capability::Attachments->value)) {
                 $out[] = new CapabilityDiagnostic(
-                    code: ErrorCode::MessageFilesRequired->value,
+                    code: 'CAP-FILES-002',
                     severity: Severity::Error,
                     scope: "space:{$spaceId}",
                     message: 'attachments are enabled but no message file provider is registered.',

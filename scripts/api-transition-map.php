@@ -59,7 +59,6 @@ const MEMBERS = [
     ['Configuration\Data\RouteSettings', 'methods.__construct', 'changed', 'P3.4 (D8): endpoints = chatom.route.endpoints groups; REST opt-out chatom.route.enabled (D11)'],
     ['Configuration\Data\RouteSettings', 'properties.enabled', 'added', 'D11: REST opt-out chatom.route.enabled'],
     ['Configuration\Data\RouteSettings', 'properties.endpoints', 'added', 'P3.4 (D8): chatom.route.endpoints'],
-    ['Errors\Enums\ErrorCode', 'cases.MessageFilesRequired', 'added', 'D22: attachments require a message file provider'],
     ['Errors\Enums\ErrorCode', 'cases.RepairScanUnsupported', 'added', 'D28 (D7 bounded scan)'],
     ['Http\Concerns\ResolvesChatomHttp', 'methods.mayView', 'added', 'D28 (D7 uniform 404)'],
     ['Http\Concerns\ResolvesChatomHttp', 'methods.viewableChannelIds', 'added', 'D28 (D7 uniform 404)'],
