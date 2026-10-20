@@ -644,6 +644,9 @@ function sdCase(string $repo, string $base, array $changes): array
             continue;
         }
 
+        // git removes emptied directories behind PHP's back, so the cached stat of the last checked directory can be stale.
+        clearstatcache();
+
         if (! is_dir(dirname($repo.'/'.$path))) {
             mkdir(dirname($repo.'/'.$path), 0777, true);
         }

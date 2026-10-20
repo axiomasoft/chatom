@@ -8,7 +8,7 @@ outline: [2, 3]
 
 # Core boundary
 
-Core is the protocol, safety envelope and base chat domain. It defines how extensions connect and execute safely and owns actor, space, channel, member, message and document vocabulary. It does not know which optional products exist. [ADR-0006](/architecture/adr/0006-package-boundary-1-0) is the accepted boundary decision; the 2026-10-09 audit's D1–D3 single-package decisions are superseded.
+Core is the protocol, safety envelope and base chat domain. It defines how plugins connect and execute safely and owns actor, space, channel, member, message and document vocabulary. It does not know which optional products exist. [ADR-0006](/architecture/adr/0006-package-boundary-1-0) is the accepted boundary decision; the 2026-10-09 audit's D1–D3 single-package decisions are superseded.
 
 ## The boundary criterion
 

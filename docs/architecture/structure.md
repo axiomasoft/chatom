@@ -24,7 +24,7 @@ The root Composer identity is `axiomasoft/chatom-monorepo` and is not published.
 | `packages/forum` | `axiomasoft/chatom-forum` | `@axiomasoft/chatom-forum` | `Chatom\Forum\` | `chatom.forum` |
 | `packages/testkit` | `axiomasoft/chatom-testkit` (dev) | `@axiomasoft/chatom-testkit` | `Chatom\Testkit\` | — |
 
-Core contains the kernel, chat domain, extension protocols, built-in drivers, REST and Agents. Optional packages own upload, polls, voice messages, webhook delivery and the forum bounded context respectively. The [core boundary](/architecture/core-boundary) explains the assignment criterion and lists all retained core modules.
+Core contains the kernel, chat domain, extension protocols, built-in drivers, REST and Agents. Optional packages own upload, polls, voice-message handling, webhook delivery and the forum bounded context respectively. The [core boundary](/architecture/core-boundary) explains the assignment criterion and lists all retained core modules.
 
 ## Dependency graph
 

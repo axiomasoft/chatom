@@ -12,12 +12,12 @@ Chatom supplies a Laravel chat engine on which independently delivered products 
 
 ## Ten principles
 
-1. **Core is protocol, safety and the chat domain.** It defines how extensions connect and execute safely and owns actor, space, channel, member, message and document. It does not know which optional products exist.
+1. **Core is protocol, safety and the chat domain.** It defines how plugins connect and execute safely and owns actor, space, channel, member, message and document. It does not know which optional products exist.
 2. **Packages determine delivery and versions; modules organize implementation.** Every package retains module-first organization: `Chatom\<Module>\{Contracts,Data,Enums,Events,Exceptions,Models}`, with implementation under `Internal\`.
 3. **Every business-state change goes through an operation pipeline.** Fixed phases from Prepare through AfterCommit preserve receipts, outbox and reauthorization under lock.
 4. **Events report facts.** Queries use ports/contracts, writes use operations and reactions after commit use outbox. An event does not replace a command or query.
 5. **Required work after commit is recorded before commit.** Use Project/Record inside the transaction or durable outbox-consumer state. AfterCommit is best-effort only.
-6. **A package owns its data, schema and projections.** Only the owner writes its rows, including writes requested through its operation/port. Packages do not alter foreign tables. Data extensions use companion tables, as specified in [ADR-0008](/architecture/adr/0008-data-extension-and-component-lifecycle).
+6. **A package owns its data, schema and projections.** Only the owner writes its rows, including writes requested through its operation/port. Packages do not alter foreign tables. A data extension uses companion tables, as specified in [ADR-0008](/architecture/adr/0008-data-extension-and-component-lifecycle).
 7. **Packages know only declared public dependencies.** Runtime references use `#[Api]`/`#[Spi]` types from Composer `require`. The graph is acyclic and core depends on no optional package. Tests may additionally use public types from `require-dev`; foreign `\Internal\` remains forbidden. [ADR-0007](/architecture/adr/0007-package-dependency-graph) gives the complete rules.
 8. **Capabilities describe availability in a space; typed registrar methods connect implementations.** `PluginRegistrar` exposes the extension points. No service locator is introduced.
 9. **Public surface is a budget and a compatibility promise.** Every new public symbol needs an identified caller, a reason it cannot be internal and a compatibility check.
