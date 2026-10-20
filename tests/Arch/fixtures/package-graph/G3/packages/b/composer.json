@@ -1,0 +1,20 @@
+{
+    "name": "axiomasoft/chatom-b",
+    "require": {
+        "axiomasoft/chatom-a": "*"
+    },
+    "extra": {
+        "chatom": {
+            "owners": {
+                "b": {
+                    "namespaces": [
+                        "Chatom\\GraphB\\"
+                    ],
+                    "paths": [
+                        "packages/b/src"
+                    ]
+                }
+            }
+        }
+    }
+}

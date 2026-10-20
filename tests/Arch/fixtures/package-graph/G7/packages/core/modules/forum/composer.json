@@ -1,0 +1,10 @@
+{
+    "name": "axiomasoft/chatom-forum",
+    "require": {
+        "axiomasoft/chatom": "^1.0"
+    },
+    "require-dev": {
+        "axiomasoft/chatom-testkit": "^1.0",
+        "axiomasoft/chatom-attachments": "^1.0"
+    }
+}

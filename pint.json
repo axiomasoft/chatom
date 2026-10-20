@@ -4,7 +4,8 @@
         "var",
         "tests/Arch/__snapshots__",
         "plans",
-        "tests/Arch/fixtures"
+        "tests/Arch/fixtures",
+        "fixtures/config"
     ],
     "rules": {
         "blank_line_before_statement": {

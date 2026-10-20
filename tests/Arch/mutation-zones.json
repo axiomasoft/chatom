@@ -3663,6 +3663,11 @@
             "zone": "consistency"
         },
         {
+            "path": "packages/core/src/Schema/Internal/Components/RegistrySchemaComponent.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
             "path": "packages/core/src/Schema/Internal/Console/MigrationJournal.php",
             "package": "core",
             "zone": "consistency"
@@ -3888,6 +3893,11 @@
         },
         {
             "path": "packages/core/src/Schema/Internal/Steps/V1/CreateReceipts.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Schema/Internal/Steps/V1/CreateSchemaRegistry.php",
             "package": "core",
             "zone": "consistency"
         },

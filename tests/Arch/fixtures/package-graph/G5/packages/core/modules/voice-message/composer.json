@@ -1,0 +1,13 @@
+{
+    "name": "axiomasoft/chatom-voice-message",
+    "require": {
+        "axiomasoft/chatom": "^1.0"
+    },
+    "require-dev": {
+        "axiomasoft/chatom-testkit": "^1.0",
+        "axiomasoft/chatom-attachments": "^1.0"
+    },
+    "suggest": {
+        "axiomasoft/chatom-attachments": "Optional file integration"
+    }
+}

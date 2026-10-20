@@ -211,31 +211,11 @@ final class OwnershipGuards
     /** @param array<Node> $ast */
     private function imports(array $ast, string $path, string $owner): void
     {
-        $names = [];
-
-        foreach ((new NodeFinder)->findInstanceOf($ast, Node\Stmt\Use_::class) as $use) {
-            foreach ($use->uses as $item) {
-                $names[] = $item->name->toString();
+        foreach (self::classReferences($ast) as $reference) {
+            if ($reference['kind'] !== 'import') {
+                continue;
             }
-        }
-
-        foreach ((new NodeFinder)->findInstanceOf($ast, Node\Stmt\GroupUse::class) as $group) {
-            foreach ($group->uses as $item) {
-                $names[] = $group->prefix->toString().'\\'.$item->name->toString();
-            }
-        }
-
-        foreach ((new NodeFinder)->findInstanceOf($ast, Node\Name::class) as $name) {
-            $resolved = $name->getAttribute('resolvedName');
-
-            if ($resolved instanceof Node\Name) {
-                $names[] = $resolved->toString();
-            } elseif ($name instanceof Node\Name\FullyQualified) {
-                $names[] = $name->toString();
-            }
-        }
-
-        foreach (array_unique($names) as $fqcn) {
+            $fqcn = $reference['target_fqcn'];
             $target = $this->namespaceOwner($fqcn);
 
             if ($target !== null && $target !== $owner && $this->isModule($target)) {
@@ -244,10 +224,78 @@ final class OwnershipGuards
         }
     }
 
+    /**
+     * Resolved imports, class expressions/types and literal class names, shared by ownership and package gates.
+     * The AST must have been traversed by NameResolver. Namespace imports remain references even when unused.
+     *
+     * @param  array<Node>  $ast
+     * @return list<array{target_fqcn: string, kind: string, line: int, source_class: string}>
+     */
+    public static function classReferences(array $ast): array
+    {
+        $names = [];
+
+        foreach ((new NodeFinder)->findInstanceOf($ast, Node\Stmt\Use_::class) as $use) {
+            foreach ($use->uses as $item) {
+                $names[] = [$item->name->toString(), $item, 'import'];
+            }
+        }
+
+        foreach ((new NodeFinder)->findInstanceOf($ast, Node\Stmt\GroupUse::class) as $group) {
+            foreach ($group->uses as $item) {
+                $names[] = [$group->prefix->toString().'\\'.$item->name->toString(), $item, 'import'];
+            }
+        }
+
+        foreach ((new NodeFinder)->findInstanceOf($ast, Node\Name::class) as $name) {
+            $resolved = $name->getAttribute('resolvedName');
+
+            if ($resolved instanceof Node\Name) {
+                $names[] = [$resolved->toString(), $name, 'import'];
+            } elseif ($name instanceof Node\Name\FullyQualified) {
+                $names[] = [$name->toString(), $name, 'import'];
+            }
+        }
+
+        foreach (self::stringLiterals($ast) as $string) {
+            $fqcn = ltrim($string->value, '\\');
+
+            if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*(?:\\\\[A-Za-z_][A-Za-z0-9_]*)+$/D', $fqcn) === 1) {
+                $names[] = [$fqcn, $string, 'string-fqcn'];
+            }
+        }
+
+        $classes = (new NodeFinder)->findInstanceOf($ast, Node\Stmt\ClassLike::class);
+        $references = [];
+
+        foreach ($names as [$fqcn, $node, $kind]) {
+            $sourceClass = '';
+
+            foreach ($classes as $class) {
+                if ($class->getStartFilePos() <= $node->getStartFilePos() && $class->getEndFilePos() >= $node->getEndFilePos()) {
+                    $sourceClass = $class->namespacedName?->toString() ?? '{anonymous}';
+                }
+            }
+            $reference = ['target_fqcn' => $fqcn, 'kind' => $kind, 'line' => $node->getStartLine(), 'source_class' => $sourceClass];
+            $references[json_encode($reference, JSON_THROW_ON_ERROR)] = $reference;
+        }
+
+        return array_values($references);
+    }
+
+    /**
+     * @param  array<Node>  $ast
+     * @return list<Node\Scalar\String_>
+     */
+    public static function stringLiterals(array $ast): array
+    {
+        return (new NodeFinder)->findInstanceOf($ast, Node\Scalar\String_::class);
+    }
+
     /** @param array<Node> $ast */
     private function strings(array $ast, string $path, string $owner): void
     {
-        foreach ((new NodeFinder)->findInstanceOf($ast, Node\Scalar\String_::class) as $string) {
+        foreach (self::stringLiterals($ast) as $string) {
             $value = $string->value;
             $class = ltrim($value, '\\');
 
