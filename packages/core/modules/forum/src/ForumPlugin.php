@@ -63,8 +63,8 @@ use Chatom\Plugins\PluginRegistrar;
 
 /**
  * Forum topics over the chat core: the `forum_topic` channel type and its space, the forum tables, ranking, search and
- * moderation, and the ten forum operations (every write the HTTP API makes). It requires the attachments plugin, but the
- * forum space keeps files off until the host binds a file model (`chatom-forum.models`).
+ * moderation, and the ten forum operations (every write the HTTP API makes). Files use core's MessageFileSource slot
+ * when the host enables attachments and binds a file model (`chatom-forum.models`); forum has no attachments dependency.
  */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final class ForumPlugin implements Plugin

@@ -131,6 +131,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Configuration\Data\RouteSettings` | `methods.__construct` | changed |
 | `Chatom\Configuration\Data\RouteSettings` | `properties.enabled` | added |
 | `Chatom\Configuration\Data\RouteSettings` | `properties.endpoints` | added |
+| `Chatom\Errors\Enums\ErrorCode` | `cases.MessageFilesRequired` | added |
 | `Chatom\Errors\Enums\ErrorCode` | `cases.RepairScanUnsupported` | added |
 | `Chatom\Http\Concerns\ResolvesChatomHttp` | `methods.mayView` | added |
 | `Chatom\Http\Concerns\ResolvesChatomHttp` | `methods.viewableChannelIds` | added |

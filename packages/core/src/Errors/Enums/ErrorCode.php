@@ -6,7 +6,7 @@ namespace Chatom\Errors\Enums;
 
 use Chatom\Attributes\Api;
 
-/** Stable core wire codes. Adding a code is MINOR; removing or renaming one is MAJOR. */
+/** Stable core error and compile problem codes. Adding a code is MINOR; removing or renaming one is MAJOR. */
 #[Api(since: '1.0')]
 enum ErrorCode: string
 {
@@ -21,6 +21,7 @@ enum ErrorCode: string
     case UnknownEvent = 'unknown_event';
     case ActionNotAllowed = 'action_not_allowed';
     case CapabilityAbsent = 'capability_absent';
+    case MessageFilesRequired = 'CAP-FILES-002';
     case ChannelArchived = 'channel_archived';
     case ChannelNotFound = 'channel_not_found';
     case DirectChannelsUnsupported = 'direct_channels_unsupported';
@@ -108,6 +109,7 @@ enum ErrorCode: string
             self::UnknownActorType,
             self::UnknownEvent,
             self::CapabilityAbsent,
+            self::MessageFilesRequired,
             self::DirectChannelsUnsupported,
             self::ExtensionNotInteractive,
             self::FrozenDefinition,

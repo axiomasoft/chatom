@@ -11,6 +11,8 @@ use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Documents\Internal\NodeRegistry;
+use Chatom\Errors\Enums\ErrorCode;
+use Chatom\Plugins\Internal\CompiledPluginGraph;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Support\Internal\Values;
@@ -21,6 +23,25 @@ use Illuminate\Database\Eloquent\Model;
  */
 final class CapabilityCompiler
 {
+    public static function assertMessageFiles(SpaceRegistry $spaces, CompiledPluginGraph $plugins): void
+    {
+        if ($plugins->messageFiles !== null) {
+            return;
+        }
+
+        $problems = [];
+
+        foreach ($spaces->all() as $id => $space) {
+            if ($space->featureEnabled(Capability::Attachments->value)) {
+                $problems[] = ErrorCode::MessageFilesRequired->value." [{$id}] attachments are enabled but no message file provider is registered. Install axiomasoft/chatom-attachments or register a MessageFileSource via PluginRegistrar::messageFiles().";
+            }
+        }
+
+        if ($problems !== []) {
+            throw InvalidConfigurationException::fromProblems($problems);
+        }
+    }
+
     /**
      * @param  array<string, mixed>  $config
      * @param  list<CapabilityDefinition>  $definitions  plugin capabilities (graph)

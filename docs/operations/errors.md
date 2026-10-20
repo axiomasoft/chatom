@@ -29,6 +29,16 @@ Docs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#i
 
 Fix the listed keys, then rebuild the cache with `php artisan chatom:optimize` if you use it.
 
+| Code | Meaning | Fix |
+| --- | --- | --- |
+| `CAP-FILES-002` | A space enables `attachments`, but the compiled plugin graph has no `MessageFileSource` | Install and enable `axiomasoft/chatom-attachments`, register a custom provider with `PluginRegistrar::messageFiles()`, or disable the feature in every space |
+
+The problem names each affected space:
+
+```text
+CAP-FILES-002 [<space>] attachments are enabled but no message file provider is registered. Install axiomasoft/chatom-attachments or register a MessageFileSource via PluginRegistrar::messageFiles().
+```
+
 ## Invalid plugin graph
 
 The enabled plugins do not form a valid graph: an unknown or conflicting module, a duplicate id, or a contribution outside the plugin's own namespace. Every line starts with a code: a `PLUGIN_*` code from the first table below, or a node, agent or contribution code from the second.

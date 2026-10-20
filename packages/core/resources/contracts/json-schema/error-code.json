@@ -4,6 +4,7 @@
     "title": "ErrorCode",
     "type": "string",
     "enum": [
+        "CAP-FILES-002",
         "action_not_allowed",
         "actor_not_found",
         "capability_absent",

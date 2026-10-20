@@ -76,6 +76,7 @@ final class ConfigurationCompiler
             plugins: $plugins,
         );
         PluginGraphCompiler::assertDatabases($plugins, self::spaceDrivers($spaces, $context));
+        CapabilityCompiler::assertMessageFiles($spaces, $plugins);
         $capabilities = CapabilityCompiler::compile(
             spaces: $spaces,
             nodes: $nodes,

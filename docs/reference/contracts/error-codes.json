@@ -1,5 +1,6 @@
 {
     "codes": {
+        "CAP-FILES-002": "core",
         "action_not_allowed": "core",
         "actor_not_found": "core",
         "attachments.disabled": "attachments",

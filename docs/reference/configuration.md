@@ -202,6 +202,14 @@ Register custom spaces by listing their providers:
 
 Each provider's `space(Space $space)` method overrides tables, models, id strategy, [channel types](#channel-types-typed-presets-override-surface), drivers, policies, features and the pipeline for that embedding — anything left unset falls back to the global config here. Scaffold a space with `php artisan chatom:make-space`. See [Spaces](/concepts/spaces) and `migrations.path` below.
 
+Enabling `attachments` on any space requires a `Chatom\Storage\Contracts\MessageFileSource` in the compiled plugin graph. The attachments module supplies one; a custom plugin can register its own with `PluginRegistrar::messageFiles()`. Core checks every space before compiling the runtime snapshot and reports this problem for each enabled space without a provider:
+
+```text
+CAP-FILES-002 [<space>] attachments are enabled but no message file provider is registered. Install axiomasoft/chatom-attachments or register a MessageFileSource via PluginRegistrar::messageFiles().
+```
+
+If no space enables the feature, no message file provider is required. See [Compile errors](/operations/errors#invalid-configuration).
+
 ## `migrations` — generated per-space migration output
 
 ```php
