@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Agents\Contracts;
 
+use ArrayObject;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
@@ -16,9 +17,8 @@ use LogicException;
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class AgentTrigger
 {
-    private ?string $handlerKey;
-
-    private string $boundInvocationKey;
+    /** @var ArrayObject<string, string> */
+    private ArrayObject $invocationBinding;
 
     public function __construct(
         public SpaceId $space,
@@ -27,13 +27,14 @@ final readonly class AgentTrigger
         public ActorRef $agent,
         public string $channelType = 'messaging',
         public int $depth = 0,
-    ) {}
+    ) {
+        $this->invocationBinding = new ArrayObject(['key' => '']);
+    }
 
     public function withInvocation(string $handlerKey): self
     {
         $trigger = new self($this->space, $this->channel, $this->message, $this->agent, $this->channelType, $this->depth);
-        $trigger->handlerKey = $handlerKey;
-        $trigger->boundInvocationKey = hash('sha256', json_encode([
+        $trigger->invocationBinding['key'] = hash('sha256', json_encode([
             'v' => 1,
             'tenant' => resolve(ScopeResolver::class)->tenantSegment(),
             'space' => $this->space->value,
@@ -48,10 +49,12 @@ final readonly class AgentTrigger
 
     public function invocationKey(): string
     {
-        if (! isset($this->handlerKey)) {
+        $key = $this->invocationBinding['key'] ?? '';
+
+        if ($key === '') {
             throw new LogicException('Invocation is not bound');
         }
 
-        return $this->boundInvocationKey;
+        return $key;
     }
 }

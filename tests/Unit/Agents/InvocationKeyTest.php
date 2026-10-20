@@ -70,12 +70,23 @@ it('distinguishes invocation tuples that collide when joined with a delimiter', 
 it('requires invocation binding without changing the original trigger', function (): void {
     $original = invocationTrigger();
     $bound = $original->withInvocation('echo');
+    $key = $bound->invocationKey();
+    $rebound = $bound->withInvocation('other');
 
     expect($bound)->not->toBe($original)
         ->and($bound->message)->toBe($original->message)
-        ->and($bound->withInvocation('echo')->invocationKey())->toBe($bound->invocationKey())
-        ->and($bound->withInvocation('other')->invocationKey())->not->toBe($bound->invocationKey())
+        ->and($rebound)->not->toBe($bound)
+        ->and($bound->withInvocation('echo')->invocationKey())->toBe($key)
+        ->and($rebound->invocationKey())->not->toBe($key)
+        ->and($bound->invocationKey())->toBe($key)
         ->and(fn () => $original->invocationKey())->toThrow(LogicException::class, 'Invocation is not bound');
+});
+
+it('binds an empty handler key without treating it as an unbound invocation', function (): void {
+    $trigger = invocationTrigger()->withInvocation('');
+
+    expect($trigger->invocationKey())->toMatch('/^[a-f0-9]{64}$/')
+        ->and($trigger->invocationKey())->not->toBe(invocationTrigger()->withInvocation('echo')->invocationKey());
 });
 
 it('preserves all trigger context when binding an invocation', function (): void {
