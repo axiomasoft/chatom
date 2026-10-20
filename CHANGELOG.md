@@ -8,6 +8,7 @@ package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versi
 
 ## [Unreleased]
 
+- **voice-message:** Extracted into `axiomasoft/chatom-voice-message`; ffprobe execution and MIME detection dependencies are required by the package. Namespaces, activation and stored payloads are unchanged.
 - **attachments:** Extracted into `axiomasoft/chatom-attachments`; install it with Composer for attachment upload and storage. Namespaces, routes, commands, configuration and stored locators are unchanged.
 
 ### Added

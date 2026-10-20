@@ -49,7 +49,6 @@
     "autoload": {
         "psr-4": {
             "Chatom\\": "src/",
-            "Chatom\\VoiceMessage\\": "modules/voice-message/src/",
             "Chatom\\Webhooks\\": "modules/webhooks/src/",
             "Chatom\\Forum\\": "modules/forum/src/"
         }
@@ -57,15 +56,12 @@
     "suggest": {
         "ext-zend-opcache": "Caches compiled PHP definitions; supported without this extension.",
         "illuminate/redis": "presence/broadcasting redis drivers",
-        "symfony/process": "Required by the voice-message module: the ffprobe media probe runs the ffprobe binary.",
-        "ext-fileinfo": "Required by the voice-message module: MIME detection of an uploaded file.",
         "ext-curl": "Required by the webhooks module: HTTP delivery of webhooks."
     },
     "extra": {
         "laravel": {
             "providers": [
                 "Chatom\\ChatomServiceProvider",
-                "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
                 "Chatom\\Webhooks\\WebhooksServiceProvider",
                 "Chatom\\Forum\\ForumServiceProvider"
             ]
@@ -169,33 +165,6 @@
                 ]
             },
             "owners": {
-                "voice-message": {
-                    "namespaces": [
-                        "Chatom\\VoiceMessage\\"
-                    ],
-                    "paths": [
-                        "packages/core/modules/voice-message/src",
-                        "packages/core/modules/voice-message/resources",
-                        "packages/core/modules/voice-message/config",
-                        "packages/core/modules/voice-message/docs",
-                        "packages/core/modules/voice-message/js"
-                    ],
-                    "tables": [],
-                    "config": [
-                        "chatom-voice-message"
-                    ],
-                    "publish-tags": [
-                        "chatom-voice-message-config"
-                    ],
-                    "commands": [],
-                    "routes": [],
-                    "event-types": [],
-                    "npm-exports": [],
-                    "plugin-ids": [
-                        "chatom.voice-message"
-                    ],
-                    "schema-components": []
-                },
                 "webhooks": {
                     "namespaces": [
                         "Chatom\\Webhooks\\"
@@ -291,7 +260,6 @@
     "autoload-dev": {
         "psr-4": {
             "Chatom\\Core\\Tests\\": "tests/",
-            "Chatom\\VoiceMessage\\Tests\\": "modules/voice-message/tests/",
             "Chatom\\Webhooks\\Tests\\": "modules/webhooks/tests/",
             "Chatom\\Forum\\Tests\\": "modules/forum/tests/"
         },

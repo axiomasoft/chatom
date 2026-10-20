@@ -4,6 +4,7 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ## [Unreleased]
 
+- Voice messages now ship as `axiomasoft/chatom-voice-message`, which requires its own process execution and MIME detection dependencies.
 - Attachment upload and storage now ship as `axiomasoft/chatom-attachments`; core can be installed without the attachments package.
 
 ### Added

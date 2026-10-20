@@ -40,7 +40,7 @@ it('compiles the voice-message plugin: node, health check and the dependency on 
     expect($graph->order)->toContain(AttachmentsPlugin::ID, VoiceMessagePlugin::ID)
         ->and(array_search(AttachmentsPlugin::ID, $graph->order, true))->toBeLessThan(array_search(VoiceMessagePlugin::ID, $graph->order, true))
         ->and($graph->mediaProbes)->toBe([MediaKind::Voice->value => FfprobeMediaProbe::class])
-        ->and($graph->resourceRoot(VoiceMessagePlugin::ID))->toBe(dirname(__DIR__, 2).'/resources')
+        ->and($graph->resourceRoot(VoiceMessagePlugin::ID))->toBe(dirname(__DIR__, 3).'/packages/voice-message/resources')
         ->and($graph->nodeOwners['chatom.voice-message'])->toBe(VoiceMessagePlugin::ID)
         ->and($graph->nodes['chatom.voice-message']->storage)->toBe(NodeStorage::External)
         ->and($graph->healthChecks)->toContain(FfprobeHealthCheck::class, AttachmentsSignedUrlCheck::class)

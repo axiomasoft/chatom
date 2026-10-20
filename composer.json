@@ -13,7 +13,8 @@
         "php": "^8.4",
         "axiomasoft/chatom": "^1.0@RC",
         "axiomasoft/chatom-attachments": "^1.0",
-        "axiomasoft/chatom-poll": "^1.0"
+        "axiomasoft/chatom-poll": "^1.0",
+        "axiomasoft/chatom-voice-message": "^1.0"
     },
     "require-dev": {
         "laravel/pint": "^1.18",
@@ -42,7 +43,7 @@
             "Chatom\\Webhooks\\Tests\\": "packages/core/modules/webhooks/tests/",
             "Chatom\\Forum\\Tests\\": "packages/core/modules/forum/tests/",
             "Chatom\\Poll\\Tests\\": "packages/poll/tests/",
-            "Chatom\\VoiceMessage\\Tests\\": "packages/core/modules/voice-message/tests/",
+            "Chatom\\VoiceMessage\\Tests\\": "packages/voice-message/tests/",
             "Chatom\\Bench\\": "bench/src/",
             "Acme\\EchoBot\\": "examples/echo-bot/src/",
             "Acme\\EchoBot\\Tests\\": "examples/echo-bot/tests/",
@@ -99,6 +100,15 @@
             "options": {
                 "versions": {
                     "axiomasoft/chatom-attachments": "1.0.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "packages/voice-message",
+            "options": {
+                "versions": {
+                    "axiomasoft/chatom-voice-message": "1.0.0"
                 }
             }
         }

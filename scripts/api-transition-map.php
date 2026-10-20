@@ -125,8 +125,6 @@ const PLATFORM = [
     ['webhooks', 'config:chatom-webhooks.enabled', 'removed', 'upgrade-map#config-cli (D9)'],
     ['webhooks', 'config:chatom-webhooks.max_redirects', 'changed', 'upgrade-map#rest-events: redirects off by default (P1)'],
     ['core', 'providers', 'changed', 'target-structure#modules: PollServiceProvider joins extra.laravel.providers of axiomasoft/chatom (P3.5, D8)'],
-    ['voice-message', 'composer', 'changed', 'upgrade-map#config-cli: axiomasoft/chatom-voice-message retires into axiomasoft/chatom (P3.6, T09)'],
-    ['voice-message', 'providers', 'changed', 'target-structure#modules: VoiceMessageServiceProvider is registered by the single package manifest (P3.6, D8)'],
     ['webhooks', 'composer', 'changed', 'upgrade-map#config-cli: axiomasoft/chatom-webhooks retires into axiomasoft/chatom (P3.8, T09)'],
     ['webhooks', 'providers', 'changed', 'target-structure#modules: WebhooksServiceProvider is registered by the single package manifest (P3.8, D8)'],
     ['forum', 'composer', 'changed', 'upgrade-map#config-cli: axiomasoft/chatom-forum retires into axiomasoft/chatom (P3.9, T09)'],

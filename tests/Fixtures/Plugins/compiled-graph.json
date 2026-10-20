@@ -22,7 +22,7 @@
                 "chatom.poll": "<root>/packages/poll/resources",
                 "chatom.presence": null,
                 "chatom.search": null,
-                "chatom.voice-message": "<root>/packages/core/modules/voice-message/resources",
+                "chatom.voice-message": "<root>/packages/voice-message/resources",
                 "chatom.webhooks": "<root>/packages/core/modules/webhooks/resources"
             }
         },

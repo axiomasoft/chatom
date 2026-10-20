@@ -211,7 +211,6 @@
         "providers": [
             "Chatom\\ChatomServiceProvider",
             "Chatom\\Forum\\ForumServiceProvider",
-            "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
             "Chatom\\Webhooks\\WebhooksServiceProvider"
         ],
         "config": {

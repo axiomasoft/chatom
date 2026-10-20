@@ -10599,7 +10599,7 @@
             "owner": "voice-message",
             "target": "Chatom\\VoiceMessage\\Data\\VoiceMessageData",
             "target_owner": "voice-message",
-            "target_path": "packages/core/modules/voice-message/src/Data/VoiceMessageData.php",
+            "target_path": "packages/voice-message/src/Data/VoiceMessageData.php",
             "target_marker": "SpiI",
             "action": "relocate",
             "phase": "P3"
@@ -10609,7 +10609,7 @@
             "owner": "voice-message",
             "target": "Chatom\\VoiceMessage\\Enums\\VoiceMessageErrorCode",
             "target_owner": "voice-message",
-            "target_path": "packages/core/modules/voice-message/src/Enums/VoiceMessageErrorCode.php",
+            "target_path": "packages/voice-message/src/Enums/VoiceMessageErrorCode.php",
             "target_marker": "Api",
             "action": "relocate",
             "phase": "P3"
@@ -10619,7 +10619,7 @@
             "owner": "voice-message",
             "target": "Chatom\\VoiceMessage\\Exceptions\\MediaProbeUnavailableException",
             "target_owner": "voice-message",
-            "target_path": "packages/core/modules/voice-message/src/Exceptions/MediaProbeUnavailableException.php",
+            "target_path": "packages/voice-message/src/Exceptions/MediaProbeUnavailableException.php",
             "target_marker": "Api",
             "action": "change",
             "phase": "P2"
@@ -10629,7 +10629,7 @@
             "owner": "voice-message",
             "target": "Chatom\\VoiceMessage\\Internal\\FfprobeHealthCheck",
             "target_owner": "voice-message",
-            "target_path": "packages/core/modules/voice-message/src/Internal/FfprobeHealthCheck.php",
+            "target_path": "packages/voice-message/src/Internal/FfprobeHealthCheck.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -10639,7 +10639,7 @@
             "owner": "voice-message",
             "target": "Chatom\\VoiceMessage\\Internal\\Probes\\FfprobeMediaProbe",
             "target_owner": "voice-message",
-            "target_path": "packages/core/modules/voice-message/src/Internal/Probes/FfprobeMediaProbe.php",
+            "target_path": "packages/voice-message/src/Internal/Probes/FfprobeMediaProbe.php",
             "target_marker": "internal",
             "action": "rename",
             "phase": "P2"
@@ -10649,7 +10649,7 @@
             "owner": "voice-message",
             "target": "Chatom\\VoiceMessage\\Internal\\Sections\\VoiceProbeSection",
             "target_owner": "voice-message",
-            "target_path": "packages/core/modules/voice-message/src/Internal/Sections/VoiceProbeSection.php",
+            "target_path": "packages/voice-message/src/Internal/Sections/VoiceProbeSection.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -10659,7 +10659,7 @@
             "owner": "voice-message",
             "target": "Chatom\\VoiceMessage\\Internal\\Sections\\VoiceWaveformSection",
             "target_owner": "voice-message",
-            "target_path": "packages/core/modules/voice-message/src/Internal/Sections/VoiceWaveformSection.php",
+            "target_path": "packages/voice-message/src/Internal/Sections/VoiceWaveformSection.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -10669,7 +10669,7 @@
             "owner": "voice-message",
             "target": "Chatom\\VoiceMessage\\Internal\\Settings\\VoiceProbeSettings",
             "target_owner": "voice-message",
-            "target_path": "packages/core/modules/voice-message/src/Internal/Settings/VoiceProbeSettings.php",
+            "target_path": "packages/voice-message/src/Internal/Settings/VoiceProbeSettings.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -10679,7 +10679,7 @@
             "owner": "voice-message",
             "target": "Chatom\\VoiceMessage\\Internal\\Settings\\VoiceWaveformSettings",
             "target_owner": "voice-message",
-            "target_path": "packages/core/modules/voice-message/src/Internal/Settings/VoiceWaveformSettings.php",
+            "target_path": "packages/voice-message/src/Internal/Settings/VoiceWaveformSettings.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -10689,7 +10689,7 @@
             "owner": "voice-message",
             "target": "Chatom\\VoiceMessage\\Internal\\VoiceMessageCodec",
             "target_owner": "voice-message",
-            "target_path": "packages/core/modules/voice-message/src/Internal/VoiceMessageCodec.php",
+            "target_path": "packages/voice-message/src/Internal/VoiceMessageCodec.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -10699,7 +10699,7 @@
             "owner": "voice-message",
             "target": "Chatom\\VoiceMessage\\Internal\\VoiceMessageNode",
             "target_owner": "voice-message",
-            "target_path": "packages/core/modules/voice-message/src/Internal/VoiceMessageNode.php",
+            "target_path": "packages/voice-message/src/Internal/VoiceMessageNode.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -10709,7 +10709,7 @@
             "owner": "voice-message",
             "target": "Chatom\\VoiceMessage\\Testing\\FakeMediaProbe",
             "target_owner": "voice-message",
-            "target_path": "packages/core/modules/voice-message/src/Testing/FakeMediaProbe.php",
+            "target_path": "packages/voice-message/src/Testing/FakeMediaProbe.php",
             "target_marker": "SpiI",
             "action": "rename",
             "phase": "P2"
@@ -10719,7 +10719,7 @@
             "owner": "voice-message",
             "target": "Chatom\\VoiceMessage\\VoiceMessagePlugin",
             "target_owner": "voice-message",
-            "target_path": "packages/core/modules/voice-message/src/VoiceMessagePlugin.php",
+            "target_path": "packages/voice-message/src/VoiceMessagePlugin.php",
             "target_marker": "SpiC",
             "action": "change",
             "phase": "P2"
@@ -10729,7 +10729,7 @@
             "owner": "voice-message",
             "target": "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
             "target_owner": "voice-message",
-            "target_path": "packages/core/modules/voice-message/src/VoiceMessageServiceProvider.php",
+            "target_path": "packages/voice-message/src/VoiceMessageServiceProvider.php",
             "target_marker": "SpiC",
             "action": "change",
             "phase": "P2"

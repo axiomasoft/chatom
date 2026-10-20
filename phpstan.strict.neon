@@ -8,6 +8,6 @@ parameters:
         - packages/core/modules/webhooks/src
         - packages/core/modules/forum/src
         - packages/poll/src
-        - packages/core/modules/voice-message/src
+        - packages/voice-message/src
         - packages/testkit/src
         - bench/src

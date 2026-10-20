@@ -1,0 +1,112 @@
+{
+    "name": "axiomasoft/chatom-voice-message",
+    "description": "Voice messages for Chatom with measured duration and waveform.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "laravel",
+        "chat",
+        "chatom",
+        "voice-message",
+        "audio"
+    ],
+    "homepage": "https://github.com/axiomasoft/chatom",
+    "authors": [
+        {
+            "name": "Dmitry Vostrikov",
+            "email": "dv.vostrikov@gmail.com"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/axiomasoft/chatom/issues",
+        "source": "https://github.com/axiomasoft/chatom"
+    },
+    "require": {
+        "php": "^8.4",
+        "ext-fileinfo": "*",
+        "axiomasoft/chatom": "^1.0",
+        "illuminate/http": "^13.0",
+        "illuminate/support": "^13.0",
+        "symfony/process": "^7.0|^8.1"
+    },
+    "require-dev": {
+        "axiomasoft/chatom-attachments": "^1.0",
+        "axiomasoft/chatom-testkit": "^1.0",
+        "orchestra/testbench": "^11.3",
+        "pestphp/pest": "^5.0",
+        "shipmonk/composer-dependency-analyser": "^1.8"
+    },
+    "autoload": {
+        "psr-4": {
+            "Chatom\\VoiceMessage\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Chatom\\VoiceMessage\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Chatom\\VoiceMessage\\VoiceMessageServiceProvider"
+            ]
+        },
+        "chatom": {
+            "owns": {
+                "namespaces": [
+                    "Chatom\\VoiceMessage\\"
+                ],
+                "paths": [
+                    "packages/voice-message/src",
+                    "packages/voice-message/resources",
+                    "packages/voice-message/config",
+                    "packages/voice-message/docs",
+                    "packages/voice-message/js"
+                ],
+                "tables": [],
+                "config": [
+                    "chatom-voice-message"
+                ],
+                "publish-tags": [
+                    "chatom-voice-message-config"
+                ],
+                "commands": [],
+                "routes": [],
+                "event-types": [],
+                "npm-exports": [],
+                "plugin-ids": [
+                    "chatom.voice-message"
+                ],
+                "schema-components": []
+            }
+        }
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../*",
+            "options": {
+                "symlink": true,
+                "versions": {
+                    "axiomasoft/chatom": "1.0.0",
+                    "axiomasoft/chatom-testkit": "1.0.0",
+                    "axiomasoft/chatom-attachments": "1.0.0"
+                }
+            }
+        }
+    ],
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "scripts": {
+        "test": "@php -d memory_limit=1G vendor/bin/pest",
+        "deps": "vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php"
+    },
+    "suggest": {
+        "axiomasoft/chatom-attachments": "Provides the upload route and file storage that voice-message uploads ride on; any other message file provider works too."
+    }
+}

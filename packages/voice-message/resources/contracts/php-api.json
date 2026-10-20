@@ -109,12 +109,9 @@
         }
     },
     "platform": {
-        "composer": "axiomasoft/chatom",
+        "composer": "axiomasoft/chatom-voice-message",
         "providers": [
-            "Chatom\\ChatomServiceProvider",
-            "Chatom\\Forum\\ForumServiceProvider",
-            "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
-            "Chatom\\Webhooks\\WebhooksServiceProvider"
+            "Chatom\\VoiceMessage\\VoiceMessageServiceProvider"
         ],
         "config": {
             "chatom-voice-message.probe.max_bytes": 26214400,

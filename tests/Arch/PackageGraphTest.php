@@ -73,7 +73,7 @@ test('package graph rejects each negative overlay with owner file line and rule'
     'G2 foreign attachments Internal' => ['G2', 'forum', 'packages/core/modules/forum/src/Internal/InjectedAttachmentImport.php', 'PKG-GRAPH-2', 'foreign Internal'],
     'G3 required owners form a cycle' => ['G3', 'a', 'packages/a/composer.json', 'PKG-GRAPH-3', 'a -> b -> a'],
     'G4 core requires a feature' => ['G4', 'core', 'packages/core/composer.json', 'PKG-GRAPH-3', 'core requires axiomasoft/chatom-forum'],
-    'G5 suggested attachments grant no runtime edge' => ['G5', 'voice-message', 'packages/core/modules/voice-message/src/Internal/InjectedSuggestedImport.php', 'PKG-GRAPH-4', 'suggest grants no import'],
+    'G5 suggested attachments grant no runtime edge' => ['G5', 'voice-message', 'packages/voice-message/src/Internal/InjectedSuggestedImport.php', 'PKG-GRAPH-4', 'suggest grants no import'],
     'G6 forum names another plugin' => ['G6', 'forum', 'packages/core/modules/forum/src/Internal/InjectedForeignPlugin.php', 'PKG-GRAPH-6', 'chatom.webhooks'],
     'G7 require-dev still forbids Internal in tests' => ['G7', 'forum', 'packages/core/modules/forum/tests/InjectedInternalImport.php', 'PKG-GRAPH-2', 'foreign Internal'],
 ]);
