@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Errors\Exceptions\InvalidCommandException;
+use Chatom\Events\Contracts\EventEnvelopeFactory;
 use Chatom\Events\Enums\EventAudience;
 use Chatom\Events\Enums\EventKind;
 use Chatom\Events\EventEnvelope;
@@ -47,10 +48,12 @@ it('fails closed when a shared envelope carries a declared viewer field', functi
     $family = privacyFamily();
     $actor = ActorRef::of('user', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
-    expect(fn () => EventEnvelope::wrap(wireKey: $family, id: 'acme.vote.cast:1', data: ['message_id' => 'm-1', 'voted' => true], space: 'default', actor: $actor))
+    $envelopes = app(EventEnvelopeFactory::class);
+
+    expect(fn () => $envelopes->wrap(wireKey: $family, id: 'acme.vote.cast:1', data: ['message_id' => 'm-1', 'voted' => true], space: 'default', actor: $actor))
         ->toThrow(LogicException::class, 'viewer field [voted]');
 
-    $envelope = EventEnvelope::wrap(wireKey: $family, id: 'acme.vote.cast:1', data: EventEnvelope::sharedData($family, ['message_id' => 'm-1', 'voted' => true]), space: 'default', actor: $actor);
+    $envelope = $envelopes->wrap(wireKey: $family, id: 'acme.vote.cast:1', data: EventEnvelope::sharedData($family, ['message_id' => 'm-1', 'voted' => true]), space: 'default', actor: $actor)->toArray();
 
     expect($envelope['data'])->toBe(['message_id' => 'm-1']);
 });
@@ -58,10 +61,10 @@ it('fails closed when a shared envelope carries a declared viewer field', functi
 it('lets a viewer-audience envelope carry its viewer fields', function (): void {
     $family = privacyFamily('acme.vote.state', EventAudience::Viewer, EventKind::ViewerProjection);
 
-    $envelope = EventEnvelope::wrap(
+    $envelope = app(EventEnvelopeFactory::class)->wrap(
         wireKey: $family, id: 'acme.vote.state:1', data: ['message_id' => 'm-1', 'voted' => true], space: 'default',
         actor: ActorRef::of('user', '25f2b827-1f7f-fa7e-5a33-96421f54155f'), shared: false,
-    );
+    )->toArray();
 
     expect($envelope['data'])->toBe(['message_id' => 'm-1', 'voted' => true]);
 });

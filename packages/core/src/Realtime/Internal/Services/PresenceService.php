@@ -12,7 +12,7 @@ use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
 use Chatom\Configuration\Internal\Settings\PresenceSettings;
-use Chatom\Events\EventEnvelope;
+use Chatom\Events\Contracts\EventEnvelopeFactory;
 use Chatom\Events\EventFamilyRegistry;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Realtime\Contracts\PresenceStore;
@@ -48,6 +48,7 @@ final readonly class PresenceService
         private ChatManager $manager,
         private SpaceDefinitions $spaces,
         private ScopeResolver $scopes,
+        private EventEnvelopeFactory $envelopes,
     ) {}
 
     /**
@@ -134,10 +135,10 @@ final readonly class PresenceService
                     $space->spaceId(),
                     $channelId,
                     resolve(EventFamilyRegistry::class)->requireWire('presence.changed')->type(),
-                    EventEnvelope::wrap('presence.changed', 'presence.changed:'.Str::uuid7(), [
+                    $this->envelopes->wrap('presence.changed', 'presence.changed:'.Str::uuid7(), [
                         'actor' => get_object_vars($ref), 'online' => $online,
                         'last_seen_at' => $lastSeen?->format(DATE_ATOM),
-                    ], $space->getId(), $ref, subject: 'channels/'.$channelId),
+                    ], $space->getId(), $ref, subject: 'channels/'.$channelId)->toArray(),
                 );
             }
         }

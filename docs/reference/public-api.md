@@ -3716,6 +3716,14 @@ Methods:
 
 - `__construct(string $channelId, string $messageId, string $instanceId, string $type, int $version, array $data, string $actorId, ?string $idempotencyKey, ?array $viewerState)`
 
+### `Chatom\Events\Contracts\EventEnvelopeFactory` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `wrap(\Chatom\Events\EventFamily|string $wireKey, string $id, array $data, string $space, ?\Chatom\Actors\Data\ActorRef $actor, ?string $subject = null, ?string $time = null, ?int $revision = null, ?int $position = null, bool $shared = true): \Chatom\Events\EventEnvelope`
+
 ### `Chatom\Events\Enums\EventAudience` <Badge text="since 1.0" />
 
 enum
@@ -3740,16 +3748,34 @@ Enum cases:
 
 ### `Chatom\Events\EventEnvelope` <Badge text="since 1.0" />
 
-final class
+final readonly class
 
 Constants:
 
 - `const ENVELOPE_KEYS = ['specversion', 'id', 'source', 'type', 'time', 'datacontenttype', 'dataschema', 'subject', 'chatomspace', 'chatomactor', 'chatomorigin', 'chatomrevision', 'chatomposition', 'data']`
 
+Properties:
+
+- `readonly ?string $chatomactor`
+- `readonly string $chatomorigin`
+- `readonly ?int $chatomposition`
+- `readonly ?int $chatomrevision`
+- `readonly string $chatomspace`
+- `readonly array $data`
+- `readonly string $datacontenttype`
+- `readonly string $dataschema`
+- `readonly string $id`
+- `readonly string $source`
+- `readonly string $specversion`
+- `readonly ?string $subject`
+- `readonly string $time`
+- `readonly string $type`
+
 Methods:
 
+- `__construct(string $specversion, string $id, string $source, string $type, string $time, string $datacontenttype, string $dataschema, ?string $subject, string $chatomspace, ?string $chatomactor, string $chatomorigin, ?int $chatomrevision, ?int $chatomposition, array $data)`
 - `static sharedData(\Chatom\Events\EventFamily $family, array $data): array`
-- `static wrap(\Chatom\Events\EventFamily|string $wireKey, string $id, array $data, string $space, ?\Chatom\Actors\Data\ActorRef $actor, ?string $subject = null, ?string $time = null, ?int $revision = null, ?int $position = null, bool $shared = true): array`
+- `toArray(): array`
 
 ### `Chatom\Events\EventFamily` <Badge text="since 1.0" />
 

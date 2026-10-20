@@ -1579,6 +1579,13 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Events/Contracts/EventEnvelopeFactory.php",
+            "package": "core",
+            "zone": "general",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "c0b7fdf9bd4408363f15c43a3bb92f870b43c9e7d502874d99232d801bde9156"
+        },
+        {
             "path": "packages/core/src/Events/Enums/EventAudience.php",
             "package": "core",
             "zone": "general",
@@ -1609,6 +1616,11 @@
         },
         {
             "path": "packages/core/src/Events/Exceptions/UnknownEventException.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Events/Internal/ContainerEventEnvelopeFactory.php",
             "package": "core",
             "zone": "general"
         },

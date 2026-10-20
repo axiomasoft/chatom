@@ -10,7 +10,7 @@ use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
 use Chatom\Configuration\Internal\Settings\PresenceSettings;
-use Chatom\Events\EventEnvelope;
+use Chatom\Events\Contracts\EventEnvelopeFactory;
 use Chatom\Events\EventFamilyRegistry;
 use Chatom\Realtime\Contracts\PresenceStore;
 use Chatom\Realtime\Events\TypingStarted;
@@ -40,6 +40,7 @@ final readonly class TypingService
         private Dispatcher $events,
         private ScopeResolver $scopes,
         private ActorDirectory $actors,
+        private EventEnvelopeFactory $envelopes,
     ) {}
 
     /**
@@ -108,14 +109,14 @@ final readonly class TypingService
             $space->spaceId(),
             $channelId,
             resolve(EventFamilyRegistry::class)->requireWire($event)->type(),
-            EventEnvelope::wrap(
+            $this->envelopes->wrap(
                 wireKey: $event,
                 id: $event.':'.Str::uuid7(),
                 data: $data,
                 space: $space->getId(),
                 actor: $this->actors->refOf($actor),
                 subject: 'channels/'.$channelId,
-            ),
+            )->toArray(),
         );
     }
 

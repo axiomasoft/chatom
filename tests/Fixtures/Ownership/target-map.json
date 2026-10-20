@@ -4,6 +4,10 @@
     "source_digest": "f0240d6fb79bc18ad3c59d202505877cbc619dd588dff76855a486f1d22afd59",
     "baseline": "1f3dd861695256b3d096b12661f030639df44f3b",
     "amendments": {
+        "D10": [
+            "Chatom\\Events\\Contracts\\EventEnvelopeFactory",
+            "Chatom\\Events\\Internal\\ContainerEventEnvelopeFactory"
+        ],
         "D18": [
             "Chatom\\Schema\\Internal\\Components\\RegistrySchemaComponent",
             "Chatom\\Schema\\Internal\\Steps\\V1\\CreateSchemaRegistry"
@@ -2977,6 +2981,16 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Events\\Contracts\\EventEnvelopeFactory",
+            "owner": "core",
+            "target": "Chatom\\Events\\Contracts\\EventEnvelopeFactory",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Events/Contracts/EventEnvelopeFactory.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2"
+        },
+        {
             "fqcn": "Chatom\\Events\\Enums\\EventAudience",
             "owner": "core",
             "target": "Chatom\\Events\\Enums\\EventAudience",
@@ -3035,6 +3049,16 @@
             "target_marker": "Api",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Events\\Internal\\ContainerEventEnvelopeFactory",
+            "owner": "core",
+            "target": "Chatom\\Events\\Internal\\ContainerEventEnvelopeFactory",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Events/Internal/ContainerEventEnvelopeFactory.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2"
         },
         {
             "fqcn": "Chatom\\Facades\\Chatom",

@@ -39,6 +39,7 @@ This section is generated from the API transition map. It lists every supported 
 | --- |
 | `Chatom\Agents\Triggers\TextMentionTrigger` |
 | `Chatom\Attributes\SpiKind` |
+| `Chatom\Events\Contracts\EventEnvelopeFactory` |
 | `Chatom\Http\Enums\EndpointGroup` |
 | `Chatom\Messages\Contracts\RejectionReason` |
 | `Chatom\Messages\Data\SearchQuery` |

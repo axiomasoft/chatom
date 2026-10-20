@@ -17,7 +17,7 @@ The compiled `RuntimeDefinitions` and the event family registry belong to the ap
 
 Companions and applications register driver factories through `PluginRegistrar::driver()`. The compiled plugin graph supplies these declarations to every scoped manager, so registration survives a scope reset. See [Writing a plugin](/advanced/plugins).
 
-Package source has no static properties. The readonly `EventFamilyRegistry` indexes constructor-provided families; its stateless `withDefaults()` factory builds the standard table. The existing static `EventEnvelope::wrap()` interface resolves the immutable registry at the call boundary.
+Package source has no static properties. The readonly `EventFamilyRegistry` indexes constructor-provided families; its stateless `withDefaults()` factory builds the standard table. `EventEnvelope` is a readonly value object; the container-bound `EventEnvelopeFactory` receives the immutable registry, the wire settings and the actor directory through its constructor.
 
 Laravel's daemon worker resets scoped instances and facade resolutions between jobs. The queue tests use the database queue and `queue:work --stop-when-empty --max-jobs=2`, retain object references to prove identity, and exercise realtime state through the public root. The restart test signals `queue:restart` from the first job, checks that the second remains queued, then starts a worker again and compares definition digests.
 

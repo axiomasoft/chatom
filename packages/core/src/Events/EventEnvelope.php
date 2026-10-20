@@ -4,22 +4,16 @@ declare(strict_types=1);
 
 namespace Chatom\Events;
 
-use Carbon\CarbonImmutable;
-use Chatom\Actors\Contracts\ActorDirectory;
-use Chatom\Actors\Data\ActorRef;
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
-use Chatom\Configuration\Internal\Settings\WireSettings;
-use Chatom\Events\Enums\EventAudience;
-use Chatom\Events\Exceptions\UnknownEventException;
-use LogicException;
 use stdClass;
 
 /**
- * CloudEvents 1.0 structured JSON. Actor identity and origin share one trusted ActorRef.
+ * CloudEvents 1.0 structured JSON as a value object. Actor identity and origin share one trusted ActorRef; the
+ * EventEnvelopeFactory assembles an envelope, toArray() is the wire form.
  */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
-final class EventEnvelope
+final readonly class EventEnvelope
 {
     /** @var list<string> */
     public const array ENVELOPE_KEYS = [
@@ -27,56 +21,46 @@ final class EventEnvelope
         'subject', 'chatomspace', 'chatomactor', 'chatomorigin', 'chatomrevision', 'chatomposition', 'data',
     ];
 
+    /** @param array<string, mixed> $data */
+    public function __construct(
+        public string $specversion,
+        public string $id,
+        public string $source,
+        public string $type,
+        public string $time,
+        public string $datacontenttype,
+        public string $dataschema,
+        public ?string $subject,
+        public string $chatomspace,
+        public ?string $chatomactor,
+        public string $chatomorigin,
+        public ?int $chatomrevision,
+        public ?int $chatomposition,
+        public array $data,
+    ) {}
+
     /**
-     * @param  array<string, mixed>  $data
+     * The wire form: the absent optional attributes are left out and an empty data is the JSON object `{}`.
+     *
      * @return array<string, mixed|stdClass>
      */
-    public static function wrap(
-        EventFamily|string $wireKey,
-        string $id,
-        array $data,
-        string $space,
-        ?ActorRef $actor,
-        ?string $subject = null,
-        ?string $time = null,
-        ?int $revision = null,
-        ?int $position = null,
-        bool $shared = true,
-    ): array {
-        $family = $wireKey instanceof EventFamily ? $wireKey : resolve(EventFamilyRegistry::class)->requireWire($wireKey);
-
-        if ($shared && $family->audience === EventAudience::Process) {
-            throw UnknownEventException::forWireKey($family->wireKey);
-        }
-
-        // A shared envelope reaches every recipient: a recipient-private field in it is a schema violation, never
-        // silently stripped. Whoever holds a full payload makes the shared copy first with sharedData().
-        if ($shared && $family->shared()) {
-            $leaked = array_values(array_intersect(array_keys($data), $family->viewerFields));
-
-            if ($leaked !== []) {
-                throw new LogicException("Shared envelope of [{$family->wireKey}] carries the viewer field [{$leaked[0]}].");
-            }
-        }
-
-        $payload = $data;
-        unset($payload['event_id'], $payload['checkpoint'], $payload['space']);
-
+    public function toArray(): array
+    {
         return [
-            'specversion' => '1.0',
-            'id' => $id,
-            'source' => 'chatom://'.resolve(WireSettings::class)->appId.'/spaces/'.rawurlencode($space),
-            'type' => $family->type(),
-            'time' => CarbonImmutable::parse($time ?? 'now', 'UTC')->utc()->format('Y-m-d\\TH:i:s.v\\Z'),
-            'datacontenttype' => 'application/json',
-            'dataschema' => $family->dataschema(),
-            ...($subject === null ? [] : ['subject' => $subject]),
-            'chatomspace' => $space,
-            ...($actor instanceof ActorRef ? ['chatomactor' => (string) $actor] : []),
-            'chatomorigin' => $actor instanceof ActorRef ? resolve(ActorDirectory::class)->kindOf($actor)->value : 'system',
-            ...($revision === null ? [] : ['chatomrevision' => $revision]),
-            ...($position === null ? [] : ['chatomposition' => $position]),
-            'data' => $payload === [] ? (object) [] : $payload,
+            'specversion' => $this->specversion,
+            'id' => $this->id,
+            'source' => $this->source,
+            'type' => $this->type,
+            'time' => $this->time,
+            'datacontenttype' => $this->datacontenttype,
+            'dataschema' => $this->dataschema,
+            ...($this->subject === null ? [] : ['subject' => $this->subject]),
+            'chatomspace' => $this->chatomspace,
+            ...($this->chatomactor === null ? [] : ['chatomactor' => $this->chatomactor]),
+            'chatomorigin' => $this->chatomorigin,
+            ...($this->chatomrevision === null ? [] : ['chatomrevision' => $this->chatomrevision]),
+            ...($this->chatomposition === null ? [] : ['chatomposition' => $this->chatomposition]),
+            'data' => $this->data === [] ? (object) [] : $this->data,
         ];
     }
 

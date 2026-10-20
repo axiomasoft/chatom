@@ -75,7 +75,9 @@ use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\Internal\Services\DocumentsApi;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
+use Chatom\Events\Contracts\EventEnvelopeFactory;
 use Chatom\Events\EventFamilyRegistry;
+use Chatom\Events\Internal\ContainerEventEnvelopeFactory;
 use Chatom\Http\Enums\EndpointGroup;
 use Chatom\Http\Internal\Contract\ErrorStatus;
 use Chatom\Http\Internal\Contract\Problem;
@@ -360,6 +362,7 @@ final class ChatomServiceProvider extends ServiceProvider
             ...EventFamilyRegistry::withDefaults()->all(),
             ...$app->make(RuntimeDefinitions::class)->plugins->eventFamilies,
         ]));
+        $this->app->singleton(EventEnvelopeFactory::class, ContainerEventEnvelopeFactory::class);
         $this->app->bind(PluginContributions::class, static fn (Application $app): PluginContributions => new PluginContributions($app));
         $this->app->bind(MediaProbes::class, static fn (Application $app): MediaProbes => $app->make(PluginContributions::class)->mediaProbes());
         $this->app->singleton(FilelessMessages::class);

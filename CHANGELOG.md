@@ -28,6 +28,12 @@ package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versi
   `chatom.modules.offered-spaces` container key. Run `chatom:schema:sync` and `migrate` before removing a package.
 - **core:** A table override (`chatom.spaces.<space>.tables`) for a logical table no compiled component has no longer
   fails the schema compile; `chatom:schema:doctor` warns with `SPACE_TABLE_OVERRIDE_UNKNOWN` instead.
+- **core, webhooks, broadcasting:** **Breaking:** `EventEnvelope` is a `final readonly` value object: its properties are the
+  `ENVELOPE_KEYS` and `toArray()` returns the wire array (an empty `data` is still the JSON object `{}`); it no longer reads the
+  container. The static `EventEnvelope::wrap()` is removed. The new `#[Spi(kind: SpiKind::Call)]` interface
+  `Chatom\Events\Contracts\EventEnvelopeFactory` has `wrap()` with the arguments of the removed method in the same order
+  (`$shared` included) and returns the envelope: inject the factory and send `->toArray()`. `EventEnvelope::sharedData()`
+  and the bytes on the wire are unchanged.
 
 ## [1.0.0] - 2026-10-16
 

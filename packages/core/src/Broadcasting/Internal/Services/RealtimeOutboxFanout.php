@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Broadcasting\Internal\Services;
 
 use Chatom\ChatManager;
-use Chatom\Events\EventEnvelope;
+use Chatom\Events\Contracts\EventEnvelopeFactory;
 use Chatom\Events\EventFamilyRegistry;
 use Chatom\Outbox\Contracts\OutboxConsumer;
 use Chatom\Outbox\Data\OutboxRecord;
@@ -28,6 +28,7 @@ final readonly class RealtimeOutboxFanout implements OutboxConsumer
         private SpaceTransactions $transactions,
         private EventFamilyRegistry $families,
         private PayloadBudget $budget,
+        private EventEnvelopeFactory $envelopes,
     ) {}
 
     public function key(): string
@@ -50,7 +51,7 @@ final readonly class RealtimeOutboxFanout implements OutboxConsumer
         $channelId = $record->topic;
         $revision = $record->payload['__resource_revision'] ?? null;
         $position = $record->payload['__channel_position'] ?? null;
-        $envelope = EventEnvelope::wrap(
+        $envelope = $this->envelopes->wrap(
             wireKey: $family,
             id: $record->eventId,
             data: [
@@ -64,7 +65,7 @@ final readonly class RealtimeOutboxFanout implements OutboxConsumer
             revision: is_int($revision) ? $revision : null,
             position: is_int($position) ? $position : null,
         );
-        $payload = $this->budget->fit($envelope);
+        $payload = $this->budget->fit($envelope->toArray());
         $spaceId = $space->spaceId();
         $this->transactions->afterCommit($spaceId, static function () use ($driver, $spaceId, $channelId, $family, $payload): void {
             $driver->toChannel($spaceId, $channelId, $family->type(), $payload);

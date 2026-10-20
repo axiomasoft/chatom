@@ -6,6 +6,7 @@
         "decisions": [
             "D8",
             "D9",
+            "D10",
             "D13",
             "D15",
             "D16",
@@ -161,6 +162,17 @@
             "target_sha256": null
         },
         {
+            "baseline": null,
+            "target": "Chatom\\Events\\Contracts\\EventEnvelopeFactory",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "basis": "D10",
+            "surface": null,
+            "target_sha256": "4eeaf30d31c0f76e7212a46129654b6ec0866e0c820dc103d05b7f3ef0ae27af"
+        },
+        {
             "baseline": "Chatom\\Events\\EventEnvelope",
             "target": "Chatom\\Events\\EventEnvelope",
             "marker": "SpiC",
@@ -169,7 +181,7 @@
             "phase": "P2",
             "surface": "members",
             "basis": "type-map",
-            "target_sha256": "a9b6cc48060d8bac467a3d0a6d20ef1185660f4e39fb516151fe9ec3d3b020a8"
+            "target_sha256": "edbe2d7f3db2b95d007c53e722876980f75521e33d352db05a46855156a3b8f8"
         },
         {
             "baseline": "Chatom\\Events\\EventFamily",

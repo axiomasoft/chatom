@@ -11,7 +11,7 @@ use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Data\FindChannel;
 use Chatom\ChatManager;
 use Chatom\Documents\Pipeline\NodeMutation;
-use Chatom\Events\EventEnvelope;
+use Chatom\Events\Contracts\EventEnvelopeFactory;
 use Chatom\Events\EventFamilyRegistry;
 use Chatom\Members\Pipeline\BootstrappedMembers;
 use Chatom\Members\Pipeline\MembershipMutation;
@@ -32,6 +32,7 @@ final readonly class RealtimePublisher
         private ReadState $readState,
         private Channels $channels,
         private PayloadBudget $budget,
+        private EventEnvelopeFactory $envelopes,
     ) {}
 
     public function messageEdited(OperationContext $context): void
@@ -181,7 +182,7 @@ final readonly class RealtimePublisher
             $space->spaceId(),
             $channelId,
             resolve(EventFamilyRegistry::class)->requireWire($event)->type(),
-            $this->budget->fit(EventEnvelope::wrap(wireKey: $event, id: $eventId, data: $data, space: $space->getId(), actor: $actor, subject: isset($data['channel_id']) ? 'channels/'.$data['channel_id'] : null, revision: $revision, position: $position)),
+            $this->budget->fit($this->envelopes->wrap(wireKey: $event, id: $eventId, data: $data, space: $space->getId(), actor: $actor, subject: isset($data['channel_id']) ? 'channels/'.$data['channel_id'] : null, revision: $revision, position: $position)->toArray()),
         );
     }
 
@@ -192,7 +193,7 @@ final readonly class RealtimePublisher
         $this->manager->broadcastDriver($space->driverOverride('broadcast'))->toUser(
             $actor,
             resolve(EventFamilyRegistry::class)->requireWire($event)->type(),
-            EventEnvelope::wrap(wireKey: $event, id: $eventId, data: $data, space: $space->getId(), actor: $actor, subject: isset($data['channel_id']) ? 'channels/'.$data['channel_id'] : null, revision: $revision, shared: false),
+            $this->envelopes->wrap(wireKey: $event, id: $eventId, data: $data, space: $space->getId(), actor: $actor, subject: isset($data['channel_id']) ? 'channels/'.$data['channel_id'] : null, revision: $revision, shared: false)->toArray(),
         );
     }
 }

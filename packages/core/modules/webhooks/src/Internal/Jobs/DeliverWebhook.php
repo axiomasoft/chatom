@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Webhooks\Internal\Jobs;
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Events\EventEnvelope;
+use Chatom\Events\Contracts\EventEnvelopeFactory;
 use Chatom\Events\EventFamilyRegistry;
 use Chatom\Plugins\Plugins;
 use Chatom\Spaces\Concerns\CapturesTenantContext;
@@ -199,7 +199,7 @@ final class DeliverWebhook implements ShouldQueue
             allowlist: is_array($endpoint->data_allowlist) ? $endpoint->data_allowlist : null,
         );
 
-        return json_encode(EventEnvelope::wrap(
+        return json_encode(resolve(EventEnvelopeFactory::class)->wrap(
             wireKey: $family,
             id: ($delivery->event_id ?? ''),
             data: $projected,
@@ -209,7 +209,7 @@ final class DeliverWebhook implements ShouldQueue
             time: $time,
             revision: $resourceRevision,
             position: $channelPosition,
-        ), JSON_THROW_ON_ERROR);
+        )->toArray(), JSON_THROW_ON_ERROR);
     }
 
     private function send(

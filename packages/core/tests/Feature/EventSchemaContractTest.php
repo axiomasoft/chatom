@@ -8,6 +8,7 @@ use Chatom\Actors\Enums\ActorKind;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Internal\Services\DefinitionsLoader;
 use Chatom\Configuration\Internal\Settings\WireSettings;
+use Chatom\Events\Contracts\EventEnvelopeFactory;
 use Chatom\Events\Enums\EventAudience;
 use Chatom\Events\Enums\EventKind;
 use Chatom\Events\EventEnvelope;
@@ -36,7 +37,7 @@ it('registers every event family once and validates a string-id fixture', functi
         }
 
         $data = fixtureData($family->schema);
-        $envelope = EventEnvelope::wrap(
+        $envelope = app(EventEnvelopeFactory::class)->wrap(
             wireKey: $family->wireKey,
             id: $family->wireKey.':fact-1',
             data: $data,
@@ -46,7 +47,7 @@ it('registers every event family once and validates a string-id fixture', functi
             revision: 3,
             position: 9,
             shared: $family->audience !== EventAudience::Viewer,
-        );
+        )->toArray();
 
         ContractSchema::assertFile(EventContractFiles::schema('envelope'), $envelope);
         ContractSchema::assertFile(EventContractFiles::schema($family), $envelope['data']);
@@ -58,7 +59,7 @@ it('registers every event family once and validates a string-id fixture', functi
 });
 
 it('rejects a numeric id and a breaking shape', function (): void {
-    $envelope = EventEnvelope::wrap(
+    $envelope = app(EventEnvelopeFactory::class)->wrap(
         wireKey: 'message.created',
         id: 'message.created:1',
         data: [
@@ -70,7 +71,7 @@ it('rejects a numeric id and a breaking shape', function (): void {
         space: 'default',
         actor: ActorRef::of('user', '3'),
         time: '2026-09-24T10:00:00+00:00',
-    );
+    )->toArray();
     $broken = $envelope;
     $broken['data']['id'] = 1;
 
@@ -128,13 +129,14 @@ it('derives origin from the typed actor and orders optional CloudEvents attribut
     $actors->method('kindOf')->willReturn(ActorKind::Agent);
     app()->instance(ActorDirectory::class, $actors);
     $actor = ActorRef::of('bot', '1');
-    $payload = EventEnvelope::wrap('message.created', 'fact-1', ['sender' => get_object_vars($actor)], 'default', $actor,
-        subject: 'channels/1', time: '2026-10-04T12:34:56.789+03:00', revision: 2, position: 3);
+    $envelopes = app(EventEnvelopeFactory::class);
+    $payload = $envelopes->wrap('message.created', 'fact-1', ['sender' => get_object_vars($actor)], 'default', $actor,
+        subject: 'channels/1', time: '2026-10-04T12:34:56.789+03:00', revision: 2, position: 3)->toArray();
     expect($payload['chatomorigin'])->toBe('agent')
         ->and($payload['chatomactor'])->toBe('bot:1')
         ->and($payload['time'])->toBe('2026-10-04T09:34:56.789Z')
         ->and(array_keys($payload))->toBe(EventEnvelope::ENVELOPE_KEYS);
-    $system = EventEnvelope::wrap('channel.archived', 'system-1', ['channel_id' => '1', 'archived_at' => null], 'default', null);
+    $system = $envelopes->wrap('channel.archived', 'system-1', ['channel_id' => '1', 'archived_at' => null], 'default', null)->toArray();
     expect($system['chatomorigin'])->toBe('system')->and($system)->not->toHaveKey('chatomactor');
     ContractSchema::assertFile(EventContractFiles::schema('envelope'), $system);
 });

@@ -6,7 +6,7 @@ namespace Chatom\Broadcasting\Internal\Pipeline;
 
 use Chatom\Broadcasting\Internal\Services\PayloadBudget;
 use Chatom\ChatManager;
-use Chatom\Events\EventEnvelope;
+use Chatom\Events\Contracts\EventEnvelopeFactory;
 use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Pipeline\SentMessage;
 use Chatom\Operations\Pipeline\OperationContext;
@@ -16,7 +16,7 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 
 final readonly class PublishMessageCreated implements Stage
 {
-    public function __construct(private ChatManager $manager, private SpaceDefinitions $spaces, private PayloadBudget $budget) {}
+    public function __construct(private ChatManager $manager, private SpaceDefinitions $spaces, private PayloadBudget $budget, private EventEnvelopeFactory $envelopes) {}
 
     public function handle(OperationContext $context): void
     {
@@ -44,7 +44,7 @@ final readonly class PublishMessageCreated implements Stage
             $space->spaceId(),
             $channelId,
             'chatom.message.created',
-            $this->budget->fit(EventEnvelope::wrap(
+            $this->budget->fit($this->envelopes->wrap(
                 wireKey: 'message.created',
                 id: 'message.created:'.$messageId,
                 data: [
@@ -61,7 +61,7 @@ final readonly class PublishMessageCreated implements Stage
                 subject: 'channels/'.$channelId,
                 revision: $message->revision,
                 position: is_numeric($position) ? (int) $position : null,
-            )),
+            )->toArray()),
         );
     }
 }

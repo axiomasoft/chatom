@@ -46,6 +46,7 @@ const MARKERS = [
 /** Supported types added by plan decisions after the target map was drawn. */
 const EXTRA_TYPES = [
     ['baseline' => null, 'target' => 'Spaces\Concerns\CapturesTenantContext', 'marker' => null, 'target_marker' => 'SpiI', 'action' => 'new', 'phase' => 'P2', 'basis' => 'D27'],
+    ['baseline' => null, 'target' => 'Events\Contracts\EventEnvelopeFactory', 'marker' => null, 'target_marker' => 'SpiC', 'action' => 'new', 'phase' => 'P2', 'basis' => 'D10'],
 ];
 
 /** Member changes of kept types: [type, member key, added|removed|changed, basis]. */
@@ -285,7 +286,7 @@ usort($types, static fn (array $a, array $b): int => [$a['baseline'] ?? $a['targ
 $fixture = [
     'schema' => 'chatom.api-transition-map/1',
     'baseline' => BASELINE,
-    'source' => ['target_map_sha256' => hash_file('sha256', $source), 'decisions' => ['D8', 'D9', 'D13', 'D15', 'D16', 'D22', 'D27', 'D28', 'D34', 'D35']],
+    'source' => ['target_map_sha256' => hash_file('sha256', $source), 'decisions' => ['D8', 'D9', 'D10', 'D13', 'D15', 'D16', 'D22', 'D27', 'D28', 'D34', 'D35']],
     'types' => $types,
     'members' => array_map(static fn (array $m): array => ['type' => fqcn($m[0]), 'member' => $m[1], 'change' => $m[2], 'basis' => $m[3]], MEMBERS),
     'platform' => array_map(static fn (array $p): array => [

@@ -1872,6 +1872,15 @@
                 "field": "static field(string $command, string $field, string $rule): \\self"
             }
         },
+        "Chatom\\Events\\Contracts\\EventEnvelopeFactory": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "methods": {
+                "wrap": "wrap(\\Chatom\\Events\\EventFamily|string $wireKey, string $id, array $data, string $space, ?\\Chatom\\Actors\\Data\\ActorRef $actor, ?string $subject = null, ?string $time = null, ?int $revision = null, ?int $position = null, bool $shared = true): \\Chatom\\Events\\EventEnvelope"
+            }
+        },
         "Chatom\\Events\\Enums\\EventAudience": {
             "kind": "enum",
             "layer": "spi",
@@ -1902,14 +1911,32 @@
             "spiKind": "call",
             "since": "1.0",
             "modifiers": [
-                "final"
+                "final",
+                "readonly"
             ],
             "constants": {
                 "ENVELOPE_KEYS": "['specversion', 'id', 'source', 'type', 'time', 'datacontenttype', 'dataschema', 'subject', 'chatomspace', 'chatomactor', 'chatomorigin', 'chatomrevision', 'chatomposition', 'data']"
             },
+            "properties": {
+                "chatomactor": "readonly ?string",
+                "chatomorigin": "readonly string",
+                "chatomposition": "readonly ?int",
+                "chatomrevision": "readonly ?int",
+                "chatomspace": "readonly string",
+                "data": "readonly array",
+                "datacontenttype": "readonly string",
+                "dataschema": "readonly string",
+                "id": "readonly string",
+                "source": "readonly string",
+                "specversion": "readonly string",
+                "subject": "readonly ?string",
+                "time": "readonly string",
+                "type": "readonly string"
+            },
             "methods": {
+                "__construct": "__construct(string $specversion, string $id, string $source, string $type, string $time, string $datacontenttype, string $dataschema, ?string $subject, string $chatomspace, ?string $chatomactor, string $chatomorigin, ?int $chatomrevision, ?int $chatomposition, array $data)",
                 "sharedData": "static sharedData(\\Chatom\\Events\\EventFamily $family, array $data): array",
-                "wrap": "static wrap(\\Chatom\\Events\\EventFamily|string $wireKey, string $id, array $data, string $space, ?\\Chatom\\Actors\\Data\\ActorRef $actor, ?string $subject = null, ?string $time = null, ?int $revision = null, ?int $position = null, bool $shared = true): array"
+                "toArray": "toArray(): array"
             }
         },
         "Chatom\\Events\\EventFamily": {

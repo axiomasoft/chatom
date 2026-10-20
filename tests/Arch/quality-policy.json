@@ -220,6 +220,14 @@
       "reason": "Открытая map сохраняет совместимый контракт владельца; специализированная валидация и интерпретация остаются на его boundary.",
       "test": "tests/Integration/ExtensionActionRoundTripTest.php"
     },
+    "Chatom\\Events\\Contracts\\EventEnvelopeFactory::wrap#param:data": {
+      "reason": "Event data является wire payload конкретного family и redaction/delivery rules принадлежат его владельцу.",
+      "test": "tests/Unit/Events/EventEnvelopeFactoryTest.php"
+    },
+    "Chatom\\Events\\EventEnvelope::__construct#param:data": {
+      "reason": "Event data является wire payload конкретного family и redaction/delivery rules принадлежат его владельцу.",
+      "test": "tests/Unit/Events/EventEnvelopeFactoryTest.php"
+    },
     "Chatom\\Events\\EventEnvelope::sharedData#param:data": {
       "reason": "Event data является wire payload конкретного family и redaction/delivery rules принадлежат его владельцу.",
       "test": "packages/core/tests/Feature/EventSchemaContractTest.php"
@@ -228,11 +236,7 @@
       "reason": "Event data является wire payload конкретного family и redaction/delivery rules принадлежат его владельцу.",
       "test": "packages/core/tests/Feature/EventSchemaContractTest.php"
     },
-    "Chatom\\Events\\EventEnvelope::wrap#param:data": {
-      "reason": "Event data является wire payload конкретного family и redaction/delivery rules принадлежат его владельцу.",
-      "test": "packages/core/tests/Feature/EventSchemaContractTest.php"
-    },
-    "Chatom\\Events\\EventEnvelope::wrap#return": {
+    "Chatom\\Events\\EventEnvelope::toArray#return": {
       "reason": "Event data является wire payload конкретного family и redaction/delivery rules принадлежат его владельцу.",
       "test": "packages/core/tests/Feature/EventSchemaContractTest.php"
     },

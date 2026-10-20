@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Events\Contracts\EventEnvelopeFactory;
 use Chatom\Events\Enums\EventAudience;
 use Chatom\Events\Enums\EventKind;
 use Chatom\Events\EventEnvelope;
@@ -35,10 +36,11 @@ it('keeps viewer fields off shared families and never silently strips them from 
     }
 
     $actor = ActorRef::of('user', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
-    $read = EventEnvelope::wrap(wireKey: 'message.read', id: 'message.read:c:u:m', data: $shared, space: 'default', actor: $actor, time: '2026-09-24T10:00:00+00:00');
+    $envelopes = app(EventEnvelopeFactory::class);
+    $read = $envelopes->wrap(wireKey: 'message.read', id: 'message.read:c:u:m', data: $shared, space: 'default', actor: $actor, time: '2026-09-24T10:00:00+00:00')->toArray();
 
     expect($read['data'])->not->toHaveKey('unread_count')
         ->and($read['id'])->not->toBe('chatom-recovery.v1.default.c.1')
-        ->and(fn () => EventEnvelope::wrap(wireKey: 'message.read', id: 'message.read:c:u:m', data: $full, space: 'default', actor: $actor))
+        ->and(fn () => $envelopes->wrap(wireKey: 'message.read', id: 'message.read:c:u:m', data: $full, space: 'default', actor: $actor))
         ->toThrow(LogicException::class, 'viewer field [unread_count]');
 });
