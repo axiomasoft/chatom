@@ -154,6 +154,12 @@ final class PackageGraph
             }
 
             foreach ($analysis['components'] as ['id' => $id, 'line' => $line]) {
+                if ($id === '') {
+                    $hits[] = self::hit('5', $owner, $file, $line, 'dependsOn must list component ids as string literals');
+
+                    continue;
+                }
+
                 $target = $this->componentOwner($id);
 
                 if ($target === null || ($target !== $owner && $target !== 'core' && ! in_array($target, $production[$owner], true))) {
@@ -310,6 +316,9 @@ final class PackageGraph
                     foreach ($return->expr->items as $item) {
                         if ($item?->value instanceof Node\Scalar\String_) {
                             $components[] = ['id' => $item->value->value, 'line' => $item->value->getStartLine()];
+                        } elseif ($item !== null) {
+                            // A constant, spread or call could name a component the rule cannot see.
+                            $components[] = ['id' => '', 'line' => $item->value->getStartLine()];
                         }
                     }
                 }

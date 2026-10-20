@@ -66,7 +66,7 @@ final readonly class SchemaStepRunner
             throw SchemaStateException::objectsExist($space, $component, $step, implode(', ', $present));
         }
 
-        $this->step($planned)->up($this->spaceSchema($target, $component, new LiveSchemaWriter($connection)));
+        $this->step($planned)->up($this->spaceSchema($target, $planned, new LiveSchemaWriter($connection)));
     }
 
     /** The `down()` of one step, in a transaction where the grammar supports transactional DDL (PostgreSQL). */
@@ -90,7 +90,7 @@ final readonly class SchemaStepRunner
         if ($recorded !== null && $recorded !== $target->fingerprint()) {
             throw SchemaStateException::drift($target->id, $recorded, $target->fingerprint());
         }
-        $this->step($planned)->down($this->spaceSchema($target, $component, new LiveSchemaWriter($connection)));
+        $this->step($planned)->down($this->spaceSchema($target, $planned, new LiveSchemaWriter($connection)));
     }
 
     /**
@@ -103,7 +103,7 @@ final readonly class SchemaStepRunner
         $writer = new RecordingSchemaWriter($connection);
 
         foreach ($steps as $planned) {
-            $this->step($planned)->up($this->spaceSchema($space, $planned->component, $writer));
+            $this->step($planned)->up($this->spaceSchema($space, $planned, $writer));
         }
 
         return $writer->schema;
@@ -316,9 +316,17 @@ final readonly class SchemaStepRunner
         return is_array($decoded) ? array_values(array_filter($decoded, is_string(...))) : [];
     }
 
-    private function spaceSchema(SchemaSpace $space, string $component, SchemaWriter $writer): SpaceSchema
+    private function spaceSchema(SchemaSpace $space, PlannedStep $planned, SchemaWriter $writer): SpaceSchema
     {
-        return SpaceSchemaFactory::make($space, $component, $this->schema->components[$component]['tables'], $this->schema->referenceable($component), $writer);
+        return SpaceSchemaFactory::make(
+            $space,
+            $planned->component,
+            $this->schema->components[$planned->component]['tables'],
+            $this->schema->referenceable($planned->component),
+            $writer,
+            $this->schema->tableOwners(),
+            $planned->step,
+        );
     }
 
     /** @return array{0: SchemaSpace, 1: PlannedStep} */

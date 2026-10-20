@@ -51,7 +51,7 @@ it('rejects a foreign key whose columns lead no index', function (): void {
 
 it('rejects a table the component does not own', function (): void {
     expect(fn () => ruleSchema()->create('messages', static function (Blueprint $t): void {}))
-        ->toThrow(LogicException::class, 'does not own table');
+        ->toThrow(LogicException::class, 'SCHEMA_FOREIGN_TABLE [fixture] touches messages owned by no component');
 });
 
 it('rejects a foreign key to a table outside the dependencies', function (): void {
@@ -61,7 +61,7 @@ it('rejects a foreign key to a table outside the dependencies', function (): voi
         $t->string('vote_id')->nullable();
         $schema->index($t, ['vote_id'], 'vote_idx');
         $schema->foreign($t, 'vote_id', 'poll_votes', 'vote_fk');
-    }))->toThrow(LogicException::class, 'cannot use table');
+    }))->toThrow(LogicException::class, 'SCHEMA_FK_UNDECLARED [core] fixture -> poll_votes: add the owner to dependsOn()');
 });
 
 it('rejects a CHECK literal outside the allowed alphabet', function (): void {

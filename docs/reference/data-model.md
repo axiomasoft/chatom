@@ -20,6 +20,49 @@ The default space alone also owns `schema_registry`, the table of the `registry`
 
 The primary key of a space follows its id strategy: `uuid7` (a `uuid` column), `ulid` (`char(26)`) or `bigint` (an auto-increment `bigint`). Columns that point at a row of the same space use the same type.
 
+## Extending data
+
+A package extends the data of core, or of another package, with tables of its own. It never adds columns, indexes, triggers or foreign keys to a table it does not own. The rules below hold for every package, bundled or third-party, and the schema runtime and the repository's architecture tests enforce them.
+
+- **O1. One owner per table.** A table belongs to the schema component that lists it in `tables()`, and a component belongs to one package. Only the owner changes the table's definition, and only the owner writes its rows (another package goes through the owner's operation or port).
+- **O2. No `ALTER` of a table you do not own.** Not in the default space and not in your own: shared spaces, uninstall without data loss and later core steps all rely on a table having one author. Add a table, not a column.
+- **O3. Extend with a companion table.** The data of a package about a core entity lives in a table whose key is the id of that entity. A 1:1 companion uses the entity id as its primary key (`$schema->reference()` gives the column the type of the space's ids) and a foreign key to the core table with `cascade` on delete, when the row means nothing without its parent. A 1:N companion has its own primary key and an indexed reference. The component names `core`, or the component that owns the target table, in `dependsOn()`.
+- **O4. Foreign keys only to your own tables and to tables of `dependsOn()`**, and only inside one space. A foreign key across spaces is not supported.
+- **O5. Logical table names are unique across all components**, not only inside one space. A new package prefixes its names with its slug (`poll_votes`, `comment_nodes`). Names that shipped without a prefix (`topics`, `tags`) keep them.
+- **O6. Light host data goes into `extra_data`** of channels and messages, validated by a message contributor or a document node. Host data that is queried or indexed is a schema component of the host's own plugin, the same contract a package uses. There is no key-value table for custom attributes.
+- **O7. A projection has one writer and one rebuilder.** A denormalized column is written by one component only.
+- **O8. Space, package and prefix are separate names.** The Composer name, the plugin id, the space id, the table prefix and the route prefix are independent. A package may suggest a default space id (the forum package suggests `forum`) and the host may rename it in the package's configuration.
+
+### A companion table
+
+The forum package keeps the vote counters of a message in `message_vote_stats`, keyed by the id of the core message. Its component lists the table in `tables()` and names `core` in `dependsOn()`:
+
+```php
+$schema->create('message_vote_stats', static function (Blueprint $table) use ($schema): void {
+    $schema->reference($table, 'message_id');        // the id type of the space
+    $table->primary(['message_id']);                 // 1:1 with messages
+    $schema->counter($table, 'up_count', 0);
+    $schema->counter($table, 'down_count', 0);
+    $schema->index($table, ['wilson'], 'wilson_idx');
+    $schema->foreign($table, 'message_id', 'messages', 'message_id_fk');   // core owns messages
+});
+```
+
+`topics` is the same shape keyed by `channel_id`. The core `messages` and `channels` tables gain no forum column, so removing the forum leaves them exactly as core defined them.
+
+### What is refused
+
+- A step that creates, alters or drops a table its component does not list in `tables()` fails with `SCHEMA_FOREIGN_TABLE [<component>] step <id> touches <table> owned by <owner>`. The owner is `no component` for a table nobody declares. `SpaceSchema::table()` only resolves a name; it grants no write access.
+- A foreign key to a table outside the component and its dependencies fails with `SCHEMA_FK_UNDECLARED [<component>] <table> -> <target>: add the owner to dependsOn()`. Name the owner of the target in `dependsOn()` and the step passes.
+- Two components that declare the same logical table fail the schema compile with `logical table [<table>] is declared by [<A>] and [<B>]`. A `dependsOn()` that names a component nobody registered fails it with `component [<id>] depends on unknown component [<id>]`.
+- In the repository, `tests/Arch/PackageGraphTest.php` fails when `dependsOn()` of a package names a component other than core's, its own, or one of a package that its `composer.json` lists in `require`. `suggest` and `require-dev` do not count.
+
+The first two errors come from the step itself, so they surface the same way when a migration runs and when `chatom:schema:doctor` replays the steps without touching the database.
+
+### Removing a package
+
+Uninstalling a companion component with `chatom:schema:uninstall` drops its own tables only. The core tables keep every column and row, and the foreign key lives on the companion side, so nothing in core refers to it. If the package is removed from Composer first, its tables and rows stay and `chatom:schema:status` reports the component as `unregistered`, from the schema registry; installing the package again makes its steps `applied` again. A component that other applied components depend on cannot be uninstalled before them. See [Schema lifecycle](/advanced/schema) and [Commands](/operations/schema).
+
 ## Attachment storage identity
 
 An attachment's blob is identified by `(storage_driver, storage_key)`. `storage_key` is the disk-relative key `chatom/<space>/<channel>/<attachment id>`, not a url. The public `url` column of a finalized attachment is the storage driver's address of that key, derived when the attachment is finalized; the wire `url` does not change.

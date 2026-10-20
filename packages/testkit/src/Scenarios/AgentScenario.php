@@ -232,8 +232,8 @@ abstract class AgentScenario extends PackageTestCase
         $this->application()->make(Messages::class)->send($this->mention($channel, $human, [$bot]));
         $job = $fake->pushed(RunAgentHandler::class)->first();
         self::assertInstanceOf(RunAgentHandler::class, $job);
-        $definition = $this->application()->make(RuntimeDefinitions::class)->plugins->agents[$bot->type];
-        $this->application()->bind($definition->handler, static fn (): AgentHandler => new class implements AgentHandler
+        $handlerClass = $this->agentHandlerClass($bot->type);
+        $this->application()->bind($handlerClass, static fn (): AgentHandler => new class implements AgentHandler
         {
             public function key(): string
             {
@@ -340,8 +340,8 @@ abstract class AgentScenario extends PackageTestCase
         self::assertSame($original->uniqueId(), $restored->uniqueId());
         self::assertSame($original->trigger->invocationKey(), $restored->uniqueId());
         self::assertTrue($restored->afterCommit);
-        $definition = $this->application()->make(RuntimeDefinitions::class)->plugins->agents[$bot->type];
-        $inner = $this->application()->make($definition->handler);
+        $handlerClass = $this->agentHandlerClass($bot->type);
+        $inner = $this->application()->make($handlerClass);
         self::assertInstanceOf(AgentHandler::class, $inner);
         $handler = new class($inner) implements AgentHandler
         {
@@ -361,10 +361,16 @@ abstract class AgentScenario extends PackageTestCase
                 $this->inner->handle($trigger, $reply);
             }
         };
-        $this->application()->instance($definition->handler, $handler);
+        $this->application()->instance($handlerClass, $handler);
         $this->application()->call($restored->handle(...));
         $this->application()->call($restored->handle(...));
         self::assertSame([$original->trigger->invocationKey(), $original->trigger->invocationKey()], $handler->keys);
         self::assertSame(2, Message::query()->toBase()->count());
+    }
+
+    /** @return class-string<AgentHandler> */
+    private function agentHandlerClass(string $actorType): string
+    {
+        return $this->application()->make(RuntimeDefinitions::class)->plugins->agents[$actorType]->handler;
     }
 }

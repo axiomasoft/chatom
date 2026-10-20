@@ -155,6 +155,21 @@ test('package graph restricts schema component dependencies to required owners',
     expect(packageGraph($overlay + packageGraphRequiredForum())->violations(packageGraphAllowlist()))->toBe([]);
 });
 
+test('package graph limits schema component dependencies to core and required owners', function (string $path, string $returns, string $owner, string $detail): void {
+    $source = "<?php class InjectedComponent { public function dependsOn(): array { return {$returns}; } }";
+    $violations = packageGraph([$path => $source])->violations(packageGraphAllowlist());
+
+    expect($violations)->toHaveCount(1)
+        ->and($violations[0])->toStartWith("PKG-GRAPH-5 owner={$owner} {$path}:")
+        ->toContain($detail);
+})->with([
+    'core names a module component' => ['packages/core/src/Schema/Internal/InjectedComponent.php', "['forum']", 'core', 'dependsOn component forum'],
+    'a require-dev owner is not required' => ['packages/core/modules/forum/src/Internal/InjectedComponent.php', "['core', 'attachments']", 'forum', 'dependsOn component attachments'],
+    'an unregistered component' => ['packages/core/modules/poll/src/Internal/InjectedComponent.php', "['core', 'ghost']", 'poll', 'dependsOn component ghost'],
+    'a constant entry' => ['packages/core/modules/poll/src/Internal/InjectedComponent.php', '[self::OTHER]', 'poll', 'string literals'],
+    'a spread entry' => ['packages/core/modules/poll/src/Internal/InjectedComponent.php', "[...['forum']]", 'poll', 'string literals'],
+]);
+
 test('package graph ratchet rejects stale and duplicate identities and missing rationale', function (): void {
     $overlay = packageGraphOverlay('G7');
     $path = 'packages/core/modules/forum/tests/InjectedInternalImport.php';

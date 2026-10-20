@@ -23,7 +23,8 @@ use LogicException;
  * frozen for 1.x — released migrations call these methods, so their output never changes; a new shape is a new method.
  *
  * Rules enforced on every create()/alter(), in production and in recording alike:
- *  - a step creates/alters only its component's logical tables and references only those of its dependencies;
+ *  - a step creates/alters only its component's logical tables (SCHEMA_FOREIGN_TABLE) and references only those of its
+ *    dependencies (SCHEMA_FK_UNDECLARED); table() only resolves a name and never grants write access;
  *  - every index, unique and foreign key is created through index()/unique()/foreign() (explicit, ≤63-byte names);
  *    fluent ->index()/->unique()/->primary() on a column are rejected;
  *  - every foreign key's columns are the leading columns of an index, unique or the primary key (else MySQL adds an
@@ -49,6 +50,8 @@ final class SpaceSchema
      *
      * @param  list<string>  $owned  logical tables of the running component
      * @param  list<string>  $referenceable  owned + tables of the component's dependencies
+     * @param  array<string, string>  $owners  logical table => id of the component that declares it
+     * @param  string  $step  id of the running step, for diagnostics
      */
     private function __construct(
         private readonly SchemaSpace $space,
@@ -56,6 +59,8 @@ final class SpaceSchema
         private readonly array $owned,
         private readonly array $referenceable,
         private readonly SchemaWriter $writer,
+        private readonly array $owners = [],
+        private readonly string $step = '',
     ) {}
 
     public function spaceId(): string
@@ -202,6 +207,10 @@ final class SpaceSchema
      */
     public function foreign(Blueprint $table, string|array $columns, string $logicalTarget, string $suffix, string $onDelete = 'cascade', string $references = 'id'): void
     {
+        if (! in_array($logicalTarget, $this->referenceable, true)) {
+            throw new LogicException("SCHEMA_FK_UNDECLARED [{$this->component}] {$this->logicalName($table)} -> {$logicalTarget}: add the owner to dependsOn()");
+        }
+
         $table->foreign($columns, $this->register($table, $suffix))
             ->references($references)
             ->on($this->table($logicalTarget))
@@ -345,7 +354,21 @@ final class SpaceSchema
     private function assertOwned(string $logical): void
     {
         if (! in_array($logical, $this->owned, true)) {
-            throw new LogicException("Schema component [{$this->component}] does not own table [{$logical}].");
+            $step = $this->step === '' ? '' : " step {$this->step}";
+
+            throw new LogicException("SCHEMA_FOREIGN_TABLE [{$this->component}]{$step} touches {$logical} owned by ".($this->owners[$logical] ?? 'no component'));
         }
+    }
+
+    /** Logical name of the table a Blueprint of this step builds (the Blueprint carries the space-relative physical name). */
+    private function logicalName(Blueprint $table): string
+    {
+        foreach ($this->owned as $logical) {
+            if ($this->space->table($logical) === $table->getTable()) {
+                return $logical;
+            }
+        }
+
+        return $table->getTable();
     }
 }

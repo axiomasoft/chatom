@@ -47,6 +47,20 @@ final readonly class CompiledSchema
         return $tables;
     }
 
+    /** @return array<string, string> logical table => id of the component that declares it (the compiler guarantees one owner per table) */
+    public function tableOwners(): array
+    {
+        $owners = [];
+
+        foreach ($this->components as $id => $component) {
+            foreach ($component['tables'] as $table) {
+                $owners[$table] = $id;
+            }
+        }
+
+        return $owners;
+    }
+
     /** @return list<PlannedStep> every expected migration, ordered by migration name (Laravel's execution order) */
     public function plan(?string $space = null): array
     {
