@@ -1,4 +1,23 @@
 {
   "schema": "chatom-core-residue/v1",
-  "entries": []
+  "entries": [
+    {
+      "path": "packages/core/src/Diagnostics/Internal/Services/ConfigurationDiagnostics.php",
+      "pattern": "~^if \\(\\$definitions\\-\\>plugins\\-\\>messageFiles \\=\\=\\= null && \\$definitions\\-\\>spaces\\-\\>get\\(\\$spaceId\\)\\-\\>featureEnabled\\(Capability\\:\\:Attachments\\-\\>value\\)\\) \\{$~",
+      "max": 1,
+      "owner": "PLAN3.P08.3"
+    },
+    {
+      "path": "packages/core/src/Diagnostics/Internal/Services/ConfigurationDiagnostics.php",
+      "pattern": "~^message\\: 'attachments are enabled but no message file provider is registered\\.',$~",
+      "max": 1,
+      "owner": "PLAN3.P08.3"
+    },
+    {
+      "path": "packages/core/src/Diagnostics/Internal/Services/ConfigurationDiagnostics.php",
+      "pattern": "~^remediation\\: 'Install axiomasoft/chatom\\-attachments or register a MessageFileSource via PluginRegistrar\\:\\:messageFiles\\(\\)\\.',$~",
+      "max": 1,
+      "owner": "PLAN3.P08.3"
+    }
+  ]
 }

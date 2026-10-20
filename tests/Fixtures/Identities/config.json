@@ -88,7 +88,9 @@
                 "CHATOM_WEBHOOK_TIMEOUT",
                 "CHATOM_WIRE_APP_ID"
             ],
-            "unfrozen": {}
+            "unfrozen": {
+                "CHATOM_ROUTES": "new P2: internal env switch of chatom.route.enabled, not a frozen identity (D27)"
+            }
         }
     }
 }

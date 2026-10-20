@@ -15,6 +15,17 @@
             "Chatom\\Schema\\Internal\\Components\\RegistrySchemaComponent",
             "Chatom\\Schema\\Internal\\Steps\\V1\\CreateSchemaRegistry"
         ],
+        "D26": [
+            "Chatom\\Plugins\\Internal\\Compilation\\CapabilitiesDriversCompiler",
+            "Chatom\\Plugins\\Internal\\Compilation\\ChannelsCompiler",
+            "Chatom\\Plugins\\Internal\\Compilation\\ConfigSchemaCompiler",
+            "Chatom\\Plugins\\Internal\\Compilation\\ContentCompiler",
+            "Chatom\\Plugins\\Internal\\Compilation\\ContributionChecks",
+            "Chatom\\Plugins\\Internal\\Compilation\\DeliveryCompiler",
+            "Chatom\\Plugins\\Internal\\Compilation\\DiagnosticsCompiler",
+            "Chatom\\Plugins\\Internal\\Compilation\\HttpCompiler",
+            "Chatom\\Plugins\\Internal\\Compilation\\OperationsStagesCompiler"
+        ],
         "D28": [
             "Chatom\\VoiceMessage\\Testing\\FakeMediaProbe",
             "Chatom\\Messages\\Contracts\\RejectionReason"
@@ -7552,6 +7563,96 @@
             "target_marker": "Api",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Plugins\\Internal\\Compilation\\CapabilitiesDriversCompiler",
+            "owner": "core",
+            "target": "Chatom\\Plugins\\Internal\\Compilation\\CapabilitiesDriversCompiler",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Internal/Compilation/CapabilitiesDriversCompiler.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2"
+        },
+        {
+            "fqcn": "Chatom\\Plugins\\Internal\\Compilation\\ChannelsCompiler",
+            "owner": "core",
+            "target": "Chatom\\Plugins\\Internal\\Compilation\\ChannelsCompiler",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Internal/Compilation/ChannelsCompiler.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2"
+        },
+        {
+            "fqcn": "Chatom\\Plugins\\Internal\\Compilation\\ConfigSchemaCompiler",
+            "owner": "core",
+            "target": "Chatom\\Plugins\\Internal\\Compilation\\ConfigSchemaCompiler",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Internal/Compilation/ConfigSchemaCompiler.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2"
+        },
+        {
+            "fqcn": "Chatom\\Plugins\\Internal\\Compilation\\ContentCompiler",
+            "owner": "core",
+            "target": "Chatom\\Plugins\\Internal\\Compilation\\ContentCompiler",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Internal/Compilation/ContentCompiler.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2"
+        },
+        {
+            "fqcn": "Chatom\\Plugins\\Internal\\Compilation\\ContributionChecks",
+            "owner": "core",
+            "target": "Chatom\\Plugins\\Internal\\Compilation\\ContributionChecks",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Internal/Compilation/ContributionChecks.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2"
+        },
+        {
+            "fqcn": "Chatom\\Plugins\\Internal\\Compilation\\DeliveryCompiler",
+            "owner": "core",
+            "target": "Chatom\\Plugins\\Internal\\Compilation\\DeliveryCompiler",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Internal/Compilation/DeliveryCompiler.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2"
+        },
+        {
+            "fqcn": "Chatom\\Plugins\\Internal\\Compilation\\DiagnosticsCompiler",
+            "owner": "core",
+            "target": "Chatom\\Plugins\\Internal\\Compilation\\DiagnosticsCompiler",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Internal/Compilation/DiagnosticsCompiler.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2"
+        },
+        {
+            "fqcn": "Chatom\\Plugins\\Internal\\Compilation\\HttpCompiler",
+            "owner": "core",
+            "target": "Chatom\\Plugins\\Internal\\Compilation\\HttpCompiler",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Internal/Compilation/HttpCompiler.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2"
+        },
+        {
+            "fqcn": "Chatom\\Plugins\\Internal\\Compilation\\OperationsStagesCompiler",
+            "owner": "core",
+            "target": "Chatom\\Plugins\\Internal\\Compilation\\OperationsStagesCompiler",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Internal/Compilation/OperationsStagesCompiler.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2"
         },
         {
             "fqcn": "Chatom\\Plugins\\Internal\\CompiledPluginGraph",
