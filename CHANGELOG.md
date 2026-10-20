@@ -8,6 +8,7 @@ package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versi
 
 ## [Unreleased]
 
+- Package checks validate each selected Composer manifest, run its suite and check its dependencies. Core dependency analysis runs through `bash scripts/deferred-checks.sh`; its validated ledger deferral expires when Forum is extracted, even if its status remains deferred.
 - Signed webhooks now ship as `axiomasoft/chatom-webhooks`, which requires the PHP cURL extension.
 - **voice-message:** Extracted into `axiomasoft/chatom-voice-message`; ffprobe execution and MIME detection dependencies are required by the package. Namespaces, activation and stored payloads are unchanged.
 - **attachments:** Extracted into `axiomasoft/chatom-attachments`; install it with Composer for attachment upload and storage. Namespaces, routes, commands, configuration and stored locators are unchanged.

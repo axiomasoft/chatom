@@ -39,6 +39,7 @@ for dir in "$ROOT"/packages/*/; do
     ran=$((ran + 1))
     (
         cd "$dir"
+        composer validate --no-interaction
         composer install --no-interaction --no-progress -q
         if [ "$package" = testkit ]; then
             (cd "$ROOT" && CHATOM_USER_MODEL='Illuminate\Foundation\Auth\User' php -d memory_limit=1G scripts/with-clean-testbench.php vendor/bin/pest tests/Feature/Testkit packages/testkit/tests)
@@ -52,7 +53,11 @@ for dir in "$ROOT"/packages/*/; do
             printf 'Source package has no test suite: %s\n' "$package" >&2
             exit 1
         fi
-        composer deps
+        if [ "$package" = core ]; then
+            bash "$ROOT/scripts/deferred-checks.sh"
+        else
+            composer deps
+        fi
     )
 done
 

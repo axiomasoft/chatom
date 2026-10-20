@@ -359,6 +359,7 @@
         "scripts/db-test-env.sh",
         "scripts/db-preflight.php",
         "scripts/test-packages.sh",
+        "scripts/deferred-checks.sh",
         "scripts/test-quality-packages.sh",
         "scripts/with-clean-testbench.php",
         "scripts/quality/ZoneMap.php",
