@@ -1123,7 +1123,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/poll/tests/Contract/PollHandlerContractTest.php',
+        'source_file' => 'packages/poll/tests/Contract/PollHandlerContractTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Messages\\Internal\\Data\\SendMessageInput',
         'kind' => 'import',
@@ -1132,7 +1132,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/poll/tests/Contract/PollHandlerContractTest.php',
+        'source_file' => 'packages/poll/tests/Contract/PollHandlerContractTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Messages\\Internal\\Services\\MessageService',
         'kind' => 'import',
@@ -1141,7 +1141,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/poll/tests/Contract/PollHandlerContractTest.php',
+        'source_file' => 'packages/poll/tests/Contract/PollHandlerContractTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Actors\\TestActor',
         'kind' => 'import',
@@ -1150,7 +1150,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/poll/tests/Contract/PollHandlerContractTest.php',
+        'source_file' => 'packages/poll/tests/Contract/PollHandlerContractTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Contracts\\DatabaseEffects',
         'kind' => 'import',
@@ -1159,7 +1159,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/poll/tests/Contract/PollHandlerContractTest.php',
+        'source_file' => 'packages/poll/tests/Contract/PollHandlerContractTest.php',
         'source_class' => 'Chatom\\Poll\\Tests\\Contract\\PollHandlerContractTest',
         'target_fqcn' => 'Chatom\\Messages\\Internal\\Data\\SendMessageInput',
         'kind' => 'import',
@@ -1168,7 +1168,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/poll/tests/Contract/PollHandlerContractTest.php',
+        'source_file' => 'packages/poll/tests/Contract/PollHandlerContractTest.php',
         'source_class' => 'Chatom\\Poll\\Tests\\Contract\\PollHandlerContractTest',
         'target_fqcn' => 'Chatom\\Messages\\Internal\\Services\\MessageService',
         'kind' => 'import',
@@ -1177,7 +1177,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/poll/tests/Contract/PollHandlerContractTest.php',
+        'source_file' => 'packages/poll/tests/Contract/PollHandlerContractTest.php',
         'source_class' => 'Chatom\\Poll\\Tests\\Contract\\PollHandlerContractTest',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Actors\\TestActor',
         'kind' => 'import',
@@ -1186,7 +1186,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/poll/tests/Contract/PollHandlerContractTest.php',
+        'source_file' => 'packages/poll/tests/Contract/PollHandlerContractTest.php',
         'source_class' => 'Chatom\\Poll\\Tests\\Contract\\PollHandlerContractTest',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Contracts\\DatabaseEffects',
         'kind' => 'import',
@@ -1195,7 +1195,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/poll/tests/Contract/Support/PollActorProvider.php',
+        'source_file' => 'packages/poll/tests/Contract/Support/PollActorProvider.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Actors\\TestActor',
         'kind' => 'import',
@@ -1204,7 +1204,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/poll/tests/Contract/Support/PollActorProvider.php',
+        'source_file' => 'packages/poll/tests/Contract/Support/PollActorProvider.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Providers\\TestActorProvider',
         'kind' => 'import',
@@ -1213,7 +1213,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/poll/tests/Contract/Support/PollActorProvider.php',
+        'source_file' => 'packages/poll/tests/Contract/Support/PollActorProvider.php',
         'source_class' => 'Chatom\\Poll\\Tests\\Contract\\Support\\PollActorProvider',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Actors\\TestActor',
         'kind' => 'import',
@@ -1223,7 +1223,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/poll/tests/Contract/Support/PollActorProvider.php',
+        'source_file' => 'packages/poll/tests/Contract/Support/PollActorProvider.php',
         'source_class' => 'Chatom\\Poll\\Tests\\Contract\\Support\\PollActorProvider',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Providers\\TestActorProvider',
         'kind' => 'import',
@@ -1232,7 +1232,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/poll/tests/Feature/PollDefinitionRegistrationTest.php',
+        'source_file' => 'packages/poll/tests/Feature/PollDefinitionRegistrationTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Documents\\Internal\\NodeRegistry',
         'kind' => 'import',
@@ -1242,7 +1242,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/poll/tests/Feature/PollPluginTest.php',
+        'source_file' => 'packages/poll/tests/Feature/PollPluginTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Configuration\\Internal\\Services\\RuntimeDefinitions',
         'kind' => 'import',
@@ -1252,7 +1252,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/poll/tests/Feature/PollPluginTest.php',
+        'source_file' => 'packages/poll/tests/Feature/PollPluginTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Documents\\Internal\\NodeRegistry',
         'kind' => 'import',
@@ -1262,7 +1262,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/poll/tests/Feature/PollPostgresRaceTest.php',
+        'source_file' => 'packages/poll/tests/Feature/PollPostgresRaceTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Documents\\Internal\\Services\\ExtensionActionService',
         'kind' => 'import',
@@ -1272,7 +1272,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/poll/tests/Feature/PollPostgresRaceTest.php',
+        'source_file' => 'packages/poll/tests/Feature/PollPostgresRaceTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Messages\\Internal\\Data\\SendMessageInput',
         'kind' => 'import',
@@ -1282,7 +1282,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/poll/tests/Feature/PollPostgresRaceTest.php',
+        'source_file' => 'packages/poll/tests/Feature/PollPostgresRaceTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Messages\\Internal\\Services\\MessageService',
         'kind' => 'import',
@@ -1292,7 +1292,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/poll/tests/TestCase.php',
+        'source_file' => 'packages/poll/tests/TestCase.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Providers\\TestActorProvider',
         'kind' => 'import',
@@ -1301,7 +1301,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/poll/tests/TestCase.php',
+        'source_file' => 'packages/poll/tests/TestCase.php',
         'source_class' => 'Chatom\\Poll\\Tests\\TestCase',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Providers\\TestActorProvider',
         'kind' => 'import',

@@ -1,0 +1,17 @@
+/js export-ignore
+/package.json export-ignore
+/tsconfig*.json export-ignore
+/node_modules export-ignore
+/dist export-ignore
+/tests export-ignore
+/phpunit.xml export-ignore
+/testbench.yaml export-ignore
+/composer-dependency-analyser.php export-ignore
+/.gitattributes export-ignore
+/.phpunit.cache export-ignore
+/vite.aliases.ts export-ignore
+/infection.json5 export-ignore
+/.roave-backward-compatibility-check.xml export-ignore
+/composer.lock export-ignore
+/vendor export-ignore
+/var export-ignore

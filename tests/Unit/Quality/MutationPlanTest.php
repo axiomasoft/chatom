@@ -42,7 +42,7 @@ it('classifies every live source once, in the unit of the ownership catalogue th
 
 it('propagates source changes to dependent packages and full scopes for harness changes', function (): void {
     $plan = new MutationPlan(dirname(__DIR__, 3));
-    $source = $plan->affected(['packages/core/modules/poll/src/PollPlugin.php']);
+    $source = $plan->affected(['packages/poll/src/PollPlugin.php']);
     expect($source['poll']['full'])->toBeFalse()->and($source['poll']['files'])->toHaveCount(1);
     $core = $plan->affected(['packages/core/src/ChatomServiceProvider.php']);
     expect($core['attachments']['full'])->toBeTrue()->and($core['testkit']['full'])->toBeTrue();
@@ -53,7 +53,7 @@ it('propagates source changes to dependent packages and full scopes for harness 
     expect($plan->affected(['tests/Unit/A.php']))->toHaveCount(count($plan->packages()))
         ->and($plan->affected(['scripts/quality/pest-infection.php']))->toHaveCount(count($plan->packages()))
         ->and($plan->affected(['docs/index.md']))->toBe([]);
-    expect($plan->affected(['packages/core/modules/poll/src/Removed.php'])['poll']['full'])->toBeTrue();
+    expect($plan->affected(['packages/poll/src/Removed.php'])['poll']['full'])->toBeTrue();
     expect($plan->affected(['packages/core/config/chatom.php'])['core']['full'])->toBeTrue();
 });
 

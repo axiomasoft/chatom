@@ -27,6 +27,8 @@ package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versi
 
 ### Changed
 
+- **poll:** Poll is distributed as `axiomasoft/chatom-poll` (`composer require axiomasoft/chatom-poll`) with unchanged namespaces, plugin activation and database schema.
+
 - **core:** The state `installed-inactive` of `chatom:schema:status` is replaced by `unregistered`; it no longer reads the
   `chatom.modules.offered-spaces` container key. Run `chatom:schema:sync` and `migrate` before removing a package.
 - **core:** A table override (`chatom.spaces.<space>.tables`) for a logical table no compiled component has no longer

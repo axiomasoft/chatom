@@ -19,7 +19,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
-require_once dirname(__DIR__, 2).'/packages/core/modules/poll/tests/Support/ViewerPollFixtures.php';
+require_once dirname(__DIR__, 2).'/packages/poll/tests/Support/ViewerPollFixtures.php';
 
 /**
  * Per-message capabilities projection. GET history / the

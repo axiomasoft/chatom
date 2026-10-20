@@ -7,7 +7,7 @@ parameters:
         - packages/core/src
         - packages/core/modules/webhooks/src
         - packages/core/modules/forum/src
-        - packages/core/modules/poll/src
+        - packages/poll/src
         - packages/core/modules/voice-message/src
         - packages/testkit/src
         - bench/src

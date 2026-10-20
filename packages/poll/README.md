@@ -1,11 +1,11 @@
-# Poll module (axiomasoft/chatom)
+# axiomasoft/chatom-poll
 
 Interactive polls for chatom: server-authoritative voting with live tallies and Vue and React renderers.
 
 ## Installation
 
 ```bash
-composer require axiomasoft/chatom
+composer require axiomasoft/chatom-poll
 npm install @axiomasoft/chatom
 ```
 
@@ -25,7 +25,7 @@ https://github.com/axiomasoft/chatom/blob/main/docs/packages/poll/index.md
 
 ## Changelog
 
-See the repository [CHANGELOG.md](../../../../CHANGELOG.md).
+See the repository [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

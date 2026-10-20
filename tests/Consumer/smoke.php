@@ -68,7 +68,7 @@ require $autoload;
 const SMOKE_MODULES = [
     'attachments' => ['chatom.attachments', 'chatom.channels.attachments', 'chatom:attachments:', 'chatom-attachments', 'modules/attachments/database/migrations'],
     'voice-message' => ['chatom.voice-message', null, null, 'chatom-voice-message', null],
-    'poll' => ['chatom.poll', null, null, null, 'modules/poll/database/migrations'],
+    'poll' => ['chatom.poll', null, null, null, 'chatom-poll/database/migrations'],
     'webhooks' => ['chatom.webhooks', null, 'chatom:webhooks:', 'chatom-webhooks', 'modules/webhooks/database/migrations'],
     'forum' => ['chatom.forum', 'chatom.forum.', 'chatom:forum:', 'chatom-forum', null],
 ];

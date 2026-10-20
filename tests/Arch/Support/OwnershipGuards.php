@@ -74,7 +74,7 @@ final class OwnershipGuards
     {
         $guards = new self($catalogue);
 
-        return $guards->run($guards->files($overlay));
+        return $guards->run($guards->files($overlay), array_keys($overlay));
     }
 
     /**
@@ -129,9 +129,10 @@ final class OwnershipGuards
 
     /**
      * @param  array<string, array{owner: string, source: string}>  $files
+     * @param  list<string>  $overlaidPaths
      * @return list<Hit>
      */
-    private function run(array $files): array
+    private function run(array $files, array $overlaidPaths): array
     {
         foreach ($this->catalogue->owners() as $owner) {
             foreach ($this->catalogue->category($owner, 'namespaces') as $prefix) {
@@ -157,7 +158,11 @@ final class OwnershipGuards
 
         foreach ($declared as $fqcn => $paths) {
             if (count($paths) > 1) {
-                $this->hit('classmap', $paths[1], "{$fqcn} is declared twice: ".implode(', ', $paths));
+                $duplicates = array_intersect($paths, $overlaidPaths) ?: array_slice($paths, 1);
+
+                foreach ($duplicates as $path) {
+                    $this->hit('classmap', $path, "{$fqcn} is declared twice: ".implode(', ', $paths));
+                }
             }
         }
 

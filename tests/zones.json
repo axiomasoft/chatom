@@ -65,10 +65,10 @@
         },
         "poll": {
             "src": [
-                "packages/core/modules/poll"
+                "packages/poll"
             ],
             "tests": [
-                "packages/core/modules/poll/tests"
+                "packages/poll/tests"
             ],
             "uses": [
                 "core",
@@ -332,7 +332,7 @@
         "packages/testkit/tests",
         "packages/core/modules/attachments/tests",
         "packages/core/modules/forum/tests",
-        "packages/core/modules/poll/tests",
+        "packages/poll/tests",
         "packages/core/modules/voice-message/tests",
         "packages/core/modules/webhooks/tests"
     ],

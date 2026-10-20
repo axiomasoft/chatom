@@ -11,7 +11,8 @@
     ],
     "require": {
         "php": "^8.4",
-        "axiomasoft/chatom": "^1.0@RC"
+        "axiomasoft/chatom": "^1.0@RC",
+        "axiomasoft/chatom-poll": "^1.0"
     },
     "require-dev": {
         "laravel/pint": "^1.18",
@@ -39,7 +40,7 @@
             "Chatom\\Attachments\\Tests\\": "packages/core/modules/attachments/tests/",
             "Chatom\\Webhooks\\Tests\\": "packages/core/modules/webhooks/tests/",
             "Chatom\\Forum\\Tests\\": "packages/core/modules/forum/tests/",
-            "Chatom\\Poll\\Tests\\": "packages/core/modules/poll/tests/",
+            "Chatom\\Poll\\Tests\\": "packages/poll/tests/",
             "Chatom\\VoiceMessage\\Tests\\": "packages/core/modules/voice-message/tests/",
             "Chatom\\Bench\\": "bench/src/",
             "Acme\\EchoBot\\": "examples/echo-bot/src/",
@@ -79,6 +80,15 @@
             "options": {
                 "versions": {
                     "axiomasoft/chatom-testkit": "1.0.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "packages/poll",
+            "options": {
+                "versions": {
+                    "axiomasoft/chatom-poll": "1.0.0"
                 }
             }
         }

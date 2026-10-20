@@ -10,7 +10,7 @@ use Pest\Expectation;
 require_once dirname(__DIR__).'/scripts/quality/ZoneMap.php';
 // Pest boots only this file: the modules' own bootstraps are pulled in here.
 require_once dirname(__DIR__).'/packages/core/modules/attachments/tests/Pest.php';
-require_once dirname(__DIR__).'/packages/core/modules/poll/tests/Pest.php';
+require_once dirname(__DIR__).'/packages/poll/tests/Pest.php';
 require_once dirname(__DIR__).'/packages/core/modules/voice-message/tests/Pest.php';
 require_once dirname(__DIR__).'/packages/core/modules/webhooks/tests/Pest.php';
 require_once dirname(__DIR__).'/packages/core/modules/forum/tests/Pest.php';

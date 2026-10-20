@@ -26,17 +26,17 @@ function catalogueManifest(string $root, string $slug, array $chatom): void
 test('catalogue reads per-package owns and transitional core module owners', function (): void {
     catalogueManifest($this->catalogueRoot, 'core', [
         'owns' => ['namespaces' => ['Chatom\\'], 'paths' => ['packages/core/src']],
-        'owners' => ['poll' => ['namespaces' => ['Chatom\\Poll\\'], 'paths' => ['packages/core/modules/poll/src']]],
+        'owners' => ['attachments' => ['namespaces' => ['Chatom\\Attachments\\'], 'paths' => ['packages/core/modules/attachments/src']]],
     ]);
-    (new Filesystem)->ensureDirectoryExists($this->catalogueRoot.'/packages/core/modules/poll/src');
+    (new Filesystem)->ensureDirectoryExists($this->catalogueRoot.'/packages/core/modules/attachments/src');
     catalogueManifest($this->catalogueRoot, 'forum', ['owns' => ['namespaces' => ['Chatom\\Forum\\'], 'paths' => ['packages/forum/src']]]);
     catalogueManifest($this->catalogueRoot, 'testkit', ['owns' => ['namespaces' => ['Chatom\\Testkit\\'], 'paths' => ['packages/testkit/src']]]);
     $catalogue = OwnersCatalogue::fromRoot($this->catalogueRoot);
 
-    expect($catalogue->owners())->toBe(['core', 'forum', 'poll', 'testkit'])
+    expect($catalogue->owners())->toBe(['attachments', 'core', 'forum', 'testkit'])
         ->and($catalogue->sourceRoots()['forum'])->toBe($this->catalogueRoot.'/packages/forum/src')
-        ->and($catalogue->ownerOfPath('packages/core/modules/poll/src/Probe.php'))->toBe('poll')
-        ->and($catalogue->composerManifestOf('poll'))->toBe($this->catalogueRoot.'/packages/core/composer.json')
+        ->and($catalogue->ownerOfPath('packages/core/modules/attachments/src/Probe.php'))->toBe('attachments')
+        ->and($catalogue->composerManifestOf('attachments'))->toBe($this->catalogueRoot.'/packages/core/composer.json')
         ->and($catalogue->composerManifestOf('forum'))->toBe($this->catalogueRoot.'/packages/forum/composer.json');
 });
 

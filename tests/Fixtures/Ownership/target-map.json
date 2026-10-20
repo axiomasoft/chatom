@@ -7729,7 +7729,7 @@
             "owner": "poll",
             "target": "Chatom\\Poll\\Data\\PollData",
             "target_owner": "poll",
-            "target_path": "packages/core/modules/poll/src/Data/PollData.php",
+            "target_path": "packages/poll/src/Data/PollData.php",
             "target_marker": "SpiI",
             "action": "relocate",
             "phase": "P3"
@@ -7739,7 +7739,7 @@
             "owner": "poll",
             "target": "Chatom\\Poll\\Data\\PollOption",
             "target_owner": "poll",
-            "target_path": "packages/core/modules/poll/src/Data/PollOption.php",
+            "target_path": "packages/poll/src/Data/PollOption.php",
             "target_marker": "Api",
             "action": "relocate",
             "phase": "P3"
@@ -7749,7 +7749,7 @@
             "owner": "poll",
             "target": "Chatom\\Poll\\Enums\\PollProjection",
             "target_owner": "poll",
-            "target_path": "packages/core/modules/poll/src/Enums/PollProjection.php",
+            "target_path": "packages/poll/src/Enums/PollProjection.php",
             "target_marker": "SpiC",
             "action": "relocate",
             "phase": "P3"
@@ -7759,7 +7759,7 @@
             "owner": "poll",
             "target": "Chatom\\Poll\\Internal\\Handlers\\PollHandler",
             "target_owner": "poll",
-            "target_path": "packages/core/modules/poll/src/Internal/Handlers/PollHandler.php",
+            "target_path": "packages/poll/src/Internal/Handlers/PollHandler.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -7769,7 +7769,7 @@
             "owner": "poll",
             "target": "Chatom\\Poll\\Internal\\Models\\PollVote",
             "target_owner": "poll",
-            "target_path": "packages/core/modules/poll/src/Internal/Models/PollVote.php",
+            "target_path": "packages/poll/src/Internal/Models/PollVote.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -7779,7 +7779,7 @@
             "owner": "poll",
             "target": "Chatom\\Poll\\Internal\\PollCodec",
             "target_owner": "poll",
-            "target_path": "packages/core/modules/poll/src/Internal/PollCodec.php",
+            "target_path": "packages/poll/src/Internal/PollCodec.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -7789,7 +7789,7 @@
             "owner": "poll",
             "target": "Chatom\\Poll\\Internal\\PollNode",
             "target_owner": "poll",
-            "target_path": "packages/core/modules/poll/src/Internal/PollNode.php",
+            "target_path": "packages/poll/src/Internal/PollNode.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -7799,7 +7799,7 @@
             "owner": "poll",
             "target": "Chatom\\Poll\\Internal\\Repair\\PollTallyRebuilder",
             "target_owner": "poll",
-            "target_path": "packages/core/modules/poll/src/Internal/Repair/PollTallyRebuilder.php",
+            "target_path": "packages/poll/src/Internal/Repair/PollTallyRebuilder.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -7809,7 +7809,7 @@
             "owner": "poll",
             "target": "Chatom\\Poll\\Internal\\Schema\\PollSchemaComponent",
             "target_owner": "poll",
-            "target_path": "packages/core/modules/poll/src/Internal/Schema/PollSchemaComponent.php",
+            "target_path": "packages/poll/src/Internal/Schema/PollSchemaComponent.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -7819,7 +7819,7 @@
             "owner": "poll",
             "target": "Chatom\\Poll\\Internal\\Schema\\Steps\\V1\\CreatePollVotes",
             "target_owner": "poll",
-            "target_path": "packages/core/modules/poll/src/Internal/Schema/Steps/V1/CreatePollVotes.php",
+            "target_path": "packages/poll/src/Internal/Schema/Steps/V1/CreatePollVotes.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -7829,7 +7829,7 @@
             "owner": "poll",
             "target": "Chatom\\Poll\\Internal\\Schema\\Steps\\V1\\CreatePolls",
             "target_owner": "poll",
-            "target_path": "packages/core/modules/poll/src/Internal/Schema/Steps/V1/CreatePolls.php",
+            "target_path": "packages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -7839,7 +7839,7 @@
             "owner": "poll",
             "target": "Chatom\\Poll\\Models\\Internal\\PollExtension",
             "target_owner": "poll",
-            "target_path": "packages/core/modules/poll/src/Models/Internal/PollExtension.php",
+            "target_path": "packages/poll/src/Models/Internal/PollExtension.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -7849,7 +7849,7 @@
             "owner": "poll",
             "target": "Chatom\\Poll\\PollPlugin",
             "target_owner": "poll",
-            "target_path": "packages/core/modules/poll/src/PollPlugin.php",
+            "target_path": "packages/poll/src/PollPlugin.php",
             "target_marker": "SpiC",
             "action": "relocate",
             "phase": "P3"
@@ -7859,7 +7859,7 @@
             "owner": "poll",
             "target": "Chatom\\Poll\\PollServiceProvider",
             "target_owner": "poll",
-            "target_path": "packages/core/modules/poll/src/PollServiceProvider.php",
+            "target_path": "packages/poll/src/PollServiceProvider.php",
             "target_marker": "SpiC",
             "action": "change",
             "phase": "P2"

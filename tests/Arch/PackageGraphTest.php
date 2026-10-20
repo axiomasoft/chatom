@@ -28,7 +28,7 @@ function packageGraph(array $overlay = []): PackageGraph
 function packageGraphRequiredForum(): array
 {
     return [
-        'packages/core/modules/poll/composer.json' => json_encode([
+        'packages/poll/composer.json' => json_encode([
             'require' => ['axiomasoft/chatom' => '^1.0', 'axiomasoft/chatom-forum' => '^1.0'],
             'require-dev' => ['axiomasoft/chatom-testkit' => '^1.0'],
         ], JSON_THROW_ON_ERROR),
@@ -69,7 +69,7 @@ test('package graph rejects each negative overlay with owner file line and rule'
             ->and(packageGraph($overlay)->edges()['forum'])->not->toContain('attachments');
     }
 })->with([
-    'G1 undeclared poll to forum import' => ['G1', 'poll', 'packages/core/modules/poll/src/Internal/InjectedForumImport.php', 'PKG-GRAPH-1', 'Chatom\\Forum\\Enums\\ForumProjection'],
+    'G1 undeclared poll to forum import' => ['G1', 'poll', 'packages/poll/src/Internal/InjectedForumImport.php', 'PKG-GRAPH-1', 'Chatom\\Forum\\Enums\\ForumProjection'],
     'G2 foreign attachments Internal' => ['G2', 'forum', 'packages/core/modules/forum/src/Internal/InjectedAttachmentImport.php', 'PKG-GRAPH-2', 'foreign Internal'],
     'G3 required owners form a cycle' => ['G3', 'a', 'packages/a/composer.json', 'PKG-GRAPH-3', 'a -> b -> a'],
     'G4 core requires a feature' => ['G4', 'core', 'packages/core/composer.json', 'PKG-GRAPH-3', 'core requires axiomasoft/chatom-forum'],
@@ -79,7 +79,7 @@ test('package graph rejects each negative overlay with owner file line and rule'
 ]);
 
 test('package graph follows require for every reference form', function (string $source): void {
-    $path = 'packages/core/modules/poll/src/Internal/InjectedReference.php';
+    $path = 'packages/poll/src/Internal/InjectedReference.php';
     $overlay = [$path => "<?php\nnamespace Chatom\\Poll\\Internal;\n".$source];
     $violations = packageGraph($overlay)->violations(packageGraphAllowlist());
 
@@ -100,7 +100,7 @@ test('package graph follows require for every reference form', function (string 
 ]);
 
 test('package graph requires public classification even for a required owner', function (): void {
-    $path = 'packages/core/modules/poll/src/Internal/InjectedUnclassified.php';
+    $path = 'packages/poll/src/Internal/InjectedUnclassified.php';
     $overlay = packageGraphRequiredForum() + [$path => '<?php use Chatom\\Forum\\Tests\\UnclassifiedGraphType;'];
 
     // A loaded class without either attribute proves classification rather than mere class existence.
@@ -145,7 +145,7 @@ test('package graph permits foreign plugin ids only in composition tests and fix
 })->with(['Integration/Composition', 'Fixtures', 'fixtures']);
 
 test('package graph restricts schema component dependencies to required owners', function (): void {
-    $path = 'packages/core/modules/poll/src/Internal/InjectedComponent.php';
+    $path = 'packages/poll/src/Internal/InjectedComponent.php';
     $source = "<?php class InjectedComponent { public function dependsOn(): array { return ['forum']; } }";
     $overlay = [$path => $source];
     $violations = packageGraph($overlay)->violations(packageGraphAllowlist());
@@ -165,9 +165,9 @@ test('package graph limits schema component dependencies to core and required ow
 })->with([
     'core names a module component' => ['packages/core/src/Schema/Internal/InjectedComponent.php', "['forum']", 'core', 'dependsOn component forum'],
     'a require-dev owner is not required' => ['packages/core/modules/forum/src/Internal/InjectedComponent.php', "['core', 'attachments']", 'forum', 'dependsOn component attachments'],
-    'an unregistered component' => ['packages/core/modules/poll/src/Internal/InjectedComponent.php', "['core', 'ghost']", 'poll', 'dependsOn component ghost'],
-    'a constant entry' => ['packages/core/modules/poll/src/Internal/InjectedComponent.php', '[self::OTHER]', 'poll', 'string literals'],
-    'a spread entry' => ['packages/core/modules/poll/src/Internal/InjectedComponent.php', "[...['forum']]", 'poll', 'string literals'],
+    'an unregistered component' => ['packages/poll/src/Internal/InjectedComponent.php', "['core', 'ghost']", 'poll', 'dependsOn component ghost'],
+    'a constant entry' => ['packages/poll/src/Internal/InjectedComponent.php', '[self::OTHER]', 'poll', 'string literals'],
+    'a spread entry' => ['packages/poll/src/Internal/InjectedComponent.php', "[...['forum']]", 'poll', 'string literals'],
 ]);
 
 test('package graph ratchet rejects stale and duplicate identities and missing rationale', function (): void {

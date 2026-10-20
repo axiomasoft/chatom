@@ -5,34 +5,30 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Actors\Enums\ActorKind;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
-use Chatom\ChatManager;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Internal\Data\SendMessageInput;
-use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Messages\Contracts\Messages;
+use Chatom\Messages\Data\SendMessage;
 use Chatom\Messages\Models\Message;
-use Chatom\Poll\Internal\Models\PollVote;
-use Chatom\Poll\Models\Internal\PollExtension;
 use Chatom\Poll\PollServiceProvider;
 use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\DriverTesting;
-use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 
 /**
  * Drives the chatom.poll vote round-trip end-to-end through the REAL
- * companion-package wiring: the shared Chatom\Tests\TestCase registers
- * PollServiceProvider (which pushes the chatom.poll definition into config and loads
- * the poll migrations) alongside core, so a message carrying a chatom.poll extension
- * node validates, attaches a
- * PollExtension child row, and routes a `vote` action to PollHandler — the
- * ExtensionActionRoundTripTest discipline applied to the real worked example.
+ * companion-package wiring: the package TestCase registers PollServiceProvider
+ * alongside core, so a message sent through the public Messages API carrying a
+ * chatom.poll node validates, attaches a poll child row and routes a vote action.
  *
  * The HTTP edge POSTs {prefix}/messages/{message}/nodes/{instance}/actions in
  * the chatom.user group; a header-driven ActorProvider (X-Chatom-Actor) lets each case
@@ -49,18 +45,31 @@ beforeEach(function (): void {
 
     $resolver = new class implements ActorProvider
     {
-        use ProvidesTestActorType;
+        public function type(): string
+        {
+            return 'user';
+        }
+
+        public function kind(): ActorKind
+        {
+            return ActorKind::Human;
+        }
+
+        public function resolveMany(array $ids): array
+        {
+            return array_combine($ids, array_map(pollActor(...), $ids));
+        }
+
+        public function recognizes(Actor $actor): bool
+        {
+            return true;
+        }
 
         public function fromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : pollActor($id);
-        }
-
-        public function resolveById(string|int $id): ?Actor
-        {
-            return pollActor($id);
         }
     };
 
@@ -125,11 +134,6 @@ function pollChannel(array $memberIds = ['717982dd-6ff5-72fd-8e4c-2d9ceb205148']
     return $channel;
 }
 
-function pollService(): MessageService
-{
-    return app(MessageService::class);
-}
-
 /**
  * Send a message carrying a single chatom.poll extension node and return it. The
  * node `data` is the POLL CONFIG (question/options/allowMultiselect) — the frozen
@@ -148,10 +152,9 @@ function sendPollMessage(
     ],
     string $question = 'Pick a fruit',
 ): Message {
-    return pollService()->send(new SendMessageInput(
-        channelId: (string) $channel->getKey(),
-        sender: $sender,
-        body: '',
+    $sent = app(Messages::class)->send(new SendMessage(
+        channel: ChannelId::from((string) $channel->getKey()),
+        sender: ActorRef::of('user', $sender->getChatomId()),
         content: MessageDocument::fromArray([
             'type' => 'doc',
             'content' => [
@@ -171,7 +174,9 @@ function sendPollMessage(
                 ],
             ],
         ]),
-    ));
+    ))->message;
+
+    return Message::query()->findOrFail($sent->id->value);
 }
 
 /**
@@ -182,9 +187,6 @@ function registerPollBroadcastSpy(): stdClass
 {
     $spy = new stdClass;
     $spy->channelCalls = [];
-
-    /** @var ChatManager $manager */
-    $manager = app(ChatManager::class);
 
     DriverTesting::register(app(), 'broadcast', 'spy', static function () use ($spy): BroadcastDriver {
         return new class($spy) implements BroadcastDriver
@@ -237,11 +239,13 @@ function postVote(Message $message, string $instanceId, string|array $value, str
 }
 
 /**
- * The freshly-stored PollExtension child row for an instance id.
+ * The freshly stored aggregate for an instance id, without importing poll models.
+ *
+ * @return array{tallies: array<string, int>, totalVotes: int}
  */
-function pollRow(string $instanceId = 'poll-1'): PollExtension
+function pollData(string $instanceId = 'poll-1'): array
 {
-    return PollExtension::query()->where('instance_id', $instanceId)->firstOrFail();
+    return json_decode((string) DB::table('chatom_polls')->where('instance_id', $instanceId)->value('data'), true, flags: JSON_THROW_ON_ERROR);
 }
 
 // ===========================================================================
@@ -263,9 +267,9 @@ it('tallies a single-select vote and fans the aggregate broadcast once', functio
         ->assertJsonPath('data.voted', 'A');
 
     // The child row `data` is the AGGREGATE only — { tallies, totalVotes }, no voted.
-    expect(pollRow()->getAttribute('data'))
+    expect(pollData())
         ->toBe(['tallies' => ['A' => 1, 'B' => 0], 'totalVotes' => 1])
-        ->and(PollVote::query()->where('actor_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->count())->toBe(1);
+        ->and(DB::table('chatom_poll_votes')->where('actor_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->count())->toBe(1);
 
     // Exactly one extension.updated, carrying ONLY the aggregate (no per-viewer voted).
     $calls = pollCallsFor($this->spy, 'extension.updated');
@@ -297,9 +301,9 @@ it('tallies multiselect votes and projects voted as the list of chosen options',
         ->assertJsonPath('data.totalVotes', 2)
         ->assertJsonPath('data.voted', ['A', 'B']);
 
-    expect(pollRow()->getAttribute('data'))
+    expect(pollData())
         ->toBe(['tallies' => ['A' => 1, 'B' => 1], 'totalVotes' => 2])
-        ->and(PollVote::query()->where('actor_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->count())->toBe(2)
+        ->and(DB::table('chatom_poll_votes')->where('actor_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->count())->toBe(2)
         // two genuine transitions -> two broadcasts.
         ->and(pollCallsFor($this->spy, 'extension.updated'))->toHaveCount(2);
 });
@@ -317,7 +321,7 @@ it('treats a re-vote of the same single-select option as a no-op with no second 
         ->assertOk()
         ->assertJsonPath('data.tallies.A', 1);
 
-    $before = pollRow()->getAttribute('data');
+    $before = pollData();
 
     // A NEW idempotency key (so the service guard does not short-circuit) re-voting
     // the SAME option: the recomputed aggregate is identical, wasChanged() is false,
@@ -328,8 +332,8 @@ it('treats a re-vote of the same single-select option as a no-op with no second 
         ->assertJsonPath('data.totalVotes', 1)
         ->assertJsonPath('data.voted', 'A');
 
-    expect(pollRow()->getAttribute('data'))->toBe($before)
-        ->and(PollVote::query()->where('actor_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->count())->toBe(1)
+    expect(pollData())->toBe($before)
+        ->and(DB::table('chatom_poll_votes')->where('actor_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->count())->toBe(1)
         ->and(pollCallsFor($this->spy, 'extension.updated'))->toHaveCount(1);
 });
 
@@ -355,9 +359,9 @@ it('toggles a multiselect ballot off when the same option is voted again', funct
         ->assertJsonPath('data.totalVotes', 0)
         ->assertJsonPath('data.voted', null);
 
-    expect(pollRow()->getAttribute('data'))
+    expect(pollData())
         ->toBe(['tallies' => ['A' => 0, 'B' => 0], 'totalVotes' => 0])
-        ->and(PollVote::query()->where('actor_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->count())->toBe(0)
+        ->and(DB::table('chatom_poll_votes')->where('actor_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->count())->toBe(0)
         // two real transitions (add then remove) -> two broadcasts.
         ->and(pollCallsFor($this->spy, 'extension.updated'))->toHaveCount(2);
 });
@@ -383,11 +387,11 @@ it('replaces the single-select ballot when the actor switches options', function
         ->assertJsonPath('data.totalVotes', 1)
         ->assertJsonPath('data.voted', 'B');
 
-    expect(pollRow()->getAttribute('data'))
+    expect(pollData())
         ->toBe(['tallies' => ['A' => 0, 'B' => 1], 'totalVotes' => 1])
         // exactly ONE vote row for the actor (the ballot was replaced, not appended).
-        ->and(PollVote::query()->where('actor_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->count())->toBe(1)
-        ->and(PollVote::query()->where('actor_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->value('option_id'))->toBe('B');
+        ->and(DB::table('chatom_poll_votes')->where('actor_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->count())->toBe(1)
+        ->and(DB::table('chatom_poll_votes')->where('actor_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->value('option_id'))->toBe('B');
 });
 
 // ===========================================================================
@@ -410,9 +414,9 @@ it('aggregates tallies across several distinct voters', function (): void {
         ->assertJsonPath('data.totalVotes', 3)
         ->assertJsonPath('data.voted', 'B');
 
-    expect(pollRow()->getAttribute('data'))
+    expect(pollData())
         ->toBe(['tallies' => ['A' => 2, 'B' => 1], 'totalVotes' => 3])
-        ->and(PollVote::query()->count())->toBe(3)
+        ->and(DB::table('chatom_poll_votes')->count())->toBe(3)
         // three genuine transitions -> three broadcasts.
         ->and(pollCallsFor($this->spy, 'extension.updated'))->toHaveCount(3);
 });
@@ -431,7 +435,7 @@ it('rejects a vote for an unknown option with a 422', function (): void {
         ->assertJsonFragment(['pointer' => '#/value']);
 
     // No ballot was cast and the aggregate stayed untouched.
-    expect(PollVote::query()->count())->toBe(0)
+    expect(DB::table('chatom_poll_votes')->count())->toBe(0)
         ->and(pollCallsFor($this->spy, 'extension.updated'))->toBe([]);
 });
 
@@ -444,7 +448,7 @@ it('rejects a multi-value vote on a single-select poll with a 422', function ():
         ->assertStatus(422)
         ->assertJsonFragment(['pointer' => '#/value']);
 
-    expect(PollVote::query()->count())->toBe(0)
+    expect(DB::table('chatom_poll_votes')->count())->toBe(0)
         ->and(pollCallsFor($this->spy, 'extension.updated'))->toBe([]);
 });
 
@@ -466,7 +470,7 @@ it('does NOT yet surface a per-viewer voted on a fresh read — only the aggrega
     // `voted` is a per-actor REST-response bit, never baked into the shared row.
     postVote($message, 'poll-1', 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertOk();
 
-    $stored = pollRow()->getAttribute('data');
+    $stored = pollData();
 
     expect(array_keys($stored))->toBe(['tallies', 'totalVotes'])
         ->and($stored)->not->toHaveKey('voted');

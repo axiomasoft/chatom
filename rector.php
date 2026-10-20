@@ -47,8 +47,8 @@ return RectorConfig::configure()
         // PluginManifest::resourceRoot rejects '..' segments: `dirname(__DIR__).'/resources'` must not become `__DIR__.'/../resources'`.
         DirnameDirConcatStringToDirectStringPathRector::class,
         // The module provider keeps its explicit `if (! $this->active) { return; }` guard: the next statements are added per module.
-        RemoveDeadReturnRector::class => [__DIR__.'/packages/core/modules/poll/src/PollServiceProvider.php'],
-        RemoveDeadIfBlockRector::class => [__DIR__.'/packages/core/modules/poll/src/PollServiceProvider.php'],
+        RemoveDeadReturnRector::class => [__DIR__.'/packages/poll/src/PollServiceProvider.php'],
+        RemoveDeadIfBlockRector::class => [__DIR__.'/packages/poll/src/PollServiceProvider.php'],
         // The testkit names module providers by string: the package must not import classes of modules that are not installed.
         StringClassNameToClassConstantRector::class => [__DIR__.'/packages/testkit/src/PackageTestCase.php'],
         ReadOnlyClassRector::class,

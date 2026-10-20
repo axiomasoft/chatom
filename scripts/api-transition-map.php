@@ -126,8 +126,6 @@ const PLATFORM = [
     ['webhooks', 'config:chatom-webhooks.max_redirects', 'changed', 'upgrade-map#rest-events: redirects off by default (P1)'],
     ['attachments', 'composer', 'changed', 'upgrade-map#config-cli: axiomasoft/chatom-attachments retires into axiomasoft/chatom (P3.7, T09)'],
     ['attachments', 'providers', 'changed', 'target-structure#modules: AttachmentsServiceProvider is registered by the single package manifest (P3.7, D8)'],
-    ['poll', 'composer', 'changed', 'upgrade-map#config-cli: axiomasoft/chatom-poll retires into axiomasoft/chatom (P3.5, T09)'],
-    ['poll', 'providers', 'changed', 'target-structure#modules: PollServiceProvider is registered by the single package manifest (P3.5, D8)'],
     ['core', 'providers', 'changed', 'target-structure#modules: PollServiceProvider joins extra.laravel.providers of axiomasoft/chatom (P3.5, D8)'],
     ['voice-message', 'composer', 'changed', 'upgrade-map#config-cli: axiomasoft/chatom-voice-message retires into axiomasoft/chatom (P3.6, T09)'],
     ['voice-message', 'providers', 'changed', 'target-structure#modules: VoiceMessageServiceProvider is registered by the single package manifest (P3.6, D8)'],

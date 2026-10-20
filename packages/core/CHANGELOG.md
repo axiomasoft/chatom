@@ -17,6 +17,8 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ### Changed
 
+- Poll is distributed as `axiomasoft/chatom-poll` (`composer require axiomasoft/chatom-poll`) with unchanged namespaces, plugin activation and database schema.
+
 - Package tooling reads ownership from each package manifest and builds consumer artifacts for all Composer packages.
 
 - `SpaceSchema` reports a step that creates, alters or drops a table outside its component's `tables()` as `SCHEMA_FOREIGN_TABLE [<component>] step <id> touches <table> owned by <owner>`, and a foreign key to a table outside its dependencies as `SCHEMA_FK_UNDECLARED [<component>] <table> -> <target>: add the owner to dependsOn()`. Both remain `LogicException`s raised before the offending statement runs; only the messages are new. The data rules are in `docs/reference/data-model.md`.

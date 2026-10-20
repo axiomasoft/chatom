@@ -50,7 +50,6 @@
         "psr-4": {
             "Chatom\\": "src/",
             "Chatom\\Attachments\\": "modules/attachments/src/",
-            "Chatom\\Poll\\": "modules/poll/src/",
             "Chatom\\VoiceMessage\\": "modules/voice-message/src/",
             "Chatom\\Webhooks\\": "modules/webhooks/src/",
             "Chatom\\Forum\\": "modules/forum/src/"
@@ -69,7 +68,6 @@
             "providers": [
                 "Chatom\\ChatomServiceProvider",
                 "Chatom\\Attachments\\AttachmentsServiceProvider",
-                "Chatom\\Poll\\PollServiceProvider",
                 "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
                 "Chatom\\Webhooks\\WebhooksServiceProvider",
                 "Chatom\\Forum\\ForumServiceProvider"
@@ -238,34 +236,6 @@
                     ],
                     "schema-components": []
                 },
-                "poll": {
-                    "namespaces": [
-                        "Chatom\\Poll\\"
-                    ],
-                    "paths": [
-                        "packages/core/modules/poll/src",
-                        "packages/core/modules/poll/resources",
-                        "packages/core/modules/poll/database",
-                        "packages/core/modules/poll/docs",
-                        "packages/core/modules/poll/js"
-                    ],
-                    "tables": [
-                        "chatom_polls",
-                        "chatom_poll_*"
-                    ],
-                    "config": [],
-                    "publish-tags": [],
-                    "commands": [],
-                    "routes": [],
-                    "event-types": [],
-                    "npm-exports": [],
-                    "plugin-ids": [
-                        "chatom.poll"
-                    ],
-                    "schema-components": [
-                        "poll"
-                    ]
-                },
                 "webhooks": {
                     "namespaces": [
                         "Chatom\\Webhooks\\"
@@ -361,7 +331,6 @@
     "autoload-dev": {
         "psr-4": {
             "Chatom\\Core\\Tests\\": "tests/",
-            "Chatom\\Poll\\Tests\\": "modules/poll/tests/",
             "Chatom\\VoiceMessage\\Tests\\": "modules/voice-message/tests/",
             "Chatom\\Attachments\\Tests\\": "modules/attachments/tests/",
             "Chatom\\Webhooks\\Tests\\": "modules/webhooks/tests/",

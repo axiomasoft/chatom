@@ -19,7 +19,7 @@
         "./packages/core/modules/attachments/js/headless/index.ts"
       ],
       "@axiomasoft/chatom/poll/vue": [
-        "./packages/core/modules/poll/js/vue/index.ts"
+        "./packages/poll/js/vue/index.ts"
       ]
     }
   },

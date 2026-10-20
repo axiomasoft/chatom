@@ -1,5 +1,5 @@
 /**
- * Build, declaration, typecheck and test steps of the module JS under packages/core/modules/<m>/js,
+ * Build, declaration, typecheck and test steps of the feature JS under packages/<m>/js or core modules,
  * run from packages/core. Each module keeps one vite/vitest config per entry (`core`/`headless`, `vue`, `react`),
  * all emitting into packages/core/dist/<m>/<entry>. Usage: build-module-js.mjs [build|types|typecheck|test]
  */
@@ -10,18 +10,23 @@ import { fileURLToPath } from "node:url";
 
 const core = resolve(dirname(fileURLToPath(import.meta.url)), "../packages/core");
 const modulesDir = join(core, "modules");
+const packagesDir = dirname(core);
 const entries = ["core", "headless", "vue", "react"];
 
-const modules = readdirSync(modulesDir, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory() && existsSync(join(modulesDir, entry.name, "js")))
-  .map((entry) => entry.name).sort();
+const moduleRoots = new Map([
+  ...readdirSync(modulesDir, { withFileTypes: true }).filter((entry) => entry.isDirectory())
+    .map((entry) => [entry.name, join(modulesDir, entry.name)]),
+  ...readdirSync(packagesDir, { withFileTypes: true }).filter((entry) => entry.isDirectory() && !["core", "testkit"].includes(entry.name))
+    .map((entry) => [entry.name, join(packagesDir, entry.name)]),
+].filter(([, path]) => existsSync(join(path, "js"))));
+const modules = [...moduleRoots.keys()].sort();
 
 function run(command, args, cwd = core) {
   const result = spawnSync(command, args, { cwd, stdio: "inherit" });
   if (result.error || result.status !== 0) throw new Error(`${command} ${args.join(" ")} (${relative(core, cwd) || "."}) failed: ${result.error?.message ?? `exit ${result.status}`}`);
 }
 
-const js = (module) => join(modulesDir, module, "js");
+const js = (module) => join(moduleRoots.get(module), "js");
 const found = (path) => existsSync(path);
 const tsconfig = (module, entry, name) => (entry ? join(js(module), entry, name) : join(js(module), name));
 const projects = (module, name) => [tsconfig(module, "", name), tsconfig(module, "react", name)].filter(found);
@@ -32,12 +37,12 @@ const steps = {
     for (const module of modules) {
       for (const entry of entries) {
         const config = join(js(module), entry, "vite.config.ts");
-        if (found(config)) run("vite", ["build", "-c", config]);
+        if (found(config)) run("vite", ["build", "-c", config, "--outDir", join(core, "dist", module, entry)]);
       }
     }
   },
   types() {
-    for (const module of modules) for (const project of projects(module, "tsconfig.build.json")) run(compiler(project), ["-p", project]);
+    for (const module of modules) for (const project of projects(module, "tsconfig.build.json")) run(compiler(project), ["-p", project, "--outDir", join(core, "dist", module)]);
   },
   typecheck() {
     for (const module of modules) for (const project of projects(module, "tsconfig.json")) run(compiler(project), ["-p", project, "--noEmit"]);
@@ -45,7 +50,7 @@ const steps = {
   test() {
     for (const module of modules) {
       const configs = [join(js(module), "vitest.config.ts"), ...entries.map((entry) => join(js(module), entry, "vitest.config.ts"))].filter(found);
-      for (const config of configs) run("vitest", ["run", "-c", config], join(modulesDir, module));
+      for (const config of configs) run("vitest", ["run", "-c", config], moduleRoots.get(module));
     }
   },
 };

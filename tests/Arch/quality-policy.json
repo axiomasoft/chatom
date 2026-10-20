@@ -342,23 +342,23 @@
     },
     "Chatom\\Poll\\Data\\PollData::fromArray#param:data": {
       "reason": "Открытая map сохраняет совместимый контракт владельца; специализированная валидация и интерпретация остаются на его boundary.",
-      "test": "packages/core/modules/poll/tests/Unit/PollInputTest.php"
+      "test": "packages/poll/tests/Unit/PollInputTest.php"
     },
     "Chatom\\Poll\\Data\\PollOption::fromArray#param:data": {
       "reason": "Открытая map сохраняет совместимый контракт владельца; специализированная валидация и интерпретация остаются на его boundary.",
-      "test": "packages/core/modules/poll/tests/Unit/PollInputTest.php"
+      "test": "packages/poll/tests/Unit/PollInputTest.php"
     },
     "Chatom\\Realtime\\Contracts\\BroadcastDriver::toChannel#param:payload": {
       "reason": "Broadcast payload содержит поля конкретного event family и должен проходить до transport adapter без сужения core.",
-      "test": "tests/Integration/PollVoteRoundTripTest.php"
+      "test": "packages/poll/tests/Feature/PollVoteRoundTripTest.php"
     },
     "Chatom\\Realtime\\Contracts\\BroadcastDriver::toPresence#param:payload": {
       "reason": "Broadcast payload содержит поля конкретного event family и должен проходить до transport adapter без сужения core.",
-      "test": "tests/Integration/PollVoteRoundTripTest.php"
+      "test": "packages/poll/tests/Feature/PollVoteRoundTripTest.php"
     },
     "Chatom\\Realtime\\Contracts\\BroadcastDriver::toUser#param:payload": {
       "reason": "Broadcast payload содержит поля конкретного event family и должен проходить до transport adapter без сужения core.",
-      "test": "tests/Integration/PollVoteRoundTripTest.php"
+      "test": "packages/poll/tests/Feature/PollVoteRoundTripTest.php"
     },
     "Chatom\\Repair\\Data\\RepairManifest::__construct#param:extra": {
       "reason": "Extra section отчёта repair формируется владельцем projection и сохраняется в wire receipt как extension point.",

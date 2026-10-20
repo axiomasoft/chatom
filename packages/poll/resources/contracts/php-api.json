@@ -100,14 +100,9 @@
         }
     },
     "platform": {
-        "composer": "axiomasoft/chatom",
+        "composer": "axiomasoft/chatom-poll",
         "providers": [
-            "Chatom\\Attachments\\AttachmentsServiceProvider",
-            "Chatom\\ChatomServiceProvider",
-            "Chatom\\Forum\\ForumServiceProvider",
-            "Chatom\\Poll\\PollServiceProvider",
-            "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
-            "Chatom\\Webhooks\\WebhooksServiceProvider"
+            "Chatom\\Poll\\PollServiceProvider"
         ]
     }
 }

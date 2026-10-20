@@ -32,7 +32,7 @@
             <directory>packages/core/src</directory>
             <directory>packages/core/modules/attachments/src</directory>
             <directory>packages/core/modules/forum/src</directory>
-            <directory>packages/core/modules/poll/src</directory>
+            <directory>packages/poll/src</directory>
             <directory>packages/testkit/src</directory>
             <directory>packages/core/modules/voice-message/src</directory>
             <directory>packages/core/modules/webhooks/src</directory>

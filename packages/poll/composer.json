@@ -1,0 +1,106 @@
+{
+    "name": "axiomasoft/chatom-poll",
+    "description": "Poll bounded context for Chatom.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "laravel",
+        "chat",
+        "chatom",
+        "poll"
+    ],
+    "homepage": "https://github.com/axiomasoft/chatom",
+    "authors": [
+        {
+            "name": "Dmitry Vostrikov",
+            "email": "dv.vostrikov@gmail.com"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/axiomasoft/chatom/issues",
+        "source": "https://github.com/axiomasoft/chatom"
+    },
+    "require": {
+        "php": "^8.4",
+        "axiomasoft/chatom": "^1.0",
+        "illuminate/database": "^13.0",
+        "illuminate/support": "^13.0",
+        "illuminate/validation": "^13.0"
+    },
+    "require-dev": {
+        "axiomasoft/chatom-testkit": "^1.0",
+        "orchestra/testbench": "^11.3",
+        "pestphp/pest": "^5.0",
+        "shipmonk/composer-dependency-analyser": "^1.8"
+    },
+    "autoload": {
+        "psr-4": {
+            "Chatom\\Poll\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Chatom\\Poll\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Chatom\\Poll\\PollServiceProvider"
+            ]
+        },
+        "chatom": {
+            "owns": {
+                "namespaces": [
+                    "Chatom\\Poll\\"
+                ],
+                "paths": [
+                    "packages/poll/src",
+                    "packages/poll/resources",
+                    "packages/poll/database",
+                    "packages/poll/docs",
+                    "packages/poll/js"
+                ],
+                "tables": [
+                    "chatom_polls",
+                    "chatom_poll_*"
+                ],
+                "config": [],
+                "publish-tags": [],
+                "commands": [],
+                "routes": [],
+                "event-types": [],
+                "npm-exports": [],
+                "plugin-ids": [
+                    "chatom.poll"
+                ],
+                "schema-components": [
+                    "poll"
+                ]
+            }
+        }
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../*",
+            "options": {
+                "symlink": true,
+                "versions": {
+                    "axiomasoft/chatom": "1.0.0",
+                    "axiomasoft/chatom-testkit": "1.0.0"
+                }
+            }
+        }
+    ],
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "scripts": {
+        "test": "@php -d memory_limit=1G vendor/bin/pest",
+        "deps": "vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php"
+    }
+}
