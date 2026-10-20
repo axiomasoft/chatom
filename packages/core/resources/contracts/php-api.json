@@ -5610,8 +5610,7 @@
         "composer": "axiomasoft/chatom",
         "providers": [
             "Chatom\\ChatomServiceProvider",
-            "Chatom\\Forum\\ForumServiceProvider",
-            "Chatom\\Webhooks\\WebhooksServiceProvider"
+            "Chatom\\Forum\\ForumServiceProvider"
         ],
         "config": {
             "chatom.actors.providers": [

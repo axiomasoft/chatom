@@ -1,0 +1,132 @@
+{
+    "name": "axiomasoft/chatom-webhooks",
+    "description": "Signed webhook delivery for Chatom with retries, redrive and egress profiles.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "laravel",
+        "chat",
+        "chatom",
+        "webhooks"
+    ],
+    "homepage": "https://github.com/axiomasoft/chatom",
+    "authors": [
+        {
+            "name": "Dmitry Vostrikov",
+            "email": "dv.vostrikov@gmail.com"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/axiomasoft/chatom/issues",
+        "source": "https://github.com/axiomasoft/chatom"
+    },
+    "require": {
+        "php": "^8.4",
+        "ext-curl": "*",
+        "ext-filter": "*",
+        "ext-mbstring": "*",
+        "axiomasoft/chatom": "^1.0",
+        "illuminate/auth": "^13.0",
+        "illuminate/bus": "^13.0",
+        "illuminate/console": "^13.0",
+        "illuminate/contracts": "^13.0",
+        "illuminate/database": "^13.0",
+        "illuminate/http": "^13.0",
+        "illuminate/queue": "^13.0",
+        "illuminate/support": "^13.0",
+        "nesbot/carbon": "^3.0"
+    },
+    "require-dev": {
+        "axiomasoft/chatom-testkit": "^1.0",
+        "orchestra/testbench": "^11.3",
+        "pestphp/pest": "^5.0",
+        "shipmonk/composer-dependency-analyser": "^1.8",
+        "standard-webhooks/standard-webhooks": "^1.0.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "Chatom\\Webhooks\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Chatom\\Webhooks\\Tests\\": "tests/"
+        },
+        "classmap": [
+            "tests/Fixtures/"
+        ]
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Chatom\\Webhooks\\WebhooksServiceProvider"
+            ]
+        },
+        "chatom": {
+            "owns": {
+                "namespaces": [
+                    "Chatom\\Webhooks\\"
+                ],
+                "paths": [
+                    "packages/webhooks/src",
+                    "packages/webhooks/resources",
+                    "packages/webhooks/config",
+                    "packages/webhooks/database",
+                    "packages/webhooks/docs"
+                ],
+                "tables": [
+                    "chatom_webhook_deliveries",
+                    "chatom_webhook_endpoints"
+                ],
+                "config": [
+                    "chatom-webhooks"
+                ],
+                "publish-tags": [
+                    "chatom-webhooks-config"
+                ],
+                "commands": [
+                    "chatom:webhooks:retry",
+                    "chatom:webhooks:redrive",
+                    "chatom:webhooks:egress-profile",
+                    "chatom:webhooks:register",
+                    "chatom:webhooks:list",
+                    "chatom:webhooks:show",
+                    "chatom:webhooks:rotate",
+                    "chatom:webhooks:disable"
+                ],
+                "routes": [],
+                "event-types": [],
+                "npm-exports": [],
+                "plugin-ids": [
+                    "chatom.webhooks"
+                ],
+                "schema-components": [
+                    "webhooks"
+                ]
+            }
+        }
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../*",
+            "options": {
+                "symlink": true,
+                "versions": {
+                    "axiomasoft/chatom": "1.0.0",
+                    "axiomasoft/chatom-testkit": "1.0.0"
+                }
+            }
+        }
+    ],
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "scripts": {
+        "test": "@php -d memory_limit=1G vendor/bin/pest",
+        "deps": "vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php"
+    }
+}

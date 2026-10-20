@@ -39,11 +39,12 @@
             <directory>packages/poll/src</directory>
             <directory>packages/testkit/src</directory>
             <directory>packages/voice-message/src</directory>
-            <directory>packages/core/modules/webhooks/src</directory>
+            <directory>packages/webhooks/src</directory>
         </include>
     </source>
 
     <php>
+        <ini name="memory_limit" value="1G"/>
         <env name="APP_ENV" value="testing" force="true"/>
         <env name="CACHE_STORE" value="array" force="true"/>
         <env name="CHATOM_TEST_DESTRUCTIVE_OPT_IN" value="1" force="true"/>

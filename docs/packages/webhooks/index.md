@@ -1,7 +1,7 @@
 ---
 title: Webhooks
 ---
-<!-- Generated from packages/core/modules/webhooks/docs/index.md by scripts/docs/sync-package-docs.php. Edit the source. -->
+<!-- Generated from packages/webhooks/docs/index.md by scripts/docs/sync-package-docs.php. Edit the source. -->
 
 # Webhooks
 

@@ -90,10 +90,10 @@
         },
         "webhooks": {
             "src": [
-                "packages/core/modules/webhooks"
+                "packages/webhooks"
             ],
             "tests": [
-                "packages/core/modules/webhooks/tests"
+                "packages/webhooks/tests"
             ],
             "uses": [
                 "core",
@@ -334,7 +334,7 @@
         "packages/core/modules/forum/tests",
         "packages/poll/tests",
         "packages/voice-message/tests",
-        "packages/core/modules/webhooks/tests"
+        "packages/webhooks/tests"
     ],
     "global": [
         "tests/Pest.php",

@@ -14,7 +14,7 @@ use StandardWebhooks\Webhook;
 uses(RefreshDatabase::class);
 
 it('matches the shared cross-language Standard Webhooks vector', function (): void {
-    $fixture = json_decode(file_get_contents(dirname(__DIR__, 6).'/tests/Fixtures/Contracts/webhooks.json'), true, flags: JSON_THROW_ON_ERROR);
+    $fixture = json_decode(file_get_contents(dirname(__DIR__).'/Fixtures/webhooks.json'), true, flags: JSON_THROW_ON_ERROR);
     $secret = Secret::fromString($fixture['secret'], 1);
     expect(app(WebhookSignature::class)->sign($secret, $fixture['id'], $fixture['timestamp'], $fixture['body']))->toBe($fixture['signature'])
         ->and((new Webhook($fixture['secret']))->sign($fixture['id'], $fixture['timestamp'], $fixture['body']))->toBe($fixture['signature']);

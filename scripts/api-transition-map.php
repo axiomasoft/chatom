@@ -125,8 +125,6 @@ const PLATFORM = [
     ['webhooks', 'config:chatom-webhooks.enabled', 'removed', 'upgrade-map#config-cli (D9)'],
     ['webhooks', 'config:chatom-webhooks.max_redirects', 'changed', 'upgrade-map#rest-events: redirects off by default (P1)'],
     ['core', 'providers', 'changed', 'target-structure#modules: PollServiceProvider joins extra.laravel.providers of axiomasoft/chatom (P3.5, D8)'],
-    ['webhooks', 'composer', 'changed', 'upgrade-map#config-cli: axiomasoft/chatom-webhooks retires into axiomasoft/chatom (P3.8, T09)'],
-    ['webhooks', 'providers', 'changed', 'target-structure#modules: WebhooksServiceProvider is registered by the single package manifest (P3.8, D8)'],
     ['forum', 'composer', 'changed', 'upgrade-map#config-cli: axiomasoft/chatom-forum retires into axiomasoft/chatom (P3.9, T09)'],
     ['forum', 'providers', 'changed', 'target-structure#modules: ForumServiceProvider is registered by the single package manifest (P3.9, D8)'],
 ];
@@ -141,7 +139,7 @@ const SURFACES = [
     ['rest', 'message.attachments = core FileReference[] (type,url,size_bytes,name,meta + index)', 'P2', 'composer test:contracts'],
     ['events', 'realtime chatom.space.{space}.channel.{id} outside default; chatom.tenant.{tenant}. prefix', 'P2', 'vendor/bin/pest tests/Integration/Realtime && pnpm quality:js'],
     ['events', 'message.hidden / message.restored shared families (D22)', 'P2', 'vendor/bin/pest tests/Golden tests/Integration/Contracts'],
-    ['events', 'webhook 3xx: redirects off; opt-in same-origin 307/308 only', 'P1', 'vendor/bin/pest packages/core/modules/webhooks/tests'],
+    ['events', 'webhook 3xx: redirects off; opt-in same-origin 307/308 only', 'P1', 'vendor/bin/pest packages/webhooks/tests'],
     ['js', 'mention click callback (actor: ActorRef)', 'P2', 'pnpm quality:js'],
     ['js', 'channelName(channelId, space?, tenant?), userChannelName(actor, tenant?); tenant option/attribute', 'P2', 'pnpm quality:js'],
     ['js', 'UserId aliases -> ActorRef', 'P2', 'pnpm quality:js'],

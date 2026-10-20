@@ -6,7 +6,7 @@ declare(strict_types=1);
  * What the packed `axiomasoft/chatom` archive must hold (O3.5, G9), checked on the zip itself rather than on the
  * monorepo: every source and resource root the owners catalogue declares for core and each module (docs and js
  * aside, they do not ship), no test, JS source, vendor or node_modules directory, and a manifest whose `require`
- * names none of the dependencies only a module needs (they are `suggest`). Prints one line per check;
+ * names none of the dependencies only a companion needs and preserves the core manifest's suggestions. Prints one line per check;
  * `php archive-check.php <archive.zip> <repository>`.
  */
 $archive = $argv[1] ?? '';
@@ -17,7 +17,7 @@ if ($archive === '' || $repository === '' || ! is_file($archive)) {
     exit(2);
 }
 
-/** Needed by a module only (target-structure#core suggest): never a requirement of the runtime package. */
+/** Optional drivers and companion dependencies must not become core runtime requirements. */
 const MODULE_ONLY_DEPENDENCIES = ['ext-curl', 'ext-fileinfo', 'ext-ctype', 'symfony/process', 'illuminate/redis', 'predis/predis', 'ext-redis'];
 
 $zip = new ZipArchive;
@@ -86,11 +86,11 @@ if (! is_array($manifest)) {
 } else {
     foreach (MODULE_ONLY_DEPENDENCIES as $dependency) {
         if (isset($manifest['require'][$dependency])) {
-            $problems[] = "composer.json requires {$dependency}, which only a module needs (suggest it)";
+            $problems[] = "composer.json requires {$dependency}, which only an optional driver or companion needs";
         }
     }
 
-    foreach (['ext-curl', 'ext-fileinfo', 'symfony/process'] as $suggested) {
+    foreach (array_keys($catalogue['suggest'] ?? []) as $suggested) {
         if (! isset($manifest['suggest'][$suggested])) {
             $problems[] = "composer.json does not suggest {$suggested}";
         }

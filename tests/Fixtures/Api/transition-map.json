@@ -1210,22 +1210,8 @@
             "package": "core",
             "key": "providers",
             "change": "changed",
-            "to": "[\"Chatom\\\\ChatomServiceProvider\",\"Chatom\\\\Forum\\\\ForumServiceProvider\",\"Chatom\\\\Webhooks\\\\WebhooksServiceProvider\"]",
+            "to": "[\"Chatom\\\\ChatomServiceProvider\",\"Chatom\\\\Forum\\\\ForumServiceProvider\"]",
             "basis": "target-structure#modules: PollServiceProvider joins extra.laravel.providers of axiomasoft/chatom (P3.5, D8)"
-        },
-        {
-            "package": "webhooks",
-            "key": "composer",
-            "change": "changed",
-            "to": "\"axiomasoft\\/chatom\"",
-            "basis": "upgrade-map#config-cli: axiomasoft/chatom-webhooks retires into axiomasoft/chatom (P3.8, T09)"
-        },
-        {
-            "package": "webhooks",
-            "key": "providers",
-            "change": "changed",
-            "to": "[\"Chatom\\\\ChatomServiceProvider\",\"Chatom\\\\Forum\\\\ForumServiceProvider\",\"Chatom\\\\Webhooks\\\\WebhooksServiceProvider\"]",
-            "basis": "target-structure#modules: WebhooksServiceProvider is registered by the single package manifest (P3.8, D8)"
         },
         {
             "package": "forum",
@@ -1238,7 +1224,7 @@
             "package": "forum",
             "key": "providers",
             "change": "changed",
-            "to": "[\"Chatom\\\\ChatomServiceProvider\",\"Chatom\\\\Forum\\\\ForumServiceProvider\",\"Chatom\\\\Webhooks\\\\WebhooksServiceProvider\"]",
+            "to": "[\"Chatom\\\\ChatomServiceProvider\",\"Chatom\\\\Forum\\\\ForumServiceProvider\"]",
             "basis": "target-structure#modules: ForumServiceProvider is registered by the single package manifest (P3.9, D8)"
         }
     ],
@@ -1295,7 +1281,7 @@
             "surface": "events",
             "row": "webhook 3xx: redirects off; opt-in same-origin 307/308 only",
             "phase": "P1",
-            "verify": "vendor/bin/pest packages/core/modules/webhooks/tests"
+            "verify": "vendor/bin/pest packages/webhooks/tests"
         },
         {
             "surface": "js",

@@ -26,18 +26,18 @@ function catalogueManifest(string $root, string $slug, array $chatom): void
 test('catalogue reads per-package owns and transitional core module owners', function (): void {
     catalogueManifest($this->catalogueRoot, 'core', [
         'owns' => ['namespaces' => ['Chatom\\'], 'paths' => ['packages/core/src']],
-        'owners' => ['webhooks' => ['namespaces' => ['Chatom\\Webhooks\\'], 'paths' => ['packages/core/modules/webhooks/src']]],
+        'owners' => ['forum' => ['namespaces' => ['Chatom\\Forum\\'], 'paths' => ['packages/core/modules/forum/src']]],
     ]);
-    (new Filesystem)->ensureDirectoryExists($this->catalogueRoot.'/packages/core/modules/webhooks/src');
-    catalogueManifest($this->catalogueRoot, 'forum', ['owns' => ['namespaces' => ['Chatom\\Forum\\'], 'paths' => ['packages/forum/src']]]);
+    (new Filesystem)->ensureDirectoryExists($this->catalogueRoot.'/packages/core/modules/forum/src');
+    catalogueManifest($this->catalogueRoot, 'webhooks', ['owns' => ['namespaces' => ['Chatom\\Webhooks\\'], 'paths' => ['packages/webhooks/src']]]);
     catalogueManifest($this->catalogueRoot, 'testkit', ['owns' => ['namespaces' => ['Chatom\\Testkit\\'], 'paths' => ['packages/testkit/src']]]);
     $catalogue = OwnersCatalogue::fromRoot($this->catalogueRoot);
 
     expect($catalogue->owners())->toBe(['core', 'forum', 'testkit', 'webhooks'])
-        ->and($catalogue->sourceRoots()['forum'])->toBe($this->catalogueRoot.'/packages/forum/src')
-        ->and($catalogue->ownerOfPath('packages/core/modules/webhooks/src/Probe.php'))->toBe('webhooks')
-        ->and($catalogue->composerManifestOf('webhooks'))->toBe($this->catalogueRoot.'/packages/core/composer.json')
-        ->and($catalogue->composerManifestOf('forum'))->toBe($this->catalogueRoot.'/packages/forum/composer.json');
+        ->and($catalogue->sourceRoots()['webhooks'])->toBe($this->catalogueRoot.'/packages/webhooks/src')
+        ->and($catalogue->ownerOfPath('packages/core/modules/forum/src/Probe.php'))->toBe('forum')
+        ->and($catalogue->composerManifestOf('forum'))->toBe($this->catalogueRoot.'/packages/core/composer.json')
+        ->and($catalogue->composerManifestOf('webhooks'))->toBe($this->catalogueRoot.'/packages/webhooks/composer.json');
 });
 
 test('catalogue rejects an owner declared by both sources', function (): void {

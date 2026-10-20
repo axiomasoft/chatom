@@ -10739,7 +10739,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Contracts\\Internal\\DnsResolver",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Contracts/Internal/DnsResolver.php",
+            "target_path": "packages/webhooks/src/Contracts/Internal/DnsResolver.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -10749,7 +10749,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Contracts\\WebhookEndpoints",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Contracts/WebhookEndpoints.php",
+            "target_path": "packages/webhooks/src/Contracts/WebhookEndpoints.php",
             "target_marker": "Api",
             "action": "relocate",
             "phase": "P3"
@@ -10759,7 +10759,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Contracts\\WebhookSecretStore",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Contracts/WebhookSecretStore.php",
+            "target_path": "packages/webhooks/src/Contracts/WebhookSecretStore.php",
             "target_marker": "SpiI",
             "action": "change",
             "phase": "P2"
@@ -10769,7 +10769,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Data\\IssuedWebhookSecret",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Data/IssuedWebhookSecret.php",
+            "target_path": "packages/webhooks/src/Data/IssuedWebhookSecret.php",
             "target_marker": "Api",
             "action": "relocate",
             "phase": "P3"
@@ -10779,7 +10779,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Data\\RegisterWebhookEndpoint",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Data/RegisterWebhookEndpoint.php",
+            "target_path": "packages/webhooks/src/Data/RegisterWebhookEndpoint.php",
             "target_marker": "Api",
             "action": "relocate",
             "phase": "P3"
@@ -10789,7 +10789,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Data\\Secret",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Data/Secret.php",
+            "target_path": "packages/webhooks/src/Data/Secret.php",
             "target_marker": "Api",
             "action": "relocate",
             "phase": "P3"
@@ -10799,7 +10799,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Data\\WebhookEndpointId",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Data/WebhookEndpointId.php",
+            "target_path": "packages/webhooks/src/Data/WebhookEndpointId.php",
             "target_marker": "Api",
             "action": "relocate",
             "phase": "P3"
@@ -10809,7 +10809,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Data\\WebhookEndpointView",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Data/WebhookEndpointView.php",
+            "target_path": "packages/webhooks/src/Data/WebhookEndpointView.php",
             "target_marker": "Api",
             "action": "relocate",
             "phase": "P3"
@@ -10819,7 +10819,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Enums\\Internal\\DeliveryScope",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Enums/Internal/DeliveryScope.php",
+            "target_path": "packages/webhooks/src/Enums/Internal/DeliveryScope.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -10829,7 +10829,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Enums\\Internal\\SuppressionReason",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Enums/Internal/SuppressionReason.php",
+            "target_path": "packages/webhooks/src/Enums/Internal/SuppressionReason.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -10839,7 +10839,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Enums\\WebhookEvent",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Enums/WebhookEvent.php",
+            "target_path": "packages/webhooks/src/Enums/WebhookEvent.php",
             "target_marker": "Api",
             "action": "change",
             "phase": "P2"
@@ -10849,7 +10849,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Exceptions\\UnknownWebhookEndpointException",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Exceptions/UnknownWebhookEndpointException.php",
+            "target_path": "packages/webhooks/src/Exceptions/UnknownWebhookEndpointException.php",
             "target_marker": "Api",
             "action": "relocate",
             "phase": "P3"
@@ -10859,7 +10859,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Console\\DisableEndpointCommand",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Console/DisableEndpointCommand.php",
+            "target_path": "packages/webhooks/src/Internal/Console/DisableEndpointCommand.php",
             "target_marker": "internal",
             "action": "new",
             "phase": "P3"
@@ -10869,7 +10869,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Console\\EgressProfileCommand",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Console/EgressProfileCommand.php",
+            "target_path": "packages/webhooks/src/Internal/Console/EgressProfileCommand.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -10879,7 +10879,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Console\\ListEndpointsCommand",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Console/ListEndpointsCommand.php",
+            "target_path": "packages/webhooks/src/Internal/Console/ListEndpointsCommand.php",
             "target_marker": "internal",
             "action": "new",
             "phase": "P3"
@@ -10889,7 +10889,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Console\\RedriveCommand",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Console/RedriveCommand.php",
+            "target_path": "packages/webhooks/src/Internal/Console/RedriveCommand.php",
             "target_marker": "internal",
             "action": "change",
             "phase": "P2"
@@ -10899,7 +10899,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Console\\RegisterEndpointCommand",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Console/RegisterEndpointCommand.php",
+            "target_path": "packages/webhooks/src/Internal/Console/RegisterEndpointCommand.php",
             "target_marker": "internal",
             "action": "new",
             "phase": "P3"
@@ -10909,7 +10909,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Console\\RetryDeliveriesCommand",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Console/RetryDeliveriesCommand.php",
+            "target_path": "packages/webhooks/src/Internal/Console/RetryDeliveriesCommand.php",
             "target_marker": "internal",
             "action": "rename",
             "phase": "P2"
@@ -10919,7 +10919,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Console\\RotateEndpointCommand",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Console/RotateEndpointCommand.php",
+            "target_path": "packages/webhooks/src/Internal/Console/RotateEndpointCommand.php",
             "target_marker": "internal",
             "action": "new",
             "phase": "P3"
@@ -10929,7 +10929,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Console\\ShowEndpointCommand",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Console/ShowEndpointCommand.php",
+            "target_path": "packages/webhooks/src/Internal/Console/ShowEndpointCommand.php",
             "target_marker": "internal",
             "action": "new",
             "phase": "P3"
@@ -10939,7 +10939,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Jobs\\DeliverWebhook",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Jobs/DeliverWebhook.php",
+            "target_path": "packages/webhooks/src/Internal/Jobs/DeliverWebhook.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -10949,7 +10949,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Plugin\\WebhookBacklogDoctorSlice",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Plugin/WebhookBacklogDoctorSlice.php",
+            "target_path": "packages/webhooks/src/Internal/Plugin/WebhookBacklogDoctorSlice.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -10959,7 +10959,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Plugin\\WebhookDeliveryPruner",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Plugin/WebhookDeliveryPruner.php",
+            "target_path": "packages/webhooks/src/Internal/Plugin/WebhookDeliveryPruner.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -10969,7 +10969,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Plugin\\WebhookPurgeGuard",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Plugin/WebhookPurgeGuard.php",
+            "target_path": "packages/webhooks/src/Internal/Plugin/WebhookPurgeGuard.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -10979,7 +10979,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Plugin\\WebhookWorkerDoctorSlice",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Plugin/WebhookWorkerDoctorSlice.php",
+            "target_path": "packages/webhooks/src/Internal/Plugin/WebhookWorkerDoctorSlice.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -10989,7 +10989,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Schema\\Steps\\V1\\CreateWebhookDeliveries",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Schema/Steps/V1/CreateWebhookDeliveries.php",
+            "target_path": "packages/webhooks/src/Internal/Schema/Steps/V1/CreateWebhookDeliveries.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -10999,7 +10999,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Schema\\Steps\\V1\\CreateWebhookEndpoints",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Schema/Steps/V1/CreateWebhookEndpoints.php",
+            "target_path": "packages/webhooks/src/Internal/Schema/Steps/V1/CreateWebhookEndpoints.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -11009,7 +11009,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Schema\\WebhooksSchemaComponent",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Schema/WebhooksSchemaComponent.php",
+            "target_path": "packages/webhooks/src/Internal/Schema/WebhooksSchemaComponent.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -11019,7 +11019,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Sections\\EgressProfilesSection",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Sections/EgressProfilesSection.php",
+            "target_path": "packages/webhooks/src/Internal/Sections/EgressProfilesSection.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -11029,7 +11029,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Sections\\WebhookStorageSection",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Sections/WebhookStorageSection.php",
+            "target_path": "packages/webhooks/src/Internal/Sections/WebhookStorageSection.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -11039,7 +11039,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Sections\\WebhooksSection",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Sections/WebhooksSection.php",
+            "target_path": "packages/webhooks/src/Internal/Sections/WebhooksSection.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -11049,7 +11049,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Services\\DeliveryGate",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Services/DeliveryGate.php",
+            "target_path": "packages/webhooks/src/Internal/Services/DeliveryGate.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -11059,7 +11059,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Services\\DlqRedrive",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Services/DlqRedrive.php",
+            "target_path": "packages/webhooks/src/Internal/Services/DlqRedrive.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -11069,7 +11069,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Services\\EgressDecision",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Services/EgressDecision.php",
+            "target_path": "packages/webhooks/src/Internal/Services/EgressDecision.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -11079,7 +11079,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Services\\EgressNetwork",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Services/EgressNetwork.php",
+            "target_path": "packages/webhooks/src/Internal/Services/EgressNetwork.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -11089,7 +11089,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Services\\EgressProfileDoctorSlice",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Services/EgressProfileDoctorSlice.php",
+            "target_path": "packages/webhooks/src/Internal/Services/EgressProfileDoctorSlice.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -11099,7 +11099,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Services\\EncryptedColumnSecretStore",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Services/EncryptedColumnSecretStore.php",
+            "target_path": "packages/webhooks/src/Internal/Services/EncryptedColumnSecretStore.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -11109,7 +11109,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Services\\EndpointAudience",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Services/EndpointAudience.php",
+            "target_path": "packages/webhooks/src/Internal/Services/EndpointAudience.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -11119,7 +11119,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Services\\FanoutOutcome",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Services/FanoutOutcome.php",
+            "target_path": "packages/webhooks/src/Internal/Services/FanoutOutcome.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -11129,7 +11129,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Services\\PayloadAudience",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Services/PayloadAudience.php",
+            "target_path": "packages/webhooks/src/Internal/Services/PayloadAudience.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -11139,7 +11139,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Services\\SystemDnsResolver",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Services/SystemDnsResolver.php",
+            "target_path": "packages/webhooks/src/Internal/Services/SystemDnsResolver.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -11149,7 +11149,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Services\\WebhookDeliveryAttempt",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Services/WebhookDeliveryAttempt.php",
+            "target_path": "packages/webhooks/src/Internal/Services/WebhookDeliveryAttempt.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -11159,7 +11159,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Services\\WebhookDispatcher",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Services/WebhookDispatcher.php",
+            "target_path": "packages/webhooks/src/Internal/Services/WebhookDispatcher.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -11169,7 +11169,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Services\\WebhookEgress",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Services/WebhookEgress.php",
+            "target_path": "packages/webhooks/src/Internal/Services/WebhookEgress.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -11179,7 +11179,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Services\\WebhookEndpointsApi",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Services/WebhookEndpointsApi.php",
+            "target_path": "packages/webhooks/src/Internal/Services/WebhookEndpointsApi.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -11189,7 +11189,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Services\\WebhookFanout",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Services/WebhookFanout.php",
+            "target_path": "packages/webhooks/src/Internal/Services/WebhookFanout.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -11199,7 +11199,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Services\\WebhookSignature",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Services/WebhookSignature.php",
+            "target_path": "packages/webhooks/src/Internal/Services/WebhookSignature.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -11209,7 +11209,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Services\\WebhookStorage",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Services/WebhookStorage.php",
+            "target_path": "packages/webhooks/src/Internal/Services/WebhookStorage.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -11219,7 +11219,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Settings\\EgressProfile",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Settings/EgressProfile.php",
+            "target_path": "packages/webhooks/src/Internal/Settings/EgressProfile.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -11229,7 +11229,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Settings\\EgressProfiles",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Settings/EgressProfiles.php",
+            "target_path": "packages/webhooks/src/Internal/Settings/EgressProfiles.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -11239,7 +11239,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Settings\\WebhookDeliveryPolicy",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Settings/WebhookDeliveryPolicy.php",
+            "target_path": "packages/webhooks/src/Internal/Settings/WebhookDeliveryPolicy.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -11249,7 +11249,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Settings\\WebhookStorage",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Settings/WebhookStorage.php",
+            "target_path": "packages/webhooks/src/Internal/Settings/WebhookStorage.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -11259,7 +11259,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Support\\StoredValue",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Internal/Support/StoredValue.php",
+            "target_path": "packages/webhooks/src/Internal/Support/StoredValue.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -11269,7 +11269,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Models\\Internal\\WebhookDelivery",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Models/Internal/WebhookDelivery.php",
+            "target_path": "packages/webhooks/src/Models/Internal/WebhookDelivery.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -11279,7 +11279,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Models\\Internal\\WebhookEndpoint",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/Models/Internal/WebhookEndpoint.php",
+            "target_path": "packages/webhooks/src/Models/Internal/WebhookEndpoint.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -11289,7 +11289,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\WebhooksPlugin",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/WebhooksPlugin.php",
+            "target_path": "packages/webhooks/src/WebhooksPlugin.php",
             "target_marker": "SpiC",
             "action": "relocate",
             "phase": "P3"
@@ -11299,7 +11299,7 @@
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\WebhooksServiceProvider",
             "target_owner": "webhooks",
-            "target_path": "packages/core/modules/webhooks/src/WebhooksServiceProvider.php",
+            "target_path": "packages/webhooks/src/WebhooksServiceProvider.php",
             "target_marker": "SpiC",
             "action": "change",
             "phase": "P2"

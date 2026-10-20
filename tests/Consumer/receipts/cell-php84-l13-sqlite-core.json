@@ -5,19 +5,23 @@
     "runtime": "host",
     "expect": "green",
     "status": "green",
-    "observed_at": "2026-10-20T10:39:18+00:00",
+    "observed_at": "2026-10-20T13:20:44+00:00",
     "php_cli": "8.4.1",
     "composer": "Composer version 2.8.3 2024-11-17 13:13:04",
     "artifact_sha256": {
-        "axiomasoft-chatom-1.0.0.zip": "f1c34f9715893aedb83f6b0d3d4b3aa51322e48283c26b977139f26c3797e761",
-        "axiomasoft-chatom-testkit-1.0.0.zip": "2642eed1518502561fb101385bb0d54a4992a0aefb8b395304a503cbc817d0c1"
+        "axiomasoft-chatom-1.0.0.zip": "2a7c1afb182a2a4fa89caa5094db9464c8eedac50c3e2bcf687716d22e4218fb",
+        "axiomasoft-chatom-attachments-1.0.0.zip": "5fa6e0281209f0c20f0ea982325807a02ac5e604e3a9ce03d791b7387e1c9f3d",
+        "axiomasoft-chatom-poll-1.0.0.zip": "c1bbedb27224ec36e4f05ab556e0f4d6d0287a502b444b8333610fa7c7ae6e40",
+        "axiomasoft-chatom-testkit-1.0.0.zip": "2642eed1518502561fb101385bb0d54a4992a0aefb8b395304a503cbc817d0c1",
+        "axiomasoft-chatom-voice-message-1.0.0.zip": "07e96036cdaf457eb4e7ed217def4971f9a5ca40165ac136e3287670da84b87a",
+        "axiomasoft-chatom-webhooks-1.0.0.zip": "d714327ce29076fc8a3d4bac1528d7aff9f5822528b871666d423b8b017268dc"
     },
     "source_sha256": {
-        "axiomasoft/chatom": "6274b41d4ec0e7f5e1f286c3578df1705a52bbd8acc9f1f54be831436f3814f0"
+        "axiomasoft/chatom": "0c5d95bb9d01a32ada1cdd36f8c9bd947b49ec7071c8ce309125879e535a9a6f"
     },
     "command": "scripts/test-consumer-install.sh",
     "evidence": {
-        "archive_check": "archive-check: ok files=1248 owners=attachments,core,forum,poll,voice-message,webhooks",
+        "archive_check": "archive-check: ok files=1088 owners=core,forum",
         "runtime": {
             "runtime": "host",
             "php": "8.4.1",
@@ -103,7 +107,7 @@
             "classmap_authoritative": true
         },
         "smoke": [
-            "smoke: ok providers=9 routes=24",
+            "smoke: ok providers=5 routes=24",
             "chatom-settings=21",
             "core: send=ok history=ok read=ok",
             "core: relay=ok",
@@ -111,7 +115,7 @@
         ]
     },
     "resolved": {
-        "laravel/framework": "versions : * v13.37.0",
+        "laravel/framework": "versions : * v13.38.0",
         "axiomasoft/chatom": "versions : * 1.0.0"
     }
 }

@@ -1,7 +1,7 @@
 ---
 title: Webhooks & the outbox
 ---
-<!-- Generated from packages/core/modules/webhooks/docs/outbox-and-relay.md by scripts/docs/sync-package-docs.php. Edit the source. -->
+<!-- Generated from packages/webhooks/docs/outbox-and-relay.md by scripts/docs/sync-package-docs.php. Edit the source. -->
 
 # Webhooks & the outbox
 

@@ -1,11 +1,11 @@
-# Webhooks module (axiomasoft/chatom)
+# axiomasoft/chatom-webhooks
 
 Signed webhook delivery for chatom, driven by the transactional outbox with retries, redrive and egress profiles.
 
 ## Installation
 
 ```bash
-composer require axiomasoft/chatom
+composer require axiomasoft/chatom-webhooks
 ```
 
 ## Usage

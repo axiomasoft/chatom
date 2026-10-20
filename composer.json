@@ -1,6 +1,6 @@
 {
     "name": "axiomasoft/chatom-monorepo",
-    "description": "Development monorepo for chatom \u2014 embeddable, transport-agnostic Laravel chat domain core (spaces, channels, members, messages).",
+    "description": "Development monorepo for chatom — embeddable, transport-agnostic Laravel chat domain core (spaces, channels, members, messages).",
     "license": "MIT",
     "type": "project",
     "authors": [
@@ -14,7 +14,8 @@
         "axiomasoft/chatom": "^1.0@RC",
         "axiomasoft/chatom-attachments": "^1.0",
         "axiomasoft/chatom-poll": "^1.0",
-        "axiomasoft/chatom-voice-message": "^1.0"
+        "axiomasoft/chatom-voice-message": "^1.0",
+        "axiomasoft/chatom-webhooks": "^1.0"
     },
     "require-dev": {
         "laravel/pint": "^1.18",
@@ -40,7 +41,7 @@
         "psr-4": {
             "Chatom\\Tests\\": "tests/",
             "Chatom\\Attachments\\Tests\\": "packages/attachments/tests/",
-            "Chatom\\Webhooks\\Tests\\": "packages/core/modules/webhooks/tests/",
+            "Chatom\\Webhooks\\Tests\\": "packages/webhooks/tests/",
             "Chatom\\Forum\\Tests\\": "packages/core/modules/forum/tests/",
             "Chatom\\Poll\\Tests\\": "packages/poll/tests/",
             "Chatom\\VoiceMessage\\Tests\\": "packages/voice-message/tests/",
@@ -52,7 +53,7 @@
         },
         "classmap": [
             "packages/attachments/tests/Fixtures/",
-            "packages/core/modules/webhooks/tests/Fixtures/",
+            "packages/webhooks/tests/Fixtures/",
             "packages/core/modules/forum/tests/Fixtures/"
         ]
     },
@@ -109,6 +110,15 @@
             "options": {
                 "versions": {
                     "axiomasoft/chatom-voice-message": "1.0.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "packages/webhooks",
+            "options": {
+                "versions": {
+                    "axiomasoft/chatom-webhooks": "1.0.0"
                 }
             }
         }

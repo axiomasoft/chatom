@@ -12,7 +12,7 @@ require_once dirname(__DIR__).'/scripts/quality/ZoneMap.php';
 require_once dirname(__DIR__).'/packages/attachments/tests/Pest.php';
 require_once dirname(__DIR__).'/packages/poll/tests/Pest.php';
 require_once dirname(__DIR__).'/packages/voice-message/tests/Pest.php';
-require_once dirname(__DIR__).'/packages/core/modules/webhooks/tests/Pest.php';
+require_once dirname(__DIR__).'/packages/webhooks/tests/Pest.php';
 require_once dirname(__DIR__).'/packages/core/modules/forum/tests/Pest.php';
 
 uses(TestCase::class)->in('Integration', 'Regression', 'Performance', 'Golden');

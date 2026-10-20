@@ -1490,7 +1490,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/Diagnostics/DoctorCommandTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/Diagnostics/DoctorCommandTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Channels\\Internal\\Data\\CreateChannelInput',
         'kind' => 'import',
@@ -1500,7 +1500,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/Diagnostics/DoctorCommandTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/Diagnostics/DoctorCommandTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Channels\\Internal\\Services\\ChannelService',
         'kind' => 'import',
@@ -1510,7 +1510,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/Diagnostics/DoctorCommandTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/Diagnostics/DoctorCommandTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Spaces\\Internal\\SpaceRegistry',
         'kind' => 'import',
@@ -1520,7 +1520,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/Evidence/PostgresDeliveryLeaseRaceTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/Evidence/PostgresDeliveryLeaseRaceTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Services\\TestDatabaseGuard',
         'kind' => 'import',
@@ -1530,7 +1530,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/Evidence/PostgresOutboxFanoutCrashTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/Evidence/PostgresOutboxFanoutCrashTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Outbox\\Internal\\Data\\OutboundIntent',
         'kind' => 'import',
@@ -1540,7 +1540,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/Evidence/PostgresOutboxFanoutCrashTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/Evidence/PostgresOutboxFanoutCrashTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Spaces\\Internal\\SpaceRegistry',
         'kind' => 'import',
@@ -1550,7 +1550,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/Evidence/PostgresOutboxFanoutCrashTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/Evidence/PostgresOutboxFanoutCrashTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Services\\TestDatabaseGuard',
         'kind' => 'import',
@@ -1560,7 +1560,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/MigrationReversibilityTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/MigrationReversibilityTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Schema\\Internal\\Data\\CompiledSchema',
         'kind' => 'import',
@@ -1570,7 +1570,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/MigrationReversibilityTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/MigrationReversibilityTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Schema\\Internal\\Services\\SchemaStepRunner',
         'kind' => 'import',
@@ -1580,7 +1580,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/OutboxRelayTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/OutboxRelayTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Outbox\\Internal\\Models\\OutboxMessage',
         'kind' => 'import',
@@ -1590,7 +1590,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/OutboxRelayTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/OutboxRelayTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Outbox\\Internal\\OutboxRelay',
         'kind' => 'import',
@@ -1600,7 +1600,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/OutboxWriterTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/OutboxWriterTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Outbox\\Internal\\Data\\OutboundIntent',
         'kind' => 'import',
@@ -1610,7 +1610,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/OutboxWriterTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/OutboxWriterTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Outbox\\Internal\\Models\\OutboxMessage',
         'kind' => 'import',
@@ -1620,7 +1620,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/OutboxWriterTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/OutboxWriterTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Spaces\\Internal\\SpaceRegistry',
         'kind' => 'import',
@@ -1630,7 +1630,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/OutboxWriterTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/OutboxWriterTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Plugins\\FixturePlugins',
         'kind' => 'import',
@@ -1640,7 +1640,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/Security/SecretStoreTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/Security/SecretStoreTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Audit\\Internal\\DatabaseAuditRecorder',
         'kind' => 'import',
@@ -1650,7 +1650,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/Security/SecretStoreTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/Security/SecretStoreTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Audit\\Internal\\Services\\RecordingAuditRecorder',
         'kind' => 'import',
@@ -1660,7 +1660,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/SpaceWebhookDeliveryTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/SpaceWebhookDeliveryTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Spaces\\Internal\\SpaceRegistry',
         'kind' => 'import',
@@ -1670,7 +1670,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/SpaceWebhookDeliveryTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/SpaceWebhookDeliveryTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Services\\IsolatedSpaceDatabase',
         'kind' => 'import',
@@ -1680,7 +1680,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/Telemetry/BoundedSignalsTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/Telemetry/BoundedSignalsTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Messages\\Internal\\Data\\RecoveryRequest',
         'kind' => 'import',
@@ -1690,7 +1690,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/Telemetry/BoundedSignalsTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/Telemetry/BoundedSignalsTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Messages\\Internal\\Data\\SendMessageInput',
         'kind' => 'import',
@@ -1700,7 +1700,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/Telemetry/BoundedSignalsTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/Telemetry/BoundedSignalsTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Messages\\Internal\\Services\\MessageService',
         'kind' => 'import',
@@ -1710,7 +1710,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/Telemetry/BoundedSignalsTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/Telemetry/BoundedSignalsTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Messages\\Internal\\Services\\RecoveryService',
         'kind' => 'import',
@@ -1720,7 +1720,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/Telemetry/BoundedSignalsTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/Telemetry/BoundedSignalsTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Operations\\Internal\\Pipeline\\OperationRunner',
         'kind' => 'import',
@@ -1730,7 +1730,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/Telemetry/BoundedSignalsTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/Telemetry/BoundedSignalsTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Telemetry\\Internal\\NullSignalRecorder',
         'kind' => 'import',
@@ -1740,7 +1740,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/Telemetry/BoundedSignalsTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/Telemetry/BoundedSignalsTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Telemetry\\Internal\\Services\\RecordingSignalRecorder',
         'kind' => 'import',
@@ -1750,7 +1750,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/WebhookEnvelopeIdentityTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/WebhookEnvelopeIdentityTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Messages\\Internal\\Data\\EditMessageInput',
         'kind' => 'import',
@@ -1760,7 +1760,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/WebhookEnvelopeIdentityTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/WebhookEnvelopeIdentityTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Messages\\Internal\\Data\\SendMessageInput',
         'kind' => 'import',
@@ -1770,7 +1770,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/WebhookEnvelopeIdentityTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/WebhookEnvelopeIdentityTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Messages\\Internal\\Services\\MessageService',
         'kind' => 'import',
@@ -1780,7 +1780,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/WebhookFanoutTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/WebhookFanoutTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Outbox\\Internal\\Data\\OutboundIntent',
         'kind' => 'import',
@@ -1790,7 +1790,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/WebhookFanoutTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/WebhookFanoutTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Spaces\\Internal\\SpaceRegistry',
         'kind' => 'import',
@@ -1800,7 +1800,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/WebhooksPluginTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/WebhooksPluginTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Configuration\\Internal\\Services\\DefinitionsCodec',
         'kind' => 'import',
@@ -1810,7 +1810,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/WebhooksPluginTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/WebhooksPluginTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Configuration\\Internal\\Services\\DefinitionsLoader',
         'kind' => 'import',
@@ -1820,7 +1820,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Feature/WebhooksPluginTest.php',
+        'source_file' => 'packages/webhooks/tests/Feature/WebhooksPluginTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Configuration\\Internal\\Services\\RuntimeDefinitions',
         'kind' => 'import',
@@ -1830,7 +1830,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/TestCase.php',
+        'source_file' => 'packages/webhooks/tests/TestCase.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Providers\\TestActorProvider',
         'kind' => 'import',
@@ -1839,7 +1839,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/TestCase.php',
+        'source_file' => 'packages/webhooks/tests/TestCase.php',
         'source_class' => 'Chatom\\Webhooks\\Tests\\TestCase',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Providers\\TestActorProvider',
         'kind' => 'import',
@@ -1848,7 +1848,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/webhooks/tests/Unit/DeliveryLabelGuardTest.php',
+        'source_file' => 'packages/webhooks/tests/Unit/DeliveryLabelGuardTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Telemetry\\Internal\\Services\\LabelGuard',
         'kind' => 'import',

@@ -49,20 +49,17 @@
     "autoload": {
         "psr-4": {
             "Chatom\\": "src/",
-            "Chatom\\Webhooks\\": "modules/webhooks/src/",
             "Chatom\\Forum\\": "modules/forum/src/"
         }
     },
     "suggest": {
         "ext-zend-opcache": "Caches compiled PHP definitions; supported without this extension.",
-        "illuminate/redis": "presence/broadcasting redis drivers",
-        "ext-curl": "Required by the webhooks module: HTTP delivery of webhooks."
+        "illuminate/redis": "presence/broadcasting redis drivers"
     },
     "extra": {
         "laravel": {
             "providers": [
                 "Chatom\\ChatomServiceProvider",
-                "Chatom\\Webhooks\\WebhooksServiceProvider",
                 "Chatom\\Forum\\ForumServiceProvider"
             ]
         },
@@ -165,47 +162,6 @@
                 ]
             },
             "owners": {
-                "webhooks": {
-                    "namespaces": [
-                        "Chatom\\Webhooks\\"
-                    ],
-                    "paths": [
-                        "packages/core/modules/webhooks/src",
-                        "packages/core/modules/webhooks/resources",
-                        "packages/core/modules/webhooks/config",
-                        "packages/core/modules/webhooks/database",
-                        "packages/core/modules/webhooks/docs"
-                    ],
-                    "tables": [
-                        "chatom_webhook_deliveries",
-                        "chatom_webhook_endpoints"
-                    ],
-                    "config": [
-                        "chatom-webhooks"
-                    ],
-                    "publish-tags": [
-                        "chatom-webhooks-config"
-                    ],
-                    "commands": [
-                        "chatom:webhooks:retry",
-                        "chatom:webhooks:redrive",
-                        "chatom:webhooks:egress-profile",
-                        "chatom:webhooks:register",
-                        "chatom:webhooks:list",
-                        "chatom:webhooks:show",
-                        "chatom:webhooks:rotate",
-                        "chatom:webhooks:disable"
-                    ],
-                    "routes": [],
-                    "event-types": [],
-                    "npm-exports": [],
-                    "plugin-ids": [
-                        "chatom.webhooks"
-                    ],
-                    "schema-components": [
-                        "webhooks"
-                    ]
-                },
                 "forum": {
                     "namespaces": [
                         "Chatom\\Forum\\"
@@ -254,18 +210,15 @@
         "axiomasoft/chatom-testkit": "self.version",
         "symfony/process": "^7.0|^8.0",
         "opis/json-schema": "2.3.0",
-        "mockery/mockery": "^1.6",
-        "standard-webhooks/standard-webhooks": "^1.0.2"
+        "mockery/mockery": "^1.6"
     },
     "autoload-dev": {
         "psr-4": {
             "Chatom\\Core\\Tests\\": "tests/",
-            "Chatom\\Webhooks\\Tests\\": "modules/webhooks/tests/",
             "Chatom\\Forum\\Tests\\": "modules/forum/tests/"
         },
         "classmap": [
             "tests/Fixtures/",
-            "modules/webhooks/tests/Fixtures/",
             "modules/forum/tests/Fixtures/"
         ]
     },

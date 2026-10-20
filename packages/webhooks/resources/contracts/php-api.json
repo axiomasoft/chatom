@@ -207,10 +207,8 @@
         }
     },
     "platform": {
-        "composer": "axiomasoft/chatom",
+        "composer": "axiomasoft/chatom-webhooks",
         "providers": [
-            "Chatom\\ChatomServiceProvider",
-            "Chatom\\Forum\\ForumServiceProvider",
             "Chatom\\Webhooks\\WebhooksServiceProvider"
         ],
         "config": {

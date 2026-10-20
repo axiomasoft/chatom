@@ -96,7 +96,7 @@ function selectChanged(array $arguments): Process
 }
 
 it('scripts/test-changed.php prints the selection and the commands of a change, and runs nothing with --dry-run', function (): void {
-    $process = selectChanged(['--files=packages/core/modules/webhooks/src/Anything.php', '--quick']);
+    $process = selectChanged(['--files=packages/webhooks/src/Anything.php', '--quick']);
 
     expect($process->getExitCode())->toBe(0)
         ->and($process->getOutput())->toContain('webhooks')->toContain('integration')
@@ -130,7 +130,7 @@ it('scripts/test-changed.php adds the database slice of the selected zones on th
 
 it('scripts/test-changed.php --db=auto adds pgsql only for a change to the database layer', function (): void {
     $migration = selectChanged(['--files=packages/core/database/migrations/any_migration.php', '--quick', '--db=auto'])->getOutput();
-    $codeOnly = selectChanged(['--files=packages/core/modules/webhooks/src/Anything.php', '--quick', '--db=auto'])->getOutput();
+    $codeOnly = selectChanged(['--files=packages/webhooks/src/Anything.php', '--quick', '--db=auto'])->getOutput();
 
     expect($migration)->toContain('the database layer changed')->toContain('[pgsql] scripts/t pgsql')->not->toContain('mysql')
         ->and($codeOnly)->toContain('server engines are not needed')->not->toContain('[pgsql]');

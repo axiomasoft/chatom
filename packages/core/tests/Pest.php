@@ -6,9 +6,6 @@ use Chatom\Core\Tests\EndpointsTestCase;
 use Chatom\Core\Tests\TestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
-// Pest boots only this file: the modules' own bootstraps are pulled in here.
-require_once dirname(__DIR__).'/modules/webhooks/tests/Pest.php';
-
 uses(RefreshDatabase::class)->in('Feature/BootTest.php', 'Feature/OutboxWriterTest.php');
 
 uses(TestCase::class)->in('Unit', 'Feature', 'Broadcasting');

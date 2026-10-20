@@ -23,7 +23,7 @@
                 "chatom.presence": null,
                 "chatom.search": null,
                 "chatom.voice-message": "<root>/packages/voice-message/resources",
-                "chatom.webhooks": "<root>/packages/core/modules/webhooks/resources"
+                "chatom.webhooks": "<root>/packages/webhooks/resources"
             }
         },
         "databases": {

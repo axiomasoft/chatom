@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { Webhook } from "standardwebhooks";
-import fixture from "../../../../tests/Fixtures/Contracts/webhooks.json";
+import fixture from "../../../webhooks/tests/Fixtures/webhooks.json";
 
 it("verifies the PHP signing vector with the reference library", () => {
   vi.useFakeTimers();
