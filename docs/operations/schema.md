@@ -32,7 +32,7 @@ Writes the thin migration file of every step of every non-default space (and of 
 
 By default the command prints one summary line, for example `Wrote 14 migration files, 10 already up to date.` Files that need action are listed above it: `Missing` (with `--check`) and `Changed` (a file with that name exists but its content differs; delete it and sync again unless the edit is intentional). Exit code `1` when `--check` finds a missing file or any file conflicts.
 
-Without `--check` it also reconciles the [schema registry](#the-schema-registry): every step of a registered component that is in the migrations journal but has no registry row gets one. Rows that exist are left as they are, so the command is safe to repeat. It never touches the steps of a component whose package is not registered.
+Without `--check` it also reconciles the [schema registry](#the-schema-registry): every step of a registered component that is in the migrations journal but has no registry row gets one, and so does every step the component retired (an old journal keeps those, and without the row the component would not be known once its package is gone). Rows that exist are left as they are, so the command is safe to repeat. It never touches the steps of a component whose package is not registered.
 
 ## `chatom:schema:status`
 
@@ -53,7 +53,7 @@ Lists every expected step with its state:
 | `missing-object` | `applied`, but a table the step created is gone. |
 | `unexpected-object` | `pending`, but the table already exists. |
 
-Exit code `1` for any state other than `applied`, `pending` and `unregistered`. A step that a component retired stays in an old journal without a step to run; it is not listed and is not `orphaned`.
+Exit code `1` for any state other than `applied`, `pending` and `unregistered`. A step that a component retired stays in an old journal without a step to run; while the component is compiled it is not listed and is not `orphaned`, and once the package is gone its registry row makes it part of the `unregistered` component (exit 0).
 
 `migrate` and `chatom:schema:sync` never run, change or drop anything of an `unregistered` component. Registering the package again makes its steps `applied` again: the journal gets no new row and the registry stays as it was.
 
@@ -97,7 +97,7 @@ Never creates, alters or drops a database object. The first form writes the jour
 chatom:schema:uninstall --space=<id> --component=<id> [--force]
 ```
 
-Destroys data. Runs the `down()` of the component's applied steps in reverse order and removes their journal and registry rows. The component must be compiled (the command needs its step classes), so remove the data of a package while it is still installed. In production and non-interactive runs it requires `--force`; interactively it asks for confirmation. PostgreSQL runs each `down()` in a transaction; on MySQL and SQLite a failure leaves the objects dropped so far.
+Destroys data. Runs the `down()` of the component's applied steps in reverse order and removes their journal and registry rows, and the registry rows of the steps the component retired. The component must be compiled (the command needs its step classes), so remove the data of a package while it is still installed. In production and non-interactive runs it requires `--force`; interactively it asks for confirmation. PostgreSQL runs each `down()` in a transaction; on MySQL and SQLite a failure leaves the objects dropped so far.
 
 Refused with exit code `1` and no change while another component of the same space depends on it, whether that component is registered or not: the registry lists the dependents of every installed step.
 

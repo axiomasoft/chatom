@@ -42,6 +42,7 @@ beforeEach(function (): void {
 afterEach(function (): void {
     app()->instance(CompiledSchema::class, $this->baseline);
     DB::table(registryTable())->whereIn('space', REGISTRY_FIXTURE_SPACES)->delete();
+    DB::table(registryTable())->whereIn('migration', $this->journal)->delete();
     DB::table('migrations')->whereIn('migration', $this->journal)->delete();
     ChatomConfig::override($this->config);
     Harness::resetApplication();
@@ -285,6 +286,67 @@ it('shows every step of a package that is not registered as unregistered with ex
         ->and(array_unique(array_column($again, 'state')))->toBe(['applied'])
         ->and(registryJournal())->toBe($journal)
         ->and(registryRows())->toBe($registry);
+});
+
+it('registers the retired steps of the journal with their component, so they are unregistered with it and not orphaned', function (): void {
+    $pollRetired = '2026_10_01_000301_chatom_default_poll_create_poll_extensions';
+    $coreRetired = '2026_10_07_000001_chatom_default_core_drop_reply_count';
+    $this->journal = [$pollRetired, $coreRetired];
+    DB::table('migrations')->insert([['migration' => $pollRetired, 'batch' => 99], ['migration' => $coreRetired, 'batch' => 99]]);
+    $before = registryRows();
+    $pollTables = array_values(array_filter($before, static fn (array $row): bool => $row['space'] === 'default' && $row['component'] === 'poll'))[0]['tables'];
+
+    // An installation from before the registry has the retired ledger rows too; --check writes nothing.
+    expect(Artisan::call('chatom:schema:sync', ['--check' => true]))->toBe(0)
+        ->and(registryRows())->toBe($before);
+
+    expect(Artisan::call('chatom:schema:sync'))->toBe(0);
+    $rows = registryRows();
+
+    expect(array_keys(array_diff_key($rows, $before)))->toEqualCanonicalizing([$pollRetired, $coreRetired])
+        ->and($rows[$pollRetired])->toMatchArray([
+            'space' => 'default', 'connection' => 'testing', 'component' => 'poll', 'step' => '2026_10_01_000301_create_poll_extensions',
+            'depends_on' => ['core'], 'tables' => $pollTables,
+        ])
+        ->and($rows[$coreRetired])->toMatchArray(['space' => 'default', 'component' => 'core', 'step' => '2026_10_07_000001_drop_reply_count', 'depends_on' => []])
+        ->and(app(SchemaStepRunner::class)->reconcileRegistry(registryJournal()))->toBe(0)
+        ->and(registryRows())->toBe($rows);
+
+    // While the package is registered a retired step is neither listed nor orphaned.
+    [$code, $status] = registryStatus();
+
+    expect($code)->toBe(0)
+        ->and(array_unique(array_column($status, 'state')))->toBe(['applied'])
+        ->and($status)->not->toHaveKeys([$pollRetired, $coreRetired]);
+
+    registryDisable(['chatom.poll']);
+    [$offCode, $off] = registryStatus();
+
+    // Without the package the retired step is part of the unregistered component (exit 0), the core one stays hidden.
+    expect($offCode)->toBe(0)
+        ->and($off[$pollRetired])->toMatchArray([
+            'state' => 'unregistered', 'space' => 'default', 'component' => 'poll', 'step' => '2026_10_01_000301_create_poll_extensions',
+            'connection' => 'testing', 'tables' => $pollTables,
+        ])
+        ->and($off)->not->toHaveKey($coreRetired)
+        ->and(array_filter($off, static fn (array $row): bool => $row['state'] === 'orphaned'))->toBe([]);
+
+    [, $doctor] = registryDoctor();
+
+    expect(array_column(registryWarnings($doctor), 'finding'))->toContain(sprintf(
+        'SCHEMA_COMPONENT_UNREGISTERED [default] poll: package not registered; %d tables kept (%s). Reinstall the package, or run chatom:schema:uninstall --space=default --component=poll --force while it is installed.',
+        count($pollTables), implode(', ', $pollTables),
+    ));
+
+    ChatomConfig::override($this->config);
+
+    // Uninstalling the component takes its retired row with it, so nothing stale keeps a dependency alive.
+    expect(Artisan::call('chatom:schema:uninstall', ['--space' => 'default', '--component' => 'poll', '--force' => true]))->toBe(0)
+        ->and(array_filter(registryRows(), static fn (array $row): bool => $row['space'] === 'default' && $row['component'] === 'poll'))->toBe([])
+        ->and(registryRows())->toBe(array_diff_key($rows, array_filter($rows, static fn (array $row): bool => $row['space'] === 'default' && $row['component'] === 'poll')));
+
+    expect(Artisan::call('migrate'))->toBe(0)
+        ->and(Schema::hasTable('chatom_polls'))->toBeTrue();
 });
 
 it('keeps spaces and components with underscores apart in the registry', function (): void {

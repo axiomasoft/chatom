@@ -13,7 +13,8 @@ package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versi
 - **core:** The schema registry. The new `registry` component (default space, step `2026_10_20_000001_create_schema_registry`)
   owns the `schema_registry` table, one row per applied schema step with the space id, connection, component, step,
   `depends_on` and `tables`. The generated migrations write and delete the rows, `chatom:schema:sync` adds the rows of steps
-  applied before the registry existed, and `chatom:schema:uninstall` and `chatom:schema:repair` keep it in step.
+  applied before the registry existed (the steps a component retired, which old journals keep, included), and
+  `chatom:schema:uninstall` and `chatom:schema:repair` keep it in step.
 - **core:** `chatom:schema:status` reports the steps of a component whose package is not registered as `unregistered`
   (exit 0), taking space, connection and tables from the registry. `chatom:schema:doctor` warns with
   `SCHEMA_COMPONENT_UNREGISTERED` and no longer reports the kept tables as `unexpected-table`; its `--json` rows gain a

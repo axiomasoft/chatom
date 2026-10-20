@@ -77,7 +77,10 @@ final class PopulatedBaseline
 
     public function __construct(private readonly Application $app) {}
 
-    /** Binds the fixture schema and runs the consumer install: sync, migrate, then the retired ledger rows. */
+    /**
+     * Binds the fixture schema and runs the consumer install: sync, migrate, then the retired ledger rows and the sync
+     * that records them in the schema registry (what the first sync after an upgrade does).
+     */
     public function install(): CompiledSchema
     {
         $this->booted = $this->app->make(CompiledSchema::class);
@@ -96,6 +99,7 @@ final class PopulatedBaseline
         foreach (self::RETIRED_JOURNAL as $migration) {
             DB::connection(self::CONNECTION)->table('migrations')->insert(['migration' => $migration, 'batch' => $batch]);
         }
+        self::call('chatom:schema:sync');
 
         return $compiled;
     }

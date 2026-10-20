@@ -59,6 +59,8 @@ final class SchemaUninstallCommand extends Command
             $this->components->twoColumnDetail('rolled back', $step->migration);
         }
 
+        $runner->forgetRetiredInRegistry($space, $component);
+
         return self::SUCCESS;
     }
 }

@@ -168,7 +168,7 @@ final readonly class SchemaStepRunner
 
         if ($planned instanceof PlannedStep && $target !== null) {
             [$connection, $table] = $target;
-            $connection->table($table)->upsert([$this->registryRow($planned)], ['migration'], self::REGISTRY_COLUMNS);
+            $connection->table($table)->upsert([$this->registryRow($planned->space, $planned->component, $planned->step, $planned->migration)], ['migration'], self::REGISTRY_COLUMNS);
         }
     }
 
@@ -185,7 +185,9 @@ final readonly class SchemaStepRunner
 
     /**
      * Inserts the rows of steps that are in the journal but not in the registry (installations that applied them
-     * before the registry existed). Existing rows are left as they are. Returns the number of rows added.
+     * before the registry existed). That includes the steps a component retired: they stay in old journals, and the
+     * component they belong to is still known once its package is gone. Existing rows are left as they are. Returns
+     * the number of rows added.
      *
      * @param  list<string>  $journal  migration names in the migrations table
      */
@@ -204,7 +206,23 @@ final readonly class SchemaStepRunner
 
         foreach ($this->schema->plan($space) as $planned) {
             if (isset($ran[$planned->migration]) && ! isset($known[$planned->migration])) {
-                $missing[] = $this->registryRow($planned);
+                $missing[] = $this->registryRow($planned->space, $planned->component, $planned->step, $planned->migration);
+            }
+        }
+
+        foreach ($this->schema->applicable as $spaceId => $componentIds) {
+            if ($space !== null && $spaceId !== $space) {
+                continue;
+            }
+
+            foreach ($componentIds as $componentId) {
+                foreach (array_keys($this->schema->components[$componentId]['retired'] ?? []) as $stepId) {
+                    $migration = SchemaNames::migration(SchemaNames::spaceSlug($spaceId), $componentId, $stepId);
+
+                    if (isset($ran[$migration]) && ! isset($known[$migration])) {
+                        $missing[] = $this->registryRow($spaceId, $componentId, $stepId, $migration);
+                    }
+                }
             }
         }
 
@@ -213,6 +231,14 @@ final readonly class SchemaStepRunner
         }
 
         return count($missing);
+    }
+
+    /** Deletes the rows of the steps a component retired in one space (its tables are gone with the uninstall). */
+    public function forgetRetiredInRegistry(string $space, string $component): void
+    {
+        foreach (array_keys($this->schema->components[$component]['retired'] ?? []) as $stepId) {
+            $this->forgetInRegistry(SchemaNames::migration(SchemaNames::spaceSlug($space), $component, $stepId));
+        }
     }
 
     /** @return list<RegistryRow> ordered by migration name; empty while there is no registry table */
@@ -249,18 +275,18 @@ final readonly class SchemaStepRunner
     }
 
     /** @return array<string, mixed> */
-    private function registryRow(PlannedStep $planned): array
+    private function registryRow(string $spaceId, string $componentId, string $step, string $migration): array
     {
         /** @var SchemaSpace $space */
-        $space = $this->schema->space($planned->space);
-        $component = $this->schema->components[$planned->component];
+        $space = $this->schema->space($spaceId);
+        $component = $this->schema->components[$componentId];
 
         return [
-            'migration' => $planned->migration,
-            'space' => $planned->space,
+            'migration' => $migration,
+            'space' => $spaceId,
             'connection' => $space->connection,
-            'component' => $planned->component,
-            'step' => $planned->step,
+            'component' => $componentId,
+            'step' => $step,
             'depends_on' => json_encode($component['depends_on'], JSON_THROW_ON_ERROR),
             'tables' => json_encode(array_map($space->databaseTable(...), $component['tables']), JSON_THROW_ON_ERROR),
             'applied_at' => gmdate('Y-m-d H:i:s'),
