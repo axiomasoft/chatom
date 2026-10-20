@@ -34,7 +34,7 @@ state="$(php -d display_errors=stderr -r '
     echo $matches[0]->status ?? "";
 ' "$ROOT/tests/Arch/deferred-checks.json" "$check_id" "$ROOT/packages/core/composer.json")"
 
-if [ "$state" = deferred ] && [ -d "$ROOT/packages/core/modules/forum/src" ] && [ ! -f "$ROOT/packages/forum/composer.json" ]; then
+if [ "$state" = deferred ] && [ ! -f "$ROOT/packages/forum/composer.json" ]; then
     printf '[deferred] %s: deferred until Forum is extracted (tests/Arch/deferred-checks.json)\n' "$check_id"
     exit 0
 fi

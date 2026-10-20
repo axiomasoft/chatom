@@ -5609,8 +5609,7 @@
     "platform": {
         "composer": "axiomasoft/chatom",
         "providers": [
-            "Chatom\\ChatomServiceProvider",
-            "Chatom\\Forum\\ForumServiceProvider"
+            "Chatom\\ChatomServiceProvider"
         ],
         "config": {
             "chatom.actors.providers": [

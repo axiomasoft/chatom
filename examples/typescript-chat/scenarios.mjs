@@ -287,7 +287,7 @@ report.ux04 = {
   accepted_answer: true,
   moderation: true,
   space: DEFAULT_FORUM_SPACE,
-  server_evidence: "packages/core/modules/forum/tests/Feature",
+  server_evidence: "packages/forum/tests/Feature",
 };
 
 process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);

@@ -12,7 +12,7 @@ import { forum } from "@axiomasoft/chatom/forum/vue";
 import imageManifest from "../../../attachments/resources/contracts/nodes.json";
 import voiceManifest from "../../../voice-message/resources/contracts/nodes.json";
 import pollManifest from "../../../poll/resources/contracts/nodes.json";
-import forumManifest from "../../../core/modules/forum/resources/contracts/nodes.json";
+import forumManifest from "../../../forum/resources/contracts/nodes.json";
 import { nodeFixtures, nodeVersionMatches, renderNode, type NodesManifest } from "../index.js";
 
 const slug = "contract.badge";

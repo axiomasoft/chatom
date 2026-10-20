@@ -9,7 +9,7 @@
         <testsuite name="Unit"><directory>tests/Unit</directory><directory>tests/Broadcasting/Unit</directory><directory>tests/Presence/Unit</directory></testsuite>
         <testsuite name="Contract"><directory>tests/Contract</directory><directory>tests/Broadcasting/Contract</directory><directory>tests/Presence/Contract</directory><directory>tests/Search/Contract</directory></testsuite>
     </testsuites>
-    <source><include><directory>src</directory><directory>modules/forum/src</directory></include></source>
+    <source><include><directory>src</directory></include></source>
     <php>
         <env name="APP_ENV" value="testing" force="true"/>
         <env name="CHATOM_TEST_DESTRUCTIVE_OPT_IN" value="1" force="true"/>

@@ -3089,7 +3089,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Enums\\ForumErrorCode",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Enums/ForumErrorCode.php",
+            "target_path": "packages/forum/src/Enums/ForumErrorCode.php",
             "target_marker": "Api",
             "action": "relocate",
             "phase": "P3"
@@ -3099,7 +3099,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Enums\\ForumProjection",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Enums/ForumProjection.php",
+            "target_path": "packages/forum/src/Enums/ForumProjection.php",
             "target_marker": "SpiC",
             "action": "relocate",
             "phase": "P3"
@@ -3109,7 +3109,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Exceptions\\ForumSpaceMisconfiguredException",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Exceptions/ForumSpaceMisconfiguredException.php",
+            "target_path": "packages/forum/src/Exceptions/ForumSpaceMisconfiguredException.php",
             "target_marker": "Api",
             "action": "relocate",
             "phase": "P3"
@@ -3119,7 +3119,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\ForumPlugin",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/ForumPlugin.php",
+            "target_path": "packages/forum/src/ForumPlugin.php",
             "target_marker": "SpiC",
             "action": "change",
             "phase": "P2"
@@ -3129,7 +3129,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\ForumServiceProvider",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/ForumServiceProvider.php",
+            "target_path": "packages/forum/src/ForumServiceProvider.php",
             "target_marker": "SpiC",
             "action": "change",
             "phase": "P2"
@@ -3139,7 +3139,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\ForumSpaceProvider",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/ForumSpaceProvider.php",
+            "target_path": "packages/forum/src/ForumSpaceProvider.php",
             "target_marker": "SpiI",
             "action": "change",
             "phase": "P2"
@@ -3149,7 +3149,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Console\\RerankTopicsCommand",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Console/RerankTopicsCommand.php",
+            "target_path": "packages/forum/src/Internal/Console/RerankTopicsCommand.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3159,7 +3159,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\ForumContextHealthCheck",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/ForumContextHealthCheck.php",
+            "target_path": "packages/forum/src/Internal/ForumContextHealthCheck.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3169,7 +3169,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Http\\Concerns\\ResolvesForumSpace",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Http/Concerns/ResolvesForumSpace.php",
+            "target_path": "packages/forum/src/Internal/Http/Concerns/ResolvesForumSpace.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3189,7 +3189,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Models\\ForumChannel",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Models/ForumChannel.php",
+            "target_path": "packages/forum/src/Internal/Models/ForumChannel.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3199,7 +3199,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Models\\ForumMember",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Models/ForumMember.php",
+            "target_path": "packages/forum/src/Internal/Models/ForumMember.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3209,7 +3209,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Models\\ForumMention",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Models/ForumMention.php",
+            "target_path": "packages/forum/src/Internal/Models/ForumMention.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3219,7 +3219,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Models\\ForumMessage",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Models/ForumMessage.php",
+            "target_path": "packages/forum/src/Internal/Models/ForumMessage.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3229,7 +3229,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Models\\ForumReaction",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Models/ForumReaction.php",
+            "target_path": "packages/forum/src/Internal/Models/ForumReaction.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3239,7 +3239,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Pipeline\\ContentLimitsStage",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Pipeline/ContentLimitsStage.php",
+            "target_path": "packages/forum/src/Internal/Pipeline/ContentLimitsStage.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3249,7 +3249,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Pipeline\\Facts\\ForumAuditEntry",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Pipeline/Facts/ForumAuditEntry.php",
+            "target_path": "packages/forum/src/Internal/Pipeline/Facts/ForumAuditEntry.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3259,7 +3259,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Pipeline\\Facts\\ModeratedPost",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Pipeline/Facts/ModeratedPost.php",
+            "target_path": "packages/forum/src/Internal/Pipeline/Facts/ModeratedPost.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3269,7 +3269,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Pipeline\\Facts\\ResolvedTaxonomy",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Pipeline/Facts/ResolvedTaxonomy.php",
+            "target_path": "packages/forum/src/Internal/Pipeline/Facts/ResolvedTaxonomy.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3279,7 +3279,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Pipeline\\Facts\\SubscriptionDeleted",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Pipeline/Facts/SubscriptionDeleted.php",
+            "target_path": "packages/forum/src/Internal/Pipeline/Facts/SubscriptionDeleted.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3289,7 +3289,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Pipeline\\GatesForumPosts",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Pipeline/GatesForumPosts.php",
+            "target_path": "packages/forum/src/Internal/Pipeline/GatesForumPosts.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3299,7 +3299,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Pipeline\\MarkTopicNeedsRerank",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Pipeline/MarkTopicNeedsRerank.php",
+            "target_path": "packages/forum/src/Internal/Pipeline/MarkTopicNeedsRerank.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3309,7 +3309,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Pipeline\\ProjectSearchDocument",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Pipeline/ProjectSearchDocument.php",
+            "target_path": "packages/forum/src/Internal/Pipeline/ProjectSearchDocument.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3319,7 +3319,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Pipeline\\RecordForumAudit",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Pipeline/RecordForumAudit.php",
+            "target_path": "packages/forum/src/Internal/Pipeline/RecordForumAudit.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3329,7 +3329,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Repair\\ForumRankRebuilder",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Repair/ForumRankRebuilder.php",
+            "target_path": "packages/forum/src/Internal/Repair/ForumRankRebuilder.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3339,7 +3339,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Repair\\ForumSearchRebuilder",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Repair/ForumSearchRebuilder.php",
+            "target_path": "packages/forum/src/Internal/Repair/ForumSearchRebuilder.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3349,7 +3349,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Repair\\ForumVoteRebuilder",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Repair/ForumVoteRebuilder.php",
+            "target_path": "packages/forum/src/Internal/Repair/ForumVoteRebuilder.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3359,7 +3359,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Schema\\ForumSchemaComponent",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Schema/ForumSchemaComponent.php",
+            "target_path": "packages/forum/src/Internal/Schema/ForumSchemaComponent.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3369,7 +3369,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateCategories",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateCategories.php",
+            "target_path": "packages/forum/src/Internal/Schema/Steps/V1/CreateCategories.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3379,7 +3379,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateCategoryTagRules",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateCategoryTagRules.php",
+            "target_path": "packages/forum/src/Internal/Schema/Steps/V1/CreateCategoryTagRules.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3389,7 +3389,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateFlags",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateFlags.php",
+            "target_path": "packages/forum/src/Internal/Schema/Steps/V1/CreateFlags.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3399,7 +3399,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateMemberTrust",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateMemberTrust.php",
+            "target_path": "packages/forum/src/Internal/Schema/Steps/V1/CreateMemberTrust.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3409,7 +3409,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateMessageVoteStats",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateMessageVoteStats.php",
+            "target_path": "packages/forum/src/Internal/Schema/Steps/V1/CreateMessageVoteStats.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3419,7 +3419,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateMessageVotes",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateMessageVotes.php",
+            "target_path": "packages/forum/src/Internal/Schema/Steps/V1/CreateMessageVotes.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3429,7 +3429,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateModeration",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateModeration.php",
+            "target_path": "packages/forum/src/Internal/Schema/Steps/V1/CreateModeration.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3439,7 +3439,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateSearchDocument",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateSearchDocument.php",
+            "target_path": "packages/forum/src/Internal/Schema/Steps/V1/CreateSearchDocument.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3449,7 +3449,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateSubscriptions",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateSubscriptions.php",
+            "target_path": "packages/forum/src/Internal/Schema/Steps/V1/CreateSubscriptions.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3459,7 +3459,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateTagGroupMembers",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateTagGroupMembers.php",
+            "target_path": "packages/forum/src/Internal/Schema/Steps/V1/CreateTagGroupMembers.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3469,7 +3469,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateTagGroups",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateTagGroups.php",
+            "target_path": "packages/forum/src/Internal/Schema/Steps/V1/CreateTagGroups.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3479,7 +3479,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateTags",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateTags.php",
+            "target_path": "packages/forum/src/Internal/Schema/Steps/V1/CreateTags.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3489,7 +3489,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateTopicTags",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateTopicTags.php",
+            "target_path": "packages/forum/src/Internal/Schema/Steps/V1/CreateTopicTags.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3499,7 +3499,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateTopicUserState",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateTopicUserState.php",
+            "target_path": "packages/forum/src/Internal/Schema/Steps/V1/CreateTopicUserState.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3509,7 +3509,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateTopics",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateTopics.php",
+            "target_path": "packages/forum/src/Internal/Schema/Steps/V1/CreateTopics.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3519,7 +3519,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CycleGuard",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CycleGuard.php",
+            "target_path": "packages/forum/src/Internal/Schema/Steps/V1/CycleGuard.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3529,7 +3529,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Sections\\ForumContentLimitsSection",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Sections/ForumContentLimitsSection.php",
+            "target_path": "packages/forum/src/Internal/Sections/ForumContentLimitsSection.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3539,7 +3539,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Sections\\ForumModerationSection",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Sections/ForumModerationSection.php",
+            "target_path": "packages/forum/src/Internal/Sections/ForumModerationSection.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3549,7 +3549,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Sections\\ForumSection",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Sections/ForumSection.php",
+            "target_path": "packages/forum/src/Internal/Sections/ForumSection.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3559,7 +3559,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Services\\ForumActorGuard",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Services/ForumActorGuard.php",
+            "target_path": "packages/forum/src/Internal/Services/ForumActorGuard.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3569,7 +3569,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Services\\ForumCompanionContext",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Services/ForumCompanionContext.php",
+            "target_path": "packages/forum/src/Internal/Services/ForumCompanionContext.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3579,7 +3579,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Services\\ForumOperations",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Services/ForumOperations.php",
+            "target_path": "packages/forum/src/Internal/Services/ForumOperations.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3589,7 +3589,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Settings\\ForumContentLimits",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Settings/ForumContentLimits.php",
+            "target_path": "packages/forum/src/Internal/Settings/ForumContentLimits.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3599,7 +3599,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Settings\\ForumModerationSettings",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Settings/ForumModerationSettings.php",
+            "target_path": "packages/forum/src/Internal/Settings/ForumModerationSettings.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3609,7 +3609,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Settings\\ForumSettings",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Settings/ForumSettings.php",
+            "target_path": "packages/forum/src/Internal/Settings/ForumSettings.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3619,7 +3619,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Support\\StoredValue",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Internal/Support/StoredValue.php",
+            "target_path": "packages/forum/src/Internal/Support/StoredValue.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3629,7 +3629,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Moderation\\Internal\\Data\\FlagPostCommand",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Moderation/Internal/Data/FlagPostCommand.php",
+            "target_path": "packages/forum/src/Moderation/Internal/Data/FlagPostCommand.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3639,7 +3639,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Moderation\\Internal\\Data\\HidePostCommand",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Moderation/Internal/Data/HidePostCommand.php",
+            "target_path": "packages/forum/src/Moderation/Internal/Data/HidePostCommand.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3649,7 +3649,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Moderation\\Internal\\Data\\ResolveFlagCommand",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Moderation/Internal/Data/ResolveFlagCommand.php",
+            "target_path": "packages/forum/src/Moderation/Internal/Data/ResolveFlagCommand.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3659,7 +3659,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Moderation\\Internal\\Data\\RestorePostCommand",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Moderation/Internal/Data/RestorePostCommand.php",
+            "target_path": "packages/forum/src/Moderation/Internal/Data/RestorePostCommand.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3669,7 +3669,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Moderation\\Internal\\Http\\Controllers\\ForumModerationController",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Moderation/Internal/Http/Controllers/ForumModerationController.php",
+            "target_path": "packages/forum/src/Moderation/Internal/Http/Controllers/ForumModerationController.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3679,7 +3679,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Moderation\\Internal\\Http\\Requests\\FlagPostRequest",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Moderation/Internal/Http/Requests/FlagPostRequest.php",
+            "target_path": "packages/forum/src/Moderation/Internal/Http/Requests/FlagPostRequest.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3689,7 +3689,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Moderation\\Internal\\Http\\Requests\\HidePostRequest",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Moderation/Internal/Http/Requests/HidePostRequest.php",
+            "target_path": "packages/forum/src/Moderation/Internal/Http/Requests/HidePostRequest.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3699,7 +3699,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Moderation\\Internal\\Http\\Requests\\ResolveFlagRequest",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Moderation/Internal/Http/Requests/ResolveFlagRequest.php",
+            "target_path": "packages/forum/src/Moderation/Internal/Http/Requests/ResolveFlagRequest.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3709,7 +3709,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Moderation\\Internal\\Http\\Requests\\RestorePostRequest",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Moderation/Internal/Http/Requests/RestorePostRequest.php",
+            "target_path": "packages/forum/src/Moderation/Internal/Http/Requests/RestorePostRequest.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3719,7 +3719,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Moderation\\Internal\\Http\\Resources\\ForumFlagResource",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Moderation/Internal/Http/Resources/ForumFlagResource.php",
+            "target_path": "packages/forum/src/Moderation/Internal/Http/Resources/ForumFlagResource.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3729,7 +3729,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Moderation\\Internal\\Models\\ForumFlag",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Moderation/Internal/Models/ForumFlag.php",
+            "target_path": "packages/forum/src/Moderation/Internal/Models/ForumFlag.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3739,7 +3739,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Moderation\\Internal\\Models\\ForumMemberTrust",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Moderation/Internal/Models/ForumMemberTrust.php",
+            "target_path": "packages/forum/src/Moderation/Internal/Models/ForumMemberTrust.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3749,7 +3749,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Moderation\\Internal\\Models\\ForumModerationAction",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Moderation/Internal/Models/ForumModerationAction.php",
+            "target_path": "packages/forum/src/Moderation/Internal/Models/ForumModerationAction.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3759,7 +3759,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Moderation\\Internal\\Models\\UsesForumSpace",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Moderation/Internal/Models/UsesForumSpace.php",
+            "target_path": "packages/forum/src/Moderation/Internal/Models/UsesForumSpace.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3769,7 +3769,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Moderation\\Internal\\Persistence\\ForumFlagReadRepository",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Moderation/Internal/Persistence/ForumFlagReadRepository.php",
+            "target_path": "packages/forum/src/Moderation/Internal/Persistence/ForumFlagReadRepository.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3779,7 +3779,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Moderation\\Internal\\Persistence\\ForumFlagStoreRepository",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Moderation/Internal/Persistence/ForumFlagStoreRepository.php",
+            "target_path": "packages/forum/src/Moderation/Internal/Persistence/ForumFlagStoreRepository.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3789,7 +3789,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Moderation\\Internal\\Persistence\\ForumMemberTrustReadRepository",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Moderation/Internal/Persistence/ForumMemberTrustReadRepository.php",
+            "target_path": "packages/forum/src/Moderation/Internal/Persistence/ForumMemberTrustReadRepository.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3799,7 +3799,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Moderation\\Internal\\Persistence\\ForumMemberTrustStoreRepository",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Moderation/Internal/Persistence/ForumMemberTrustStoreRepository.php",
+            "target_path": "packages/forum/src/Moderation/Internal/Persistence/ForumMemberTrustStoreRepository.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3809,7 +3809,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Moderation\\Internal\\Persistence\\ForumModerationReadRepository",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Moderation/Internal/Persistence/ForumModerationReadRepository.php",
+            "target_path": "packages/forum/src/Moderation/Internal/Persistence/ForumModerationReadRepository.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3819,7 +3819,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Moderation\\Internal\\Persistence\\ForumModerationStoreRepository",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Moderation/Internal/Persistence/ForumModerationStoreRepository.php",
+            "target_path": "packages/forum/src/Moderation/Internal/Persistence/ForumModerationStoreRepository.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3829,7 +3829,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Moderation\\Internal\\Persistence\\ForumPostReadRepository",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Moderation/Internal/Persistence/ForumPostReadRepository.php",
+            "target_path": "packages/forum/src/Moderation/Internal/Persistence/ForumPostReadRepository.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3839,7 +3839,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Moderation\\Internal\\Pipeline\\AuthorizeModeration",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Moderation/Internal/Pipeline/AuthorizeModeration.php",
+            "target_path": "packages/forum/src/Moderation/Internal/Pipeline/AuthorizeModeration.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3849,7 +3849,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Moderation\\Internal\\Pipeline\\PersistFlagPost",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Moderation/Internal/Pipeline/PersistFlagPost.php",
+            "target_path": "packages/forum/src/Moderation/Internal/Pipeline/PersistFlagPost.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3859,7 +3859,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Moderation\\Internal\\Pipeline\\PersistHidePost",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Moderation/Internal/Pipeline/PersistHidePost.php",
+            "target_path": "packages/forum/src/Moderation/Internal/Pipeline/PersistHidePost.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3869,7 +3869,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Moderation\\Internal\\Pipeline\\PersistResolveFlag",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Moderation/Internal/Pipeline/PersistResolveFlag.php",
+            "target_path": "packages/forum/src/Moderation/Internal/Pipeline/PersistResolveFlag.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3879,7 +3879,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Moderation\\Internal\\Pipeline\\PersistRestorePost",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Moderation/Internal/Pipeline/PersistRestorePost.php",
+            "target_path": "packages/forum/src/Moderation/Internal/Pipeline/PersistRestorePost.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3889,7 +3889,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Moderation\\Internal\\Services\\ForumDocumentInventory",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Moderation/Internal/Services/ForumDocumentInventory.php",
+            "target_path": "packages/forum/src/Moderation/Internal/Services/ForumDocumentInventory.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3899,7 +3899,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Moderation\\Internal\\Services\\ForumModerationAuthorization",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Moderation/Internal/Services/ForumModerationAuthorization.php",
+            "target_path": "packages/forum/src/Moderation/Internal/Services/ForumModerationAuthorization.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3909,7 +3909,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Moderation\\Internal\\Services\\ForumTrust",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Moderation/Internal/Services/ForumTrust.php",
+            "target_path": "packages/forum/src/Moderation/Internal/Services/ForumTrust.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3919,7 +3919,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Ranking\\Internal\\Data\\TopicSignal",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Ranking/Internal/Data/TopicSignal.php",
+            "target_path": "packages/forum/src/Ranking/Internal/Data/TopicSignal.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3929,7 +3929,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Ranking\\Internal\\Enums\\ForumFeedSort",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Ranking/Internal/Enums/ForumFeedSort.php",
+            "target_path": "packages/forum/src/Ranking/Internal/Enums/ForumFeedSort.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3939,7 +3939,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Ranking\\Internal\\Persistence\\ForumRankingReadRepository",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Ranking/Internal/Persistence/ForumRankingReadRepository.php",
+            "target_path": "packages/forum/src/Ranking/Internal/Persistence/ForumRankingReadRepository.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3949,7 +3949,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Ranking\\Internal\\Persistence\\ForumRankingStoreRepository",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Ranking/Internal/Persistence/ForumRankingStoreRepository.php",
+            "target_path": "packages/forum/src/Ranking/Internal/Persistence/ForumRankingStoreRepository.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3959,7 +3959,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Ranking\\Internal\\Services\\ForumRankKey",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Ranking/Internal/Services/ForumRankKey.php",
+            "target_path": "packages/forum/src/Ranking/Internal/Services/ForumRankKey.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3969,7 +3969,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Ranking\\Internal\\Services\\HotScore",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Ranking/Internal/Services/HotScore.php",
+            "target_path": "packages/forum/src/Ranking/Internal/Services/HotScore.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3979,7 +3979,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Ranking\\Internal\\Services\\RecomputeTopicScoresService",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Ranking/Internal/Services/RecomputeTopicScoresService.php",
+            "target_path": "packages/forum/src/Ranking/Internal/Services/RecomputeTopicScoresService.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3989,7 +3989,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\ReadState\\Internal\\Data\\MarkTopicReadCommand",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/ReadState/Internal/Data/MarkTopicReadCommand.php",
+            "target_path": "packages/forum/src/ReadState/Internal/Data/MarkTopicReadCommand.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -3999,7 +3999,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\ReadState\\Internal\\Http\\Controllers\\ForumReadStateController",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/ReadState/Internal/Http/Controllers/ForumReadStateController.php",
+            "target_path": "packages/forum/src/ReadState/Internal/Http/Controllers/ForumReadStateController.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4009,7 +4009,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\ReadState\\Internal\\Http\\Requests\\MarkTopicReadRequest",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/ReadState/Internal/Http/Requests/MarkTopicReadRequest.php",
+            "target_path": "packages/forum/src/ReadState/Internal/Http/Requests/MarkTopicReadRequest.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4019,7 +4019,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\ReadState\\Internal\\Http\\Resources\\ForumTopicReadStateResource",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/ReadState/Internal/Http/Resources/ForumTopicReadStateResource.php",
+            "target_path": "packages/forum/src/ReadState/Internal/Http/Resources/ForumTopicReadStateResource.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4029,7 +4029,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\ReadState\\Internal\\Http\\Resources\\ForumTopicViewerState",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/ReadState/Internal/Http/Resources/ForumTopicViewerState.php",
+            "target_path": "packages/forum/src/ReadState/Internal/Http/Resources/ForumTopicViewerState.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4039,7 +4039,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\ReadState\\Internal\\Models\\ForumTopicUserState",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/ReadState/Internal/Models/ForumTopicUserState.php",
+            "target_path": "packages/forum/src/ReadState/Internal/Models/ForumTopicUserState.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4049,7 +4049,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\ReadState\\Internal\\Persistence\\ForumReadStateReadRepository",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/ReadState/Internal/Persistence/ForumReadStateReadRepository.php",
+            "target_path": "packages/forum/src/ReadState/Internal/Persistence/ForumReadStateReadRepository.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4059,7 +4059,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\ReadState\\Internal\\Persistence\\ForumReadStateStoreRepository",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/ReadState/Internal/Persistence/ForumReadStateStoreRepository.php",
+            "target_path": "packages/forum/src/ReadState/Internal/Persistence/ForumReadStateStoreRepository.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4069,7 +4069,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\ReadState\\Internal\\Pipeline\\AuthorizeRead",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/ReadState/Internal/Pipeline/AuthorizeRead.php",
+            "target_path": "packages/forum/src/ReadState/Internal/Pipeline/AuthorizeRead.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4079,7 +4079,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\ReadState\\Internal\\Pipeline\\PersistMarkRead",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/ReadState/Internal/Pipeline/PersistMarkRead.php",
+            "target_path": "packages/forum/src/ReadState/Internal/Pipeline/PersistMarkRead.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4089,7 +4089,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\ReadState\\Internal\\Services\\ForumReadStateAuthorization",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/ReadState/Internal/Services/ForumReadStateAuthorization.php",
+            "target_path": "packages/forum/src/ReadState/Internal/Services/ForumReadStateAuthorization.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4099,7 +4099,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Search\\Internal\\Data\\ForumSearchQuery",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Search/Internal/Data/ForumSearchQuery.php",
+            "target_path": "packages/forum/src/Search/Internal/Data/ForumSearchQuery.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4109,7 +4109,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Search\\Internal\\Data\\ForumSearchResults",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Search/Internal/Data/ForumSearchResults.php",
+            "target_path": "packages/forum/src/Search/Internal/Data/ForumSearchResults.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4119,7 +4119,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Search\\Internal\\Enums\\ForumSearchSort",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Search/Internal/Enums/ForumSearchSort.php",
+            "target_path": "packages/forum/src/Search/Internal/Enums/ForumSearchSort.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4129,7 +4129,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Search\\Internal\\Http\\Controllers\\ForumSearchController",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Search/Internal/Http/Controllers/ForumSearchController.php",
+            "target_path": "packages/forum/src/Search/Internal/Http/Controllers/ForumSearchController.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4139,7 +4139,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Search\\Internal\\Http\\Requests\\SearchRequest",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Search/Internal/Http/Requests/SearchRequest.php",
+            "target_path": "packages/forum/src/Search/Internal/Http/Requests/SearchRequest.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4149,7 +4149,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Search\\Internal\\Http\\Resources\\ForumSearchResultResource",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Search/Internal/Http/Resources/ForumSearchResultResource.php",
+            "target_path": "packages/forum/src/Search/Internal/Http/Resources/ForumSearchResultResource.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4159,7 +4159,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Search\\Internal\\Models\\ForumSearchDocument",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Search/Internal/Models/ForumSearchDocument.php",
+            "target_path": "packages/forum/src/Search/Internal/Models/ForumSearchDocument.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4169,7 +4169,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Search\\Internal\\Persistence\\ForumSearchReadRepository",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Search/Internal/Persistence/ForumSearchReadRepository.php",
+            "target_path": "packages/forum/src/Search/Internal/Persistence/ForumSearchReadRepository.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4179,7 +4179,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Search\\Internal\\Persistence\\ForumSearchStoreRepository",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Search/Internal/Persistence/ForumSearchStoreRepository.php",
+            "target_path": "packages/forum/src/Search/Internal/Persistence/ForumSearchStoreRepository.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4189,7 +4189,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Search\\Internal\\Services\\ForumSearchService",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Search/Internal/Services/ForumSearchService.php",
+            "target_path": "packages/forum/src/Search/Internal/Services/ForumSearchService.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4199,7 +4199,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Subscriptions\\Internal\\Data\\DeleteSubscriptionCommand",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Subscriptions/Internal/Data/DeleteSubscriptionCommand.php",
+            "target_path": "packages/forum/src/Subscriptions/Internal/Data/DeleteSubscriptionCommand.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4209,7 +4209,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Subscriptions\\Internal\\Data\\SetSubscriptionCommand",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Subscriptions/Internal/Data/SetSubscriptionCommand.php",
+            "target_path": "packages/forum/src/Subscriptions/Internal/Data/SetSubscriptionCommand.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4219,7 +4219,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Subscriptions\\Internal\\Enums\\ForumSubscriptionLevel",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Subscriptions/Internal/Enums/ForumSubscriptionLevel.php",
+            "target_path": "packages/forum/src/Subscriptions/Internal/Enums/ForumSubscriptionLevel.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4229,7 +4229,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Subscriptions\\Internal\\Enums\\ForumSubscriptionTarget",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Subscriptions/Internal/Enums/ForumSubscriptionTarget.php",
+            "target_path": "packages/forum/src/Subscriptions/Internal/Enums/ForumSubscriptionTarget.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4239,7 +4239,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Subscriptions\\Internal\\Http\\Controllers\\ForumSubscriptionController",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Subscriptions/Internal/Http/Controllers/ForumSubscriptionController.php",
+            "target_path": "packages/forum/src/Subscriptions/Internal/Http/Controllers/ForumSubscriptionController.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4249,7 +4249,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Subscriptions\\Internal\\Http\\Requests\\DeleteSubscriptionRequest",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Subscriptions/Internal/Http/Requests/DeleteSubscriptionRequest.php",
+            "target_path": "packages/forum/src/Subscriptions/Internal/Http/Requests/DeleteSubscriptionRequest.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4259,7 +4259,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Subscriptions\\Internal\\Http\\Requests\\SetSubscriptionRequest",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Subscriptions/Internal/Http/Requests/SetSubscriptionRequest.php",
+            "target_path": "packages/forum/src/Subscriptions/Internal/Http/Requests/SetSubscriptionRequest.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4269,7 +4269,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Subscriptions\\Internal\\Http\\Resources\\ForumSubscriptionResource",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Subscriptions/Internal/Http/Resources/ForumSubscriptionResource.php",
+            "target_path": "packages/forum/src/Subscriptions/Internal/Http/Resources/ForumSubscriptionResource.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4279,7 +4279,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Subscriptions\\Internal\\Models\\ForumSubscription",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Subscriptions/Internal/Models/ForumSubscription.php",
+            "target_path": "packages/forum/src/Subscriptions/Internal/Models/ForumSubscription.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4289,7 +4289,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Subscriptions\\Internal\\Persistence\\ForumSubscriptionReadRepository",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Subscriptions/Internal/Persistence/ForumSubscriptionReadRepository.php",
+            "target_path": "packages/forum/src/Subscriptions/Internal/Persistence/ForumSubscriptionReadRepository.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4299,7 +4299,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Subscriptions\\Internal\\Persistence\\ForumSubscriptionStoreRepository",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Subscriptions/Internal/Persistence/ForumSubscriptionStoreRepository.php",
+            "target_path": "packages/forum/src/Subscriptions/Internal/Persistence/ForumSubscriptionStoreRepository.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4309,7 +4309,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Subscriptions\\Internal\\Pipeline\\AuthorizeSubscription",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Subscriptions/Internal/Pipeline/AuthorizeSubscription.php",
+            "target_path": "packages/forum/src/Subscriptions/Internal/Pipeline/AuthorizeSubscription.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4319,7 +4319,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Subscriptions\\Internal\\Pipeline\\PersistDeleteSubscription",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Subscriptions/Internal/Pipeline/PersistDeleteSubscription.php",
+            "target_path": "packages/forum/src/Subscriptions/Internal/Pipeline/PersistDeleteSubscription.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4329,7 +4329,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Subscriptions\\Internal\\Pipeline\\PersistSetSubscription",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Subscriptions/Internal/Pipeline/PersistSetSubscription.php",
+            "target_path": "packages/forum/src/Subscriptions/Internal/Pipeline/PersistSetSubscription.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4339,7 +4339,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Subscriptions\\Internal\\Services\\ForumSubscriptionTargetValidator",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Subscriptions/Internal/Services/ForumSubscriptionTargetValidator.php",
+            "target_path": "packages/forum/src/Subscriptions/Internal/Services/ForumSubscriptionTargetValidator.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4349,7 +4349,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Taxonomy\\Internal\\Enums\\ForumTagType",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Taxonomy/Internal/Enums/ForumTagType.php",
+            "target_path": "packages/forum/src/Taxonomy/Internal/Enums/ForumTagType.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4359,7 +4359,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Taxonomy\\Internal\\Http\\Controllers\\ForumTaxonomyController",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Taxonomy/Internal/Http/Controllers/ForumTaxonomyController.php",
+            "target_path": "packages/forum/src/Taxonomy/Internal/Http/Controllers/ForumTaxonomyController.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4369,7 +4369,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Taxonomy\\Internal\\Http\\Resources\\ForumCategoryResource",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Taxonomy/Internal/Http/Resources/ForumCategoryResource.php",
+            "target_path": "packages/forum/src/Taxonomy/Internal/Http/Resources/ForumCategoryResource.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4379,7 +4379,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Taxonomy\\Internal\\Http\\Resources\\ForumTagResource",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Taxonomy/Internal/Http/Resources/ForumTagResource.php",
+            "target_path": "packages/forum/src/Taxonomy/Internal/Http/Resources/ForumTagResource.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4389,7 +4389,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Taxonomy\\Internal\\Models\\ForumCategory",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Taxonomy/Internal/Models/ForumCategory.php",
+            "target_path": "packages/forum/src/Taxonomy/Internal/Models/ForumCategory.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4399,7 +4399,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Taxonomy\\Internal\\Models\\ForumCategoryTagRule",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Taxonomy/Internal/Models/ForumCategoryTagRule.php",
+            "target_path": "packages/forum/src/Taxonomy/Internal/Models/ForumCategoryTagRule.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4409,7 +4409,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Taxonomy\\Internal\\Models\\ForumTag",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Taxonomy/Internal/Models/ForumTag.php",
+            "target_path": "packages/forum/src/Taxonomy/Internal/Models/ForumTag.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4419,7 +4419,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Taxonomy\\Internal\\Models\\ForumTagGroup",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Taxonomy/Internal/Models/ForumTagGroup.php",
+            "target_path": "packages/forum/src/Taxonomy/Internal/Models/ForumTagGroup.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4429,7 +4429,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Taxonomy\\Internal\\Models\\ForumTagGroupMember",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Taxonomy/Internal/Models/ForumTagGroupMember.php",
+            "target_path": "packages/forum/src/Taxonomy/Internal/Models/ForumTagGroupMember.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4439,7 +4439,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Taxonomy\\Internal\\Models\\ForumTopicTag",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Taxonomy/Internal/Models/ForumTopicTag.php",
+            "target_path": "packages/forum/src/Taxonomy/Internal/Models/ForumTopicTag.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4449,7 +4449,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Taxonomy\\Internal\\Persistence\\ForumCategoryReadRepository",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Taxonomy/Internal/Persistence/ForumCategoryReadRepository.php",
+            "target_path": "packages/forum/src/Taxonomy/Internal/Persistence/ForumCategoryReadRepository.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4459,7 +4459,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Taxonomy\\Internal\\Persistence\\ForumCategoryTagRuleReadRepository",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Taxonomy/Internal/Persistence/ForumCategoryTagRuleReadRepository.php",
+            "target_path": "packages/forum/src/Taxonomy/Internal/Persistence/ForumCategoryTagRuleReadRepository.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4469,7 +4469,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Taxonomy\\Internal\\Persistence\\ForumTagReadRepository",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Taxonomy/Internal/Persistence/ForumTagReadRepository.php",
+            "target_path": "packages/forum/src/Taxonomy/Internal/Persistence/ForumTagReadRepository.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4479,7 +4479,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Taxonomy\\Internal\\Persistence\\ForumTopicTagStoreRepository",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Taxonomy/Internal/Persistence/ForumTopicTagStoreRepository.php",
+            "target_path": "packages/forum/src/Taxonomy/Internal/Persistence/ForumTopicTagStoreRepository.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4489,7 +4489,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Taxonomy\\Internal\\Services\\ForumTagRuleValidator",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Taxonomy/Internal/Services/ForumTagRuleValidator.php",
+            "target_path": "packages/forum/src/Taxonomy/Internal/Services/ForumTagRuleValidator.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4499,7 +4499,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Taxonomy\\Internal\\Services\\ForumTaxonomyGraph",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Taxonomy/Internal/Services/ForumTaxonomyGraph.php",
+            "target_path": "packages/forum/src/Taxonomy/Internal/Services/ForumTaxonomyGraph.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4509,7 +4509,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Topics\\Enums\\ForumAction",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Topics/Enums/ForumAction.php",
+            "target_path": "packages/forum/src/Topics/Enums/ForumAction.php",
             "target_marker": "SpiC",
             "action": "relocate",
             "phase": "P3"
@@ -4519,7 +4519,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Topics\\Internal\\Data\\AcceptAnswerCommand",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Topics/Internal/Data/AcceptAnswerCommand.php",
+            "target_path": "packages/forum/src/Topics/Internal/Data/AcceptAnswerCommand.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4529,7 +4529,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Topics\\Internal\\Data\\CreateTopicCommand",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Topics/Internal/Data/CreateTopicCommand.php",
+            "target_path": "packages/forum/src/Topics/Internal/Data/CreateTopicCommand.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4539,7 +4539,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Topics\\Internal\\Http\\Controllers\\ForumTopicController",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Topics/Internal/Http/Controllers/ForumTopicController.php",
+            "target_path": "packages/forum/src/Topics/Internal/Http/Controllers/ForumTopicController.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4549,7 +4549,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Topics\\Internal\\Http\\Requests\\AcceptAnswerRequest",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Topics/Internal/Http/Requests/AcceptAnswerRequest.php",
+            "target_path": "packages/forum/src/Topics/Internal/Http/Requests/AcceptAnswerRequest.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4559,7 +4559,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Topics\\Internal\\Http\\Requests\\CreateTopicRequest",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Topics/Internal/Http/Requests/CreateTopicRequest.php",
+            "target_path": "packages/forum/src/Topics/Internal/Http/Requests/CreateTopicRequest.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4569,7 +4569,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Topics\\Internal\\Http\\Resources\\ForumPostAccepted",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Topics/Internal/Http/Resources/ForumPostAccepted.php",
+            "target_path": "packages/forum/src/Topics/Internal/Http/Resources/ForumPostAccepted.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4579,7 +4579,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Topics\\Internal\\Http\\Resources\\ForumTopicResource",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Topics/Internal/Http/Resources/ForumTopicResource.php",
+            "target_path": "packages/forum/src/Topics/Internal/Http/Resources/ForumTopicResource.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4589,7 +4589,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Topics\\Internal\\Models\\ForumTopic",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Topics/Internal/Models/ForumTopic.php",
+            "target_path": "packages/forum/src/Topics/Internal/Models/ForumTopic.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4599,7 +4599,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Topics\\Internal\\Persistence\\ForumTopicReadRepository",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Topics/Internal/Persistence/ForumTopicReadRepository.php",
+            "target_path": "packages/forum/src/Topics/Internal/Persistence/ForumTopicReadRepository.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4609,7 +4609,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Topics\\Internal\\Persistence\\ForumTopicStoreRepository",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Topics/Internal/Persistence/ForumTopicStoreRepository.php",
+            "target_path": "packages/forum/src/Topics/Internal/Persistence/ForumTopicStoreRepository.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4619,7 +4619,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Topics\\Internal\\Pipeline\\AuthorizeAcceptAnswer",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Topics/Internal/Pipeline/AuthorizeAcceptAnswer.php",
+            "target_path": "packages/forum/src/Topics/Internal/Pipeline/AuthorizeAcceptAnswer.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4629,7 +4629,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Topics\\Internal\\Pipeline\\AuthorizeCreateTopic",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Topics/Internal/Pipeline/AuthorizeCreateTopic.php",
+            "target_path": "packages/forum/src/Topics/Internal/Pipeline/AuthorizeCreateTopic.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4639,7 +4639,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Topics\\Internal\\Pipeline\\CreateTopicReceipts",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Topics/Internal/Pipeline/CreateTopicReceipts.php",
+            "target_path": "packages/forum/src/Topics/Internal/Pipeline/CreateTopicReceipts.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4649,7 +4649,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Topics\\Internal\\Pipeline\\PersistAcceptAnswer",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Topics/Internal/Pipeline/PersistAcceptAnswer.php",
+            "target_path": "packages/forum/src/Topics/Internal/Pipeline/PersistAcceptAnswer.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4659,7 +4659,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Topics\\Internal\\Pipeline\\PersistCreateTopic",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Topics/Internal/Pipeline/PersistCreateTopic.php",
+            "target_path": "packages/forum/src/Topics/Internal/Pipeline/PersistCreateTopic.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4669,7 +4669,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Topics\\Internal\\Pipeline\\ValidateCreateTopic",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Topics/Internal/Pipeline/ValidateCreateTopic.php",
+            "target_path": "packages/forum/src/Topics/Internal/Pipeline/ValidateCreateTopic.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4679,7 +4679,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Topics\\Internal\\Services\\ForumTopicAuthorization",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Topics/Internal/Services/ForumTopicAuthorization.php",
+            "target_path": "packages/forum/src/Topics/Internal/Services/ForumTopicAuthorization.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4689,7 +4689,7 @@
             "owner": null,
             "target": "Chatom\\Forum\\Topics\\Internal\\Services\\ForumTopicWithheldPointers",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Topics/Internal/Services/ForumTopicWithheldPointers.php",
+            "target_path": "packages/forum/src/Topics/Internal/Services/ForumTopicWithheldPointers.php",
             "target_marker": "internal",
             "action": "new",
             "phase": "P1"
@@ -4699,7 +4699,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Votes\\Internal\\Data\\CastVoteCommand",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Votes/Internal/Data/CastVoteCommand.php",
+            "target_path": "packages/forum/src/Votes/Internal/Data/CastVoteCommand.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4709,7 +4709,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Votes\\Internal\\Data\\ForumVoteProjection",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Votes/Internal/Data/ForumVoteProjection.php",
+            "target_path": "packages/forum/src/Votes/Internal/Data/ForumVoteProjection.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4719,7 +4719,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Votes\\Internal\\Data\\ForumVoteTally",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Votes/Internal/Data/ForumVoteTally.php",
+            "target_path": "packages/forum/src/Votes/Internal/Data/ForumVoteTally.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4729,7 +4729,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Votes\\Internal\\Http\\Controllers\\ForumVoteController",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Votes/Internal/Http/Controllers/ForumVoteController.php",
+            "target_path": "packages/forum/src/Votes/Internal/Http/Controllers/ForumVoteController.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4739,7 +4739,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Votes\\Internal\\Http\\Requests\\CastVoteRequest",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Votes/Internal/Http/Requests/CastVoteRequest.php",
+            "target_path": "packages/forum/src/Votes/Internal/Http/Requests/CastVoteRequest.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4749,7 +4749,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Votes\\Internal\\Http\\Resources\\ForumPostVote",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Votes/Internal/Http/Resources/ForumPostVote.php",
+            "target_path": "packages/forum/src/Votes/Internal/Http/Resources/ForumPostVote.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4759,7 +4759,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Votes\\Internal\\Models\\ForumMessageVote",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Votes/Internal/Models/ForumMessageVote.php",
+            "target_path": "packages/forum/src/Votes/Internal/Models/ForumMessageVote.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4769,7 +4769,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Votes\\Internal\\Models\\ForumMessageVoteStat",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Votes/Internal/Models/ForumMessageVoteStat.php",
+            "target_path": "packages/forum/src/Votes/Internal/Models/ForumMessageVoteStat.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4779,7 +4779,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Votes\\Internal\\Persistence\\ForumVoteReadRepository",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Votes/Internal/Persistence/ForumVoteReadRepository.php",
+            "target_path": "packages/forum/src/Votes/Internal/Persistence/ForumVoteReadRepository.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4789,7 +4789,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Votes\\Internal\\Persistence\\ForumVoteStoreRepository",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Votes/Internal/Persistence/ForumVoteStoreRepository.php",
+            "target_path": "packages/forum/src/Votes/Internal/Persistence/ForumVoteStoreRepository.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4799,7 +4799,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Votes\\Internal\\Pipeline\\AuthorizeVote",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Votes/Internal/Pipeline/AuthorizeVote.php",
+            "target_path": "packages/forum/src/Votes/Internal/Pipeline/AuthorizeVote.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4809,7 +4809,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Votes\\Internal\\Pipeline\\PersistCastVote",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Votes/Internal/Pipeline/PersistCastVote.php",
+            "target_path": "packages/forum/src/Votes/Internal/Pipeline/PersistCastVote.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4819,7 +4819,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Votes\\Internal\\Services\\ForumVoteAuthorization",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Votes/Internal/Services/ForumVoteAuthorization.php",
+            "target_path": "packages/forum/src/Votes/Internal/Services/ForumVoteAuthorization.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -4829,7 +4829,7 @@
             "owner": "forum",
             "target": "Chatom\\Forum\\Votes\\Internal\\Services\\WilsonScore",
             "target_owner": "forum",
-            "target_path": "packages/core/modules/forum/src/Votes/Internal/Services/WilsonScore.php",
+            "target_path": "packages/forum/src/Votes/Internal/Services/WilsonScore.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"

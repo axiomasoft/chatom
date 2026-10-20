@@ -121,9 +121,8 @@
         }
     },
     "platform": {
-        "composer": "axiomasoft/chatom",
+        "composer": "axiomasoft/chatom-forum",
         "providers": [
-            "Chatom\\ChatomServiceProvider",
             "Chatom\\Forum\\ForumServiceProvider"
         ],
         "config": {

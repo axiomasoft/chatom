@@ -44,9 +44,9 @@ function files(directory) {
     .flatMap((entry) => entry.isDirectory() ? files(join(directory, entry.name)) : entry.name.endsWith(".json") ? [join(directory, entry.name)] : []);
 }
 
-// Core owns `packages/core`; every module owns `packages/core/modules/<name>`.
+// Core owns `packages/core`; every other package owns `packages/<name>`.
 const ownerRoots = new Map([["core", join(root, "packages/core")],
-  ...readdirSync(join(root, "packages/core/modules"), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => [entry.name, join(root, "packages/core/modules", entry.name)])]);
+  ...readdirSync(join(root, "packages"), { withFileTypes: true }).filter((entry) => entry.isDirectory() && !["core", "testkit"].includes(entry.name)).map((entry) => [entry.name, join(root, "packages", entry.name)])]);
 const entries = [];
 const byId = new Map();
 for (const owner of [...ownerRoots.keys()].sort()) {

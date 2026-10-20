@@ -27,7 +27,7 @@
         </testsuite>
         <testsuite name="Modules">
             <directory>packages/voice-message/tests</directory>
-            <directory>packages/core/modules/forum/tests</directory>
+            <directory>packages/forum/tests</directory>
         </testsuite>
     </testsuites>
 
@@ -35,7 +35,7 @@
         <include>
             <directory>packages/core/src</directory>
             <directory>packages/attachments/src</directory>
-            <directory>packages/core/modules/forum/src</directory>
+            <directory>packages/forum/src</directory>
             <directory>packages/poll/src</directory>
             <directory>packages/testkit/src</directory>
             <directory>packages/voice-message/src</directory>

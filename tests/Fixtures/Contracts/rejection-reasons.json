@@ -76,14 +76,14 @@
             "value": "too_many_links",
             "case": "TooManyLinks",
             "sites": [
-                "packages/core/modules/forum/src/Internal/Pipeline/ContentLimitsStage.php"
+                "packages/forum/src/Internal/Pipeline/ContentLimitsStage.php"
             ]
         },
         {
             "value": "too_many_mentions",
             "case": "TooManyMentions",
             "sites": [
-                "packages/core/modules/forum/src/Internal/Pipeline/ContentLimitsStage.php"
+                "packages/forum/src/Internal/Pipeline/ContentLimitsStage.php"
             ]
         },
         {

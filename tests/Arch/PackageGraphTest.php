@@ -70,12 +70,12 @@ test('package graph rejects each negative overlay with owner file line and rule'
     }
 })->with([
     'G1 undeclared poll to forum import' => ['G1', 'poll', 'packages/poll/src/Internal/InjectedForumImport.php', 'PKG-GRAPH-1', 'Chatom\\Forum\\Enums\\ForumProjection'],
-    'G2 foreign attachments Internal' => ['G2', 'forum', 'packages/core/modules/forum/src/Internal/InjectedAttachmentImport.php', 'PKG-GRAPH-2', 'foreign Internal'],
+    'G2 foreign attachments Internal' => ['G2', 'forum', 'packages/forum/src/Internal/InjectedAttachmentImport.php', 'PKG-GRAPH-2', 'foreign Internal'],
     'G3 required owners form a cycle' => ['G3', 'a', 'packages/a/composer.json', 'PKG-GRAPH-3', 'a -> b -> a'],
     'G4 core requires a feature' => ['G4', 'core', 'packages/core/composer.json', 'PKG-GRAPH-3', 'core requires axiomasoft/chatom-forum'],
     'G5 suggested attachments grant no runtime edge' => ['G5', 'voice-message', 'packages/voice-message/src/Internal/InjectedSuggestedImport.php', 'PKG-GRAPH-4', 'suggest grants no import'],
-    'G6 forum names another plugin' => ['G6', 'forum', 'packages/core/modules/forum/src/Internal/InjectedForeignPlugin.php', 'PKG-GRAPH-6', 'chatom.webhooks'],
-    'G7 require-dev still forbids Internal in tests' => ['G7', 'forum', 'packages/core/modules/forum/tests/InjectedInternalImport.php', 'PKG-GRAPH-2', 'foreign Internal'],
+    'G6 forum names another plugin' => ['G6', 'forum', 'packages/forum/src/Internal/InjectedForeignPlugin.php', 'PKG-GRAPH-6', 'chatom.webhooks'],
+    'G7 require-dev still forbids Internal in tests' => ['G7', 'forum', 'packages/forum/tests/InjectedInternalImport.php', 'PKG-GRAPH-2', 'foreign Internal'],
 ]);
 
 test('package graph follows require for every reference form', function (string $source): void {
@@ -106,7 +106,7 @@ test('package graph requires public classification even for a required owner', f
     // A loaded class without either attribute proves classification rather than mere class existence.
     $loader = static function (string $class): void {
         if ($class === 'Chatom\\Forum\\Tests\\UnclassifiedGraphType') {
-            require_once __DIR__.'/fixtures/package-graph/G1/packages/core/modules/forum/tests/Fixtures/UnclassifiedGraphType.php';
+            require_once __DIR__.'/fixtures/package-graph/G1/packages/forum/tests/Fixtures/UnclassifiedGraphType.php';
         }
     };
     spl_autoload_register($loader);
@@ -123,13 +123,13 @@ test('package graph requires public classification even for a required owner', f
 
 test('package graph grants require-dev public imports only to tests', function (): void {
     $overlay = packageGraphOverlay('G7');
-    $test = 'packages/core/modules/forum/tests/InjectedInternalImport.php';
+    $test = 'packages/forum/tests/InjectedInternalImport.php';
     $source = '<?php use Chatom\\Attachments\\Models\\Attachment;';
     $overlay[$test] = $source;
 
     expect(packageGraph($overlay)->violations(packageGraphAllowlist()))->toBe([]);
 
-    $path = 'packages/core/modules/forum/src/Internal/InjectedDevImport.php';
+    $path = 'packages/forum/src/Internal/InjectedDevImport.php';
     $overlay[$path] = $source;
     $violations = packageGraph($overlay)->violations(packageGraphAllowlist());
 
@@ -138,7 +138,7 @@ test('package graph grants require-dev public imports only to tests', function (
 });
 
 test('package graph permits foreign plugin ids only in composition tests and fixtures', function (string $directory): void {
-    $path = 'packages/core/modules/forum/tests/'.$directory.'/InjectedPluginId.php';
+    $path = 'packages/forum/tests/'.$directory.'/InjectedPluginId.php';
     $source = "<?php \$plugin = 'chatom.webhooks';";
 
     expect(packageGraph([$path => $source])->violations(packageGraphAllowlist()))->toBe([]);
@@ -164,7 +164,7 @@ test('package graph limits schema component dependencies to core and required ow
         ->toContain($detail);
 })->with([
     'core names a module component' => ['packages/core/src/Schema/Internal/InjectedComponent.php', "['forum']", 'core', 'dependsOn component forum'],
-    'a require-dev owner is not required' => ['packages/core/modules/forum/src/Internal/InjectedComponent.php', "['core', 'attachments']", 'forum', 'dependsOn component attachments'],
+    'a require-dev owner is not required' => ['packages/forum/src/Internal/InjectedComponent.php', "['core', 'attachments']", 'forum', 'dependsOn component attachments'],
     'an unregistered component' => ['packages/poll/src/Internal/InjectedComponent.php', "['core', 'ghost']", 'poll', 'dependsOn component ghost'],
     'a constant entry' => ['packages/poll/src/Internal/InjectedComponent.php', '[self::OTHER]', 'poll', 'string literals'],
     'a spread entry' => ['packages/poll/src/Internal/InjectedComponent.php', "[...['forum']]", 'poll', 'string literals'],
@@ -172,7 +172,7 @@ test('package graph limits schema component dependencies to core and required ow
 
 test('package graph ratchet rejects stale and duplicate identities and missing rationale', function (): void {
     $overlay = packageGraphOverlay('G7');
-    $path = 'packages/core/modules/forum/tests/InjectedInternalImport.php';
+    $path = 'packages/forum/tests/InjectedInternalImport.php';
     $entry = [
         'source_file' => $path, 'source_class' => '',
         'target_fqcn' => 'Chatom\\Attachments\\Internal\\Models\\DefaultAttachment',
@@ -196,7 +196,7 @@ test('package graph ratchet rejects stale and duplicate identities and missing r
 test('package graph ratchet keeps every identity field significant', function (string $field, string $value): void {
     $overlay = packageGraphOverlay('G7');
     $entry = [
-        'source_file' => 'packages/core/modules/forum/tests/InjectedInternalImport.php', 'source_class' => '',
+        'source_file' => 'packages/forum/tests/InjectedInternalImport.php', 'source_class' => '',
         'target_fqcn' => 'Chatom\\Attachments\\Internal\\Models\\DefaultAttachment',
         'kind' => 'import', 'owner' => 'forum', 'reason' => 'Synthetic ratchet control', 'removal' => 'End of this control',
     ];
@@ -206,7 +206,7 @@ test('package graph ratchet keeps every identity field significant', function (s
 
     expect($diagnostics)->toContain('foreign Internal', 'stale allowlist identity');
 })->with([
-    'file' => ['source_file', 'packages/core/modules/forum/tests/AnotherFile.php'],
+    'file' => ['source_file', 'packages/forum/tests/AnotherFile.php'],
     'class' => ['source_class', 'Chatom\\Forum\\Tests\\AnotherClass'],
     'target' => ['target_fqcn', 'Chatom\\Attachments\\Internal\\AnotherType'],
     'kind' => ['kind', 'string-fqcn'],
@@ -233,7 +233,7 @@ test('package graph ratchet rejects an additional aliased import in an allowlist
 });
 
 test('package graph ratchet consumes a fixed number of occurrences per identity', function (): void {
-    $path = 'packages/core/modules/forum/tests/InjectedInternalImport.php';
+    $path = 'packages/forum/tests/InjectedInternalImport.php';
     $target = 'Chatom\\Attachments\\Internal\\Models\\DefaultAttachment';
     $entry = [
         'source_file' => $path, 'source_class' => '', 'target_fqcn' => $target,

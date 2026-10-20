@@ -118,7 +118,7 @@
     },
     "Chatom\\Diagnostics\\Contracts\\HealthCheck::slice#return": {
       "reason": "Health-check slices расширяются установленными пакетами; общий report сохраняет их данные, а finding остаётся типизированным.",
-      "test": "packages/core/modules/forum/tests/Feature/ForumPluginTest.php"
+      "test": "packages/forum/tests/Feature/ForumPluginTest.php"
     },
     "Chatom\\Diagnostics\\Data\\DoctorReport::__construct#param:slices": {
       "reason": "Health-check slices расширяются установленными пакетами; общий report сохраняет их данные, а finding остаётся типизированным.",

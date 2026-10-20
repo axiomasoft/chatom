@@ -26,17 +26,17 @@ function catalogueManifest(string $root, string $slug, array $chatom): void
 test('catalogue reads per-package owns and transitional core module owners', function (): void {
     catalogueManifest($this->catalogueRoot, 'core', [
         'owns' => ['namespaces' => ['Chatom\\'], 'paths' => ['packages/core/src']],
-        'owners' => ['forum' => ['namespaces' => ['Chatom\\Forum\\'], 'paths' => ['packages/core/modules/forum/src']]],
+        'owners' => ['acme' => ['namespaces' => ['Chatom\\Acme\\'], 'paths' => ['packages/core/modules/acme/src']]],
     ]);
-    (new Filesystem)->ensureDirectoryExists($this->catalogueRoot.'/packages/core/modules/forum/src');
+    (new Filesystem)->ensureDirectoryExists($this->catalogueRoot.'/packages/core/modules/acme/src');
     catalogueManifest($this->catalogueRoot, 'webhooks', ['owns' => ['namespaces' => ['Chatom\\Webhooks\\'], 'paths' => ['packages/webhooks/src']]]);
     catalogueManifest($this->catalogueRoot, 'testkit', ['owns' => ['namespaces' => ['Chatom\\Testkit\\'], 'paths' => ['packages/testkit/src']]]);
     $catalogue = OwnersCatalogue::fromRoot($this->catalogueRoot);
 
-    expect($catalogue->owners())->toBe(['core', 'forum', 'testkit', 'webhooks'])
+    expect($catalogue->owners())->toBe(['acme', 'core', 'testkit', 'webhooks'])
         ->and($catalogue->sourceRoots()['webhooks'])->toBe($this->catalogueRoot.'/packages/webhooks/src')
-        ->and($catalogue->ownerOfPath('packages/core/modules/forum/src/Probe.php'))->toBe('forum')
-        ->and($catalogue->composerManifestOf('forum'))->toBe($this->catalogueRoot.'/packages/core/composer.json')
+        ->and($catalogue->ownerOfPath('packages/core/modules/acme/src/Probe.php'))->toBe('acme')
+        ->and($catalogue->composerManifestOf('acme'))->toBe($this->catalogueRoot.'/packages/core/composer.json')
         ->and($catalogue->composerManifestOf('webhooks'))->toBe($this->catalogueRoot.'/packages/webhooks/composer.json');
 });
 

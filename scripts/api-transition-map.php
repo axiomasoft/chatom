@@ -124,9 +124,6 @@ const PLATFORM = [
     ['webhooks', 'command:chatom:webhooks:disable', 'added', 'identities#commands: chatom:webhooks:{register,list,show,rotate,disable} (new P3), D34'],
     ['webhooks', 'config:chatom-webhooks.enabled', 'removed', 'upgrade-map#config-cli (D9)'],
     ['webhooks', 'config:chatom-webhooks.max_redirects', 'changed', 'upgrade-map#rest-events: redirects off by default (P1)'],
-    ['core', 'providers', 'changed', 'target-structure#modules: PollServiceProvider joins extra.laravel.providers of axiomasoft/chatom (P3.5, D8)'],
-    ['forum', 'composer', 'changed', 'upgrade-map#config-cli: axiomasoft/chatom-forum retires into axiomasoft/chatom (P3.9, T09)'],
-    ['forum', 'providers', 'changed', 'target-structure#modules: ForumServiceProvider is registered by the single package manifest (P3.9, D8)'],
 ];
 
 /** Surfaces outside php-api.json: each wire/config/CLI/Composer/npm upgrade-map row of P1–P3 with the check that proves it. */

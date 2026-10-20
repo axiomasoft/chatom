@@ -126,7 +126,7 @@ it('reports a stage outside the allowlist, a row without reason or recovery and 
 
 it('counts the sources of the packages as first-party and the examples, tests and vendor trees as not', function (): void {
     expect(isFirstPartySource('packages/core/src/Agents/Internal/Pipeline/TriggerAgents.php'))->toBeTrue()
-        ->and(isFirstPartySource('packages/core/modules/forum/src/ForumPlugin.php'))->toBeTrue()
+        ->and(isFirstPartySource('packages/forum/src/ForumPlugin.php'))->toBeTrue()
         ->and(isFirstPartySource('packages/billing/src/BillingPlugin.php'))->toBeTrue()
         ->and(isFirstPartySource('examples/acme-badge/src/AcmeBadgePlugin.php'))->toBeFalse()
         ->and(isFirstPartySource('packages/core/tests/Support/Stages/Capture.php'))->toBeFalse()

@@ -66,11 +66,11 @@ test('core archive still rejects a companion dependency in require', function (s
 
 test('core archive still rejects development files', function (): void {
     $process = checkConsumerArchive(static function (array &$manifest, array &$entries): void {
-        $entries['modules/forum/tests/FixtureTest.php'] = '<?php';
+        $entries['modules/example/tests/FixtureTest.php'] = '<?php';
     });
 
     expect($process->getExitCode())->toBe(1)
-        ->and($process->getErrorOutput())->toContain('archive ships a development file: modules/forum/tests/FixtureTest.php');
+        ->and($process->getErrorOutput())->toContain('archive ships a development file: modules/example/tests/FixtureTest.php');
 });
 
 test('core archive still rejects missing runtime files', function (string $entry, string $message): void {

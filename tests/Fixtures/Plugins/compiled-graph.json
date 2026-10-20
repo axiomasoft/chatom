@@ -18,7 +18,7 @@
             "@a": {
                 "chatom.attachments": "<root>/packages/attachments/resources",
                 "chatom.broadcasting": null,
-                "chatom.forum": "<root>/packages/core/modules/forum/resources",
+                "chatom.forum": "<root>/packages/forum/resources",
                 "chatom.poll": "<root>/packages/poll/resources",
                 "chatom.presence": null,
                 "chatom.search": null,
@@ -1743,7 +1743,7 @@
         "routes": {
             "@a": [
                 "<root>/packages/attachments/src/../routes/api.php",
-                "<root>/packages/core/modules/forum/src/../routes/api.php"
+                "<root>/packages/forum/src/../routes/api.php"
             ]
         },
         "commands": {

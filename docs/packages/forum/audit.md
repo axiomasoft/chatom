@@ -3,7 +3,7 @@ title: Forum audit matrix
 description: For each of the ten forum operations, where the durable record is written, which copy goes to the audit trail, which event it announces and which telemetry it leaves; and which forum stages run after commit and how they are restored.
 outline: [2, 3]
 ---
-<!-- Generated from packages/core/modules/forum/docs/audit.md by scripts/docs/sync-package-docs.php. Edit the source. -->
+<!-- Generated from packages/forum/docs/audit.md by scripts/docs/sync-package-docs.php. Edit the source. -->
 
 # Forum audit matrix
 

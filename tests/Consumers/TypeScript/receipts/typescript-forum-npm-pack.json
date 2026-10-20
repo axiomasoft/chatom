@@ -38,7 +38,7 @@
             "accepted_answer": true,
             "moderation": true,
             "space": "forum",
-            "server_evidence": "packages/core/modules/forum/tests/Feature"
+            "server_evidence": "packages/forum/tests/Feature"
         }
     },
     "subpaths": {

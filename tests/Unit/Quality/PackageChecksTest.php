@@ -8,7 +8,7 @@ use Symfony\Component\Process\Process;
 beforeEach(function (): void {
     $this->packageCheckRoot = sys_get_temp_dir().'/chatom-package-checks-'.bin2hex(random_bytes(8));
     $files = new Filesystem;
-    $files->mkdir([$this->packageCheckRoot.'/scripts', $this->packageCheckRoot.'/bin', $this->packageCheckRoot.'/tests/Arch', $this->packageCheckRoot.'/packages/core/modules/forum/src']);
+    $files->mkdir([$this->packageCheckRoot.'/scripts', $this->packageCheckRoot.'/bin', $this->packageCheckRoot.'/tests/Arch']);
     $files->dumpFile($this->packageCheckRoot.'/composer.json', '{"extra":{"chatom":{"release-version":"1.0.0"}}}');
 
     foreach (['core', 'poll', 'voice-message', 'attachments', 'webhooks', 'testkit'] as $package) {
@@ -91,7 +91,6 @@ test('dependency failure in any nondeferred package fails the package gate', fun
 
 test('final package gate runs core dependencies after Forum extraction even with a stale deferral', function (string $script, array $arguments, int $exit): void {
     $files = new Filesystem;
-    $files->remove($this->packageCheckRoot.'/packages/core/modules/forum');
     $files->dumpFile($this->packageCheckRoot.'/packages/forum/composer.json', '{"name":"axiomasoft/chatom-forum"}');
     $environment = $exit === 0 ? [] : ['COMPOSER_STUB_FAIL' => 'core:deps'];
     $process = runPackageCheckScript($this->packageCheckRoot, $script, $environment, $arguments);

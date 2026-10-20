@@ -159,21 +159,14 @@ This section is generated from the API transition map. It lists every supported 
 
 | Owner | Key | Change | Value in 1.0 |
 | --- | --- | --- | --- |
-| `attachments` | `composer` | changed | `axiomasoft/chatom` |
-| `attachments` | `providers` | changed | `Chatom\Attachments\AttachmentsServiceProvider, Chatom\ChatomServiceProvider, Chatom\Forum\ForumServiceProvider, Chatom\Poll\PollServiceProvider, Chatom\VoiceMessage\VoiceMessageServiceProvider, Chatom\Webhooks\WebhooksServiceProvider` |
 | `broadcasting` | `composer` | removed |  |
 | `broadcasting` | `providers` | removed |  |
 | `broadcasting` | `publishTags` | removed |  |
-| `core` | `providers` | changed | `Chatom\Attachments\AttachmentsServiceProvider, Chatom\ChatomServiceProvider, Chatom\Forum\ForumServiceProvider, Chatom\Poll\PollServiceProvider, Chatom\VoiceMessage\VoiceMessageServiceProvider, Chatom\Webhooks\WebhooksServiceProvider` |
 | `core` | `route:GET channels/{channel}/online` | added | `chatom.presence.online` |
 | `core` | `route:GET channels/{channel}/search` | added | `chatom.channels.search` |
 | `core` | `route:POST channels/{channel}/typing/start` | added | `chatom.typing.start` |
 | `core` | `route:POST channels/{channel}/typing/stop` | added | `chatom.typing.stop` |
 | `core` | `route:POST presence/heartbeat` | added | `chatom.presence.heartbeat` |
-| `forum` | `composer` | changed | `axiomasoft/chatom` |
-| `forum` | `providers` | changed | `Chatom\Attachments\AttachmentsServiceProvider, Chatom\ChatomServiceProvider, Chatom\Forum\ForumServiceProvider, Chatom\Poll\PollServiceProvider, Chatom\VoiceMessage\VoiceMessageServiceProvider, Chatom\Webhooks\WebhooksServiceProvider` |
-| `poll` | `composer` | changed | `axiomasoft/chatom` |
-| `poll` | `providers` | changed | `Chatom\Attachments\AttachmentsServiceProvider, Chatom\ChatomServiceProvider, Chatom\Forum\ForumServiceProvider, Chatom\Poll\PollServiceProvider, Chatom\VoiceMessage\VoiceMessageServiceProvider, Chatom\Webhooks\WebhooksServiceProvider` |
 | `presence` | `composer` | removed |  |
 | `presence` | `providers` | removed |  |
 | `presence` | `route:GET channels/{channel}/online` | removed |  |
@@ -183,10 +176,6 @@ This section is generated from the API transition map. It lists every supported 
 | `search` | `composer` | removed |  |
 | `search` | `providers` | removed |  |
 | `search` | `route:GET channels/{channel}/search` | removed |  |
-| `voice-message` | `composer` | changed | `axiomasoft/chatom` |
-| `voice-message` | `providers` | changed | `Chatom\Attachments\AttachmentsServiceProvider, Chatom\ChatomServiceProvider, Chatom\Forum\ForumServiceProvider, Chatom\Poll\PollServiceProvider, Chatom\VoiceMessage\VoiceMessageServiceProvider, Chatom\Webhooks\WebhooksServiceProvider` |
-| `webhooks` | `composer` | changed | `axiomasoft/chatom` |
-| `webhooks` | `providers` | changed | `Chatom\Attachments\AttachmentsServiceProvider, Chatom\ChatomServiceProvider, Chatom\Forum\ForumServiceProvider, Chatom\Poll\PollServiceProvider, Chatom\VoiceMessage\VoiceMessageServiceProvider, Chatom\Webhooks\WebhooksServiceProvider` |
 
 #### Configuration
 

@@ -1,12 +1,11 @@
-# Forum module
+# axiomasoft/chatom-forum
 
 Q&A forum for chatom: topics, answers, votes, accepted answers, moderation and ranking on the channel-type framework.
 
 ## Installation
 
-The PHP side ships inside `axiomasoft/chatom`: list `chatom.forum` in `chatom.modules`.
-
 ```bash
+composer require axiomasoft/chatom-forum
 npm install @axiomasoft/chatom
 ```
 

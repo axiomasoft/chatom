@@ -26,7 +26,7 @@ test('the packed TypeScript and forum receipt is green', function (): void {
         ->and($receipt['report']['ux04']['vote'])->toBeTrue()
         ->and($receipt['report']['ux04']['accepted_answer'])->toBeTrue()
         ->and($receipt['report']['ux04']['moderation'])->toBeTrue()
-        ->and($receipt['report']['ux04']['server_evidence'])->toBe('packages/core/modules/forum/tests/Feature');
+        ->and($receipt['report']['ux04']['server_evidence'])->toBe('packages/forum/tests/Feature');
 });
 
 test('every packed subpath consumer type-checks and keeps its bundle graph', function (): void {

@@ -7,6 +7,7 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 - Signed webhooks now ship as `axiomasoft/chatom-webhooks`, which requires the PHP cURL extension.
 - Voice messages now ship as `axiomasoft/chatom-voice-message`, which requires its own process execution and MIME detection dependencies.
 - Attachment upload and storage now ship as `axiomasoft/chatom-attachments`; core can be installed without the attachments package.
+- The forum now ships as `axiomasoft/chatom-forum`; core can be installed without the forum package.
 
 ### Added
 

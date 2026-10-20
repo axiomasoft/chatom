@@ -17,7 +17,7 @@ it('gives security precedence over consistency and classifies new source', funct
     expect(MutationPlan::zone('packages/webhooks/src/Internal/Operations/VerifySignature.php'))->toBe('security')
         ->and(MutationPlan::zone('packages/core/src/Documents/Internal/Codec/Codec.php'))->toBe('consistency')
         ->and(MutationPlan::zone('packages/core/src/Unknown/NewThing.php'))->toBe('general');
-    $path = 'packages/core/modules/forum/src/Moderation/Internal/Pipeline/PersistHidePost.php';
+    $path = 'packages/forum/src/Moderation/Internal/Pipeline/PersistHidePost.php';
     expect(MutationPlan::zone($path, [$path => 'Rechecks authorization while holding the row lock']))->toBe('security');
 });
 
@@ -46,7 +46,7 @@ it('propagates source changes to dependent packages and full scopes for harness 
     expect($source['poll']['full'])->toBeFalse()->and($source['poll']['files'])->toHaveCount(1);
     $core = $plan->affected(['packages/core/src/ChatomServiceProvider.php']);
     expect($core['attachments']['full'])->toBeTrue()->and($core['testkit']['full'])->toBeTrue();
-    $mixed = $plan->affected(['packages/core/src/ChatomServiceProvider.php', 'packages/core/modules/forum/src/ForumServiceProvider.php']);
+    $mixed = $plan->affected(['packages/core/src/ChatomServiceProvider.php', 'packages/forum/src/ForumServiceProvider.php']);
     expect($mixed['forum']['full'])->toBeTrue();
     $tests = $plan->affected(['packages/core/tests/Unit/A.php']);
     expect($tests['core']['full'])->toBeTrue()->and($tests['webhooks']['full'])->toBeTrue();

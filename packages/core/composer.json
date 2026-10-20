@@ -48,8 +48,7 @@
     },
     "autoload": {
         "psr-4": {
-            "Chatom\\": "src/",
-            "Chatom\\Forum\\": "modules/forum/src/"
+            "Chatom\\": "src/"
         }
     },
     "suggest": {
@@ -59,8 +58,7 @@
     "extra": {
         "laravel": {
             "providers": [
-                "Chatom\\ChatomServiceProvider",
-                "Chatom\\Forum\\ForumServiceProvider"
+                "Chatom\\ChatomServiceProvider"
             ]
         },
         "chatom": {
@@ -160,45 +158,6 @@
                     "audit",
                     "registry"
                 ]
-            },
-            "owners": {
-                "forum": {
-                    "namespaces": [
-                        "Chatom\\Forum\\"
-                    ],
-                    "paths": [
-                        "packages/core/modules/forum/src",
-                        "packages/core/modules/forum/resources",
-                        "packages/core/modules/forum/config",
-                        "packages/core/modules/forum/routes",
-                        "packages/core/modules/forum/docs",
-                        "packages/core/modules/forum/js"
-                    ],
-                    "tables": [
-                        "chatom_forum_*",
-                        "forum_*"
-                    ],
-                    "config": [
-                        "chatom-forum"
-                    ],
-                    "publish-tags": [
-                        "chatom-forum-config"
-                    ],
-                    "commands": [
-                        "chatom:forum:*"
-                    ],
-                    "routes": [
-                        "chatom.forum.*"
-                    ],
-                    "event-types": [],
-                    "npm-exports": [],
-                    "plugin-ids": [
-                        "chatom.forum"
-                    ],
-                    "schema-components": [
-                        "forum"
-                    ]
-                }
             }
         }
     },
@@ -214,12 +173,10 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Chatom\\Core\\Tests\\": "tests/",
-            "Chatom\\Forum\\Tests\\": "modules/forum/tests/"
+            "Chatom\\Core\\Tests\\": "tests/"
         },
         "classmap": [
-            "tests/Fixtures/",
-            "modules/forum/tests/Fixtures/"
+            "tests/Fixtures/"
         ]
     },
     "repositories": [

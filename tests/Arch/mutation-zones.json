@@ -4338,878 +4338,878 @@
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Enums/ForumErrorCode.php",
+            "path": "packages/forum/src/Enums/ForumErrorCode.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Enums/ForumProjection.php",
+            "path": "packages/forum/src/Enums/ForumProjection.php",
             "package": "forum",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "7d5dd6f01ea18d9ddac536811319381f063fc65af7e2f3ea0dfd101629bffc9a"
         },
         {
-            "path": "packages/core/modules/forum/src/Exceptions/ForumSpaceMisconfiguredException.php",
+            "path": "packages/forum/src/Exceptions/ForumSpaceMisconfiguredException.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/ForumPlugin.php",
+            "path": "packages/forum/src/ForumPlugin.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/ForumServiceProvider.php",
+            "path": "packages/forum/src/ForumServiceProvider.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/ForumSpaceProvider.php",
+            "path": "packages/forum/src/ForumSpaceProvider.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Console/RerankTopicsCommand.php",
+            "path": "packages/forum/src/Internal/Console/RerankTopicsCommand.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/ForumContextHealthCheck.php",
+            "path": "packages/forum/src/Internal/ForumContextHealthCheck.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Http/Concerns/ResolvesForumSpace.php",
+            "path": "packages/forum/src/Internal/Http/Concerns/ResolvesForumSpace.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Models/ForumChannel.php",
+            "path": "packages/forum/src/Internal/Models/ForumChannel.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Models/ForumMember.php",
+            "path": "packages/forum/src/Internal/Models/ForumMember.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Models/ForumMention.php",
+            "path": "packages/forum/src/Internal/Models/ForumMention.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Models/ForumMessage.php",
+            "path": "packages/forum/src/Internal/Models/ForumMessage.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Models/ForumReaction.php",
+            "path": "packages/forum/src/Internal/Models/ForumReaction.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Pipeline/ContentLimitsStage.php",
+            "path": "packages/forum/src/Internal/Pipeline/ContentLimitsStage.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Pipeline/Facts/ForumAuditEntry.php",
+            "path": "packages/forum/src/Internal/Pipeline/Facts/ForumAuditEntry.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Pipeline/Facts/ModeratedPost.php",
+            "path": "packages/forum/src/Internal/Pipeline/Facts/ModeratedPost.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Pipeline/Facts/ResolvedTaxonomy.php",
+            "path": "packages/forum/src/Internal/Pipeline/Facts/ResolvedTaxonomy.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Pipeline/Facts/SubscriptionDeleted.php",
+            "path": "packages/forum/src/Internal/Pipeline/Facts/SubscriptionDeleted.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Pipeline/GatesForumPosts.php",
+            "path": "packages/forum/src/Internal/Pipeline/GatesForumPosts.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Pipeline/MarkTopicNeedsRerank.php",
+            "path": "packages/forum/src/Internal/Pipeline/MarkTopicNeedsRerank.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Pipeline/ProjectSearchDocument.php",
+            "path": "packages/forum/src/Internal/Pipeline/ProjectSearchDocument.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Pipeline/RecordForumAudit.php",
+            "path": "packages/forum/src/Internal/Pipeline/RecordForumAudit.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Repair/ForumRankRebuilder.php",
+            "path": "packages/forum/src/Internal/Repair/ForumRankRebuilder.php",
             "package": "forum",
             "zone": "consistency"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Repair/ForumSearchRebuilder.php",
+            "path": "packages/forum/src/Internal/Repair/ForumSearchRebuilder.php",
             "package": "forum",
             "zone": "consistency"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Repair/ForumVoteRebuilder.php",
+            "path": "packages/forum/src/Internal/Repair/ForumVoteRebuilder.php",
             "package": "forum",
             "zone": "consistency"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Schema/ForumSchemaComponent.php",
+            "path": "packages/forum/src/Internal/Schema/ForumSchemaComponent.php",
             "package": "forum",
             "zone": "consistency"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateCategories.php",
+            "path": "packages/forum/src/Internal/Schema/Steps/V1/CreateCategories.php",
             "package": "forum",
             "zone": "consistency"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateCategoryTagRules.php",
+            "path": "packages/forum/src/Internal/Schema/Steps/V1/CreateCategoryTagRules.php",
             "package": "forum",
             "zone": "consistency"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateFlags.php",
+            "path": "packages/forum/src/Internal/Schema/Steps/V1/CreateFlags.php",
             "package": "forum",
             "zone": "consistency"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateMemberTrust.php",
+            "path": "packages/forum/src/Internal/Schema/Steps/V1/CreateMemberTrust.php",
             "package": "forum",
             "zone": "consistency"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateMessageVoteStats.php",
+            "path": "packages/forum/src/Internal/Schema/Steps/V1/CreateMessageVoteStats.php",
             "package": "forum",
             "zone": "consistency"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateMessageVotes.php",
+            "path": "packages/forum/src/Internal/Schema/Steps/V1/CreateMessageVotes.php",
             "package": "forum",
             "zone": "consistency"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateModeration.php",
+            "path": "packages/forum/src/Internal/Schema/Steps/V1/CreateModeration.php",
             "package": "forum",
             "zone": "consistency"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateSearchDocument.php",
+            "path": "packages/forum/src/Internal/Schema/Steps/V1/CreateSearchDocument.php",
             "package": "forum",
             "zone": "consistency"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateSubscriptions.php",
+            "path": "packages/forum/src/Internal/Schema/Steps/V1/CreateSubscriptions.php",
             "package": "forum",
             "zone": "consistency"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateTagGroupMembers.php",
+            "path": "packages/forum/src/Internal/Schema/Steps/V1/CreateTagGroupMembers.php",
             "package": "forum",
             "zone": "consistency"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateTagGroups.php",
+            "path": "packages/forum/src/Internal/Schema/Steps/V1/CreateTagGroups.php",
             "package": "forum",
             "zone": "consistency"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateTags.php",
+            "path": "packages/forum/src/Internal/Schema/Steps/V1/CreateTags.php",
             "package": "forum",
             "zone": "consistency"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateTopicTags.php",
+            "path": "packages/forum/src/Internal/Schema/Steps/V1/CreateTopicTags.php",
             "package": "forum",
             "zone": "consistency"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateTopicUserState.php",
+            "path": "packages/forum/src/Internal/Schema/Steps/V1/CreateTopicUserState.php",
             "package": "forum",
             "zone": "consistency"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CreateTopics.php",
+            "path": "packages/forum/src/Internal/Schema/Steps/V1/CreateTopics.php",
             "package": "forum",
             "zone": "consistency"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Schema/Steps/V1/CycleGuard.php",
+            "path": "packages/forum/src/Internal/Schema/Steps/V1/CycleGuard.php",
             "package": "forum",
             "zone": "consistency"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Sections/ForumContentLimitsSection.php",
+            "path": "packages/forum/src/Internal/Sections/ForumContentLimitsSection.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Sections/ForumModerationSection.php",
+            "path": "packages/forum/src/Internal/Sections/ForumModerationSection.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Sections/ForumSection.php",
+            "path": "packages/forum/src/Internal/Sections/ForumSection.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Services/ForumActorGuard.php",
+            "path": "packages/forum/src/Internal/Services/ForumActorGuard.php",
             "package": "forum",
             "zone": "security"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Services/ForumCompanionContext.php",
+            "path": "packages/forum/src/Internal/Services/ForumCompanionContext.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Services/ForumOperations.php",
+            "path": "packages/forum/src/Internal/Services/ForumOperations.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Settings/ForumContentLimits.php",
+            "path": "packages/forum/src/Internal/Settings/ForumContentLimits.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Settings/ForumModerationSettings.php",
+            "path": "packages/forum/src/Internal/Settings/ForumModerationSettings.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Settings/ForumSettings.php",
+            "path": "packages/forum/src/Internal/Settings/ForumSettings.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Internal/Support/StoredValue.php",
+            "path": "packages/forum/src/Internal/Support/StoredValue.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Moderation/Internal/Data/FlagPostCommand.php",
+            "path": "packages/forum/src/Moderation/Internal/Data/FlagPostCommand.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Moderation/Internal/Data/HidePostCommand.php",
+            "path": "packages/forum/src/Moderation/Internal/Data/HidePostCommand.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Moderation/Internal/Data/ResolveFlagCommand.php",
+            "path": "packages/forum/src/Moderation/Internal/Data/ResolveFlagCommand.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Moderation/Internal/Data/RestorePostCommand.php",
+            "path": "packages/forum/src/Moderation/Internal/Data/RestorePostCommand.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Moderation/Internal/Http/Controllers/ForumModerationController.php",
+            "path": "packages/forum/src/Moderation/Internal/Http/Controllers/ForumModerationController.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Moderation/Internal/Http/Requests/FlagPostRequest.php",
+            "path": "packages/forum/src/Moderation/Internal/Http/Requests/FlagPostRequest.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Moderation/Internal/Http/Requests/HidePostRequest.php",
+            "path": "packages/forum/src/Moderation/Internal/Http/Requests/HidePostRequest.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Moderation/Internal/Http/Requests/ResolveFlagRequest.php",
+            "path": "packages/forum/src/Moderation/Internal/Http/Requests/ResolveFlagRequest.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Moderation/Internal/Http/Requests/RestorePostRequest.php",
+            "path": "packages/forum/src/Moderation/Internal/Http/Requests/RestorePostRequest.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Moderation/Internal/Http/Resources/ForumFlagResource.php",
+            "path": "packages/forum/src/Moderation/Internal/Http/Resources/ForumFlagResource.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Moderation/Internal/Models/ForumFlag.php",
+            "path": "packages/forum/src/Moderation/Internal/Models/ForumFlag.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Moderation/Internal/Models/ForumMemberTrust.php",
+            "path": "packages/forum/src/Moderation/Internal/Models/ForumMemberTrust.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Moderation/Internal/Models/ForumModerationAction.php",
+            "path": "packages/forum/src/Moderation/Internal/Models/ForumModerationAction.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Moderation/Internal/Models/UsesForumSpace.php",
+            "path": "packages/forum/src/Moderation/Internal/Models/UsesForumSpace.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Moderation/Internal/Persistence/ForumFlagReadRepository.php",
+            "path": "packages/forum/src/Moderation/Internal/Persistence/ForumFlagReadRepository.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Moderation/Internal/Persistence/ForumFlagStoreRepository.php",
+            "path": "packages/forum/src/Moderation/Internal/Persistence/ForumFlagStoreRepository.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Moderation/Internal/Persistence/ForumMemberTrustReadRepository.php",
+            "path": "packages/forum/src/Moderation/Internal/Persistence/ForumMemberTrustReadRepository.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Moderation/Internal/Persistence/ForumMemberTrustStoreRepository.php",
+            "path": "packages/forum/src/Moderation/Internal/Persistence/ForumMemberTrustStoreRepository.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Moderation/Internal/Persistence/ForumModerationReadRepository.php",
+            "path": "packages/forum/src/Moderation/Internal/Persistence/ForumModerationReadRepository.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Moderation/Internal/Persistence/ForumModerationStoreRepository.php",
+            "path": "packages/forum/src/Moderation/Internal/Persistence/ForumModerationStoreRepository.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Moderation/Internal/Persistence/ForumPostReadRepository.php",
+            "path": "packages/forum/src/Moderation/Internal/Persistence/ForumPostReadRepository.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Moderation/Internal/Pipeline/AuthorizeModeration.php",
-            "package": "forum",
-            "zone": "security"
-        },
-        {
-            "path": "packages/core/modules/forum/src/Moderation/Internal/Pipeline/PersistFlagPost.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/Moderation/Internal/Pipeline/PersistHidePost.php",
+            "path": "packages/forum/src/Moderation/Internal/Pipeline/AuthorizeModeration.php",
             "package": "forum",
             "zone": "security"
         },
         {
-            "path": "packages/core/modules/forum/src/Moderation/Internal/Pipeline/PersistResolveFlag.php",
+            "path": "packages/forum/src/Moderation/Internal/Pipeline/PersistFlagPost.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Moderation/Internal/Pipeline/PersistRestorePost.php",
+            "path": "packages/forum/src/Moderation/Internal/Pipeline/PersistHidePost.php",
             "package": "forum",
             "zone": "security"
         },
         {
-            "path": "packages/core/modules/forum/src/Moderation/Internal/Services/ForumDocumentInventory.php",
+            "path": "packages/forum/src/Moderation/Internal/Pipeline/PersistResolveFlag.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Moderation/Internal/Services/ForumModerationAuthorization.php",
+            "path": "packages/forum/src/Moderation/Internal/Pipeline/PersistRestorePost.php",
             "package": "forum",
             "zone": "security"
         },
         {
-            "path": "packages/core/modules/forum/src/Moderation/Internal/Services/ForumTrust.php",
+            "path": "packages/forum/src/Moderation/Internal/Services/ForumDocumentInventory.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Ranking/Internal/Data/TopicSignal.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/Ranking/Internal/Enums/ForumFeedSort.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/Ranking/Internal/Persistence/ForumRankingReadRepository.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/Ranking/Internal/Persistence/ForumRankingStoreRepository.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/Ranking/Internal/Services/ForumRankKey.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/Ranking/Internal/Services/HotScore.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/Ranking/Internal/Services/RecomputeTopicScoresService.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/ReadState/Internal/Data/MarkTopicReadCommand.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/ReadState/Internal/Http/Controllers/ForumReadStateController.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/ReadState/Internal/Http/Requests/MarkTopicReadRequest.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/ReadState/Internal/Http/Resources/ForumTopicReadStateResource.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/ReadState/Internal/Http/Resources/ForumTopicViewerState.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/ReadState/Internal/Models/ForumTopicUserState.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/ReadState/Internal/Persistence/ForumReadStateReadRepository.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/ReadState/Internal/Persistence/ForumReadStateStoreRepository.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/ReadState/Internal/Pipeline/AuthorizeRead.php",
+            "path": "packages/forum/src/Moderation/Internal/Services/ForumModerationAuthorization.php",
             "package": "forum",
             "zone": "security"
         },
         {
-            "path": "packages/core/modules/forum/src/ReadState/Internal/Pipeline/PersistMarkRead.php",
+            "path": "packages/forum/src/Moderation/Internal/Services/ForumTrust.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/ReadState/Internal/Services/ForumReadStateAuthorization.php",
+            "path": "packages/forum/src/Ranking/Internal/Data/TopicSignal.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Ranking/Internal/Enums/ForumFeedSort.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Ranking/Internal/Persistence/ForumRankingReadRepository.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Ranking/Internal/Persistence/ForumRankingStoreRepository.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Ranking/Internal/Services/ForumRankKey.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Ranking/Internal/Services/HotScore.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Ranking/Internal/Services/RecomputeTopicScoresService.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/ReadState/Internal/Data/MarkTopicReadCommand.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/ReadState/Internal/Http/Controllers/ForumReadStateController.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/ReadState/Internal/Http/Requests/MarkTopicReadRequest.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/ReadState/Internal/Http/Resources/ForumTopicReadStateResource.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/ReadState/Internal/Http/Resources/ForumTopicViewerState.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/ReadState/Internal/Models/ForumTopicUserState.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/ReadState/Internal/Persistence/ForumReadStateReadRepository.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/ReadState/Internal/Persistence/ForumReadStateStoreRepository.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/ReadState/Internal/Pipeline/AuthorizeRead.php",
             "package": "forum",
             "zone": "security"
         },
         {
-            "path": "packages/core/modules/forum/src/Search/Internal/Data/ForumSearchQuery.php",
+            "path": "packages/forum/src/ReadState/Internal/Pipeline/PersistMarkRead.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Search/Internal/Data/ForumSearchResults.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/Search/Internal/Enums/ForumSearchSort.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/Search/Internal/Http/Controllers/ForumSearchController.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/Search/Internal/Http/Requests/SearchRequest.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/Search/Internal/Http/Resources/ForumSearchResultResource.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/Search/Internal/Models/ForumSearchDocument.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/Search/Internal/Persistence/ForumSearchReadRepository.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/Search/Internal/Persistence/ForumSearchStoreRepository.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/Search/Internal/Services/ForumSearchService.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/Subscriptions/Internal/Data/DeleteSubscriptionCommand.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/Subscriptions/Internal/Data/SetSubscriptionCommand.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/Subscriptions/Internal/Enums/ForumSubscriptionLevel.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/Subscriptions/Internal/Enums/ForumSubscriptionTarget.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/Subscriptions/Internal/Http/Controllers/ForumSubscriptionController.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/Subscriptions/Internal/Http/Requests/DeleteSubscriptionRequest.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/Subscriptions/Internal/Http/Requests/SetSubscriptionRequest.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/Subscriptions/Internal/Http/Resources/ForumSubscriptionResource.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/Subscriptions/Internal/Models/ForumSubscription.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/Subscriptions/Internal/Persistence/ForumSubscriptionReadRepository.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/Subscriptions/Internal/Persistence/ForumSubscriptionStoreRepository.php",
-            "package": "forum",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/modules/forum/src/Subscriptions/Internal/Pipeline/AuthorizeSubscription.php",
+            "path": "packages/forum/src/ReadState/Internal/Services/ForumReadStateAuthorization.php",
             "package": "forum",
             "zone": "security"
         },
         {
-            "path": "packages/core/modules/forum/src/Subscriptions/Internal/Pipeline/PersistDeleteSubscription.php",
+            "path": "packages/forum/src/Search/Internal/Data/ForumSearchQuery.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Subscriptions/Internal/Pipeline/PersistSetSubscription.php",
+            "path": "packages/forum/src/Search/Internal/Data/ForumSearchResults.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Subscriptions/Internal/Services/ForumSubscriptionTargetValidator.php",
+            "path": "packages/forum/src/Search/Internal/Enums/ForumSearchSort.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Search/Internal/Http/Controllers/ForumSearchController.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Search/Internal/Http/Requests/SearchRequest.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Search/Internal/Http/Resources/ForumSearchResultResource.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Search/Internal/Models/ForumSearchDocument.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Search/Internal/Persistence/ForumSearchReadRepository.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Search/Internal/Persistence/ForumSearchStoreRepository.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Search/Internal/Services/ForumSearchService.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Subscriptions/Internal/Data/DeleteSubscriptionCommand.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Subscriptions/Internal/Data/SetSubscriptionCommand.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Subscriptions/Internal/Enums/ForumSubscriptionLevel.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Subscriptions/Internal/Enums/ForumSubscriptionTarget.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Subscriptions/Internal/Http/Controllers/ForumSubscriptionController.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Subscriptions/Internal/Http/Requests/DeleteSubscriptionRequest.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Subscriptions/Internal/Http/Requests/SetSubscriptionRequest.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Subscriptions/Internal/Http/Resources/ForumSubscriptionResource.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Subscriptions/Internal/Models/ForumSubscription.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Subscriptions/Internal/Persistence/ForumSubscriptionReadRepository.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Subscriptions/Internal/Persistence/ForumSubscriptionStoreRepository.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Subscriptions/Internal/Pipeline/AuthorizeSubscription.php",
             "package": "forum",
             "zone": "security"
         },
         {
-            "path": "packages/core/modules/forum/src/Taxonomy/Internal/Enums/ForumTagType.php",
+            "path": "packages/forum/src/Subscriptions/Internal/Pipeline/PersistDeleteSubscription.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Subscriptions/Internal/Pipeline/PersistSetSubscription.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Subscriptions/Internal/Services/ForumSubscriptionTargetValidator.php",
+            "package": "forum",
+            "zone": "security"
+        },
+        {
+            "path": "packages/forum/src/Taxonomy/Internal/Enums/ForumTagType.php",
             "package": "forum",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "633749cddbc73013461d147d609360d6870c74986f96b13a58f5a6ec22f42249"
         },
         {
-            "path": "packages/core/modules/forum/src/Taxonomy/Internal/Http/Controllers/ForumTaxonomyController.php",
+            "path": "packages/forum/src/Taxonomy/Internal/Http/Controllers/ForumTaxonomyController.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Taxonomy/Internal/Http/Resources/ForumCategoryResource.php",
+            "path": "packages/forum/src/Taxonomy/Internal/Http/Resources/ForumCategoryResource.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Taxonomy/Internal/Http/Resources/ForumTagResource.php",
+            "path": "packages/forum/src/Taxonomy/Internal/Http/Resources/ForumTagResource.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Taxonomy/Internal/Models/ForumCategory.php",
+            "path": "packages/forum/src/Taxonomy/Internal/Models/ForumCategory.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Taxonomy/Internal/Models/ForumCategoryTagRule.php",
+            "path": "packages/forum/src/Taxonomy/Internal/Models/ForumCategoryTagRule.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Taxonomy/Internal/Models/ForumTag.php",
+            "path": "packages/forum/src/Taxonomy/Internal/Models/ForumTag.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Taxonomy/Internal/Models/ForumTagGroup.php",
+            "path": "packages/forum/src/Taxonomy/Internal/Models/ForumTagGroup.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Taxonomy/Internal/Models/ForumTagGroupMember.php",
+            "path": "packages/forum/src/Taxonomy/Internal/Models/ForumTagGroupMember.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Taxonomy/Internal/Models/ForumTopicTag.php",
+            "path": "packages/forum/src/Taxonomy/Internal/Models/ForumTopicTag.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Taxonomy/Internal/Persistence/ForumCategoryReadRepository.php",
+            "path": "packages/forum/src/Taxonomy/Internal/Persistence/ForumCategoryReadRepository.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Taxonomy/Internal/Persistence/ForumCategoryTagRuleReadRepository.php",
+            "path": "packages/forum/src/Taxonomy/Internal/Persistence/ForumCategoryTagRuleReadRepository.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Taxonomy/Internal/Persistence/ForumTagReadRepository.php",
+            "path": "packages/forum/src/Taxonomy/Internal/Persistence/ForumTagReadRepository.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Taxonomy/Internal/Persistence/ForumTopicTagStoreRepository.php",
+            "path": "packages/forum/src/Taxonomy/Internal/Persistence/ForumTopicTagStoreRepository.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Taxonomy/Internal/Services/ForumTagRuleValidator.php",
+            "path": "packages/forum/src/Taxonomy/Internal/Services/ForumTagRuleValidator.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Taxonomy/Internal/Services/ForumTaxonomyGraph.php",
+            "path": "packages/forum/src/Taxonomy/Internal/Services/ForumTaxonomyGraph.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Topics/Enums/ForumAction.php",
+            "path": "packages/forum/src/Topics/Enums/ForumAction.php",
             "package": "forum",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "bb542be38fff317729b94148c471bb6ba8657f2220a8095406c908ea6cd166a7"
         },
         {
-            "path": "packages/core/modules/forum/src/Topics/Internal/Data/AcceptAnswerCommand.php",
+            "path": "packages/forum/src/Topics/Internal/Data/AcceptAnswerCommand.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Topics/Internal/Data/CreateTopicCommand.php",
+            "path": "packages/forum/src/Topics/Internal/Data/CreateTopicCommand.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Topics/Internal/Http/Controllers/ForumTopicController.php",
+            "path": "packages/forum/src/Topics/Internal/Http/Controllers/ForumTopicController.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Topics/Internal/Http/Requests/AcceptAnswerRequest.php",
+            "path": "packages/forum/src/Topics/Internal/Http/Requests/AcceptAnswerRequest.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Topics/Internal/Http/Requests/CreateTopicRequest.php",
+            "path": "packages/forum/src/Topics/Internal/Http/Requests/CreateTopicRequest.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Topics/Internal/Http/Resources/ForumPostAccepted.php",
+            "path": "packages/forum/src/Topics/Internal/Http/Resources/ForumPostAccepted.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Topics/Internal/Http/Resources/ForumTopicResource.php",
+            "path": "packages/forum/src/Topics/Internal/Http/Resources/ForumTopicResource.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Topics/Internal/Models/ForumTopic.php",
+            "path": "packages/forum/src/Topics/Internal/Models/ForumTopic.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Topics/Internal/Persistence/ForumTopicReadRepository.php",
+            "path": "packages/forum/src/Topics/Internal/Persistence/ForumTopicReadRepository.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Topics/Internal/Persistence/ForumTopicStoreRepository.php",
+            "path": "packages/forum/src/Topics/Internal/Persistence/ForumTopicStoreRepository.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Topics/Internal/Pipeline/AuthorizeAcceptAnswer.php",
+            "path": "packages/forum/src/Topics/Internal/Pipeline/AuthorizeAcceptAnswer.php",
             "package": "forum",
             "zone": "security"
         },
         {
-            "path": "packages/core/modules/forum/src/Topics/Internal/Pipeline/AuthorizeCreateTopic.php",
+            "path": "packages/forum/src/Topics/Internal/Pipeline/AuthorizeCreateTopic.php",
             "package": "forum",
             "zone": "security"
         },
         {
-            "path": "packages/core/modules/forum/src/Topics/Internal/Pipeline/CreateTopicReceipts.php",
+            "path": "packages/forum/src/Topics/Internal/Pipeline/CreateTopicReceipts.php",
             "package": "forum",
             "zone": "consistency"
         },
         {
-            "path": "packages/core/modules/forum/src/Topics/Internal/Pipeline/PersistAcceptAnswer.php",
+            "path": "packages/forum/src/Topics/Internal/Pipeline/PersistAcceptAnswer.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Topics/Internal/Pipeline/PersistCreateTopic.php",
+            "path": "packages/forum/src/Topics/Internal/Pipeline/PersistCreateTopic.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Topics/Internal/Pipeline/ValidateCreateTopic.php",
+            "path": "packages/forum/src/Topics/Internal/Pipeline/ValidateCreateTopic.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Topics/Internal/Services/ForumTopicAuthorization.php",
+            "path": "packages/forum/src/Topics/Internal/Services/ForumTopicAuthorization.php",
             "package": "forum",
             "zone": "security"
         },
         {
-            "path": "packages/core/modules/forum/src/Topics/Internal/Services/ForumTopicWithheldPointers.php",
+            "path": "packages/forum/src/Topics/Internal/Services/ForumTopicWithheldPointers.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Votes/Internal/Data/CastVoteCommand.php",
+            "path": "packages/forum/src/Votes/Internal/Data/CastVoteCommand.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Votes/Internal/Data/ForumVoteProjection.php",
+            "path": "packages/forum/src/Votes/Internal/Data/ForumVoteProjection.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Votes/Internal/Data/ForumVoteTally.php",
+            "path": "packages/forum/src/Votes/Internal/Data/ForumVoteTally.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Votes/Internal/Http/Controllers/ForumVoteController.php",
+            "path": "packages/forum/src/Votes/Internal/Http/Controllers/ForumVoteController.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Votes/Internal/Http/Requests/CastVoteRequest.php",
+            "path": "packages/forum/src/Votes/Internal/Http/Requests/CastVoteRequest.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Votes/Internal/Http/Resources/ForumPostVote.php",
+            "path": "packages/forum/src/Votes/Internal/Http/Resources/ForumPostVote.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Votes/Internal/Models/ForumMessageVote.php",
+            "path": "packages/forum/src/Votes/Internal/Models/ForumMessageVote.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Votes/Internal/Models/ForumMessageVoteStat.php",
+            "path": "packages/forum/src/Votes/Internal/Models/ForumMessageVoteStat.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Votes/Internal/Persistence/ForumVoteReadRepository.php",
+            "path": "packages/forum/src/Votes/Internal/Persistence/ForumVoteReadRepository.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Votes/Internal/Persistence/ForumVoteStoreRepository.php",
+            "path": "packages/forum/src/Votes/Internal/Persistence/ForumVoteStoreRepository.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Votes/Internal/Pipeline/AuthorizeVote.php",
+            "path": "packages/forum/src/Votes/Internal/Pipeline/AuthorizeVote.php",
             "package": "forum",
             "zone": "security"
         },
         {
-            "path": "packages/core/modules/forum/src/Votes/Internal/Pipeline/PersistCastVote.php",
+            "path": "packages/forum/src/Votes/Internal/Pipeline/PersistCastVote.php",
             "package": "forum",
             "zone": "general"
         },
         {
-            "path": "packages/core/modules/forum/src/Votes/Internal/Services/ForumVoteAuthorization.php",
+            "path": "packages/forum/src/Votes/Internal/Services/ForumVoteAuthorization.php",
             "package": "forum",
             "zone": "security"
         },
         {
-            "path": "packages/core/modules/forum/src/Votes/Internal/Services/WilsonScore.php",
+            "path": "packages/forum/src/Votes/Internal/Services/WilsonScore.php",
             "package": "forum",
             "zone": "general"
         },
@@ -5919,14 +5919,14 @@
         }
     ],
     "security_files": {
-        "packages/core/modules/forum/src/Votes/Internal/Services/ForumVoteAuthorization.php": "Checks actor membership, role and voting grants.",
-        "packages/core/modules/forum/src/Topics/Internal/Services/ForumTopicAuthorization.php": "Checks actor topic creation and answer acceptance grants.",
-        "packages/core/modules/forum/src/ReadState/Internal/Services/ForumReadStateAuthorization.php": "Checks actor membership and channel visibility.",
-        "packages/core/modules/forum/src/Moderation/Internal/Services/ForumModerationAuthorization.php": "Checks moderator role and moderation grants.",
-        "packages/core/modules/forum/src/Internal/Services/ForumActorGuard.php": "Refuses actor impersonation and denied actions.",
-        "packages/core/modules/forum/src/Moderation/Internal/Pipeline/PersistHidePost.php": "Rechecks moderation authorization against the locked message.",
-        "packages/core/modules/forum/src/Moderation/Internal/Pipeline/PersistRestorePost.php": "Rechecks moderation authorization against the locked message.",
-        "packages/core/modules/forum/src/Subscriptions/Internal/Services/ForumSubscriptionTargetValidator.php": "Resolves authorized membership and validates subscription target visibility.",
+        "packages/forum/src/Votes/Internal/Services/ForumVoteAuthorization.php": "Checks actor membership, role and voting grants.",
+        "packages/forum/src/Topics/Internal/Services/ForumTopicAuthorization.php": "Checks actor topic creation and answer acceptance grants.",
+        "packages/forum/src/ReadState/Internal/Services/ForumReadStateAuthorization.php": "Checks actor membership and channel visibility.",
+        "packages/forum/src/Moderation/Internal/Services/ForumModerationAuthorization.php": "Checks moderator role and moderation grants.",
+        "packages/forum/src/Internal/Services/ForumActorGuard.php": "Refuses actor impersonation and denied actions.",
+        "packages/forum/src/Moderation/Internal/Pipeline/PersistHidePost.php": "Rechecks moderation authorization against the locked message.",
+        "packages/forum/src/Moderation/Internal/Pipeline/PersistRestorePost.php": "Rechecks moderation authorization against the locked message.",
+        "packages/forum/src/Subscriptions/Internal/Services/ForumSubscriptionTargetValidator.php": "Resolves authorized membership and validates subscription target visibility.",
         "packages/core/src/Operations/Internal/Services/MessageReplayGuard.php": "Rechecks membership and visibility on replay.",
         "packages/core/src/Documents/Internal/Pipeline/NodeActionReceipts.php": "Runs the authorization stage before idempotent receipt reuse.",
         "packages/webhooks/src/Internal/Services/DeliveryGate.php": "Rechecks endpoint revocation, revision, scope and egress permission before delivery.",

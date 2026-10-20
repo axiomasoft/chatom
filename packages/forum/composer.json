@@ -1,0 +1,133 @@
+{
+    "name": "axiomasoft/chatom-forum",
+    "description": "Forum bounded context for Chatom: topics, taxonomy, votes, moderation, ranking, search, subscriptions, read state.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "laravel",
+        "chat",
+        "chatom",
+        "forum"
+    ],
+    "homepage": "https://github.com/axiomasoft/chatom",
+    "authors": [
+        {
+            "name": "Dmitry Vostrikov",
+            "email": "dv.vostrikov@gmail.com"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/axiomasoft/chatom/issues",
+        "source": "https://github.com/axiomasoft/chatom"
+    },
+    "require": {
+        "php": "^8.4",
+        "ext-mbstring": "*",
+        "axiomasoft/chatom": "^1.0",
+        "illuminate/collections": "^13.0",
+        "illuminate/console": "^13.0",
+        "illuminate/database": "^13.0",
+        "illuminate/http": "^13.0",
+        "illuminate/pagination": "^13.0",
+        "illuminate/routing": "^13.0",
+        "illuminate/support": "^13.0",
+        "illuminate/validation": "^13.0",
+        "laravel/framework": "^13.0",
+        "symfony/http-foundation": "^7.0|^8.1",
+        "symfony/http-kernel": "^7.0|^8.1"
+    },
+    "require-dev": {
+        "axiomasoft/chatom-attachments": "^1.0",
+        "axiomasoft/chatom-testkit": "^1.0",
+        "orchestra/testbench": "^11.3",
+        "orchestra/testbench-core": "^11.3",
+        "pestphp/pest": "^5.0",
+        "shipmonk/composer-dependency-analyser": "^1.8"
+    },
+    "suggest": {
+        "axiomasoft/chatom-attachments": "Files in forum posts (any MessageFileSource provider works)."
+    },
+    "autoload": {
+        "psr-4": {
+            "Chatom\\Forum\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Chatom\\Forum\\Tests\\": "tests/"
+        },
+        "classmap": [
+            "tests/Fixtures/"
+        ]
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Chatom\\Forum\\ForumServiceProvider"
+            ]
+        },
+        "chatom": {
+            "owns": {
+                "namespaces": [
+                    "Chatom\\Forum\\"
+                ],
+                "paths": [
+                    "packages/forum/src",
+                    "packages/forum/resources",
+                    "packages/forum/config",
+                    "packages/forum/routes",
+                    "packages/forum/docs",
+                    "packages/forum/js"
+                ],
+                "tables": [
+                    "chatom_forum_*",
+                    "forum_*"
+                ],
+                "config": [
+                    "chatom-forum"
+                ],
+                "publish-tags": [
+                    "chatom-forum-config"
+                ],
+                "commands": [
+                    "chatom:forum:*"
+                ],
+                "routes": [
+                    "chatom.forum.*"
+                ],
+                "event-types": [],
+                "npm-exports": [],
+                "plugin-ids": [
+                    "chatom.forum"
+                ],
+                "schema-components": [
+                    "forum"
+                ]
+            }
+        }
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../*",
+            "options": {
+                "symlink": true,
+                "versions": {
+                    "axiomasoft/chatom": "1.0.0",
+                    "axiomasoft/chatom-attachments": "1.0.0",
+                    "axiomasoft/chatom-testkit": "1.0.0"
+                }
+            }
+        }
+    ],
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "scripts": {
+        "test": "@php -d memory_limit=1G vendor/bin/pest",
+        "deps": "vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php"
+    }
+}

@@ -12,6 +12,7 @@ package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versi
 - Signed webhooks now ship as `axiomasoft/chatom-webhooks`, which requires the PHP cURL extension.
 - **voice-message:** Extracted into `axiomasoft/chatom-voice-message`; ffprobe execution and MIME detection dependencies are required by the package. Namespaces, activation and stored payloads are unchanged.
 - **attachments:** Extracted into `axiomasoft/chatom-attachments`; install it with Composer for attachment upload and storage. Namespaces, routes, commands, configuration and stored locators are unchanged.
+- **forum:** Extracted into `axiomasoft/chatom-forum`; install it with Composer for the forum space, topics, votes, moderation and ranking. Namespaces, plugin id, tables, routes, commands, configuration and wire format are unchanged; file attachments in forum posts need a message file provider such as `axiomasoft/chatom-attachments`.
 
 ### Added
 

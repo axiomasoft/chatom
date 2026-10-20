@@ -3,7 +3,7 @@ title: Forum (Q&A)
 description: The forum module of axiomasoft/chatom — a Stack-Overflow-style Q&A surface built entirely on the core channel-type framework, on its own space, with topics, voting, accepted answers, moderation, read tracking, subscriptions, ranking, taxonomy and search.
 outline: [2, 3]
 ---
-<!-- Generated from packages/core/modules/forum/docs/index.md by scripts/docs/sync-package-docs.php. Edit the source. -->
+<!-- Generated from packages/forum/docs/index.md by scripts/docs/sync-package-docs.php. Edit the source. -->
 
 # Forum (Q&A)
 

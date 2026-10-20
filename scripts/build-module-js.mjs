@@ -1,5 +1,5 @@
 /**
- * Build, declaration, typecheck and test steps of the feature JS under packages/<m>/js or core modules,
+ * Build, declaration, typecheck and test steps of the feature JS under packages/<m>/js,
  * run from packages/core. Each module keeps one vite/vitest config per entry (`core`/`headless`, `vue`, `react`),
  * all emitting into packages/core/dist/<m>/<entry>. Usage: build-module-js.mjs [build|types|typecheck|test]
  */
@@ -9,16 +9,14 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const core = resolve(dirname(fileURLToPath(import.meta.url)), "../packages/core");
-const modulesDir = join(core, "modules");
 const packagesDir = dirname(core);
 const entries = ["core", "headless", "vue", "react"];
 
-const moduleRoots = new Map([
-  ...readdirSync(modulesDir, { withFileTypes: true }).filter((entry) => entry.isDirectory())
-    .map((entry) => [entry.name, join(modulesDir, entry.name)]),
-  ...readdirSync(packagesDir, { withFileTypes: true }).filter((entry) => entry.isDirectory() && !["core", "testkit"].includes(entry.name))
-    .map((entry) => [entry.name, join(packagesDir, entry.name)]),
-].filter(([, path]) => existsSync(join(path, "js"))));
+const moduleRoots = new Map(
+  readdirSync(packagesDir, { withFileTypes: true }).filter((entry) => entry.isDirectory() && !["core", "testkit"].includes(entry.name))
+    .map((entry) => [entry.name, join(packagesDir, entry.name)])
+    .filter(([, path]) => existsSync(join(path, "js"))),
+);
 const modules = [...moduleRoots.keys()].sort();
 
 function run(command, args, cwd = core) {

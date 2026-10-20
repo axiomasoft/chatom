@@ -510,7 +510,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Contract/CreateTopicOperationContractTest.php',
+        'source_file' => 'packages/forum/tests/Contract/CreateTopicOperationContractTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Actors\\TestActor',
         'kind' => 'import',
@@ -519,7 +519,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Contract/CreateTopicOperationContractTest.php',
+        'source_file' => 'packages/forum/tests/Contract/CreateTopicOperationContractTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Contracts\\DatabaseEffects',
         'kind' => 'import',
@@ -528,7 +528,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Contract/CreateTopicOperationContractTest.php',
+        'source_file' => 'packages/forum/tests/Contract/CreateTopicOperationContractTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Providers\\TestActorProvider',
         'kind' => 'import',
@@ -537,7 +537,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Contract/CreateTopicOperationContractTest.php',
+        'source_file' => 'packages/forum/tests/Contract/CreateTopicOperationContractTest.php',
         'source_class' => '{anonymous}',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Actors\\TestActor',
         'kind' => 'import',
@@ -547,7 +547,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Contract/CreateTopicOperationContractTest.php',
+        'source_file' => 'packages/forum/tests/Contract/CreateTopicOperationContractTest.php',
         'source_class' => '{anonymous}',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Providers\\TestActorProvider',
         'kind' => 'import',
@@ -556,7 +556,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Contract/CreateTopicOperationContractTest.php',
+        'source_file' => 'packages/forum/tests/Contract/CreateTopicOperationContractTest.php',
         'source_class' => 'Chatom\\Forum\\Tests\\Contract\\CreateTopicOperationContractTest',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Contracts\\DatabaseEffects',
         'kind' => 'import',
@@ -565,7 +565,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumAcceptAnswerTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumAcceptAnswerTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Concerns\\ProvidesTestActorType',
         'kind' => 'import',
@@ -574,7 +574,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumAcceptAnswerTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumAcceptAnswerTest.php',
         'source_class' => '{anonymous}',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Concerns\\ProvidesTestActorType',
         'kind' => 'import',
@@ -583,7 +583,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumCanAcceptCapabilityTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumCanAcceptCapabilityTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Concerns\\ProvidesTestActorType',
         'kind' => 'import',
@@ -592,7 +592,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumCanAcceptCapabilityTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumCanAcceptCapabilityTest.php',
         'source_class' => '{anonymous}',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Concerns\\ProvidesTestActorType',
         'kind' => 'import',
@@ -601,7 +601,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumModerationTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumModerationTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Concerns\\ProvidesTestActorType',
         'kind' => 'import',
@@ -610,7 +610,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumModerationTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumModerationTest.php',
         'source_class' => '{anonymous}',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Concerns\\ProvidesTestActorType',
         'kind' => 'import',
@@ -619,7 +619,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumNamedPostgresTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumNamedPostgresTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Spaces\\Internal\\SpaceRegistry',
         'kind' => 'import',
@@ -629,7 +629,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumOperationsTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumOperationsTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Configuration\\Internal\\Services\\RuntimeDefinitions',
         'kind' => 'import',
@@ -639,7 +639,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumOperationsTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumOperationsTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Spaces\\Internal\\SpaceRegistry',
         'kind' => 'import',
@@ -649,7 +649,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumOperationsTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumOperationsTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Actors\\TestActor',
         'kind' => 'import',
@@ -659,7 +659,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumPluginTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumPluginTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Configuration\\Internal\\Services\\DefinitionsLoader',
         'kind' => 'import',
@@ -669,7 +669,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumPluginTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumPluginTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Configuration\\Internal\\Services\\RuntimeDefinitions',
         'kind' => 'import',
@@ -679,7 +679,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumPluginTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumPluginTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Spaces\\Internal\\SpaceRegistry',
         'kind' => 'import',
@@ -689,7 +689,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumProviderBootTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumProviderBootTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Configuration\\Internal\\Services\\RuntimeDefinitions',
         'kind' => 'import',
@@ -699,7 +699,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumPublishGateTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumPublishGateTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Concerns\\ProvidesTestActorType',
         'kind' => 'import',
@@ -708,7 +708,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumPublishGateTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumPublishGateTest.php',
         'source_class' => '{anonymous}',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Concerns\\ProvidesTestActorType',
         'kind' => 'import',
@@ -717,7 +717,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumRankingTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumRankingTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Concerns\\ProvidesTestActorType',
         'kind' => 'import',
@@ -726,7 +726,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumRankingTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumRankingTest.php',
         'source_class' => '{anonymous}',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Concerns\\ProvidesTestActorType',
         'kind' => 'import',
@@ -735,7 +735,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumReadStateTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumReadStateTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Concerns\\ProvidesTestActorType',
         'kind' => 'import',
@@ -744,7 +744,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumReadStateTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumReadStateTest.php',
         'source_class' => '{anonymous}',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Concerns\\ProvidesTestActorType',
         'kind' => 'import',
@@ -753,7 +753,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumReauthorizeRaceTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumReauthorizeRaceTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Spaces\\Internal\\SpaceRegistry',
         'kind' => 'import',
@@ -763,7 +763,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumReauthorizeRaceTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumReauthorizeRaceTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Actors\\TestActor',
         'kind' => 'import',
@@ -773,7 +773,25 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumSpaceFailFastTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumSearchTest.php',
+        'source_class' => '',
+        'target_fqcn' => 'Chatom\\Testkit\\Internal\\Concerns\\ProvidesTestActorType',
+        'kind' => 'import',
+        'owner' => 'forum',
+        'reason' => 'Существующий тест использует чужой Internal; требуется публичный хелпер или тест владельца типа',
+        'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
+    ],
+    [
+        'source_file' => 'packages/forum/tests/Feature/ForumSearchTest.php',
+        'source_class' => '{anonymous}',
+        'target_fqcn' => 'Chatom\\Testkit\\Internal\\Concerns\\ProvidesTestActorType',
+        'kind' => 'import',
+        'owner' => 'forum',
+        'reason' => 'Существующий тест использует чужой Internal; требуется публичный хелпер или тест владельца типа',
+        'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
+    ],
+    [
+        'source_file' => 'packages/forum/tests/Feature/ForumSpaceFailFastTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Configuration\\Internal\\Services\\RuntimeDefinitions',
         'kind' => 'import',
@@ -783,27 +801,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumSpaceModelsConfigTest.php',
-        'source_class' => '',
-        'target_fqcn' => 'Chatom\\Attachments\\Internal\\Models\\DefaultAttachment',
-        'kind' => 'import',
-        'occurrences' => 2,
-        'owner' => 'forum',
-        'reason' => 'Существующий интеграционный тест загрузки использует Internal attachments',
-        'removal' => 'P3.6 (переносится в root)',
-    ],
-    [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumSpaceModelsConfigTest.php',
-        'source_class' => '',
-        'target_fqcn' => 'Chatom\\Configuration\\Internal\\Services\\RuntimeDefinitions',
-        'kind' => 'import',
-        'occurrences' => 8,
-        'owner' => 'forum',
-        'reason' => 'Существующий тест использует чужой Internal; требуется публичный хелпер или тест владельца типа',
-        'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
-    ],
-    [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumSpaceRegistrationTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumSpaceRegistrationTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Configuration\\Internal\\Services\\RuntimeDefinitions',
         'kind' => 'import',
@@ -813,7 +811,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumSpaceRegistrationTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumSpaceRegistrationTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Spaces\\Internal\\SpaceRegistry',
         'kind' => 'import',
@@ -823,7 +821,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumSpaceRenameTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumSpaceRenameTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Spaces\\Internal\\SpaceRegistry',
         'kind' => 'import',
@@ -833,7 +831,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumTaxonomyTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumTaxonomyTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Concerns\\ProvidesTestActorType',
         'kind' => 'import',
@@ -842,7 +840,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumTaxonomyTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumTaxonomyTest.php',
         'source_class' => '{anonymous}',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Concerns\\ProvidesTestActorType',
         'kind' => 'import',
@@ -851,7 +849,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumTopicCrudTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumTopicCrudTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Spaces\\Internal\\SpaceRegistry',
         'kind' => 'import',
@@ -861,7 +859,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumTopicCrudTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumTopicCrudTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Concerns\\ProvidesTestActorType',
         'kind' => 'import',
@@ -870,7 +868,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumTopicCrudTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumTopicCrudTest.php',
         'source_class' => '{anonymous}',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Concerns\\ProvidesTestActorType',
         'kind' => 'import',
@@ -879,7 +877,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumVoteTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumVoteTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Concerns\\ProvidesTestActorType',
         'kind' => 'import',
@@ -888,7 +886,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/ForumVoteTest.php',
+        'source_file' => 'packages/forum/tests/Feature/ForumVoteTest.php',
         'source_class' => '{anonymous}',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Concerns\\ProvidesTestActorType',
         'kind' => 'import',
@@ -897,7 +895,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/RescoreVoteRaceTest.php',
+        'source_file' => 'packages/forum/tests/Feature/RescoreVoteRaceTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Spaces\\Internal\\SpaceRegistry',
         'kind' => 'import',
@@ -907,7 +905,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/RescoreVoteRaceTest.php',
+        'source_file' => 'packages/forum/tests/Feature/RescoreVoteRaceTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Actors\\TestActor',
         'kind' => 'import',
@@ -917,7 +915,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/SupportConfigTest.php',
+        'source_file' => 'packages/forum/tests/Feature/SupportConfigTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Configuration\\Internal\\Settings\\MessageLimits',
         'kind' => 'import',
@@ -927,7 +925,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/SupportConfigTest.php',
+        'source_file' => 'packages/forum/tests/Feature/SupportConfigTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Configuration\\Internal\\Settings\\PresenceSettings',
         'kind' => 'import',
@@ -937,7 +935,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/SupportConfigTest.php',
+        'source_file' => 'packages/forum/tests/Feature/SupportConfigTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Configuration\\Internal\\Settings\\SpaceProviders',
         'kind' => 'import',
@@ -947,7 +945,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/SupportConfigTest.php',
+        'source_file' => 'packages/forum/tests/Feature/SupportConfigTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Spaces\\Internal\\DefaultSpaceProvider',
         'kind' => 'import',
@@ -957,7 +955,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/TopicReplayLockOrderTest.php',
+        'source_file' => 'packages/forum/tests/Feature/TopicReplayLockOrderTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Spaces\\Internal\\SpaceRegistry',
         'kind' => 'import',
@@ -967,7 +965,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Feature/TopicReplayLockOrderTest.php',
+        'source_file' => 'packages/forum/tests/Feature/TopicReplayLockOrderTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Actors\\TestActor',
         'kind' => 'import',
@@ -977,7 +975,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Support/RenamesForumSpace.php',
+        'source_file' => 'packages/forum/tests/Support/RenamesForumSpace.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Configuration\\Internal\\Services\\RuntimeDefinitions',
         'kind' => 'import',
@@ -986,7 +984,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Support/RenamesForumSpace.php',
+        'source_file' => 'packages/forum/tests/Support/RenamesForumSpace.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Spaces\\Internal\\SpaceRegistry',
         'kind' => 'import',
@@ -995,7 +993,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Support/RenamesForumSpace.php',
+        'source_file' => 'packages/forum/tests/Support/RenamesForumSpace.php',
         'source_class' => 'Chatom\\Forum\\Tests\\Support\\RenamesForumSpace',
         'target_fqcn' => 'Chatom\\Configuration\\Internal\\Services\\RuntimeDefinitions',
         'kind' => 'import',
@@ -1004,7 +1002,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/Support/RenamesForumSpace.php',
+        'source_file' => 'packages/forum/tests/Support/RenamesForumSpace.php',
         'source_class' => 'Chatom\\Forum\\Tests\\Support\\RenamesForumSpace',
         'target_fqcn' => 'Chatom\\Spaces\\Internal\\SpaceRegistry',
         'kind' => 'import',
@@ -1014,7 +1012,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/TestCase.php',
+        'source_file' => 'packages/forum/tests/TestCase.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Schema\\Internal\\Console\\MigrationJournal',
         'kind' => 'import',
@@ -1023,7 +1021,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/TestCase.php',
+        'source_file' => 'packages/forum/tests/TestCase.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Schema\\Internal\\Data\\CompiledSchema',
         'kind' => 'import',
@@ -1032,7 +1030,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/TestCase.php',
+        'source_file' => 'packages/forum/tests/TestCase.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Schema\\Internal\\Data\\SchemaPaths',
         'kind' => 'import',
@@ -1041,7 +1039,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/TestCase.php',
+        'source_file' => 'packages/forum/tests/TestCase.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Schema\\Internal\\Services\\SchemaMigrationFiles',
         'kind' => 'import',
@@ -1050,7 +1048,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/TestCase.php',
+        'source_file' => 'packages/forum/tests/TestCase.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Providers\\TestActorProvider',
         'kind' => 'import',
@@ -1059,7 +1057,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/TestCase.php',
+        'source_file' => 'packages/forum/tests/TestCase.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Services\\TestDatabaseGuard',
         'kind' => 'import',
@@ -1068,7 +1066,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/TestCase.php',
+        'source_file' => 'packages/forum/tests/TestCase.php',
         'source_class' => 'Chatom\\Forum\\Tests\\TestCase',
         'target_fqcn' => 'Chatom\\Schema\\Internal\\Console\\MigrationJournal',
         'kind' => 'import',
@@ -1077,7 +1075,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/TestCase.php',
+        'source_file' => 'packages/forum/tests/TestCase.php',
         'source_class' => 'Chatom\\Forum\\Tests\\TestCase',
         'target_fqcn' => 'Chatom\\Schema\\Internal\\Data\\CompiledSchema',
         'kind' => 'import',
@@ -1086,7 +1084,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/TestCase.php',
+        'source_file' => 'packages/forum/tests/TestCase.php',
         'source_class' => 'Chatom\\Forum\\Tests\\TestCase',
         'target_fqcn' => 'Chatom\\Schema\\Internal\\Data\\SchemaPaths',
         'kind' => 'import',
@@ -1095,7 +1093,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/TestCase.php',
+        'source_file' => 'packages/forum/tests/TestCase.php',
         'source_class' => 'Chatom\\Forum\\Tests\\TestCase',
         'target_fqcn' => 'Chatom\\Schema\\Internal\\Services\\SchemaMigrationFiles',
         'kind' => 'import',
@@ -1104,7 +1102,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/TestCase.php',
+        'source_file' => 'packages/forum/tests/TestCase.php',
         'source_class' => 'Chatom\\Forum\\Tests\\TestCase',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Providers\\TestActorProvider',
         'kind' => 'import',
@@ -1113,7 +1111,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/forum/tests/TestCase.php',
+        'source_file' => 'packages/forum/tests/TestCase.php',
         'source_class' => 'Chatom\\Forum\\Tests\\TestCase',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Services\\TestDatabaseGuard',
         'kind' => 'import',
