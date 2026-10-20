@@ -52,7 +52,7 @@ abstract class TestCase extends PackageTestCase
 
         foreach (['app', 'bootstrap', 'config', 'database', 'lang', 'migrations', 'public', 'resources', 'routes'] as $directory) {
             if (is_dir($source.'/'.$directory)) {
-                $files->copyDirectory($source.'/'.$directory, $base.'/'.$directory);
+                self::copySkeletonDirectory($files, $source.'/'.$directory, $base.'/'.$directory);
             }
         }
 
@@ -60,7 +60,7 @@ abstract class TestCase extends PackageTestCase
             $files->ensureDirectoryExists($base.'/'.$directory);
         }
 
-        foreach ([...$files->glob($base.'/config/chatom.php'), ...$files->glob($base.'/bootstrap/cache/*.php')] as $stale) {
+        foreach ($files->glob($base.'/config/chatom.php') as $stale) {
             $files->delete($stale);
         }
 
@@ -68,5 +68,26 @@ abstract class TestCase extends PackageTestCase
         register_shutdown_function(static fn () => (new Filesystem)->deleteDirectory($base));
 
         return self::$skeleton = $base;
+    }
+
+    /**
+     * Same as Filesystem::copyDirectory(), without bootstrap/cache: whichever worker boots first rewrites the shared skeleton's
+     * manifests there, so a file listed by one worker can be replaced before it is copied, and the copy starts with an empty cache.
+     */
+    private static function copySkeletonDirectory(Filesystem $files, string $from, string $to): void
+    {
+        $files->ensureDirectoryExists($to);
+
+        foreach ($files->files($from, true) as $file) {
+            $files->copy($file->getPathname(), $to.'/'.$file->getFilename());
+        }
+
+        foreach ($files->directories($from) as $directory) {
+            if (basename($from) === 'bootstrap' && basename($directory) === 'cache') {
+                continue;
+            }
+
+            self::copySkeletonDirectory($files, $directory, $to.'/'.basename($directory));
+        }
     }
 }
