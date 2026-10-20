@@ -1,7 +1,7 @@
 ---
 title: Attachments
 ---
-<!-- Generated from packages/core/modules/attachments/docs/index.md by scripts/docs/sync-package-docs.php. Edit the source. -->
+<!-- Generated from packages/attachments/docs/index.md by scripts/docs/sync-package-docs.php. Edit the source. -->
 
 # Attachments
 

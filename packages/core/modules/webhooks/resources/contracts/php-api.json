@@ -209,7 +209,6 @@
     "platform": {
         "composer": "axiomasoft/chatom",
         "providers": [
-            "Chatom\\Attachments\\AttachmentsServiceProvider",
             "Chatom\\ChatomServiceProvider",
             "Chatom\\Forum\\ForumServiceProvider",
             "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",

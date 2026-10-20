@@ -6,7 +6,7 @@ declare(strict_types=1);
 // Remove an entry when its stated migration is complete.
 return [
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/AttachmentResolvedSpacePathTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/AttachmentResolvedSpacePathTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Spaces\\Internal\\DefaultSpaceProvider',
         'kind' => 'import',
@@ -16,7 +16,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/AttachmentResolvedSpacePathTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/AttachmentResolvedSpacePathTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Spaces\\Internal\\SpaceRegistry',
         'kind' => 'import',
@@ -26,7 +26,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/AttachmentResolvedSpacePathTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/AttachmentResolvedSpacePathTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Storage\\Internal\\MediaProbes',
         'kind' => 'import',
@@ -36,7 +36,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/AttachmentsPluginTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/AttachmentsPluginTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Configuration\\Internal\\Services\\RuntimeDefinitions',
         'kind' => 'import',
@@ -46,7 +46,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/AttachmentUploadTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/AttachmentUploadTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Capabilities\\Internal\\CapabilityRegistry',
         'kind' => 'import',
@@ -56,7 +56,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/AttachmentUploadTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/AttachmentUploadTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Capabilities\\Internal\\Services\\CapabilityCompiler',
         'kind' => 'import',
@@ -66,7 +66,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/AttachmentUploadTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/AttachmentUploadTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Documents\\Internal\\NodeRegistry',
         'kind' => 'import',
@@ -76,7 +76,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/AttachmentUploadTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/AttachmentUploadTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Spaces\\Internal\\DefaultSpaceProvider',
         'kind' => 'import',
@@ -86,7 +86,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/AttachmentUploadTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/AttachmentUploadTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Spaces\\Internal\\SpaceRegistry',
         'kind' => 'import',
@@ -96,7 +96,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/AttachmentUploadTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/AttachmentUploadTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Storage\\Internal\\MediaProbes',
         'kind' => 'import',
@@ -106,7 +106,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/AttachmentUploadTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/AttachmentUploadTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Concerns\\ProvidesTestActorType',
         'kind' => 'import',
@@ -115,7 +115,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/AttachmentUploadTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/AttachmentUploadTest.php',
         'source_class' => '{anonymous}',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Concerns\\ProvidesTestActorType',
         'kind' => 'import',
@@ -124,7 +124,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/Evidence/SpaceTransactionConnectionTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/Evidence/SpaceTransactionConnectionTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Messages\\Internal\\Data\\SendMessageInput',
         'kind' => 'import',
@@ -134,7 +134,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/Evidence/SpaceTransactionConnectionTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/Evidence/SpaceTransactionConnectionTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Messages\\Internal\\Services\\MessageService',
         'kind' => 'import',
@@ -144,7 +144,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/Evidence/SpaceTransactionConnectionTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/Evidence/SpaceTransactionConnectionTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Operations\\Internal\\Contracts\\OperationTransactions',
         'kind' => 'import',
@@ -154,7 +154,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/Evidence/SpaceTransactionConnectionTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/Evidence/SpaceTransactionConnectionTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Spaces\\Internal\\SpaceRegistry',
         'kind' => 'import',
@@ -164,7 +164,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/Evidence/SpaceTransactionConnectionTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/Evidence/SpaceTransactionConnectionTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Plugins\\FixturePlugins',
         'kind' => 'import',
@@ -174,7 +174,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/Evidence/SpaceTransactionConnectionTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/Evidence/SpaceTransactionConnectionTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Services\\IsolatedSpaceDatabase',
         'kind' => 'import',
@@ -184,7 +184,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/SpaceSettingsPipelineTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/SpaceSettingsPipelineTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Messages\\Internal\\Data\\SendMessageInput',
         'kind' => 'import',
@@ -194,7 +194,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/SpaceSettingsPipelineTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/SpaceSettingsPipelineTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Messages\\Internal\\Services\\MessageService',
         'kind' => 'import',
@@ -204,7 +204,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/SpaceSettingsPipelineTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/SpaceSettingsPipelineTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Spaces\\Internal\\DefaultSpaceProvider',
         'kind' => 'import',
@@ -214,7 +214,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/SpaceSettingsPipelineTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/SpaceSettingsPipelineTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Spaces\\Internal\\SpaceRegistry',
         'kind' => 'import',
@@ -224,7 +224,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/SpaceWorkerRehydrationTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/SpaceWorkerRehydrationTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Actors\\Internal\\Http\\Middleware\\ResolveChatomUser',
         'kind' => 'import',
@@ -234,7 +234,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/SpaceWorkerRehydrationTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/SpaceWorkerRehydrationTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Authorization\\Internal\\Jobs\\ReauthorizeScopedWork',
         'kind' => 'import',
@@ -244,7 +244,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/SpaceWorkerRehydrationTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/SpaceWorkerRehydrationTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Authorization\\Internal\\Policies\\SpacePolicyResolver',
         'kind' => 'import',
@@ -254,7 +254,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/SpaceWorkerRehydrationTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/SpaceWorkerRehydrationTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Channels\\Internal\\Contracts\\ChannelRepository',
         'kind' => 'import',
@@ -264,7 +264,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/SpaceWorkerRehydrationTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/SpaceWorkerRehydrationTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Spaces\\Internal\\Data\\RestoredScope',
         'kind' => 'import',
@@ -274,7 +274,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/SpaceWorkerRehydrationTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/SpaceWorkerRehydrationTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Spaces\\Internal\\Data\\ScopeIdentity',
         'kind' => 'import',
@@ -284,7 +284,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/SpaceWorkerRehydrationTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/SpaceWorkerRehydrationTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Spaces\\Internal\\ScopeResolver',
         'kind' => 'import',
@@ -294,7 +294,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/SpaceWorkerRehydrationTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/SpaceWorkerRehydrationTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Spaces\\Internal\\Services\\ScopeRehydrator',
         'kind' => 'import',
@@ -304,7 +304,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/SpaceWorkerRehydrationTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/SpaceWorkerRehydrationTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Spaces\\Internal\\SpaceRegistry',
         'kind' => 'import',
@@ -314,7 +314,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/SpaceWorkerRehydrationTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/SpaceWorkerRehydrationTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Concerns\\ProvidesTestActorType',
         'kind' => 'import',
@@ -323,7 +323,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/SpaceWorkerRehydrationTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/SpaceWorkerRehydrationTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Services\\IsolatedSpaceDatabase',
         'kind' => 'import',
@@ -333,7 +333,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Feature/SpaceWorkerRehydrationTest.php',
+        'source_file' => 'packages/attachments/tests/Feature/SpaceWorkerRehydrationTest.php',
         'source_class' => '{anonymous}',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Concerns\\ProvidesTestActorType',
         'kind' => 'import',
@@ -342,7 +342,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Pest.php',
+        'source_file' => 'packages/attachments/tests/Pest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Documents\\Internal\\NodeRegistry',
         'kind' => 'import',
@@ -352,7 +352,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/TestCase.php',
+        'source_file' => 'packages/attachments/tests/TestCase.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Providers\\TestActorProvider',
         'kind' => 'import',
@@ -361,7 +361,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/TestCase.php',
+        'source_file' => 'packages/attachments/tests/TestCase.php',
         'source_class' => 'Chatom\\Attachments\\Tests\\TestCase',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Providers\\TestActorProvider',
         'kind' => 'import',
@@ -370,7 +370,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Unit/DataTest.php',
+        'source_file' => 'packages/attachments/tests/Unit/DataTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Channels\\Internal\\Data\\CreateChannelInput',
         'kind' => 'import',
@@ -380,7 +380,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Unit/DataTest.php',
+        'source_file' => 'packages/attachments/tests/Unit/DataTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Channels\\Internal\\Data\\QueryChannelsInput',
         'kind' => 'import',
@@ -390,7 +390,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Unit/DataTest.php',
+        'source_file' => 'packages/attachments/tests/Unit/DataTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Messages\\Internal\\Data\\EditMessageInput',
         'kind' => 'import',
@@ -400,7 +400,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Unit/DataTest.php',
+        'source_file' => 'packages/attachments/tests/Unit/DataTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Messages\\Internal\\Data\\SendMessageInput',
         'kind' => 'import',
@@ -410,7 +410,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Unit/DocumentValidatorRegistryTest.php',
+        'source_file' => 'packages/attachments/tests/Unit/DocumentValidatorRegistryTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Configuration\\Internal\\Settings\\MessageLimits',
         'kind' => 'import',
@@ -420,7 +420,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Unit/DocumentValidatorRegistryTest.php',
+        'source_file' => 'packages/attachments/tests/Unit/DocumentValidatorRegistryTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Documents\\Internal\\NodeRegistry',
         'kind' => 'import',
@@ -430,7 +430,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Unit/DocumentValidatorRegistryTest.php',
+        'source_file' => 'packages/attachments/tests/Unit/DocumentValidatorRegistryTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Documents\\Internal\\Services\\DocumentValidator',
         'kind' => 'import',
@@ -440,7 +440,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Unit/ExceptionsTest.php',
+        'source_file' => 'packages/attachments/tests/Unit/ExceptionsTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Messages\\Internal\\Enums\\MessageTransitionCode',
         'kind' => 'import',
@@ -450,7 +450,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Unit/NodeRegistryTest.php',
+        'source_file' => 'packages/attachments/tests/Unit/NodeRegistryTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Documents\\Internal\\LinkCardCodec',
         'kind' => 'import',
@@ -460,7 +460,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Unit/NodeRegistryTest.php',
+        'source_file' => 'packages/attachments/tests/Unit/NodeRegistryTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Documents\\Internal\\NodeRegistry',
         'kind' => 'import',
@@ -470,7 +470,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Unit/NullDriversTest.php',
+        'source_file' => 'packages/attachments/tests/Unit/NullDriversTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Messages\\Internal\\Drivers\\NullSearchDriver',
         'kind' => 'import',
@@ -480,7 +480,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Unit/NullDriversTest.php',
+        'source_file' => 'packages/attachments/tests/Unit/NullDriversTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Notifications\\Internal\\Drivers\\NullPushDriver',
         'kind' => 'import',
@@ -490,7 +490,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Unit/NullDriversTest.php',
+        'source_file' => 'packages/attachments/tests/Unit/NullDriversTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Realtime\\Internal\\Drivers\\NullBroadcastDriver',
         'kind' => 'import',
@@ -500,7 +500,7 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/modules/attachments/tests/Unit/NullDriversTest.php',
+        'source_file' => 'packages/attachments/tests/Unit/NullDriversTest.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Storage\\Internal\\Drivers\\NullStorageDriver',
         'kind' => 'import',

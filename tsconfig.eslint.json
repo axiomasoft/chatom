@@ -16,7 +16,7 @@
         "./packages/core/js/react/index.ts"
       ],
       "@axiomasoft/chatom/attachments": [
-        "./packages/core/modules/attachments/js/headless/index.ts"
+        "./packages/attachments/js/headless/index.ts"
       ],
       "@axiomasoft/chatom/poll/vue": [
         "./packages/poll/js/vue/index.ts"

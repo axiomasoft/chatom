@@ -8,6 +8,8 @@ package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versi
 
 ## [Unreleased]
 
+- **attachments:** Extracted into `axiomasoft/chatom-attachments`; install it with Composer for attachment upload and storage. Namespaces, routes, commands, configuration and stored locators are unchanged.
+
 ### Added
 
 - **core:** `MessagePipeData::parentId()` exposes the parent id of a send command to pipeline stages before Persist (`null` for a top-level message).

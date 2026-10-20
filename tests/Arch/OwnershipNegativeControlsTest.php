@@ -234,16 +234,25 @@ test('every declared unit and its tests belong to a test zone and a suite', func
             $package = dirname($manifest);
 
             if (basename($unit) !== 'testkit') {
-                $xml = simplexml_load_file($package.'/phpunit.xml');
-                $covered = false;
-                foreach ($xml === false ? [] : ($xml->xpath('/phpunit/testsuites/testsuite/directory') ?: []) as $directory) {
-                    $testRoot = rtrim($package.'/'.trim((string) $directory), '/');
+                $configurations = [$package.'/phpunit.xml'];
 
-                    if ($testRoot === ownershipRoot().'/'.$unit.'/tests' || str_starts_with($testRoot, ownershipRoot().'/'.$unit.'/tests/')) {
-                        $covered = true;
+                if ($package !== ownershipRoot().'/'.$unit) {
+                    // Bundled units can use the root composition suite for optional package dependencies.
+                    $configurations[] = ownershipRoot().'/phpunit.xml';
+                }
+
+                $covered = false;
+                foreach ($configurations as $configuration) {
+                    $xml = simplexml_load_file($configuration);
+                    foreach ($xml === false ? [] : ($xml->xpath('/phpunit/testsuites/testsuite/directory') ?: []) as $directory) {
+                        $testRoot = rtrim(dirname($configuration).'/'.trim((string) $directory), '/');
+
+                        if ($testRoot === ownershipRoot().'/'.$unit.'/tests' || str_starts_with($testRoot, ownershipRoot().'/'.$unit.'/tests/')) {
+                            $covered = true;
+                        }
                     }
                 }
-                expect($covered)->toBeTrue($unit.'/tests belongs to no package suite');
+                expect($covered)->toBeTrue($unit.'/tests belongs to no allowed test suite');
             }
         }
     }

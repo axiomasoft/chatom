@@ -66,7 +66,7 @@ require $autoload;
 
 /** Module owner => [plugin id, route-name prefix, command prefix, config root, migrations directory]. */
 const SMOKE_MODULES = [
-    'attachments' => ['chatom.attachments', 'chatom.channels.attachments', 'chatom:attachments:', 'chatom-attachments', 'modules/attachments/database/migrations'],
+    'attachments' => ['chatom.attachments', 'chatom.channels.attachments', 'chatom:attachments:', 'chatom-attachments', 'chatom-attachments/database/migrations'],
     'voice-message' => ['chatom.voice-message', null, null, 'chatom-voice-message', null],
     'poll' => ['chatom.poll', null, null, null, 'chatom-poll/database/migrations'],
     'webhooks' => ['chatom.webhooks', null, 'chatom:webhooks:', 'chatom-webhooks', 'modules/webhooks/database/migrations'],

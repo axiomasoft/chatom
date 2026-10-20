@@ -309,7 +309,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\AttachmentsPlugin",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/AttachmentsPlugin.php",
+            "target_path": "packages/attachments/src/AttachmentsPlugin.php",
             "target_marker": "SpiC",
             "action": "relocate",
             "phase": "P3"
@@ -319,7 +319,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\AttachmentsServiceProvider",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/AttachmentsServiceProvider.php",
+            "target_path": "packages/attachments/src/AttachmentsServiceProvider.php",
             "target_marker": "SpiC",
             "action": "change",
             "phase": "P2"
@@ -339,7 +339,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Contracts\\Internal\\AttachmentStoreRepository",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Contracts/Internal/AttachmentStoreRepository.php",
+            "target_path": "packages/attachments/src/Contracts/Internal/AttachmentStoreRepository.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -349,7 +349,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Contracts\\Internal\\FinalizesValidatedAttachments",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Contracts/Internal/FinalizesValidatedAttachments.php",
+            "target_path": "packages/attachments/src/Contracts/Internal/FinalizesValidatedAttachments.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -359,7 +359,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Data\\AttachmentData",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Data/AttachmentData.php",
+            "target_path": "packages/attachments/src/Data/AttachmentData.php",
             "target_marker": "SpiC",
             "action": "change",
             "phase": "P2"
@@ -369,7 +369,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Data\\ImageData",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Data/ImageData.php",
+            "target_path": "packages/attachments/src/Data/ImageData.php",
             "target_marker": "SpiC",
             "action": "relocate",
             "phase": "P3"
@@ -389,7 +389,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Enums\\AttachmentsErrorCode",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Enums/AttachmentsErrorCode.php",
+            "target_path": "packages/attachments/src/Enums/AttachmentsErrorCode.php",
             "target_marker": "Api",
             "action": "relocate",
             "phase": "P3"
@@ -399,7 +399,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Enums\\MediaState",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Enums/MediaState.php",
+            "target_path": "packages/attachments/src/Enums/MediaState.php",
             "target_marker": "SpiC",
             "action": "relocate",
             "phase": "P3"
@@ -409,7 +409,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Exceptions\\AttachmentTooLargeException",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Exceptions/AttachmentTooLargeException.php",
+            "target_path": "packages/attachments/src/Exceptions/AttachmentTooLargeException.php",
             "target_marker": "Api",
             "action": "relocate",
             "phase": "P3"
@@ -419,7 +419,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Exceptions\\AttachmentsDisabledException",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Exceptions/AttachmentsDisabledException.php",
+            "target_path": "packages/attachments/src/Exceptions/AttachmentsDisabledException.php",
             "target_marker": "Api",
             "action": "relocate",
             "phase": "P3"
@@ -429,7 +429,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Internal\\Console\\SweepAttachmentsCommand",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Internal/Console/SweepAttachmentsCommand.php",
+            "target_path": "packages/attachments/src/Internal/Console/SweepAttachmentsCommand.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -439,7 +439,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Internal\\Drivers\\FlysystemDriverFactory",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Internal/Drivers/FlysystemDriverFactory.php",
+            "target_path": "packages/attachments/src/Internal/Drivers/FlysystemDriverFactory.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -449,7 +449,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Internal\\Drivers\\FlysystemStorageDriver",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Internal/Drivers/FlysystemStorageDriver.php",
+            "target_path": "packages/attachments/src/Internal/Drivers/FlysystemStorageDriver.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -459,7 +459,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Internal\\Http\\Controllers\\AttachmentController",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Internal/Http/Controllers/AttachmentController.php",
+            "target_path": "packages/attachments/src/Internal/Http/Controllers/AttachmentController.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -469,7 +469,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Internal\\Http\\Requests\\UploadAttachmentRequest",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Internal/Http/Requests/UploadAttachmentRequest.php",
+            "target_path": "packages/attachments/src/Internal/Http/Requests/UploadAttachmentRequest.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -479,7 +479,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Internal\\Http\\Resources\\AttachmentResource",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Internal/Http/Resources/AttachmentResource.php",
+            "target_path": "packages/attachments/src/Internal/Http/Resources/AttachmentResource.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -489,7 +489,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Internal\\ImageCodec",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Internal/ImageCodec.php",
+            "target_path": "packages/attachments/src/Internal/ImageCodec.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -499,7 +499,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Internal\\ImageNode",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Internal/ImageNode.php",
+            "target_path": "packages/attachments/src/Internal/ImageNode.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -509,7 +509,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Internal\\Models\\DefaultAttachment",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Internal/Models/DefaultAttachment.php",
+            "target_path": "packages/attachments/src/Internal/Models/DefaultAttachment.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -519,7 +519,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Internal\\Persistence\\EloquentAttachmentStoreRepository",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Internal/Persistence/EloquentAttachmentStoreRepository.php",
+            "target_path": "packages/attachments/src/Internal/Persistence/EloquentAttachmentStoreRepository.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -529,7 +529,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Internal\\Pipeline\\PersistAttachments",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Internal/Pipeline/PersistAttachments.php",
+            "target_path": "packages/attachments/src/Internal/Pipeline/PersistAttachments.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -539,7 +539,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Internal\\Pipeline\\ValidateAttachments",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Internal/Pipeline/ValidateAttachments.php",
+            "target_path": "packages/attachments/src/Internal/Pipeline/ValidateAttachments.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -549,7 +549,7 @@
             "owner": null,
             "target": "Chatom\\Attachments\\Internal\\Plugin\\AttachmentFileSource",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Internal/Plugin/AttachmentFileSource.php",
+            "target_path": "packages/attachments/src/Internal/Plugin/AttachmentFileSource.php",
             "target_marker": "internal",
             "action": "new",
             "phase": "P2"
@@ -559,7 +559,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Internal\\Plugin\\AttachmentMessageContribution",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Internal/Plugin/AttachmentMessageContribution.php",
+            "target_path": "packages/attachments/src/Internal/Plugin/AttachmentMessageContribution.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -569,7 +569,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Internal\\Plugin\\AttachmentPurgeMember",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Internal/Plugin/AttachmentPurgeMember.php",
+            "target_path": "packages/attachments/src/Internal/Plugin/AttachmentPurgeMember.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -579,7 +579,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Internal\\Plugin\\AttachmentsCapabilityEvaluator",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Internal/Plugin/AttachmentsCapabilityEvaluator.php",
+            "target_path": "packages/attachments/src/Internal/Plugin/AttachmentsCapabilityEvaluator.php",
             "target_marker": "internal",
             "action": "change",
             "phase": "P2"
@@ -589,7 +589,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Internal\\Schema\\AttachmentsSchemaComponent",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Internal/Schema/AttachmentsSchemaComponent.php",
+            "target_path": "packages/attachments/src/Internal/Schema/AttachmentsSchemaComponent.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -599,7 +599,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Internal\\Schema\\Steps\\V1\\CreateAttachments",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Internal/Schema/Steps/V1/CreateAttachments.php",
+            "target_path": "packages/attachments/src/Internal/Schema/Steps/V1/CreateAttachments.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -609,7 +609,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Internal\\Sections\\AttachmentsSection",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Internal/Sections/AttachmentsSection.php",
+            "target_path": "packages/attachments/src/Internal/Sections/AttachmentsSection.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -619,7 +619,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Internal\\Services\\AttachmentService",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Internal/Services/AttachmentService.php",
+            "target_path": "packages/attachments/src/Internal/Services/AttachmentService.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -629,7 +629,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Internal\\Services\\AttachmentsSignedUrlCheck",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Internal/Services/AttachmentsSignedUrlCheck.php",
+            "target_path": "packages/attachments/src/Internal/Services/AttachmentsSignedUrlCheck.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -649,7 +649,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Internal\\Settings\\AttachmentSettings",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Internal/Settings/AttachmentSettings.php",
+            "target_path": "packages/attachments/src/Internal/Settings/AttachmentSettings.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -659,7 +659,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Internal\\Support\\StoredValue",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Internal/Support/StoredValue.php",
+            "target_path": "packages/attachments/src/Internal/Support/StoredValue.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -669,7 +669,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Internal\\Views\\AttachmentViewMapper",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Internal/Views/AttachmentViewMapper.php",
+            "target_path": "packages/attachments/src/Internal/Views/AttachmentViewMapper.php",
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
@@ -679,7 +679,7 @@
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Models\\Attachment",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Models/Attachment.php",
+            "target_path": "packages/attachments/src/Models/Attachment.php",
             "target_marker": "SpiI",
             "action": "relocate",
             "phase": "P3"
@@ -689,7 +689,7 @@
             "owner": "testkit",
             "target": "Chatom\\Attachments\\Testing\\StagedAttachment",
             "target_owner": "attachments",
-            "target_path": "packages/core/modules/attachments/src/Testing/StagedAttachment.php",
+            "target_path": "packages/attachments/src/Testing/StagedAttachment.php",
             "target_marker": "SpiC",
             "action": "move",
             "phase": "P2"

@@ -90,7 +90,7 @@
             "value": "attachment_purge_blocked",
             "case": "AttachmentPurgeBlocked",
             "sites": [
-                "packages/core/modules/attachments/src/Internal/Plugin/AttachmentPurgeMember.php",
+                "packages/attachments/src/Internal/Plugin/AttachmentPurgeMember.php",
                 "packages/core/modules/webhooks/src/Internal/Plugin/WebhookPurgeGuard.php"
             ]
         },
@@ -98,86 +98,86 @@
             "value": "attachment_store_not_secure",
             "case": "AttachmentStoreNotSecure",
             "sites": [
-                "packages/core/modules/attachments/src/Internal/Pipeline/PersistAttachments.php"
+                "packages/attachments/src/Internal/Pipeline/PersistAttachments.php"
             ]
         },
         {
             "value": "attachment_type_not_allowed",
             "case": "AttachmentTypeNotAllowed",
             "sites": [
-                "packages/core/modules/attachments/src/Internal/Pipeline/ValidateAttachments.php",
-                "packages/core/modules/attachments/src/Internal/Services/AttachmentService.php"
+                "packages/attachments/src/Internal/Pipeline/ValidateAttachments.php",
+                "packages/attachments/src/Internal/Services/AttachmentService.php"
             ]
         },
         {
             "value": "attachment_owner_required",
             "case": "AttachmentOwnerRequired",
             "sites": [
-                "packages/core/modules/attachments/src/Internal/Services/AttachmentService.php",
-                "packages/core/modules/attachments/src/Internal/Persistence/EloquentAttachmentStoreRepository.php"
+                "packages/attachments/src/Internal/Services/AttachmentService.php",
+                "packages/attachments/src/Internal/Persistence/EloquentAttachmentStoreRepository.php"
             ]
         },
         {
             "value": "attachment_storage_not_addressable",
             "case": "AttachmentStorageNotAddressable",
             "sites": [
-                "packages/core/modules/attachments/src/Internal/Services/AttachmentService.php"
+                "packages/attachments/src/Internal/Services/AttachmentService.php"
             ]
         },
         {
             "value": "attachment_upload_in_transaction",
             "case": "AttachmentUploadInTransaction",
             "sites": [
-                "packages/core/modules/attachments/src/Internal/Services/AttachmentService.php"
+                "packages/attachments/src/Internal/Services/AttachmentService.php"
             ]
         },
         {
             "value": "attachment_upload_expired",
             "case": "AttachmentUploadExpired",
             "sites": [
-                "packages/core/modules/attachments/src/Internal/Services/AttachmentService.php"
+                "packages/attachments/src/Internal/Services/AttachmentService.php"
             ]
         },
         {
             "value": "attachment_mime_spoofed",
             "case": "AttachmentMimeSpoofed",
             "sites": [
-                "packages/core/modules/attachments/src/Internal/Services/AttachmentService.php"
+                "packages/attachments/src/Internal/Services/AttachmentService.php"
             ]
         },
         {
             "value": "attachment_storage_key_invalid",
             "case": "AttachmentStorageKeyInvalid",
             "sites": [
-                "packages/core/modules/attachments/src/Internal/Services/AttachmentService.php"
+                "packages/attachments/src/Internal/Services/AttachmentService.php"
             ]
         },
         {
             "value": "attachment_locator_invalid",
             "case": "AttachmentLocatorInvalid",
             "sites": [
-                "packages/core/modules/attachments/src/Internal/Drivers/FlysystemStorageDriver.php"
+                "packages/attachments/src/Internal/Drivers/FlysystemStorageDriver.php"
             ]
         },
         {
             "value": "attachment_delete_failed",
             "case": "AttachmentDeleteFailed",
             "sites": [
-                "packages/core/modules/attachments/src/Internal/Plugin/AttachmentPurgeMember.php"
+                "packages/attachments/src/Internal/Plugin/AttachmentPurgeMember.php"
             ]
         },
         {
             "value": "attachment_not_validated",
             "case": "AttachmentNotValidated",
             "sites": [
-                "packages/core/modules/attachments/src/Internal/Persistence/EloquentAttachmentStoreRepository.php"
+                "packages/attachments/src/Internal/Persistence/EloquentAttachmentStoreRepository.php"
             ]
         },
         {
             "value": "media_probe_failed",
             "case": "MediaProbeFailed",
             "sites": [
-                "packages/core/modules/attachments/src/Internal/Services/AttachmentService.php"
+                "packages/attachments/src/Internal/Services/AttachmentService.php"
             ]
         }
     ],

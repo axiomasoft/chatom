@@ -140,7 +140,7 @@
         },
         {
             "rule": "G09",
-            "path": "packages/core/modules/attachments/docs/attachments.md",
+            "path": "packages/attachments/docs/attachments.md",
             "contains": "`MediaKind` is exactly `image`, `document`, `voice`, `video`. Note `audio/*` maps to **`voice`** (not \"audio\"), and there is no separate generic `file` case — non-media uploads become `document`.",
             "term": "voice"
         },
@@ -152,7 +152,7 @@
         },
         {
             "rule": "G09",
-            "path": "packages/core/modules/attachments/docs/attachments.md",
+            "path": "packages/attachments/docs/attachments.md",
             "contains": "| `audio/*` | `voice` |",
             "term": "voice"
         },
@@ -236,19 +236,19 @@
         },
         {
             "rule": "G09",
-            "path": "packages/core/modules/attachments/tests/Feature/AttachmentUploadTest.php",
+            "path": "packages/attachments/tests/Feature/AttachmentUploadTest.php",
             "contains": "it('keeps a failed voice probe off the public response', function (): void {",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/core/modules/attachments/tests/Unit/DataTest.php",
+            "path": "packages/attachments/tests/Unit/DataTest.php",
             "contains": "'type' => 'voice',",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/core/modules/attachments/tests/Unit/EnumsTest.php",
+            "path": "packages/attachments/tests/Unit/EnumsTest.php",
             "contains": "->and(MediaKind::Voice->value)->toBe('voice')",
             "term": "voice"
         },
@@ -260,19 +260,19 @@
         },
         {
             "rule": "G09",
-            "path": "packages/core/modules/attachments/js/vue/MessageAttachments.vue",
+            "path": "packages/attachments/js/vue/MessageAttachments.vue",
             "contains": "*  - everything else (`document`/`voice`/`video`) → a file chip with a type icon,",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/core/modules/attachments/js/vue/MessageAttachments.vue",
+            "path": "packages/attachments/js/vue/MessageAttachments.vue",
             "contains": "case \"voice\":",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/core/modules/attachments/js/vue/__tests__/MessageAttachments.test.ts",
+            "path": "packages/attachments/js/vue/__tests__/MessageAttachments.test.ts",
             "contains": "{ type: \"voice\", url: \"https://cdn/v/clip.ogg\", size_bytes: 10, name: null, meta: null },",
             "term": "voice"
         },
@@ -548,7 +548,7 @@
         },
         {
             "rule": "G09",
-            "path": "packages/core/modules/attachments/resources/contracts/php-api.json",
+            "path": "packages/attachments/resources/contracts/php-api.json",
             "contains": "\"voice\",",
             "term": "voice"
         },
@@ -614,7 +614,7 @@
         },
         {
             "rule": "G09",
-            "path": "packages/core/modules/attachments/resources/contracts/config-schema.json",
+            "path": "packages/attachments/resources/contracts/config-schema.json",
             "contains": "\"voice\",",
             "term": "voice"
         },
@@ -656,7 +656,7 @@
         },
         {
             "rule": "G09",
-            "path": "packages/core/modules/attachments/tests/Unit/EnumsTest.php",
+            "path": "packages/attachments/tests/Unit/EnumsTest.php",
             "contains": "->and(MediaKind::Voice->value)->toBe('voice')",
             "term": "voice"
         },

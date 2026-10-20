@@ -25,12 +25,16 @@
         <testsuite name="Golden">
             <directory>tests/Golden</directory>
         </testsuite>
+        <testsuite name="Modules">
+            <directory>packages/core/modules/voice-message/tests</directory>
+            <directory>packages/core/modules/forum/tests</directory>
+        </testsuite>
     </testsuites>
 
     <source>
         <include>
             <directory>packages/core/src</directory>
-            <directory>packages/core/modules/attachments/src</directory>
+            <directory>packages/attachments/src</directory>
             <directory>packages/core/modules/forum/src</directory>
             <directory>packages/poll/src</directory>
             <directory>packages/testkit/src</directory>

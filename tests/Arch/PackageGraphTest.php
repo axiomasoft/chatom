@@ -214,7 +214,7 @@ test('package graph ratchet keeps every identity field significant', function (s
 ]);
 
 test('package graph ratchet rejects an additional aliased import in an allowlisted file', function (): void {
-    $path = 'packages/core/modules/attachments/tests/TestCase.php';
+    $path = 'packages/attachments/tests/TestCase.php';
     $source = (string) file_get_contents(dirname(__DIR__, 2).'/'.$path);
     $source = str_replace(
         'abstract class TestCase',

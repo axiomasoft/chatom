@@ -4,6 +4,8 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ## [Unreleased]
 
+- Attachment upload and storage now ship as `axiomasoft/chatom-attachments`; core can be installed without the attachments package.
+
 ### Added
 
 - `MessagePipeData::parentId()` gives stages the id of the parent a send command carries (a key of the space, `null` for a top-level message) before the message is persisted, so a package can validate reply depth in a Validate stage.

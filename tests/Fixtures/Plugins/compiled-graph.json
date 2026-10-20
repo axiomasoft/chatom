@@ -16,7 +16,7 @@
         },
         "resourceRoots": {
             "@a": {
-                "chatom.attachments": "<root>/packages/core/modules/attachments/resources",
+                "chatom.attachments": "<root>/packages/attachments/resources",
                 "chatom.broadcasting": null,
                 "chatom.forum": "<root>/packages/core/modules/forum/resources",
                 "chatom.poll": "<root>/packages/poll/resources",
@@ -1742,7 +1742,7 @@
         },
         "routes": {
             "@a": [
-                "<root>/packages/core/modules/attachments/src/../routes/api.php",
+                "<root>/packages/attachments/src/../routes/api.php",
                 "<root>/packages/core/modules/forum/src/../routes/api.php"
             ]
         },

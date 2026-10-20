@@ -1,11 +1,11 @@
-# Attachments module (axiomasoft/chatom)
+# axiomasoft/chatom-attachments
 
 Attachment upload and storage for chatom, with Vue and React renderers for image nodes.
 
 ## Installation
 
 ```bash
-composer require axiomasoft/chatom
+composer require axiomasoft/chatom-attachments
 npm install @axiomasoft/chatom
 ```
 

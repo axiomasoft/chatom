@@ -49,7 +49,6 @@
     "autoload": {
         "psr-4": {
             "Chatom\\": "src/",
-            "Chatom\\Attachments\\": "modules/attachments/src/",
             "Chatom\\VoiceMessage\\": "modules/voice-message/src/",
             "Chatom\\Webhooks\\": "modules/webhooks/src/",
             "Chatom\\Forum\\": "modules/forum/src/"
@@ -59,15 +58,13 @@
         "ext-zend-opcache": "Caches compiled PHP definitions; supported without this extension.",
         "illuminate/redis": "presence/broadcasting redis drivers",
         "symfony/process": "Required by the voice-message module: the ffprobe media probe runs the ffprobe binary.",
-        "ext-fileinfo": "Required by the attachments and voice-message modules: MIME detection of an uploaded file.",
-        "ext-curl": "Required by the webhooks module: HTTP delivery of webhooks.",
-        "ext-ctype": "Required by the attachments module."
+        "ext-fileinfo": "Required by the voice-message module: MIME detection of an uploaded file.",
+        "ext-curl": "Required by the webhooks module: HTTP delivery of webhooks."
     },
     "extra": {
         "laravel": {
             "providers": [
                 "Chatom\\ChatomServiceProvider",
-                "Chatom\\Attachments\\AttachmentsServiceProvider",
                 "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
                 "Chatom\\Webhooks\\WebhooksServiceProvider",
                 "Chatom\\Forum\\ForumServiceProvider"
@@ -172,43 +169,6 @@
                 ]
             },
             "owners": {
-                "attachments": {
-                    "namespaces": [
-                        "Chatom\\Attachments\\"
-                    ],
-                    "paths": [
-                        "packages/core/modules/attachments/src",
-                        "packages/core/modules/attachments/resources",
-                        "packages/core/modules/attachments/config",
-                        "packages/core/modules/attachments/database",
-                        "packages/core/modules/attachments/routes",
-                        "packages/core/modules/attachments/docs",
-                        "packages/core/modules/attachments/js"
-                    ],
-                    "tables": [
-                        "chatom_attachments"
-                    ],
-                    "config": [
-                        "chatom-attachments"
-                    ],
-                    "publish-tags": [
-                        "chatom-attachments-config"
-                    ],
-                    "commands": [
-                        "chatom:attachments:*"
-                    ],
-                    "routes": [
-                        "chatom.channels.attachments"
-                    ],
-                    "event-types": [],
-                    "npm-exports": [],
-                    "plugin-ids": [
-                        "chatom.attachments"
-                    ],
-                    "schema-components": [
-                        "attachments"
-                    ]
-                },
                 "voice-message": {
                     "namespaces": [
                         "Chatom\\VoiceMessage\\"
@@ -332,13 +292,11 @@
         "psr-4": {
             "Chatom\\Core\\Tests\\": "tests/",
             "Chatom\\VoiceMessage\\Tests\\": "modules/voice-message/tests/",
-            "Chatom\\Attachments\\Tests\\": "modules/attachments/tests/",
             "Chatom\\Webhooks\\Tests\\": "modules/webhooks/tests/",
             "Chatom\\Forum\\Tests\\": "modules/forum/tests/"
         },
         "classmap": [
             "tests/Fixtures/",
-            "modules/attachments/tests/Fixtures/",
             "modules/webhooks/tests/Fixtures/",
             "modules/forum/tests/Fixtures/"
         ]

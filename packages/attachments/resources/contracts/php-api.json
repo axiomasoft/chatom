@@ -202,13 +202,9 @@
         }
     },
     "platform": {
-        "composer": "axiomasoft/chatom",
+        "composer": "axiomasoft/chatom-attachments",
         "providers": [
-            "Chatom\\Attachments\\AttachmentsServiceProvider",
-            "Chatom\\ChatomServiceProvider",
-            "Chatom\\Forum\\ForumServiceProvider",
-            "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
-            "Chatom\\Webhooks\\WebhooksServiceProvider"
+            "Chatom\\Attachments\\AttachmentsServiceProvider"
         ],
         "config": {
             "chatom-attachments.allowed_types": [],
