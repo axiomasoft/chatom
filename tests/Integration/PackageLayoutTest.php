@@ -5,6 +5,7 @@ use Chatom\Attachments\Internal\Persistence\EloquentAttachmentStoreRepository;
 use Chatom\Broadcasting\Internal\Pipeline\PublishMutation;
 use Chatom\Presence\Internal\Drivers\CachePresenceStore;
 use Chatom\Search\Internal\Services\SearchService;
+use Chatom\Tests\Arch\Support\OwnersCatalogue;
 use Chatom\Webhooks\Internal\Services\WebhookFanout;
 
 it('keeps the engine free of companion requires', function (): void {
@@ -16,30 +17,36 @@ it('keeps the engine free of companion requires', function (): void {
         ->and($engine['suggest'])->not->toHaveKey('axiomasoft/chatom-search');
 });
 
-it('ships no metapackage next to the engine and the testkit', function (): void {
-    $packages = array_map('basename', glob(dirname(__DIR__, 2).'/packages/*', GLOB_ONLYDIR) ?: []);
-    sort($packages);
+it('ships exactly the Composer packages declared by the catalogue and no metapackage', function (): void {
+    $root = dirname(__DIR__, 2);
+    $catalogue = OwnersCatalogue::repository();
+    $manifests = array_values($catalogue->composerManifests());
+    expect($manifests)->toEqualCanonicalizing(glob($root.'/packages/*/composer.json') ?: []);
 
-    expect($packages)->toBe(['core', 'testkit']);
+    foreach ($manifests as $manifest) {
+        $json = json_decode((string) file_get_contents($manifest), true, flags: JSON_THROW_ON_ERROR);
+        expect($json['type'])->toBe('library');
+    }
 });
 
-it('ships extracted classes from the engine package module roots with their declared module names', function (): void {
+it('ships companion classes from their declared source roots and Composer namespaces', function (): void {
     $root = dirname(__DIR__, 2);
     $classes = [
         'webhooks' => [WebhookFanout::class, 'Internal/Services/WebhookFanout.php', 'WebhooksServiceProvider.php'],
         'attachments' => [EloquentAttachmentStoreRepository::class, 'Internal/Persistence/EloquentAttachmentStoreRepository.php', 'AttachmentsServiceProvider.php'],
     ];
 
-    $manifest = json_decode((string) file_get_contents("{$root}/packages/core/composer.json"), true, flags: JSON_THROW_ON_ERROR);
+    $catalogue = OwnersCatalogue::repository();
 
     foreach ($classes as $package => [$class, $path, $providerPath]) {
-        $directory = "{$root}/packages/core/modules/{$package}";
+        $source = $catalogue->sourceRoots()[$package];
+        $composer = $catalogue->composerManifestOf($package);
+        $manifest = json_decode((string) file_get_contents($composer), true, flags: JSON_THROW_ON_ERROR);
         $prefix = 'Chatom\\'.ucfirst($package).'\\';
 
-        expect($manifest['autoload']['psr-4'][$prefix])->toBe("modules/{$package}/src/")
-            ->and("{$directory}/src/{$path}")->toBeFile()
-            ->and("{$directory}/src/{$providerPath}")->toBeFile()
-            ->and("{$root}/packages/{$package}/composer.json")->not->toBeFile()
+        expect(realpath(dirname($composer).'/'.$manifest['autoload']['psr-4'][$prefix]))->toBe($source)
+            ->and("{$source}/{$path}")->toBeFile()
+            ->and("{$source}/{$providerPath}")->toBeFile()
             ->and(class_exists($class))->toBeTrue();
     }
 });

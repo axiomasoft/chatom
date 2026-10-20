@@ -199,7 +199,7 @@ test('missing ownership declarations fail closed', function (): void {
     file_put_contents($root.'/packages/core/composer.json', '{}');
 
     try {
-        expect(fn () => OwnershipRegistry::fromRoot($root))->toThrow(InvalidArgumentException::class, 'Missing extra.chatom.owners');
+        expect(fn () => OwnershipRegistry::fromRoot($root))->toThrow(InvalidArgumentException::class, 'Missing extra.chatom.owns or extra.chatom.owners');
     } finally {
         unlink($root.'/packages/core/composer.json');
         rmdir($root.'/packages/core');

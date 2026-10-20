@@ -2606,16 +2606,6 @@ return [
         'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
     ],
     [
-        'source_file' => 'packages/core/tests/Support/ViewerProjectionFixtures.php',
-        'source_class' => '',
-        'target_fqcn' => 'Chatom\\Testkit\\Internal\\Support\\StoredValue',
-        'kind' => 'import',
-        'occurrences' => 4,
-        'owner' => 'core',
-        'reason' => 'Существующий тест использует чужой Internal; требуется публичный хелпер или тест владельца типа',
-        'removal' => 'P3.8 (замена публичным хелпером либо перенос теста к владельцу типа)',
-    ],
-    [
         'source_file' => 'packages/core/tests/TestCase.php',
         'source_class' => '',
         'target_fqcn' => 'Chatom\\Testkit\\Internal\\Providers\\TestActorProvider',

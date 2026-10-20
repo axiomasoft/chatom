@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Tests\Arch\Support\OwnersCatalogue;
+use Chatom\Tests\Support\AllModulesProvider;
 use Chatom\Tests\Support\Bootstrap\HostApplication;
 use Illuminate\Filesystem\Filesystem;
 
@@ -15,17 +16,21 @@ use Illuminate\Filesystem\Filesystem;
  * graph; a module registers exactly when `chatom.modules` lists it. Toggling a module and rebuilding leaves nothing
  * stale behind and changes the definitions fingerprint.
  */
-const BOOTSTRAP_MODULES = ['attachments', 'voice-message', 'poll', 'webhooks', 'forum'];
+/** @return list<string> */
+function bootstrapModuleOwners(): array
+{
+    return array_map(static fn (string $id): string => substr($id, strlen('chatom.')), AllModulesProvider::moduleIds());
+}
 
 /** @return array<string, list<string>> dataset name => chatom.modules */
 function bootstrapModuleSets(): array
 {
     $sets = ['core-only' => []];
 
-    foreach (BOOTSTRAP_MODULES as $module) {
+    foreach (bootstrapModuleOwners() as $module) {
         $sets[$module] = ["chatom.{$module}"];
     }
-    $sets['all'] = array_map(static fn (string $module): string => "chatom.{$module}", BOOTSTRAP_MODULES);
+    $sets['all'] = array_map(static fn (string $module): string => "chatom.{$module}", bootstrapModuleOwners());
 
     return $sets;
 }
@@ -124,7 +129,7 @@ function expectModulesActive(array $probe, array $modules, string $context): voi
 {
     $catalogue = OwnersCatalogue::repository();
 
-    foreach (BOOTSTRAP_MODULES as $owner) {
+    foreach (bootstrapModuleOwners() as $owner) {
         $footprint = bootstrapFootprint($probe, $owner);
 
         if (! in_array("chatom.{$owner}", $modules, true)) {
@@ -147,7 +152,7 @@ function expectModulesActive(array $probe, array $modules, string $context): voi
         expect(count($footprint['migrations']))->toBe(count($databases), "{$context}: {$owner} migration path");
     }
 
-    $offered = array_map(static fn (string $module): string => "chatom.{$module}", BOOTSTRAP_MODULES);
+    $offered = array_map(static fn (string $module): string => "chatom.{$module}", bootstrapModuleOwners());
     sort($offered);
     expect($probe['offered'])->toBe($offered, "{$context}: every installed module offers itself");
 }

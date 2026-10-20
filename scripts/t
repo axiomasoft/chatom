@@ -21,13 +21,16 @@
 #               subject by name). It cannot see what else a change reaches.
 #
 # Everything else is Pest: a path (`tests/Integration/Security`), `--filter=Name`, `--group=name`, `--testsuite=Unit`.
-# A package suite: `scripts/t sqlite packages/core/modules/forum/tests`; a module inside core: `scripts/t sqlite
-# packages/core/modules/<module>/tests` (root vendor) or `-p core`. Logs of DB runs go to var/quality/test-db (TEST_LOG_DIR).
+# A package suite: `scripts/t sqlite -p <slug>`; a path uses the root vendor by default.
+# Logs of DB runs go to var/quality/test-db (TEST_LOG_DIR).
 #
 # A shortened run never replaces the full run (`scripts/t all`, no path) as evidence for a plan.
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+COMPOSER_ROOT_VERSION="$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["extra"]["chatom"]["release-version"];' composer.json)"
+export COMPOSER_ROOT_VERSION
 
 engine=sqlite
 case "${1:-}" in
@@ -102,10 +105,6 @@ if ((near)); then
 fi
 
 if [[ -n "$package" ]]; then
-    if [[ ! -f "packages/$package/composer.json" && -d "packages/core/modules/$package" ]]; then
-        printf 'Module %s lives in packages/core: run `scripts/t %s packages/core/modules/%s/tests` or `-p core`.\n' "$package" "$engine" "$package" >&2
-        exit 2
-    fi
     [[ -f "packages/$package/composer.json" ]] || { printf 'Unknown package: %s\n' "$package" >&2; exit 2; }
     export TEST_DB_DIR="packages/$package"
 fi

@@ -7,7 +7,6 @@ use Chatom\Tests\TestCase;
 use ChatomTooling\Quality\ZoneMap;
 use Pest\Expectation;
 
-require_once dirname(__DIR__).'/packages/core/tests/Support/ConfigurationFixtures.php';
 require_once dirname(__DIR__).'/scripts/quality/ZoneMap.php';
 // Pest boots only this file: the modules' own bootstraps are pulled in here.
 require_once dirname(__DIR__).'/packages/core/modules/attachments/tests/Pest.php';

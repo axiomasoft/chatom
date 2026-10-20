@@ -2,8 +2,6 @@
 
 declare(strict_types=1);
 
-require_once dirname(__DIR__, 3).'/tests/Support/ConfigurationFixtures.php';
-
 use Chatom\Attachments\Internal\ImageNode;
 use Chatom\Attachments\Tests\TestCase;
 use Chatom\Documents\Internal\NodeRegistry;

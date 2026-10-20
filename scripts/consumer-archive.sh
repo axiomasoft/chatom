@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
 # Shared by the packed consumers (scripts/test-consumer-install.sh, scripts/test-laravel-reference-consumer.sh): the one
-# way the axiomasoft/chatom archive is built, so every receipt records the same archive hash for the same tree.
+# way the Chatom package archives are built, so every receipt records the same archive hash for the same tree.
 # Needs ROOT, ARTIFACTS and PACKAGE_VERSION.
 
-# The archive is built from the files git tracks (and new, not ignored ones) in packages/core, so an ignored
+# The archive is built from the files git tracks (and new, not ignored ones) in the package, so an ignored
 # build product (var/, vendor/, dist/) can never make a profile pass; .gitattributes export-ignore applies.
-stage_package_archive() {
+stage_package_archive() (
   local pkg_path="$1"
   local artifact_basename="$2"
   local staging
   staging="$(mktemp -d)"
+  trap 'rm -rf "$staging" "${staging}.files"' EXIT
   # A tracked file deleted in the working tree is still listed by git: stage what exists.
   (cd "$ROOT" && git ls-files -co --exclude-standard -- "${pkg_path#"$ROOT"/}") | sed "s|^${pkg_path#"$ROOT"/}/||" \
     | while IFS= read -r file; do if [[ -e "${pkg_path}/${file}" ]]; then printf '%s\n' "$file"; fi; done > "${staging}.files"
@@ -28,4 +29,16 @@ stage_package_archive() {
   find "$staging" -exec touch -h -t 202001010000 {} +
   mkdir -p "$ARTIFACTS"
   (cd "$staging" && composer archive --format=zip --dir="$ARTIFACTS" --file="${artifact_basename}-${PACKAGE_VERSION}" >/dev/null)
+)
+
+# Every Composer package is an artifact; core keeps its established archive name.
+stage_package_archives() {
+  local manifest slug artifact_basename
+  for manifest in "$ROOT"/packages/*/composer.json; do
+    [[ -f "$manifest" ]] || continue
+    slug="$(basename "$(dirname "$manifest")")"
+    artifact_basename="axiomasoft-chatom-$slug"
+    [[ "$slug" != core ]] || artifact_basename="axiomasoft-chatom"
+    stage_package_archive "$(dirname "$manifest")" "$artifact_basename"
+  done
 }

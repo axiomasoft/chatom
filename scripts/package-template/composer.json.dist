@@ -1,0 +1,119 @@
+{
+    "name": "axiomasoft/chatom-{{slug}}",
+    "description": "{{Name}} bounded context for Chatom.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "laravel",
+        "chat",
+        "chatom",
+        "{{slug}}"
+    ],
+    "homepage": "https://github.com/axiomasoft/chatom",
+    "authors": [
+        {
+            "name": "Dmitry Vostrikov",
+            "email": "dv.vostrikov@gmail.com"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/axiomasoft/chatom/issues",
+        "source": "https://github.com/axiomasoft/chatom"
+    },
+    "require": {
+        "php": "^8.4",
+        "axiomasoft/chatom": "^1.0",
+        "illuminate/collections": "^13.0",
+        "illuminate/console": "^13.0",
+        "illuminate/database": "^13.0",
+        "illuminate/http": "^13.0",
+        "illuminate/pagination": "^13.0",
+        "illuminate/routing": "^13.0",
+        "illuminate/support": "^13.0",
+        "illuminate/validation": "^13.0",
+        "ext-mbstring": "*",
+        "symfony/http-foundation": "^7.0|^8.1",
+        "symfony/http-kernel": "^7.0|^8.1"
+    },
+    "require-dev": {
+        "axiomasoft/chatom-attachments": "^1.0",
+        "axiomasoft/chatom-testkit": "^1.0",
+        "orchestra/testbench": "^11.3",
+        "pestphp/pest": "^5.0",
+        "shipmonk/composer-dependency-analyser": "^1.8"
+    },
+    "suggest": {
+        "axiomasoft/chatom-attachments": "Files in posts (any MessageFileSource provider works)."
+    },
+    "autoload": {
+        "psr-4": {
+            "Chatom\\{{Name}}\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Chatom\\{{Name}}\\Tests\\": "tests/"
+        },
+        "classmap": [
+            "tests/Fixtures/"
+        ]
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Chatom\\{{Name}}\\{{Name}}ServiceProvider"
+            ]
+        },
+        "chatom": {
+            "owns": {
+                "namespaces": [
+                    "Chatom\\{{Name}}\\"
+                ],
+                "paths": [
+                    "packages/{{slug}}/src",
+                    "packages/{{slug}}/resources",
+                    "packages/{{slug}}/config",
+                    "packages/{{slug}}/routes",
+                    "packages/{{slug}}/js"
+                ],
+                "tables": [],
+                "config": [],
+                "publish-tags": [],
+                "commands": [],
+                "routes": [],
+                "event-types": [],
+                "npm-exports": [],
+                "plugin-ids": [
+                    "chatom.{{slug}}"
+                ],
+                "schema-components": [
+                    "{{slug}}"
+                ]
+            }
+        }
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../*",
+            "options": {
+                "symlink": true,
+                "versions": {
+                    "axiomasoft/chatom": "1.0.0",
+                    "axiomasoft/chatom-testkit": "1.0.0",
+                    "axiomasoft/chatom-attachments": "1.0.0"
+                }
+            }
+        }
+    ],
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "scripts": {
+        "test": "@php -d memory_limit=1G vendor/bin/pest",
+        "deps": "vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php"
+    }
+}

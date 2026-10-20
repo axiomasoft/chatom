@@ -6,7 +6,9 @@ use Chatom\Tests\Arch\Support\ApiSurface;
 use Chatom\Tests\Arch\Support\OwnersCatalogue;
 use Chatom\Tests\Arch\Support\OwnershipGuards;
 use ChatomTooling\Quality\MutationPlan;
+use Illuminate\Filesystem\Filesystem;
 use Nette\Neon\Neon;
+use Symfony\Component\Filesystem\Path;
 use Symfony\Component\Process\Process;
 
 require_once dirname(__DIR__, 2).'/scripts/quality/MutationPlan.php';
@@ -25,7 +27,23 @@ const OWNERSHIP_VIOLATIONS = __DIR__.'/fixtures/ownership-violations';
 /** @return array<string, string> */
 function ownershipOverlay(string $case): array
 {
-    return OwnershipGuards::overlay(OWNERSHIP_VIOLATIONS.'/'.$case);
+    $overlay = [];
+    foreach (OwnershipGuards::overlay(OWNERSHIP_VIOLATIONS.'/'.$case) as $path => $source) {
+        if (preg_match('#^packages/(?:core/modules/)?([^/]+)/(.*)$#', $path, $matches) === 1) {
+            $path = ownershipPath($matches[1], $matches[2]);
+        }
+        $overlay[$path] = $source;
+    }
+
+    return $overlay;
+}
+
+function ownershipPath(string $unit, string $suffix): string
+{
+    $catalogue = OwnersCatalogue::repository();
+    [$directory, $relative] = explode('/', $suffix, 2);
+
+    return substr($catalogue->directories($directory)[$unit], strlen($catalogue->root) + 1).'/'.$relative;
 }
 
 function ownershipRoot(): string
@@ -79,37 +97,45 @@ test('negative control: the owning PHP guard names the injected file', function 
     // The overlay adds violations only: nothing of the real tree turns red with it.
     expect(array_values(array_diff(array_unique(array_column($hits, 'file')), array_keys($overlay))))->toBe([]);
 })->with([
-    'N1 module ↔ module import' => ['N1', [['import', 'packages/core/modules/poll/src/Internal/InjectedSiblingImport.php', 'module poll imports sibling forum']]],
-    'N2 core → module import' => ['N2', [['import', 'packages/core/src/Messages/Internal/InjectedModuleImport.php', 'core imports module attachments']]],
-    'N3 core names a module class' => ['N3', [['string-fqcn', 'packages/core/src/Plugins/Internal/InjectedModuleString.php', 'names forum class Chatom\\Forum\\ForumPlugin']]],
+    'N1 module ↔ module import' => ['N1', [['import', ownershipPath('poll', 'src/Internal/InjectedSiblingImport.php'), 'module poll imports sibling forum']]],
+    'N2 core → module import' => ['N2', [['import', ownershipPath('core', 'src/Messages/Internal/InjectedModuleImport.php'), 'core imports module attachments']]],
+    'N3 core names a module class' => ['N3', [['string-fqcn', ownershipPath('core', 'src/Plugins/Internal/InjectedModuleString.php'), 'names forum class Chatom\\Forum\\ForumPlugin']]],
     'N4 plugin id of another owner' => ['N4', [
-        ['plugin-id', 'packages/core/modules/poll/src/Internal/InjectedPluginId.php', 'chatom.forum of forum'],
-        ['plugin-id', 'packages/core/src/Plugins/Internal/InjectedCorePluginId.php', 'chatom.webhooks of webhooks'],
+        ['plugin-id', ownershipPath('poll', 'src/Internal/InjectedPluginId.php'), 'chatom.forum of forum'],
+        ['plugin-id', ownershipPath('core', 'src/Plugins/Internal/InjectedCorePluginId.php'), 'chatom.webhooks of webhooks'],
     ]],
-    'N5 foreign config root' => ['N5', [['config-root', 'packages/core/modules/forum/src/Internal/InjectedForeignConfig.php', 'chatom-webhooks.delivery.timeout_seconds of webhooks']]],
+    'N5 foreign config root' => ['N5', [['config-root', ownershipPath('forum', 'src/Internal/InjectedForeignConfig.php'), 'chatom-webhooks.delivery.timeout_seconds of webhooks']]],
     'N6 foreign table' => ['N6', [
-        ['table', 'packages/core/modules/forum/src/Internal/InjectedForeignTable.php', 'uses table polls of poll'],
-        ['table', 'packages/core/modules/poll/src/Internal/Schema/Steps/V1/InjectedAlterCore.php', 'schema step changes table messages of core'],
+        ['table', ownershipPath('forum', 'src/Internal/InjectedForeignTable.php'), 'uses table polls of poll'],
+        ['table', ownershipPath('poll', 'src/Internal/Schema/Steps/V1/InjectedAlterCore.php'), 'schema step changes table messages of core'],
     ]],
-    'N7 foreign route name' => ['N7', [['route', 'packages/core/modules/attachments/routes/injected.php', 'chatom.forum.topics.injected outside the routes of attachments']]],
+    'N7 foreign route name' => ['N7', [['route', ownershipPath('attachments', 'routes/injected.php'), 'chatom.forum.topics.injected outside the routes of attachments']]],
     'N9 second copy of a FQCN' => ['N9', [
-        ['classmap', 'packages/core/src/Poll/PollPlugin.php', 'Chatom\\Poll\\PollPlugin is declared twice'],
-        ['classmap', 'packages/core/src/Poll/PollPlugin.php', 'of owner poll in a file of core'],
+        ['classmap', ownershipPath('core', 'src/Poll/PollPlugin.php'), 'Chatom\\Poll\\PollPlugin is declared twice'],
+        ['classmap', ownershipPath('core', 'src/Poll/PollPlugin.php'), 'of owner poll in a file of core'],
     ]],
-    'N11 provider with $bindings' => ['N11', [['provider', 'packages/core/modules/poll/src/InjectedServiceProvider.php', 'declares $bindings']]],
+    'N11 provider with $bindings' => ['N11', [['provider', ownershipPath('poll', 'src/InjectedServiceProvider.php'), 'declares $bindings']]],
 ]);
 
 test('negative control N8: the JS guard reports a sibling source import and a headless leak', function (): void {
     [$exit, $output] = ownershipJs('--overlay', OWNERSHIP_VIOLATIONS.'/N8');
+    $file = ownershipPath('poll', 'js/vue/injectedSibling.ts');
+    $import = Path::makeRelative(ownershipPath('forum', 'js/core/index'), dirname($file));
 
     expect($exit)->toBe(1, $output)
-        ->and($output)->toContain('packages/core/modules/poll/js/vue/injectedSibling.ts: relative import "../../../forum/js/core/index" leaves poll (into forum)')
-        ->and($output)->toContain('packages/core/js/core/injectedLeak.ts: core imports module poll through "@axiomasoft/chatom/poll/vue"')
-        ->and($output)->toContain('packages/core/js/core/injectedLeak.ts: headless entry of core imports "vue"');
+        ->and($output)->toContain($file.': relative import "'.$import.'" leaves poll (into forum)')
+        ->and($output)->toContain(ownershipPath('core', 'js/core/injectedLeak.ts').': core imports module poll through "@axiomasoft/chatom/poll/vue"')
+        ->and($output)->toContain(ownershipPath('core', 'js/core/injectedLeak.ts').': headless entry of core imports "vue"');
 });
 
 test('negative control N10: publication follows location', function (): void {
-    $src = OWNERSHIP_VIOLATIONS.'/N10/packages/core/modules/poll/src';
+    $fixture = ownershipOverlay('N10');
+    $src = sys_get_temp_dir().'/chatom-publication-'.bin2hex(random_bytes(8));
+    (new Filesystem)->ensureDirectoryExists($src.'/Internal');
+    (new Filesystem)->ensureDirectoryExists($src.'/Data');
+    foreach ($fixture as $path => $source) {
+        file_put_contents($src.'/'.substr($path, strlen(ownershipPath('poll', 'src/'))), $source);
+    }
     $classes = ['Chatom\\Poll\\Internal\\InjectedPublished' => $src.'/Internal/InjectedPublished.php', 'Chatom\\Poll\\Data\\InjectedUnclassified' => $src.'/Data/InjectedUnclassified.php'];
     $loader = static function (string $class) use ($classes): void {
         if (isset($classes[$class])) {
@@ -125,6 +151,7 @@ test('negative control N10: publication follows location', function (): void {
         ]);
     } finally {
         spl_autoload_unregister($loader);
+        (new Filesystem)->deleteDirectory($src);
     }
 });
 
@@ -147,14 +174,23 @@ test('phpunit <source> covers exactly the declared source roots', function (): v
 
         return $found;
     };
-    $core = array_values(array_map(
-        static fn (string $root): string => substr($root, strlen('packages/core/')),
-        array_filter(ownershipSourceRoots(), static fn (string $root): bool => str_starts_with($root, 'packages/core/')),
-    ));
-    sort($core);
+    expect($directories(ownershipRoot().'/phpunit.xml'))->toBe(ownershipSourceRoots());
 
-    expect($directories(ownershipRoot().'/phpunit.xml'))->toBe(ownershipSourceRoots())
-        ->and($directories(ownershipRoot().'/packages/core/phpunit.xml'))->toBe($core);
+    $catalogue = OwnersCatalogue::repository();
+    foreach ($catalogue->composerManifests() as $manifest) {
+        $package = dirname($manifest);
+        $expected = array_values(array_map(
+            static fn (string $source): string => substr($source, strlen($package) + 1),
+            array_filter($catalogue->sourceRoots(), static fn (string $source): bool => str_starts_with($source, $package.'/')),
+        ));
+        sort($expected);
+
+        if (is_file($package.'/phpunit.xml')) {
+            expect($directories($package.'/phpunit.xml'))->toBe($expected);
+        } else {
+            expect(basename($package))->toBe('testkit');
+        }
+    }
 });
 
 test('phpstan analyses every declared source root', function (): void {
@@ -185,7 +221,7 @@ test('every declared unit and its tests belong to a test zone and a suite', func
         $zone[$key] ?? [],
         static fn (string $owned): bool => $path === $owned || str_starts_with($path, rtrim($owned, '/').'/'),
     ) !== []) !== [];
-    $suites = (string) file_get_contents(ownershipRoot().'/packages/core/phpunit.xml');
+    $catalogue = OwnersCatalogue::repository();
 
     foreach (ownershipSourceRoots() as $root) {
         $unit = dirname($root);
@@ -194,8 +230,20 @@ test('every declared unit and its tests belong to a test zone and a suite', func
         if (is_dir(ownershipRoot().'/'.$unit.'/tests')) {
             expect($within($unit.'/tests', 'tests'))->toBeTrue("{$unit}/tests belongs to no zone");
 
-            if (str_starts_with($unit, 'packages/core/modules/')) {
-                expect($suites)->toContain('<directory>'.substr($unit, strlen('packages/core/')).'/tests</directory>');
+            $manifest = $catalogue->composerManifestOf(basename($unit));
+            $package = dirname($manifest);
+
+            if (basename($unit) !== 'testkit') {
+                $xml = simplexml_load_file($package.'/phpunit.xml');
+                $covered = false;
+                foreach ($xml === false ? [] : ($xml->xpath('/phpunit/testsuites/testsuite/directory') ?: []) as $directory) {
+                    $testRoot = rtrim($package.'/'.trim((string) $directory), '/');
+
+                    if ($testRoot === ownershipRoot().'/'.$unit.'/tests' || str_starts_with($testRoot, ownershipRoot().'/'.$unit.'/tests/')) {
+                        $covered = true;
+                    }
+                }
+                expect($covered)->toBeTrue($unit.'/tests belongs to no package suite');
             }
         }
     }

@@ -1,20 +1,10 @@
 {
     "extra": {
         "chatom": {
-            "owners": {
-                "core": {
-                    "namespaces": [
-                        "Chatom\\"
-                    ]
-                },
-                "poll": {
-                    "namespaces": [
-                        "Chatom\\Poll\\"
-                    ],
-                    "paths": [
-                        "packages/poll/src"
-                    ]
-                }
+            "owns": {
+                "namespaces": [
+                    "Chatom\\"
+                ]
             }
         }
     }

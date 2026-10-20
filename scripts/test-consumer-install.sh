@@ -24,7 +24,6 @@ PACKAGE_VERSION="$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["
 source "${ROOT}/scripts/consumer-archive.sh"
 # Dependencies only a module needs; the receipt records who requires each one in the installed consumer.
 OPTIONAL_DEPENDENCIES=(ext-curl ext-fileinfo ext-redis symfony/process predis/predis)
-MODULE_PROVIDERS="Chatom\\Attachments\\AttachmentsServiceProvider,Chatom\\Poll\\PollServiceProvider,Chatom\\VoiceMessage\\VoiceMessageServiceProvider,Chatom\\Webhooks\\WebhooksServiceProvider,Chatom\\Forum\\ForumServiceProvider"
 IMAGES_BUILT=()
 
 log() { printf '[consumer] %s\n' "$*"; }
@@ -76,7 +75,7 @@ docker_cmd() {
 build_artifacts() {
   mkdir -p "$ARTIFACTS"
   find "$ARTIFACTS" -maxdepth 1 -name '*.zip' -delete
-  stage_package_archive "${ROOT}/packages/core" "axiomasoft-chatom"
+  stage_package_archives
   php "${ROOT}/tests/Consumer/archive-check.php" "${ARTIFACTS}/axiomasoft-chatom-${PACKAGE_VERSION}.zip" "$ROOT" | tee "${ARTIFACTS}/archive-check.txt"
   php -r '
     foreach (glob($argv[1]."/*.zip") as $file) {
@@ -93,15 +92,33 @@ profile_modules() {
     return 0
   fi
   [[ -f "$fragment" ]] || die "unknown profile: $1 (no ${fragment})"
-  php -r '$data = json_decode(file_get_contents($argv[1]), true, 512, JSON_THROW_ON_ERROR); echo implode(",", $data["extra"]["chatom"]["modules"]);' "$fragment"
+  php -r '$data = json_decode(file_get_contents($argv[1]), true, 512, JSON_THROW_ON_ERROR); echo implode(",", $data["extra"]["chatom"]["modules"] ?? []);' "$fragment"
 }
 
-# Every module provider of the archive is discovered and loaded; activation alone decides what registers.
+profile_requirements() {
+  php -r '
+    $path = $argv[1];
+    $profile = is_file($path) ? json_decode(file_get_contents($path), true, 512, JSON_THROW_ON_ERROR) : [];
+    $requirements = $profile["require"] ?? ($argv[3] === "acme-badge" ? ["acme/chatom-badge" => "@release-version"] : []);
+    if ($requirements === []) {
+      throw new RuntimeException("Consumer profile has no requirements: ".$path);
+    }
+    foreach ($requirements as $name => $constraint) {
+      echo $name, ":", str_replace("@release-version", $argv[2], $constraint), "\n";
+    }
+  ' "$PROJECTS/$1/composer.json" "$PACKAGE_VERSION" "$1"
+}
+
+# Installed package manifests describe exactly the providers available to this consumer.
 profile_providers() {
-  case "$1" in
-    acme-badge) echo "Chatom\\ChatomServiceProvider,${MODULE_PROVIDERS},Acme\\ChatomBadge\\BadgeServiceProvider" ;;
-    *) echo "Chatom\\ChatomServiceProvider,${MODULE_PROVIDERS}" ;;
-  esac
+  php -r '
+    $installed = json_decode(file_get_contents($argv[1]."/vendor/composer/installed.json"), true, 512, JSON_THROW_ON_ERROR);
+    $providers = [];
+    foreach ($installed["packages"] ?? $installed as $package) {
+      array_push($providers, ...($package["extra"]["laravel"]["providers"] ?? []));
+    }
+    echo implode(",", array_unique($providers));
+  ' "$1"
 }
 
 write_receipt() {
@@ -212,9 +229,7 @@ install_and_smoke() {
   composer config repositories.chatom-artifact artifact "$ARTIFACTS"
   composer config minimum-stability RC
   composer config prefer-stable true
-  local reqs="axiomasoft/chatom"
   if [[ "$profile" == "acme-badge" ]]; then
-    reqs="acme/chatom-badge"
     # Copy both owning sources: the disposable app must never consume symlinks.
     php -r '
       $path = $argv[1];
@@ -230,12 +245,15 @@ install_and_smoke() {
       file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
     ' composer.json "$ROOT" "$PACKAGE_VERSION"
   fi
-  composer require "${reqs}:${PACKAGE_VERSION}" --no-interaction --with-all-dependencies --update-no-dev
+  local requirements=() requirement_lines
+  requirement_lines="$(profile_requirements "$profile")"
+  mapfile -t requirements <<< "$requirement_lines"
+  composer require "${requirements[@]}" --no-interaction --with-all-dependencies --update-no-dev
   composer dump-autoload --no-dev --optimize --classmap-authoritative --no-interaction
   record_runtime "$app_dir" "$runtime"
   cp "$SMOKE_SRC" ./smoke.php
 
-  export CHATOM_SMOKE_PROVIDERS="$(profile_providers "$profile")"
+  export CHATOM_SMOKE_PROVIDERS="$(profile_providers "$app_dir")"
   # An installed module stays off until chatom.modules lists it; the profile lists its modules.
   export CHATOM_MODULES="$modules"
   printf '%s\n' '<?php' '' "return ['modules' => array_values(array_filter(explode(',', (string) env('CHATOM_MODULES', '')))), ];" > config/chatom.php
@@ -406,4 +424,6 @@ main() {
   log "done"
 }
 
-main "$@"
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  main "$@"
+fi

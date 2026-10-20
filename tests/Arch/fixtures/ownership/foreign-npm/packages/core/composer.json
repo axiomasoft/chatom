@@ -1,20 +1,10 @@
 {
     "extra": {
         "chatom": {
-            "owners": {
-                "core": {
-                    "npm-exports": [
-                        "@axiomasoft/chatom"
-                    ]
-                },
-                "poll": {
-                    "paths": [
-                        "packages/poll/js"
-                    ],
-                    "npm-exports": [
-                        "@axiomasoft/chatom-poll"
-                    ]
-                }
+            "owns": {
+                "npm-exports": [
+                    "@axiomasoft/chatom"
+                ]
             }
         }
     }

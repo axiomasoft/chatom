@@ -86,11 +86,18 @@ final readonly class HostApplication
      */
     public static function packageProviders(string $repository): array
     {
-        $json = json_decode((string) file_get_contents($repository.'/packages/core/composer.json'), true, flags: JSON_THROW_ON_ERROR);
-        $providers = is_array($json) ? ($json['extra']['laravel']['providers'] ?? []) : [];
+        $providers = [];
+        $manifests = glob($repository.'/packages/*/composer.json') ?: [];
+        usort($manifests, static fn (string $a, string $b): int => [basename(dirname($a)) !== 'core', $a] <=> [basename(dirname($b)) !== 'core', $b]);
+
+        foreach ($manifests as $manifest) {
+            $json = json_decode((string) file_get_contents($manifest), true, flags: JSON_THROW_ON_ERROR);
+            $declared = is_array($json) ? ($json['extra']['laravel']['providers'] ?? []) : [];
+            array_push($providers, ...(is_array($declared) ? $declared : []));
+        }
 
         /** @var list<class-string> */
-        return array_values(array_filter(is_array($providers) ? $providers : [], is_string(...)));
+        return array_values(array_unique(array_filter($providers, is_string(...))));
     }
 
     /**

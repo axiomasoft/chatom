@@ -30,7 +30,7 @@ function runQualityFixture(Closure $change, bool $final = false, string $mode = 
             file_put_contents($root.'/packages/'.$owner.'/src/Stub.php', "<?php\ndeclare(strict_types=1);\n");
             file_put_contents($root.'/packages/'.$owner.'/composer.json', json_encode([
                 'autoload' => ['psr-4' => ['Fixture\\' => 'src/']],
-                'extra' => ['chatom' => ['owners' => [$owner => ['paths' => ['packages/'.$owner.'/src']]]]],
+                'extra' => ['chatom' => ['owns' => ['paths' => ['packages/'.$owner.'/src']]]],
             ], JSON_THROW_ON_ERROR));
         }
         mkdir($root.'/bench/src', 0777, true);

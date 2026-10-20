@@ -24,7 +24,7 @@ fi
 ran=0
 for dir in "$ROOT"/packages/*/; do
     package="$(basename "$dir")"
-    # Only Composer packages have a suite of their own; a module inside packages/core runs in the core suite.
+    # Only directories with a Composer manifest have a suite of their own.
     if [ ! -f "$dir/composer.json" ]; then
         continue
     fi

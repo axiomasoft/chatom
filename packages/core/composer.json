@@ -1,6 +1,6 @@
 {
     "name": "axiomasoft/chatom",
-    "description": "Embeddable, transport-agnostic Laravel chat domain core \u2014 spaces, channels, members, messages, swappable drivers.",
+    "description": "Embeddable, transport-agnostic Laravel chat domain core — spaces, channels, members, messages, swappable drivers.",
     "type": "library",
     "license": "MIT",
     "keywords": [
@@ -76,104 +76,104 @@
             ]
         },
         "chatom": {
+            "owns": {
+                "namespaces": [
+                    "Chatom\\"
+                ],
+                "paths": [
+                    "packages/core/src",
+                    "packages/core/resources",
+                    "packages/core/config",
+                    "packages/core/database",
+                    "packages/core/routes",
+                    "packages/core/stubs",
+                    "packages/core/docs",
+                    "packages/core/js"
+                ],
+                "tables": [
+                    "chatom_audit_records",
+                    "chatom_channels",
+                    "chatom_members",
+                    "chatom_mentions",
+                    "chatom_messages",
+                    "chatom_pins",
+                    "chatom_reactions",
+                    "chatom_receipts",
+                    "chatom_schema_registry",
+                    "chatom_space_state",
+                    "chatom_outbox"
+                ],
+                "config": [
+                    "chatom"
+                ],
+                "publish-tags": [
+                    "chatom-config"
+                ],
+                "commands": [
+                    "chatom:install",
+                    "chatom:make-space",
+                    "chatom:nodes:upgrade",
+                    "chatom:schema:sync",
+                    "chatom:schema:status",
+                    "chatom:schema:doctor",
+                    "chatom:schema:repair",
+                    "chatom:schema:uninstall",
+                    "chatom:prune",
+                    "chatom:relay",
+                    "chatom:doctor",
+                    "chatom:about",
+                    "chatom:repair",
+                    "chatom:restore-rehearse",
+                    "chatom:optimize",
+                    "chatom:pipelines",
+                    "chatom:clear"
+                ],
+                "routes": [
+                    "chatom.channels.index",
+                    "chatom.channels.store",
+                    "chatom.channels.show",
+                    "chatom.channels.update",
+                    "chatom.channels.destroy",
+                    "chatom.channels.archive",
+                    "chatom.channels.unarchive",
+                    "chatom.channels.recovery",
+                    "chatom.channels.pins",
+                    "chatom.channels.members.*",
+                    "chatom.messages.*",
+                    "chatom.mentions.*",
+                    "chatom.reactions.*",
+                    "chatom.nodes.*",
+                    "chatom.pins.*",
+                    "chatom.reads.*",
+                    "chatom.presence.*",
+                    "chatom.typing.*",
+                    "chatom.channels.search"
+                ],
+                "event-types": [
+                    "message.*",
+                    "channel.*",
+                    "member.*",
+                    "reaction.*",
+                    "extension.*",
+                    "viewer.*",
+                    "presence.*",
+                    "typing.*"
+                ],
+                "npm-exports": [
+                    "@axiomasoft/chatom"
+                ],
+                "plugin-ids": [
+                    "chatom.broadcasting",
+                    "chatom.presence",
+                    "chatom.search"
+                ],
+                "schema-components": [
+                    "core",
+                    "audit",
+                    "registry"
+                ]
+            },
             "owners": {
-                "core": {
-                    "namespaces": [
-                        "Chatom\\"
-                    ],
-                    "paths": [
-                        "packages/core/src",
-                        "packages/core/resources",
-                        "packages/core/config",
-                        "packages/core/database",
-                        "packages/core/routes",
-                        "packages/core/stubs",
-                        "packages/core/docs",
-                        "packages/core/js"
-                    ],
-                    "tables": [
-                        "chatom_audit_records",
-                        "chatom_channels",
-                        "chatom_members",
-                        "chatom_mentions",
-                        "chatom_messages",
-                        "chatom_pins",
-                        "chatom_reactions",
-                        "chatom_receipts",
-                        "chatom_schema_registry",
-                        "chatom_space_state",
-                        "chatom_outbox"
-                    ],
-                    "config": [
-                        "chatom"
-                    ],
-                    "publish-tags": [
-                        "chatom-config"
-                    ],
-                    "commands": [
-                        "chatom:install",
-                        "chatom:make-space",
-                        "chatom:nodes:upgrade",
-                        "chatom:schema:sync",
-                        "chatom:schema:status",
-                        "chatom:schema:doctor",
-                        "chatom:schema:repair",
-                        "chatom:schema:uninstall",
-                        "chatom:prune",
-                        "chatom:relay",
-                        "chatom:doctor",
-                        "chatom:about",
-                        "chatom:repair",
-                        "chatom:restore-rehearse",
-                        "chatom:optimize",
-                        "chatom:pipelines",
-                        "chatom:clear"
-                    ],
-                    "routes": [
-                        "chatom.channels.index",
-                        "chatom.channels.store",
-                        "chatom.channels.show",
-                        "chatom.channels.update",
-                        "chatom.channels.destroy",
-                        "chatom.channels.archive",
-                        "chatom.channels.unarchive",
-                        "chatom.channels.recovery",
-                        "chatom.channels.pins",
-                        "chatom.channels.members.*",
-                        "chatom.messages.*",
-                        "chatom.mentions.*",
-                        "chatom.reactions.*",
-                        "chatom.nodes.*",
-                        "chatom.pins.*",
-                        "chatom.reads.*",
-                        "chatom.presence.*",
-                        "chatom.typing.*",
-                        "chatom.channels.search"
-                    ],
-                    "event-types": [
-                        "message.*",
-                        "channel.*",
-                        "member.*",
-                        "reaction.*",
-                        "extension.*",
-                        "viewer.*",
-                        "presence.*",
-                        "typing.*"
-                    ],
-                    "npm-exports": [
-                        "@axiomasoft/chatom"
-                    ],
-                    "plugin-ids": [
-                        "chatom.broadcasting",
-                        "chatom.presence",
-                        "chatom.search"
-                    ],
-                    "schema-components": [
-                        "core",
-                        "audit",
-                        "registry"
-                    ]
-                },
                 "attachments": {
                     "namespaces": [
                         "Chatom\\Attachments\\"

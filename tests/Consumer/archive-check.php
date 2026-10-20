@@ -39,7 +39,7 @@ $problems = [];
 $catalogue = json_decode((string) file_get_contents($repository.'/packages/core/composer.json'), true, flags: JSON_THROW_ON_ERROR);
 $roots = [];
 
-foreach ($catalogue['extra']['chatom']['owners'] ?? [] as $owner => $declarations) {
+foreach (['core' => $catalogue['extra']['chatom']['owns'] ?? [], ...($catalogue['extra']['chatom']['owners'] ?? [])] as $owner => $declarations) {
     foreach ($declarations['paths'] ?? [] as $path) {
         if (! str_starts_with($path, 'packages/core/') || preg_match('#/(docs|js)$#', $path) === 1) {
             continue;

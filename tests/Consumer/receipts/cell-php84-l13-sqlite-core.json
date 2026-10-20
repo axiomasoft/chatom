@@ -5,28 +5,31 @@
     "runtime": "host",
     "expect": "green",
     "status": "green",
-    "observed_at": "2026-10-16T19:18:03+00:00",
-    "php_cli": "8.4.26",
-    "composer": "Composer version 2.8.2 2024-10-29 16:12:11",
+    "observed_at": "2026-10-20T10:39:18+00:00",
+    "php_cli": "8.4.1",
+    "composer": "Composer version 2.8.3 2024-11-17 13:13:04",
     "artifact_sha256": {
-        "axiomasoft-chatom-1.0.0.zip": "b125129b9db752686320a25e680ed3a90b76bc0127c7bfab37c6aefd21ad7158"
+        "axiomasoft-chatom-1.0.0.zip": "f1c34f9715893aedb83f6b0d3d4b3aa51322e48283c26b977139f26c3797e761",
+        "axiomasoft-chatom-testkit-1.0.0.zip": "2642eed1518502561fb101385bb0d54a4992a0aefb8b395304a503cbc817d0c1"
     },
     "source_sha256": {
-        "axiomasoft/chatom": "96b0b660f4158ec37d8757854371121675043a6e6cb1ca305edd0713115e0ba3"
+        "axiomasoft/chatom": "6274b41d4ec0e7f5e1f286c3578df1705a52bbd8acc9f1f54be831436f3814f0"
     },
     "command": "scripts/test-consumer-install.sh",
     "evidence": {
-        "archive_check": "archive-check: ok files=1232 owners=attachments,core,forum,poll,voice-message,webhooks",
+        "archive_check": "archive-check: ok files=1248 owners=attachments,core,forum,poll,voice-message,webhooks",
         "runtime": {
             "runtime": "host",
-            "php": "8.4.26",
+            "php": "8.4.1",
             "php_modules": [
                 "bcmath",
+                "bz2",
                 "calendar",
                 "core",
                 "ctype",
                 "curl",
                 "date",
+                "dba",
                 "dom",
                 "exif",
                 "ffi",
@@ -39,15 +42,18 @@
                 "hash",
                 "iconv",
                 "igbinary",
+                "imagick",
+                "imap",
                 "intl",
                 "json",
+                "ldap",
                 "libxml",
                 "mbstring",
+                "mongodb",
                 "mysqli",
                 "mysqlnd",
                 "openssl",
                 "pcntl",
-                "pcov",
                 "pcre",
                 "pdo",
                 "pdo_mysql",
@@ -63,6 +69,7 @@
                 "session",
                 "shmop",
                 "simplexml",
+                "soap",
                 "sockets",
                 "sodium",
                 "spl",
@@ -76,10 +83,9 @@
                 "xmlreader",
                 "xmlwriter",
                 "xsl",
-                "zend opcache",
                 "zip",
                 "zlib",
-                "zend opcache"
+                "zstd"
             ],
             "optional_dependencies": {
                 "ext-curl": [],
@@ -97,7 +103,7 @@
             "classmap_authoritative": true
         },
         "smoke": [
-            "smoke: ok providers=6 routes=24",
+            "smoke: ok providers=9 routes=24",
             "chatom-settings=21",
             "core: send=ok history=ok read=ok",
             "core: relay=ok",

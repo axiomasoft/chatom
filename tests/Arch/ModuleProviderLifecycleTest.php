@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Tests\Arch\Support\OwnersCatalogue;
+use Chatom\Tests\Support\AllModulesProvider;
 use Chatom\Tests\Support\Bootstrap\ProviderLifecycleRules;
 
 /**
@@ -13,7 +14,6 @@ use Chatom\Tests\Support\Bootstrap\ProviderLifecycleRules;
  * checked on the syntax tree (ProviderLifecycleRules); the providers are the ones the package ships for discovery
  * whose namespace belongs to a module owner of the catalogue.
  */
-const MODULE_IDS = ['chatom.attachments', 'chatom.voice-message', 'chatom.poll', 'chatom.webhooks', 'chatom.forum'];
 
 /** @return array<string, string> provider class => source file */
 function moduleProviderSources(): array
@@ -40,8 +40,7 @@ function moduleProviderSources(): array
 }
 
 test('every module ships one provider for discovery', function (): void {
-    expect(array_map(static fn (string $class): string => (new ReflectionClass($class))->getShortName(), array_keys(moduleProviderSources())))
-        ->toEqualCanonicalizing(['AttachmentsServiceProvider', 'ForumServiceProvider', 'PollServiceProvider', 'VoiceMessageServiceProvider', 'WebhooksServiceProvider']);
+    expect(array_keys(moduleProviderSources()))->toEqualCanonicalizing(array_keys(AllModulesProvider::moduleProviders()));
 });
 
 test('a module provider registers nothing before Plugins::module and nothing while inactive', function (): void {
@@ -70,7 +69,7 @@ test('core source names no module plugin id', function (): void {
         }
 
         foreach (PhpToken::tokenize((string) file_get_contents($file->getPathname())) as $token) {
-            if ($token->id === T_CONSTANT_ENCAPSED_STRING && in_array(trim($token->text, '\'"'), MODULE_IDS, true)) {
+            if ($token->id === T_CONSTANT_ENCAPSED_STRING && in_array(trim($token->text, '\'"'), AllModulesProvider::moduleIds(), true)) {
                 $found[] = $file->getPathname().': '.$token->text;
             }
         }

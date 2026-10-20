@@ -30,7 +30,8 @@ function p09ArchitectureModuleSources(): array
 {
     $catalogue = OwnersCatalogue::repository();
     $sources = array_filter($catalogue->sourceRoots(), static fn (string $unit): bool => ! in_array($catalogue->ownerOfUnit($unit), ['core', 'testkit'], true), ARRAY_FILTER_USE_KEY);
-    expect($sources)->toHaveCount(5);
+    $moduleOwners = array_values(array_diff($catalogue->owners(), ['core', 'testkit']));
+    expect(array_map($catalogue->ownerOfUnit(...), array_keys($sources)))->toEqualCanonicalizing($moduleOwners);
 
     return $sources;
 }
@@ -48,14 +49,14 @@ test('L2: engine composer.json does not require a companion', function (): void 
     expect($companions)->toBe([]);
 });
 
-test('the shipped manifests are the engine and testkit, and testkit requires only the engine', function (): void {
+test('the shipped manifests match the catalogue, and testkit requires only the engine', function (): void {
     $manifests = array_map(static fn (string $file): string => substr($file, strlen(p09ArchitectureRepo()) + 1), array_values(OwnersCatalogue::repository()->composerManifests()));
     sort($manifests);
     /** @var array{require?: array<string, string>} $testkit */
     $testkit = json_decode((string) file_get_contents(p09ArchitectureRepo().'/packages/testkit/composer.json'), true, flags: JSON_THROW_ON_ERROR);
     $internal = array_values(array_filter(array_keys($testkit['require'] ?? []), static fn (string $name): bool => str_starts_with($name, 'axiomasoft/chatom')));
 
-    expect($manifests)->toBe(['packages/core/composer.json', 'packages/testkit/composer.json'])
+    expect($manifests)->toBe(array_map(static fn (string $file): string => substr($file, strlen(p09ArchitectureRepo()) + 1), glob(p09ArchitectureRepo().'/packages/*/composer.json') ?: []))
         ->and($internal)->toBe(['axiomasoft/chatom']);
 });
 
@@ -79,7 +80,7 @@ test('L3 mutation: injected internal-core import is detected, then companions st
     $coreSrc = p09ArchitectureCoreSrc();
 
     expect(ArchitectureGateScanner::internalCoreImports(p09ArchitectureFixtures().'/internal-core', $coreSrc))->not->toBe([])
-        ->and(ArchitectureGateScanner::internalCoreImports(p09ArchitectureRepo().'/packages/core/modules/forum/src', $coreSrc))->toBe([]);
+        ->and(ArchitectureGateScanner::internalCoreImports(OwnersCatalogue::repository()->sourceRoots()['forum'], $coreSrc))->toBe([]);
 });
 
 test('L4: core does not write companion-owned tables', function (): void {

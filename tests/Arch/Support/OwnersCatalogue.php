@@ -11,12 +11,11 @@ use RecursiveIteratorIterator;
 use SplFileInfo;
 
 /**
- * The ownership catalogue (target-structure rule 7, F01): `extra.chatom.owners.<owner>` of packages/core/composer.json
- * (core and its modules) and packages/testkit/composer.json (testkit). The only reader of it: ownership gates, API and
- * contract generators and quality scripts walk the `paths` it declares instead of globbing `packages/*`, so a source
- * root that moves is followed, and one that is declared but empty fails instead of being skipped.
+ * The ownership catalogue reads `extra.chatom.owns` from every package manifest and transitional module entries
+ * from `extra.chatom.owners` in core. Gates and generators walk its declared paths, so moved roots are followed
+ * and declared but empty roots fail instead of being skipped.
  *
- * A path names a directory of one owner (`packages/poll/src`, later `packages/core/modules/poll/src`); the directory
+ * A path names a directory of one owner (`packages/poll/src` or a transitional nested module source); the directory
  * that holds it is a unit of the owner (`poll`), the name generated per-unit files (php-api.json, error-code.json, the
  * config schema) are kept under.
  *
@@ -29,7 +28,7 @@ final class OwnersCatalogue
         'plugin-ids', 'schema-components',
     ];
 
-    /** Manifests that hold catalogue entries, relative to the repository root. */
+    /** Original manifest locations, retained for callers; discovery reads every package manifest. */
     public const array MANIFESTS = ['packages/core/composer.json', 'packages/testkit/composer.json'];
 
     /** Unit subdirectories a path may name. */
@@ -51,22 +50,32 @@ final class OwnersCatalogue
         $root = rtrim($root, '/');
         $owners = [];
 
-        foreach (self::MANIFESTS as $relative) {
-            $manifest = $root.'/'.$relative;
+        $manifests = glob($root.'/packages/*/composer.json') ?: [];
 
-            // A tree without the package (a fixture tree without testkit) has no entries to read there.
-            if (! is_dir(dirname($manifest)) && $relative !== self::MANIFESTS[0]) {
-                continue;
-            }
+        if ($manifests === []) {
+            throw new InvalidArgumentException('Missing ownership manifests in packages/*/composer.json');
+        }
 
-            if (! is_file($manifest)) {
-                throw new InvalidArgumentException("Missing ownership manifest {$relative}");
-            }
+        foreach ($manifests as $manifest) {
+            $relative = substr($manifest, strlen($root) + 1);
+            $slug = basename(dirname($manifest));
             $data = json_decode((string) file_get_contents($manifest), true, flags: JSON_THROW_ON_ERROR);
-            $declared = is_array($data) ? ($data['extra']['chatom']['owners'] ?? null) : null;
+            $chatom = is_array($data) ? ($data['extra']['chatom'] ?? []) : [];
+            $declared = $slug === 'core' ? ($chatom['owners'] ?? []) : [];
 
-            if (! is_array($declared) || $declared === []) {
-                throw new InvalidArgumentException("Missing extra.chatom.owners in {$relative}");
+            if (! is_array($declared)) {
+                throw new InvalidArgumentException("Invalid extra.chatom.owners in {$relative}");
+            }
+
+            if (array_key_exists('owns', $chatom)) {
+                if (array_key_exists($slug, $declared)) {
+                    throw new InvalidArgumentException("Invalid or duplicate owner [{$slug}] in {$relative}");
+                }
+                $declared[$slug] = $chatom['owns'];
+            }
+
+            if ($declared === []) {
+                throw new InvalidArgumentException("Missing extra.chatom.owns or extra.chatom.owners in {$relative}");
             }
 
             foreach ($declared as $owner => $categories) {
@@ -142,8 +151,7 @@ final class OwnersCatalogue
     }
 
     /**
-     * The Composer manifests of the units that have one (until a module moves into packages/core/modules, every
-     * package directory is a unit with its own composer.json).
+     * The Composer manifests of the units that have one; transitional modules share the core manifest.
      *
      * @return array<string, string> unit => absolute composer.json
      */
@@ -221,7 +229,7 @@ final class OwnersCatalogue
         $found = null;
         $longest = -1;
 
-        // packages/core holds the core unit and, after the moves, packages/core/modules/<m>: the longest directory wins.
+        // A package can hold nested units: the longest directory wins.
         foreach ($this->units as $unit => ['dirs' => $dirs]) {
             foreach (array_keys($dirs) as $dir) {
                 if (($absolute === $dir || str_starts_with($absolute, $dir.'/')) && strlen($dir) > $longest) {
@@ -314,7 +322,7 @@ final class OwnersCatalogue
                 if (isset($units[$unit]) && $units[$unit]['owner'] !== $owner) {
                     throw new InvalidArgumentException("Unit [{$unit}] is declared by [{$units[$unit]['owner']}] and [{$owner}]");
                 }
-                // The first declared path names the unit directory: a module's js stays under packages/<m> until D30 moves it.
+                // The first declared path names the unit directory; other paths can remain in a different directory.
                 $units[$unit] ??= ['owner' => $owner, 'dir' => $root.'/'.dirname($path), 'dirs' => []];
                 $units[$unit]['dirs'][$root.'/'.dirname($path)] = true;
             }

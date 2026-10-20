@@ -1,6 +1,6 @@
 /**
  * Source import ownership of the JS owners (O3.4 N8, target-structure#npm): every `js` path the ownership catalogue
- * declares (packages/core/composer.json extra.chatom.owners; testkit, a dev distribution, is not scanned) imports
+ * declares (per-package extra.chatom.owns and transitional core owners; testkit is not scanned) imports
  *  - another owner only through the public `@axiomasoft/chatom[/<subpath>]` entry, never by a relative path;
  *  - no module subpath of another module, and core no module subpath at all;
  *  - in a headless entry (`core/js/core`, `modules/<m>/js/{core,headless}`) no Vue, React, laravel-echo or UI subpath.
@@ -21,14 +21,27 @@ const frameworks = /^(?:vue|react|react-dom|laravel-echo|pusher-js)(?:\/|$)|^@ax
 const posix = (path) => path.split(sep).join("/");
 const tooling = (path) => /(?:^|\/)(?:__tests__|contractFixtures|widget-demo)\//.test(path) || /(?:\.test\.(?:ts|tsx)|\.d\.ts|\.config\.(?:ts|mjs|js))$/.test(path);
 
-/** owner => repository-relative js directories, from the catalogue manifest of core. */
+/** owner => repository-relative js directories, from every package ownership manifest. */
 function jsOwners(repo = root) {
-  const manifest = JSON.parse(readFileSync(join(repo, "packages/core/composer.json"), "utf8"));
   const owners = {};
-  for (const [owner, declarations] of Object.entries(manifest.extra?.chatom?.owners ?? {})) {
-    if (unscanned.has(owner)) continue;
-    owners[owner] = (declarations.paths ?? []).filter((path) => path.endsWith("/js"));
+  const seen = new Set();
+  const packages = join(repo, "packages");
+  for (const slug of readdirSync(packages).sort()) {
+    const path = join(packages, slug, "composer.json");
+    if (!existsSync(path)) continue;
+    const manifest = JSON.parse(readFileSync(path, "utf8"));
+    const chatom = manifest.extra?.chatom ?? {};
+    const declared = Object.entries(slug === "core" ? (chatom.owners ?? {}) : {});
+    if (Object.hasOwn(chatom, "owns")) declared.push([slug, chatom.owns]);
+    if (!declared.length) throw new Error(`Missing extra.chatom.owns or extra.chatom.owners in ${path}`);
+    for (const [owner, declarations] of declared) {
+      if (seen.has(owner)) throw new Error(`Duplicate owner [${owner}] in ${path}`);
+      seen.add(owner);
+      if (unscanned.has(owner)) continue;
+      owners[owner] = (declarations.paths ?? []).filter((path) => path.endsWith("/js"));
+    }
   }
+  if (!seen.size) throw new Error("Missing ownership declarations");
   return owners;
 }
 
@@ -103,11 +116,22 @@ export function checkSourceImports(repo = root, overlay = {}) {
 /** Files under a fixture directory by repository-relative path. */
 function readOverlay(directory) {
   const overlay = {};
+  const owners = jsOwners(root);
+  const relocate = (path) => path.replace(/^packages\/(?:core\/modules\/)?([^/]+)\/js(?=\/|$)/, (prefix, owner) => owners[owner]?.[0] ?? prefix);
   const visit = (current) => {
     for (const name of readdirSync(current)) {
       const path = join(current, name);
       if (statSync(path).isDirectory()) visit(path);
-      else overlay[posix(relative(directory, path))] = readFileSync(path, "utf8");
+      else {
+        const original = posix(relative(directory, path));
+        const relocated = relocate(original);
+        overlay[relocated] = readFileSync(path, "utf8").replace(specifiers, (match, specifier) => {
+          if (!specifier.startsWith(".")) return match;
+          const target = relocate(posix(relative(root, resolve(root, dirname(original), specifier))));
+          const next = posix(relative(dirname(relocated), target));
+          return match.replace(specifier, next.startsWith(".") ? next : `./${next}`);
+        });
+      }
     }
   };
   visit(directory);

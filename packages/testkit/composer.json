@@ -21,35 +21,35 @@
         },
         "files": [
             "src/functions.php",
-            "src/global.php"
+            "src/global.php",
+            "fixtures/ConfigurationFixtures.php",
+            "fixtures/ViewerProjectionFixtures.php"
         ]
     },
     "extra": {
         "chatom": {
-            "owners": {
-                "testkit": {
-                    "namespaces": [
-                        "Chatom\\Testkit\\"
-                    ],
-                    "paths": [
-                        "packages/testkit/src",
-                        "packages/testkit/resources",
-                        "packages/testkit/docs",
-                        "packages/testkit/js",
-                        "packages/testkit/bin"
-                    ],
-                    "tables": [],
-                    "config": [],
-                    "publish-tags": [],
-                    "commands": [],
-                    "routes": [],
-                    "event-types": [],
-                    "npm-exports": [
-                        "@axiomasoft/chatom-testkit"
-                    ],
-                    "plugin-ids": [],
-                    "schema-components": []
-                }
+            "owns": {
+                "namespaces": [
+                    "Chatom\\Testkit\\"
+                ],
+                "paths": [
+                    "packages/testkit/src",
+                    "packages/testkit/resources",
+                    "packages/testkit/docs",
+                    "packages/testkit/js",
+                    "packages/testkit/bin"
+                ],
+                "tables": [],
+                "config": [],
+                "publish-tags": [],
+                "commands": [],
+                "routes": [],
+                "event-types": [],
+                "npm-exports": [
+                    "@axiomasoft/chatom-testkit"
+                ],
+                "plugin-ids": [],
+                "schema-components": []
             }
         }
     },

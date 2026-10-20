@@ -1,4 +1,16 @@
 {
     "name": "fixture/poll",
-    "description": "Ownership lives in the catalogue of packages/core/composer.json."
+    "description": "Synthetic package ownership fixture.",
+    "extra": {
+        "chatom": {
+            "owns": {
+                "namespaces": [
+                    "Chatom\\Poll\\"
+                ],
+                "tables": [
+                    "chatom_x"
+                ]
+            }
+        }
+    }
 }

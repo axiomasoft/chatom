@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Tests\Arch\Support\OwnersCatalogue;
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\NodeFinder;
@@ -13,20 +14,28 @@ use PhpParser\ParserFactory;
  * deliberate registry change, never a side effect of a feature.
  */
 const LIFECYCLE_WRITERS = [
-    // schema/projection repair — the projection owner rebuilds its own rows
-    'core/modules/forum/src/Internal/Repair/ForumRankRebuilder.php',
-    'core/modules/poll/src/Internal/Repair/PollTallyRebuilder.php',
-    // Persist-stage extension writers inside the operation transaction
-    'core/src/Documents/Internal/Services/ExtensionChildWriter.php',
-    'core/modules/poll/src/Internal/Handlers/PollHandler.php',
-    // upload staging and cleanup (attachments)
-    'core/modules/attachments/src/Internal/Services/AttachmentService.php',
-    'core/modules/attachments/src/Internal/Console/SweepAttachmentsCommand.php',
-    // endpoint provisioning and rotation, delivery lease/ack (webhooks)
-    'core/modules/webhooks/src/Internal/Services/EndpointAudience.php',
-    'core/modules/webhooks/src/Internal/Services/EncryptedColumnSecretStore.php',
-    'core/modules/webhooks/src/Internal/Jobs/DeliverWebhook.php',
+    'forum' => ['Internal/Repair/ForumRankRebuilder.php'],
+    'poll' => ['Internal/Repair/PollTallyRebuilder.php', 'Internal/Handlers/PollHandler.php'],
+    'core' => ['Documents/Internal/Services/ExtensionChildWriter.php'],
+    'attachments' => ['Internal/Services/AttachmentService.php', 'Internal/Console/SweepAttachmentsCommand.php'],
+    'webhooks' => ['Internal/Services/EndpointAudience.php', 'Internal/Services/EncryptedColumnSecretStore.php', 'Internal/Jobs/DeliverWebhook.php'],
 ];
+
+/** @return list<string> paths relative to packages/ */
+function lifecycleWriters(): array
+{
+    $catalogue = OwnersCatalogue::repository();
+    $paths = [];
+
+    foreach (LIFECYCLE_WRITERS as $unit => $files) {
+        $source = substr($catalogue->sourceRoots()[$unit], strlen($catalogue->root.'/packages/'));
+        foreach ($files as $file) {
+            $paths[] = $source.'/'.$file;
+        }
+    }
+
+    return $paths;
+}
 
 const LIFECYCLE_SAVE_METHODS = ['save', 'saveQuietly', 'saveOrFail', 'push'];
 
@@ -55,8 +64,8 @@ function lifecycleProductionSaves(): array
     $packages = dirname(__DIR__, 2).'/packages';
     $found = [];
 
-    foreach ([...glob($packages.'/*/src') ?: [], ...glob($packages.'/core/modules/*/src') ?: []] as $root) {
-        if (str_ends_with(dirname($root), '/testkit')) {
+    foreach (OwnersCatalogue::repository()->sourceRoots() as $unit => $root) {
+        if ($unit === 'testkit') {
             continue;
         }
 
@@ -87,7 +96,7 @@ function lifecycleViolations(array $saves): array
     $violations = [];
 
     foreach ($saves as $relative => $lines) {
-        if (! lifecycleIsPersistenceAdapter($relative) && ! in_array($relative, LIFECYCLE_WRITERS, true)) {
+        if (! lifecycleIsPersistenceAdapter($relative) && ! in_array($relative, lifecycleWriters(), true)) {
             $violations[] = $relative.':'.implode(',', $lines);
         }
     }
@@ -102,13 +111,13 @@ it('keeps model saves inside persistence adapters, stages and the closed writer 
 it('lists no writer that stopped writing', function (): void {
     $saves = lifecycleProductionSaves();
 
-    expect(array_values(array_filter(LIFECYCLE_WRITERS, static fn (string $path): bool => ! isset($saves[$path]))))->toBe([]);
+    expect(array_values(array_filter(lifecycleWriters(), static fn (string $path): bool => ! isset($saves[$path]))))->toBe([]);
 });
 
 it('reports a save outside the registry and accepts a registered writer and a persistence adapter', function (): void {
     $saves = [
         'webhooks/src/Http/Controllers/EndpointController.php' => [12],
-        'core/modules/webhooks/src/Internal/Services/EndpointAudience.php' => [40],
+        substr(OwnersCatalogue::repository()->sourceRoots()['webhooks'], strlen(OwnersCatalogue::repository()->root.'/packages/')).'/Internal/Services/EndpointAudience.php' => [40],
         'core/src/Messages/Internal/Persistence/EloquentMessageRepository.php' => [70],
         'core/src/Messages/Internal/Pipeline/Stages/PersistNew.php' => [9],
     ];

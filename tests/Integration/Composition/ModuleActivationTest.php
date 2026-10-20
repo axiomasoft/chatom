@@ -11,7 +11,9 @@ use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Plugins\Plugins;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
+use Chatom\Tests\Arch\Support\OwnersCatalogue;
 use Chatom\Tests\Fixtures\Modules\WithoutModules;
+use Chatom\Tests\Support\AllModulesProvider;
 use Chatom\Webhooks\Contracts\WebhookEndpoints;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Migrations\Migrator;
@@ -26,8 +28,6 @@ uses(RefreshDatabase::class, WithoutModules::class);
  * nothing, while send, history and read keep working. Listing an id nobody offers, or one that is also disabled,
  * fails the compile.
  */
-const MODULE_ACTIVATION_IDS = ['chatom.attachments', 'chatom.forum', 'chatom.poll', 'chatom.voice-message', 'chatom.webhooks'];
-
 const MODULE_ACTIVATION_ACTOR = 'e0c6f1d2-3b4a-4c5d-8e9f-0a1b2c3d4e5f';
 
 function moduleActivationActor(): ActorProvider
@@ -82,10 +82,13 @@ it('registers no module route, command, binding, config root, migration path or 
         ->and(config('chatom-webhooks'))->toBeNull()
         ->and(config('chatom-forum'))->toBeNull()
         ->and(config('chatom-voice-message'))->toBeNull()
-        ->and(array_filter($paths, static fn (string $path): bool => preg_match('#/packages/(attachments|forum|poll|voice-message|webhooks)/#', $path) === 1))->toBe([])
-        ->and(array_values(array_filter(app(PluginContributions::class)->graph()->order, static fn (string $id): bool => in_array($id, MODULE_ACTIVATION_IDS, true))))->toBe([])
-        ->and(array_values(array_filter(Plugins::registered(app()), static fn (string $class): bool => in_array((new $class)->manifest()->id, MODULE_ACTIVATION_IDS, true))))->toBe([])
-        ->and(Plugins::offered(app()))->toEqualCanonicalizing(MODULE_ACTIVATION_IDS);
+        ->and(array_filter($paths, static fn (string $path): bool => array_any(
+            OwnersCatalogue::repository()->directories('database'),
+            static fn (string $directory, string $unit): bool => ! in_array($unit, ['core', 'testkit'], true) && str_starts_with($path, $directory.'/'),
+        )))->toBe([])
+        ->and(array_values(array_filter(app(PluginContributions::class)->graph()->order, static fn (string $id): bool => in_array($id, AllModulesProvider::moduleIds(), true))))->toBe([])
+        ->and(array_values(array_filter(Plugins::registered(app()), static fn (string $class): bool => in_array((new $class)->manifest()->id, AllModulesProvider::moduleIds(), true))))->toBe([])
+        ->and(Plugins::offered(app()))->toEqualCanonicalizing(AllModulesProvider::moduleIds());
 });
 
 it('keeps send, history and read working in the core-only host', function (): void {

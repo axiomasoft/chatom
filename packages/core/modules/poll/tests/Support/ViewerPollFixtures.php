@@ -10,8 +10,6 @@ use Chatom\Poll\PollServiceProvider;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;
 
-require_once dirname(__DIR__, 4).'/tests/Support/ViewerProjectionFixtures.php';
-
 /**
  * Send a message carrying a single chatom.poll node and return it.
  *

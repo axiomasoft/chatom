@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Tests\Arch\Support\ApiManifest;
 use Chatom\Tests\Arch\Support\ApiManifestPlatform;
 use Chatom\Tests\Arch\Support\ApiSurface;
+use Chatom\Tests\Arch\Support\OwnersCatalogue;
 use Chatom\Tests\TestCase;
 
 uses(TestCase::class);
@@ -57,12 +58,17 @@ it('keeps every php-api.json manifest in sync with the code', function (): void 
     }
     // No orphan manifest for a package that no longer has a surface.
     $expected = array_map(static fn (string $p): string => ApiManifest::path($root, $p), array_keys($manifests));
-    $present = [...glob($root.'/packages/*/resources/contracts/php-api.json') ?: [], ...glob($root.'/packages/core/modules/*/resources/contracts/php-api.json') ?: []];
+    $present = [];
+    foreach (OwnersCatalogue::repository()->directories('resources') as $resources) {
+        array_push($present, ...(glob($resources.'/contracts/php-api.json') ?: []));
+    }
     expect(array_values(array_diff($present, $expected)))->toBe([]);
 });
 
 it('identifies package ownership below a parent directory also named packages', function (): void {
-    expect(ApiManifestPlatform::packageOfFile('/home/owner/projects/packages/chatom/packages/core/src/Chatom.php'))->toBe('core')
-        ->and(ApiManifestPlatform::packageOfFile('/home/owner/projects/packages/chatom/packages/voice-message/src/VoiceMessageServiceProvider.php'))->toBe('voice-message')
-        ->and(ApiManifestPlatform::packageOfFile('/home/owner/projects/packages/chatom/packages/core/modules/poll/src/PollPlugin.php'))->toBe('poll');
+    $catalogue = OwnersCatalogue::repository();
+    foreach ($catalogue->sourceRoots() as $unit => $source) {
+        $file = '/home/owner/projects/packages/chatom/'.substr($source, strlen($catalogue->root) + 1).'/Probe.php';
+        expect(ApiManifestPlatform::packageOfFile($file))->toBe($unit);
+    }
 });

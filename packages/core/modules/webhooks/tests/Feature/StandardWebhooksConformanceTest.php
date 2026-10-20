@@ -65,8 +65,8 @@ it('delivers reference-verifiable envelopes with dual signatures until the exact
         expect((new Webhook($old->reveal()))->verify($request->body(), $headers($request)))->toBe($body)
             ->and($body['id'])->toBe('evt-conformance')
             ->and($request->header('Content-Type')[0])->toBe('application/cloudevents+json; charset=utf-8');
-        ContractSchema::assertFile(dirname(__DIR__, 4).'/resources/contracts/events/envelope.json', $body);
-        ContractSchema::assertFile(dirname(__DIR__, 4).'/resources/contracts/events/message.created.json', $body['data']);
+        ContractSchema::assert('../events/envelope', $body);
+        ContractSchema::assert('../events/message.created', $body['data']);
     }
     expect($captured[0]->body())->toBe($captured[1]->body())
         ->and($headers($captured[0]))->toBe($headers($captured[1]));

@@ -7,9 +7,6 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
 
 $config = new Configuration;
 
-// Pest is the runner the contract suites are written for; consumers of the testkit provide it.
-$config->ignoreErrorsOnPackage('pestphp/pest', [ErrorType::UNUSED_DEPENDENCY]);
-
 // The Testbench distribution supplies the supported harness and CLI.
 $config->ignoreErrorsOnPackage('orchestra/testbench', [ErrorType::UNUSED_DEPENDENCY]);
 
