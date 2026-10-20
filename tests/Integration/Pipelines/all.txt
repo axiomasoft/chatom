@@ -126,8 +126,8 @@ message.delete  project  core.mark-retention  Chatom\Messages\Internal\Pipeline\
 message.delete  project  forum.mark-rerank-deleted  Chatom\Forum\Internal\Pipeline\MarkTopicNeedsRerank  [channel_types=forum_topic]
 message.delete  record  core.record-outbox  Chatom\Operations\Internal\Pipeline\Stages\RecordOutboxIntents
 message.delete  after_commit  broadcasting.publish-message-deleted  Chatom\Broadcasting\Internal\Pipeline\PublishMutation
-message.delete  after_commit  forum.mark-rerank  Chatom\Forum\Internal\Pipeline\MarkTopicNeedsRerank  [channel_types=forum_topic]
 message.delete  after_commit  forum.project-search  Chatom\Forum\Internal\Pipeline\ProjectSearchDocument  [channel_types=forum_topic]
+message.delete  after_commit  forum.rescore-deleted  Chatom\Forum\Internal\Pipeline\MarkTopicNeedsRerank  [channel_types=forum_topic]
 message.delete  after_commit  core.dispatch-events  Chatom\Operations\Internal\Pipeline\Stages\DispatchDomainEvents
 message.edit  prepare  core.resolve-document  Chatom\Messages\Internal\Pipeline\ResolveEditDocument
 message.edit  authorize  core.authorize-edit  Chatom\Messages\Internal\Pipeline\AuthorizeMessageUpdate
@@ -161,10 +161,10 @@ message.send  persist  core.persist-message  Chatom\Messages\Internal\Pipeline\P
 message.send  project  core.persist-mentions  Chatom\Messages\Internal\Pipeline\PersistMentions
 message.send  project  attachments.persist  Chatom\Attachments\Internal\Pipeline\PersistAttachments  [requires=attachments]
 message.send  project  core.attach-nodes  Chatom\Messages\Internal\Pipeline\AttachNodes
+message.send  project  forum.mark-rerank  Chatom\Forum\Internal\Pipeline\MarkTopicNeedsRerank  [channel_types=forum_topic]
 message.send  record  core.record-outbox  Chatom\Operations\Internal\Pipeline\Stages\RecordOutboxIntents
 message.send  after_commit  broadcasting.publish-message-created  Chatom\Broadcasting\Internal\Pipeline\PublishMessageCreated
 message.send  after_commit  core.notify-offline  Chatom\Messages\Internal\Pipeline\NotifyOfflineMembers
-message.send  after_commit  forum.mark-rerank  Chatom\Forum\Internal\Pipeline\MarkTopicNeedsRerank  [channel_types=forum_topic]
 message.send  after_commit  forum.project-search  Chatom\Forum\Internal\Pipeline\ProjectSearchDocument  [channel_types=forum_topic]
 message.send  after_commit  core.dispatch-events  Chatom\Operations\Internal\Pipeline\Stages\DispatchDomainEvents
 message.send  after_commit  agents.trigger  Chatom\Agents\Internal\Pipeline\TriggerAgents

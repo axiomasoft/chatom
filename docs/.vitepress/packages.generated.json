@@ -42,6 +42,10 @@
             {
                 "text": "Forum (Q&A)",
                 "link": "/packages/forum/"
+            },
+            {
+                "text": "Forum audit matrix",
+                "link": "/packages/forum/audit"
             }
         ]
     },

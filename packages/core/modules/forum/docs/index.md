@@ -397,7 +397,7 @@ This slice **persists** the level and honours `muted` on the read-path unread in
 php artisan chatom:forum:rerank [--chunk=200]
 ```
 
-**No request path ever writes `hot_score`/`top_score`.** A vote or a new post only flips `forum_topics.needs_rerank` (via the `MarkTopicNeedsRerank` listener on core's `MessageSent`, and the vote path); this command turns dirty (and activity-changed) topics into scores. It is:
+**No request path ever writes `hot_score`/`top_score`.** A vote or a new post only flips `forum_topics.needs_rerank` (the vote path, and the `forum.mark-rerank` stage in the transaction that stores the post); this command turns dirty (and activity-changed) topics into scores. It is:
 
 - **The single owner of the scores** — schedulable; a queued job may also dispatch on activity as an optimisation, but correctness never depends on a running queue (the command sweeps every dirty *and* activity-changed topic).
 - **Idempotent** — `HotScore` is a pure function of `(vote_score, reply_count, accepted?, created_at)`, all fixed at a moment, so re-running produces the same scores. The age term over the fixed `created_at` *is* the time decay, applied on every recompute without a mutable clock.
@@ -467,7 +467,7 @@ Every forum write is a **plugin operation** run by `Chatom\Operations\Contracts\
 | `forum.delete-subscription` | `DELETE forum/subscriptions` | `forum.authorize-subscription` — own row only | `forum.persist-delete-subscription` | — |
 | `forum.mark-read` | `POST forum/topics/{slug}/read` | `forum.authorize-read` — membership | `forum.persist-mark-read` | — |
 
-Every Authorize stage first checks that the actor named in the command is the actor the operation runs as, so `Operations::run()` cannot be used to act as someone else. Hide and restore re-check the `DeleteAnyMessage` grant on the locked post inside the transaction. The audit rows of accept, hide and restore are written after commit by `forum.record-audit`.
+Every Authorize stage first checks that the actor named in the command is the actor the operation runs as, so `Operations::run()` cannot be used to act as someone else. Hide and restore re-check the `DeleteAnyMessage` grant on the locked post inside the transaction. The audit rows of accept, hide and restore are written after commit by `forum.record-audit`, as a best-effort copy; the [audit matrix](/packages/forum/audit) lists, for each operation, the durable record, the copy, the event and the telemetry.
 
 See the compiled stages with:
 

@@ -318,6 +318,7 @@
         "tests/Regression",
         "tests/Performance",
         "tests/Golden",
+        "tests/Arch/AfterCommitStagesTest.php",
         "tests/Arch/ApiManifestTest.php",
         "tests/Arch/ContainerLifecycleTest.php",
         "tests/Arch/FrozenIdentitiesTest.php",

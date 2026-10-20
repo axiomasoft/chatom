@@ -2864,7 +2864,7 @@
             "package": "core",
             "zone": "consistency",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "9682e566cbe235041c5d121be1fb300a612fa6804549f086de0ff4489afb535f"
+            "sha256": "2b4b052ed540b47e00aed8672ae9857cf5f8bb077513b6b01ebbccb425ae555b"
         },
         {
             "path": "packages/core/src/Outbox/Data/OutboxRecord.php",

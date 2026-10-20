@@ -5,7 +5,7 @@ description: What chatom guarantees for stored data, for webhooks and for realti
 
 # Delivery guarantees
 
-<!-- source: packages/core/src/Operations/Internal/Pipeline/OperationRunner.php, packages/core/src/Outbox/Internal/OutboxRelay.php, packages/core/src/Outbox/OutboxWriter.php, packages/core/src/Broadcasting/Internal/Services/RealtimePublisher.php, packages/core/config/chatom.php -->
+<!-- source: packages/core/src/Operations/Internal/Pipeline/OperationRunner.php, packages/core/src/Outbox/Internal/OutboxRelay.php, packages/core/src/Outbox/OutboxWriter.php, packages/core/src/Outbox/Contracts/OutboxConsumer.php, packages/core/src/Broadcasting/Internal/Services/RealtimePublisher.php, packages/core/config/chatom.php -->
 
 chatom gives different guarantees to different consumers of a write. Knowing which one you rely on tells you what to build around it.
 
@@ -34,6 +34,19 @@ To make a miss harmless, clients keep a position per channel and treat a gap as 
 ### Partial payloads
 
 Hosted brokers reject large frames, so the publisher measures every envelope against `chatom.broadcasting.max_payload_bytes` (default `8192`). When a `message.created` or `message.updated` envelope is too large, it drops the optional `content`, then `body`, and sets `partial: true`. Identifying fields are never dropped. A client that sees `partial: true`, or no document, completes the message with one read of `GET /messages/{message}`. Details: [Broadcasting](/packages/core/broadcasting#payload-budget-and-partial-delivery).
+
+## Outbox consumers
+
+An outbox consumer (`Chatom\Outbox\Contracts\OutboxConsumer`) records durable work for an event inside the space transaction; the side effects run after commit.
+
+- `consume()` runs inside the transaction of the space that holds the event, on the connection of the `Space` it is handed.
+- It may write rows of its own tables on that connection and nothing else. No network call, no queue push, no file system access and no other connection: the transaction can still roll back, and a retry runs `consume()` again.
+- Work that must leave the database (a queue job, a broadcast) is represented by the rows the consumer wrote, and is started from `SpaceTransactions::afterCommit()`.
+- Return `true` when durable work was recorded for the event; the event is then `fanned`. Return `false` when the event is not for this consumer.
+
+## After-commit stages
+
+Work that must not be lost is done in the transaction of the operation (the Project and Record phases, `Effects::Db`) or by an outbox consumer. A first-party stage in the AfterCommit phase is best effort: a failure there is reported and the committed write stays. Every such stage is listed in `tests/Arch/after-commit-allowlist.php` with the reason it runs after commit and the way the state is restored when it fails; a new one needs a row there.
 
 ## Silent messages
 

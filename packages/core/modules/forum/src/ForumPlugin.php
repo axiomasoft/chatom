@@ -132,12 +132,17 @@ final class ForumPlugin implements Plugin
         return [
             StageDefinition::make('forum.content-limits')->for('message.send')->in(Phase::Validate)
                 ->onlyFor(channelType: self::TYPE)->handledBy(ContentLimitsStage::class),
-            StageDefinition::make('forum.mark-rerank')->for('message.send', 'message.delete')->in(Phase::AfterCommit)
-                ->effects(Effects::External)->onlyFor(channelType: self::TYPE)->before('core.dispatch-events')->handledBy(MarkTopicNeedsRerank::class),
+            // A new post marks its topic for the next rerank in the transaction that stores the post: a crash after the
+            // commit cannot leave a post in the stream whose topic was never marked.
+            StageDefinition::make('forum.mark-rerank')->for('message.send')->in(Phase::Project)
+                ->effects(Effects::Db)->onlyFor(channelType: self::TYPE)->handledBy(MarkTopicNeedsRerank::class),
             // The deleted post leaves the stream in the same transaction as the topic's rerank mark: an after-commit
             // rescore that fails leaves the topic marked for the next rerank.
             StageDefinition::make('forum.mark-rerank-deleted')->for('message.delete')->in(Phase::Project)
                 ->effects(Effects::Db)->onlyFor(channelType: self::TYPE)->handledBy(MarkTopicNeedsRerank::class),
+            // The immediate rescore after a delete is best effort: the mark is already stored, a failure leaves it for the rerank.
+            StageDefinition::make('forum.rescore-deleted')->for('message.delete')->in(Phase::AfterCommit)
+                ->effects(Effects::External)->onlyFor(channelType: self::TYPE)->before('core.dispatch-events')->handledBy(MarkTopicNeedsRerank::class),
             StageDefinition::make('forum.project-search')->for('message.send', 'message.edit', 'message.delete')->in(Phase::AfterCommit)
                 ->effects(Effects::External)->onlyFor(channelType: self::TYPE)->before('core.dispatch-events')->handledBy(ProjectSearchDocument::class),
         ];

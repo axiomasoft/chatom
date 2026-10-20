@@ -34,6 +34,14 @@ package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versi
   `Chatom\Events\Contracts\EventEnvelopeFactory` has `wrap()` with the arguments of the removed method in the same order
   (`$shared` included) and returns the envelope: inject the factory and send `->toArray()`. `EventEnvelope::sharedData()`
   and the bytes on the wire are unchanged.
+- **forum:** The stage `forum.mark-rerank` runs in the Project phase of `message.send` (`Effects::Db`): a new post marks its
+  topic `needs_rerank` in the transaction that stores the post, so the mark is no longer lost when the process stops after the
+  commit. It no longer runs for `message.delete`; the immediate rescore after a delete is the new after-commit stage
+  `forum.rescore-deleted` (best effort: `forum.mark-rerank-deleted` has already marked the topic in the transaction). The stage ids
+  `forum.mark-rerank`, `forum.mark-rerank-deleted`, `forum.project-search` and `forum.record-audit` are unchanged.
+- **core:** The contract of `OutboxConsumer::consume()` is written down: it runs inside the transaction of the space, may only
+  write rows of its own tables on the connection of the `Space` it is handed, and starts anything that must leave the
+  database from `SpaceTransactions::afterCommit()`. See [Delivery guarantees](docs/concepts/delivery-guarantees.md).
 
 ## [1.0.0] - 2026-10-16
 
