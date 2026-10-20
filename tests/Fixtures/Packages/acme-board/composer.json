@@ -1,0 +1,25 @@
+{
+    "name": "acme/chatom-board",
+    "description": "Fixture: a board of topics with its own channel type and space; from 1.1 each topic can be commented through acme/chatom-threads. Written against #[Api] and #[Spi] types only.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "axiomasoft/chatom": "^1.0",
+        "acme/chatom-threads": "^1.0"
+    },
+    "autoload": { "psr-4": { "Acme\\Board\\": "src/" } },
+    "extra": {
+        "laravel": { "providers": ["Acme\\Board\\BoardServiceProvider"] },
+        "chatom": {
+            "owners": {
+                "acme-board": {
+                    "namespaces": ["Acme\\Board\\"],
+                    "paths": ["tests/Fixtures/Packages/acme-board/src"],
+                    "plugin-ids": ["acme.board"],
+                    "schema-components": ["acme_board", "acme_board_threads"]
+                }
+            }
+        }
+    }
+}

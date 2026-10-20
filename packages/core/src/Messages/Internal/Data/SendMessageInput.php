@@ -84,6 +84,11 @@ final readonly class SendMessageInput implements MessagePipeData, OperationComma
         return $this->space;
     }
 
+    public function parentId(): ?string
+    {
+        return $this->parentId;
+    }
+
     public function contributions(): array
     {
         return $this->contributions;

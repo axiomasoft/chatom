@@ -33,6 +33,9 @@ final class PackageGraph
     /** @var array<string, array{namespaces: list<string>, paths: list<string>, directories: list<string>, manifest: string, source: string, data: array<string, mixed>}> */
     private array $nodes = [];
 
+    /** @var array<string, array<string, list<string>>> owner => category => entries, for owners an overlay manifest introduces */
+    private array $declared = [];
+
     /** @var array<string, string> namespace prefix => owner, longest first */
     private array $namespaces = [];
 
@@ -43,6 +46,25 @@ final class PackageGraph
     private array $publicTypes = [];
 
     private ApiSurface $surface;
+
+    /**
+     * The repository plus the packages found one level below a root (every `<root>/<package>/composer.json` that
+     * declares `extra.chatom.owners`), as owners that are named by their Composer name.
+     *
+     * @param  array<string, string>  $overlay  repository-relative file => replacement source, applied on top
+     */
+    public static function forRoots(string $root, array $overlay = []): self
+    {
+        $catalogue = OwnersCatalogue::repository();
+        $directory = rtrim(str_starts_with($root, '/') ? $root : $catalogue->root.'/'.$root, '/');
+        $manifests = [];
+
+        foreach (glob($directory.'/*/composer.json') ?: [] as $manifest) {
+            $manifests[substr($manifest, strlen($catalogue->root) + 1)] = (string) file_get_contents($manifest);
+        }
+
+        return new self($catalogue, $overlay + $manifests);
+    }
 
     /** @param array<string, string> $overlay repository-relative file => replacement source */
     public function __construct(private readonly OwnersCatalogue $catalogue, private readonly array $overlay = [])
@@ -72,6 +94,7 @@ final class PackageGraph
                     $paths = $declarations['paths'];
                     $directories = array_values(array_unique(array_map(fn (string $path): string => $catalogue->root.'/'.dirname($path), $paths)));
                     $this->addNode($owner, $declarations['namespaces'], $paths, $directories);
+                    $this->declared[$owner] = $declarations;
                 }
             }
         }
@@ -144,8 +167,8 @@ final class PackageGraph
             }
 
             foreach ($analysis['strings'] as ['value' => $value, 'line' => $line, 'source_class' => $sourceClass]) {
-                foreach ($this->catalogue->owners() as $target) {
-                    if ($target !== $owner && in_array($value, $this->catalogue->category($target, 'plugin-ids'), true) && ! self::compositionOrFixture($file)) {
+                foreach (array_keys($this->nodes) as $target) {
+                    if ($target !== $owner && in_array($value, $this->declaredEntries($target, 'plugin-ids'), true) && ! self::compositionOrFixture($file)) {
                         $hits[] = self::hit('6', $owner, $file, $line, "plugin id {$value} belongs to {$target}", [
                             'target_fqcn' => $value, 'kind' => 'plugin-id', 'line' => $line, 'source_class' => $sourceClass,
                         ]);
@@ -386,8 +409,8 @@ final class PackageGraph
 
     private function componentOwner(string $id): ?string
     {
-        foreach ($this->catalogue->owners() as $owner) {
-            if (in_array($id, $this->catalogue->category($owner, 'schema-components'), true)) {
+        foreach (array_keys($this->nodes) as $owner) {
+            if (in_array($id, $this->declaredEntries($owner, 'schema-components'), true)) {
                 return $owner;
             }
         }
@@ -395,10 +418,19 @@ final class PackageGraph
         return null;
     }
 
+    /** @return list<string> */
+    private function declaredEntries(string $owner, string $category): array
+    {
+        return isset($this->declared[$owner]) ? $this->declared[$owner][$category] ?? [] : $this->catalogue->category($owner, $category);
+    }
+
     private function packageOwner(string $package): ?string
     {
-        foreach (array_keys($this->nodes) as $owner) {
-            if ($package === self::packageName($owner)) {
+        foreach ($this->nodes as $owner => $node) {
+            // An owner an overlay manifest introduces keeps the Composer name of that manifest.
+            $name = isset($this->declared[$owner]) && is_string($node['data']['name'] ?? null) ? $node['data']['name'] : self::packageName($owner);
+
+            if ($package === $name) {
                 return $owner;
             }
         }
@@ -419,7 +451,8 @@ final class PackageGraph
 
     private static function compositionOrFixture(string $file): bool
     {
-        return str_contains('/'.$file, '/tests/Integration/Composition/') || preg_match('#/(?:fixtures|Fixtures)/#', '/'.$file) === 1;
+        return str_contains('/'.$file, '/tests/Integration/Composition/')
+            || (preg_match('#/(?:fixtures|Fixtures)/#', '/'.$file) === 1 && ! str_contains('/'.$file, '/Fixtures/Packages/'));
     }
 
     /** @param array<string, mixed> $record */

@@ -3879,6 +3879,7 @@ Methods:
 - `channelId(): string`
 - `content(): ?\Chatom\Documents\Data\MessageDocument`
 - `contributions(): array`
+- `parentId(): ?string`
 - `sender(): \Chatom\Actors\Contracts\Actor`
 - `space(): ?string`
 - `type(): \Chatom\Messages\Enums\MessageType`

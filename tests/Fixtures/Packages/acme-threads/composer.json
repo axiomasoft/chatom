@@ -1,0 +1,24 @@
+{
+    "name": "acme/chatom-threads",
+    "description": "Fixture: a comments-like reply tree over chatom messages, written against #[Api] and #[Spi] types only.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "axiomasoft/chatom": "^1.0"
+    },
+    "autoload": { "psr-4": { "Acme\\Threads\\": "src/" } },
+    "extra": {
+        "laravel": { "providers": ["Acme\\Threads\\ThreadsServiceProvider"] },
+        "chatom": {
+            "owners": {
+                "acme-threads": {
+                    "namespaces": ["Acme\\Threads\\"],
+                    "paths": ["tests/Fixtures/Packages/acme-threads/src"],
+                    "plugin-ids": ["acme.threads"],
+                    "schema-components": ["acme_threads"]
+                }
+            }
+        }
+    }
+}

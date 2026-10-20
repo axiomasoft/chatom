@@ -2586,6 +2586,7 @@
                 "channelId": "channelId(): string",
                 "content": "content(): ?\\Chatom\\Documents\\Data\\MessageDocument",
                 "contributions": "contributions(): array",
+                "parentId": "parentId(): ?string",
                 "sender": "sender(): \\Chatom\\Actors\\Contracts\\Actor",
                 "space": "space(): ?string",
                 "type": "type(): \\Chatom\\Messages\\Enums\\MessageType"

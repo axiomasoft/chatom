@@ -1,0 +1,83 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Acme\Board;
+
+use Acme\Board\Data\CreateTopic;
+use Acme\Board\Internal\Pipeline\AuthorizeCreateTopic;
+use Acme\Board\Internal\Pipeline\PersistCreateTopic;
+use Acme\Board\Internal\Schema\BoardSchemaComponent;
+use Acme\Board\Internal\Schema\BoardThreadsSchemaComponent;
+use Acme\Board\Internal\Sections\BoardSection;
+use Chatom\Channels\Data\ChannelTypeDefinition;
+use Chatom\Channels\Enums\ChannelAction;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Operations\Pipeline\Effects;
+use Chatom\Operations\Pipeline\OperationDefinition;
+use Chatom\Operations\Pipeline\Phase;
+use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Plugins\Contracts\Plugin;
+use Chatom\Plugins\PluginManifest;
+use Chatom\Plugins\PluginRegistrar;
+
+/**
+ * A board of topics: its own channel type and space, and the operation that opens a topic. The board lists its channel
+ * type in the threads package's `channel_types` to have its topics discussed there; it asks for the threads tables by
+ * switching the `acme_threads` capability on in its space.
+ */
+final class BoardPlugin implements Plugin
+{
+    public const string ID = 'acme.board';
+
+    public const string TYPE = 'board_topic';
+
+    public const string CREATE_TOPIC = 'board.create-topic';
+
+    public function manifest(): PluginManifest
+    {
+        return new PluginManifest(id: self::ID);
+    }
+
+    public function register(PluginRegistrar $registrar): void
+    {
+        $registrar
+            ->config(BoardSection::class)
+            ->schema(BoardSchemaComponent::class)
+            ->schema(BoardThreadsSchemaComponent::class)
+            ->channelType(self::TYPE, self::channelType())
+            ->space(BoardSpaceProvider::class)
+            ->operation(OperationDefinition::make(self::CREATE_TOPIC)->command(CreateTopic::class))
+            ->stage(StageDefinition::make('acme-board.authorize-create-topic')->for(self::CREATE_TOPIC)->in(Phase::Authorize)->handledBy(AuthorizeCreateTopic::class))
+            ->stage(StageDefinition::make('acme-board.reauthorize-create-topic')->for(self::CREATE_TOPIC)->in(Phase::Reauthorize)->handledBy(AuthorizeCreateTopic::class))
+            ->stage(StageDefinition::make('acme-board.persist-create-topic')->for(self::CREATE_TOPIC)->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistCreateTopic::class));
+    }
+
+    /** Threaded topic: members write, edit and delete their own messages and react; owners do everything. */
+    public static function channelType(): ChannelTypeDefinition
+    {
+        $member = [ChannelAction::SendMessage, ChannelAction::EditOwnMessage, ChannelAction::DeleteOwnMessage, ChannelAction::AddReaction];
+
+        return new ChannelTypeDefinition(
+            typingEvents: false,
+            readEvents: false,
+            reactions: true,
+            threads: true,
+            grants: [
+                MemberRole::Owner->value => self::values(ChannelAction::cases()),
+                MemberRole::Moderator->value => self::values([...$member, ChannelAction::DeleteAnyMessage]),
+                MemberRole::Member->value => self::values($member),
+                MemberRole::Guest->value => self::values([ChannelAction::AddReaction]),
+            ],
+        );
+    }
+
+    /**
+     * @param  list<ChannelAction>  $actions
+     * @return list<string>
+     */
+    private static function values(array $actions): array
+    {
+        return array_map(static fn (ChannelAction $action): string => $action->value, $actions);
+    }
+}

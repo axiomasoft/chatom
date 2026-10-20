@@ -2005,7 +2005,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "1d05b53a3d1c925163e0ed49b222937a808c3aa189905ad720630a292c37d4da"
+            "sha256": "16f599d59575638dba69ccece72e3f25487c33f301573fe37948dd170d0bf33c"
         },
         {
             "path": "packages/core/src/Messages/Contracts/MessagePurgeMember.php",

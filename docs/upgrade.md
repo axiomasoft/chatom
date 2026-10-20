@@ -137,6 +137,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Http\Concerns\ResolvesChatomHttp` | `methods.visibleChannelOrFail` | added |
 | `Chatom\Http\Concerns\ResolvesChatomHttp` | `methods.visibleMessageOrFail` | added |
 | `Chatom\Http\Concerns\ResolvesChatomHttp` | `methods.visibleOrFail` | added |
+| `Chatom\Messages\Contracts\MessagePipeData` | `methods.parentId` | added |
 | `Chatom\Messages\Data\MessageView` | `methods.__construct` | changed |
 | `Chatom\Messages\Data\MessageView` | `properties.attachments` | added |
 | `Chatom\Messages\Data\MessageView` | `properties.threadRoot` | added |

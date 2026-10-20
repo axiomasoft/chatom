@@ -28,6 +28,9 @@ interface MessagePipeData
 
     public function space(): ?string;
 
+    /** The id of the message this one replies in the thread of, exactly as the send command carried it (a key of the space); null for a top-level message. */
+    public function parentId(): ?string;
+
     /** @return array<string, list<object>> */
     public function contributions(): array;
 }

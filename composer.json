@@ -43,7 +43,9 @@
             "Chatom\\VoiceMessage\\Tests\\": "packages/core/modules/voice-message/tests/",
             "Chatom\\Bench\\": "bench/src/",
             "Acme\\EchoBot\\": "examples/echo-bot/src/",
-            "Acme\\EchoBot\\Tests\\": "examples/echo-bot/tests/"
+            "Acme\\EchoBot\\Tests\\": "examples/echo-bot/tests/",
+            "Acme\\Threads\\": "tests/Fixtures/Packages/acme-threads/src/",
+            "Acme\\Board\\": "tests/Fixtures/Packages/acme-board/src/"
         },
         "classmap": [
             "packages/core/modules/attachments/tests/Fixtures/",

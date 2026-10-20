@@ -65,6 +65,7 @@ const MEMBERS = [
     ['Http\Concerns\ResolvesChatomHttp', 'methods.visibleChannelOrFail', 'added', 'D28 (D7 uniform 404)'],
     ['Http\Concerns\ResolvesChatomHttp', 'methods.visibleMessageOrFail', 'added', 'D28 (D7 uniform 404)'],
     ['Http\Concerns\ResolvesChatomHttp', 'methods.visibleOrFail', 'added', 'D28 (D7 uniform 404)'],
+    ['Messages\Contracts\MessagePipeData', 'methods.parentId', 'added', 'D19: parent id of the send command before Persist'],
     ['Messages\Data\MessageView', 'methods.__construct', 'changed', 'upgrade-map#members (attachments) + #rest-events (thread_root_id)'],
     ['Messages\Data\MessageView', 'properties.attachments', 'added', 'upgrade-map#members: MessageView::$attachments via MessageFileSource'],
     ['Messages\Data\MessageView', 'properties.threadRoot', 'added', 'upgrade-map#rest-events: thread_root_id in view'],

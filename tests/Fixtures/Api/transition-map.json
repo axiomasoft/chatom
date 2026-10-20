@@ -837,6 +837,12 @@
             "basis": "D28 (D7 uniform 404)"
         },
         {
+            "type": "Chatom\\Messages\\Contracts\\MessagePipeData",
+            "member": "methods.parentId",
+            "change": "added",
+            "basis": "D19: parent id of the send command before Persist"
+        },
+        {
             "type": "Chatom\\Messages\\Data\\MessageView",
             "member": "methods.__construct",
             "change": "changed",
