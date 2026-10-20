@@ -46,6 +46,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Messages\Data\SearchResult` |
 | `Chatom\Messages\Enums\RejectionCode` |
 | `Chatom\Messages\MessageVisibility` |
+| `Chatom\Operations\Pipeline\CoreStages` |
 | `Chatom\Plugins\Enums\DriverKind` |
 | `Chatom\Realtime\Contracts\ChannelNamer` |
 | `Chatom\Repair\Contracts\EnumeratesProjectionTargets` |

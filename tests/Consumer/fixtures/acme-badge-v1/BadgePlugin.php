@@ -17,6 +17,7 @@ use Chatom\Documents\NodeDefinition;
 use Chatom\Events\Enums\EventAudience;
 use Chatom\Events\Enums\EventKind;
 use Chatom\Events\EventFamily;
+use Chatom\Operations\Pipeline\CoreStages;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
@@ -39,7 +40,7 @@ final class BadgePlugin implements Plugin
     public static function validationStage(): StageDefinition
     {
         return StageDefinition::make('badge.reject-empty')->for('message.send')->in(Phase::Validate)
-            ->after('core.validate-content')->handledBy(RejectEmptyBadge::class);
+            ->after(CoreStages::VALIDATE_CONTENT)->handledBy(RejectEmptyBadge::class);
     }
 
     public function register(PluginRegistrar $registrar): void
@@ -50,7 +51,7 @@ final class BadgePlugin implements Plugin
             ->stage(StageDefinition::make('badge.record')->for('message.send')->in(Phase::Project)
                 ->effects(Effects::Db)->handledBy(RecordBadges::class))
             ->stage(StageDefinition::make('badge.announce')->for('message.send')->in(Phase::AfterCommit)
-                ->after('core.dispatch-events')->effects(Effects::External)->handledBy(AnnounceBadges::class))
+                ->after(CoreStages::DISPATCH_EVENTS)->effects(Effects::External)->handledBy(AnnounceBadges::class))
             ->eventFamily(new EventFamily(
                 family: BadgeAwarded::FAMILY, wireKey: BadgeAwarded::FAMILY,
                 kind: EventKind::InProcess, audience: EventAudience::Process,

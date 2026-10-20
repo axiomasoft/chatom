@@ -47,6 +47,7 @@ const MARKERS = [
 const EXTRA_TYPES = [
     ['baseline' => null, 'target' => 'Spaces\Concerns\CapturesTenantContext', 'marker' => null, 'target_marker' => 'SpiI', 'action' => 'new', 'phase' => 'P2', 'basis' => 'D27'],
     ['baseline' => null, 'target' => 'Events\Contracts\EventEnvelopeFactory', 'marker' => null, 'target_marker' => 'SpiC', 'action' => 'new', 'phase' => 'P2', 'basis' => 'D10'],
+    ['baseline' => null, 'target' => 'Operations\Pipeline\CoreStages', 'marker' => null, 'target_marker' => 'SpiC', 'action' => 'new', 'phase' => 'P2', 'basis' => 'D9'],
 ];
 
 /** Member changes of kept types: [type, member key, added|removed|changed, basis]. */

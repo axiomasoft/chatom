@@ -4094,6 +4094,35 @@ Methods:
 
 - `__construct(?string $type = null, ?string $id = null)`
 
+### `Chatom\Operations\Pipeline\CoreStages` <Badge text="since 1.0" />
+
+final class
+
+Constants:
+
+- `const ATTACH_NODES = 'core.attach-nodes'`
+- `const CONTENT_FILTERS = 'core.content-filters'`
+- `const DISPATCH_EVENTS = 'core.dispatch-events'`
+- `const NOTIFY_OFFLINE = 'core.notify-offline'`
+- `const PARSE_MENTIONS = 'core.parse-mentions'`
+- `const PERSIST_MENTIONS = 'core.persist-mentions'`
+- `const RATE_LIMIT = 'core.rate-limit'`
+- `const REAUTHORIZE_DELETE = 'core.reauthorize-delete'`
+- `const REAUTHORIZE_SENDER = 'core.reauthorize-sender'`
+- `const RECORD_OUTBOX = 'core.record-outbox'`
+- `const VALIDATE_CONTENT = 'core.validate-content'`
+- `const VALIDATE_EDIT = 'core.validate-edit'`
+- `const VALIDATE_FINAL_CONTENT = 'core.validate-final-content'`
+- `const VALIDATE_FINAL_EDIT = 'core.validate-final-edit'`
+- `const VALIDATE_FINAL_LENGTH = 'core.validate-final-length'`
+- `const VALIDATE_FINAL_MENTIONS = 'core.validate-final-mentions'`
+- `const VALIDATE_FINAL_REFERENCES = 'core.validate-final-references'`
+- `const VALIDATE_REFERENCES = 'core.validate-references'`
+
+Methods:
+
+- `static all(): array`
+
 ### `Chatom\Operations\Pipeline\Effects` <Badge text="since 1.0" />
 
 enum

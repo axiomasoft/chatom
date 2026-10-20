@@ -6,6 +6,7 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ### Added
 
+- `Operations\Pipeline\CoreStages` exposes stable core anchor constants for `StageDefinition::before()` and `after()`; their operation and phase placements are frozen by an architecture snapshot.
 - Initial release candidate.
 - `php artisan chatom:about` (`--json`) and a Chatom section in `php artisan about`.
 - Laravel Boost guidelines and the `chatom-development` and `chatom-plugin-development` skills.

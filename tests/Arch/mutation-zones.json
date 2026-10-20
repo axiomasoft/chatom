@@ -2812,6 +2812,11 @@
             "zone": "consistency"
         },
         {
+            "path": "packages/core/src/Operations/Pipeline/CoreStages.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
             "path": "packages/core/src/Operations/Pipeline/Effects.php",
             "package": "core",
             "zone": "consistency",

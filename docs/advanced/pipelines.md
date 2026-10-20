@@ -179,11 +179,43 @@ read.mark  after_commit  core.dispatch-events  Chatom\Operations\Internal\Pipeli
 
 <!-- /chatom:pipelines -->
 
+## Public core anchors
+
+Use `Chatom\Operations\Pipeline\CoreStages` constants with `StageDefinition::before()` and `after()`. `CoreStages::all()` lists the supported IDs. Each anchor must exist in the same operation and phase as the contributed stage; the frozen architecture snapshot records every such placement. Existing string arguments remain supported.
+
+The table is generated from `CoreStages` and the compiled core graph by `php scripts/generate-pipelines-doc.php` and checked by `composer test:pipelines-doc`.
+
+<!-- chatom:core-stages -->
+
+| Constant | Stage ID | Phase | Operations |
+| --- | --- | --- | --- |
+| `CoreStages::ATTACH_NODES` | `core.attach-nodes` | `project` | `message.send` |
+| `CoreStages::CONTENT_FILTERS` | `core.content-filters` | `validate` | `message.send` |
+| `CoreStages::DISPATCH_EVENTS` | `core.dispatch-events` | `after_commit` | All core operations |
+| `CoreStages::NOTIFY_OFFLINE` | `core.notify-offline` | `after_commit` | `message.send` |
+| `CoreStages::PARSE_MENTIONS` | `core.parse-mentions` | `validate` | `message.send` |
+| `CoreStages::PERSIST_MENTIONS` | `core.persist-mentions` | `project` | `message.send` |
+| `CoreStages::RATE_LIMIT` | `core.rate-limit` | `validate` | `message.send` |
+| `CoreStages::REAUTHORIZE_DELETE` | `core.reauthorize-delete` | `reauthorize` | `message.delete` |
+| `CoreStages::REAUTHORIZE_SENDER` | `core.reauthorize-sender` | `reauthorize` | `message.send` |
+| `CoreStages::RECORD_OUTBOX` | `core.record-outbox` | `record` | All core operations |
+| `CoreStages::VALIDATE_CONTENT` | `core.validate-content` | `validate` | `message.send` |
+| `CoreStages::VALIDATE_EDIT` | `core.validate-edit` | `validate` | `message.edit` |
+| `CoreStages::VALIDATE_FINAL_CONTENT` | `core.validate-final-content` | `validate` | `message.send` |
+| `CoreStages::VALIDATE_FINAL_EDIT` | `core.validate-final-edit` | `validate` | `message.edit` |
+| `CoreStages::VALIDATE_FINAL_LENGTH` | `core.validate-final-length` | `validate` | `message.send` |
+| `CoreStages::VALIDATE_FINAL_MENTIONS` | `core.validate-final-mentions` | `validate` | `message.send` |
+| `CoreStages::VALIDATE_FINAL_REFERENCES` | `core.validate-final-references` | `validate` | `message.send` |
+| `CoreStages::VALIDATE_REFERENCES` | `core.validate-references` | `validate` | `message.send` |
+
+<!-- /chatom:core-stages -->
+
 ## Add a stage
 
 Implement `Stage`, then register a `StageDefinition` from a [plugin](/advanced/plugins) or on a space. This example rejects a phrase on `messaging` channels after core content validation:
 
 ```php
+use Chatom\Operations\Pipeline\CoreStages;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
@@ -207,7 +239,7 @@ final class RejectSpam implements Stage
 $registrar->stage(StageDefinition::make('app.reject-spam')
     ->for('message.send')
     ->in(Phase::Validate)
-    ->after('core.validate-content')
+    ->after(CoreStages::VALIDATE_CONTENT)
     ->onlyFor(channelType: 'messaging')
     ->effects(Effects::None)
     ->handledBy(RejectSpam::class));

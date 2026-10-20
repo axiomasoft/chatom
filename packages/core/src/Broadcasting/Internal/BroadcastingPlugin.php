@@ -9,6 +9,7 @@ use Chatom\Broadcasting\Internal\Drivers\RedisDriverFactory;
 use Chatom\Broadcasting\Internal\Pipeline\PublishMessageCreated;
 use Chatom\Broadcasting\Internal\Pipeline\PublishMutation;
 use Chatom\Broadcasting\Internal\Services\RealtimeOutboxFanout;
+use Chatom\Operations\Pipeline\CoreStages;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
@@ -44,7 +45,7 @@ final class BroadcastingPlugin implements Plugin
     {
         $stages = [
             StageDefinition::make('broadcasting.publish-message-created')->for('message.send')->in(Phase::AfterCommit)
-                ->effects(Effects::External)->before('core.notify-offline')->handledBy(PublishMessageCreated::class),
+                ->effects(Effects::External)->before(CoreStages::NOTIFY_OFFLINE)->handledBy(PublishMessageCreated::class),
         ];
 
         foreach ([
@@ -59,7 +60,7 @@ final class BroadcastingPlugin implements Plugin
         ] as $operation => $event) {
             $operations = $operation === 'member.add' ? [$operation, 'channel.create', 'channel.open-direct'] : [$operation];
             $stages[] = StageDefinition::make('broadcasting.publish-'.$event)->for(...$operations)->in(Phase::AfterCommit)
-                ->effects(Effects::External)->before('core.dispatch-events')->handledBy(PublishMutation::class);
+                ->effects(Effects::External)->before(CoreStages::DISPATCH_EVENTS)->handledBy(PublishMutation::class);
         }
 
         return $stages;

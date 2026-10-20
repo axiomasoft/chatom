@@ -1,0 +1,282 @@
+[
+    {
+        "operation": "channel.archive",
+        "id": "core.dispatch-events",
+        "phase": "after_commit"
+    },
+    {
+        "operation": "channel.archive",
+        "id": "core.record-outbox",
+        "phase": "record"
+    },
+    {
+        "operation": "channel.create",
+        "id": "core.dispatch-events",
+        "phase": "after_commit"
+    },
+    {
+        "operation": "channel.create",
+        "id": "core.record-outbox",
+        "phase": "record"
+    },
+    {
+        "operation": "channel.delete",
+        "id": "core.dispatch-events",
+        "phase": "after_commit"
+    },
+    {
+        "operation": "channel.delete",
+        "id": "core.record-outbox",
+        "phase": "record"
+    },
+    {
+        "operation": "channel.open-direct",
+        "id": "core.dispatch-events",
+        "phase": "after_commit"
+    },
+    {
+        "operation": "channel.open-direct",
+        "id": "core.record-outbox",
+        "phase": "record"
+    },
+    {
+        "operation": "channel.unarchive",
+        "id": "core.dispatch-events",
+        "phase": "after_commit"
+    },
+    {
+        "operation": "channel.unarchive",
+        "id": "core.record-outbox",
+        "phase": "record"
+    },
+    {
+        "operation": "channel.update",
+        "id": "core.dispatch-events",
+        "phase": "after_commit"
+    },
+    {
+        "operation": "channel.update",
+        "id": "core.record-outbox",
+        "phase": "record"
+    },
+    {
+        "operation": "member.add",
+        "id": "core.dispatch-events",
+        "phase": "after_commit"
+    },
+    {
+        "operation": "member.add",
+        "id": "core.record-outbox",
+        "phase": "record"
+    },
+    {
+        "operation": "member.change-role",
+        "id": "core.dispatch-events",
+        "phase": "after_commit"
+    },
+    {
+        "operation": "member.change-role",
+        "id": "core.record-outbox",
+        "phase": "record"
+    },
+    {
+        "operation": "member.mute",
+        "id": "core.dispatch-events",
+        "phase": "after_commit"
+    },
+    {
+        "operation": "member.mute",
+        "id": "core.record-outbox",
+        "phase": "record"
+    },
+    {
+        "operation": "member.remove",
+        "id": "core.dispatch-events",
+        "phase": "after_commit"
+    },
+    {
+        "operation": "member.remove",
+        "id": "core.record-outbox",
+        "phase": "record"
+    },
+    {
+        "operation": "member.unmute",
+        "id": "core.dispatch-events",
+        "phase": "after_commit"
+    },
+    {
+        "operation": "member.unmute",
+        "id": "core.record-outbox",
+        "phase": "record"
+    },
+    {
+        "operation": "message.delete",
+        "id": "core.dispatch-events",
+        "phase": "after_commit"
+    },
+    {
+        "operation": "message.delete",
+        "id": "core.reauthorize-delete",
+        "phase": "reauthorize"
+    },
+    {
+        "operation": "message.delete",
+        "id": "core.record-outbox",
+        "phase": "record"
+    },
+    {
+        "operation": "message.edit",
+        "id": "core.dispatch-events",
+        "phase": "after_commit"
+    },
+    {
+        "operation": "message.edit",
+        "id": "core.record-outbox",
+        "phase": "record"
+    },
+    {
+        "operation": "message.edit",
+        "id": "core.validate-edit",
+        "phase": "validate"
+    },
+    {
+        "operation": "message.edit",
+        "id": "core.validate-final-edit",
+        "phase": "validate"
+    },
+    {
+        "operation": "message.send",
+        "id": "core.attach-nodes",
+        "phase": "project"
+    },
+    {
+        "operation": "message.send",
+        "id": "core.content-filters",
+        "phase": "validate"
+    },
+    {
+        "operation": "message.send",
+        "id": "core.dispatch-events",
+        "phase": "after_commit"
+    },
+    {
+        "operation": "message.send",
+        "id": "core.notify-offline",
+        "phase": "after_commit"
+    },
+    {
+        "operation": "message.send",
+        "id": "core.parse-mentions",
+        "phase": "validate"
+    },
+    {
+        "operation": "message.send",
+        "id": "core.persist-mentions",
+        "phase": "project"
+    },
+    {
+        "operation": "message.send",
+        "id": "core.rate-limit",
+        "phase": "validate"
+    },
+    {
+        "operation": "message.send",
+        "id": "core.reauthorize-sender",
+        "phase": "reauthorize"
+    },
+    {
+        "operation": "message.send",
+        "id": "core.record-outbox",
+        "phase": "record"
+    },
+    {
+        "operation": "message.send",
+        "id": "core.validate-content",
+        "phase": "validate"
+    },
+    {
+        "operation": "message.send",
+        "id": "core.validate-final-content",
+        "phase": "validate"
+    },
+    {
+        "operation": "message.send",
+        "id": "core.validate-final-length",
+        "phase": "validate"
+    },
+    {
+        "operation": "message.send",
+        "id": "core.validate-final-mentions",
+        "phase": "validate"
+    },
+    {
+        "operation": "message.send",
+        "id": "core.validate-final-references",
+        "phase": "validate"
+    },
+    {
+        "operation": "message.send",
+        "id": "core.validate-references",
+        "phase": "validate"
+    },
+    {
+        "operation": "node.act",
+        "id": "core.dispatch-events",
+        "phase": "after_commit"
+    },
+    {
+        "operation": "node.act",
+        "id": "core.record-outbox",
+        "phase": "record"
+    },
+    {
+        "operation": "pin.add",
+        "id": "core.dispatch-events",
+        "phase": "after_commit"
+    },
+    {
+        "operation": "pin.add",
+        "id": "core.record-outbox",
+        "phase": "record"
+    },
+    {
+        "operation": "pin.remove",
+        "id": "core.dispatch-events",
+        "phase": "after_commit"
+    },
+    {
+        "operation": "pin.remove",
+        "id": "core.record-outbox",
+        "phase": "record"
+    },
+    {
+        "operation": "reaction.add",
+        "id": "core.dispatch-events",
+        "phase": "after_commit"
+    },
+    {
+        "operation": "reaction.add",
+        "id": "core.record-outbox",
+        "phase": "record"
+    },
+    {
+        "operation": "reaction.remove",
+        "id": "core.dispatch-events",
+        "phase": "after_commit"
+    },
+    {
+        "operation": "reaction.remove",
+        "id": "core.record-outbox",
+        "phase": "record"
+    },
+    {
+        "operation": "read.mark",
+        "id": "core.dispatch-events",
+        "phase": "after_commit"
+    },
+    {
+        "operation": "read.mark",
+        "id": "core.record-outbox",
+        "phase": "record"
+    }
+]

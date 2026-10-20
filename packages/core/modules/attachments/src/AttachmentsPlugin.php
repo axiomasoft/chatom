@@ -21,6 +21,7 @@ use Chatom\Attachments\Models\Attachment;
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
 use Chatom\Capabilities\Data\CapabilityDefinition;
+use Chatom\Operations\Pipeline\CoreStages;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
@@ -60,9 +61,9 @@ final class AttachmentsPlugin implements Plugin
             ->messageFiles(AttachmentFileSource::class)
             ->purgeMember(AttachmentPurgeMember::class)
             ->stage(StageDefinition::make('attachments.validate')->for('message.send')->in(Phase::Validate)
-                ->after('core.parse-mentions')->before('core.content-filters')->handledBy(ValidateAttachments::class))
+                ->after(CoreStages::PARSE_MENTIONS)->before(CoreStages::CONTENT_FILTERS)->handledBy(ValidateAttachments::class))
             ->stage(StageDefinition::make('attachments.persist')->for('message.send')->in(Phase::Project)->effects(Effects::Db)
-                ->after('core.persist-mentions')->before('core.attach-nodes')->requires('attachments')->handledBy(PersistAttachments::class))
+                ->after(CoreStages::PERSIST_MENTIONS)->before(CoreStages::ATTACH_NODES)->requires('attachments')->handledBy(PersistAttachments::class))
             ->node(ImageNode::definition())
             ->driver(DriverKind::Storage, 'flysystem', FlysystemDriverFactory::class, default: true)
             ->routes(__DIR__.'/../routes/api.php')

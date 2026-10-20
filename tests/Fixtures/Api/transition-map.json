@@ -338,6 +338,17 @@
             "target_sha256": "78298c9c09ca134ec383e73fb3d46aa60cbe99c4252dd3cc9eb3f37cf0ba3f99"
         },
         {
+            "baseline": null,
+            "target": "Chatom\\Operations\\Pipeline\\CoreStages",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "basis": "D9",
+            "surface": null,
+            "target_sha256": "06c67974f29fc960cd6dda162ab02a1d3d9228ae4d20d3c20c77a72e77f384a5"
+        },
+        {
             "baseline": "Chatom\\Operations\\Pipeline\\OperationContext",
             "target": "Chatom\\Operations\\Pipeline\\OperationContext",
             "marker": "SpiC",

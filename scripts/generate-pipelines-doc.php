@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Operations\Pipeline\CoreStages;
 use Symfony\Component\Process\Process;
 
 require __DIR__.'/../vendor/autoload.php';
@@ -13,8 +14,12 @@ $begin = '<!-- chatom:pipelines -->';
 $end = '<!-- /chatom:pipelines -->';
 $start = strpos($document, $begin);
 $finish = strpos($document, $end);
+$anchorsBegin = '<!-- chatom:core-stages -->';
+$anchorsEnd = '<!-- /chatom:core-stages -->';
+$anchorsStart = strpos($document, $anchorsBegin);
+$anchorsFinish = strpos($document, $anchorsEnd);
 
-if ($start === false || $finish === false || $finish < $start) {
+if ($start === false || $finish === false || $finish < $start || $anchorsStart === false || $anchorsFinish === false || $anchorsFinish < $anchorsStart) {
     fwrite(STDERR, "pipelines-doc: missing or invalid generated block markers\n");
     exit(1);
 }
@@ -40,13 +45,19 @@ if (! $process->isSuccessful()) {
 
 $graph = trim($process->getOutput());
 $operations = [];
+$placements = [];
 
 foreach (explode("\n", $graph) as $line) {
-    $operation = strtok($line, ' ');
+    $columns = preg_split('/\s+/', trim($line), 4);
 
-    if (is_string($operation) && $operation !== '') {
-        $operations[$operation] = true;
+    if (count($columns) !== 4) {
+        fwrite(STDERR, "pipelines-doc: invalid pipeline row: {$line}\n");
+        exit(1);
     }
+
+    [$operation, $phase, $id] = $columns;
+    $operations[$operation] = true;
+    $placements[$id][$phase][] = $operation;
 }
 
 if (count($operations) !== 20) {
@@ -56,6 +67,28 @@ if (count($operations) !== 20) {
 
 $generated = $begin."\n\n```text\n".$graph."\n```\n\n".$end;
 $next = substr($document, 0, $start).$generated.substr($document, $finish + strlen($end));
+
+$table = ['| Constant | Stage ID | Phase | Operations |', '| --- | --- | --- | --- |'];
+$constants = (new ReflectionClass(CoreStages::class))->getConstants(ReflectionClassConstant::IS_PUBLIC);
+ksort($constants);
+
+foreach ($constants as $name => $id) {
+    if (! isset($placements[$id]) || ! in_array($id, CoreStages::all(), true)) {
+        fwrite(STDERR, "pipelines-doc: core anchor {$name} ({$id}) is not in the compiled graph or CoreStages::all()\n");
+        exit(1);
+    }
+
+    foreach ($placements[$id] as $phase => $ids) {
+        sort($ids);
+        $operationList = count($ids) === count($operations) ? 'All core operations' : '`'.implode('`, `', $ids).'`';
+        $table[] = "| `CoreStages::{$name}` | `{$id}` | `{$phase}` | {$operationList} |";
+    }
+}
+
+$anchorsStart = strpos($next, $anchorsBegin);
+$anchorsFinish = strpos($next, $anchorsEnd);
+$generatedAnchors = $anchorsBegin."\n\n".implode("\n", $table)."\n\n".$anchorsEnd;
+$next = substr($next, 0, $anchorsStart).$generatedAnchors.substr($next, $anchorsFinish + strlen($anchorsEnd));
 
 if ($next === $document) {
     echo "pipelines-doc: current\n";

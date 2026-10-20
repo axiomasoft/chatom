@@ -51,6 +51,7 @@ use Chatom\Forum\Votes\Internal\Data\CastVoteCommand;
 use Chatom\Forum\Votes\Internal\Pipeline\AuthorizeVote;
 use Chatom\Forum\Votes\Internal\Pipeline\PersistCastVote;
 use Chatom\Members\Enums\MemberRole;
+use Chatom\Operations\Pipeline\CoreStages;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Operations\Pipeline\Phase;
@@ -142,9 +143,9 @@ final class ForumPlugin implements Plugin
                 ->effects(Effects::Db)->onlyFor(channelType: self::TYPE)->handledBy(MarkTopicNeedsRerank::class),
             // The immediate rescore after a delete is best effort: the mark is already stored, a failure leaves it for the rerank.
             StageDefinition::make('forum.rescore-deleted')->for('message.delete')->in(Phase::AfterCommit)
-                ->effects(Effects::External)->onlyFor(channelType: self::TYPE)->before('core.dispatch-events')->handledBy(MarkTopicNeedsRerank::class),
+                ->effects(Effects::External)->onlyFor(channelType: self::TYPE)->before(CoreStages::DISPATCH_EVENTS)->handledBy(MarkTopicNeedsRerank::class),
             StageDefinition::make('forum.project-search')->for('message.send', 'message.edit', 'message.delete')->in(Phase::AfterCommit)
-                ->effects(Effects::External)->onlyFor(channelType: self::TYPE)->before('core.dispatch-events')->handledBy(ProjectSearchDocument::class),
+                ->effects(Effects::External)->onlyFor(channelType: self::TYPE)->before(CoreStages::DISPATCH_EVENTS)->handledBy(ProjectSearchDocument::class),
         ];
     }
 

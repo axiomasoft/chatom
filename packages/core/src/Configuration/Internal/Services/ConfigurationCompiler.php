@@ -22,6 +22,7 @@ use Chatom\Operations\Internal\Pipeline\CoreOperations;
 use Chatom\Operations\Internal\Pipeline\OperationChain;
 use Chatom\Operations\Internal\Pipeline\PipelineCompiler;
 use Chatom\Operations\Internal\Services\FingerprintVersions;
+use Chatom\Operations\Pipeline\CoreStages;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
@@ -82,7 +83,7 @@ final class ConfigurationCompiler
             definitions: $plugins->capabilities,
         );
         $contributed = [
-            StageDefinition::make('agents.trigger')->for('message.send')->in(Phase::AfterCommit)->after('core.dispatch-events')->effects(Effects::External)->handledBy(TriggerAgents::class),
+            StageDefinition::make('agents.trigger')->for('message.send')->in(Phase::AfterCommit)->after(CoreStages::DISPATCH_EVENTS)->effects(Effects::External)->handledBy(TriggerAgents::class),
             ...$context->stages,
         ];
         foreach ($spaces->all() as $space) {

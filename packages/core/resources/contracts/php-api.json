@@ -3517,6 +3517,38 @@
                 "__construct": "__construct(int $version)"
             }
         },
+        "Chatom\\Operations\\Pipeline\\CoreStages": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "constants": {
+                "ATTACH_NODES": "'core.attach-nodes'",
+                "CONTENT_FILTERS": "'core.content-filters'",
+                "DISPATCH_EVENTS": "'core.dispatch-events'",
+                "NOTIFY_OFFLINE": "'core.notify-offline'",
+                "PARSE_MENTIONS": "'core.parse-mentions'",
+                "PERSIST_MENTIONS": "'core.persist-mentions'",
+                "RATE_LIMIT": "'core.rate-limit'",
+                "REAUTHORIZE_DELETE": "'core.reauthorize-delete'",
+                "REAUTHORIZE_SENDER": "'core.reauthorize-sender'",
+                "RECORD_OUTBOX": "'core.record-outbox'",
+                "VALIDATE_CONTENT": "'core.validate-content'",
+                "VALIDATE_EDIT": "'core.validate-edit'",
+                "VALIDATE_FINAL_CONTENT": "'core.validate-final-content'",
+                "VALIDATE_FINAL_EDIT": "'core.validate-final-edit'",
+                "VALIDATE_FINAL_LENGTH": "'core.validate-final-length'",
+                "VALIDATE_FINAL_MENTIONS": "'core.validate-final-mentions'",
+                "VALIDATE_FINAL_REFERENCES": "'core.validate-final-references'",
+                "VALIDATE_REFERENCES": "'core.validate-references'"
+            },
+            "methods": {
+                "all": "static all(): array"
+            }
+        },
         "Chatom\\Operations\\Pipeline\\Effects": {
             "kind": "enum",
             "layer": "spi",

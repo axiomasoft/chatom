@@ -22,6 +22,7 @@ use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Internal\Pipeline\OperationStart;
 use Chatom\Operations\Internal\Pipeline\PipelineCompiler;
 use Chatom\Operations\Internal\Pipeline\ReceiptOutcome;
+use Chatom\Operations\Pipeline\CoreStages;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
@@ -300,17 +301,17 @@ function plugins(): array
 {
     return [
         StageDefinition::make('attachments.validate')->for('message.send')->in(Phase::Validate)
-            ->after('core.parse-mentions')->before('core.content-filters')->handledBy(stageClass('attachments.validate')),
+            ->after(CoreStages::PARSE_MENTIONS)->before(CoreStages::CONTENT_FILTERS)->handledBy(stageClass('attachments.validate')),
         StageDefinition::make('attachments.persist')->for('message.send')->in(Phase::Project)->effects(Effects::Db)
-            ->after('core.persist-mentions')->before('core.attach-nodes')->requires('attachments')->handledBy(stageClass('attachments.persist')),
+            ->after(CoreStages::PERSIST_MENTIONS)->before(CoreStages::ATTACH_NODES)->requires('attachments')->handledBy(stageClass('attachments.persist')),
         StageDefinition::make('voice-message.probe')->for('message.send')->in(Phase::Validate)->effects(Effects::External)
-            ->after('core.validate-content')->handledBy(stageClass('voice-message.probe')),
+            ->after(CoreStages::VALIDATE_CONTENT)->handledBy(stageClass('voice-message.probe')),
         StageDefinition::make('forum.content-limits')->for('message.send')->in(Phase::Validate)
             ->onlyFor(channelType: 'forum_topic')->handledBy(stageClass('forum.content-limits')),
         StageDefinition::make('app.reject-blank')->for('message.send')->in(Phase::Validate)
             ->onlyFor(space: 'site-a')->handledBy(stageClass('app.reject-blank')),
         StageDefinition::make('broadcasting.message-created')->for('message.send')->in(Phase::AfterCommit)
-            ->effects(Effects::External)->before('core.notify-offline')->handledBy(stageClass('broadcasting.message-created')),
+            ->effects(Effects::External)->before(CoreStages::NOTIFY_OFFLINE)->handledBy(stageClass('broadcasting.message-created')),
     ];
 }
 
@@ -359,7 +360,7 @@ function invalidContributions(): array
         StageDefinition::make('core.validate-content')->for('message.send')->in(Phase::Validate)->handledBy(stageClass('x.y')),
         StageDefinition::make('Bad Id')->for('message.send')->in(Phase::Validate)->handledBy(stageClass('x.y')),
         StageDefinition::make('x.missing-anchor')->for('message.send')->in(Phase::Validate)->after('core.nope')->handledBy(stageClass('x.y')),
-        StageDefinition::make('x.cross-phase')->for('message.send')->in(Phase::Validate)->after('core.persist-mentions')->handledBy(stageClass('x.y')),
+        StageDefinition::make('x.cross-phase')->for('message.send')->in(Phase::Validate)->after(CoreStages::PERSIST_MENTIONS)->handledBy(stageClass('x.y')),
         StageDefinition::make('x.network-in-tx')->for('message.send')->in(Phase::Record)->effects(Effects::External)->handledBy(stageClass('x.y')),
         StageDefinition::make('x.write-outside-tx')->for('message.send')->in(Phase::Validate)->effects(Effects::Db)->handledBy(stageClass('x.y')),
         StageDefinition::make('x.second-persist')->for('message.send')->in(Phase::Persist)->effects(Effects::Db)->handledBy(stageClass('x.y')),
@@ -374,7 +375,7 @@ function invalidContributions(): array
         StageDefinition::make('x.no-phase')->for('message.send')->handledBy(stageClass('x.y')),
         StageDefinition::make('x.self')->for('message.send')->in(Phase::Validate)->before('x.self')->handledBy(stageClass('x.y')),
         StageDefinition::make('x.no-operation')->in(Phase::Validate)->handledBy(stageClass('x.y')),
-        StageDefinition::make('x.after-rate-limit')->for('message.send')->in(Phase::Validate)->after('core.rate-limit')->handledBy(stageClass('x.y')),
+        StageDefinition::make('x.after-rate-limit')->for('message.send')->in(Phase::Validate)->after(CoreStages::RATE_LIMIT)->handledBy(stageClass('x.y')),
     ];
 }
 

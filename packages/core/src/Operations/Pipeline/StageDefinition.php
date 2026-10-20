@@ -14,7 +14,7 @@ use Chatom\Attributes\SpiKind;
  *     StageDefinition::make('voice-message.probe')
  *         ->for('message.send')
  *         ->in(Phase::Validate)
- *         ->after('core.validate-content')
+ *         ->after(CoreStages::VALIDATE_CONTENT)
  *         ->effects(Effects::External)
  *         ->handledBy(ProbeVoiceMessage::class);
  *

@@ -4,6 +4,9 @@
     "source_digest": "f0240d6fb79bc18ad3c59d202505877cbc619dd588dff76855a486f1d22afd59",
     "baseline": "1f3dd861695256b3d096b12661f030639df44f3b",
     "amendments": {
+        "D9": [
+            "Chatom\\Operations\\Pipeline\\CoreStages"
+        ],
         "D10": [
             "Chatom\\Events\\Contracts\\EventEnvelopeFactory",
             "Chatom\\Events\\Internal\\ContainerEventEnvelopeFactory"
@@ -7059,6 +7062,16 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Operations\\Pipeline\\CoreStages",
+            "owner": "core",
+            "target": "Chatom\\Operations\\Pipeline\\CoreStages",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Operations/Pipeline/CoreStages.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2"
         },
         {
             "fqcn": "Chatom\\Operations\\Pipeline\\Effects",
