@@ -16,6 +16,8 @@ return [
     |--------------------------------------------------------------------------
     */
     'route' => [
+        // Disable all core and plugin REST routes for a headless host.
+        'enabled' => env('CHATOM_ROUTES', true),
         'prefix' => env('CHATOM_ROUTE_PREFIX', 'api/v1/chatom'),
         'middleware' => ['api'],
         // Optional endpoint groups to expose: 'presence' (heartbeat, online), 'typing', 'search'. Default: none.

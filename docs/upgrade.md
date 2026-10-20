@@ -127,6 +127,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Actors\Data\ActorRef` | `constants.TYPE_PATTERN` | added |
 | `Chatom\ChatomServiceProvider` | `constants.CONFIG_SECTIONS` | changed |
 | `Chatom\Configuration\Data\RouteSettings` | `methods.__construct` | changed |
+| `Chatom\Configuration\Data\RouteSettings` | `properties.enabled` | added |
 | `Chatom\Configuration\Data\RouteSettings` | `properties.endpoints` | added |
 | `Chatom\Errors\Enums\ErrorCode` | `cases.RepairScanUnsupported` | added |
 | `Chatom\Http\Concerns\ResolvesChatomHttp` | `methods.mayView` | added |
@@ -192,6 +193,7 @@ This section is generated from the API transition map. It lists every supported 
 | `core` | `chatom.broadcasting.max_payload_bytes` | added | `8192` |
 | `core` | `chatom.http.space_selector` | added | `null` |
 | `core` | `chatom.modules` | added | `chatom.webhooks, chatom.attachments, chatom.poll, chatom.forum, chatom.voice-message` |
+| `core` | `chatom.route.enabled` | added | `1` |
 | `core` | `chatom.route.endpoints` | added |  |
 | `core` | `chatom.tenancy.context` | added | `null` |
 | `forum` | `chatom-forum.features` | added |  |

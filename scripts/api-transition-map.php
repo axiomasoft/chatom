@@ -54,7 +54,8 @@ const EXTRA_TYPES = [
 const MEMBERS = [
     ['Actors\Data\ActorRef', 'constants.TYPE_PATTERN', 'added', 'D28 (P2.13 actor type grammar)'],
     ['ChatomServiceProvider', 'constants.CONFIG_SECTIONS', 'changed', 'D28 (D15 Tenancy/Http sections); P3.4 BroadcastingSection (D9)'],
-    ['Configuration\Data\RouteSettings', 'methods.__construct', 'changed', 'P3.4 (D8): endpoints = chatom.route.endpoints groups'],
+    ['Configuration\Data\RouteSettings', 'methods.__construct', 'changed', 'P3.4 (D8): endpoints = chatom.route.endpoints groups; REST opt-out chatom.route.enabled (D11)'],
+    ['Configuration\Data\RouteSettings', 'properties.enabled', 'added', 'D11: REST opt-out chatom.route.enabled'],
     ['Configuration\Data\RouteSettings', 'properties.endpoints', 'added', 'P3.4 (D8): chatom.route.endpoints'],
     ['Errors\Enums\ErrorCode', 'cases.RepairScanUnsupported', 'added', 'D28 (D7 bounded scan)'],
     ['Http\Concerns\ResolvesChatomHttp', 'methods.mayView', 'added', 'D28 (D7 uniform 404)'],
@@ -90,6 +91,7 @@ const PLATFORM = [
     ['broadcasting', 'publishTags', 'removed', 'identities#resources: chatom-broadcasting-config retired (D9, P3.4)'],
     ['core', 'config:chatom.http.space_selector', 'added', 'D15 (contracts#tenancy)'],
     ['core', 'config:chatom.modules', 'added', 'D8'],
+    ['core', 'config:chatom.route.enabled', 'added', 'D11: REST opt-out, default true, env CHATOM_ROUTES'],
     ['core', 'config:chatom.route.endpoints', 'added', 'upgrade-map#config-cli: presence/typing/search routes by chatom.route.endpoints (D8, P3.4)'],
     ['core', 'route:GET channels/{channel}/online', 'added', 'identities#routes: endpoint group presence (D8, P3.4)'],
     ['core', 'route:GET channels/{channel}/search', 'added', 'identities#routes: endpoint group search (D8, P3.4)'],
@@ -287,7 +289,7 @@ usort($types, static fn (array $a, array $b): int => [$a['baseline'] ?? $a['targ
 $fixture = [
     'schema' => 'chatom.api-transition-map/1',
     'baseline' => BASELINE,
-    'source' => ['target_map_sha256' => hash_file('sha256', $source), 'decisions' => ['D8', 'D9', 'D10', 'D13', 'D15', 'D16', 'D22', 'D27', 'D28', 'D34', 'D35']],
+    'source' => ['target_map_sha256' => hash_file('sha256', $source), 'decisions' => ['D8', 'D9', 'D10', 'D11', 'D13', 'D15', 'D16', 'D22', 'D27', 'D28', 'D34', 'D35']],
     'types' => $types,
     'members' => array_map(static fn (array $m): array => ['type' => fqcn($m[0]), 'member' => $m[1], 'change' => $m[2], 'basis' => $m[3]], MEMBERS),
     'platform' => array_map(static fn (array $p): array => [

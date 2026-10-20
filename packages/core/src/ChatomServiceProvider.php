@@ -566,9 +566,14 @@ final class ChatomServiceProvider extends ServiceProvider
 
         $router->aliasMiddleware('chatom.user', ResolveChatomUser::class);
 
+        $settings = $this->app->make(RouteSettings::class);
+
+        if (! $settings->enabled) {
+            return;
+        }
+
         $this->loadRoutesFrom(__DIR__.'/../routes/api.php');
 
-        $settings = $this->app->make(RouteSettings::class);
         $routes = [
             ...$this->app->make(RuntimeDefinitions::class)->plugins->routes,
             ...array_map(static fn (EndpointGroup $group): string => __DIR__.'/../routes/endpoints/'.$group->value.'.php', $settings->endpoints),

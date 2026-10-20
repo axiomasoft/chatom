@@ -20,5 +20,6 @@ final readonly class RouteSettings
         public string $prefix,
         public array $middleware,
         public array $endpoints = [],
+        public bool $enabled = true,
     ) {}
 }

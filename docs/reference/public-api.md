@@ -3513,13 +3513,14 @@ final readonly class
 
 Properties:
 
+- `readonly bool $enabled`
 - `readonly array $endpoints`
 - `readonly array $middleware`
 - `readonly string $prefix`
 
 Methods:
 
-- `__construct(string $prefix, array $middleware, array $endpoints = [])`
+- `__construct(string $prefix, array $middleware, array $endpoints = [], bool $enabled = true)`
 
 ### `Chatom\Configuration\Data\StorageSettings` <Badge text="since 1.0" />
 

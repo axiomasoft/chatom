@@ -6,6 +6,7 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ### Added
 
+- `chatom.route.enabled` (`CHATOM_ROUTES`, default `true`) disables core, plugin and optional REST routes for headless hosts while preserving domain operations and commands.
 - `Operations\Pipeline\CoreStages` exposes stable core anchor constants for `StageDefinition::before()` and `after()`; their operation and phase placements are frozen by an architecture snapshot.
 - Initial release candidate.
 - `php artisan chatom:about` (`--json`) and a Chatom section in `php artisan about`.

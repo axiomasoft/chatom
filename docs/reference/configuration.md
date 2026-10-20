@@ -26,6 +26,7 @@ The REST surface is mounted under a configurable prefix with a configurable base
 
 ```php
 'route' => [
+    'enabled' => env('CHATOM_ROUTES', true),
     'prefix' => env('CHATOM_ROUTE_PREFIX', 'api/v1/chatom'),
     'middleware' => ['api'],
 ],
@@ -33,8 +34,11 @@ The REST surface is mounted under a configurable prefix with a configurable base
 
 | Key | Default | Purpose |
 | --- | --- | --- |
+| `route.enabled` | `true` | Register core, plugin and optional endpoint REST routes. Env: `CHATOM_ROUTES`. |
 | `route.prefix` | `api/v1/chatom` | URL prefix for every chatom route. Env: `CHATOM_ROUTE_PREFIX`. |
 | `route.middleware` | `['api']` | Base middleware applied **before** chatom's own `chatom.user`. |
+
+Set `CHATOM_ROUTES=false` (or `chatom.route.enabled` to `false`) for a GraphQL or CLI host. This disables core routes, routes declared with `PluginRegistrar::routes()` (including forum), and optional endpoint groups. Domain APIs such as `Chatom::messages()->send()`, operations and Artisan commands remain available. Rebuild `php artisan route:cache` after changing the flag; if configuration or Chatom definitions are cached, rebuild those caches as well with `php artisan optimize`.
 
 Routes are registered as:
 

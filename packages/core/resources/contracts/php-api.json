@@ -1202,12 +1202,13 @@
                 "readonly"
             ],
             "properties": {
+                "enabled": "readonly bool",
                 "endpoints": "readonly array",
                 "middleware": "readonly array",
                 "prefix": "readonly string"
             },
             "methods": {
-                "__construct": "__construct(string $prefix, array $middleware, array $endpoints = [])"
+                "__construct": "__construct(string $prefix, array $middleware, array $endpoints = [], bool $enabled = true)"
             }
         },
         "Chatom\\Configuration\\Data\\StorageSettings": {
@@ -5650,6 +5651,7 @@
             "chatom.plugins.disabled": [],
             "chatom.presence.heartbeat_ttl": 30,
             "chatom.presence.typing_ttl": 5,
+            "chatom.route.enabled": true,
             "chatom.route.endpoints": [],
             "chatom.route.middleware": [
                 "api"

@@ -224,6 +224,12 @@
             "max": 600
         },
         {
+            "path": "chatom.route.enabled",
+            "type": "bool",
+            "default": true,
+            "doc": "Register core, plugin and optional endpoint REST routes. Env: CHATOM_ROUTES. Disable for GraphQL or CLI hosts; domain operations and commands stay available. Rebuild route:cache after a change."
+        },
+        {
             "path": "chatom.route.endpoints",
             "type": "list<string>",
             "default": [],
