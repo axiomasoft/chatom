@@ -125,6 +125,8 @@ This section is generated from the API transition map. It lists every supported 
 | Type | Member | Change |
 | --- | --- | --- |
 | `Chatom\Actors\Data\ActorRef` | `constants.TYPE_PATTERN` | added |
+| `Chatom\Agents\Contracts\AgentTrigger` | `methods.invocationKey` | added |
+| `Chatom\Agents\Contracts\AgentTrigger` | `methods.withInvocation` | added |
 | `Chatom\ChatomServiceProvider` | `constants.CONFIG_SECTIONS` | changed |
 | `Chatom\Configuration\Data\RouteSettings` | `methods.__construct` | changed |
 | `Chatom\Configuration\Data\RouteSettings` | `properties.enabled` | added |

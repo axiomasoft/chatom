@@ -10,6 +10,7 @@ package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versi
 
 ### Added
 
+- **core:** `AgentTrigger::withInvocation()` and `invocationKey()` expose a stable key for deduplicating external handler calls across serialized job retries. Enqueue after commit is best-effort; execution after enqueue is at-least-once, with a one-hour queue uniqueness lock.
 - **core:** `chatom.route.enabled` (`CHATOM_ROUTES`, default `true`) can disable all core, plugin and optional REST routes while keeping domain operations and Artisan commands available.
 - **core:** The schema registry. The new `registry` component (default space, step `2026_10_20_000001_create_schema_registry`)
   owns the `schema_registry` table, one row per applied schema step with the space id, connection, component, step,

@@ -3149,6 +3149,8 @@ Properties:
 Methods:
 
 - `__construct(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Channels\Data\ChannelId $channel, \Chatom\Messages\Data\MessageView $message, \Chatom\Actors\Data\ActorRef $agent, string $channelType = 'messaging', int $depth = 0)`
+- `invocationKey(): string`
+- `withInvocation(string $handlerKey): \self`
 
 ### `Chatom\Agents\Data\AgentDefinition` <Badge text="since 1.0" />
 

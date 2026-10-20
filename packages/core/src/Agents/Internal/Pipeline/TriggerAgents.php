@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Agents\Internal\Pipeline;
 
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
+use Chatom\Agents\Contracts\Agent;
 use Chatom\Agents\Contracts\AgentTrigger;
 use Chatom\Agents\Contracts\TriggerPolicy;
 use Chatom\Agents\Internal\Data\AgentDepth;
@@ -32,6 +34,7 @@ final readonly class TriggerAgents implements Stage
         private MessageViewMapper $views,
         private Container $container,
         private SignalRecorder $signals,
+        private ActorDirectory $actors,
     ) {}
 
     public function handle(OperationContext $context): void
@@ -63,7 +66,13 @@ final readonly class TriggerAgents implements Stage
 
                     continue;
                 }
-                $trigger = new AgentTrigger($context->space(), $message->channel, $message, $agent, $context->channelType() ?? 'messaging', $depth);
+                $actor = $this->actors->resolve($agent);
+
+                if (! $actor instanceof Agent) {
+                    continue;
+                }
+                $trigger = (new AgentTrigger($context->space(), $message->channel, $message, $agent, $context->channelType() ?? 'messaging', $depth))
+                    ->withInvocation($actor->handlerKey());
                 $policy = Values::makeAs($this->container, $definition->trigger, TriggerPolicy::class);
 
                 if ($policy->shouldTrigger($trigger)) {

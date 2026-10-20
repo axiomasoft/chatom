@@ -765,6 +765,18 @@
             "basis": "D28 (P2.13 actor type grammar)"
         },
         {
+            "type": "Chatom\\Agents\\Contracts\\AgentTrigger",
+            "member": "methods.invocationKey",
+            "change": "added",
+            "basis": "D12: stable handler invocation key"
+        },
+        {
+            "type": "Chatom\\Agents\\Contracts\\AgentTrigger",
+            "member": "methods.withInvocation",
+            "change": "added",
+            "basis": "D12: bind invocation before dispatch"
+        },
+        {
             "type": "Chatom\\ChatomServiceProvider",
             "member": "constants.CONFIG_SECTIONS",
             "change": "changed",

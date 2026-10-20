@@ -38,7 +38,7 @@ final class RunAgentHandler implements ShouldBeUnique, ShouldQueue
 
     public function uniqueId(): string
     {
-        return hash('sha256', json_encode([$this->chatomTenant, $this->trigger->space->value, (string) $this->trigger->agent, $this->trigger->message->id->value], JSON_THROW_ON_ERROR));
+        return $this->trigger->invocationKey();
     }
 
     public function handle(Container $container, PluginContributions $plugins, ActorDirectory $actors, Messages $messages, SignalRecorder $signals): void

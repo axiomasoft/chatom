@@ -139,7 +139,9 @@ When a human mentions two bots in one message, each sends one `echo: <text>` rep
 
 ## Triggers and queued work
 
-After a successful `message.send`, the `agents.trigger` stage runs after `core.dispatch-events` and after the transaction commits. It checks active channel members against registered agent definitions and queues `RunAgentHandler`. Rolling back the send does not enqueue a handler. A unique job key includes space, typed agent identity and triggering message id; the queue uniqueness lock expires after one hour. Use a shared cache for uniqueness across workers and run your Laravel queue worker for an asynchronous queue connection.
+After a successful `message.send`, the `agents.trigger` stage runs after `core.dispatch-events` and after the transaction commits. It checks active channel members against registered agent definitions and queues `RunAgentHandler`. Rolling back the send does not enqueue a handler. Enqueue is **best-effort**, not durable: a process crash between commit and dispatch can produce zero handler calls. After enqueue, execution is **at-least-once**: retries can run the handler more than once. The queue uniqueness lock expires after one hour; it does not provide permanent deduplication. Use a shared cache for uniqueness across workers and run your Laravel queue worker for an asynchronous queue connection.
+
+Before dispatch, the trigger is bound with `withInvocation($handlerKey)`, using the agent actor's handler key. `invocationKey()` returns a SHA-256 hash of versioned JSON containing the canonical tenant segment (`central` without a tenant), space, triggering message id, agent type, agent id and handler key. The bound key travels with the serialized job and stays the same on retries. Calling `invocationKey()` on an unbound trigger throws `LogicException('Invocation is not bound')`; constructing a trigger still takes the same arguments. Handlers must deduplicate external calls using `invocationKey()`, for example as a provider's idempotency key. A durable trigger intent and execution ledger are planned as additive features after 1.0.
 
 The built-in policies are:
 

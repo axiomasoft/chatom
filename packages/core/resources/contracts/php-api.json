@@ -158,7 +158,9 @@
                 "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId"
             },
             "methods": {
-                "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Messages\\Data\\MessageView $message, \\Chatom\\Actors\\Data\\ActorRef $agent, string $channelType = 'messaging', int $depth = 0)"
+                "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Messages\\Data\\MessageView $message, \\Chatom\\Actors\\Data\\ActorRef $agent, string $channelType = 'messaging', int $depth = 0)",
+                "invocationKey": "invocationKey(): string",
+                "withInvocation": "withInvocation(string $handlerKey): \\self"
             }
         },
         "Chatom\\Agents\\Contracts\\TriggerPolicy": {

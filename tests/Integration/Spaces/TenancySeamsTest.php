@@ -209,8 +209,8 @@ it('captures the tenant in every chatom job and keys agent uniqueness by it', fu
         ),
         agent: ActorRef::of('agent', 'bot'),
     );
-    $a = inTenant('acme', static fn (): RunAgentHandler => new RunAgentHandler($trigger));
-    $b = inTenant('globex', static fn (): RunAgentHandler => new RunAgentHandler($trigger));
+    $a = inTenant('acme', static fn (): RunAgentHandler => new RunAgentHandler($trigger->withInvocation('echo')));
+    $b = inTenant('globex', static fn (): RunAgentHandler => new RunAgentHandler($trigger->withInvocation('echo')));
 
     expect($a->chatomTenant)->toBe('acme')
         ->and($b->chatomTenant)->toBe('globex')

@@ -338,9 +338,33 @@ abstract class AgentScenario extends PackageTestCase
         $restored = unserialize(serialize($original));
         self::assertInstanceOf(RunAgentHandler::class, $restored);
         self::assertSame($original->uniqueId(), $restored->uniqueId());
+        self::assertSame($original->trigger->invocationKey(), $restored->uniqueId());
         self::assertTrue($restored->afterCommit);
+        $definition = $this->application()->make(RuntimeDefinitions::class)->plugins->agents[$bot->type];
+        $inner = $this->application()->make($definition->handler);
+        self::assertInstanceOf(AgentHandler::class, $inner);
+        $handler = new class($inner) implements AgentHandler
+        {
+            /** @var list<string> */
+            public array $keys = [];
+
+            public function __construct(private readonly AgentHandler $inner) {}
+
+            public function key(): string
+            {
+                return $this->inner->key();
+            }
+
+            public function handle(AgentTrigger $trigger, AgentReply $reply): void
+            {
+                $this->keys[] = $trigger->invocationKey();
+                $this->inner->handle($trigger, $reply);
+            }
+        };
+        $this->application()->instance($definition->handler, $handler);
         $this->application()->call($restored->handle(...));
         $this->application()->call($restored->handle(...));
+        self::assertSame([$original->trigger->invocationKey(), $original->trigger->invocationKey()], $handler->keys);
         self::assertSame(2, Message::query()->toBase()->count());
     }
 }

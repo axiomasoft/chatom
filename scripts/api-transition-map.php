@@ -53,6 +53,8 @@ const EXTRA_TYPES = [
 /** Member changes of kept types: [type, member key, added|removed|changed, basis]. */
 const MEMBERS = [
     ['Actors\Data\ActorRef', 'constants.TYPE_PATTERN', 'added', 'D28 (P2.13 actor type grammar)'],
+    ['Agents\Contracts\AgentTrigger', 'methods.invocationKey', 'added', 'D12: stable handler invocation key'],
+    ['Agents\Contracts\AgentTrigger', 'methods.withInvocation', 'added', 'D12: bind invocation before dispatch'],
     ['ChatomServiceProvider', 'constants.CONFIG_SECTIONS', 'changed', 'D28 (D15 Tenancy/Http sections); P3.4 BroadcastingSection (D9)'],
     ['Configuration\Data\RouteSettings', 'methods.__construct', 'changed', 'P3.4 (D8): endpoints = chatom.route.endpoints groups; REST opt-out chatom.route.enabled (D11)'],
     ['Configuration\Data\RouteSettings', 'properties.enabled', 'added', 'D11: REST opt-out chatom.route.enabled'],
