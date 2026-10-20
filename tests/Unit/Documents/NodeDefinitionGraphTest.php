@@ -28,6 +28,7 @@ use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Schema\Internal\Components\AuditSchemaComponent;
 use Chatom\Schema\Internal\Components\CoreSchemaComponent;
+use Chatom\Schema\Internal\Components\RegistrySchemaComponent;
 use Chatom\Tests\Unit\Plugins\Support\FixturePlugin;
 
 require_once __DIR__.'/../Plugins/Support/plugins.php';
@@ -140,7 +141,7 @@ it('reports NODE_CHILD_STATE for a state model on a storage that has no child ta
 it('reports NODE_CHILD_STATE for a schema component id the plugin does not register', function (): void {
     $a = nodePlugin([NodeDefinition::make('acme.badge')->storage(NodeStorage::ChildState, StateModel::class, 'ghost')], BadgeSchema::class);
     $graph = nodeGraphOf([$a]);
-    $components = [new CoreSchemaComponent, new AuditSchemaComponent, new BadgeSchema];
+    $components = [new CoreSchemaComponent, new AuditSchemaComponent, new RegistrySchemaComponent, new BadgeSchema];
 
     expect(fn () => PluginGraphCompiler::assertNodeSchemas($graph, $components))->toThrow(
         InvalidPluginGraphException::class,
@@ -152,7 +153,7 @@ it('accepts a child state node whose schema component id belongs to its plugin',
     $a = nodePlugin([NodeDefinition::make('acme.badge')->storage(NodeStorage::ChildState, StateModel::class, 'badge')], BadgeSchema::class);
     $graph = nodeGraphOf([$a]);
 
-    PluginGraphCompiler::assertNodeSchemas($graph, [new CoreSchemaComponent, new AuditSchemaComponent, new BadgeSchema]);
+    PluginGraphCompiler::assertNodeSchemas($graph, [new CoreSchemaComponent, new AuditSchemaComponent, new RegistrySchemaComponent, new BadgeSchema]);
 
     expect($graph->nodes['acme.badge']->usesChildState())->toBeTrue()
         ->and($graph->schemaOwners)->toBe([BadgeSchema::class => 'acme.a']);

@@ -1,0 +1,101 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Plugins\Internal\Compilation;
+
+use Chatom\Attributes\Spi;
+use Chatom\Plugins\Contracts\Plugin;
+use Chatom\Plugins\PluginManifest;
+use Chatom\Plugins\PluginRegistrar;
+use ReflectionClass;
+
+/** @phpstan-import-type Declarations from PluginRegistrar */
+final class ContributionChecks
+{
+    /** @var array<string, array<string, string>> */
+    private array $owners = [];
+
+    /** @var list<string> */
+    public array $problems;
+
+    /** @param list<string> $problems */
+    public function __construct(array &$problems)
+    {
+        $this->problems = &$problems;
+    }
+
+    public function reserve(string $kind, string $contribution): void
+    {
+        $this->owners[$kind][$contribution] = 'core';
+    }
+
+    public function claim(string $kind, string $contribution, string $id): bool
+    {
+        $existing = $this->owners[$kind][$contribution] ?? null;
+
+        if ($existing !== null && $existing !== $id) {
+            $this->problems[] = "PLUGIN_DUPLICATE_CONTRIBUTION {$kind} {$contribution} ({$existing}, {$id})";
+
+            return false;
+        }
+        $this->owners[$kind][$contribution] = $id;
+
+        return $existing === null;
+    }
+
+    /** @param ReflectionClass<object> $class */
+    private function isCoreSpi(ReflectionClass $class): bool
+    {
+        $core = dirname((string) new ReflectionClass(Plugin::class)->getFileName(), 3).DIRECTORY_SEPARATOR;
+
+        return str_starts_with($class->getName(), 'Chatom\\')
+            && str_starts_with((string) $class->getFileName(), $core)
+            && $class->getAttributes(Spi::class) !== [];
+    }
+
+    public function instantiable(string $class): bool
+    {
+        if (! class_exists($class)) {
+            return false;
+        }
+        $reflection = new ReflectionClass($class);
+
+        return $reflection->isInstantiable() && ($reflection->getConstructor()?->getNumberOfRequiredParameters() ?? 0) === 0;
+    }
+
+    /** @param  array{class: string, manifest: PluginManifest, declarations: Declarations}  $node */
+    public function checkClass(string $id, array $node, string $kind, mixed $class, string $parent): void
+    {
+        if (! is_string($class) || ! is_a($class, $parent, true)) {
+            $name = is_string($class) ? $class : get_debug_type($class);
+            $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} {$kind} {$name} is not a {$parent}";
+
+            return;
+        }
+        $this->checkNamespace($id, $node, $kind, $class);
+    }
+
+    /**
+     * A contributed class lives under the plugin's namespace root (its first two segments) or is a core
+     * #[Spi] class.
+     *
+     * @param  array{class: string, manifest: PluginManifest, declarations: Declarations}  $node
+     */
+    public function checkNamespace(string $id, array $node, string $kind, string $class): void
+    {
+        $segments = explode('\\', ltrim($node['class'], '\\'));
+        $root = implode('\\', array_slice($segments, 0, max(1, min(2, count($segments) - 1)))).'\\';
+        $class = ltrim($class, '\\');
+
+        if (str_starts_with($class, $root)) {
+            return;
+        }
+
+        if ((class_exists($class) || interface_exists($class)) && $this->isCoreSpi(new ReflectionClass($class))) {
+            return;
+        }
+
+        $this->problems[] = "PLUGIN_FOREIGN_NAMESPACE {$id} {$kind} {$class} is outside {$root}";
+    }
+}

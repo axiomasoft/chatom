@@ -1,0 +1,1993 @@
+{
+    "@c": "Chatom\\Plugins\\Internal\\CompiledPluginGraph",
+    "a": {
+        "key": "fixture",
+        "order": {
+            "@a": [
+                "chatom.attachments",
+                "chatom.broadcasting",
+                "chatom.forum",
+                "chatom.poll",
+                "chatom.presence",
+                "chatom.search",
+                "chatom.voice-message",
+                "chatom.webhooks"
+            ]
+        },
+        "resourceRoots": {
+            "@a": {
+                "chatom.attachments": "<root>/packages/core/modules/attachments/resources",
+                "chatom.broadcasting": null,
+                "chatom.forum": "<root>/packages/core/modules/forum/resources",
+                "chatom.poll": "<root>/packages/core/modules/poll/resources",
+                "chatom.presence": null,
+                "chatom.search": null,
+                "chatom.voice-message": "<root>/packages/core/modules/voice-message/resources",
+                "chatom.webhooks": "<root>/packages/core/modules/webhooks/resources"
+            }
+        },
+        "databases": {
+            "@a": {
+                "chatom.attachments": {
+                    "@a": []
+                },
+                "chatom.broadcasting": {
+                    "@a": []
+                },
+                "chatom.forum": {
+                    "@a": []
+                },
+                "chatom.poll": {
+                    "@a": []
+                },
+                "chatom.presence": {
+                    "@a": []
+                },
+                "chatom.search": {
+                    "@a": []
+                },
+                "chatom.voice-message": {
+                    "@a": []
+                },
+                "chatom.webhooks": {
+                    "@a": []
+                }
+            }
+        },
+        "disabled": {
+            "@a": []
+        },
+        "sections": {
+            "@a": [
+                "Chatom\\Attachments\\Internal\\Sections\\AttachmentsSection",
+                "Chatom\\Forum\\Internal\\Sections\\ForumSection",
+                "Chatom\\Forum\\Internal\\Sections\\ForumModerationSection",
+                "Chatom\\Forum\\Internal\\Sections\\ForumContentLimitsSection",
+                "Chatom\\VoiceMessage\\Internal\\Sections\\VoiceProbeSection",
+                "Chatom\\VoiceMessage\\Internal\\Sections\\VoiceWaveformSection",
+                "Chatom\\Webhooks\\Internal\\Sections\\WebhooksSection",
+                "Chatom\\Webhooks\\Internal\\Sections\\WebhookStorageSection",
+                "Chatom\\Webhooks\\Internal\\Sections\\EgressProfilesSection"
+            ]
+        },
+        "schemaComponents": {
+            "@a": [
+                "Chatom\\Schema\\Internal\\Components\\CoreSchemaComponent",
+                "Chatom\\Schema\\Internal\\Components\\AuditSchemaComponent",
+                "Chatom\\Schema\\Internal\\Components\\RegistrySchemaComponent",
+                "Chatom\\Attachments\\Internal\\Schema\\AttachmentsSchemaComponent",
+                "Chatom\\Forum\\Internal\\Schema\\ForumSchemaComponent",
+                "Chatom\\Poll\\Internal\\Schema\\PollSchemaComponent",
+                "Chatom\\Webhooks\\Internal\\Schema\\WebhooksSchemaComponent"
+            ]
+        },
+        "stages": {
+            "@a": [
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "attachments.validate",
+                        "operations": {
+                            "@a": [
+                                "message.send"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "validate"
+                        },
+                        "handler": "Chatom\\Attachments\\Internal\\Pipeline\\ValidateAttachments",
+                        "after": {
+                            "@a": [
+                                "core.parse-mentions"
+                            ]
+                        },
+                        "before": {
+                            "@a": [
+                                "core.content-filters"
+                            ]
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "none"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "attachments.persist",
+                        "operations": {
+                            "@a": [
+                                "message.send"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "project"
+                        },
+                        "handler": "Chatom\\Attachments\\Internal\\Pipeline\\PersistAttachments",
+                        "after": {
+                            "@a": [
+                                "core.persist-mentions"
+                            ]
+                        },
+                        "before": {
+                            "@a": [
+                                "core.attach-nodes"
+                            ]
+                        },
+                        "requires": "attachments",
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "db"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "broadcasting.publish-message-created",
+                        "operations": {
+                            "@a": [
+                                "message.send"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "after_commit"
+                        },
+                        "handler": "Chatom\\Broadcasting\\Internal\\Pipeline\\PublishMessageCreated",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": [
+                                "core.notify-offline"
+                            ]
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "external"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "broadcasting.publish-message-updated",
+                        "operations": {
+                            "@a": [
+                                "message.edit"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "after_commit"
+                        },
+                        "handler": "Chatom\\Broadcasting\\Internal\\Pipeline\\PublishMutation",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": [
+                                "core.dispatch-events"
+                            ]
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "external"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "broadcasting.publish-message-deleted",
+                        "operations": {
+                            "@a": [
+                                "message.delete"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "after_commit"
+                        },
+                        "handler": "Chatom\\Broadcasting\\Internal\\Pipeline\\PublishMutation",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": [
+                                "core.dispatch-events"
+                            ]
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "external"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "broadcasting.publish-reaction-added",
+                        "operations": {
+                            "@a": [
+                                "reaction.add"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "after_commit"
+                        },
+                        "handler": "Chatom\\Broadcasting\\Internal\\Pipeline\\PublishMutation",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": [
+                                "core.dispatch-events"
+                            ]
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "external"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "broadcasting.publish-reaction-removed",
+                        "operations": {
+                            "@a": [
+                                "reaction.remove"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "after_commit"
+                        },
+                        "handler": "Chatom\\Broadcasting\\Internal\\Pipeline\\PublishMutation",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": [
+                                "core.dispatch-events"
+                            ]
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "external"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "broadcasting.publish-extension-updated",
+                        "operations": {
+                            "@a": [
+                                "node.act"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "after_commit"
+                        },
+                        "handler": "Chatom\\Broadcasting\\Internal\\Pipeline\\PublishMutation",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": [
+                                "core.dispatch-events"
+                            ]
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "external"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "broadcasting.publish-member-added",
+                        "operations": {
+                            "@a": [
+                                "channel.create",
+                                "channel.open-direct",
+                                "member.add"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "after_commit"
+                        },
+                        "handler": "Chatom\\Broadcasting\\Internal\\Pipeline\\PublishMutation",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": [
+                                "core.dispatch-events"
+                            ]
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "external"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "broadcasting.publish-member-removed",
+                        "operations": {
+                            "@a": [
+                                "member.remove"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "after_commit"
+                        },
+                        "handler": "Chatom\\Broadcasting\\Internal\\Pipeline\\PublishMutation",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": [
+                                "core.dispatch-events"
+                            ]
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "external"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "broadcasting.publish-messages-read",
+                        "operations": {
+                            "@a": [
+                                "read.mark"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "after_commit"
+                        },
+                        "handler": "Chatom\\Broadcasting\\Internal\\Pipeline\\PublishMutation",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": [
+                                "core.dispatch-events"
+                            ]
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "external"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.content-limits",
+                        "operations": {
+                            "@a": [
+                                "message.send"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "validate"
+                        },
+                        "handler": "Chatom\\Forum\\Internal\\Pipeline\\ContentLimitsStage",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "none"
+                        },
+                        "channelTypes": {
+                            "@a": [
+                                "forum_topic"
+                            ]
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.mark-rerank",
+                        "operations": {
+                            "@a": [
+                                "message.send"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "project"
+                        },
+                        "handler": "Chatom\\Forum\\Internal\\Pipeline\\MarkTopicNeedsRerank",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "db"
+                        },
+                        "channelTypes": {
+                            "@a": [
+                                "forum_topic"
+                            ]
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.mark-rerank-deleted",
+                        "operations": {
+                            "@a": [
+                                "message.delete"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "project"
+                        },
+                        "handler": "Chatom\\Forum\\Internal\\Pipeline\\MarkTopicNeedsRerank",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "db"
+                        },
+                        "channelTypes": {
+                            "@a": [
+                                "forum_topic"
+                            ]
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.rescore-deleted",
+                        "operations": {
+                            "@a": [
+                                "message.delete"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "after_commit"
+                        },
+                        "handler": "Chatom\\Forum\\Internal\\Pipeline\\MarkTopicNeedsRerank",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": [
+                                "core.dispatch-events"
+                            ]
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "external"
+                        },
+                        "channelTypes": {
+                            "@a": [
+                                "forum_topic"
+                            ]
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.project-search",
+                        "operations": {
+                            "@a": [
+                                "message.delete",
+                                "message.edit",
+                                "message.send"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "after_commit"
+                        },
+                        "handler": "Chatom\\Forum\\Internal\\Pipeline\\ProjectSearchDocument",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": [
+                                "core.dispatch-events"
+                            ]
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "external"
+                        },
+                        "channelTypes": {
+                            "@a": [
+                                "forum_topic"
+                            ]
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.authorize-create-topic",
+                        "operations": {
+                            "@a": [
+                                "forum.create-topic"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "authorize"
+                        },
+                        "handler": "Chatom\\Forum\\Topics\\Internal\\Pipeline\\AuthorizeCreateTopic",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "none"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.reauthorize-create-topic",
+                        "operations": {
+                            "@a": [
+                                "forum.create-topic"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "reauthorize"
+                        },
+                        "handler": "Chatom\\Forum\\Topics\\Internal\\Pipeline\\AuthorizeCreateTopic",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "none"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.validate-create-topic",
+                        "operations": {
+                            "@a": [
+                                "forum.create-topic"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "validate"
+                        },
+                        "handler": "Chatom\\Forum\\Topics\\Internal\\Pipeline\\ValidateCreateTopic",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "none"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.persist-create-topic",
+                        "operations": {
+                            "@a": [
+                                "forum.create-topic"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "persist"
+                        },
+                        "handler": "Chatom\\Forum\\Topics\\Internal\\Pipeline\\PersistCreateTopic",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "db"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.authorize-accept-answer",
+                        "operations": {
+                            "@a": [
+                                "forum.accept-answer"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "authorize"
+                        },
+                        "handler": "Chatom\\Forum\\Topics\\Internal\\Pipeline\\AuthorizeAcceptAnswer",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "none"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.reauthorize-accept-answer",
+                        "operations": {
+                            "@a": [
+                                "forum.accept-answer"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "reauthorize"
+                        },
+                        "handler": "Chatom\\Forum\\Topics\\Internal\\Pipeline\\AuthorizeAcceptAnswer",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "none"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.persist-accept-answer",
+                        "operations": {
+                            "@a": [
+                                "forum.accept-answer"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "persist"
+                        },
+                        "handler": "Chatom\\Forum\\Topics\\Internal\\Pipeline\\PersistAcceptAnswer",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "db"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.authorize-vote",
+                        "operations": {
+                            "@a": [
+                                "forum.cast-vote"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "authorize"
+                        },
+                        "handler": "Chatom\\Forum\\Votes\\Internal\\Pipeline\\AuthorizeVote",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "none"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.reauthorize-vote",
+                        "operations": {
+                            "@a": [
+                                "forum.cast-vote"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "reauthorize"
+                        },
+                        "handler": "Chatom\\Forum\\Votes\\Internal\\Pipeline\\AuthorizeVote",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "none"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.persist-cast-vote",
+                        "operations": {
+                            "@a": [
+                                "forum.cast-vote"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "persist"
+                        },
+                        "handler": "Chatom\\Forum\\Votes\\Internal\\Pipeline\\PersistCastVote",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "db"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.authorize-moderation",
+                        "operations": {
+                            "@a": [
+                                "forum.flag-post",
+                                "forum.hide-post",
+                                "forum.resolve-flag",
+                                "forum.restore-post"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "authorize"
+                        },
+                        "handler": "Chatom\\Forum\\Moderation\\Internal\\Pipeline\\AuthorizeModeration",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "none"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.reauthorize-moderation",
+                        "operations": {
+                            "@a": [
+                                "forum.flag-post",
+                                "forum.hide-post",
+                                "forum.resolve-flag",
+                                "forum.restore-post"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "reauthorize"
+                        },
+                        "handler": "Chatom\\Forum\\Moderation\\Internal\\Pipeline\\AuthorizeModeration",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "none"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.persist-flag-post",
+                        "operations": {
+                            "@a": [
+                                "forum.flag-post"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "persist"
+                        },
+                        "handler": "Chatom\\Forum\\Moderation\\Internal\\Pipeline\\PersistFlagPost",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "db"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.persist-hide-post",
+                        "operations": {
+                            "@a": [
+                                "forum.hide-post"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "persist"
+                        },
+                        "handler": "Chatom\\Forum\\Moderation\\Internal\\Pipeline\\PersistHidePost",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "db"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.persist-restore-post",
+                        "operations": {
+                            "@a": [
+                                "forum.restore-post"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "persist"
+                        },
+                        "handler": "Chatom\\Forum\\Moderation\\Internal\\Pipeline\\PersistRestorePost",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "db"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.persist-resolve-flag",
+                        "operations": {
+                            "@a": [
+                                "forum.resolve-flag"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "persist"
+                        },
+                        "handler": "Chatom\\Forum\\Moderation\\Internal\\Pipeline\\PersistResolveFlag",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "db"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.authorize-subscription",
+                        "operations": {
+                            "@a": [
+                                "forum.delete-subscription",
+                                "forum.set-subscription"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "authorize"
+                        },
+                        "handler": "Chatom\\Forum\\Subscriptions\\Internal\\Pipeline\\AuthorizeSubscription",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "none"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.reauthorize-subscription",
+                        "operations": {
+                            "@a": [
+                                "forum.delete-subscription",
+                                "forum.set-subscription"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "reauthorize"
+                        },
+                        "handler": "Chatom\\Forum\\Subscriptions\\Internal\\Pipeline\\AuthorizeSubscription",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "none"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.persist-set-subscription",
+                        "operations": {
+                            "@a": [
+                                "forum.set-subscription"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "persist"
+                        },
+                        "handler": "Chatom\\Forum\\Subscriptions\\Internal\\Pipeline\\PersistSetSubscription",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "db"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.persist-delete-subscription",
+                        "operations": {
+                            "@a": [
+                                "forum.delete-subscription"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "persist"
+                        },
+                        "handler": "Chatom\\Forum\\Subscriptions\\Internal\\Pipeline\\PersistDeleteSubscription",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "db"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.authorize-read",
+                        "operations": {
+                            "@a": [
+                                "forum.mark-read"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "authorize"
+                        },
+                        "handler": "Chatom\\Forum\\ReadState\\Internal\\Pipeline\\AuthorizeRead",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "none"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.reauthorize-read",
+                        "operations": {
+                            "@a": [
+                                "forum.mark-read"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "reauthorize"
+                        },
+                        "handler": "Chatom\\Forum\\ReadState\\Internal\\Pipeline\\AuthorizeRead",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "none"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.persist-mark-read",
+                        "operations": {
+                            "@a": [
+                                "forum.mark-read"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "persist"
+                        },
+                        "handler": "Chatom\\Forum\\ReadState\\Internal\\Pipeline\\PersistMarkRead",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "db"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.record-audit",
+                        "operations": {
+                            "@a": [
+                                "forum.accept-answer",
+                                "forum.hide-post",
+                                "forum.restore-post"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "after_commit"
+                        },
+                        "handler": "Chatom\\Forum\\Internal\\Pipeline\\RecordForumAudit",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "external"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                }
+            ]
+        },
+        "stageOwners": {
+            "@a": {
+                "attachments.validate": "chatom.attachments",
+                "attachments.persist": "chatom.attachments",
+                "broadcasting.publish-message-created": "chatom.broadcasting",
+                "broadcasting.publish-message-updated": "chatom.broadcasting",
+                "broadcasting.publish-message-deleted": "chatom.broadcasting",
+                "broadcasting.publish-reaction-added": "chatom.broadcasting",
+                "broadcasting.publish-reaction-removed": "chatom.broadcasting",
+                "broadcasting.publish-extension-updated": "chatom.broadcasting",
+                "broadcasting.publish-member-added": "chatom.broadcasting",
+                "broadcasting.publish-member-removed": "chatom.broadcasting",
+                "broadcasting.publish-messages-read": "chatom.broadcasting",
+                "forum.content-limits": "chatom.forum",
+                "forum.mark-rerank": "chatom.forum",
+                "forum.mark-rerank-deleted": "chatom.forum",
+                "forum.rescore-deleted": "chatom.forum",
+                "forum.project-search": "chatom.forum",
+                "forum.authorize-create-topic": "chatom.forum",
+                "forum.reauthorize-create-topic": "chatom.forum",
+                "forum.validate-create-topic": "chatom.forum",
+                "forum.persist-create-topic": "chatom.forum",
+                "forum.authorize-accept-answer": "chatom.forum",
+                "forum.reauthorize-accept-answer": "chatom.forum",
+                "forum.persist-accept-answer": "chatom.forum",
+                "forum.authorize-vote": "chatom.forum",
+                "forum.reauthorize-vote": "chatom.forum",
+                "forum.persist-cast-vote": "chatom.forum",
+                "forum.authorize-moderation": "chatom.forum",
+                "forum.reauthorize-moderation": "chatom.forum",
+                "forum.persist-flag-post": "chatom.forum",
+                "forum.persist-hide-post": "chatom.forum",
+                "forum.persist-restore-post": "chatom.forum",
+                "forum.persist-resolve-flag": "chatom.forum",
+                "forum.authorize-subscription": "chatom.forum",
+                "forum.reauthorize-subscription": "chatom.forum",
+                "forum.persist-set-subscription": "chatom.forum",
+                "forum.persist-delete-subscription": "chatom.forum",
+                "forum.authorize-read": "chatom.forum",
+                "forum.reauthorize-read": "chatom.forum",
+                "forum.persist-mark-read": "chatom.forum",
+                "forum.record-audit": "chatom.forum"
+            }
+        },
+        "operations": {
+            "@a": [
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\OperationDefinition",
+                    "a": {
+                        "id": "forum.create-topic",
+                        "receipts": "Chatom\\Forum\\Topics\\Internal\\Pipeline\\CreateTopicReceipts",
+                        "command": "Chatom\\Forum\\Topics\\Internal\\Data\\CreateTopicCommand"
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\OperationDefinition",
+                    "a": {
+                        "id": "forum.accept-answer",
+                        "receipts": null,
+                        "command": "Chatom\\Forum\\Topics\\Internal\\Data\\AcceptAnswerCommand"
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\OperationDefinition",
+                    "a": {
+                        "id": "forum.cast-vote",
+                        "receipts": null,
+                        "command": "Chatom\\Forum\\Votes\\Internal\\Data\\CastVoteCommand"
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\OperationDefinition",
+                    "a": {
+                        "id": "forum.flag-post",
+                        "receipts": null,
+                        "command": "Chatom\\Forum\\Moderation\\Internal\\Data\\FlagPostCommand"
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\OperationDefinition",
+                    "a": {
+                        "id": "forum.hide-post",
+                        "receipts": null,
+                        "command": "Chatom\\Forum\\Moderation\\Internal\\Data\\HidePostCommand"
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\OperationDefinition",
+                    "a": {
+                        "id": "forum.restore-post",
+                        "receipts": null,
+                        "command": "Chatom\\Forum\\Moderation\\Internal\\Data\\RestorePostCommand"
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\OperationDefinition",
+                    "a": {
+                        "id": "forum.resolve-flag",
+                        "receipts": null,
+                        "command": "Chatom\\Forum\\Moderation\\Internal\\Data\\ResolveFlagCommand"
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\OperationDefinition",
+                    "a": {
+                        "id": "forum.set-subscription",
+                        "receipts": null,
+                        "command": "Chatom\\Forum\\Subscriptions\\Internal\\Data\\SetSubscriptionCommand"
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\OperationDefinition",
+                    "a": {
+                        "id": "forum.delete-subscription",
+                        "receipts": null,
+                        "command": "Chatom\\Forum\\Subscriptions\\Internal\\Data\\DeleteSubscriptionCommand"
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\OperationDefinition",
+                    "a": {
+                        "id": "forum.mark-read",
+                        "receipts": null,
+                        "command": "Chatom\\Forum\\ReadState\\Internal\\Data\\MarkTopicReadCommand"
+                    }
+                }
+            ]
+        },
+        "operationOwners": {
+            "@a": {
+                "forum.create-topic": "chatom.forum",
+                "forum.accept-answer": "chatom.forum",
+                "forum.cast-vote": "chatom.forum",
+                "forum.flag-post": "chatom.forum",
+                "forum.hide-post": "chatom.forum",
+                "forum.restore-post": "chatom.forum",
+                "forum.resolve-flag": "chatom.forum",
+                "forum.set-subscription": "chatom.forum",
+                "forum.delete-subscription": "chatom.forum",
+                "forum.mark-read": "chatom.forum"
+            }
+        },
+        "channelTypes": {
+            "@a": {
+                "forum_topic": {
+                    "@c": "Chatom\\Channels\\Data\\ChannelTypeDefinition",
+                    "a": {
+                        "typingEvents": true,
+                        "readEvents": true,
+                        "reactions": true,
+                        "threads": true,
+                        "features": {
+                            "@a": []
+                        },
+                        "slowModeSeconds": 5,
+                        "grants": {
+                            "@a": {
+                                "owner": {
+                                    "@a": [
+                                        "send_message",
+                                        "edit_own_message",
+                                        "delete_own_message",
+                                        "delete_any_message",
+                                        "add_members",
+                                        "remove_members",
+                                        "update_channel",
+                                        "pin_message",
+                                        "mute_members",
+                                        "add_reaction",
+                                        "interact_with_extension",
+                                        "create_topic",
+                                        "accept_answer",
+                                        "manage_tags"
+                                    ]
+                                },
+                                "moderator": {
+                                    "@a": [
+                                        "send_message",
+                                        "edit_own_message",
+                                        "delete_own_message",
+                                        "delete_any_message",
+                                        "update_channel",
+                                        "remove_members",
+                                        "pin_message",
+                                        "mute_members",
+                                        "add_reaction",
+                                        "interact_with_extension",
+                                        "create_topic",
+                                        "accept_answer",
+                                        "manage_tags"
+                                    ]
+                                },
+                                "member": {
+                                    "@a": [
+                                        "send_message",
+                                        "edit_own_message",
+                                        "delete_own_message",
+                                        "add_reaction",
+                                        "interact_with_extension",
+                                        "create_topic",
+                                        "accept_answer"
+                                    ]
+                                },
+                                "guest": {
+                                    "@a": [
+                                        "add_reaction"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "channelActions": {
+            "@a": {
+                "create_topic": "chatom.forum",
+                "accept_answer": "chatom.forum",
+                "manage_tags": "chatom.forum"
+            }
+        },
+        "spaces": {
+            "@a": [
+                "Chatom\\Forum\\ForumSpaceProvider"
+            ]
+        },
+        "capabilities": {
+            "@a": [
+                {
+                    "@c": "Chatom\\Capabilities\\Data\\CapabilityDefinition",
+                    "a": {
+                        "id": "attachments",
+                        "evaluator": "Chatom\\Attachments\\Internal\\Plugin\\AttachmentsCapabilityEvaluator",
+                        "defaultEnabled": true,
+                        "diagnosticCode": "CAP-ATT-001",
+                        "remediation": "Set chatom.models.attachment to an existing model class or disable attachments on the space."
+                    }
+                },
+                {
+                    "@c": "Chatom\\Capabilities\\Data\\CapabilityDefinition",
+                    "a": {
+                        "id": "webhooks",
+                        "evaluator": null,
+                        "defaultEnabled": true,
+                        "diagnosticCode": null,
+                        "remediation": null
+                    }
+                }
+            ]
+        },
+        "drivers": {
+            "@a": {
+                "broadcast": {
+                    "@a": {
+                        "echo": "Chatom\\Broadcasting\\Internal\\Drivers\\EchoDriverFactory",
+                        "redis": "Chatom\\Broadcasting\\Internal\\Drivers\\RedisDriverFactory"
+                    }
+                },
+                "presence": {
+                    "@a": {
+                        "cache": "Chatom\\Presence\\Internal\\Drivers\\CacheDriverFactory",
+                        "redis": "Chatom\\Presence\\Internal\\Drivers\\RedisDriverFactory"
+                    }
+                },
+                "search": {
+                    "@a": {
+                        "database": "Chatom\\Search\\Internal\\Drivers\\DatabaseDriverFactory"
+                    }
+                },
+                "storage": {
+                    "@a": {
+                        "flysystem": "Chatom\\Attachments\\Internal\\Drivers\\FlysystemDriverFactory"
+                    }
+                }
+            }
+        },
+        "driverDefaults": {
+            "@a": {
+                "storage": "flysystem"
+            }
+        },
+        "routes": {
+            "@a": [
+                "<root>/packages/core/modules/attachments/src/../routes/api.php",
+                "<root>/packages/core/modules/forum/src/../routes/api.php"
+            ]
+        },
+        "commands": {
+            "@a": [
+                "Chatom\\Attachments\\Internal\\Console\\SweepAttachmentsCommand",
+                "Chatom\\Forum\\Internal\\Console\\RerankTopicsCommand",
+                "Chatom\\Webhooks\\Internal\\Console\\RetryDeliveriesCommand",
+                "Chatom\\Webhooks\\Internal\\Console\\RedriveCommand",
+                "Chatom\\Webhooks\\Internal\\Console\\EgressProfileCommand",
+                "Chatom\\Webhooks\\Internal\\Console\\RegisterEndpointCommand",
+                "Chatom\\Webhooks\\Internal\\Console\\ListEndpointsCommand",
+                "Chatom\\Webhooks\\Internal\\Console\\ShowEndpointCommand",
+                "Chatom\\Webhooks\\Internal\\Console\\RotateEndpointCommand",
+                "Chatom\\Webhooks\\Internal\\Console\\DisableEndpointCommand"
+            ]
+        },
+        "rebuilders": {
+            "@a": [
+                "Chatom\\Forum\\Internal\\Repair\\ForumVoteRebuilder",
+                "Chatom\\Forum\\Internal\\Repair\\ForumRankRebuilder",
+                "Chatom\\Forum\\Internal\\Repair\\ForumSearchRebuilder",
+                "Chatom\\Poll\\Internal\\Repair\\PollTallyRebuilder"
+            ]
+        },
+        "healthChecks": {
+            "@a": [
+                "Chatom\\Attachments\\Internal\\Services\\AttachmentsSignedUrlCheck",
+                "Chatom\\Forum\\Internal\\ForumContextHealthCheck",
+                "Chatom\\VoiceMessage\\Internal\\FfprobeHealthCheck",
+                "Chatom\\Webhooks\\Internal\\Plugin\\WebhookBacklogDoctorSlice",
+                "Chatom\\Webhooks\\Internal\\Plugin\\WebhookWorkerDoctorSlice",
+                "Chatom\\Webhooks\\Internal\\Services\\EgressProfileDoctorSlice"
+            ]
+        },
+        "pruners": {
+            "@a": [
+                "Chatom\\Webhooks\\Internal\\Plugin\\WebhookDeliveryPruner"
+            ]
+        },
+        "purgeMembers": {
+            "@a": [
+                "Chatom\\Attachments\\Internal\\Plugin\\AttachmentPurgeMember",
+                "Chatom\\Webhooks\\Internal\\Plugin\\WebhookPurgeGuard"
+            ]
+        },
+        "outboxConsumers": {
+            "@a": [
+                "Chatom\\Broadcasting\\Internal\\Services\\RealtimeOutboxFanout",
+                "Chatom\\Webhooks\\Internal\\Services\\WebhookFanout"
+            ]
+        },
+        "messageContributors": {
+            "@a": [
+                "Chatom\\Attachments\\Internal\\Plugin\\AttachmentMessageContribution"
+            ]
+        },
+        "spaceEntities": {
+            "@a": {
+                "attachment": {
+                    "@a": [
+                        "Attachment",
+                        "Chatom\\Attachments\\Models\\Attachment"
+                    ]
+                },
+                "webhook_endpoint": {
+                    "@a": [
+                        "WebhookEndpoint",
+                        "Chatom\\Webhooks\\Models\\Internal\\WebhookEndpoint"
+                    ]
+                },
+                "webhook_delivery": {
+                    "@a": [
+                        "WebhookDelivery",
+                        "Chatom\\Webhooks\\Models\\Internal\\WebhookDelivery"
+                    ]
+                }
+            }
+        },
+        "models": {
+            "@a": {
+                "attachment": "Chatom\\Attachments\\Internal\\Models\\DefaultAttachment",
+                "webhook_endpoint": "Chatom\\Webhooks\\Models\\Internal\\WebhookEndpoint",
+                "webhook_delivery": "Chatom\\Webhooks\\Models\\Internal\\WebhookDelivery"
+            }
+        },
+        "eventFamilies": {
+            "@a": []
+        },
+        "telemetryLabels": {
+            "@a": {
+                "failure_class": {
+                    "@a": [
+                        "endpoint_disabled",
+                        "endpoint_revoked",
+                        "destination_revised",
+                        "event_unsubscribed",
+                        "scope_denied",
+                        "scheme_denied",
+                        "userinfo_denied",
+                        "url_ambiguous",
+                        "port_denied",
+                        "dns_failed",
+                        "egress_profile_unknown",
+                        "address_denied",
+                        "rebinding_denied",
+                        "redirect_denied",
+                        "redirect_limit",
+                        "payload_too_large"
+                    ]
+                }
+            }
+        },
+        "nodes": {
+            "@a": {
+                "chatom.link-card": {
+                    "@c": "Chatom\\Documents\\NodeDefinition",
+                    "a": {
+                        "slug": "chatom.link-card",
+                        "version": 1,
+                        "codec": "Chatom\\Documents\\Internal\\LinkCardCodec",
+                        "upgraders": {
+                            "@a": []
+                        },
+                        "kind": {
+                            "@e": "Chatom\\Documents\\Enums\\NodeKind",
+                            "v": "block"
+                        },
+                        "storage": {
+                            "@e": "Chatom\\Documents\\Enums\\NodeStorage",
+                            "v": "inline"
+                        },
+                        "reference": {
+                            "@e": "Chatom\\Documents\\Enums\\ReferencePolicy",
+                            "v": "snapshot"
+                        },
+                        "handler": null,
+                        "stateModel": null,
+                        "schemaComponent": null
+                    }
+                },
+                "chatom.image": {
+                    "@c": "Chatom\\Documents\\NodeDefinition",
+                    "a": {
+                        "slug": "chatom.image",
+                        "version": 1,
+                        "codec": "Chatom\\Attachments\\Internal\\ImageCodec",
+                        "upgraders": {
+                            "@a": []
+                        },
+                        "kind": {
+                            "@e": "Chatom\\Documents\\Enums\\NodeKind",
+                            "v": "block"
+                        },
+                        "storage": {
+                            "@e": "Chatom\\Documents\\Enums\\NodeStorage",
+                            "v": "external"
+                        },
+                        "reference": {
+                            "@e": "Chatom\\Documents\\Enums\\ReferencePolicy",
+                            "v": "snapshot"
+                        },
+                        "handler": null,
+                        "stateModel": null,
+                        "schemaComponent": null
+                    }
+                },
+                "chatom.poll": {
+                    "@c": "Chatom\\Documents\\NodeDefinition",
+                    "a": {
+                        "slug": "chatom.poll",
+                        "version": 1,
+                        "codec": "Chatom\\Poll\\Internal\\PollCodec",
+                        "upgraders": {
+                            "@a": []
+                        },
+                        "kind": {
+                            "@e": "Chatom\\Documents\\Enums\\NodeKind",
+                            "v": "block"
+                        },
+                        "storage": {
+                            "@e": "Chatom\\Documents\\Enums\\NodeStorage",
+                            "v": "child_state"
+                        },
+                        "reference": {
+                            "@e": "Chatom\\Documents\\Enums\\ReferencePolicy",
+                            "v": "snapshot"
+                        },
+                        "handler": "Chatom\\Poll\\Internal\\Handlers\\PollHandler",
+                        "stateModel": "Chatom\\Poll\\Models\\Internal\\PollExtension",
+                        "schemaComponent": "poll"
+                    }
+                },
+                "chatom.voice-message": {
+                    "@c": "Chatom\\Documents\\NodeDefinition",
+                    "a": {
+                        "slug": "chatom.voice-message",
+                        "version": 1,
+                        "codec": "Chatom\\VoiceMessage\\Internal\\VoiceMessageCodec",
+                        "upgraders": {
+                            "@a": []
+                        },
+                        "kind": {
+                            "@e": "Chatom\\Documents\\Enums\\NodeKind",
+                            "v": "block"
+                        },
+                        "storage": {
+                            "@e": "Chatom\\Documents\\Enums\\NodeStorage",
+                            "v": "external"
+                        },
+                        "reference": {
+                            "@e": "Chatom\\Documents\\Enums\\ReferencePolicy",
+                            "v": "snapshot"
+                        },
+                        "handler": null,
+                        "stateModel": null,
+                        "schemaComponent": null
+                    }
+                }
+            }
+        },
+        "nodeOwners": {
+            "@a": {
+                "chatom.link-card": "core",
+                "chatom.image": "chatom.attachments",
+                "chatom.poll": "chatom.poll",
+                "chatom.voice-message": "chatom.voice-message"
+            }
+        },
+        "schemaOwners": {
+            "@a": {
+                "Chatom\\Attachments\\Internal\\Schema\\AttachmentsSchemaComponent": "chatom.attachments",
+                "Chatom\\Forum\\Internal\\Schema\\ForumSchemaComponent": "chatom.forum",
+                "Chatom\\Poll\\Internal\\Schema\\PollSchemaComponent": "chatom.poll",
+                "Chatom\\Webhooks\\Internal\\Schema\\WebhooksSchemaComponent": "chatom.webhooks"
+            }
+        },
+        "agents": {
+            "@a": []
+        },
+        "messageFiles": "Chatom\\Attachments\\Internal\\Plugin\\AttachmentFileSource",
+        "mediaProbes": {
+            "@a": {
+                "voice": "Chatom\\VoiceMessage\\Internal\\Probes\\FfprobeMediaProbe"
+            }
+        }
+    }
+}

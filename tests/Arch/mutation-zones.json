@@ -3096,6 +3096,51 @@
             "zone": "consistency"
         },
         {
+            "path": "packages/core/src/Plugins/Internal/Compilation/CapabilitiesDriversCompiler.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Plugins/Internal/Compilation/ChannelsCompiler.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Plugins/Internal/Compilation/ConfigSchemaCompiler.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Plugins/Internal/Compilation/ContentCompiler.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Plugins/Internal/Compilation/ContributionChecks.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Plugins/Internal/Compilation/DeliveryCompiler.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Plugins/Internal/Compilation/DiagnosticsCompiler.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Plugins/Internal/Compilation/HttpCompiler.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Plugins/Internal/Compilation/OperationsStagesCompiler.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
             "path": "packages/core/src/Plugins/Internal/PluginGraphCompiler.php",
             "package": "core",
             "zone": "consistency"
