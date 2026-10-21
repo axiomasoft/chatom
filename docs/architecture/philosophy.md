@@ -4,8 +4,6 @@ description: The ten architectural principles governing the 1.0 core and feature
 outline: [2, 3]
 ---
 
-> Status: target architecture for 1.0 (ADR-0006…0009); the repository reaches it at the end of the extraction.
-
 # Design philosophy
 
 Chatom supplies a Laravel chat engine on which independently delivered products can build. Core owns the base chat vocabulary and safe extension protocol. Packages own optional features and their installation, dependencies, data and versions. [ADR-0006](/architecture/adr/0006-package-boundary-1-0) fixes this boundary so the modules-versus-packages debate is not repeated without a new fact that changes the criterion.

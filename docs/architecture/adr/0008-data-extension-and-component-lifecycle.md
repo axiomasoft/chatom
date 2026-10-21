@@ -55,7 +55,7 @@ Future adoption by an existing forum installation does not change the historical
 
 Composer installation makes the provider available; Laravel auto-discovery calls its `register()`, which registers the plugin through `Plugins::add()`. Availability inside a space is controlled by capabilities. A host can disable discovery through `extra.laravel.dont-discover` or disable the plugin through the existing `chatom.plugins.disabled` key. Data remains intact in both cases.
 
-The target removes `Plugins::module()`, `activeModules()`, `offered()`, `ModuleActivation`, `chatom.modules` and `chatom:install --modules`. Distribution modules no longer remain in core. Extraction temporarily retains the old activation path until all extracted providers switch together; the final lifecycle below is the 1.0 contract.
+The 1.0 lifecycle removes `Plugins::module()`, `activeModules()`, `offered()`, `ModuleActivation`, `chatom.modules` and `chatom:install --modules`. Distribution modules no longer remain in core. Installed package providers use the lifecycle below; the old module activation path has been removed.
 
 ### Schema registry
 

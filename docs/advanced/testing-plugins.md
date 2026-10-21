@@ -7,7 +7,7 @@ description: Test a chatom plugin with the testkit — the abstract contract sui
 
 <!-- source: packages/testkit/src/, packages/testkit/js/index.ts, examples/acme-badge/tests/, examples/acme-badge/js/badge.test.ts, examples/echo-bot/tests/ -->
 
-`axiomasoft/chatom-testkit` is the development-only package for plugin authors. It gives you a test case base class that boots chatom on Orchestra Testbench, six abstract **contract suites** that prove the invariants chatom expects from a plugin, and, for the frontend, `@axiomasoft/chatom-testkit` with a node renderer harness. The testkit is released in lockstep with the core, and its marked classes are SemVer surfaces; see the [testkit rules](/reference/semver-policy#testkit) and the [package page](/packages/testkit/).
+`axiomasoft/chatom-testkit` is the development-only package for plugin authors. It gives you a test case base class that boots chatom on Orchestra Testbench, six abstract **contract suites** that prove the invariants chatom expects from a plugin, and, for the frontend, `@axiomasoft/chatom-testkit` with a node renderer harness. Testkit and core both start at `1.0.0` and then follow independent SemVer. Compatibility follows the declared dependency ranges: `axiomasoft/chatom ^1.0` for Composer and `@axiomasoft/chatom ^1.0.0` for the published npm peer. Its marked classes are SemVer surfaces; see the [testkit rules](/reference/semver-policy#testkit) and the [package page](/packages/testkit/).
 
 The worked example is [`examples/acme-badge`](https://github.com/axiomasoft/chatom/tree/main/examples/acme-badge), described in [Writing a plugin](/advanced/plugins#walkthrough-the-acme-badge-plugin).
 

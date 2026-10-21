@@ -10,7 +10,7 @@ These observations are **measured, not guaranteed**. Deployment hardware, databa
 
 ## Method
 
-The repository's [benchmark tooling](https://github.com/axioma-studio/chatom/tree/main/bench) uses deterministic, disposable datasets. Direct profiles call package contracts in forked PHP workers; HTTP profiles pass through the Laravel bench application. Latency percentiles use nearest rank over successful raw samples, with the median of repeated percentiles in the published table. Throughput is the median successful operation rate. Warm-up, measurement windows, workers and HTTP rate scaling are recorded per profile below.
+The repository's [benchmark tooling](https://github.com/axiomasoft/chatom/tree/main/bench) uses deterministic, disposable datasets. Direct profiles call package contracts in forked PHP workers; HTTP profiles pass through the Laravel bench application. Latency percentiles use nearest rank over successful raw samples, with the median of repeated percentiles in the published table. Throughput is the median successful operation rate. Warm-up, measurement windows, workers and HTTP rate scaling are recorded per profile below.
 
 PostgreSQL collectors report statement deltas, WAL, buffer hits, deadlocks and waiting locks without resetting statistics. When statement tracking is unavailable in a service-container smoke run, the statement list is empty. Such a run still retains raw latency samples and other database metrics. Timed runs disable profiling. The null broadcast driver includes envelope construction but excludes realtime transport, client delivery and L3 sharding.
 
@@ -60,7 +60,7 @@ PHP 8.4.25; Laravel 13.34.0; PostgreSQL 17.11 (Debian 17.11-1.pgdg13+2).
 
 ## Observed envelope
 
-The table shows the primary operation of each profile. If any operation remains unstable across its repetitions, the entire profile has no published latency or throughput numbers. Profiles with errors or dropped work are ceiling observations rather than successful-load budgets. Other operations, stage ladders, errors and raw-sample hashes remain in the [source results](https://github.com/axioma-studio/chatom/tree/main/bench/baselines/ci).
+The table shows the primary operation of each profile. If any operation remains unstable across its repetitions, the entire profile has no published latency or throughput numbers. Profiles with errors or dropped work are ceiling observations rather than successful-load budgets. Other operations, stage ladders, errors and raw-sample hashes remain in the [source results](https://github.com/axiomasoft/chatom/tree/main/bench/baselines/ci).
 
 <!-- generated:performance -->
 | Profile / operation | p50 ms | p95 ms | p99 ms | Operations/s | CV p95 | Observation |

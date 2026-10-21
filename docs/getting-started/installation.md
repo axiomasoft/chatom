@@ -28,16 +28,10 @@ The schema is built portably (`$table->json(...)` for columns such as `settings`
 
 ## Step 1 — Require the package
 
-For the current release candidate, permit RC dependencies (internal package edges use `self.version`):
-
-```sh
-composer config minimum-stability RC
-composer config prefer-stable true
-```
-
-Set this before requiring the engine. Install `axiomasoft/chatom:1.0.0`. Broadcasting, presence and search are part of `axiomasoft/chatom`; their HTTP endpoints stay off until `chatom.route.endpoints` lists them. Attachments, webhooks, poll, forum and voice-message are separate Composer packages (`axiomasoft/chatom-attachments`, `-webhooks`, `-poll`, `-forum`, `-voice-message`); installing one registers it. Forum and voice-message also need `axiomasoft/chatom-attachments` for file features. See [Package structure](/architecture/structure) for the graph.
-
-The current engine version is `1.0.0`.
+Install core first. Broadcasting, presence, search, REST and the agent SPI are part of
+`axiomasoft/chatom`; broadcasting, presence and search HTTP endpoints stay off until
+`chatom.route.endpoints` lists them. Packages start at `1.0.0` and evolve independently;
+feature packages require core `^1.0`. See [Package structure](/architecture/structure) for the graph.
 
 ```sh chatom-claim=INST-ENGINE-REQUIRE
 composer require axiomasoft/chatom
@@ -46,6 +40,43 @@ composer require axiomasoft/chatom
 The service provider `Chatom\ChatomServiceProvider` is auto-discovered (registered under `extra.laravel.providers` in the package's `composer.json`), so there is nothing to add to `bootstrap/providers.php`.
 
 Feature packages register themselves once installed, for example `composer require axiomasoft/chatom-attachments`. To switch an installed package off, use `extra.laravel.dont-discover` or `chatom.plugins.disabled`, and run `config:cache` and `route:cache` again after a change. See [Installing and removing packages](/advanced/plugins#installing-and-removing-packages).
+
+### Add a feature
+
+Install the Composer package for server behavior and the npm package when you use its frontend:
+
+| Feature | Composer | npm |
+| --- | --- | --- |
+| Core client, Vue, React, widget | `composer require axiomasoft/chatom` | `npm install @axiomasoft/chatom` |
+| Attachments | `composer require axiomasoft/chatom-attachments` | `npm install @axiomasoft/chatom @axiomasoft/chatom-attachments` |
+| Polls | `composer require axiomasoft/chatom-poll` | `npm install @axiomasoft/chatom @axiomasoft/chatom-poll` |
+| Voice messages | `composer require axiomasoft/chatom-voice-message` | `npm install @axiomasoft/chatom @axiomasoft/chatom-voice-message` |
+| Webhooks | `composer require axiomasoft/chatom-webhooks` | No npm package |
+| Forum | `composer require axiomasoft/chatom-forum` | `npm install @axiomasoft/chatom @axiomasoft/chatom-forum` |
+| Testkit (dev only) | `composer require --dev axiomasoft/chatom-testkit` | `npm install --save-dev @axiomasoft/chatom @axiomasoft/chatom-testkit` |
+
+Frontend packages use core as a peer. Install Vue or React and React DOM for the adapter you use;
+forum supports Vue only. Import feature renderers from their own packages, such as
+`@axiomasoft/chatom-poll/vue` or `@axiomasoft/chatom-attachments/react`, and import that
+adapter's `style.css` once. See [Frontend kits](/guides/frontend) and each [package guide](/architecture/structure#package-composition).
+
+Composer checks each package's platform requirements: attachments needs `ext-ctype` and
+`ext-fileinfo`; webhooks needs `ext-curl`; voice-message needs `ext-fileinfo` and
+`symfony/process`, and its probe uses the server's `ffprobe` and `ffmpeg` binaries.
+Forum and voice-message use core's file SPI without requiring the attachments package.
+For the supplied upload implementation, install `axiomasoft/chatom-attachments`; forum files
+also need a file model and the space feature enabled, as described in the
+[forum guide](/packages/forum/#files-in-the-forum-space).
+
+After adding a feature to an existing installation, provision its schema:
+
+```sh
+php artisan chatom:schema:sync
+php artisan migrate
+```
+
+For a new installation, continue with the installer below. Testkit belongs in development
+dependencies; its [guide](/packages/testkit/) lists the framework testing peers.
 
 ## Step 2 — Run the installer
 
@@ -226,7 +257,7 @@ The engine's migrations (loaded from the package, not published) create the defa
 `table_names` is keyed by plural logical table names, while the `models` map (here and in a space's `models()`) is keyed by singular entities (`channel`, `member`, `message`, `reaction`, `pin`, `mention`, `receipt`, `outbox`).
 :::
 
-`chatom_attachments` belongs to the attachments module of `axiomasoft/chatom`; `chatom_webhook_endpoints` and `chatom_webhook_deliveries` belong to the webhooks module of `axiomasoft/chatom`. Companions install their own migrations.
+`chatom_attachments` belongs to `axiomasoft/chatom-attachments`; `chatom_webhook_endpoints` and `chatom_webhook_deliveries` belong to `axiomasoft/chatom-webhooks`. Feature packages install their own migrations.
 
 ## Primary-key strategy
 

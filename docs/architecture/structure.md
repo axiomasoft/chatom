@@ -1,10 +1,8 @@
 ---
 title: Package structure
-description: Target package topology, namespaces, colocated JavaScript and ownership for 1.0.
+description: Package topology, namespaces, colocated JavaScript and ownership for 1.0.
 outline: [2, 3]
 ---
-
-> Status: target architecture for 1.0 (ADR-0006…0009); the repository reaches it at the end of the extraction.
 
 # Package structure
 

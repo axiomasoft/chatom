@@ -4,8 +4,6 @@ description: Target package graph, public seams, operation boundaries and data o
 outline: [2, 3]
 ---
 
-> Status: target architecture for 1.0 (ADR-0006…0009); the repository reaches it at the end of the extraction.
-
 # Layer dependency rules
 
 Dependencies point from consumers to declared public contracts. Core provides the shared protocol and chat domain; features can depend on core and on other required features. Package dependencies are explicit and acyclic. [ADR-0007](/architecture/adr/0007-package-dependency-graph) replaces the earlier sibling/module prohibition.

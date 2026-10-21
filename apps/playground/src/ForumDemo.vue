@@ -29,16 +29,7 @@ import { createMockForum } from "./forumMock.js";
 
 const mock = createMockForum();
 
-// `@axiomasoft/chatom-forum`'s bundled type declarations declare `ForumClient` twice (the `.`
-// barrel inlines it; `/vue`'s ForumProvider references the package's internal
-// `./client`), so the two nominal classes clash on a private field. They ARE the
-// same runtime class; this typed alias bridges the two declaration files so the
-// single provider boundary type-checks. `ForumProviderClient` is the exact type
-// ForumProvider's `client` prop expects.
-type ForumProviderClient = InstanceType<
-  typeof ForumProvider
->["$props"]["client"];
-const forumClient = mock.client as unknown as ForumProviderClient;
+const forumClient = mock.client;
 
 // Register the published poll renderer so a `chatom.poll` node inside a forum post
 // renders (and votes) inline. The poll's action target is threaded by ChatomContent.

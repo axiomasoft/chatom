@@ -1,10 +1,8 @@
 ---
 title: Core boundary
-description: The target 1.0 criterion for core and independently delivered feature packages.
+description: The 1.0 criterion for core and independently delivered feature packages.
 outline: [2, 3]
 ---
-
-> Status: target architecture for 1.0 (ADR-0006…0009); the repository reaches it at the end of the extraction.
 
 # Core boundary
 

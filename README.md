@@ -7,7 +7,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 A chat engine for Laravel 13: channels, members and messages as a typed PHP API and a REST API, in your
-own database. Realtime, webhooks, attachments, search and UI are optional packages around it.
+own database. Core includes realtime, presence, search and UI clients; feature packages add attachments,
+polls, voice messages, webhooks and a forum.
 
 - Your users stay yours. Any model implements `Actor`; bots and guests are actors too.
 - Every write (send, edit, react, add a member) runs through one ordered pipeline in one transaction, with
@@ -34,14 +35,29 @@ $page = Chatom::messages()->history(new MessageHistory($channel->id));   // newe
 ```bash
 composer require axiomasoft/chatom
 php artisan chatom:install
+# Optional frontend client and Vue/React kits
+npm install @axiomasoft/chatom
 ```
 
 Implement `Chatom\Actors\Contracts\Actor` on your `User` model, then follow the
-**[quick start](docs/getting-started/quick-start.md)**. For realtime, webhooks, attachments and presence, enable the
-modules in `chatom.modules`; see [Realtime and webhooks](docs/guides/realtime-and-webhooks.md).
+**[quick start](docs/getting-started/quick-start.md)**. Broadcasting, presence and search ship in core;
+enable their HTTP endpoint groups in `chatom.route.endpoints` when needed. See
+[Realtime and webhooks](docs/guides/realtime-and-webhooks.md).
 
-Until the first stable release, set `composer config minimum-stability RC` and `composer config prefer-stable true`
-first.
+### Add a feature
+
+Install the server package and, when you use its frontend, the matching npm package. For example:
+
+```bash
+composer require axiomasoft/chatom-poll
+npm install @axiomasoft/chatom @axiomasoft/chatom-poll
+php artisan chatom:schema:sync
+php artisan migrate
+```
+
+Laravel discovers installed package providers automatically. Use `@axiomasoft/chatom-poll/vue` or
+`@axiomasoft/chatom-poll/react` for its renderer. The [installation guide](docs/getting-started/installation.md)
+lists every package and its dependencies; webhooks has no npm package, and testkit is a development dependency.
 
 ## Features
 
@@ -53,7 +69,7 @@ first.
   cursor-only history, reactions, pins and mentions.
 - **REST API.** Versioned routes with RFC 9457 `application/problem+json` errors, OpenAPI and AsyncAPI contracts.
 - **Delivery.** A transactional outbox; realtime broadcasting through Laravel broadcasting (Reverb, Pusher,
-  Ably) or Redis, and signed Standard Webhooks, as optional packages.
+  Ably) or Redis in core, and signed Standard Webhooks through the optional webhooks package.
 - **Spaces.** Isolated chat configurations per host entity, each with its own tables, id strategy and drivers.
 - **Extensibility.** Plugins add message nodes, pipeline stages, channel types, routes and drivers through a
   typed registrar. Bots plug in as actors.
@@ -74,14 +90,18 @@ first.
 
 ## Packages
 
-| Package | Contents |
-|---|---|
-| [`axiomasoft/chatom`](packages/core) | The engine: channels, members, messages, REST API, pipelines, outbox, spaces, diagnostics, and the realtime broadcasting, presence and search adapters |
-| [`axiomasoft/chatom-poll`](packages/poll) | Polls as message nodes |
-| [`axiomasoft/chatom-voice-message`](packages/voice-message) | Voice messages |
-| [`axiomasoft/chatom-testkit`](packages/testkit) | Test helpers and contract suites for plugin authors (dev only) |
+| Directory / Composer package | npm package | Contents |
+|---|---|---|
+| [`packages/core` · `axiomasoft/chatom`](packages/core) | `@axiomasoft/chatom` | Kernel, chat domain, REST, agents, outbox, spaces, diagnostics, built-in broadcasting, presence and search drivers; Vue, React and widget clients |
+| [`packages/attachments` · `axiomasoft/chatom-attachments`](packages/attachments) | `@axiomasoft/chatom-attachments` | Upload pipeline, attachment table, routes and sweep |
+| [`packages/poll` · `axiomasoft/chatom-poll`](packages/poll) | `@axiomasoft/chatom-poll` | Poll nodes, tables and tally rebuilder |
+| [`packages/voice-message` · `axiomasoft/chatom-voice-message`](packages/voice-message) | `@axiomasoft/chatom-voice-message` | Voice-message node and ffprobe media probe |
+| [`packages/webhooks` · `axiomasoft/chatom-webhooks`](packages/webhooks) | — | Endpoints, deliveries, egress guard, retry and redrive commands |
+| [`packages/forum` · `axiomasoft/chatom-forum`](packages/forum) | `@axiomasoft/chatom-forum` | Q&A forum with its own space |
+| [`packages/testkit` · `axiomasoft/chatom-testkit`](packages/testkit) | `@axiomasoft/chatom-testkit` | Contract suites and harness (dev only) |
 
-This repository is the development monorepo; the packages are released in lockstep under one version.
+This repository is the development monorepo. Packages start at `1.0.0` and then follow independent SemVer;
+feature packages require core `^1.0`. See [Releasing packages](docs/operations/releasing.md).
 
 ## Requirements
 

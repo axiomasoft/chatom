@@ -16,8 +16,11 @@ The package ships **no migration and no child table**. The only genuinely new lo
 ## Installing the package
 
 ```bash
-composer require axiomasoft/chatom
+composer require axiomasoft/chatom-voice-message
+npm install @axiomasoft/chatom @axiomasoft/chatom-voice-message
 ```
+
+The npm package provides `/vue` and `/react` renderers and their `/style.css` exports. The server package requires `symfony/process` and `ext-fileinfo`; Composer installs its PHP dependencies. Files use core's `MessageFileSource` SPI. Install `axiomasoft/chatom-attachments` for the supplied upload implementation, or provide your own file source.
 
 The `Chatom\VoiceMessage\VoiceMessageServiceProvider` is auto-discovered. On `register()` it:
 

@@ -302,12 +302,12 @@ space, and a later change is rejected as definition drift.
 
 | 0.5 | 1.0 |
 | --- | --- |
-| `axioma-studio/chatom` | `axiomasoft/chatom`, plus optional feature packages `axiomasoft/chatom-{attachments,poll,voice-message,webhooks,forum}` |
-| `axioma-studio/chatom-full` | Removed. Its engine is `axiomasoft/chatom` |
-| `axioma-studio/chatom-delivery` | `axiomasoft/chatom-webhooks`; broadcasting is part of the core |
-| `axioma-studio/chatom-attachments` | `axiomasoft/chatom-attachments` |
-| `axioma-studio/chatom-presence`, `-search` | Part of `axiomasoft/chatom`; list the `presence`, `typing` and `search` groups in `chatom.route.endpoints` to expose their routes |
-| `axioma-studio/chatom-push` | Removed. The core keeps the push driver contract and a null driver |
+| `axiomasoft/chatom` | `axiomasoft/chatom`, plus optional feature packages `axiomasoft/chatom-{attachments,poll,voice-message,webhooks,forum}` |
+| `axiomasoft/chatom-full` | Removed. Its engine is `axiomasoft/chatom` |
+| `axiomasoft/chatom-delivery` | `axiomasoft/chatom-webhooks`; broadcasting is part of the core |
+| `axiomasoft/chatom-attachments` | `axiomasoft/chatom-attachments` |
+| `axiomasoft/chatom-presence`, `-search` | Part of `axiomasoft/chatom`; list the `presence`, `typing` and `search` groups in `chatom.route.endpoints` to expose their routes |
+| `axiomasoft/chatom-push` | Removed. The core keeps the push driver contract and a null driver |
 | `chatom/forum`, `chatom/poll`, `chatom/voice` | `axiomasoft/chatom-forum`, `axiomasoft/chatom-poll` and `axiomasoft/chatom-voice-message` |
 | Test doubles | `axiomasoft/chatom-testkit`, a separate development package |
 | npm `@chatom/vue` and siblings | `@axiomasoft/chatom` with `./vue`, `./react` and `./widget`; standalone `@axiomasoft/chatom-attachments`, `@axiomasoft/chatom-poll`, `@axiomasoft/chatom-voice-message` and `@axiomasoft/chatom-forum`; `@axiomasoft/chatom-testkit` for tests |
@@ -325,7 +325,7 @@ The platform floor is PHP 8.4 and Laravel 13.
 | Participants | Members |
 | `Chatom\Contracts\<Area>\…`, `Chatom\Models\…`, `Chatom\Services\…` | Module namespaces `Chatom\<Module>\{Contracts,Data,Enums,Events,Exceptions,Models}`; everything else is `Internal` |
 | Config `extensions` (extension types) | Plugin nodes, declared with `PluginRegistrar::node()`; see [Writing a plugin](/advanced/plugins) |
-| Config `webhooks` in `chatom.php` | `config/chatom-webhooks.php` of the webhooks module |
+| Config `webhooks` in `chatom.php` | `config/chatom-webhooks.php` of the webhooks package |
 | Config `idempotency` | Removed. Sends deduplicate on `client_message_id`; plugin operations use receipts |
 
 Messages and channels are written through the module interfaces (`Chatom::messages()->send(...)`); see the

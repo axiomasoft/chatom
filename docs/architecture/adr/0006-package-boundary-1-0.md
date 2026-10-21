@@ -8,7 +8,7 @@ outline: [2, 3]
 
 ## Status
 
-Accepted, 2026-10-19. This record describes the target architecture for 1.0; extraction brings the repository to it.
+Accepted, 2026-10-19. This record describes the package architecture implemented for 1.0.
 
 Supersedes: the 2026-10-09 audit decisions D1, D2 and D3, including their single-package distribution and sibling-dependency restrictions. Those decisions are **superseded**, not an alternative current policy. [ADR-0001](/architecture/adr/0001-package-structure-canon) is superseded in part for the single-package distribution; module-first organization inside each package is retained.
 

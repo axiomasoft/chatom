@@ -9,9 +9,34 @@
             "source": "packages/core/composer.json"
         },
         {
+            "name": "axiomasoft/chatom-attachments",
+            "provider": "Chatom\\Attachments\\AttachmentsServiceProvider",
+            "source": "packages/attachments/composer.json"
+        },
+        {
             "name": "axiomasoft/chatom-forum",
             "provider": "Chatom\\Forum\\ForumServiceProvider",
             "source": "packages/forum/composer.json"
+        },
+        {
+            "name": "axiomasoft/chatom-poll",
+            "provider": "Chatom\\Poll\\PollServiceProvider",
+            "source": "packages/poll/composer.json"
+        },
+        {
+            "name": "axiomasoft/chatom-testkit",
+            "provider": null,
+            "source": "packages/testkit/composer.json"
+        },
+        {
+            "name": "axiomasoft/chatom-voice-message",
+            "provider": "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
+            "source": "packages/voice-message/composer.json"
+        },
+        {
+            "name": "axiomasoft/chatom-webhooks",
+            "provider": "Chatom\\Webhooks\\WebhooksServiceProvider",
+            "source": "packages/webhooks/composer.json"
         }
     ],
     "npm": [
@@ -19,24 +44,8 @@
             "name": "@axiomasoft/chatom",
             "exports": [
                 ".",
-                "./attachments",
-                "./attachments/react",
-                "./attachments/react/style.css",
-                "./attachments/vue",
-                "./attachments/vue/style.css",
-                "./forum",
-                "./forum/vue",
-                "./forum/vue/style.css",
                 "./package.json",
-                "./poll/react",
-                "./poll/react/style.css",
-                "./poll/vue",
-                "./poll/vue/style.css",
                 "./react",
-                "./voice-message/react",
-                "./voice-message/react/style.css",
-                "./voice-message/vue",
-                "./voice-message/vue/style.css",
                 "./vue",
                 "./vue/style.css",
                 "./vue/theme.css",
@@ -45,6 +54,58 @@
                 "./widget/chatom-widget.js"
             ],
             "source": "packages/core/package.json"
+        },
+        {
+            "name": "@axiomasoft/chatom-attachments",
+            "exports": [
+                ".",
+                "./package.json",
+                "./react",
+                "./react/style.css",
+                "./vue",
+                "./vue/style.css"
+            ],
+            "source": "packages/attachments/package.json"
+        },
+        {
+            "name": "@axiomasoft/chatom-forum",
+            "exports": [
+                ".",
+                "./package.json",
+                "./vue",
+                "./vue/style.css"
+            ],
+            "source": "packages/forum/package.json"
+        },
+        {
+            "name": "@axiomasoft/chatom-poll",
+            "exports": [
+                "./package.json",
+                "./react",
+                "./react/style.css",
+                "./vue",
+                "./vue/style.css"
+            ],
+            "source": "packages/poll/package.json"
+        },
+        {
+            "name": "@axiomasoft/chatom-testkit",
+            "exports": [
+                ".",
+                "./package.json"
+            ],
+            "source": "packages/testkit/package.json"
+        },
+        {
+            "name": "@axiomasoft/chatom-voice-message",
+            "exports": [
+                "./package.json",
+                "./react",
+                "./react/style.css",
+                "./vue",
+                "./vue/style.css"
+            ],
+            "source": "packages/voice-message/package.json"
         }
     ],
     "php": {

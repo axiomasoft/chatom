@@ -10,7 +10,7 @@
                 "config",
                 "extension"
             ],
-            "notes": "Engine Composer name is current. Current packed core has no attachment or delivery migrations."
+            "notes": "Core and feature Composer/npm names match their manifests. Core has no attachment or webhook delivery migrations; each feature package owns its schema."
         },
         {
             "path": "docs/getting-started/introduction.md",
@@ -19,7 +19,7 @@
                 "install",
                 "API"
             ],
-            "notes": "Product overview. Relay/outbox bullets describe the delivery companion, not a core-only install."
+            "notes": "Product overview. Core owns the transactional outbox and relay; the optional webhooks package owns HTTP delivery."
         },
         {
             "path": "docs/concepts/glossary.md",
@@ -67,7 +67,7 @@
             "kinds": [
                 "API"
             ],
-            "notes": "Generated from api-reference-inputs.json."
+            "notes": "Generated from api-reference-inputs.json for all seven Composer packages and their package-owned public API manifests."
         },
         {
             "path": "docs/reference/ts-exports.md",
@@ -75,7 +75,7 @@
             "kinds": [
                 "API"
             ],
-            "notes": "Generated from api-reference-inputs.json."
+            "notes": "Generated from api-reference-inputs.json and all six npm package export maps; approved TypeScript symbol inventory is preserved."
         },
         {
             "path": "docs/getting-started/quick-start.md",
@@ -91,7 +91,7 @@
             "kinds": [
                 "config"
             ],
-            "notes": "Config keys that exist in the packed engine config are current. chatom:relay is a core command; chatom:webhooks:retry needs the webhooks module."
+            "notes": "Config keys that exist in the packed core config are current. chatom:relay is a core command; chatom:webhooks:retry needs axiomasoft/chatom-webhooks."
         },
         {
             "path": "docs/architecture/structure.md",
@@ -99,7 +99,7 @@
             "kinds": [
                 "install"
             ],
-            "notes": "D24 names after A06. Path repositories in the monorepo root are not release proof."
+            "notes": "Installable Composer/npm identities match the package manifests. Root path repositories are development tooling, not release proof."
         },
         {
             "path": "docs/architecture/core-boundary.md",
@@ -107,7 +107,7 @@
             "kinds": [
                 "install"
             ],
-            "notes": "Already labels actual versus target. Target extraction prose is not a current packed guarantee."
+            "notes": "The implemented core/feature boundary follows the package criterion; optional packages own their artifacts and dependencies."
         },
         {
             "path": "docs/packages/forum/index.md",
@@ -115,7 +115,7 @@
             "kinds": [
                 "install"
             ],
-            "notes": "The forum is a module of axiomasoft/chatom; the page has no installable package."
+            "notes": "axiomasoft/chatom-forum is installed separately from core; @axiomasoft/chatom-forum supplies its client and Vue adapter. Files use the core SPI."
         },
         {
             "path": "docs/packages/poll/index.md",

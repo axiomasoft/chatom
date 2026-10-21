@@ -27,5 +27,9 @@ it('ships a README with install, docs and changelog sections', function (string 
             ->and($readme)->toContain('docs/packages/'.$package.'/index.md');
     }
     $changelog = (string) @file_get_contents($dir.'/CHANGELOG.md');
-    expect($changelog)->toStartWith("# Changelog\n")->toContain("\n## [Unreleased]");
+    $rootComposer = json_decode((string) file_get_contents($root.'/composer.json'), true, 512, JSON_THROW_ON_ERROR);
+    $version = $rootComposer['extra']['chatom']['packages'][$package];
+
+    expect($version)->toBeString()->not->toBeEmpty();
+    expect($changelog)->toStartWith("# Changelog\n")->toContain("\n## [{$version}] - Unreleased\n");
 })->with('chatom packages');

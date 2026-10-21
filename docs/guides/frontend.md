@@ -110,16 +110,25 @@ The React kit ships no CSS of its own; it reuses the stylesheet of the Vue kit, 
 
 Message bodies are [documents](/concepts/documents-and-nodes). Both kits render them with `ChatomContent`, which walks the node tree. A node from a plugin, such as a poll, needs a renderer; without one the kit shows the node's fallback text.
 
+For the poll example, install the server package and its frontend package:
+
+```sh
+composer require axiomasoft/chatom-poll
+npm install @axiomasoft/chatom @axiomasoft/chatom-poll
+```
+
+Follow the [feature installation steps](/getting-started/installation#add-a-feature) to apply its schema.
+
 A client plugin (`ChatomPlugin`, a list of renderers keyed by node slug) is installed with the app. In Vue, `createChatom` installs the chat together with the plugins and takes the place of `ChatomPlugin`:
 
 ```ts
 import { createChatom } from "@axiomasoft/chatom/vue";
-import { poll } from "@axiomasoft/chatom/poll/vue";
+import { poll } from "@axiomasoft/chatom-poll/vue";
 
 createApp(App).use(createChatom({ chat, plugins: [poll()] })).mount("#app");
 ```
 
-In React, pass the plugins to the provider: `<ChatomProvider chat={chat} plugins={[poll()]}>`, with `poll` imported from `@axiomasoft/chatom/poll/react`. A renderer registry is frozen when the app is created, so a second renderer for the same slug is refused unless it explicitly replaces the first. See [Polls](/packages/poll/) for the renderers a feature package ships.
+In React, pass the plugins to the provider: `<ChatomProvider chat={chat} plugins={[poll()]}>`, with `poll` imported from `@axiomasoft/chatom-poll/react`. A renderer registry is frozen when the app is created, so a second renderer for the same slug is refused unless it explicitly replaces the first. See [Polls](/packages/poll/) for the renderers a feature package ships.
 
 ## 5. The widget
 

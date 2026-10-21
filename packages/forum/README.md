@@ -6,14 +6,14 @@ Q&A forum for chatom: topics, answers, votes, accepted answers, moderation and r
 
 ```bash
 composer require axiomasoft/chatom-forum
-npm install @axiomasoft/chatom
+npm install @axiomasoft/chatom-forum @axiomasoft/chatom
 ```
 
 ## Usage
 
 ```ts
 import { createChatom } from "@axiomasoft/chatom/vue";
-import { forum } from "@axiomasoft/chatom/forum/vue";
+import { forum } from "@axiomasoft/chatom-forum/vue";
 app.use(createChatom({ chat, plugins: [forum()] }));
 ```
 

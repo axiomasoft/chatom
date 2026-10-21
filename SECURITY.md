@@ -2,12 +2,19 @@
 
 ## Supported versions
 
-Only the latest minor of the current line receives security fixes. Older minors and the pre-1.0 builds do not.
+Each package is versioned independently. For each package below, only the latest minor of its `1.x`
+line receives security fixes; use the latest patch of that minor. Older minors and pre-1.0 builds
+are unsupported. All packages start at `1.0.0`.
 
-| Version | Security fixes |
-| --- | --- |
-| Latest `1.x` minor (current release `1.0.0`) | Yes |
-| Older minors and pre-1.0 builds | No |
+| Composer package | npm package | Supported line |
+| --- | --- | --- |
+| `axiomasoft/chatom` | `@axiomasoft/chatom` | Latest `1.x` minor |
+| `axiomasoft/chatom-attachments` | `@axiomasoft/chatom-attachments` | Latest `1.x` minor |
+| `axiomasoft/chatom-poll` | `@axiomasoft/chatom-poll` | Latest `1.x` minor |
+| `axiomasoft/chatom-voice-message` | `@axiomasoft/chatom-voice-message` | Latest `1.x` minor |
+| `axiomasoft/chatom-webhooks` | — | Latest `1.x` minor |
+| `axiomasoft/chatom-forum` | `@axiomasoft/chatom-forum` | Latest `1.x` minor |
+| `axiomasoft/chatom-testkit` (dev only) | `@axiomasoft/chatom-testkit` (dev only) | Latest `1.x` minor |
 
 Supported runtimes, from the support matrix: PHP 8.4 and 8.5, Laravel 13.
 

@@ -27,6 +27,13 @@ adding a method to one is a minor change.
 A feature package's types exist only when that package is installed. Each section of the generated inventory
 names its package.
 
+Core is `axiomasoft/chatom`. Attachments, poll, voice-message, webhooks and forum are separate
+`axiomasoft/chatom-<slug>` packages; `axiomasoft/chatom-testkit` is development-only. The
+[PHP export inventory](/reference/php-exports) lists all seven Composer packages. The
+[TypeScript export inventory](/reference/ts-exports) lists core and the five companion npm
+packages from their own export maps; webhooks has no npm package. Feature imports use
+`@axiomasoft/chatom-<slug>` rather than core subpaths.
+
 ## Extension SPI
 
 `SpiKind::Implement` types are contracts you implement and register through config or the owning package's registrar,
@@ -61,11 +68,15 @@ provider, config, routes, commands, publish tags and middleware.
 php scripts/generate-api-manifest.php            # regenerate after a public change
 php scripts/generate-api-manifest.php --check    # CI: the committed manifest is current
 php scripts/generate-api-reference.php           # regenerate the reference pages
+php scripts/generate-api-reference.php --check   # verify generated pages without rewriting
 composer test:api-manifest
 composer test:api-classification
 ```
 
 Generation is deterministic and is compared across two independent builds.
+The package/npm inventory input is `tests/Consumers/Docs/api-reference-inputs.json`;
+PHP signatures come from the package-owned manifests. Update package ownership in that input
+when the installable inventory changes, preserving the approved PHP members and TypeScript symbols.
 
 ## Strict classification
 

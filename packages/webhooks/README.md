@@ -23,7 +23,7 @@ https://github.com/axiomasoft/chatom/blob/main/docs/packages/webhooks/index.md
 
 ## Changelog
 
-See the repository [CHANGELOG.md](../../../../CHANGELOG.md).
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

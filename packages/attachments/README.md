@@ -6,18 +6,18 @@ Attachment upload and storage for chatom, with Vue and React renderers for image
 
 ```bash
 composer require axiomasoft/chatom-attachments
-npm install @axiomasoft/chatom
+npm install @axiomasoft/chatom-attachments @axiomasoft/chatom
 ```
 
 ## Usage
 
 ```ts
 import { createChatom } from "@axiomasoft/chatom/vue";
-import { attachments } from "@axiomasoft/chatom/attachments/vue";
+import { attachments } from "@axiomasoft/chatom-attachments/vue";
 app.use(createChatom({ chat, plugins: [attachments()] }));
 ```
 
-For React, import `attachments` from `@axiomasoft/chatom/attachments/react`. Import the framework-specific `style.css` subpath once in your app.
+For React, import `attachments` from `@axiomasoft/chatom-attachments/react`. Import the framework-specific `style.css` subpath once in your app.
 
 ## Documentation
 

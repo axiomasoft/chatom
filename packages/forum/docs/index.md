@@ -1,12 +1,12 @@
 ---
 title: Forum (Q&A)
-description: The forum module of axiomasoft/chatom — a Stack-Overflow-style Q&A surface built entirely on the core channel-type framework, on its own space, with topics, voting, accepted answers, moderation, read tracking, subscriptions, ranking, taxonomy and search.
+description: The axiomasoft/chatom-forum package — a Q&A surface built on the core channel-type framework, on its own space, with topics, voting, accepted answers, moderation, read tracking, subscriptions, ranking, taxonomy and search.
 outline: [2, 3]
 ---
 
 # Forum (Q&A)
 
-The forum module of `axiomasoft/chatom` turns the chat domain into a **Q&A forum** — topics, threaded answers, up/down votes, an accepted answer, moderation, read tracking, watch subscriptions, a Reddit-style hot feed and full-text search. It adds **no new engine**: a forum topic *is* a channel of a new `forum_topic` [channel type](/concepts/channels-and-messages), a post *is* a message, and every gate is a [grant](/concepts/members-and-grants) on that type. The forum is the second worked dogfood of the channel-type framework (the first being the default messenger).
+`axiomasoft/chatom-forum` turns the chat domain into a **Q&A forum** — topics, threaded answers, up/down votes, an accepted answer, moderation, read tracking, watch subscriptions, a Reddit-style hot feed and full-text search. It adds **no new engine**: a forum topic *is* a channel of a new `forum_topic` [channel type](/concepts/channels-and-messages), a post *is* a message, and every gate is a [grant](/concepts/members-and-grants) on that type. The forum is the second worked dogfood of the channel-type framework (the first being the default messenger).
 
 It runs on its **own [space](/concepts/spaces)**, so its channels, messages and members live in isolated `forum_*` tables, separate from the default chat messenger.
 
@@ -14,14 +14,21 @@ It runs on its **own [space](/concepts/spaces)**, so its channels, messages and 
 
 ## Installing the package
 
-Install `axiomasoft/chatom-forum`; it registers with the engine. To switch it off, list `chatom.forum` in `chatom.plugins.disabled`. Install `axiomasoft/chatom-attachments` too for file features, then provision its component for every space:
+Install `axiomasoft/chatom-forum`; it registers with the engine. To switch it off, list `chatom.forum` in `chatom.plugins.disabled`:
+
+```sh
+composer require axiomasoft/chatom-forum
+npm install @axiomasoft/chatom @axiomasoft/chatom-forum
+```
+
+The npm package supplies the headless client and Vue UI; it has no React adapter. Then provision the server schema:
 
 ```sh
 php artisan chatom:schema:sync
 php artisan migrate
 ```
 
-The `Chatom\Forum\ForumServiceProvider` is auto-discovered and registers one plugin, `Chatom\Forum\ForumPlugin` (`chatom.forum`, see [Plugins](/advanced/plugins)). The plugin requires `chatom.attachments`, so the attachments module of `axiomasoft/chatom` must be enabled and cannot be disabled while the forum is enabled; the forum space itself keeps files off until the host binds a file model ([Files in the forum space](#files-in-the-forum-space)). Its declarations are compiled once into the plugin graph — config-cache safe — and:
+The `Chatom\Forum\ForumServiceProvider` is auto-discovered and registers one plugin, `Chatom\Forum\ForumPlugin` (`chatom.forum`, see [Plugins](/advanced/plugins)). Forum depends on core and uses its file SPI; it has no required attachments-package dependency. For the supplied upload implementation, install `axiomasoft/chatom-attachments`; the forum space keeps files off until the host binds a file model ([Files in the forum space](#files-in-the-forum-space)). Its declarations are compiled once into the plugin graph — config-cache safe — and:
 
 1. **Declare the `forum_topic` channel type** as a readonly `ChannelTypeDefinition` (`ForumPlugin::channelType()`). A host app that pre-declares `forum_topic` under its own `chatom.channel_types` **wins** (an explicit override is never clobbered).
 2. **Declare the forum space provider** (`Chatom\Forum\ForumSpaceProvider`) and the forum schema, config sections and projection rebuilders.

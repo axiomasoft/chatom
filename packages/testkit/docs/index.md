@@ -20,12 +20,12 @@ Feature packages are not installed for you; you pass the providers your test nee
 
 ```sh
 composer require --dev axiomasoft/chatom-testkit
-npm install --save-dev @axiomasoft/chatom-testkit
+npm install --save-dev @axiomasoft/chatom @axiomasoft/chatom-testkit
 ```
 
 Install the Composer package as a `require-dev` dependency only. For the npm package, add the peers of the framework you test: `vue` with `@vue/test-utils`, or `react` and `react-dom` with `@testing-library/react` and `@testing-library/dom`. All of them are optional peers, and the harness loads only the adapter you select.
 
-The testkit is released with the same version as the core (`self.version`). A testkit release never targets a different core line.
+Testkit starts at `1.0.0` and is versioned independently. Its Composer dependency is `axiomasoft/chatom ^1.0`, and its npm peer is `@axiomasoft/chatom ^1.0.0` in the published package.
 
 ## Usage
 

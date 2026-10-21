@@ -5,7 +5,14 @@ title: Attachments
 
 # Attachments
 
-Install `axiomasoft/chatom-attachments`; it registers with the engine. To switch it off, list `chatom.attachments` in `chatom.plugins.disabled`. Then provision its component for every space:
+Install `axiomasoft/chatom-attachments`; it registers with the engine. To switch it off, list `chatom.attachments` in `chatom.plugins.disabled`.
+
+```sh
+composer require axiomasoft/chatom-attachments
+npm install @axiomasoft/chatom @axiomasoft/chatom-attachments
+```
+
+The npm package supplies optional Vue and React renderers. Then provision the server component for every space:
 
 ```sh
 php artisan chatom:schema:sync
@@ -28,7 +35,7 @@ Default-space migrations ship with the package. Other storage owners receive thi
 | default model | `chatom.models.attachment` (the host's own `chatom.models.attachment` wins) |
 | route and command | `POST channels/{channel}/attachments`, `chatom:attachments:sweep` |
 
-Core knows no attachments: a space or channel type switches the capability with the open `features` map (`Space::feature('attachments', false)`, `chatom.channel_types.<type>.features.attachments`). Disabling `chatom.attachments` through `chatom.plugins.disabled` also requires disabling `chatom.voice-message`.
+Core exposes file contracts; this package supplies the upload implementation. A space or channel type switches the capability with the open `features` map (`Space::feature('attachments', false)`, `chatom.channel_types.<type>.features.attachments`). Voice-message uses core's file SPI and does not require this plugin.
 
 See [Attachments](/packages/attachments/attachments) for usage.
 

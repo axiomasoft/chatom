@@ -16,7 +16,10 @@ It adds **no new engine**: a poll *is* a node in a message document, a vote *is*
 ## Installing the package
 
 ```bash
-composer require axiomasoft/chatom
+composer require axiomasoft/chatom-poll
+npm install @axiomasoft/chatom @axiomasoft/chatom-poll
+php artisan chatom:schema:sync
+php artisan migrate
 ```
 
 The `Chatom\Poll\PollServiceProvider` is auto-discovered and registers one plugin, `Chatom\Poll\PollPlugin` (`chatom.poll`, see [Plugins](/advanced/plugins)). The plugin:
@@ -26,7 +29,7 @@ The `Chatom\Poll\PollServiceProvider` is auto-discovered and registers one plugi
 
 The provider only loads the two migrations in `boot()` (`loadMigrationsFrom`).
 
-The package depends on `chatom/core`; core never depends back.
+The Composer package depends on `axiomasoft/chatom ^1.0`; core never depends back. The npm package provides `/vue` and `/react` renderers, each with its own `/style.css` export.
 
 ## The `chatom.poll` extension-node
 
