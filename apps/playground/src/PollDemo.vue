@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * Playground end-to-end poll demo. The HEADLINE of the message-extensions
- * work: a real `@axiomasoft/chatom/poll/vue` `PollRenderer` driving the full interactive vote
+ * work: a real `@axiomasoft/chatom-poll/vue` `PollRenderer` driving the full interactive vote
  * round-trip against the in-memory mock, for BOTH a single-select and a multiselect
  * poll, plus a render-only `chatom.map` card.
  *
@@ -24,7 +24,7 @@
 import { computed, onMounted, ref } from "vue";
 import type { MessageDocument, MessageExtension } from "@axiomasoft/chatom";
 import { ChatomContent, provideExtensions, useChatom, useMessages } from "@axiomasoft/chatom/vue";
-import { PollRenderer } from "@axiomasoft/chatom/poll/vue";
+import { PollRenderer } from "@axiomasoft/chatom-poll/vue";
 import MapRenderer from "./MapRenderer.vue";
 import type { MockChat } from "./mock.js";
 import { POLL_SINGLE_CONFIG, POLL_MULTI_CONFIG } from "./mock.js";
@@ -129,7 +129,7 @@ function otherVoterMulti(): void {
 
 <template>
   <section class="poll-demo" data-testid="poll-demo">
-    <h2 class="poll-demo__title">Interactive poll (@axiomasoft/chatom/poll/vue)</h2>
+    <h2 class="poll-demo__title">Interactive poll (@axiomasoft/chatom-poll/vue)</h2>
     <p class="poll-demo__hint">
       Click an option: optimistic bar → POST <code>vote</code> → reconcile from
       <code>{{ "{ tallies, totalVotes, voted }" }}</code> (your choice highlights).

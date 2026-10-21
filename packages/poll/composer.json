@@ -70,7 +70,9 @@
                 "commands": [],
                 "routes": [],
                 "event-types": [],
-                "npm-exports": [],
+                "npm-exports": [
+                    "@axiomasoft/chatom-poll"
+                ],
                 "plugin-ids": [
                     "chatom.poll"
                 ],

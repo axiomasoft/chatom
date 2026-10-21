@@ -43,7 +43,7 @@ test.describe("forum demo", () => {
     // The topic is solved → the accepted-answer badge is on one post.
     await expect(page.getByTestId("forum-topic-solved")).toBeVisible();
     await expect(page.getByTestId("forum-accepted-badge")).toBeVisible();
-    // The accepted answer carries a real, votable @axiomasoft/chatom/poll/vue renderer.
+    // The accepted answer carries a real, votable @axiomasoft/chatom-poll/vue renderer.
     await expect(page.getByTestId("poll-option-css-vars")).toBeVisible();
     await expect(page.getByTestId("poll-total")).toContainText("votes");
     // The poll options are interactive (not disabled).

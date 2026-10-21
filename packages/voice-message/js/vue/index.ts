@@ -1,5 +1,5 @@
 /**
- * `@axiomasoft/chatom/voice-message/vue` — the voice-extension-node renderer for chatom.
+ * `@axiomasoft/chatom-voice-message/vue` — the voice-extension-node renderer for chatom.
  *
  * Ships a single render-only Vue player for the `chatom.voice-message` extension node plus
  * a tiny helper map for `provideExtensions`. It is a THIN, RENDER-ONLY renderer
@@ -9,7 +9,7 @@
  *
  * @example
  *   import { provideExtensions } from "@axiomasoft/chatom/vue";
- *   import { voiceExtensions } from "@axiomasoft/chatom/voice-message/vue";
+ *   import { voiceExtensions } from "@axiomasoft/chatom-voice-message/vue";
  *   provideExtensions(voiceExtensions);   // registers { "chatom.voice-message": VoiceMessageRenderer }
  */
 

@@ -1,5 +1,5 @@
 /**
- * Test harness for `@axiomasoft/chatom/poll/vue` — mirrors the `@axiomasoft/chatom/vue` setup: an injectable
+ * Test harness for `@axiomasoft/chatom-poll/vue` — mirrors the `@axiomasoft/chatom/vue` setup: an injectable
  * `fetch` + `FakeTransport` so renderer tests drive a REAL `ChatomChat` (no network,
  * no WebSocket) through the actual optimistic → POST → reconcile → dedup machinery
  * in `@axiomasoft/chatom`. The poll renderer is a thin layer over that, so the tests

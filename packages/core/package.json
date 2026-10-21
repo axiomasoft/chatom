@@ -44,58 +44,6 @@
       "types": "./dist/widget/chatom-widget.d.ts",
       "default": "./dist/widget/chatom-widget.js"
     },
-    "./attachments": {
-      "types": "./dist/attachments/headless/index.d.ts",
-      "import": "./dist/attachments/headless/index.js"
-    },
-    "./attachments/vue": {
-      "types": "./dist/attachments/vue/index.d.ts",
-      "import": "./dist/attachments/vue/index.js"
-    },
-    "./attachments/vue/style.css": {
-      "types": "./dist/attachments/vue/style.css.d.ts",
-      "default": "./dist/attachments/vue/style.css"
-    },
-    "./attachments/react": {
-      "types": "./dist/attachments/react/index.d.ts",
-      "import": "./dist/attachments/react/index.js"
-    },
-    "./attachments/react/style.css": {
-      "types": "./dist/attachments/react/style.css.d.ts",
-      "default": "./dist/attachments/react/style.css"
-    },
-    "./poll/vue": {
-      "types": "./dist/poll/vue/index.d.ts",
-      "import": "./dist/poll/vue/index.js"
-    },
-    "./poll/vue/style.css": {
-      "types": "./dist/poll/vue/style.css.d.ts",
-      "default": "./dist/poll/vue/style.css"
-    },
-    "./poll/react": {
-      "types": "./dist/poll/react/index.d.ts",
-      "import": "./dist/poll/react/index.js"
-    },
-    "./poll/react/style.css": {
-      "types": "./dist/poll/react/style.css.d.ts",
-      "default": "./dist/poll/react/style.css"
-    },
-    "./voice-message/vue": {
-      "types": "./dist/voice-message/vue/index.d.ts",
-      "import": "./dist/voice-message/vue/index.js"
-    },
-    "./voice-message/vue/style.css": {
-      "types": "./dist/voice-message/vue/style.css.d.ts",
-      "default": "./dist/voice-message/vue/style.css"
-    },
-    "./voice-message/react": {
-      "types": "./dist/voice-message/react/index.d.ts",
-      "import": "./dist/voice-message/react/index.js"
-    },
-    "./voice-message/react/style.css": {
-      "types": "./dist/voice-message/react/style.css.d.ts",
-      "default": "./dist/voice-message/react/style.css"
-    },
     "./forum": {
       "types": "./dist/forum/core/index.d.ts",
       "import": "./dist/forum/core/index.js"

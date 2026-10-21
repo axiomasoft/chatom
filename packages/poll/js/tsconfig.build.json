@@ -5,7 +5,7 @@
     "emitDeclarationOnly": true,
     "declaration": true,
     "declarationMap": true,
-    "outDir": "../../../dist/poll",
+    "outDir": "../dist",
     "rootDir": "."
   },
   "exclude": [

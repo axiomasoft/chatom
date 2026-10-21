@@ -172,6 +172,15 @@ importers:
       '@size-limit/preset-small-lib':
         specifier: ^14.1.0
         version: 14.1.0(size-limit@14.1.0)
+      '@vitejs/plugin-vue':
+        specifier: ^5.2.0
+        version: 5.2.4(vite@5.4.21(@types/node@22.20.4))(vue@3.5.43(typescript@5.9.3))
+      '@vitest/coverage-v8':
+        specifier: 2.1.9
+        version: 2.1.9(supports-color@7.2.0)(vitest@2.1.9(@types/node@22.20.4)(happy-dom@15.11.7)(supports-color@7.2.0))
+      '@vue/test-utils':
+        specifier: ^2.4.0
+        version: 2.5.1(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3))
       eslint:
         specifier: ^10.12.0
         version: 10.12.0(jiti@2.7.0)(supports-color@7.2.0)
@@ -199,9 +208,15 @@ importers:
       typescript-eslint:
         specifier: ^8.71.0
         version: 8.71.0(eslint@10.12.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)
+      vite:
+        specifier: ^5.4.0
+        version: 5.4.21(@types/node@22.20.4)
       vitest:
         specifier: 2.1.9
         version: 2.1.9(@types/node@22.20.4)(happy-dom@15.11.7)(supports-color@7.2.0)
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.43(typescript@5.9.3)
       vue-eslint-parser:
         specifier: ^10.4.1
         version: 10.4.1(eslint@10.12.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)
@@ -211,6 +226,12 @@ importers:
       '@axiomasoft/chatom':
         specifier: workspace:*
         version: link:../../packages/core
+      '@axiomasoft/chatom-poll':
+        specifier: workspace:*
+        version: link:../../packages/poll
+      '@axiomasoft/chatom-voice-message':
+        specifier: workspace:*
+        version: link:../../packages/voice-message
       vue:
         specifier: ^3.5.0
         version: 3.5.43(typescript@5.9.3)
@@ -257,6 +278,66 @@ importers:
       happy-dom:
         specifier: ^15.11.0
         version: 15.11.7
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+      vite:
+        specifier: ^5.4.0
+        version: 5.4.21(@types/node@22.20.4)
+      vitest:
+        specifier: ^2.1.8
+        version: 2.1.9(@types/node@22.20.4)(happy-dom@15.11.7)(supports-color@7.2.0)
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.43(typescript@5.9.3)
+      vue-tsc:
+        specifier: ^2.2.0
+        version: 2.2.12(typescript@5.9.3)
+
+  packages/attachments:
+    devDependencies:
+      '@arethetypeswrong/cli':
+        specifier: ^0.18.5
+        version: 0.18.5
+      '@axiomasoft/chatom':
+        specifier: workspace:^
+        version: link:../core
+      '@testing-library/dom':
+        specifier: ^10.4.0
+        version: 10.4.2
+      '@testing-library/react':
+        specifier: ^16.1.0
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@types/node':
+        specifier: ^22.20.4
+        version: 22.20.4
+      '@types/react':
+        specifier: ^19.0.0
+        version: 19.3.0
+      '@types/react-dom':
+        specifier: ^19.0.0
+        version: 19.3.0(@types/react@19.3.0)
+      '@vitejs/plugin-vue':
+        specifier: ^5.2.0
+        version: 5.2.4(vite@5.4.21(@types/node@22.20.4))(vue@3.5.43(typescript@5.9.3))
+      '@vitest/coverage-v8':
+        specifier: 2.1.9
+        version: 2.1.9(supports-color@7.2.0)(vitest@2.1.9(@types/node@22.20.4)(happy-dom@15.11.7)(supports-color@7.2.0))
+      '@vue/test-utils':
+        specifier: ^2.4.0
+        version: 2.5.1(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3))
+      happy-dom:
+        specifier: ^15.11.0
+        version: 15.11.7
+      publint:
+        specifier: ^0.3.24
+        version: 0.3.24
+      react:
+        specifier: ^19.0.0
+        version: 19.3.0
+      react-dom:
+        specifier: ^19.0.0
+        version: 19.3.0(react@19.3.0)
       typescript:
         specifier: ^5.7.2
         version: 5.9.3
@@ -334,6 +415,66 @@ importers:
         specifier: ^2.2.0
         version: 2.2.12(typescript@5.9.3)
 
+  packages/poll:
+    devDependencies:
+      '@arethetypeswrong/cli':
+        specifier: ^0.18.5
+        version: 0.18.5
+      '@axiomasoft/chatom':
+        specifier: workspace:^
+        version: link:../core
+      '@testing-library/dom':
+        specifier: ^10.4.0
+        version: 10.4.2
+      '@testing-library/react':
+        specifier: ^16.1.0
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@types/node':
+        specifier: ^22.20.4
+        version: 22.20.4
+      '@types/react':
+        specifier: ^19.0.0
+        version: 19.3.0
+      '@types/react-dom':
+        specifier: ^19.0.0
+        version: 19.3.0(@types/react@19.3.0)
+      '@vitejs/plugin-vue':
+        specifier: ^5.2.0
+        version: 5.2.4(vite@5.4.21(@types/node@22.20.4))(vue@3.5.43(typescript@5.9.3))
+      '@vitest/coverage-v8':
+        specifier: 2.1.9
+        version: 2.1.9(supports-color@7.2.0)(vitest@2.1.9(@types/node@22.20.4)(happy-dom@15.11.7)(supports-color@7.2.0))
+      '@vue/test-utils':
+        specifier: ^2.4.0
+        version: 2.5.1(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3))
+      happy-dom:
+        specifier: ^15.11.0
+        version: 15.11.7
+      publint:
+        specifier: ^0.3.24
+        version: 0.3.24
+      react:
+        specifier: ^19.0.0
+        version: 19.3.0
+      react-dom:
+        specifier: ^19.0.0
+        version: 19.3.0(react@19.3.0)
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+      vite:
+        specifier: ^5.4.0
+        version: 5.4.21(@types/node@22.20.4)
+      vitest:
+        specifier: ^2.1.8
+        version: 2.1.9(@types/node@22.20.4)(happy-dom@15.11.7)(supports-color@7.2.0)
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.43(typescript@5.9.3)
+      vue-tsc:
+        specifier: ^2.2.0
+        version: 2.2.12(typescript@5.9.3)
+
   packages/testkit:
     devDependencies:
       '@arethetypeswrong/cli':
@@ -342,6 +483,15 @@ importers:
       '@axiomasoft/chatom':
         specifier: workspace:^
         version: link:../core
+      '@axiomasoft/chatom-attachments':
+        specifier: workspace:^
+        version: link:../attachments
+      '@axiomasoft/chatom-poll':
+        specifier: workspace:^
+        version: link:../poll
+      '@axiomasoft/chatom-voice-message':
+        specifier: workspace:^
+        version: link:../voice-message
       '@testing-library/dom':
         specifier: ^10.4.0
         version: 10.4.2
@@ -387,6 +537,66 @@ importers:
       vue:
         specifier: ^3.5.0
         version: 3.5.43(typescript@5.9.3)
+
+  packages/voice-message:
+    devDependencies:
+      '@arethetypeswrong/cli':
+        specifier: ^0.18.5
+        version: 0.18.5
+      '@axiomasoft/chatom':
+        specifier: workspace:^
+        version: link:../core
+      '@testing-library/dom':
+        specifier: ^10.4.0
+        version: 10.4.2
+      '@testing-library/react':
+        specifier: ^16.1.0
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@types/node':
+        specifier: ^22.20.4
+        version: 22.20.4
+      '@types/react':
+        specifier: ^19.0.0
+        version: 19.3.0
+      '@types/react-dom':
+        specifier: ^19.0.0
+        version: 19.3.0(@types/react@19.3.0)
+      '@vitejs/plugin-vue':
+        specifier: ^5.2.0
+        version: 5.2.4(vite@5.4.21(@types/node@22.20.4))(vue@3.5.43(typescript@5.9.3))
+      '@vitest/coverage-v8':
+        specifier: 2.1.9
+        version: 2.1.9(supports-color@7.2.0)(vitest@2.1.9(@types/node@22.20.4)(happy-dom@15.11.7)(supports-color@7.2.0))
+      '@vue/test-utils':
+        specifier: ^2.4.0
+        version: 2.5.1(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3))
+      happy-dom:
+        specifier: ^15.11.0
+        version: 15.11.7
+      publint:
+        specifier: ^0.3.24
+        version: 0.3.24
+      react:
+        specifier: ^19.0.0
+        version: 19.3.0
+      react-dom:
+        specifier: ^19.0.0
+        version: 19.3.0(react@19.3.0)
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+      vite:
+        specifier: ^5.4.0
+        version: 5.4.21(@types/node@22.20.4)
+      vitest:
+        specifier: ^2.1.8
+        version: 2.1.9(@types/node@22.20.4)(happy-dom@15.11.7)(supports-color@7.2.0)
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.43(typescript@5.9.3)
+      vue-tsc:
+        specifier: ^2.2.0
+        version: 2.2.12(typescript@5.9.3)
 
 packages:
 

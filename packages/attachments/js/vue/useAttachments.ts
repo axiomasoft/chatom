@@ -10,7 +10,7 @@
  * revoked when the item is removed / cleared).
  *
  * Upload errors surface on `error`; `uploading` flips while any upload is in
- * flight. The actual multipart call lives in `@axiomasoft/chatom/attachments`; this is the
+ * flight. The actual multipart call lives in `@axiomasoft/chatom-attachments`; this is the
  * reactive Vue surface over it.
  */
 
@@ -26,7 +26,7 @@ import type {
   ChannelId,
   MessageAttachmentInput,
 } from "@axiomasoft/chatom";
-import { createAttachmentsClient } from "@axiomasoft/chatom/attachments";
+import { createAttachmentsClient } from "@axiomasoft/chatom-attachments";
 import { useChatom } from "@axiomasoft/chatom/vue";
 
 /** A staged attachment: the wire input plus a local preview url + display name. */

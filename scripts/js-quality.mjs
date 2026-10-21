@@ -179,26 +179,30 @@ export function checkPackageCoverage(repo, name, specification = packages[name])
 const bundleSpecifiers = /(?:\bfrom\s*|\bimport\s*\(?\s*)["']([^"']+)["']/g;
 
 /**
- * The published import graph of `@axiomasoft/chatom`: headless entries (`core`, `<module>/core`) import
+ * The published import graph of the workspace: headless entries import
  * no framework, Echo or module UI; Vue/React entries import their framework and the core entries only;
  * no module UI imports a sibling module. Every other specifier or relative escape is a violation.
  */
 export function checkBundleGraph(repo = root) {
-  const dist = join(repo, "packages/core/dist");
+  const workspace = join(repo, "packages");
   const violations = [];
   const kinds = { core: [], headless: [], vue: [/^vue(?:\/|$)/, /^@axiomasoft\/chatom\/vue$/], react: [/^react(?:-dom)?(?:\/|$)/, /^@axiomasoft\/chatom\/react$/] };
   const entries = [];
-  for (const name of readdirSync(dist, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name)) {
-    if (name in kinds) entries.push({ kind: name, directory: join(dist, name), label: name });
-    else if (!["widget", "generated"].includes(name)) {
-      for (const kind of Object.keys(kinds)) if (existsSync(join(dist, name, kind))) entries.push({ kind, directory: join(dist, name, kind), label: `${name}/${kind}` });
+  for (const owner of readdirSync(workspace)) {
+    const dist = join(workspace, owner, "dist");
+    if (!existsSync(dist)) continue;
+    for (const name of readdirSync(dist, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name)) {
+      if (name in kinds) entries.push({ kind: name, owner, directory: join(dist, name), label: owner === "core" ? name : `${owner}/${name}` });
+      else if (owner === "core" && !["widget", "generated"].includes(name)) {
+        for (const kind of Object.keys(kinds)) if (existsSync(join(dist, name, kind))) entries.push({ kind, owner: name, directory: join(dist, name, kind), label: `${name}/${kind}` });
+      }
     }
   }
-  if (!entries.length) throw new Error("No built entries under packages/core/dist");
+  if (!entries.length) throw new Error("No built entries under packages/*/dist");
   const own = (specifier) => specifier === "@axiomasoft/chatom";
   // A module UI reaches its own headless client through the public subpath.
-  const sibling = (label, specifier) => label.includes("/") && specifier === `@axiomasoft/chatom/${label.split("/")[0]}`;
-  for (const { kind, directory, label } of entries) {
+  const ownHeadless = (owner, specifier) => owner !== "core" && (specifier === `@axiomasoft/chatom-${owner}` || specifier === `@axiomasoft/chatom/${owner}`);
+  for (const { kind, owner, directory, label } of entries) {
     const headless = kind === "core" || kind === "headless";
     for (const path of walk(directory).filter((file) => file.endsWith(".js"))) {
       const source = readFileSync(path, "utf8");
@@ -206,7 +210,7 @@ export function checkBundleGraph(repo = root) {
         const relativeTarget = specifier.startsWith(".") ? relative(directory, resolve(dirname(path), specifier)) : null;
         const allowed = relativeTarget !== null ? !relativeTarget.startsWith("..") && !isAbsolute(relativeTarget)
           : label === "core" ? false
-          : own(specifier) || sibling(label, specifier) || (!headless && kinds[kind].some((pattern) => pattern.test(specifier)));
+          : own(specifier) || ownHeadless(owner, specifier) || (!headless && kinds[kind].some((pattern) => pattern.test(specifier)));
         if (!allowed) violations.push(`${relative(repo, path)}: ${label} imports "${specifier}"`);
       }
     }

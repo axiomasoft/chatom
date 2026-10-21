@@ -17,7 +17,7 @@
  */
 import { computed, onMounted, ref } from "vue";
 import { ChatProvider, provideExtensions } from "@axiomasoft/chatom/vue";
-import { PollRenderer } from "@axiomasoft/chatom/poll/vue";
+import { PollRenderer } from "@axiomasoft/chatom-poll/vue";
 import {
   ForumProvider,
   ForumTopicList,

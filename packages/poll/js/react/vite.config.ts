@@ -4,7 +4,7 @@ import { defineConfig } from "vite";
 export default defineConfig({
   esbuild: { jsx: "automatic" },
   build: {
-    outDir: fileURLToPath(new URL("../../../../dist/poll/react/", import.meta.url)),
+    outDir: fileURLToPath(new URL("../../dist/react/", import.meta.url)),
     emptyOutDir: true,
     lib: { entry: fileURLToPath(new URL("./index.ts", import.meta.url)), formats: ["es"], fileName: () => "index.js" },
     sourcemap: true,

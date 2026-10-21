@@ -1,5 +1,5 @@
 /**
- * Source import ownership of the JS owners (O3.4 N8, target-structure#npm): every `js` path the ownership catalogue
+ * Source import ownership of the JS owners: every `js` path the ownership catalogue
  * declares (per-package extra.chatom.owns; testkit is not scanned) imports
  *  - another owner only through the public `@axiomasoft/chatom[/<subpath>]` entry, never by a relative path;
  *  - no module subpath of another module, and core no module subpath at all;
@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const unscanned = new Set(["testkit"]);
 const specifiers = /(?:\bfrom\s*|\bimport\s*\(?\s*|\bexport\s*\*\s*from\s*)["']([^"']+)["']/g;
-const frameworks = /^(?:vue|react|react-dom|laravel-echo|pusher-js)(?:\/|$)|^@axiomasoft\/chatom\/(?:vue|react|widget)(?:\/|$)/;
+const frameworks = /^(?:vue|react|react-dom|laravel-echo|pusher-js)(?:\/|$)|^@axiomasoft\/chatom(?:-[^/]+)?\/(?:vue|react|widget)(?:\/|$)/;
 
 const posix = (path) => path.split(sep).join("/");
 const tooling = (path) => /(?:^|\/)(?:__tests__|contractFixtures|widget-demo)\//.test(path) || /(?:\.test\.(?:ts|tsx)|\.d\.ts|\.config\.(?:ts|mjs|js))$/.test(path);
@@ -64,6 +64,10 @@ function ownerOf(owners, path) {
 
 /** Module owner of a public subpath (`@axiomasoft/chatom/poll/vue` → poll); core for the core entries. */
 function subpathOwner(owners, specifier) {
+  for (const owner of Object.keys(owners)) {
+    const name = `@axiomasoft/chatom-${owner}`;
+    if (specifier === name || specifier.startsWith(`${name}/`)) return owner;
+  }
   const segment = specifier.slice("@axiomasoft/chatom/".length).split("/")[0];
   return segment && segment in owners && segment !== "core" ? segment : "core";
 }
@@ -103,7 +107,7 @@ export function checkSourceImports(repo = root, overlay = {}) {
         if (!reached || reached.owner !== owner) violations.push(`${path}: relative import "${specifier}" leaves ${owner} (${reached ? `into ${reached.owner}` : "outside every js path"})`);
         continue;
       }
-      if (specifier === "@axiomasoft/chatom" || specifier.startsWith("@axiomasoft/chatom/")) {
+      if (/^@axiomasoft\/chatom(?:[-/]|$)/.test(specifier)) {
         const target = subpathOwner(owners, specifier);
         if (target !== "core" && target !== owner) violations.push(`${path}: ${owner === "core" ? "core" : `module ${owner}`} imports module ${target} through "${specifier}"`);
       }

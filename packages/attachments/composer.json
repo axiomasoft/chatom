@@ -91,7 +91,9 @@
                     "chatom.channels.attachments"
                 ],
                 "event-types": [],
-                "npm-exports": [],
+                "npm-exports": [
+                    "@axiomasoft/chatom-attachments"
+                ],
                 "plugin-ids": [
                     "chatom.attachments"
                 ],

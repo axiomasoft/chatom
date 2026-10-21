@@ -74,7 +74,9 @@
                 "commands": [],
                 "routes": [],
                 "event-types": [],
-                "npm-exports": [],
+                "npm-exports": [
+                    "@axiomasoft/chatom-voice-message"
+                ],
                 "plugin-ids": [
                     "chatom.voice-message"
                 ],

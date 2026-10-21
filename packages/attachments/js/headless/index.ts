@@ -1,12 +1,12 @@
 /**
- * `@axiomasoft/chatom/attachments` — the headless upload client of the attachments module.
+ * `@axiomasoft/chatom-attachments` — the headless upload client of the attachments module.
  *
  * It builds on the transport of a {@link ChatomClient}, so base URL, auth, headers, the injected
  * `fetch` and the default space are shared with the rest of the SDK.
  *
  * @example
  *   import { ChatomClient } from "@axiomasoft/chatom";
- *   import { createAttachmentsClient } from "@axiomasoft/chatom/attachments";
+ *   import { createAttachmentsClient } from "@axiomasoft/chatom-attachments";
  *   const files = createAttachmentsClient(new ChatomClient({ baseUrl }));
  *   const attachment = await files.upload(channelId, file);
  */

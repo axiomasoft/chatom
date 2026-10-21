@@ -1,5 +1,5 @@
 /**
- * `@axiomasoft/chatom/poll/vue` — the poll extension renderer for chatom.
+ * `@axiomasoft/chatom-poll/vue` — the poll extension renderer for chatom.
  *
  * Ships a single Vue renderer for the `chatom.poll` extension node plus a tiny
  * helper map for `provideExtensions`. It is a THIN renderer over the `@axiomasoft/chatom/vue`
@@ -8,7 +8,7 @@
  *
  * @example
  *   import { provideExtensions } from "@axiomasoft/chatom/vue";
- *   import { pollExtensions } from "@axiomasoft/chatom/poll/vue";
+ *   import { pollExtensions } from "@axiomasoft/chatom-poll/vue";
  *   provideExtensions(pollExtensions);   // registers { "chatom.poll": PollRenderer }
  */
 

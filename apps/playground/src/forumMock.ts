@@ -9,7 +9,7 @@
  * live in the demo.
  *
  * Poll plumbing: one seeded post carries a `chatom.poll` extension node in its
- * `content`. Because the `@axiomasoft/chatom/poll/vue` `PollRenderer` votes through the CHAT store
+ * `content`. Because the `@axiomasoft/chatom-poll/vue` `PollRenderer` votes through the CHAT store
  * (`useExtensionAction` → `chat.channel().extensionAction()`), the same poll message
  * is ALSO seeded into a small dedicated `ChatomChat` (a second fake fetch +
  * `FakeTransport`) whose channel/message/instance ids match the forum post — so the

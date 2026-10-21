@@ -5,7 +5,7 @@
     "emitDeclarationOnly": true,
     "declaration": true,
     "declarationMap": true,
-    "outDir": "../../../dist/attachments",
+    "outDir": "../dist",
     "rootDir": "."
   },
   "exclude": [

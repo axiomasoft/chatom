@@ -1,8 +1,8 @@
-import { existsSync, globSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, globSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../../../..");
 const goldenPath = join(repoRoot, "tests/Arch/__snapshots__/client-surface.snapshot.txt");
@@ -10,6 +10,59 @@ interface Manifest {
   name: string;
   private?: boolean;
   exports: Record<string, string | { types: string; import?: string; default?: string }>;
+}
+
+// Project approved npm owner names while keeping every frozen symbol/kind line in its section.
+// Forum keeps its legacy owner during the transition; unknown subpaths are never rewritten.
+const approvedHeaderNames = new Map([
+  ["@axiomasoft/chatom/attachments", "@axiomasoft/chatom-attachments"],
+  ["@axiomasoft/chatom/attachments/vue", "@axiomasoft/chatom-attachments/vue"],
+  ["@axiomasoft/chatom/attachments/vue/style.css", "@axiomasoft/chatom-attachments/vue/style.css"],
+  ["@axiomasoft/chatom/attachments/react", "@axiomasoft/chatom-attachments/react"],
+  ["@axiomasoft/chatom/attachments/react/style.css", "@axiomasoft/chatom-attachments/react/style.css"],
+  ["@axiomasoft/chatom/poll/vue", "@axiomasoft/chatom-poll/vue"],
+  ["@axiomasoft/chatom/poll/vue/style.css", "@axiomasoft/chatom-poll/vue/style.css"],
+  ["@axiomasoft/chatom/poll/react", "@axiomasoft/chatom-poll/react"],
+  ["@axiomasoft/chatom/poll/react/style.css", "@axiomasoft/chatom-poll/react/style.css"],
+  ["@axiomasoft/chatom/voice-message/vue", "@axiomasoft/chatom-voice-message/vue"],
+  ["@axiomasoft/chatom/voice-message/vue/style.css", "@axiomasoft/chatom-voice-message/vue/style.css"],
+  ["@axiomasoft/chatom/voice-message/react", "@axiomasoft/chatom-voice-message/react"],
+  ["@axiomasoft/chatom/voice-message/react/style.css", "@axiomasoft/chatom-voice-message/react/style.css"],
+]);
+const approvedMetadataAssets = [
+  "@axiomasoft/chatom-attachments/package.json",
+  "@axiomasoft/chatom-poll/package.json",
+  "@axiomasoft/chatom-voice-message/package.json",
+];
+interface SurfaceSection { name: string; symbols: string[] }
+
+function parseSurface(surface: string): SurfaceSection[] {
+  const sections: SurfaceSection[] = [];
+  let section: SurfaceSection | undefined;
+  for (const line of surface.replace(/\n$/, "").split("\n")) {
+    const header = /^\[(.+)\]$/.exec(line);
+    if (header?.[1]) {
+      section = { name: header[1], symbols: [] };
+      sections.push(section);
+    } else {
+      if (!section) throw new Error(`Surface line outside a section: ${line}`);
+      section.symbols.push(line);
+    }
+  }
+  return sections;
+}
+
+function sortedSections(sections: SurfaceSection[]): SurfaceSection[] {
+  expect(new Set(sections.map((section) => section.name)).size, "unique client surface sections").toBe(sections.length);
+  return sections.slice().sort((a, b) => a.name.localeCompare(b.name, "en"));
+}
+
+function assertClientSurface(actual: SurfaceSection[], golden: string): void {
+  const expected = parseSurface(golden).map((section) => ({
+    ...section, name: approvedHeaderNames.get(section.name) ?? section.name,
+  }));
+  expected.push(...approvedMetadataAssets.map((name) => ({ name, symbols: ["asset"] })));
+  expect(sortedSections(actual)).toEqual(sortedSections(expected));
 }
 
 function collectExportSurface(): string {
@@ -61,9 +114,76 @@ function collectExportSurface(): string {
 }
 
 describe("every published client subpath export surface", () => {
+  const golden = readFileSync(goldenPath, "utf8");
+  let actual: SurfaceSection[] = [];
+  beforeAll(() => { actual = parseSurface(collectExportSurface()); });
+
+  function changedSection(name: string, change: (section: SurfaceSection) => void): SurfaceSection[] {
+    const mutant = actual.map((section) => ({ ...section, symbols: [...section.symbols] }));
+    const section = mutant.find((entry) => entry.name === name);
+    if (!section) throw new Error(`Missing negative-control section: ${name}`);
+    change(section);
+    return mutant;
+  }
+
   it("matches exported names and kinds, including aliases and export-star declarations", () => {
-    const manifest = collectExportSurface();
-    if (process.env.CHATOM_UPDATE_CLIENT_SURFACE === "1") writeFileSync(goldenPath, manifest, "utf8");
-    expect(manifest).toBe(readFileSync(goldenPath, "utf8"));
+    assertClientSurface(actual, golden);
+  });
+
+  it("normalizes section order for both actual and frozen expected sections", () => {
+    const reversedGolden = parseSurface(golden).slice().reverse().map((section) => `[${section.name}]\n${section.symbols.join("\n")}\n`).join("");
+    assertClientSurface(actual.slice().reverse(), reversedGolden);
+  });
+
+  it.each([
+    ["@axiomasoft/chatom-attachments/vue", "function attachments"],
+    ["@axiomasoft/chatom-poll/vue", "function poll"],
+    ["@axiomasoft/chatom-voice-message/vue", "function voiceMessage"],
+    ["@axiomasoft/chatom", "type FileReference"],
+  ])("rejects a missing symbol or alias from %s", (name, symbol) => {
+    const mutant = changedSection(name, (section) => {
+      expect(section.symbols).toContain(symbol);
+      section.symbols = section.symbols.filter((entry) => entry !== symbol);
+    });
+    expect(() => assertClientSurface(mutant, golden)).toThrow();
+  });
+
+  it("rejects a changed symbol kind", () => {
+    const mutant = changedSection("@axiomasoft/chatom-attachments/vue", (section) => {
+      expect(section.symbols).toContain("function attachments");
+      section.symbols = section.symbols.map((entry) => entry === "function attachments" ? "value attachments" : entry);
+    });
+    expect(() => assertClientSurface(mutant, golden)).toThrow();
+  });
+
+  it.each([...approvedHeaderNames.values(), ...approvedMetadataAssets])("rejects the missing section %s", (name) => {
+    expect(actual.some((section) => section.name === name)).toBe(true);
+    expect(() => assertClientSurface(actual.filter((section) => section.name !== name), golden)).toThrow();
+  });
+
+  it("rejects an unexpected exported symbol", () => {
+    const mutant = changedSection("@axiomasoft/chatom-poll/vue", (section) => { section.symbols.push("function unexpectedExport"); });
+    expect(() => assertClientSurface(mutant, golden)).toThrow();
+  });
+
+  it("rejects an unapproved asset subpath", () => {
+    expect(() => assertClientSurface([...actual, { name: "@axiomasoft/chatom-attachments/extra.json", symbols: ["asset"] }], golden)).toThrow();
+  });
+
+  it.each(approvedMetadataAssets)("requires the exact metadata asset kind for %s", (name) => {
+    const mutant = changedSection(name, (section) => { section.symbols = ["value metadata"]; });
+    expect(() => assertClientSurface(mutant, golden)).toThrow();
+  });
+
+  it("rejects duplicate sections", () => {
+    expect(() => assertClientSurface([...actual, { name: "@axiomasoft/chatom-attachments/package.json", symbols: ["asset"] }], golden)).toThrow();
+  });
+
+  it.each([
+    ["@axiomasoft/chatom-attachments/vue", "@axiomasoft/chatom/attachments/vue"],
+    ["@axiomasoft/chatom/forum", "@axiomasoft/chatom-forum"],
+  ])("rejects an unapproved actual header rename from %s", (name, replacement) => {
+    const mutant = changedSection(name, (section) => { section.name = replacement; });
+    expect(() => assertClientSurface(mutant, golden)).toThrow();
   });
 });

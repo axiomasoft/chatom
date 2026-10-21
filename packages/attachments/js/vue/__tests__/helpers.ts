@@ -1,5 +1,5 @@
 /**
- * Test harness for `@axiomasoft/chatom/attachments/vue`: an injectable `fetch` + `FakeTransport`, so the
+ * Test harness for `@axiomasoft/chatom-attachments/vue`: an injectable `fetch` + `FakeTransport`, so the
  * tests drive a real `ChatomChat` and the real core `MessageInput` / `MessageItem` slots, with no network.
  */
 

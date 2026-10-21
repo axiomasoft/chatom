@@ -1,6 +1,6 @@
 import { defineConfig } from "vitest/config";
 import vue from "@vitejs/plugin-vue";
-import { chatomSourceAliases } from "../../../../vite.aliases";
+import { chatomSourceAliases } from "../../../core/vite.aliases";
 
 export default defineConfig({
   resolve: { alias: chatomSourceAliases },
@@ -18,7 +18,7 @@ export default defineConfig({
       include: ["js/**/*.{ts,tsx,vue}"],
       exclude: ["js/**/__tests__/**", "js/**/*.test.{ts,tsx}", "js/**/*.d.ts", "js/generated/**", "js/**/vite.config.ts", "js/**/vitest.config.ts", "js/core/contractFixtures/**", "js/widget-demo/**"],
       reporter: ["json", "json-summary"],
-      reportsDirectory: "../../../../coverage/voice-message/react",
+      reportsDirectory: "../../coverage/voice-message/react",
     },
   },
 });

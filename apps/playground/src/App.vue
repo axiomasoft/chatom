@@ -209,11 +209,11 @@ onMounted(() => {
               :avatar-for="avatarFor"
               :resolve-mention="MENTIONS"
             />
-            <!-- The interactive poll demo (headline) — @axiomasoft/chatom/poll/vue's
+            <!-- The interactive poll demo (headline) — @axiomasoft/chatom-poll/vue's
                  PollRenderer over the full vote round-trip, single + multiselect,
                  plus the render-only chatom.map card. -->
             <PollDemo :mock="mock" class="pg-counter-demo" />
-            <!-- The voice-message player demo — @axiomasoft/chatom/voice-message/vue's
+            <!-- The voice-message player demo — @axiomasoft/chatom-voice-message/vue's
                  VoiceMessageRenderer over the seeded chatom.voice-message message (attachments-backed). -->
             <VoiceDemo :mock="mock" class="pg-counter-demo" />
             <!-- The stateful counter extension demo (playground-only). -->

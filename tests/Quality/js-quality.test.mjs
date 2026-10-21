@@ -7,6 +7,7 @@ import { spawnSync } from "node:child_process";
 import { after, test } from "node:test";
 import { checkBundleGraph, checkFloors, checkPackageCoverage, historyComments, inputFingerprint, mergeReports, packages, runtimeSources, sourceFingerprint } from "../../scripts/js-quality.mjs";
 import "./js-public-types.test.mjs";
+import { checkSourceImports } from "../../scripts/js-ownership.mjs";
 
 test("comment hygiene covers TS, TSX and Vue while preserving literal values", () => {
   assert.equal(historyComments('const x = "PLAN3.P12.18"; // plan §3.1\n').length, 1);
@@ -158,12 +159,19 @@ test("Knip retains external exports but detects a private orphan and unlisted de
   assert.match(result.stdout + result.stderr, /unlisted/i);
 });
 
-function builtGraph(files) {
+function builtGraph(files, companions = {}) {
   const repo = join(scratch, `graph-${serial++}`);
   for (const [path, source] of Object.entries(files)) {
     const file = join(repo, "packages/core/dist", path);
     mkdirSync(join(file, ".."), { recursive: true });
     writeFileSync(file, source);
+  }
+  for (const [owner, files] of Object.entries(companions)) {
+    for (const [path, source] of Object.entries(files)) {
+      const file = join(repo, "packages", owner, "dist", path);
+      mkdirSync(join(file, ".."), { recursive: true });
+      writeFileSync(file, source);
+    }
   }
   return repo;
 }
@@ -191,4 +199,80 @@ test("the bundle graph keeps headless entries free of frameworks and module UI f
     }
   }
   assert.throws(() => checkBundleGraph(builtGraph({ "widget/chatom-widget.mjs": "" })), /No built entries/);
+});
+
+test("standalone companion bundles retain headless, framework and sibling boundaries", () => {
+  const core = { "core/index.js": "export const value = 1;\n" };
+  const companions = {
+    attachments: {
+      "headless/index.js": 'import { value } from "@axiomasoft/chatom"; export { value };\n',
+      "vue/index.js": 'import "vue"; import "@axiomasoft/chatom/vue"; import "@axiomasoft/chatom-attachments";\n',
+      "react/index.js": 'import "react/jsx-runtime"; import "@axiomasoft/chatom/react";\n',
+    },
+    poll: { "vue/index.js": 'import "vue"; import "@axiomasoft/chatom/vue";\n' },
+    "voice-message": { "react/index.js": 'import "react/jsx-runtime";\n' },
+  };
+  assert.deepEqual(checkBundleGraph(builtGraph(core, companions)).entries,
+    ["attachments/headless", "attachments/react", "attachments/vue", "core", "poll/vue", "voice-message/react"]);
+  for (const specifier of ["@axiomasoft/chatom-poll/vue", "@axiomasoft/chatom-attachments"]) {
+    assert.throws(() => checkBundleGraph(builtGraph({ "core/index.js": `import "${specifier}";\n` }, companions)), /core imports/);
+  }
+  for (const [owner, entry, specifier] of [
+    ["attachments", "headless", "vue"],
+    ["attachments", "headless", "@axiomasoft/chatom/vue"],
+    ["poll", "vue", "@axiomasoft/chatom-voice-message/vue"],
+    ["poll", "vue", "@axiomasoft/chatom-attachments"],
+    ["voice-message", "react", "@axiomasoft/chatom/vue"],
+    ["attachments", "vue", "../react/index.js"],
+  ]) {
+    const invalid = structuredClone(companions);
+    invalid[owner][`${entry}/index.js`] += `import "${specifier}";\n`;
+    assert.throws(() => checkBundleGraph(builtGraph(core, invalid)), /imports/, `${owner}/${entry}: ${specifier}`);
+  }
+});
+
+test("source ownership recognizes standalone npm names without allowing core or sibling imports", () => {
+  const repo = join(scratch, `ownership-${serial++}`);
+  for (const owner of ["core", "attachments", "poll", "voice-message"]) {
+    const directory = join(repo, "packages", owner);
+    mkdirSync(join(directory, "js"), { recursive: true });
+    writeFileSync(join(directory, "composer.json"), JSON.stringify({ extra: { chatom: { owns: {
+      paths: [`packages/${owner}/js`], "npm-exports": [owner === "core" ? "@axiomasoft/chatom" : `@axiomasoft/chatom-${owner}`],
+    } } } }));
+  }
+  assert.deepEqual(checkSourceImports(repo, {
+    "packages/attachments/js/vue/example.ts": 'import "@axiomasoft/chatom-attachments"; import "@axiomasoft/chatom/vue";',
+    "packages/poll/js/vue/example.ts": 'import "@axiomasoft/chatom"; import "@axiomasoft/chatom/vue";',
+  }), []);
+  for (const specifier of ["@axiomasoft/chatom-attachments", "@axiomasoft/chatom-poll/vue", "@axiomasoft/chatom-voice-message/react"]) {
+    assert.equal(checkSourceImports(repo, { "packages/core/js/core/example.ts": `import "${specifier}";` }).some((line) => line.includes("core imports module")), true);
+  }
+  assert.match(checkSourceImports(repo, {
+    "packages/attachments/js/headless/example.ts": 'import "@axiomasoft/chatom-attachments/vue";',
+    "packages/poll/js/vue/example.ts": 'import "@axiomasoft/chatom-voice-message/vue";',
+    "packages/voice-message/js/vue/example.ts": 'import "../../../poll/js/vue/index.js";',
+  }).join("\n"), /headless[\s\S]*imports module voice-message[\s\S]*relative import/);
+});
+
+test("each standalone owner's coverage inputs and output stay isolated", () => {
+  const repo = join(scratch, `coverage-owners-${serial++}`);
+  for (const owner of ["attachments", "poll", "voice-message"]) {
+    const directory = join(repo, "packages", owner);
+    mkdirSync(join(directory, "js"), { recursive: true });
+    const source = join(directory, "js/runtime.ts");
+    writeFileSync(source, "export const value = () => 1;\n");
+    writeFileSync(join(directory, "package.json"), JSON.stringify({ name: `@axiomasoft/chatom-${owner}` }));
+    writeFileSync(join(directory, "tsconfig.json"), "{}\n");
+    for (const context of packages[owner].contexts) {
+      const destination = join(repo, "coverage", owner, context);
+      mkdirSync(destination, { recursive: true });
+      const report = JSON.stringify(fileReport(source));
+      writeFileSync(join(destination, "coverage-final.json"), report);
+      writeFileSync(join(destination, "source.json"), JSON.stringify({ package: owner, context, run: "companion-run",
+        sources: sourceFingerprint(directory), inputs: inputFingerprint(directory, repo), report: createHash("sha256").update(report).digest("hex") }));
+    }
+    assert.equal(checkPackageCoverage(repo, owner).files, 1);
+    writeFileSync(join(directory, "tsconfig.json"), '{"compilerOptions":{"strict":true}}\n');
+    assert.throws(() => checkPackageCoverage(repo, owner), /stale test\/config inputs/);
+  }
 });

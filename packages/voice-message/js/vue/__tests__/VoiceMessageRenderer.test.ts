@@ -1,5 +1,5 @@
 /**
- * Tests — `@axiomasoft/chatom/voice-message/vue` `VoiceMessageRenderer`.
+ * Tests — `@axiomasoft/chatom-voice-message/vue` `VoiceMessageRenderer`.
  *
  * The renderer is RENDER-ONLY: it resolves the voice attachment from the message
  * `attachments[]` (threaded exactly as `ChatomContent` passes it — via the

@@ -1,5 +1,5 @@
 /**
- * Test harness for `@axiomasoft/chatom/voice-message/vue`. happy-dom ships no real audio pipeline, so we
+ * Test harness for `@axiomasoft/chatom-voice-message/vue`. happy-dom ships no real audio pipeline, so we
  * install a tiny `Audio` stub that records `play`/`pause` calls, exposes
  * `currentTime`/`playbackRate`/`duration`, and lets a test dispatch the
  * `timeupdate`/`ended` events the renderer listens for. The renderer is

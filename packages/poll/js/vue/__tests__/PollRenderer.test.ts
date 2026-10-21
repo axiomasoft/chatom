@@ -1,6 +1,6 @@
-import { eventEnvelope } from "../../../../../js/core/__tests__/eventEnvelope.js";
+import { eventEnvelope } from "../../../../core/js/core/__tests__/eventEnvelope.js";
 /**
- * Tests — `@axiomasoft/chatom/poll/vue` `PollRenderer`.
+ * Tests — `@axiomasoft/chatom-poll/vue` `PollRenderer`.
  *
  * Drives the renderer through the real SDK seams: `ChatomContent` walks a
  * `chatom.poll` extension node, `provideExtensions(pollExtensions)` registers the

@@ -57,6 +57,9 @@
   },
   "devDependencies": {
     "@axiomasoft/chatom": "workspace:^",
+    "@axiomasoft/chatom-attachments": "workspace:^",
+    "@axiomasoft/chatom-poll": "workspace:^",
+    "@axiomasoft/chatom-voice-message": "workspace:^",
     "@arethetypeswrong/cli": "^0.18.5",
     "publint": "^0.3.24",
     "@vue/test-utils": "^2.4.0",

@@ -1,35 +1,35 @@
 [
   {
-    "name": "@axiomasoft/chatom/attachments",
-    "path": "packages/core/dist/attachments/headless/index.js",
+    "name": "@axiomasoft/chatom-attachments",
+    "path": "packages/attachments/dist/headless/index.js",
     "gzip": true,
     "rolldown": false,
     "limit": "0.5 kB"
   },
   {
-    "name": "@axiomasoft/chatom/attachments/vue",
-    "path": "packages/core/dist/attachments/vue/index.js",
+    "name": "@axiomasoft/chatom-attachments/vue",
+    "path": "packages/attachments/dist/vue/index.js",
     "gzip": true,
     "rolldown": false,
     "limit": "3 kB"
   },
   {
-    "name": "@axiomasoft/chatom/attachments/react",
-    "path": "packages/core/dist/attachments/react/index.js",
+    "name": "@axiomasoft/chatom-attachments/react",
+    "path": "packages/attachments/dist/react/index.js",
     "gzip": true,
     "rolldown": false,
     "limit": "1 kB"
   },
   {
-    "name": "@axiomasoft/chatom/attachments/vue/style.css",
-    "path": "packages/core/dist/attachments/vue/style.css",
+    "name": "@axiomasoft/chatom-attachments/vue/style.css",
+    "path": "packages/attachments/dist/vue/style.css",
     "gzip": true,
     "rolldown": false,
     "limit": "1 kB"
   },
   {
-    "name": "@axiomasoft/chatom/attachments/react/style.css",
-    "path": "packages/core/dist/attachments/react/style.css",
+    "name": "@axiomasoft/chatom-attachments/react/style.css",
+    "path": "packages/attachments/dist/react/style.css",
     "gzip": true,
     "rolldown": false,
     "limit": "0.5 kB"
@@ -119,29 +119,29 @@
     "limit": "2 kB"
   },
   {
-    "name": "@axiomasoft/chatom/poll/vue",
-    "path": "packages/core/dist/poll/vue/index.js",
+    "name": "@axiomasoft/chatom-poll/vue",
+    "path": "packages/poll/dist/vue/index.js",
     "gzip": true,
     "rolldown": false,
     "limit": "2.5 kB"
   },
   {
-    "name": "@axiomasoft/chatom/poll/vue/style.css",
-    "path": "packages/core/dist/poll/vue/style.css",
+    "name": "@axiomasoft/chatom-poll/vue/style.css",
+    "path": "packages/poll/dist/vue/style.css",
     "gzip": true,
     "rolldown": false,
     "limit": "1 kB"
   },
   {
-    "name": "@axiomasoft/chatom/poll/react",
-    "path": "packages/core/dist/poll/react/index.js",
+    "name": "@axiomasoft/chatom-poll/react",
+    "path": "packages/poll/dist/react/index.js",
     "gzip": true,
     "rolldown": false,
     "limit": "1.5 kB"
   },
   {
-    "name": "@axiomasoft/chatom/poll/react/style.css",
-    "path": "packages/core/dist/poll/react/style.css",
+    "name": "@axiomasoft/chatom-poll/react/style.css",
+    "path": "packages/poll/dist/react/style.css",
     "gzip": true,
     "rolldown": false,
     "limit": "1 kB"
@@ -154,29 +154,29 @@
     "limit": "2 kB"
   },
   {
-    "name": "@axiomasoft/chatom/voice-message/vue",
-    "path": "packages/core/dist/voice-message/vue/index.js",
+    "name": "@axiomasoft/chatom-voice-message/vue",
+    "path": "packages/voice-message/dist/vue/index.js",
     "gzip": true,
     "rolldown": false,
     "limit": "3 kB"
   },
   {
-    "name": "@axiomasoft/chatom/voice-message/vue/style.css",
-    "path": "packages/core/dist/voice-message/vue/style.css",
+    "name": "@axiomasoft/chatom-voice-message/vue/style.css",
+    "path": "packages/voice-message/dist/vue/style.css",
     "gzip": true,
     "rolldown": false,
     "limit": "1 kB"
   },
   {
-    "name": "@axiomasoft/chatom/voice-message/react",
-    "path": "packages/core/dist/voice-message/react/index.js",
+    "name": "@axiomasoft/chatom-voice-message/react",
+    "path": "packages/voice-message/dist/react/index.js",
     "gzip": true,
     "rolldown": false,
     "limit": "2 kB"
   },
   {
-    "name": "@axiomasoft/chatom/voice-message/react/style.css",
-    "path": "packages/core/dist/voice-message/react/style.css",
+    "name": "@axiomasoft/chatom-voice-message/react/style.css",
+    "path": "packages/voice-message/dist/react/style.css",
     "gzip": true,
     "rolldown": false,
     "limit": "1 kB"
