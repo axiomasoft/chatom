@@ -10,7 +10,7 @@ import { defineComponent, h, nextTick, type Component } from "vue";
 import { mount } from "@vue/test-utils";
 import type { MessageDocument } from "@axiomasoft/chatom";
 import { ChatProvider } from "@axiomasoft/chatom/vue";
-import { pollExtensions } from "@axiomasoft/chatom/poll/vue";
+import { pollExtensions } from "@axiomasoft/chatom-poll/vue";
 import { provideExtensions } from "@axiomasoft/chatom/vue";
 import {
   ForumProvider,
@@ -28,7 +28,7 @@ import {
   topic,
   topicView,
 } from "./helpers.js";
-import type { ForumClient } from "../../core/client.js";
+import type { ForumClient } from "../../headless/client.js";
 
 /** Mount a component under a ForumProvider carrying the stubbed client. */
 function mountForum(

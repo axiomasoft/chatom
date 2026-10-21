@@ -8,7 +8,7 @@ import { voiceMessage as vueVoice } from "@axiomasoft/chatom-voice-message/vue";
 import { voiceMessage as reactVoice } from "@axiomasoft/chatom-voice-message/react";
 import { poll as vuePoll } from "@axiomasoft/chatom-poll/vue";
 import { poll as reactPoll } from "@axiomasoft/chatom-poll/react";
-import { forum } from "@axiomasoft/chatom/forum/vue";
+import { forum } from "@axiomasoft/chatom-forum/vue";
 import imageManifest from "../../../attachments/resources/contracts/nodes.json";
 import voiceManifest from "../../../voice-message/resources/contracts/nodes.json";
 import pollManifest from "../../../poll/resources/contracts/nodes.json";

@@ -13,12 +13,12 @@
  */
 
 import { readonly, ref, type Ref } from "vue";
-import type { ForumClient } from "../core/client.js";
+import type { ForumClient } from "../headless/client.js";
 import type {
   ForumPost,
   ForumVoteProjection,
   ForumVoteValue,
-} from "../core/types.js";
+} from "../headless/types.js";
 import { useForumClient } from "./useForumClient.js";
 
 /** The seam that applies a reconciled projection to the owning post list. */

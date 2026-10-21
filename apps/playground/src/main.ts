@@ -8,7 +8,7 @@ import { createApp } from "vue";
 import "@axiomasoft/chatom/vue/style.css";
 import "@axiomasoft/chatom-poll/vue/style.css";
 import "@axiomasoft/chatom-voice-message/vue/style.css";
-import "@axiomasoft/chatom/forum/vue/style.css";
+import "@axiomasoft/chatom-forum/vue/style.css";
 import App from "./App.vue";
 
 createApp(App).mount("#app");

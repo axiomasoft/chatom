@@ -20,8 +20,8 @@ import {
   type MaybeRefOrGetter,
   type Ref,
 } from "vue";
-import type { ForumClient } from "../core/client.js";
-import type { ForumFeedSort, ForumTopic } from "../core/types.js";
+import type { ForumClient } from "../headless/client.js";
+import type { ForumFeedSort, ForumTopic } from "../headless/types.js";
 import { useForumClient } from "./useForumClient.js";
 
 /** Reactive options for {@link useForumTopics}. Each field may be a ref/getter. */

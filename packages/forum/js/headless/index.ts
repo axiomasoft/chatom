@@ -1,5 +1,5 @@
 /**
- * `@axiomasoft/chatom/forum` — framework-agnostic TypeScript client over the chatom/forum REST
+ * `@axiomasoft/chatom-forum` — framework-agnostic TypeScript client over the chatom/forum REST
  * surface (topics, votes, moderation, subscriptions, taxonomy, search). A focused
  * add-on that reuses `@axiomasoft/chatom`'s transport (auth, cursor envelope, typed
  * `ChatomApiError`) rather than reinventing it.

@@ -4,6 +4,8 @@ All notable changes to `axiomasoft/chatom-testkit` are documented here. The form
 
 ## [Unreleased]
 
+- JS forum contract fixtures now import `@axiomasoft/chatom-forum/vue`; the forum workspace is a development dependency only.
+
 ### Added
 
 - `HandlerContractTestCase::unauthorizedCallerCanViewChannel()` (default `true`): `test_unauthorized_writes_nothing` now expects 403 for a refused caller who can view the channel and 404 only when the fixture says it cannot, instead of accepting either. A handler that answers 404 on a visible channel now fails; override the hook to `false` for a fixture whose refused caller sits outside the channel.

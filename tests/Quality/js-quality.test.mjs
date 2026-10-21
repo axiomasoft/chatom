@@ -181,17 +181,12 @@ test("the bundle graph keeps headless entries free of frameworks and module UI f
     "core/index.js": 'export const a = 1;\n',
     "vue/index.js": 'import { ref } from "vue";\nimport { b } from "@axiomasoft/chatom";\nexport { ref, b };\n',
     "react/index.js": 'import { jsx } from "react/jsx-runtime";\nexport { jsx };\n',
-    "forum/core/index.js": 'import { b } from "@axiomasoft/chatom";\nexport { b };\n',
-    "poll/vue/index.js": 'import { ref } from "vue";\nimport { x } from "@axiomasoft/chatom/vue";\nimport "./chunk.js";\nexport { ref, x };\n',
-    "poll/vue/chunk.js": "export {};\n",
     "widget/chatom-widget.mjs": 'import "vue";\n',
   };
-  assert.deepEqual(checkBundleGraph(builtGraph(clean)).entries, ["core", "forum/core", "poll/vue", "react", "vue"]);
+  assert.deepEqual(checkBundleGraph(builtGraph(clean)).entries, ["core", "react", "vue"]);
   const violating = {
     "core/index.js": { "import vue from \"vue\";": /core imports "vue"/, "import(\"laravel-echo\");": /laravel-echo/, "import \"@axiomasoft/chatom/poll/vue\";": /poll\/vue/ },
     "vue/index.js": { "import \"@axiomasoft/chatom/poll/vue\";": /vue imports "@axiomasoft\/chatom\/poll\/vue"/, "import \"react\";": /vue imports "react"/ },
-    "forum/core/index.js": { "import \"vue\";": /forum\/core imports "vue"/ },
-    "poll/vue/index.js": { "import \"@axiomasoft/chatom/voice-message/vue\";": /sibling|voice-message/, "import \"../react/index.js\";": /\.\.\/react/ },
   };
   for (const [path, cases] of Object.entries(violating)) {
     for (const [line, expected] of Object.entries(cases)) {
@@ -199,6 +194,7 @@ test("the bundle graph keeps headless entries free of frameworks and module UI f
     }
   }
   assert.throws(() => checkBundleGraph(builtGraph({ "widget/chatom-widget.mjs": "" })), /No built entries/);
+  assert.throws(() => checkBundleGraph(builtGraph({ "core/index.js": "export {};", "forum/core/index.js": "export {};" })), /companion output remains in core/);
 });
 
 test("standalone companion bundles retain headless, framework and sibling boundaries", () => {
@@ -209,15 +205,24 @@ test("standalone companion bundles retain headless, framework and sibling bounda
       "vue/index.js": 'import "vue"; import "@axiomasoft/chatom/vue"; import "@axiomasoft/chatom-attachments";\n',
       "react/index.js": 'import "react/jsx-runtime"; import "@axiomasoft/chatom/react";\n',
     },
+    forum: {
+      "headless/index.js": 'import "@axiomasoft/chatom";\n',
+      "vue/index.js": 'import "vue"; import "@axiomasoft/chatom/vue";\n',
+    },
     poll: { "vue/index.js": 'import "vue"; import "@axiomasoft/chatom/vue";\n' },
     "voice-message": { "react/index.js": 'import "react/jsx-runtime";\n' },
   };
   assert.deepEqual(checkBundleGraph(builtGraph(core, companions)).entries,
-    ["attachments/headless", "attachments/react", "attachments/vue", "core", "poll/vue", "voice-message/react"]);
-  for (const specifier of ["@axiomasoft/chatom-poll/vue", "@axiomasoft/chatom-attachments"]) {
+    ["attachments/headless", "attachments/react", "attachments/vue", "core", "forum/headless", "forum/vue", "poll/vue", "voice-message/react"]);
+  for (const specifier of ["@axiomasoft/chatom-poll/vue", "@axiomasoft/chatom-attachments", "@axiomasoft/chatom-forum", "@axiomasoft/chatom-forum/vue"]) {
     assert.throws(() => checkBundleGraph(builtGraph({ "core/index.js": `import "${specifier}";\n` }, companions)), /core imports/);
   }
   for (const [owner, entry, specifier] of [
+    ["forum", "headless", "vue"],
+    ["forum", "headless", "@axiomasoft/chatom/vue"],
+    ["forum", "vue", "@axiomasoft/chatom-poll/vue"],
+    ["forum", "vue", "@axiomasoft/chatom/forum"],
+    ["forum", "vue", "../headless/index.js"],
     ["attachments", "headless", "vue"],
     ["attachments", "headless", "@axiomasoft/chatom/vue"],
     ["poll", "vue", "@axiomasoft/chatom-voice-message/vue"],
@@ -233,7 +238,7 @@ test("standalone companion bundles retain headless, framework and sibling bounda
 
 test("source ownership recognizes standalone npm names without allowing core or sibling imports", () => {
   const repo = join(scratch, `ownership-${serial++}`);
-  for (const owner of ["core", "attachments", "poll", "voice-message"]) {
+  for (const owner of ["core", "attachments", "poll", "voice-message", "forum"]) {
     const directory = join(repo, "packages", owner);
     mkdirSync(join(directory, "js"), { recursive: true });
     writeFileSync(join(directory, "composer.json"), JSON.stringify({ extra: { chatom: { owns: {
@@ -243,8 +248,10 @@ test("source ownership recognizes standalone npm names without allowing core or 
   assert.deepEqual(checkSourceImports(repo, {
     "packages/attachments/js/vue/example.ts": 'import "@axiomasoft/chatom-attachments"; import "@axiomasoft/chatom/vue";',
     "packages/poll/js/vue/example.ts": 'import "@axiomasoft/chatom"; import "@axiomasoft/chatom/vue";',
+    "packages/forum/js/headless/example.ts": 'import "@axiomasoft/chatom";',
+    "packages/forum/js/vue/example.ts": 'import "@axiomasoft/chatom/vue";',
   }), []);
-  for (const specifier of ["@axiomasoft/chatom-attachments", "@axiomasoft/chatom-poll/vue", "@axiomasoft/chatom-voice-message/react"]) {
+  for (const specifier of ["@axiomasoft/chatom-attachments", "@axiomasoft/chatom-poll/vue", "@axiomasoft/chatom-voice-message/react", "@axiomasoft/chatom-forum", "@axiomasoft/chatom-forum/vue"]) {
     assert.equal(checkSourceImports(repo, { "packages/core/js/core/example.ts": `import "${specifier}";` }).some((line) => line.includes("core imports module")), true);
   }
   assert.match(checkSourceImports(repo, {
@@ -256,7 +263,7 @@ test("source ownership recognizes standalone npm names without allowing core or 
 
 test("each standalone owner's coverage inputs and output stay isolated", () => {
   const repo = join(scratch, `coverage-owners-${serial++}`);
-  for (const owner of ["attachments", "poll", "voice-message"]) {
+  for (const owner of ["attachments", "poll", "voice-message", "forum"]) {
     const directory = join(repo, "packages", owner);
     mkdirSync(join(directory, "js"), { recursive: true });
     const source = join(directory, "js/runtime.ts");

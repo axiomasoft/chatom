@@ -6,7 +6,7 @@
  */
 
 import type { InjectionKey } from "vue";
-import type { ForumClient } from "../core/client.js";
+import type { ForumClient } from "../headless/client.js";
 
 /** Injection key carrying the framework-agnostic {@link ForumClient} down the tree. */
 export const forumKey: InjectionKey<ForumClient> = Symbol("chatom-forum");

@@ -4,6 +4,8 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ## [Unreleased]
 
+- Forum JavaScript and CSS exports now belong to `@axiomasoft/chatom-forum`; the former core forum subpaths and module build runner have been removed.
+
 - Attachment, poll and voice-message JavaScript and CSS exports now belong to `@axiomasoft/chatom-attachments`, `@axiomasoft/chatom-poll` and `@axiomasoft/chatom-voice-message`; their former core subpaths have been removed.
 
 - Signed webhooks now ship as `axiomasoft/chatom-webhooks`, which requires the PHP cURL extension.

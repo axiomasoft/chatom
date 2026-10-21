@@ -97,7 +97,11 @@
                     "chatom.forum.*"
                 ],
                 "event-types": [],
-                "npm-exports": [],
+                "npm-exports": [
+                    "@axiomasoft/chatom-forum",
+                    "@axiomasoft/chatom-forum/vue",
+                    "@axiomasoft/chatom-forum/vue/style.css"
+                ],
                 "plugin-ids": [
                     "chatom.forum"
                 ],

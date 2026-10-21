@@ -1,5 +1,5 @@
 /**
- * `@axiomasoft/chatom/forum/vue` — the Vue 3 UI layer for the chatom forum.
+ * `@axiomasoft/chatom-forum/vue` — the Vue 3 UI layer for the chatom forum.
  *
  * A THIN adapter over the framework-agnostic {@link ForumClient} (the package's
  * `.` entry, built in F1): provide/inject the client, then compose reactive
@@ -10,15 +10,15 @@
  * Consumers register the client once (plugin OR provider component) and drop the
  * components in:
  *
- *   import { createForumClient } from "@axiomasoft/chatom/forum";
- *   import { ForumPlugin, ForumTopicList } from "@axiomasoft/chatom/forum/vue";
+ *   import { createForumClient } from "@axiomasoft/chatom-forum";
+ *   import { ForumPlugin, ForumTopicList } from "@axiomasoft/chatom-forum/vue";
  *   import "@axiomasoft/chatom/vue/style.css";
- *   import "@axiomasoft/chatom/forum/vue/style.css";
+ *   import "@axiomasoft/chatom-forum/vue/style.css";
  *   app.use(ForumPlugin, { client: createForumClient({ baseUrl }) });
  *
  * Public surface: the provider/plugin, every composable, and the components.
  *
- * The component styles collect into `@axiomasoft/chatom/forum/vue/style.css` (a single CSS
+ * The component styles collect into `@axiomasoft/chatom-forum/vue/style.css` (a single CSS
  * file emitted from the SFCs at build time) — import it once in the host.
  */
 

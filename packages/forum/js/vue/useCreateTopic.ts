@@ -5,8 +5,8 @@
  */
 
 import { readonly, ref, type Ref } from "vue";
-import type { ForumClient } from "../core/client.js";
-import type { CreateTopicInput, ForumTopic } from "../core/types.js";
+import type { ForumClient } from "../headless/client.js";
+import type { CreateTopicInput, ForumTopic } from "../headless/types.js";
 import { useForumClient } from "./useForumClient.js";
 
 /** What {@link useCreateTopic} returns. */

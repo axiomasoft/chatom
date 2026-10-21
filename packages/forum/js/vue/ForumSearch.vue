@@ -9,7 +9,7 @@
  * plain text.
  */
 import { ref } from "vue";
-import type { ForumSearchResult } from "../core/types.js";
+import type { ForumSearchResult } from "../headless/types.js";
 import { useForumSearch } from "./useForumSearch.js";
 
 const emit = defineEmits</** Fired when a result is activated, with the hit. */

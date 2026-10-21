@@ -190,7 +190,7 @@ onMounted(() => {
         </div>
       </header>
 
-      <!-- FORUM demo: the mock-backed @axiomasoft/chatom/forum/vue UI. Brings its own
+      <!-- FORUM demo: the mock-backed @axiomasoft/chatom-forum/vue UI. Brings its own
            ForumProvider + poll ChatProvider; the theme toggle above still applies
            (it's driven by data-chatom-theme on the root wrapper). -->
       <ForumDemo v-if="demo === 'forum'" />

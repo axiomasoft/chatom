@@ -17,7 +17,7 @@
  * Tokens only (`--chatom-*`), light/dark aware. No `v-html`.
  */
 import { computed, ref, toRef } from "vue";
-import type { ForumPost, ForumVoteValue, TopicSlug } from "../core/types.js";
+import type { ForumPost, ForumVoteValue, TopicSlug } from "../headless/types.js";
 import { useForumTopic } from "./useForumTopic.js";
 import { useForumVote } from "./useForumVote.js";
 import { useAcceptAnswer } from "./useAcceptAnswer.js";

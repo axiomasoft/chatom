@@ -3,7 +3,7 @@ import { defineComponent, h } from "vue";
 import { mount } from "@vue/test-utils";
 import { createForumSearch, ForumPlugin, useForumSearch } from "../index.js";
 import { makeFetch, makeForum, page } from "./helpers.js";
-import type { ForumClient } from "../../core/client.js";
+import type { ForumClient } from "../../headless/client.js";
 
 function hit(messageId: string) {
   return { message_id: messageId, channel_id: "c", author_id: "u", is_accepted: false, snippet: "match" };

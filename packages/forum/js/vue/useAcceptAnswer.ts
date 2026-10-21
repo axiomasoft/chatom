@@ -7,8 +7,8 @@
  */
 
 import { readonly, ref, type Ref } from "vue";
-import type { ForumClient } from "../core/client.js";
-import type { ForumTopic, TopicSlug } from "../core/types.js";
+import type { ForumClient } from "../headless/client.js";
+import type { ForumTopic, TopicSlug } from "../headless/types.js";
 import { useForumClient } from "./useForumClient.js";
 
 /** The seam that marks a post accepted in the owning post list. */

@@ -194,14 +194,14 @@ export function checkBundleGraph(repo = root) {
     for (const name of readdirSync(dist, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name)) {
       if (name in kinds) entries.push({ kind: name, owner, directory: join(dist, name), label: owner === "core" ? name : `${owner}/${name}` });
       else if (owner === "core" && !["widget", "generated"].includes(name)) {
-        for (const kind of Object.keys(kinds)) if (existsSync(join(dist, name, kind))) entries.push({ kind, owner: name, directory: join(dist, name, kind), label: `${name}/${kind}` });
+        violations.push(`${relative(repo, join(dist, name))}: companion output remains in core`);
       }
     }
   }
   if (!entries.length) throw new Error("No built entries under packages/*/dist");
   const own = (specifier) => specifier === "@axiomasoft/chatom";
   // A module UI reaches its own headless client through the public subpath.
-  const ownHeadless = (owner, specifier) => owner !== "core" && (specifier === `@axiomasoft/chatom-${owner}` || specifier === `@axiomasoft/chatom/${owner}`);
+  const ownHeadless = (owner, specifier) => owner !== "core" && specifier === `@axiomasoft/chatom-${owner}`;
   for (const { kind, owner, directory, label } of entries) {
     const headless = kind === "core" || kind === "headless";
     for (const path of walk(directory).filter((file) => file.endsWith(".js"))) {

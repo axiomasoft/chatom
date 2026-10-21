@@ -15,7 +15,7 @@
  * with no theme of its own. No `v-html`.
  */
 import { computed, ref } from "vue";
-import type { ForumFeedSort, ForumTopic } from "../core/types.js";
+import type { ForumFeedSort, ForumTopic } from "../headless/types.js";
 import { useForumTopics } from "./useForumTopics.js";
 import { useForumTaxonomy } from "./useForumTaxonomy.js";
 

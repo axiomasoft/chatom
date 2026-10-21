@@ -8,7 +8,7 @@
  * Equivalent to `app.use(ForumPlugin, { client })`; use the component form when
  * you want the forum scoped to a subtree rather than the whole app.
  */
-import type { ForumClient } from "../core/client.js";
+import type { ForumClient } from "../headless/client.js";
 import { provideForum } from "./useForumClient.js";
 
 const props = defineProps<{

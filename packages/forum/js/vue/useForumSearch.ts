@@ -6,8 +6,8 @@
  */
 
 import { readonly, ref, shallowRef, type Ref } from "vue";
-import type { ForumClient, SearchOptions } from "../core/client.js";
-import type { ForumSearchResult } from "../core/types.js";
+import type { ForumClient, SearchOptions } from "../headless/client.js";
+import type { ForumSearchResult } from "../headless/types.js";
 import { useForumClient } from "./useForumClient.js";
 
 /** What {@link useForumSearch} returns. */

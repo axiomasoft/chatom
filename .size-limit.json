@@ -98,22 +98,22 @@
     "limit": "68.5 kB"
   },
   {
-    "name": "@axiomasoft/chatom/forum",
-    "path": "packages/core/dist/forum/core/index.js",
+    "name": "@axiomasoft/chatom-forum",
+    "path": "packages/forum/dist/headless/index.js",
     "gzip": true,
     "rolldown": false,
     "limit": "3 kB"
   },
   {
-    "name": "@axiomasoft/chatom/forum/vue",
-    "path": "packages/core/dist/forum/vue/index.js",
+    "name": "@axiomasoft/chatom-forum/vue",
+    "path": "packages/forum/dist/vue/index.js",
     "gzip": true,
     "rolldown": false,
     "limit": "8 kB"
   },
   {
-    "name": "@axiomasoft/chatom/forum/vue/style.css",
-    "path": "packages/core/dist/forum/vue/style.css",
+    "name": "@axiomasoft/chatom-forum/vue/style.css",
+    "path": "packages/forum/dist/vue/style.css",
     "gzip": true,
     "rolldown": false,
     "limit": "2 kB"

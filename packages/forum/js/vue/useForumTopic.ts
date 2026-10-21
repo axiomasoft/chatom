@@ -26,14 +26,14 @@ import {
   type MaybeRefOrGetter,
   type Ref,
 } from "vue";
-import type { ForumClient } from "../core/client.js";
+import type { ForumClient } from "../headless/client.js";
 import type {
   ForumPost,
   ForumReplyInput,
   ForumTopic,
   ForumVoteProjection,
   TopicSlug,
-} from "../core/types.js";
+} from "../headless/types.js";
 import { useForumClient } from "./useForumClient.js";
 
 /** What {@link useForumTopic} returns. */
@@ -128,7 +128,7 @@ export function createForumTopic(
     const channelId = topic.value?.channel_id;
     if (channelId === undefined) {
       throw new Error(
-        "[@axiomasoft/chatom/forum/vue] Cannot reply before the topic has loaded.",
+        "[@axiomasoft/chatom-forum/vue] Cannot reply before the topic has loaded.",
       );
     }
     const payload: ForumReplyInput =

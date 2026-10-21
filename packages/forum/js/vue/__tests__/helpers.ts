@@ -1,17 +1,17 @@
 /**
- * Test harness for the `@axiomasoft/chatom/forum/vue` layer. Mirrors how `@axiomasoft/chatom/vue` stubs
+ * Test harness for the `@axiomasoft/chatom-forum/vue` layer. Mirrors how `@axiomasoft/chatom/vue` stubs
  * the client: a real {@link ForumClient} over an injectable, queue-driven fetch
  * (the F1 client helper), so component/composable tests drive the SHIPPED client
  * (transport, cursor envelope, `{ vote }` unwrap) — not a hand-rolled fake — while
  * still asserting the exact route/verb/body.
  */
 
-import { ForumClient } from "../../core/client.js";
+import { ForumClient } from "../../headless/client.js";
 import type {
   ForumPost,
   ForumTopic,
   ForumTopicView,
-} from "../../core/types.js";
+} from "../../headless/types.js";
 import type { FetchLike } from "@axiomasoft/chatom";
 
 const BASE = "https://app.test/api/v1/chatom";

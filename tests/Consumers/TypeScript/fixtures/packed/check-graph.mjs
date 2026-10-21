@@ -1,6 +1,6 @@
 /**
  * Bundle graph of each packed subpath consumer (O3.5, source-review D3): every src/<consumer>.ts is bundled with
- * esbuild against the installed @axiomasoft/chatom tarball and the metafile inputs are matched against what the
+ * esbuild against the installed core and companion tarballs and the metafile inputs are matched against what the
  * consumer may reach. A headless entry reaches no Vue, React, laravel-echo or third-party code; a module entry
  * reaches core, its own framework and its own module dist, never another module. Prints a JSON report; exit 1 on any
  * violation. Sizes are reported, not asserted: tree shaking is not a promise of zero size.
@@ -14,8 +14,8 @@ const rules = {
   vue: { areas: ["core", "vue"], libs: framework.vue },
   react: { areas: ["core", "react"], libs: framework.react },
   widget: { areas: ["core", "vue", "widget"], libs: framework.vue },
-  forum: { areas: ["core", "forum/core"], libs: [] },
-  "forum-vue": { areas: ["core", "vue", "forum/core", "forum/vue"], libs: framework.vue },
+  forum: { areas: ["core", "forum/headless"], libs: [] },
+  "forum-vue": { areas: ["core", "vue", "forum/headless", "forum/vue"], libs: framework.vue },
   attachments: { areas: ["core", "attachments/headless"], libs: [] },
   "attachments-vue": { areas: ["core", "vue", "attachments/headless", "attachments/vue"], libs: framework.vue },
   "attachments-react": { areas: ["core", "react", "attachments/headless", "attachments/react"], libs: framework.react },
@@ -29,8 +29,10 @@ const modules = new Set(["attachments", "forum", "poll", "voice-message"]);
 /** The chatom dist area (`core`, `vue`, `poll/vue`, …) or third-party library of one bundled input; null for own source. */
 const classify = (input) => {
   const path = input.replaceAll("\\", "/");
-  const dist = path.match(/node_modules\/@axiomasoft\/chatom\/dist\/([^/]+)(?:\/([^/]+))?/);
-  if (dist) return { area: modules.has(dist[1]) && dist[2] ? `${dist[1]}/${dist[2]}` : dist[1] };
+  const companion = path.match(/node_modules\/@axiomasoft\/chatom-([^/]+)\/dist\/([^/]+)\//);
+  if (companion && modules.has(companion[1])) return { area: `${companion[1]}/${companion[2]}` };
+  const core = path.match(/node_modules\/@axiomasoft\/chatom\/dist\/([^/]+)\//);
+  if (core) return { area: core[1] };
   // The last node_modules segment names the package (a pnpm store path nests several).
   const pkg = path.match(/.*node_modules\/((?:@[^/]+\/)?[^/]+)\//);
   if (!pkg) return null;

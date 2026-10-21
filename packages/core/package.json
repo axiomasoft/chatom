@@ -44,33 +44,20 @@
       "types": "./dist/widget/chatom-widget.d.ts",
       "default": "./dist/widget/chatom-widget.js"
     },
-    "./forum": {
-      "types": "./dist/forum/core/index.d.ts",
-      "import": "./dist/forum/core/index.js"
-    },
-    "./forum/vue": {
-      "types": "./dist/forum/vue/index.d.ts",
-      "import": "./dist/forum/vue/index.js"
-    },
-    "./forum/vue/style.css": {
-      "types": "./dist/forum/vue/style.css.d.ts",
-      "default": "./dist/forum/vue/style.css"
-    },
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "pnpm run build:core && pnpm run build:vue && pnpm run build:react && pnpm run build:widget && pnpm run build:modules && pnpm run build:types && node ../../scripts/finalize-js-types.mjs",
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && pnpm run build:core && pnpm run build:vue && pnpm run build:react && pnpm run build:widget && pnpm run build:types && node ../../scripts/finalize-js-types.mjs",
     "build:core": "vite build -c js/core/vite.config.ts",
     "build:vue": "vite build -c js/vue/vite.config.ts",
     "build:react": "vite build -c js/react/vite.config.ts",
     "build:widget": "vite build -c js/widget/vite.config.ts",
-    "build:types": "vue-tsc -p js/tsconfig.build.json && tsc -p js/react/tsconfig.build.json && node ../../scripts/build-module-js.mjs types",
-    "typecheck": "vue-tsc -p js/tsconfig.json --noEmit && tsc -p js/react/tsconfig.json --noEmit && node ../../scripts/build-module-js.mjs typecheck",
-    "test": "vitest run -c js/core/vitest.config.ts && vitest run -c js/vue/vitest.config.ts && vitest run -c js/react/vitest.config.ts && vitest run -c js/widget/vitest.config.ts && node ../../scripts/build-module-js.mjs test",
+    "build:types": "vue-tsc -p js/tsconfig.build.json && tsc -p js/react/tsconfig.build.json",
+    "typecheck": "vue-tsc -p js/tsconfig.json --noEmit && tsc -p js/react/tsconfig.json --noEmit",
+    "test": "vitest run -c js/core/vitest.config.ts && vitest run -c js/vue/vitest.config.ts && vitest run -c js/react/vitest.config.ts && vitest run -c js/widget/vitest.config.ts",
     "demo": "vite -c js/widget-demo/vite.config.ts",
     "lint:package": "publint && attw --pack . --profile esm-only",
-    "lint": "cd ../.. && eslint --config eslint.config.js packages/core --max-warnings 0",
-    "build:modules": "node ../../scripts/build-module-js.mjs"
+    "lint": "cd ../.. && eslint --config eslint.config.js packages/core --max-warnings 0"
   },
   "engines": {
     "node": ">=22"

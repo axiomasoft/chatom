@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# Packed TypeScript + forum consumer. Installs only the npm-pack tarball of @axiomasoft/chatom.
-# Then the subpath consumers (O3.5): tests/Consumers/TypeScript/fixtures/packed/src/<consumer>.ts each import one
-# subpath set of the tarball; they are type-checked with tsc and bundled with esbuild, and the bundle graph of each
-# is checked (headless entries reach no Vue/React/laravel-echo/module code, a module entry no other module).
+# Packed TypeScript + forum consumers install core and companion pnpm-pack tarballs.
+# Each fixture imports one public entry, is type-checked with tsc and bundled with esbuild.
+# Headless entries reach no framework/transport; companion entries reach no sibling package.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -11,6 +10,8 @@ RECEIPTS="${ROOT}/tests/Consumers/TypeScript/receipts"
 WORK_ROOT="${CONSUMER_WORK_ROOT:-${ROOT}/var/consumer-work}"
 SCENARIO="${ROOT}/examples/typescript-chat/scenarios.mjs"
 SUBPATH_FIXTURES="${ROOT}/tests/Consumers/TypeScript/fixtures/packed"
+PACKAGE_NAMES=(chatom chatom-attachments chatom-poll chatom-voice-message chatom-forum)
+TARBALLS=()
 
 log() { printf '[ts-consumer] %s\n' "$*"; }
 die() { log "ERROR: $*"; exit 1; }
@@ -24,8 +25,11 @@ pack_workspace() {
   (
     cd "$ROOT"
     pnpm install --frozen-lockfile
-    pnpm --filter @axiomasoft/chatom build
-    pnpm --filter @axiomasoft/chatom pack --pack-destination "$ARTIFACTS"
+    pnpm --filter @axiomasoft/chatom --filter @axiomasoft/chatom-attachments --filter @axiomasoft/chatom-poll --filter @axiomasoft/chatom-voice-message --filter @axiomasoft/chatom-forum build
+    local name
+    for name in "${PACKAGE_NAMES[@]}"; do
+      pnpm --filter "@axiomasoft/${name}" pack --pack-destination "$ARTIFACTS"
+    done
   )
 }
 
@@ -47,8 +51,7 @@ workspace_version() {
 }
 
 run_subpath_consumers() {
-  local client_tgz="$1"
-  local app_dir="$2"
+  local app_dir="$1"
   local vue react types_react types_react_dom typescript esbuild
   vue="$(workspace_version vue)"
   react="$(workspace_version react)"
@@ -61,7 +64,7 @@ run_subpath_consumers() {
     cd "$app_dir"
     npm init -y >/dev/null
     npm pkg set type=module >/dev/null
-    npm install --no-audit --no-fund "$client_tgz" "vue@${vue}" "react@${react}" "react-dom@${react}" \
+    npm install --no-audit --no-fund "${TARBALLS[@]}" "vue@${vue}" "react@${react}" "react-dom@${react}" \
       "@types/react@${types_react}" "@types/react-dom@${types_react_dom}" "typescript@${typescript}" "esbuild@${esbuild}"
     npx --no-install tsc -p tsconfig.json
     node check-graph.mjs > graph.json
@@ -78,15 +81,28 @@ main() {
   mkdir -p "$WORK_ROOT" "$RECEIPTS"
   pack_workspace
 
-  local client_tgz
-  client_tgz="${ARTIFACTS}/axiomasoft-chatom-1.0.0.tgz"
-  [[ -f "$client_tgz" ]] || die "missing client tarball"
+  local name tgz
+  for name in "${PACKAGE_NAMES[@]}"; do
+    tgz="${ARTIFACTS}/axiomasoft-${name}-1.0.0.tgz"
+    [[ -f "$tgz" ]] || die "missing ${name} tarball"
+    TARBALLS+=("$tgz")
+  done
+  local client_tgz="${TARBALLS[0]}"
+  local forum_tgz="${ARTIFACTS}/axiomasoft-chatom-forum-1.0.0.tgz"
   assert_tarball "$client_tgz" "package/dist/core/index.js"
   assert_tarball "$client_tgz" "package/dist/vue/index.js"
   assert_tarball "$client_tgz" "package/dist/react/index.js"
   assert_tarball "$client_tgz" "package/dist/widget/chatom-widget.mjs"
-  assert_tarball "$client_tgz" "package/dist/forum/core/index.js"
-  assert_tarball "$client_tgz" "package/dist/forum/vue/index.js"
+  assert_tarball "$forum_tgz" "package/dist/headless/index.js"
+  assert_tarball "$forum_tgz" "package/dist/headless/index.d.ts"
+  assert_tarball "$forum_tgz" "package/dist/vue/index.js"
+  assert_tarball "$forum_tgz" "package/dist/vue/index.d.ts"
+  assert_tarball "$forum_tgz" "package/dist/vue/style.css"
+  for name in attachments poll voice-message; do
+    assert_tarball "${ARTIFACTS}/axiomasoft-chatom-${name}-1.0.0.tgz" "package/dist/vue/index.js"
+    assert_tarball "${ARTIFACTS}/axiomasoft-chatom-${name}-1.0.0.tgz" "package/dist/react/index.js"
+  done
+  assert_tarball "${ARTIFACTS}/axiomasoft-chatom-attachments-1.0.0.tgz" "package/dist/headless/index.js"
 
   local app_dir
   app_dir="$(mktemp -d "${WORK_ROOT}/typescript-chat.XXXXXX")"
@@ -95,18 +111,25 @@ main() {
   (
     cd "$app_dir"
     npm init -y >/dev/null
-    npm install "$client_tgz"
-    node --input-type=module -e "const p=import.meta.resolve('@axiomasoft/chatom'); if (p.includes('/packages/core/')) process.exit(1);"
-    node --input-type=module -e 'import { readFileSync } from "node:fs"; const manifest=JSON.parse(readFileSync(new URL(import.meta.resolve("@axiomasoft/chatom/package.json")), "utf8")); if (JSON.stringify(manifest.exports).includes("require")) throw new Error("CJS export in @axiomasoft/chatom");'
+    npm install --no-audit --no-fund "$client_tgz" "$forum_tgz"
+    node --input-type=module -e 'import { readFileSync, lstatSync } from "node:fs";
+      for (const name of ["@axiomasoft/chatom", "@axiomasoft/chatom-forum"]) {
+        if (lstatSync(`node_modules/${name}`).isSymbolicLink()) throw new Error(`linked package: ${name}`);
+        const manifest = JSON.parse(readFileSync(new URL(import.meta.resolve(`${name}/package.json`)), "utf8"));
+        if (JSON.stringify(manifest).includes("workspace:")) throw new Error(`workspace protocol in ${name}`);
+        if (JSON.stringify(manifest.exports).includes("require")) throw new Error(`CJS export in ${name}`);
+      }
+      const core = JSON.parse(readFileSync(new URL(import.meta.resolve("@axiomasoft/chatom/package.json")), "utf8"));
+      if (Object.keys(core.exports).some((key) => /^\.\/(forum|attachments|poll|voice-message)(\/|$)/.test(key))) throw new Error("companion export in core");'
     cp "$SCENARIO" ./scenarios.mjs
     node ./scenarios.mjs > "${app_dir}/report.json"
-    node --input-type=module -e "const c=await import('@axiomasoft/chatom'); const f=await import('@axiomasoft/chatom/forum'); if (typeof c.ChatomClient !== 'function' || typeof f.ForumClient !== 'function') process.exit(1);"
+    node --input-type=module -e "const c=await import('@axiomasoft/chatom'); const f=await import('@axiomasoft/chatom-forum'); if (typeof c.ChatomClient !== 'function' || typeof f.ForumClient !== 'function') process.exit(1);"
   )
 
   local subpaths_dir
   subpaths_dir="$(mktemp -d "${WORK_ROOT}/typescript-subpaths.XXXXXX")"
   log "subpath consumers ${subpaths_dir}"
-  run_subpath_consumers "$client_tgz" "$subpaths_dir"
+  run_subpath_consumers "$subpaths_dir"
 
   php -r '
     $app = $argv[1];
@@ -116,7 +139,7 @@ main() {
     $report = json_decode(file_get_contents($app."/report.json"), true, 512, JSON_THROW_ON_ERROR);
     $graph = json_decode(file_get_contents($subpaths."/graph.json"), true, 512, JSON_THROW_ON_ERROR);
     $hashes = [];
-    foreach (glob($artifacts."/*.tgz") ?: [] as $tgz) {
+    foreach (array_slice($argv, 5) as $tgz) {
       $hashes[basename($tgz)] = hash_file("sha256", $tgz);
     }
     $receipt = [
@@ -134,7 +157,7 @@ main() {
     $out = rtrim($outDir, "/")."/typescript-forum-npm-pack.json";
     file_put_contents($out, json_encode($receipt, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
     fwrite(STDOUT, "receipt: {$out}\n");
-  ' "$app_dir" "$ARTIFACTS" "$RECEIPTS" "$subpaths_dir"
+  ' "$app_dir" "$ARTIFACTS" "$RECEIPTS" "$subpaths_dir" "${TARBALLS[@]}"
 
   log "done"
 }

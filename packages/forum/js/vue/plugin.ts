@@ -7,7 +7,7 @@
  */
 
 import type { App, Plugin } from "vue";
-import type { ForumClient } from "../core/client.js";
+import type { ForumClient } from "../headless/client.js";
 import { forumKey } from "./keys.js";
 
 /** Options for {@link ForumPlugin}. */

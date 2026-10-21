@@ -14,7 +14,7 @@
  * Tokens only (`--chatom-*`), light/dark aware. No `v-html`.
  */
 import { computed } from "vue";
-import type { ForumPost, ForumVoteValue } from "../core/types.js";
+import type { ForumPost, ForumVoteValue } from "../headless/types.js";
 import { Avatar, ChatomContent } from "@axiomasoft/chatom/vue";
 
 const props = defineProps<{

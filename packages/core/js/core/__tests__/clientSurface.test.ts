@@ -13,8 +13,11 @@ interface Manifest {
 }
 
 // Project approved npm owner names while keeping every frozen symbol/kind line in its section.
-// Forum keeps its legacy owner during the transition; unknown subpaths are never rewritten.
+// Unknown subpaths are never rewritten.
 const approvedHeaderNames = new Map([
+  ["@axiomasoft/chatom/forum", "@axiomasoft/chatom-forum"],
+  ["@axiomasoft/chatom/forum/vue", "@axiomasoft/chatom-forum/vue"],
+  ["@axiomasoft/chatom/forum/vue/style.css", "@axiomasoft/chatom-forum/vue/style.css"],
   ["@axiomasoft/chatom/attachments", "@axiomasoft/chatom-attachments"],
   ["@axiomasoft/chatom/attachments/vue", "@axiomasoft/chatom-attachments/vue"],
   ["@axiomasoft/chatom/attachments/vue/style.css", "@axiomasoft/chatom-attachments/vue/style.css"],
@@ -30,6 +33,7 @@ const approvedHeaderNames = new Map([
   ["@axiomasoft/chatom/voice-message/react/style.css", "@axiomasoft/chatom-voice-message/react/style.css"],
 ]);
 const approvedMetadataAssets = [
+  "@axiomasoft/chatom-forum/package.json",
   "@axiomasoft/chatom-attachments/package.json",
   "@axiomasoft/chatom-poll/package.json",
   "@axiomasoft/chatom-voice-message/package.json",
@@ -140,6 +144,8 @@ describe("every published client subpath export surface", () => {
     ["@axiomasoft/chatom-poll/vue", "function poll"],
     ["@axiomasoft/chatom-voice-message/vue", "function voiceMessage"],
     ["@axiomasoft/chatom", "type FileReference"],
+    ["@axiomasoft/chatom-forum", "class ForumClient"],
+    ["@axiomasoft/chatom-forum/vue", "function forum"],
   ])("rejects a missing symbol or alias from %s", (name, symbol) => {
     const mutant = changedSection(name, (section) => {
       expect(section.symbols).toContain(symbol);
@@ -181,7 +187,7 @@ describe("every published client subpath export surface", () => {
 
   it.each([
     ["@axiomasoft/chatom-attachments/vue", "@axiomasoft/chatom/attachments/vue"],
-    ["@axiomasoft/chatom/forum", "@axiomasoft/chatom-forum"],
+    ["@axiomasoft/chatom-forum", "@axiomasoft/chatom/forum"],
   ])("rejects an unapproved actual header rename from %s", (name, replacement) => {
     const mutant = changedSection(name, (section) => { section.name = replacement; });
     expect(() => assertClientSurface(mutant, golden)).toThrow();

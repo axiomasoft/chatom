@@ -5,8 +5,8 @@
  */
 
 import { onMounted, readonly, ref, shallowRef, type Ref } from "vue";
-import type { ForumClient } from "../core/client.js";
-import type { ForumCategory, ForumTag } from "../core/types.js";
+import type { ForumClient } from "../headless/client.js";
+import type { ForumCategory, ForumTag } from "../headless/types.js";
 import { useForumClient } from "./useForumClient.js";
 
 /** What {@link useForumTaxonomy} returns. */

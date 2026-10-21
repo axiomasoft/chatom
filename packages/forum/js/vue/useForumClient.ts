@@ -6,7 +6,7 @@
  */
 
 import { inject, provide } from "vue";
-import type { ForumClient } from "../core/client.js";
+import type { ForumClient } from "../headless/client.js";
 import { forumKey } from "./keys.js";
 
 /**
@@ -27,7 +27,7 @@ export function useForumClient(): ForumClient {
   const client = inject(forumKey, null);
   if (client === null) {
     throw new Error(
-      "[@axiomasoft/chatom/forum/vue] No ForumClient provided. Wrap your app in " +
+      "[@axiomasoft/chatom-forum/vue] No ForumClient provided. Wrap your app in " +
         '<ForumProvider :client="client"> or install the plugin via ' +
         "app.use(ForumPlugin, { client }).",
     );
