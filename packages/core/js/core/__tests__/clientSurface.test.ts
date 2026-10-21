@@ -151,7 +151,7 @@ describe("every published client subpath export surface", () => {
       expect(section.symbols).toContain(symbol);
       section.symbols = section.symbols.filter((entry) => entry !== symbol);
     });
-    expect(() => assertClientSurface(mutant, golden)).toThrow();
+    expect(() => { assertClientSurface(mutant, golden); }).toThrow();
   });
 
   it("rejects a changed symbol kind", () => {
@@ -159,30 +159,30 @@ describe("every published client subpath export surface", () => {
       expect(section.symbols).toContain("function attachments");
       section.symbols = section.symbols.map((entry) => entry === "function attachments" ? "value attachments" : entry);
     });
-    expect(() => assertClientSurface(mutant, golden)).toThrow();
+    expect(() => { assertClientSurface(mutant, golden); }).toThrow();
   });
 
   it.each([...approvedHeaderNames.values(), ...approvedMetadataAssets])("rejects the missing section %s", (name) => {
     expect(actual.some((section) => section.name === name)).toBe(true);
-    expect(() => assertClientSurface(actual.filter((section) => section.name !== name), golden)).toThrow();
+    expect(() => { assertClientSurface(actual.filter((section) => section.name !== name), golden); }).toThrow();
   });
 
   it("rejects an unexpected exported symbol", () => {
     const mutant = changedSection("@axiomasoft/chatom-poll/vue", (section) => { section.symbols.push("function unexpectedExport"); });
-    expect(() => assertClientSurface(mutant, golden)).toThrow();
+    expect(() => { assertClientSurface(mutant, golden); }).toThrow();
   });
 
   it("rejects an unapproved asset subpath", () => {
-    expect(() => assertClientSurface([...actual, { name: "@axiomasoft/chatom-attachments/extra.json", symbols: ["asset"] }], golden)).toThrow();
+    expect(() => { assertClientSurface([...actual, { name: "@axiomasoft/chatom-attachments/extra.json", symbols: ["asset"] }], golden); }).toThrow();
   });
 
   it.each(approvedMetadataAssets)("requires the exact metadata asset kind for %s", (name) => {
     const mutant = changedSection(name, (section) => { section.symbols = ["value metadata"]; });
-    expect(() => assertClientSurface(mutant, golden)).toThrow();
+    expect(() => { assertClientSurface(mutant, golden); }).toThrow();
   });
 
   it("rejects duplicate sections", () => {
-    expect(() => assertClientSurface([...actual, { name: "@axiomasoft/chatom-attachments/package.json", symbols: ["asset"] }], golden)).toThrow();
+    expect(() => { assertClientSurface([...actual, { name: "@axiomasoft/chatom-attachments/package.json", symbols: ["asset"] }], golden); }).toThrow();
   });
 
   it.each([
@@ -190,6 +190,6 @@ describe("every published client subpath export surface", () => {
     ["@axiomasoft/chatom-forum", "@axiomasoft/chatom/forum"],
   ])("rejects an unapproved actual header rename from %s", (name, replacement) => {
     const mutant = changedSection(name, (section) => { section.name = replacement; });
-    expect(() => assertClientSurface(mutant, golden)).toThrow();
+    expect(() => { assertClientSurface(mutant, golden); }).toThrow();
   });
 });
