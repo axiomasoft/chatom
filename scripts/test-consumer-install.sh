@@ -19,7 +19,7 @@ RECEIPTS="${ROOT}/tests/Consumer/receipts"
 WORK_ROOT="${CONSUMER_WORK_ROOT:-${ROOT}/var/consumer-work}"
 SMOKE_SRC="${ROOT}/tests/Consumer/smoke.php"
 MINIMAL_IMAGE="chatom-consumer-php84-minimal"
-PACKAGE_VERSION="$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["extra"]["chatom"]["release-version"];' "${ROOT}/composer.json")"
+PACKAGE_VERSION="$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["extra"]["chatom"]["packages"]["core"];' "${ROOT}/composer.json")"
 # shellcheck source=scripts/consumer-archive.sh
 source "${ROOT}/scripts/consumer-archive.sh"
 # Dependencies only a module needs; the receipt records who requires each one in the installed consumer.
@@ -75,7 +75,14 @@ docker_cmd() {
 build_artifacts() {
   mkdir -p "$ARTIFACTS"
   find "$ARTIFACTS" -maxdepth 1 -name '*.zip' -delete
-  stage_package_archives
+  local manifest slug artifact_basename version
+  for manifest in "$ROOT"/packages/*/composer.json; do
+    slug="$(basename "$(dirname "$manifest")")"
+    artifact_basename="axiomasoft-chatom-$slug"
+    [[ "$slug" != core ]] || artifact_basename=axiomasoft-chatom
+    version="$(php -r '$m = json_decode(file_get_contents($argv[1]), true, flags: JSON_THROW_ON_ERROR); echo $m["extra"]["chatom"]["packages"][$argv[2]] ?? throw new RuntimeException("Missing package version");' "$ROOT/composer.json" "$slug")"
+    PACKAGE_VERSION="$version" stage_package_archive "$(dirname "$manifest")" "$artifact_basename"
+  done
   php "${ROOT}/tests/Consumer/archive-check.php" "${ARTIFACTS}/axiomasoft-chatom-${PACKAGE_VERSION}.zip" "$ROOT" | tee "${ARTIFACTS}/archive-check.txt"
   php -r '
     foreach (glob($argv[1]."/*.zip") as $file) {
@@ -104,10 +111,17 @@ profile_requirements() {
     if ($requirements === []) {
       throw new RuntimeException("Consumer profile has no requirements: ".$path);
     }
-    foreach ($requirements as $name => $constraint) {
-      echo $name, ":", str_replace("@release-version", $argv[2], $constraint), "\n";
+    $root = $argv[4];
+    $metadata = json_decode(file_get_contents($root."/composer.json"), true, flags: JSON_THROW_ON_ERROR);
+    $versions = [];
+    foreach ($metadata["extra"]["chatom"]["packages"] as $slug => $version) {
+      $manifest = json_decode(file_get_contents($root."/packages/".$slug."/composer.json"), true, flags: JSON_THROW_ON_ERROR);
+      $versions[$manifest["name"]] = $version;
     }
-  ' "$PROJECTS/$1/composer.json" "$PACKAGE_VERSION" "$1"
+    foreach ($requirements as $name => $constraint) {
+      echo $name, ":", str_replace("@release-version", $versions[$name] ?? $argv[2], $constraint), "\n";
+    }
+  ' "$PROJECTS/$1/composer.json" "$PACKAGE_VERSION" "$1" "$ROOT"
 }
 
 # Installed package manifests describe exactly the providers available to this consumer.

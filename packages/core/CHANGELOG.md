@@ -2,7 +2,9 @@
 
 All notable changes to `axiomasoft/chatom` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.0.0] - Unreleased
+
+- Версия пакета управляется независимо; Composer и npm используют одну версию, тег монорепозитория — `core/vX.Y.Z`. Проверки совместимости используют предыдущий тег этого пакета.
 
 - Published Composer archives include a package license and exclude development files. Package dependencies use stable `^1.0` constraints without development stability settings.
 - An architecture snapshot records the core runtime requirements, discovery providers, logical schema tables, commands and configuration roots; intentional budget changes require a snapshot update and an Unreleased changelog entry.

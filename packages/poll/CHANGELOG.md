@@ -1,6 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [1.0.0] - Unreleased
+
+- Версия пакета управляется независимо; Composer и npm используют одну версию, тег монорепозитория — `poll/vX.Y.Z`. Проверки совместимости используют предыдущий тег этого пакета.
 
 - JavaScript now ships as `@axiomasoft/chatom-poll` with its own framework and CSS exports, build output and a peer dependency on `@axiomasoft/chatom ^1.0.0`. Replace `@axiomasoft/chatom/poll` imports with `@axiomasoft/chatom-poll`.
 

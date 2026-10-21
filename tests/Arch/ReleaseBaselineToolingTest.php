@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use ChatomTooling\Quality\BcSnapshots;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
 use Symfony\Component\Yaml\Yaml;
 
@@ -86,4 +88,255 @@ it('maps the baseline gate G10 to the bc job', function (): void {
 
     expect($map['gates']['G10']['jobs'])->toContain('ci:bc')
         ->and($map['gates']['G3']['jobs'])->toContain('ci:bc');
+});
+
+require_once BASELINE_TOOLING_ROOT.'/scripts/release/baseline-ref.php';
+require_once BASELINE_TOOLING_ROOT.'/scripts/release/surface-diff.php';
+
+it('selects package tags by SemVer and never uses the release at HEAD', function (): void {
+    $repo = sys_get_temp_dir().'/chatom-package-baseline-'.bin2hex(random_bytes(6));
+    mkdir($repo, 0700);
+    $files = new Filesystem;
+
+    try {
+        brGit($repo, ['init', '--quiet', '--initial-branch=main']);
+        brGit($repo, ['config', 'user.name', 'package baseline fixture']);
+        brGit($repo, ['config', 'user.email', 'fixture@localhost']);
+        brGit($repo, ['config', 'commit.gpgsign', 'false']);
+        brGit($repo, ['config', 'tag.gpgsign', 'false']);
+        brGit($repo, ['config', 'core.hooksPath', '/dev/null']);
+        brGit($repo, ['commit', '--quiet', '--allow-empty', '-m', 'base']);
+        expect(brPackageResolve($repo, 'comments', 'HEAD'))->toBeNull();
+
+        foreach (['core/v1.0.9', 'core/v1.0.10', 'forum/v99.0.0', 'comments/v1.1.0-alpha.10', 'comments/v1.1.0-alpha.2'] as $tag) {
+            brGit($repo, ['tag', $tag]);
+        }
+        expect(fn () => brPackageResolve($repo, 'core', 'HEAD'))->toThrow(RuntimeException::class, 'tags exist');
+        brGit($repo, ['commit', '--quiet', '--allow-empty', '-m', 'release']);
+        brGit($repo, ['tag', 'core/v1.0.11']);
+        expect(brPackageResolve($repo, 'core', 'HEAD'))->toBe('core/v1.0.10')
+            ->and(brPackageResolve($repo, 'comments', 'HEAD'))->toBe('comments/v1.1.0-alpha.10')
+            ->and(brPackageResolve($repo, 'poll', 'HEAD'))->toBeNull();
+        brGit($repo, ['checkout', '--quiet', '-b', 'side']);
+        brGit($repo, ['commit', '--quiet', '--allow-empty', '-m', 'unreachable']);
+        brGit($repo, ['tag', 'poll/v1.0.0']);
+        brGit($repo, ['checkout', '--quiet', 'main']);
+        expect(fn () => brPackageResolve($repo, 'poll', 'HEAD'))->toThrow(RuntimeException::class, 'tags exist');
+    } finally {
+        $files->remove($repo);
+    }
+});
+
+it('bumps only the selected future package and leaves dry-run bytes untouched', function (): void {
+    $repo = sys_get_temp_dir().'/chatom-package-bump-'.bin2hex(random_bytes(6));
+    $files = new Filesystem;
+    $files->mkdir($repo.'/scripts/release');
+
+    try {
+        $files->copy(BASELINE_TOOLING_ROOT.'/scripts/bump-version.php', $repo.'/scripts/bump-version.php');
+        $files->copy(BASELINE_TOOLING_ROOT.'/scripts/release/package-metadata.php', $repo.'/scripts/release/package-metadata.php');
+        $versions = ['axiomasoft/chatom' => '1.0.0', 'axiomasoft/chatom-comments' => '1.0.0'];
+        $repositories = [['type' => 'path', 'options' => ['versions' => $versions]]];
+        $files->dumpFile($repo.'/composer.json', json_encode(['extra' => ['chatom' => ['packages' => ['core' => '1.0.0', 'comments' => '1.0.0']]], 'repositories' => $repositories]));
+
+        foreach (['core', 'comments'] as $package) {
+            $files->dumpFile($repo.'/packages/'.$package.'/composer.json', json_encode(['name' => 'axiomasoft/chatom'.($package === 'core' ? '' : '-comments'), 'repositories' => $repositories]));
+            $files->dumpFile($repo.'/packages/'.$package.'/package.json', json_encode(['name' => '@fixture/'.$package, 'version' => '1.0.0']));
+            $files->dumpFile($repo.'/packages/'.$package.'/CHANGELOG.md', "# Changelog\n\n## [1.0.0] - Unreleased\n");
+        }
+        $before = [];
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($repo, FilesystemIterator::SKIP_DOTS)) as $file) {
+            $before[$file->getPathname()] = hash_file('sha256', $file->getPathname());
+        }
+        $dry = new Process([PHP_BINARY, 'scripts/bump-version.php', '--package=comments', '--to=2.0.0-rc.1+build.2', '--dry-run'], $repo);
+        $dry->run();
+        expect($dry->getExitCode())->toBe(0, $dry->getErrorOutput())
+            ->and($dry->getOutput())->toContain('packages/comments/CHANGELOG.md', 'packages/comments/package.json');
+
+        foreach ($before as $path => $hash) {
+            expect(hash_file('sha256', $path))->toBe($hash);
+        }
+        $apply = new Process([PHP_BINARY, 'scripts/bump-version.php', '--package=comments', '--to=2.0.0-rc.1+build.2'], $repo);
+        $apply->run();
+        expect($apply->getExitCode())->toBe(0, $apply->getErrorOutput());
+        $root = releaseJson($repo.'/composer.json');
+        expect($root['extra']['chatom']['packages'])->toBe(['core' => '1.0.0', 'comments' => '2.0.0-rc.1+build.2'])
+            ->and(releaseJson($repo.'/packages/core/composer.json')['repositories'][0]['options']['versions'])->toBe(['axiomasoft/chatom' => '1.0.0', 'axiomasoft/chatom-comments' => '2.0.0-rc.1+build.2'])
+            ->and(hash_file('sha256', $repo.'/packages/core/package.json'))->toBe($before[$repo.'/packages/core/package.json'])
+            ->and(hash_file('sha256', $repo.'/packages/core/CHANGELOG.md'))->toBe($before[$repo.'/packages/core/CHANGELOG.md']);
+        $invalid = new Process([PHP_BINARY, 'scripts/bump-version.php', '--package=comments', '--to=1.0.0-01'], $repo);
+        $invalid->run();
+        expect($invalid->getExitCode())->toBe(1);
+    } finally {
+        $files->remove($repo);
+    }
+});
+
+it('detects a real core PHP method removal despite a forum major bump', function (): void {
+    require_once BASELINE_TOOLING_ROOT.'/scripts/quality/BcSnapshots.php';
+    $directory = BcSnapshots::temporary();
+
+    try {
+        $report = new BcSnapshots(BASELINE_TOOLING_ROOT)->packageIsolationSelfTest($directory.'/report');
+        expect($report['packages']['core']['exit'])->toBe(3)
+            ->and($report['packages']['core']['comparison']['errors'])->not->toBeEmpty()
+            ->and($report['packages']['core']['surfaces']['major'])->toBeFalse();
+    } finally {
+        BcSnapshots::remove($directory);
+    }
+});
+
+it('attributes shared identities to their owning packages under independent versions', function (): void {
+    $repo = sys_get_temp_dir().'/chatom-package-surfaces-'.bin2hex(random_bytes(6));
+    $files = new Filesystem;
+    $files->mkdir($repo);
+
+    try {
+        foreach (glob(BASELINE_TOOLING_ROOT.'/packages/*/composer.json') as $manifest) {
+            $slug = basename(dirname($manifest));
+            $files->copy($manifest, $repo.'/packages/'.$slug.'/composer.json');
+            foreach (glob(dirname($manifest).'/config/*.php') as $config) {
+                $files->copy($config, $repo.'/packages/'.$slug.'/config/'.basename($config));
+            }
+            $nodes = dirname($manifest).'/resources/contracts/nodes.json';
+
+            if (is_file($nodes)) {
+                $files->copy($nodes, $repo.'/packages/'.$slug.'/resources/contracts/nodes.json');
+            }
+        }
+        $files->dumpFile($repo.'/packages/comments/composer.json', json_encode(['extra' => ['chatom' => ['owns' => ['routes' => ['chatom.comments.*']]]]]));
+        $files->mirror(BASELINE_TOOLING_ROOT.'/tests/Fixtures/Identities', $repo.'/tests/Fixtures/Identities');
+        $routes = releaseJson($repo.'/tests/Fixtures/Identities/routes.json');
+        $routes['vocabularies']['routes']['frozen']['chatom.comments.index'] = 'GET comments';
+        $files->dumpFile($repo.'/tests/Fixtures/Identities/routes.json', json_encode($routes));
+        $files->dumpFile($repo.'/composer.json', json_encode(['extra' => ['chatom' => ['packages' => ['core' => '1.0.0', 'forum' => '1.0.0', 'comments' => '1.0.0']]]]));
+        brGit($repo, ['init', '--quiet', '--initial-branch=main']);
+        brGit($repo, ['config', 'user.name', 'package surfaces fixture']);
+        brGit($repo, ['config', 'user.email', 'fixture@localhost']);
+        brGit($repo, ['config', 'commit.gpgsign', 'false']);
+        brGit($repo, ['config', 'tag.gpgsign', 'false']);
+        brGit($repo, ['config', 'core.hooksPath', '/dev/null']);
+        brGit($repo, ['add', '.']);
+        brGit($repo, ['commit', '--quiet', '-m', 'baseline']);
+        foreach (['core', 'forum', 'comments'] as $slug) {
+            brGit($repo, ['tag', $slug.'/v1.0.0']);
+        }
+        $files->dumpFile($repo.'/composer.json', json_encode(['extra' => ['chatom' => ['packages' => ['core' => '1.0.1', 'forum' => '2.0.0', 'comments' => '1.0.1']]]]));
+
+        foreach ([
+            ['routes', 'routes', 'chatom.forum.topics.index', 'forum'],
+            ['routes', 'routes', 'chatom.channels.index', 'core'],
+            ['routes', 'routes', 'chatom.comments.index', 'comments'],
+            ['commands', 'commands', 'chatom:forum:rerank', 'forum'],
+            ['config', 'keys', 'chatom-forum.connection', 'forum'],
+            ['config', 'env', 'CHATOM_WEBHOOK_TIMEOUT', 'webhooks'],
+            ['events', 'wire_keys', 'message.created', 'core'],
+            ['events', 'webhook_events', 'message.created', 'webhooks'],
+            ['errors', 'module_codes', 'forum.space_misconfigured', 'forum'],
+            ['errors', 'core_codes', 'not_found', 'core'],
+            ['npm', 'exports', '@axiomasoft/chatom-testkit .', 'testkit'],
+            ['resources', 'plugin_ids', 'chatom.forum', 'forum'],
+            ['resources', 'schema_components', 'forum', 'forum'],
+            ['resources', 'node_slugs', 'chatom.voice-message', 'voice-message'],
+            ['persisted', 'values', 'attachments.state', 'attachments'],
+            ['persisted', 'values', 'forum.subscriptions.level', 'forum'],
+        ] as [$section, $vocabulary, $identity, $owner]) {
+            $path = $repo.'/tests/Fixtures/Identities/'.$section.'.json';
+            $original = (string) file_get_contents($path);
+            $data = json_decode($original, true, flags: JSON_THROW_ON_ERROR);
+            $frozen = &$data['vocabularies'][$vocabulary]['frozen'];
+
+            if (array_is_list($frozen)) {
+                expect($frozen)->toContain($identity);
+                $frozen = array_values(array_diff($frozen, [$identity]));
+            } else {
+                expect($frozen)->toHaveKey($identity);
+                unset($frozen[$identity]);
+            }
+            unset($frozen);
+            $files->dumpFile($path, json_encode($data));
+
+            foreach (['core', $owner] as $selected) {
+                $before = sdCollect($repo, 'core/v1.0.0', $selected);
+                $after = sdCollect($repo, 'worktree', $selected);
+                $report = sdCompare($before, $after);
+                expect($report->breaking !== [])->toBe($selected === $owner, $section.'/'.$vocabulary.'/'.$identity.' selected='.$selected);
+            }
+
+            if (in_array($owner, ['core', 'forum', 'comments'], true)) {
+                $report = sdRun($repo, $owner.'/v1.0.0', 'worktree', $owner);
+                expect($report['major'])->toBe($owner === 'forum')
+                    ->and($report['breaking'])->not->toBeEmpty();
+            }
+            $files->dumpFile($path, $original);
+        }
+    } finally {
+        $files->remove($repo);
+    }
+});
+
+it('checks tags and builds Composer archives with each package version after a poll patch', function (): void {
+    $repo = sys_get_temp_dir().'/chatom-package-artifacts-'.bin2hex(random_bytes(6));
+    $files = new Filesystem;
+    $files->mkdir($repo.'/scripts/release');
+
+    try {
+        foreach (['release/check-version.php', 'release/build-archives.sh', 'release/package-metadata.php', 'bump-version.php', 'consumer-archive.sh'] as $script) {
+            $files->copy(BASELINE_TOOLING_ROOT.'/scripts/'.$script, $repo.'/scripts/'.$script);
+        }
+        $versions = ['core' => '1.4.0', 'forum' => '2.0.0', 'poll' => '1.0.0'];
+        $names = ['core' => 'axiomasoft/chatom', 'forum' => 'axiomasoft/chatom-forum', 'poll' => 'axiomasoft/chatom-poll'];
+        $repositories = [['type' => 'path', 'url' => 'packages/*', 'options' => ['versions' => array_combine(array_values($names), array_values($versions))]]];
+        $files->dumpFile($repo.'/composer.json', json_encode(['extra' => ['chatom' => ['packages' => $versions]], 'repositories' => $repositories]));
+
+        foreach ($versions as $slug => $version) {
+            $files->dumpFile($repo.'/packages/'.$slug.'/composer.json', json_encode(['name' => $names[$slug], 'description' => 'Archive fixture', 'license' => 'MIT', 'repositories' => $repositories]));
+            $files->dumpFile($repo.'/packages/'.$slug.'/package.json', json_encode(['name' => '@fixture/'.$slug, 'version' => $version]));
+            $files->dumpFile($repo.'/packages/'.$slug.'/CHANGELOG.md', "# Changelog\n\n## [".$version."] - Unreleased\n");
+        }
+        brGit($repo, ['init', '--quiet', '--initial-branch=main']);
+        brGit($repo, ['add', '.']);
+        $bump = new Process([PHP_BINARY, 'scripts/bump-version.php', '--package=poll', '--to=1.0.1'], $repo);
+        $bump->mustRun();
+        $versions['poll'] = '1.0.1';
+        expect(releaseJson($repo.'/composer.json')['extra']['chatom']['packages'])->toBe($versions);
+
+        foreach ($versions as $slug => $version) {
+            $check = new Process([PHP_BINARY, 'scripts/release/check-version.php', $slug.'/v'.$version], $repo);
+            $check->mustRun();
+        }
+        $source = (string) file_get_contents(BASELINE_TOOLING_ROOT.'/scripts/test-consumer-install.sh');
+        expect(preg_match('/^profile_requirements\(\) \{.*?^\}/ms', $source, $function))->toBe(1);
+        $files->dumpFile($repo.'/profiles/independent/composer.json', json_encode(['require' => array_fill_keys(array_values($names), '@release-version')]));
+        $requirements = new Process(['bash', '-c', $function[0]."\nROOT=".escapeshellarg($repo)."\nPROJECTS=".escapeshellarg($repo.'/profiles')."\nPACKAGE_VERSION=1.4.0\nprofile_requirements independent"], $repo);
+        $requirements->mustRun();
+        expect($requirements->getOutput())->toBe("axiomasoft/chatom:1.4.0\naxiomasoft/chatom-forum:2.0.0\naxiomasoft/chatom-poll:1.0.1\n");
+        $archive = new Process(['bash', 'scripts/release/build-archives.sh', $repo.'/archives', '--composer-only'], $repo, timeout: 120);
+        $archive->mustRun();
+        expect(glob($repo.'/archives/*.zip'))->toHaveCount(3);
+        foreach ($versions as $slug => $version) {
+            $basename = str_replace('/', '-', $names[$slug]).'-'.$version.'.zip';
+            $zip = new ZipArchive;
+            expect($zip->open($repo.'/archives/'.$basename))->toBeTrue();
+            $manifest = json_decode($zip->getFromName('composer.json'), true, flags: JSON_THROW_ON_ERROR);
+            $zip->close();
+            expect($manifest['name'])->toBe($names[$slug])->and($manifest['version'])->toBe($version);
+        }
+        $npm = releaseJson($repo.'/packages/forum/package.json');
+        $npm['version'] = '1.0.0';
+        $files->dumpFile($repo.'/packages/forum/package.json', json_encode($npm));
+        $badNpm = new Process([PHP_BINARY, 'scripts/release/check-version.php', 'forum/v2.0.0'], $repo);
+        $badNpm->run();
+        expect($badNpm->getExitCode())->toBe(1)
+            ->and($badNpm->getErrorOutput())->toContain('packages/forum/package.json version');
+        $manifest = releaseJson($repo.'/packages/forum/composer.json');
+        $manifest['repositories'][0]['options']['versions'][$names['poll']] = '1.0.0';
+        $files->dumpFile($repo.'/packages/forum/composer.json', json_encode($manifest));
+        $badRepository = new Process([PHP_BINARY, 'scripts/release/check-version.php', 'poll/v1.0.1'], $repo);
+        $badRepository->run();
+        expect($badRepository->getExitCode())->toBe(1)
+            ->and($badRepository->getErrorOutput())->toContain('packages/forum/composer.json repositories[0] version of axiomasoft/chatom-poll');
+    } finally {
+        $files->remove($repo);
+    }
 });

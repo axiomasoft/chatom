@@ -4,7 +4,7 @@
 declare(strict_types=1);
 
 /**
- * Upgrade guide generator: the `1.0.0-rc.1` -> `1.0` section of docs/upgrade.md.
+ * Upgrade guide generator: package installation and public contract changes from rc to 1.0.
  *
  * Reads tests/Fixtures/Api/transition-map.json and rewrites the text between the generated markers of
  * docs/upgrade.md. Internal types are not listed, and neither are the plan fields (basis, phase, decision ids).
@@ -137,7 +137,7 @@ function upgradeGuideSection(array $map): string
         $out .= "#### {$title}\n\n".upgradeGuideTable(['Owner', 'Key', 'Change', 'Value in 1.0'], $rows)."\n";
     }
 
-    $surfaceTitles = ['rest' => 'REST', 'events' => 'Events', 'js' => 'JavaScript clients', 'composer' => 'Composer', 'config' => 'Configuration', 'cli' => 'Commands'];
+    $surfaceTitles = ['rest' => 'REST', 'events' => 'Events', 'js' => 'JavaScript clients', 'composer' => 'Composer', 'config' => 'Configuration', 'cli' => 'Commands', 'spi' => 'Extension contracts', 'schema' => 'Schema registry and package removal'];
     $bySurface = [];
 
     foreach ($map['surfaces'] as $row) {

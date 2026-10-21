@@ -9,7 +9,7 @@ WORK_ROOT="${CONSUMER_WORK_ROOT:-${ROOT}/var/consumer-work}"
 EXAMPLE_APP="${ROOT}/examples/laravel-comments/app"
 RUNNER_SRC="${ROOT}/scripts/laravel-comments-scenario-runner.php"
 P09_RECEIPT="${ROOT}/tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
-PACKAGE_VERSION="$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["extra"]["chatom"]["release-version"];' "${ROOT}/composer.json")"
+PACKAGE_VERSION="$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["extra"]["chatom"]["packages"]["core"];' "${ROOT}/composer.json")"
 # shellcheck source=scripts/consumer-archive.sh
 source "${ROOT}/scripts/consumer-archive.sh"
 CORE_ZIP="axiomasoft-chatom-${PACKAGE_VERSION}.zip"

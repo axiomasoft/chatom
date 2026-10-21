@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require dirname(__DIR__).'/vendor/autoload.php';
+require_once __DIR__.'/release/package-metadata.php';
 
 use Symfony\Component\Yaml\Yaml;
 
@@ -59,6 +60,18 @@ function checkPackageMatrix(string $root, array $matrix): array
     $errors = [];
     $packages = array_map(static fn (string $path): string => basename(dirname($path)), glob($root.'/packages/*/composer.json') ?: []);
     $rows = $matrix['packages'] ?? [];
+    $manifest = releaseJson($root.'/composer.json');
+
+    if (! matrixSetEqual(array_keys($manifest['extra']['chatom']['packages'] ?? []), $packages)) {
+        $errors[] = 'packages: release versions must cover exactly the published packages';
+    }
+    foreach ($packages as $slug) {
+        try {
+            releaseVersion($manifest, $slug);
+        } catch (RuntimeException $error) {
+            $errors[] = $error->getMessage();
+        }
+    }
 
     if (! matrixSetEqual(array_keys($rows), $packages)) {
         $errors[] = 'packages: support rows must cover exactly the published packages';

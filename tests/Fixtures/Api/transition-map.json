@@ -1400,7 +1400,7 @@
         },
         {
             "surface": "composer",
-            "row": "axiomasoft/chatom-{attachments,voice-message,poll,webhooks,forum,broadcasting,presence,search,full} removed; code in axiomasoft/chatom",
+            "row": "Install optional packages separately: axiomasoft/chatom-{attachments,poll,voice-message,webhooks,forum}; axiomasoft/chatom-broadcasting, axiomasoft/chatom-presence, axiomasoft/chatom-search and axiomasoft/chatom-full retire into core",
             "phase": "P3",
             "verify": "vendor/bin/pest tests/Integration/PackageLayoutTest.php && bash scripts/test-consumer-install.sh"
         },
@@ -1442,39 +1442,129 @@
         },
         {
             "surface": "js",
-            "row": "@axiomasoft/chatom-attachments/{vue,react} (+ style.css) -> @axiomasoft/chatom/attachments/{vue,react}",
+            "row": "@axiomasoft/chatom/attachments/{vue,react} -> @axiomasoft/chatom-attachments/{vue,react}; CSS -> @axiomasoft/chatom-attachments/{vue,react}/style.css",
             "phase": "P3",
             "verify": "pnpm quality:js && node scripts/check-js-pack.mjs"
         },
         {
             "surface": "js",
-            "row": "@axiomasoft/chatom-poll/* -> @axiomasoft/chatom/poll/*",
+            "row": "@axiomasoft/chatom/poll/* -> @axiomasoft/chatom-poll/*",
             "phase": "P3",
             "verify": "pnpm quality:js && node scripts/check-js-pack.mjs"
         },
         {
             "surface": "js",
-            "row": "@axiomasoft/chatom-voice-message/* -> @axiomasoft/chatom/voice-message/*",
+            "row": "@axiomasoft/chatom/voice-message/* -> @axiomasoft/chatom-voice-message/*",
             "phase": "P3",
             "verify": "pnpm quality:js && node scripts/check-js-pack.mjs"
         },
         {
             "surface": "js",
-            "row": "@axiomasoft/chatom-forum (/vue, /vue/style.css) -> @axiomasoft/chatom/forum (/vue, /vue/style.css)",
+            "row": "@axiomasoft/chatom/forum (/vue, /vue/style.css) -> @axiomasoft/chatom-forum (/vue, /vue/style.css)",
             "phase": "P3",
             "verify": "pnpm quality:js && node scripts/check-js-pack.mjs"
         },
         {
             "surface": "js",
-            "row": "client.attachments.upload() -> createAttachmentsClient(client) from @axiomasoft/chatom/attachments",
+            "row": "client.attachments.upload() -> createAttachmentsClient(client) from @axiomasoft/chatom-attachments",
             "phase": "P3",
             "verify": "pnpm quality:js"
         },
         {
             "surface": "js",
-            "row": "Vue useAttachments (core ./vue) -> @axiomasoft/chatom/attachments/vue",
+            "row": "Vue useAttachments (core ./vue) -> @axiomasoft/chatom-attachments/vue",
             "phase": "P3",
             "verify": "pnpm quality:js"
+        },
+        {
+            "surface": "composer",
+            "row": "`composer require axiomasoft/chatom:^1.0` installs core; package versions evolve independently after the shared 1.0.0 start",
+            "phase": "P3",
+            "verify": "vendor/bin/pest tests/Arch/PublishedManifestTest.php"
+        },
+        {
+            "surface": "composer",
+            "row": "`composer require axiomasoft/chatom-attachments:^1.0` installs attachments; package versions evolve independently after the shared 1.0.0 start",
+            "phase": "P3",
+            "verify": "vendor/bin/pest tests/Arch/PublishedManifestTest.php"
+        },
+        {
+            "surface": "composer",
+            "row": "`composer require axiomasoft/chatom-poll:^1.0` installs poll; package versions evolve independently after the shared 1.0.0 start",
+            "phase": "P3",
+            "verify": "vendor/bin/pest tests/Arch/PublishedManifestTest.php"
+        },
+        {
+            "surface": "composer",
+            "row": "`composer require axiomasoft/chatom-voice-message:^1.0` installs voice-message; package versions evolve independently after the shared 1.0.0 start",
+            "phase": "P3",
+            "verify": "vendor/bin/pest tests/Arch/PublishedManifestTest.php"
+        },
+        {
+            "surface": "composer",
+            "row": "`composer require axiomasoft/chatom-webhooks:^1.0` installs webhooks; package versions evolve independently after the shared 1.0.0 start",
+            "phase": "P3",
+            "verify": "vendor/bin/pest tests/Arch/PublishedManifestTest.php"
+        },
+        {
+            "surface": "composer",
+            "row": "`composer require axiomasoft/chatom-forum:^1.0` installs forum; package versions evolve independently after the shared 1.0.0 start",
+            "phase": "P3",
+            "verify": "vendor/bin/pest tests/Arch/PublishedManifestTest.php"
+        },
+        {
+            "surface": "composer",
+            "row": "`composer require --dev axiomasoft/chatom-testkit:^1.0` installs testkit; package versions evolve independently after the shared 1.0.0 start",
+            "phase": "P3",
+            "verify": "vendor/bin/pest tests/Arch/PublishedManifestTest.php"
+        },
+        {
+            "surface": "js",
+            "row": "`pnpm add @axiomasoft/chatom@^1.0.0` installs core, Vue, React and widget; add `@axiomasoft/chatom-attachments@^1.0.0`, `@axiomasoft/chatom-poll@^1.0.0`, `@axiomasoft/chatom-voice-message@^1.0.0` or `@axiomasoft/chatom-forum@^1.0.0` for the features used. Testing: `pnpm add -D @axiomasoft/chatom-testkit@^1.0.0`. Companion packages peer on core `^1.0.0`; PHP webhooks has no npm package",
+            "phase": "P3",
+            "verify": "node scripts/check-js-pack.mjs"
+        },
+        {
+            "surface": "config",
+            "row": "Remove `chatom.modules` and calls to `Plugins::module()`; installed package providers call `Plugins::add()`. Disable discovery with `extra.laravel.dont-discover` or disable a plugin with `chatom.plugins.disabled`",
+            "phase": "P3",
+            "verify": "vendor/bin/pest tests/Arch/PackageProviderLifecycleTest.php"
+        },
+        {
+            "surface": "cli",
+            "row": "Remove `--modules` from `php artisan chatom:install`; install each optional Composer package explicitly, then run `php artisan chatom:schema:sync` and `php artisan migrate`",
+            "phase": "P3",
+            "verify": "vendor/bin/pest tests/Arch/FrozenIdentitiesTest.php"
+        },
+        {
+            "surface": "spi",
+            "row": "`EventEnvelopeFactory` builds core event envelopes for packages; use `CoreStages` anchors with `StageDefinition::before()` / `after()` instead of core pipeline implementation classes",
+            "phase": "P3",
+            "verify": "vendor/bin/pest tests/Arch/ApiTransitionMapTest.php"
+        },
+        {
+            "surface": "spi",
+            "row": "`AgentTrigger::withInvocation()` binds the stable handler invocation key before dispatch; `MessagePipeData::parentId()` exposes the parent id before Persist (null for a top-level message)",
+            "phase": "P3",
+            "verify": "vendor/bin/pest tests/Arch/ApiTransitionMapTest.php"
+        },
+        {
+            "surface": "config",
+            "row": "`chatom.route.enabled` (`CHATOM_ROUTES`, default true) disables REST routes for headless hosts while domain operations and commands remain available",
+            "phase": "P3",
+            "verify": "vendor/bin/pest tests/Arch/ApiTransitionMapTest.php"
+        },
+        {
+            "surface": "schema",
+            "row": "The schema registry records applied steps, space, connection and tables. Run `chatom:schema:sync` then migrate to adopt existing installations. Removing a package preserves its tables; `chatom:schema:status` reports them as `unregistered`. Drain its queues before removing it",
+            "phase": "P3",
+            "verify": "scripts/t sqlite tests/Integration/Extraction/PackageExtractionRehearsalTest.php"
+        },
+        {
+            "surface": "config",
+            "row": "Enabling attachments requires a registered `MessageFileSource` (the attachments package or a custom provider); compilation otherwise reports `CAP-FILES-002` with wire error code `invalid_configuration`",
+            "phase": "P3",
+            "verify": "vendor/bin/pest tests/Arch/ApiTransitionMapTest.php"
         }
     ]
 }

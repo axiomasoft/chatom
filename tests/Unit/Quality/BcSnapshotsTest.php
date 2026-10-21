@@ -18,7 +18,7 @@ afterEach(function (): void {
 function bcFixture(string $directory): string
 {
     BcSnapshots::initialize($directory);
-    BcSnapshots::writeJson($directory.'/composer.json', ['extra' => ['chatom' => ['release-version' => '1.0.0-rc.1']]]);
+    BcSnapshots::writeJson($directory.'/composer.json', ['extra' => ['chatom' => ['packages' => ['core' => '1.0.0-rc.1', 'testkit' => '1.1.0', 'full' => '1.0.0']]]]);
     foreach (['core' => 'axiomasoft/chatom', 'testkit' => 'axiomasoft/chatom-testkit'] as $owner => $name) {
         mkdir($directory.'/packages/'.$owner.'/src', 0700, true);
         $namespace = $owner === 'core' ? 'FixtureCore' : 'FixtureTestkit';
@@ -37,7 +37,7 @@ it('archives owning sources and complete side dependencies with their own versio
     $repository = $this->scratch.'/repository';
     mkdir($repository);
     $from = bcFixture($repository);
-    BcSnapshots::writeJson($repository.'/composer.json', ['extra' => ['chatom' => ['release-version' => '1.0.0-rc.2']]]);
+    BcSnapshots::writeJson($repository.'/composer.json', ['extra' => ['chatom' => ['packages' => ['core' => '1.0.0-rc.2', 'testkit' => '1.1.0', 'full' => '1.0.0']]]]);
     file_put_contents($repository.'/packages/core/src/Foo.php', '<?php namespace FixtureCore; class Foo { public function newMethod(): void {} }');
     $to = BcSnapshots::commit($repository, 'second source');
     $snapshots = new BcSnapshots($repository);
@@ -47,6 +47,7 @@ it('archives owning sources and complete side dependencies with their own versio
         ->and($old['classes'])->toBe(['FixtureTestkit\\Foo'])
         ->and($old['localPackages']['core']['version'])->toBe('1.0.0-rc.1')
         ->and($new['localPackages']['core']['version'])->toBe('1.0.0-rc.2')
+        ->and($new['localPackages']['testkit']['version'])->toBe('1.1.0')
         ->and($old['localPackages']['core']['source'])->toBe($from)
         ->and($new['localPackages']['core']['source'])->toBe($to)
         ->and($old['localPackages']['core']['tree'])->not->toBe($new['localPackages']['core']['tree'])

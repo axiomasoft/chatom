@@ -274,7 +274,15 @@
                     "playground"
                 ]
             },
-            "release-version": "1.0.0"
+            "packages": {
+                "attachments": "1.0.0",
+                "core": "1.0.0",
+                "forum": "1.0.0",
+                "poll": "1.0.0",
+                "testkit": "1.0.0",
+                "voice-message": "1.0.0",
+                "webhooks": "1.0.0"
+            }
         }
     }
 }

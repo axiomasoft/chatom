@@ -1,12 +1,19 @@
 # Changelog
 
-All notable changes to the chatom packages (`axiomasoft/chatom` and its companion packages, released together under
-one version) are documented here. Package changelogs (`packages/<package>/CHANGELOG.md`) list what is specific to one
-package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
-[SemVer](https://semver.org/spec/v2.0.0.html); the covered surfaces are defined in the
-[SemVer policy](docs/reference/semver-policy.md).
+Packages start at `1.0.0` and then use independent [SemVer](docs/reference/semver-policy.md).
+Release notes live with each package:
+
+- [core](packages/core/CHANGELOG.md)
+- [attachments](packages/attachments/CHANGELOG.md)
+- [poll](packages/poll/CHANGELOG.md)
+- [voice-message](packages/voice-message/CHANGELOG.md)
+- [webhooks](packages/webhooks/CHANGELOG.md)
+- [forum](packages/forum/CHANGELOG.md)
+- [testkit](packages/testkit/CHANGELOG.md)
 
 ## [Unreleased]
+
+- Per-package version bump, PHP/non-PHP compatibility baselines and `<slug>/vX.Y.Z` tags replace the shared release version. The generated [upgrade guide](docs/upgrade.md) covers rc → 1.0 package installation and extension contracts.
 
 - Package checks validate each selected Composer manifest, run its suite and check its dependencies. Core dependency analysis runs through `bash scripts/deferred-checks.sh`; its validated ledger deferral expires when Forum is extracted, even if its status remains deferred.
 - Signed webhooks now ship as `axiomasoft/chatom-webhooks`, which requires the PHP cURL extension.

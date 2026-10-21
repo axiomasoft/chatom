@@ -3,16 +3,8 @@
 
 declare(strict_types=1);
 
-/**
- * One version for the whole release: the tag without its `v` equals the release-version of composer.json and the
- * version of every manifest that carries one (packages/core/package.json, the path-repository versions of the root,
- * packages/core and packages/testkit composer.json).
- *
- *   php scripts/release/check-version.php v1.0.0
- *   php scripts/release/check-version.php --self-test
- *
- * Exit: 0 consistent, 1 a mismatch or an unreadable manifest, 2 usage.
- */
+/** Checks one package release tag against its version metadata and local manifests. */
+require_once __DIR__.'/package-metadata.php';
 
 /** @return array<string, mixed> */
 function cvJson(string $root, string $relative): array
@@ -34,27 +26,35 @@ function cvJson(string $root, string $relative): array
 /** @return list<string> the mismatches, empty when the tag and every manifest agree */
 function cvCheck(string $root, string $tag): array
 {
-    if (preg_match('/^v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/D', $tag, $match) !== 1) {
-        return ['the tag ['.$tag.'] is not v<semver>'];
+    if (preg_match('#^([a-z][a-z0-9-]*)/v(.+)$#D', $tag, $match) !== 1) {
+        return ['the tag ['.$tag.'] is not <slug>/v<semver>'];
     }
-    $expected = $match[1];
+    [$package, $expected] = [$match[1], $match[2]];
+    releaseSlug($package);
+    releaseSemver($expected);
     $problems = [];
     $check = static function (string $where, mixed $actual) use ($expected, &$problems): void {
         if ($actual !== $expected) {
             $problems[] = $where.' is '.json_encode($actual).', the tag says '.json_encode($expected);
         }
     };
+    $rootComposer = cvJson($root, 'composer.json');
+    $check('composer.json extra.chatom.packages.'.$package, $rootComposer['extra']['chatom']['packages'][$package] ?? null);
+    $owner = cvJson($root, 'packages/'.$package.'/composer.json');
+    $npm = 'packages/'.$package.'/package.json';
 
-    $root_composer = cvJson($root, 'composer.json');
-    $check('composer.json extra.chatom.release-version', $root_composer['extra']['chatom']['release-version'] ?? null);
-    $check('packages/core/package.json version', cvJson($root, 'packages/core/package.json')['version'] ?? null);
-
-    foreach (['composer.json' => $root_composer, 'packages/core/composer.json' => null, 'packages/testkit/composer.json' => null] as $file => $manifest) {
-        $manifest ??= cvJson($root, $file);
-
-        foreach ($manifest['repositories'] ?? [] as $index => $repository) {
-            foreach ($repository['options']['versions'] ?? [] as $package => $version) {
-                $check($file.' repositories['.$index.'] version of '.$package, $version);
+    if (is_file($root.'/'.$npm)) {
+        $check($npm.' version', cvJson($root, $npm)['version'] ?? null);
+    }
+    $files = ['composer.json', ...array_map(static fn (string $path): string => substr($path, strlen($root) + 1), glob($root.'/packages/*/composer.json') ?: [])];
+    foreach (array_keys($rootComposer['extra']['chatom']['packages'] ?? []) as $slug) {
+        releaseSlug($slug);
+        $files[] = 'packages/'.$slug.'/composer.json';
+    }
+    foreach (array_unique($files) as $file) {
+        foreach (cvJson($root, $file)['repositories'] ?? [] as $index => $repository) {
+            if (($repository['type'] ?? null) === 'path' && array_key_exists($owner['name'], $repository['options']['versions'] ?? [])) {
+                $check($file.' repositories['.$index.'] version of '.$owner['name'], $repository['options']['versions'][$owner['name']]);
             }
         }
     }
@@ -78,10 +78,10 @@ function cvSelfTest(): int
     try {
         $versions = static fn (string $version, array $packages): array => [['type' => 'path', 'url' => '../*', 'options' => ['versions' => array_fill_keys($packages, $version)]]];
         $write = static function (string $version = '1.2.3') use ($root, $versions): void {
-            cvWrite($root.'/composer.json', ['extra' => ['chatom' => ['release-version' => $version]], 'repositories' => $versions($version, ['axiomasoft/chatom', 'axiomasoft/chatom-testkit'])]);
+            cvWrite($root.'/composer.json', ['extra' => ['chatom' => ['packages' => ['core' => $version, 'testkit' => $version]]], 'repositories' => $versions($version, ['axiomasoft/chatom', 'axiomasoft/chatom-testkit'])]);
             cvWrite($root.'/packages/core/package.json', ['name' => '@axiomasoft/chatom', 'version' => $version]);
-            cvWrite($root.'/packages/core/composer.json', ['repositories' => $versions($version, ['axiomasoft/chatom', 'axiomasoft/chatom-testkit'])]);
-            cvWrite($root.'/packages/testkit/composer.json', ['repositories' => $versions($version, ['axiomasoft/chatom', 'axiomasoft/chatom-testkit'])]);
+            cvWrite($root.'/packages/core/composer.json', ['name' => 'axiomasoft/chatom', 'repositories' => $versions($version, ['axiomasoft/chatom', 'axiomasoft/chatom-testkit'])]);
+            cvWrite($root.'/packages/testkit/composer.json', ['name' => 'axiomasoft/chatom-testkit', 'repositories' => $versions($version, ['axiomasoft/chatom', 'axiomasoft/chatom-testkit'])]);
         };
         $patch = static function (string $file, callable $change) use ($root): void {
             $data = cvJson($root, $file);
@@ -97,48 +97,48 @@ function cvSelfTest(): int
         };
 
         $write();
-        $expect('consistent', cvCheck($root, 'v1.2.3'), '');
-        $expect('tag without v', cvCheck($root, '1.2.3'), 'is not v<semver>');
-        $expect('tag with another version', cvCheck($root, 'v1.2.4'), 'release-version');
-        $expect('a branch name', cvCheck($root, 'main'), 'is not v<semver>');
+        $expect('consistent', cvCheck($root, 'core/v1.2.3'), '');
+        $expect('tag without v', cvCheck($root, '1.2.3'), 'is not <slug>/v<semver>');
+        $expect('tag with another version', cvCheck($root, 'core/v1.2.4'), 'packages.core');
+        $expect('a branch name', cvCheck($root, 'main'), 'is not <slug>/v<semver>');
 
         $write('1.2.3-rc.1');
-        $expect('prerelease tag', cvCheck($root, 'v1.2.3-rc.1'), '');
+        $expect('prerelease tag', cvCheck($root, 'core/v1.2.3-rc.1'), '');
 
         $write();
         $patch('packages/core/package.json', static function (array &$d): void {
             $d['version'] = '1.2.2';
         });
-        $expect('npm version', cvCheck($root, 'v1.2.3'), 'packages/core/package.json version');
+        $expect('npm version', cvCheck($root, 'core/v1.2.3'), 'packages/core/package.json version');
 
         $write();
         $patch('packages/core/composer.json', static function (array &$d): void {
-            $d['repositories'][0]['options']['versions']['axiomasoft/chatom-testkit'] = '1.2.2';
+            $d['repositories'][0]['options']['versions']['axiomasoft/chatom'] = '1.2.2';
         });
-        $expect('core path repository', cvCheck($root, 'v1.2.3'), 'packages/core/composer.json repositories[0] version of axiomasoft/chatom-testkit');
+        $expect('core path repository', cvCheck($root, 'core/v1.2.3'), 'packages/core/composer.json repositories[0] version of axiomasoft/chatom');
 
         $write();
         $patch('packages/testkit/composer.json', static function (array &$d): void {
             $d['repositories'][0]['options']['versions']['axiomasoft/chatom'] = '9.9.9';
         });
-        $expect('testkit path repository', cvCheck($root, 'v1.2.3'), 'packages/testkit/composer.json');
+        $expect('testkit path repository', cvCheck($root, 'core/v1.2.3'), 'packages/testkit/composer.json');
 
         $write();
         $patch('composer.json', static function (array &$d): void {
             $d['repositories'][0]['options']['versions']['axiomasoft/chatom-full'] = '1.0.0-rc.1';
         });
-        $expect('stale root entry', cvCheck($root, 'v1.2.3'), 'axiomasoft/chatom-full');
+        $expect('independent root entry', cvCheck($root, 'core/v1.2.3'), '');
 
         $write();
         $patch('composer.json', static function (array &$d): void {
-            unset($d['extra']['chatom']['release-version']);
+            unset($d['extra']['chatom']['packages']['core']);
         });
-        $expect('missing release-version', cvCheck($root, 'v1.2.3'), 'release-version');
+        $expect('missing package version', cvCheck($root, 'core/v1.2.3'), 'packages.core');
 
         unlink($root.'/packages/testkit/composer.json');
 
         try {
-            cvCheck($root, 'v1.2.3');
+            cvCheck($root, 'core/v1.2.3');
             $failures[] = 'an unreadable manifest must fail';
         } catch (RuntimeException $error) {
             // expected: a missing manifest is a tool failure, never a pass

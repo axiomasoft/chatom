@@ -3,8 +3,6 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-COMPOSER_ROOT_VERSION="$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["extra"]["chatom"]["release-version"];' "$ROOT/composer.json")"
-export COMPOSER_ROOT_VERSION
 
 selection="${CHATOM_TEST_PACKAGES-all}"
 if [ "$selection" != all ]; then
@@ -39,6 +37,8 @@ for dir in "$ROOT"/packages/*/; do
     ran=$((ran + 1))
     (
         cd "$dir"
+        COMPOSER_ROOT_VERSION="$(php -r '$m = json_decode(file_get_contents($argv[1]), true, flags: JSON_THROW_ON_ERROR); echo $m["extra"]["chatom"]["packages"][$argv[2]] ?? throw new RuntimeException("Unknown package version");' "$ROOT/composer.json" "$package")"
+        export COMPOSER_ROOT_VERSION
         composer validate --no-interaction
         composer install --no-interaction --no-progress -q
         if [ -d tests ]; then

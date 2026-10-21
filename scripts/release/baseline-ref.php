@@ -4,12 +4,15 @@
 declare(strict_types=1);
 
 /**
- * The immutable BC baseline: a git tag, never the head or a regenerated artifact (knowledge/p4-release#baseline-model, D37).
+ * The immutable BC baseline: a git tag, never the head or a regenerated artifact.
  *
  *   php scripts/release/baseline-ref.php [--head=<rev>] [--exclude=<tag>]
+ *   php scripts/release/baseline-ref.php --package=<slug> [--head=<rev>] [--exclude=<tag>]
  *   php scripts/release/baseline-ref.php --self-test
  *
- * Prints one ref: the highest stable `v<major>.<minor>.<patch>` (major >= 1: the 0.x line predates the API promise and
+ * Package mode prints the highest reachable <slug>/v<semver> before HEAD, excluding tags at the release commit.
+ * It prints `none` only when no package tags exist in a full clone; existing but unusable tags are an error.
+ * Legacy mode prints one ref: the highest stable `v<major>.<minor>.<patch>` (major >= 1: the 0.x line predates the API promise and
  * is no baseline) reachable from --head (default HEAD), else the highest
  * `candidate/1.0.0-<N>`. --exclude leaves one tag out: the run of a tag push must not take the tag it qualifies as its own
  * baseline. Exit 2 with a message when no tag qualifies, 1 on a tool error. It reads no file and no
@@ -62,6 +65,88 @@ function brResolve(string $repo, string $head, ?string $exclude = null): ?string
     }
 
     return null;
+}
+
+/** SemVer precedence, including arbitrary prerelease identifiers; build metadata has no precedence. */
+function brCompareVersions(string $a, string $b): int
+{
+    $parts = static function (string $version): array {
+        [$core, $pre] = array_pad(explode('-', explode('+', $version)[0], 2), 2, null);
+
+        return [explode('.', $core), $pre === null ? null : explode('.', $pre)];
+    };
+    [$left, $leftPre] = $parts($a);
+    [$right, $rightPre] = $parts($b);
+    $numeric = static fn (string $x, string $y): int => (strlen($x) <=> strlen($y)) ?: strcmp($x, $y);
+
+    foreach ($left as $index => $value) {
+        if (($comparison = $numeric($value, $right[$index])) !== 0) {
+            return $comparison;
+        }
+    }
+
+    if ($leftPre === null || $rightPre === null) {
+        return ($leftPre === null) <=> ($rightPre === null);
+    }
+    foreach ($leftPre as $index => $value) {
+        if (! isset($rightPre[$index])) {
+            return 1;
+        }
+        $other = $rightPre[$index];
+        $comparison = match (true) {
+            ctype_digit($value) && ctype_digit($other) => $numeric($value, $other),
+            ctype_digit($value) => -1,
+            ctype_digit($other) => 1,
+            default => strcmp($value, $other),
+        };
+
+        if ($comparison !== 0) {
+            return $comparison;
+        }
+    }
+
+    return count($leftPre) <=> count($rightPre);
+}
+
+/** A package may prepare its first release only when it has no release tags at all. */
+function brPackageResolve(string $repo, string $package, string $head, ?string $exclude = null): ?string
+{
+    if (preg_match('/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/D', $package) !== 1) {
+        throw new RuntimeException('Invalid package slug');
+    }
+    $headSha = trim(brGit($repo, ['rev-parse', '--verify', '--end-of-options', $head.'^{commit}']));
+    $all = array_values(array_filter(explode("\n", brGit($repo, ['tag', '--list', $package.'/v*']))));
+
+    if ($all === []) {
+        if (trim(brGit($repo, ['rev-parse', '--is-shallow-repository'])) === 'true') {
+            throw new RuntimeException('No baseline in a shallow clone: fetch full history and tags');
+        }
+
+        return null;
+    }
+    $reachable = explode("\n", brGit($repo, ['tag', '--merged', $head]));
+    $versions = [];
+
+    $number = '(?:0|[1-9][0-9]*)';
+    $identifier = '(?:'.$number.'|[0-9]*[A-Za-z-][0-9A-Za-z-]*)';
+
+    foreach ($all as $tag) {
+        if (! preg_match('#^'.preg_quote($package, '#').'/v'.$number.'\.'.$number.'\.'.$number.'(?:-'.$identifier.'(?:\.'.$identifier.')*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$#D', $tag)) {
+            throw new RuntimeException('Invalid package release tag: '.$tag);
+        }
+        $sha = trim(brGit($repo, ['rev-parse', $tag.'^{commit}']));
+
+        if ($tag !== $exclude && $sha !== $headSha && in_array($tag, $reachable, true)) {
+            $versions[$tag] = substr($tag, strlen($package) + 2);
+        }
+    }
+
+    if ($versions === []) {
+        throw new RuntimeException('Package tags exist but no earlier reachable baseline for '.$package);
+    }
+    uasort($versions, brCompareVersions(...));
+
+    return array_key_last($versions);
 }
 
 function brSelfTest(): int
@@ -167,35 +252,42 @@ function brSelfTest(): int
     return 0;
 }
 
-try {
-    $options = getopt('', ['head:', 'exclude:', 'self-test']);
+if (PHP_SAPI === 'cli' && isset($argv[0]) && realpath($argv[0]) === __FILE__) {
+    try {
+        $options = getopt('', ['package:', 'head:', 'exclude:', 'self-test']);
 
-    if ($options === false) {
-        throw new RuntimeException('Usage: baseline-ref.php [--head=<rev>] | --self-test');
-    }
+        if ($options === false) {
+            throw new RuntimeException('Usage: baseline-ref.php [--head=<rev>] | --self-test');
+        }
 
-    if (isset($options['self-test'])) {
-        exit(brSelfTest());
-    }
-    $head = $options['head'] ?? 'HEAD';
+        if (isset($options['self-test'])) {
+            exit(brSelfTest());
+        }
+        $head = $options['head'] ?? 'HEAD';
 
-    if (! is_string($head) || $head === '' || str_starts_with($head, '-')) {
-        throw new RuntimeException('--head must be a revision');
-    }
-    $exclude = $options['exclude'] ?? null;
+        if (! is_string($head) || $head === '' || str_starts_with($head, '-')) {
+            throw new RuntimeException('--head must be a revision');
+        }
+        $exclude = $options['exclude'] ?? null;
 
-    if ($exclude !== null && (! is_string($exclude) || $exclude === '')) {
-        throw new RuntimeException('--exclude must be a tag name');
-    }
-    $ref = brResolve(getcwd() ?: '.', $head, $exclude);
+        if ($exclude !== null && (! is_string($exclude) || $exclude === '')) {
+            throw new RuntimeException('--exclude must be a tag name');
+        }
 
-    if ($ref === null) {
-        fwrite(STDERR, 'baseline-ref: no stable v<semver> or candidate/1.0.0-<N> tag is reachable from '.$head.PHP_EOL);
-        exit(2);
+        if (isset($options['package'])) {
+            echo (brPackageResolve(getcwd() ?: '.', $options['package'], $head, $exclude) ?? 'none').PHP_EOL;
+            exit(0);
+        }
+        $ref = brResolve(getcwd() ?: '.', $head, $exclude);
+
+        if ($ref === null) {
+            fwrite(STDERR, 'baseline-ref: no stable v<semver> or candidate/1.0.0-<N> tag is reachable from '.$head.PHP_EOL);
+            exit(2);
+        }
+        echo $ref.PHP_EOL;
+        exit(0);
+    } catch (Throwable $error) {
+        fwrite(STDERR, 'BASELINE_REF_ERROR: '.$error->getMessage().PHP_EOL);
+        exit(1);
     }
-    echo $ref.PHP_EOL;
-    exit(0);
-} catch (Throwable $error) {
-    fwrite(STDERR, 'BASELINE_REF_ERROR: '.$error->getMessage().PHP_EOL);
-    exit(1);
 }

@@ -9,7 +9,9 @@ beforeEach(function (): void {
     $this->packageCheckRoot = sys_get_temp_dir().'/chatom-package-checks-'.bin2hex(random_bytes(8));
     $files = new Filesystem;
     $files->mkdir([$this->packageCheckRoot.'/scripts', $this->packageCheckRoot.'/bin', $this->packageCheckRoot.'/tests/Arch']);
-    $files->dumpFile($this->packageCheckRoot.'/composer.json', '{"extra":{"chatom":{"release-version":"1.0.0"}}}');
+    $versions = array_fill_keys(['core', 'poll', 'voice-message', 'attachments', 'webhooks', 'testkit', 'forum'], '1.0.0');
+    $versions['poll'] = '1.2.3';
+    $files->dumpFile($this->packageCheckRoot.'/composer.json', json_encode(['extra' => ['chatom' => ['packages' => $versions]]], JSON_THROW_ON_ERROR));
 
     foreach (['core', 'poll', 'voice-message', 'attachments', 'webhooks', 'testkit', 'forum'] as $package) {
         $files->mkdir([$this->packageCheckRoot.'/packages/'.$package.'/src', $this->packageCheckRoot.'/packages/'.$package.'/tests']);
@@ -34,6 +36,7 @@ beforeEach(function (): void {
 #!/usr/bin/env bash
 package="$(basename "$PWD")"
 printf '%s:%s\n' "$package" "$*" >> "$PACKAGE_CHECK_LOG"
+if [[ -n "${COMPOSER_ROOT_VERSION:-}" ]]; then printf '%s:%s\n' "$package" "$COMPOSER_ROOT_VERSION" >> "${PACKAGE_CHECK_LOG}.versions"; fi
 if [ "${COMPOSER_STUB_FAIL:-}" = "$package:$1" ]; then
     exit 17
 fi
@@ -260,3 +263,10 @@ test('unreadable or invalid deferred ledger cannot turn a dependency check green
     expect($process->getExitCode())->not->toBe(0)
         ->and(file_exists($this->packageCheckRoot.'/commands.log'))->toBeFalse();
 })->with(['missing', '{', '{}', '[{"id":"p35-core-composer-deps","status":"deferred"},{"id":"p35-core-composer-deps","status":"deferred"}]']);
+
+test('package runner exports each selected package version independently', function (): void {
+    $process = runPackageCheckScript($this->packageCheckRoot, 'test-packages.sh', ['CHATOM_TEST_PACKAGES' => 'core,poll']);
+
+    expect($process->getExitCode())->toBe(0, $process->getErrorOutput())
+        ->and(file_get_contents($this->packageCheckRoot.'/commands.log.versions'))->toContain('core:1.0.0', 'poll:1.2.3');
+});

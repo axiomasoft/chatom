@@ -19,8 +19,8 @@ php artisan chatom:optimize      # or php artisan optimize
 ```
 
 A cache written by another package version is ignored and recompiled on every boot until you run
-`chatom:optimize`. Install all chatom packages of one application at the same version; they are released in
-lockstep. Deprecations follow the [deprecation policy](/reference/semver-policy#deprecation-policy).
+`chatom:optimize`. Packages start at `1.0.0` and then follow independent SemVer. Keep dependency constraints
+compatible (`^1.0` for Composer, `^1.0.0` for npm peers); each package uses its own `<slug>/vX.Y.Z` monorepo tag. Deprecations follow the [deprecation policy](/reference/semver-policy#deprecation-policy).
 
 ## From 1.0.0-rc.1 to 1.0
 
@@ -243,26 +243,47 @@ This section is generated from the API transition map. It lists every supported 
 - mention click callback (actor: ActorRef)
 - channelName(channelId, space?, tenant?), userChannelName(actor, tenant?); tenant option/attribute
 - UserId aliases -> ActorRef
-- @axiomasoft/chatom-attachments/{vue,react} (+ style.css) -> @axiomasoft/chatom/attachments/{vue,react}
-- @axiomasoft/chatom-poll/* -> @axiomasoft/chatom/poll/*
-- @axiomasoft/chatom-voice-message/* -> @axiomasoft/chatom/voice-message/*
-- @axiomasoft/chatom-forum (/vue, /vue/style.css) -> @axiomasoft/chatom/forum (/vue, /vue/style.css)
-- client.attachments.upload() -> createAttachmentsClient(client) from @axiomasoft/chatom/attachments
-- Vue useAttachments (core ./vue) -> @axiomasoft/chatom/attachments/vue
+- @axiomasoft/chatom/attachments/{vue,react} -> @axiomasoft/chatom-attachments/{vue,react}; CSS -> @axiomasoft/chatom-attachments/{vue,react}/style.css
+- @axiomasoft/chatom/poll/* -> @axiomasoft/chatom-poll/*
+- @axiomasoft/chatom/voice-message/* -> @axiomasoft/chatom-voice-message/*
+- @axiomasoft/chatom/forum (/vue, /vue/style.css) -> @axiomasoft/chatom-forum (/vue, /vue/style.css)
+- client.attachments.upload() -> createAttachmentsClient(client) from @axiomasoft/chatom-attachments
+- Vue useAttachments (core ./vue) -> @axiomasoft/chatom-attachments/vue
+- `pnpm add @axiomasoft/chatom@^1.0.0` installs core, Vue, React and widget; add `@axiomasoft/chatom-attachments@^1.0.0`, `@axiomasoft/chatom-poll@^1.0.0`, `@axiomasoft/chatom-voice-message@^1.0.0` or `@axiomasoft/chatom-forum@^1.0.0` for the features used. Testing: `pnpm add -D @axiomasoft/chatom-testkit@^1.0.0`. Companion packages peer on core `^1.0.0`; PHP webhooks has no npm package
 
 #### Composer
 
-- axiomasoft/chatom-{attachments,voice-message,poll,webhooks,forum,broadcasting,presence,search,full} removed; code in axiomasoft/chatom
+- Install optional packages separately: axiomasoft/chatom-{attachments,poll,voice-message,webhooks,forum}; axiomasoft/chatom-broadcasting, axiomasoft/chatom-presence, axiomasoft/chatom-search and axiomasoft/chatom-full retire into core
+- `composer require axiomasoft/chatom:^1.0` installs core; package versions evolve independently after the shared 1.0.0 start
+- `composer require axiomasoft/chatom-attachments:^1.0` installs attachments; package versions evolve independently after the shared 1.0.0 start
+- `composer require axiomasoft/chatom-poll:^1.0` installs poll; package versions evolve independently after the shared 1.0.0 start
+- `composer require axiomasoft/chatom-voice-message:^1.0` installs voice-message; package versions evolve independently after the shared 1.0.0 start
+- `composer require axiomasoft/chatom-webhooks:^1.0` installs webhooks; package versions evolve independently after the shared 1.0.0 start
+- `composer require axiomasoft/chatom-forum:^1.0` installs forum; package versions evolve independently after the shared 1.0.0 start
+- `composer require --dev axiomasoft/chatom-testkit:^1.0` installs testkit; package versions evolve independently after the shared 1.0.0 start
 
 #### Configuration
 
 - Broadcasting/Presence/Search ServiceProvider lines leave bootstrap/providers.php
 - config/chatom-broadcasting.php -> chatom.broadcasting.max_payload_bytes (env unchanged)
+- Remove `chatom.modules` and calls to `Plugins::module()`; installed package providers call `Plugins::add()`. Disable discovery with `extra.laravel.dont-discover` or disable a plugin with `chatom.plugins.disabled`
+- `chatom.route.enabled` (`CHATOM_ROUTES`, default true) disables REST routes for headless hosts while domain operations and commands remain available
+- Enabling attachments requires a registered `MessageFileSource` (the attachments package or a custom provider); compilation otherwise reports `CAP-FILES-002` with wire error code `invalid_configuration`
 
 #### Commands
 
 - chatom:repair + --scan --limit --cursor (fixed cap)
 - removing a module with a non-empty queue: drain it first; a job of an inactive module ends without effect
+- Remove `--modules` from `php artisan chatom:install`; install each optional Composer package explicitly, then run `php artisan chatom:schema:sync` and `php artisan migrate`
+
+#### Extension contracts
+
+- `EventEnvelopeFactory` builds core event envelopes for packages; use `CoreStages` anchors with `StageDefinition::before()` / `after()` instead of core pipeline implementation classes
+- `AgentTrigger::withInvocation()` binds the stable handler invocation key before dispatch; `MessagePipeData::parentId()` exposes the parent id before Persist (null for a top-level message)
+
+#### Schema registry and package removal
+
+- The schema registry records applied steps, space, connection and tables. Run `chatom:schema:sync` then migrate to adopt existing installations. Removing a package preserves its tables; `chatom:schema:status` reports them as `unregistered`. Drain its queues before removing it
 
 <!-- generated:upgrade-map:end -->
 
@@ -289,7 +310,7 @@ space, and a later change is rejected as definition drift.
 | `axioma-studio/chatom-push` | Removed. The core keeps the push driver contract and a null driver |
 | `chatom/forum`, `chatom/poll`, `chatom/voice` | `axiomasoft/chatom-forum`, `axiomasoft/chatom-poll` and `axiomasoft/chatom-voice-message` |
 | Test doubles | `axiomasoft/chatom-testkit`, a separate development package |
-| npm `@chatom/vue` and siblings | `@axiomasoft/chatom`, one package with the subpaths `./vue`, `./react`, `./widget`, `./attachments`, `./poll`, `./voice-message` and `./forum`; `@axiomasoft/chatom-testkit` for tests |
+| npm `@chatom/vue` and siblings | `@axiomasoft/chatom` with `./vue`, `./react` and `./widget`; standalone `@axiomasoft/chatom-attachments`, `@axiomasoft/chatom-poll`, `@axiomasoft/chatom-voice-message` and `@axiomasoft/chatom-forum`; `@axiomasoft/chatom-testkit` for tests |
 
 The platform floor is PHP 8.4 and Laravel 13.
 

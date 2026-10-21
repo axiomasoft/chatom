@@ -29,7 +29,7 @@ try {
 
     if ($mode === 'enforce') {
         foreach ($report['packages'] as $package) {
-            if (($package['comparison']['exit'] ?? 0) === 3) {
+            if (($package['exit'] ?? 0) === 3) {
                 exit(3);
             }
         }

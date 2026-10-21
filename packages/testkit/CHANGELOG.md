@@ -2,7 +2,9 @@
 
 All notable changes to `axiomasoft/chatom-testkit` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.0.0] - Unreleased
+
+- Версия пакета управляется независимо; Composer и npm используют одну версию, тег монорепозитория — `testkit/vX.Y.Z`. Проверки совместимости используют предыдущий тег этого пакета.
 
 - JS forum contract fixtures now import `@axiomasoft/chatom-forum/vue`; the forum workspace is a development dependency only.
 

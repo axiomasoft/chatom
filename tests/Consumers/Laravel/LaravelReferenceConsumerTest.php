@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 test('the packed Laravel comments receipt is green and bound to the core consumer cell', function (): void {
     $root = dirname(__DIR__, 3);
-    $version = json_decode((string) file_get_contents($root.'/composer.json'), true, flags: JSON_THROW_ON_ERROR)['extra']['chatom']['release-version'];
+    $version = json_decode((string) file_get_contents($root.'/composer.json'), true, flags: JSON_THROW_ON_ERROR)['extra']['chatom']['packages']['core'];
     $archive = 'axiomasoft-chatom-'.$version.'.zip';
     $receiptFile = $root.'/tests/Consumers/Laravel/receipts/laravel-comments-php84-l13-sqlite.json';
     $p09File = $root.'/tests/Consumer/receipts/cell-php84-l13-sqlite-core.json';

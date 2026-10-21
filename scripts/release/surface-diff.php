@@ -3,10 +3,12 @@
 
 declare(strict_types=1);
 
+require_once __DIR__.'/package-metadata.php';
+
 /**
- * Non-PHP-Roave public surfaces against an immutable baseline tag (knowledge/p4-release#baseline-model).
+ * Non-PHP-Roave public surfaces against an immutable baseline tag.
  *
- *   php scripts/release/surface-diff.php --from=<ref> [--to=<rev>|worktree] [--output=<file>] [--repo=<dir>]
+ *   php scripts/release/surface-diff.php --package=<slug> --from=<ref> [--to=<rev>|worktree] [--output=<file>] [--repo=<dir>]
  *   php scripts/release/surface-diff.php --self-test
  *
  * The old side is always read with `git show <ref>:<path>`; the new side is a revision (default HEAD) or `worktree`.
@@ -97,6 +99,8 @@ function sdSurface(string $path): ?string
         (bool) preg_match('#^tests/Fixtures/Identities/[^/]+\.json$#', $path) => 'identities',
         (bool) preg_match('#^packages/(?:.+/)?database/migrations/[^/]+_chatom_[^/]+\.php$#', $path) => 'schema-steps',
         (bool) preg_match('#^packages/[^/]+/package\.json$#', $path) => 'npm',
+        (bool) preg_match('#^packages/[^/]+/resources/contracts/.+\.json$#', $path) => 'contracts',
+        (bool) preg_match('#^packages/[^/]+/composer\.json$#', $path) => 'ownership',
         default => null,
     };
 }
@@ -461,6 +465,10 @@ function sdDecode(string $surface, string $path, string $content): mixed
         throw new RuntimeException($path.' is not valid JSON: '.json_last_error_msg());
     }
 
+    if ($surface === 'ownership') {
+        return array_intersect_key($data['extra']['chatom']['owns'] ?? [], array_flip(['routes', 'config', 'event-types', 'commands', 'npm-exports']));
+    }
+
     if ($surface === 'identities') {
         // Only the frozen vocabularies are a promise; `unfrozen` ones may change until they are frozen.
         $frozen = [];
@@ -527,30 +535,161 @@ function sdCompare(array $old, array $new): SdReport
 
 function sdMajorOf(string $ref): ?int
 {
-    if (preg_match('#^(?:refs/tags/)?(?:v|candidate/)?(\d+)\.\d+\.\d+#', $ref, $match)) {
+    if (preg_match('#^(?:refs/tags/)?(?:[a-z][a-z0-9-]*/v|v|candidate/)?(\d+)\.\d+\.\d+#', $ref, $match)) {
         return (int) $match[1];
     }
 
     return null;
 }
 
+/** @param list<string> $paths
+ * @return array<string, array<string, list<string>>>
+ */
+function sdIdentityClaims(string $repo, string $rev, array $paths): array
+{
+    $claims = [];
+
+    foreach ($paths as $path) {
+        if (preg_match('#^packages/([^/]+)/composer\.json$#D', $path, $match) === 1) {
+            /** @var array{extra?: array{chatom?: array{owns?: array<string, list<string>>}}} $manifest */
+            $manifest = json_decode(sdRead($repo, $rev, $path) ?? throw new RuntimeException('Cannot read '.$path), true, flags: JSON_THROW_ON_ERROR);
+            $claims[$match[1]] = $manifest['extra']['chatom']['owns'] ?? [];
+        }
+    }
+    foreach ($paths as $path) {
+        if (preg_match('#^packages/([^/]+)/(config/[^/]+\.php|resources/contracts/nodes\.json)$#D', $path, $match) !== 1) {
+            continue;
+        }
+        $content = sdRead($repo, $rev, $path) ?? throw new RuntimeException('Cannot read '.$path);
+
+        if (str_starts_with($match[2], 'config/')) {
+            preg_match_all('/\benv\(\s*[\'"]([^\'"]+)[\'"]/', $content, $env);
+            $claims[$match[1]]['env'] = array_merge($claims[$match[1]]['env'] ?? [], $env[1]);
+        } else {
+            /** @var array{nodes?: list<array{slug: string}>} $nodes */
+            $nodes = json_decode($content, true, flags: JSON_THROW_ON_ERROR);
+            $claims[$match[1]]['nodes'] = array_column($nodes['nodes'] ?? [], 'slug');
+        }
+    }
+
+    return $claims;
+}
+
+/** @param array<string, array<string, list<string>>> $claims */
+function sdIdentityOwner(array $claims, string $category, string $identity): string
+{
+    foreach ($claims as $owner => $owns) {
+        foreach ($owns[$category] ?? [] as $pattern) {
+            if (fnmatch($pattern, $identity)
+                || ($category === 'config' && str_starts_with($identity, $pattern.'.'))
+                || ($category === 'paths' && str_starts_with($identity, rtrim($pattern, '/').'/'))
+                || ($category === 'npm-exports' && str_starts_with($identity, $pattern.'/'))) {
+                return $owner;
+            }
+        }
+    }
+
+    // Shared envelope and core-only vocabularies have no extension ownership claim.
+    return 'core';
+}
+
+/** @param array<string, array<string, list<string>>> $claims */
+function sdPackageIdentities(string $content, string $package, array $claims): ?string
+{
+    /** @var array{vocabularies?: array<string, array{frozen?: array<array-key, mixed>}>} $data */
+    $data = json_decode($content, true, flags: JSON_THROW_ON_ERROR);
+    $selected = [];
+
+    foreach ($data['vocabularies'] ?? [] as $name => $vocabulary) {
+        $frozen = $vocabulary['frozen'] ?? [];
+        $list = array_is_list($frozen);
+        $entries = [];
+
+        foreach ($frozen as $key => $value) {
+            $identity = $list ? $value : $key;
+
+            if (! is_string($identity) || (in_array($name, ['migrations', 'module_codes'], true) && ! is_string($value))) {
+                throw new RuntimeException('Invalid identity in '.$name);
+            }
+            $category = match ($name) {
+                'routes', 'commands', 'env' => $name,
+                'keys', 'nested_keys' => 'config',
+                'wire_keys' => 'event-types',
+                'exports' => 'npm-exports',
+                'publish_tags' => 'publish-tags',
+                'plugin_ids' => 'plugin-ids',
+                'node_slugs', 'node_data' => 'nodes',
+                'schema_components', 'migrations', 'columns' => 'schema-components',
+                'writers', 'eloquent_morph_api', 'reference_nodes' => 'paths',
+                'values', 'space_entities' => 'tables',
+                default => '',
+            };
+            $identity = match ($name) {
+                'exports' => str_replace(' .', '', $identity),
+                'migrations' => explode('/', $value)[0],
+                'columns' => explode('/', $identity)[0],
+                'values' => str_replace('.', '_', $identity),
+                'space_entities' => $identity.'s',
+                default => $identity,
+            };
+            $owner = match ($name) {
+                'module_codes' => $value,
+                'webhook_events' => 'webhooks',
+                default => sdIdentityOwner($claims, $category, $identity),
+            };
+
+            if ($owner === 'core' && $category === 'tables') {
+                $owner = sdIdentityOwner($claims, 'tables', 'chatom_'.$identity);
+
+                if ($owner === 'core') {
+                    $owner = sdIdentityOwner($claims, 'tables', 'chatom_'.explode('.', (string) $key)[0]);
+                }
+            }
+
+            if ($owner === $package) {
+                if ($list) {
+                    $entries[] = $value;
+                } else {
+                    $entries[$key] = $value;
+                }
+            }
+        }
+
+        if ($entries !== []) {
+            $selected[$name] = ['frozen' => $entries];
+        }
+    }
+
+    return $selected === [] ? null : json_encode(['vocabularies' => $selected], JSON_THROW_ON_ERROR);
+}
+
 /** @return array<string, string> */
-function sdCollect(string $repo, string $rev): array
+function sdCollect(string $repo, string $rev, string $package = 'core'): array
 {
     $files = [];
+    $paths = sdPaths($repo, $rev);
+    $claims = sdIdentityClaims($repo, $rev, $paths);
 
-    foreach (sdPaths($repo, $rev) as $path) {
-        if (sdSurface($path) !== null && ($content = sdRead($repo, $rev, $path)) !== null) {
-            $files[$path] = $content;
+    foreach ($paths as $path) {
+        $identity = sdSurface($path) === 'identities';
+
+        if ((str_starts_with($path, 'packages/'.$package.'/') || $identity) && sdSurface($path) !== null && ($content = sdRead($repo, $rev, $path)) !== null) {
+            $content = $identity ? sdPackageIdentities($content, $package, $claims) : $content;
+
+            if ($content !== null) {
+                $files[$path] = $content;
+            }
         }
     }
 
     return $files;
 }
 
-/** @return array{from: string, to: string, breaking: list<array{surface: string, path: string, change: string}>, added: list<array{surface: string, path: string, change: string}>, major: bool} */
-function sdRun(string $repo, string $from, string $to): array
+/** @return array{package: string, version: string, from: string, to: string, breaking: list<array{surface: string, path: string, change: string}>, added: list<array{surface: string, path: string, change: string}>, major: bool} */
+function sdRun(string $repo, string $from, string $to, string $package = 'core'): array
 {
+    releaseSlug($package);
+
     if (sdGit($repo, ['rev-parse', '--verify', '--quiet', '--end-of-options', $from.'^{commit}'], true) === '') {
         throw new RuntimeException('Unknown baseline ref '.$from);
     }
@@ -558,16 +697,17 @@ function sdRun(string $repo, string $from, string $to): array
     if ($to !== 'worktree' && sdGit($repo, ['rev-parse', '--verify', '--quiet', '--end-of-options', $to.'^{commit}'], true) === '') {
         throw new RuntimeException('Unknown revision '.$to);
     }
-    $report = sdCompare(sdCollect($repo, $from), sdCollect($repo, $to));
+    $report = sdCompare(sdCollect($repo, $from, $package), sdCollect($repo, $to, $package));
     $toLabel = $to === 'worktree' ? 'worktree' : trim(sdGit($repo, ['rev-parse', $to.'^{commit}']));
     $baselineMajor = sdMajorOf($from);
     $content = sdRead($repo, $to, 'composer.json');
-    $manifest = $content === null ? [] : (json_decode($content, true) ?: []);
-    $version = $manifest['extra']['chatom']['release-version'] ?? null;
-    $headMajor = is_string($version) ? sdMajorOf($version) : null;
+    /** @var array<string, mixed> $manifest */
+    $manifest = $content === null ? [] : json_decode($content, true, flags: JSON_THROW_ON_ERROR);
+    $version = releaseVersion($manifest, $package);
+    $headMajor = sdMajorOf($version);
     $major = $baselineMajor !== null && $headMajor !== null && $headMajor > $baselineMajor;
 
-    return ['from' => $from, 'to' => $toLabel, 'breaking' => $report->breaking, 'added' => $report->added, 'major' => $major];
+    return ['package' => $package, 'version' => $version, 'from' => $from, 'to' => $toLabel, 'breaking' => $report->breaking, 'added' => $report->added, 'major' => $major];
 }
 
 /** @param array<string, mixed> $options */
@@ -585,7 +725,7 @@ function sdMain(array $options): int
     if ($repo === false) {
         throw new RuntimeException('Repository directory does not exist');
     }
-    $result = sdRun($repo, $options['from'], is_string($options['to'] ?? null) ? $options['to'] : 'HEAD');
+    $result = sdRun($repo, $options['from'], is_string($options['to'] ?? null) ? $options['to'] : 'HEAD', $options['package'] ?? 'core');
     $json = json_encode($result, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES).PHP_EOL;
 
     if (isset($options['output']) && is_string($options['output'])) {
@@ -610,7 +750,8 @@ function sdFixtureFiles(): array
     $json = static fn (array $data): string => json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n";
 
     return [
-        'composer.json' => $json(['name' => 'fixture/chatom', 'extra' => ['chatom' => ['release-version' => '1.0.0']]]),
+        'composer.json' => $json(['name' => 'fixture/chatom', 'extra' => ['chatom' => ['packages' => ['core' => '1.0.0', 'forum' => '1.0.0']]]]),
+        'packages/core/composer.json' => $json(['extra' => ['chatom' => ['owns' => ['routes' => ['chatom.*'], 'commands' => ['chatom:fixture'], 'config' => ['chatom'], 'event-types' => ['message.*'], 'npm-exports' => ['@fixture/chatom']]]]]),
         'packages/core/resources/contracts/php-api.json' => $json(['schema' => 'chatom.php-api/1', 'types' => [
             'Fixture\\Mailer' => ['kind' => 'class', 'layer' => 'api', 'modifiers' => ['final'], 'methods' => ['send' => 'send(string $to, int $retries = 3): bool', 'summary' => 'summary(): string'], 'cases' => []],
             'Fixture\\Mode' => ['kind' => 'enum', 'layer' => 'api', 'cases' => ['Fast' => 'fast', 'Slow' => 'slow']],
@@ -621,6 +762,7 @@ function sdFixtureFiles(): array
         'packages/core/resources/contracts/json-schema/message.json' => $json(['$id' => 'urn:fixture:message', 'type' => 'object', 'required' => ['id'], 'properties' => ['id' => ['type' => 'string'], 'title' => ['type' => 'string'], 'kind' => ['type' => 'string', 'enum' => ['text', 'image']]]]),
         'packages/core/resources/contracts/json-schema/requests/create.json' => $json(['$id' => 'urn:fixture:create', 'type' => 'object', 'required' => ['name'], 'properties' => ['name' => ['type' => 'string'], 'note' => ['type' => 'string', 'maxLength' => 10]]]),
         'packages/core/resources/contracts/events/message.created.json' => $json(['$id' => 'urn:fixture:event', 'type' => 'object', 'required' => ['id'], 'properties' => ['id' => ['type' => 'string']]]),
+        'packages/core/resources/contracts/errors.json' => $json(['codes' => ['invalid_configuration', 'forbidden']]),
         'packages/core/resources/contracts/nodes.json' => $json(['schema' => 'chatom-nodes/v1', 'nodes' => [['slug' => 'fixture.card', 'version' => 1]]]),
         'packages/core/resources/contracts/config-schema.json' => $json(['package' => 'core', 'keys' => [['path' => 'chatom.limit', 'type' => 'int', 'default' => 10, 'env' => 'CHATOM_LIMIT']]]),
         'tests/Fixtures/Identities/errors.json' => $json(['section' => 'errors', 'vocabularies' => ['core_codes' => ['frozen' => ['not_found', 'forbidden'], 'unfrozen' => []]]]),
@@ -839,12 +981,38 @@ function sdSelfTest(): int
             ['npm: export target changed', [$npm => $edit($npm, function (&$d) {
                 $d['exports']['.']['import'] = './dist/other.js';
             })], 3],
+            ['other package major cannot accept core break', [
+                $php => $edit($php, function (&$d) {
+                    unset($d['types']['Fixture\\Mode']);
+                }),
+                'composer.json' => $edit('composer.json', function (&$d) {
+                    $d['extra']['chatom']['packages']['forum'] = '2.0.0';
+                }),
+            ], 3],
+            ['ownership: routes removed', ['packages/core/composer.json' => $edit('packages/core/composer.json', function (&$d) {
+                $d['extra']['chatom']['owns']['routes'] = [];
+            })], 3],
+            ['ownership: config removed', ['packages/core/composer.json' => $edit('packages/core/composer.json', function (&$d) {
+                $d['extra']['chatom']['owns']['config'] = [];
+            })], 3],
+            ['ownership: event-types removed', ['packages/core/composer.json' => $edit('packages/core/composer.json', function (&$d) {
+                $d['extra']['chatom']['owns']['event-types'] = [];
+            })], 3],
+            ['ownership: commands removed', ['packages/core/composer.json' => $edit('packages/core/composer.json', function (&$d) {
+                $d['extra']['chatom']['owns']['commands'] = [];
+            })], 3],
+            ['ownership: npm-exports removed', ['packages/core/composer.json' => $edit('packages/core/composer.json', function (&$d) {
+                $d['extra']['chatom']['owns']['npm-exports'] = [];
+            })], 3],
+            ['contracts: error code removed', ['packages/core/resources/contracts/errors.json' => $edit('packages/core/resources/contracts/errors.json', function (&$d) {
+                $d['codes'] = [];
+            })], 3],
             ['new major: breaking is reported, exit 0', [
                 $php => $edit($php, function (&$d) {
                     unset($d['types']['Fixture\\Mode']);
                 }),
                 'composer.json' => $edit('composer.json', function (&$d) {
-                    $d['extra']['chatom']['release-version'] = '2.0.0';
+                    $d['extra']['chatom']['packages']['core'] = '2.0.0';
                 }),
             ], 0, true],
         ];
@@ -907,7 +1075,7 @@ function sdSelfTest(): int
 
 if (PHP_SAPI === 'cli' && isset($argv[0]) && realpath($argv[0]) === __FILE__) {
     try {
-        exit(sdMain(getopt('', ['from:', 'to:', 'output:', 'repo:', 'self-test']) ?: []));
+        exit(sdMain(getopt('', ['package:', 'from:', 'to:', 'output:', 'repo:', 'self-test']) ?: []));
     } catch (Throwable $error) {
         fwrite(STDERR, 'SURFACE_DIFF_ERROR: '.$error->getMessage().PHP_EOL);
         exit(1);

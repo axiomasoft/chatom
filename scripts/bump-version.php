@@ -3,74 +3,108 @@
 
 declare(strict_types=1);
 
-require __DIR__.'/../vendor/autoload.php';
+require_once __DIR__.'/release/package-metadata.php';
 
-use Symfony\Component\Process\Process;
-
-/** Read the single version authority without coercing malformed metadata. */
-function currentReleaseVersion(string $root): string
+/** @return array<string, string> */
+function packageVersionChanges(string $root, string $package, string $version): array
 {
-    $contents = file_get_contents($root.'/composer.json');
+    releaseSlug($package);
+    releaseSemver($version);
+    $manifest = releaseJson($root.'/composer.json');
+    $previous = releaseVersion($manifest, $package);
+    $owner = releaseJson($root.'/packages/'.$package.'/composer.json');
+    $name = $owner['name'];
+    $manifest['extra']['chatom']['packages'][$package] = $version;
+    $manifests = ['composer.json' => $manifest];
+
+    foreach (glob($root.'/packages/*/composer.json') ?: [] as $path) {
+        $manifests[substr($path, strlen($root) + 1)] = releaseJson($path);
+    }
+    $changes = [];
+
+    foreach ($manifests as $path => $data) {
+        $original = releaseJson($root.'/'.$path);
+        foreach ($data['repositories'] ?? [] as $index => $repository) {
+            if (($repository['type'] ?? null) === 'path' && array_key_exists($name, $repository['options']['versions'] ?? [])) {
+                $data['repositories'][$index]['options']['versions'][$name] = $version;
+            }
+        }
+
+        if ($data === $original) {
+            continue;
+        }
+        $contents = (string) file_get_contents($root.'/'.$path);
+        $updated = json_encode($data, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE).PHP_EOL;
+
+        if ($updated !== $contents) {
+            $changes[$path] = $updated;
+        }
+    }
+    $npm = 'packages/'.$package.'/package.json';
+
+    if (is_file($root.'/'.$npm)) {
+        $data = releaseJson($root.'/'.$npm);
+        $data['version'] = $version;
+        $contents = (string) file_get_contents($root.'/'.$npm);
+        $updated = json_encode($data, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE).PHP_EOL;
+        // npm manifests use two spaces.
+        $updated = preg_replace_callback('/^ +/m', static fn (array $match): string => str_repeat(' ', intdiv(strlen($match[0]), 2)), $updated);
+
+        if ($updated !== $contents) {
+            $changes[$npm] = $updated;
+        }
+    }
+    $changelog = 'packages/'.$package.'/CHANGELOG.md';
+    $contents = file_get_contents($root.'/'.$changelog);
 
     if ($contents === false) {
-        throw new RuntimeException('Cannot read composer.json');
+        throw new RuntimeException('Cannot read '.$changelog);
+    }
+    $heading = '## ['.$version.'] - Unreleased';
+    $updated = preg_replace('/^## \['.preg_quote($previous, '/').'\] - Unreleased$/m', $heading, $contents, 1, $count);
+
+    if ($count === 0 && ! str_contains($contents, $heading)) {
+        $updated = preg_replace('/^## /m', $heading."\n\n## ", $contents, 1, $count);
+
+        if ($count === 0) {
+            $updated = rtrim($contents)."\n\n".$heading."\n";
+        }
     }
 
-    $manifest = json_decode($contents, true, flags: JSON_THROW_ON_ERROR);
-    $version = $manifest['extra']['chatom']['release-version'] ?? null;
-
-    if (! is_string($version) || $version === '') {
-        throw new RuntimeException('Missing release-version in composer.json');
+    if ($updated !== $contents) {
+        $changes[$changelog] = $updated;
     }
 
-    return $version;
+    return $changes;
 }
 
 try {
-    $arguments = array_slice($argv, 1);
-    $dryRun = in_array('--dry-run', $arguments, true);
-    $arguments = array_values(array_filter($arguments, static fn (string $value): bool => $value !== '--dry-run'));
-    $version = $arguments[0] ?? '';
+    $options = [];
 
-    if (count($arguments) !== 1 || preg_match('/\A(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-(?:alpha|beta|rc)\.[1-9][0-9]*)?\z/', $version) !== 1) {
-        throw new InvalidArgumentException('Usage: php scripts/bump-version.php VERSION [--dry-run]');
+    foreach (array_slice($argv, 1) as $argument) {
+        if ($argument === '--dry-run') {
+            $options['dry-run'] = true;
+        } elseif (preg_match('/^--(package|to)=(.+)$/D', $argument, $match) && ! isset($options[$match[1]])) {
+            $options[$match[1]] = $match[2];
+        } else {
+            throw new InvalidArgumentException('Usage: bump-version.php --package=<slug> --to=<semver> [--dry-run]');
+        }
     }
 
+    if (! isset($options['package'], $options['to'])) {
+        throw new InvalidArgumentException('Usage: bump-version.php --package=<slug> --to=<semver> [--dry-run]');
+    }
     $root = dirname(__DIR__);
-    $previous = currentReleaseVersion($root);
-    $files = new Process(['git', 'ls-files', '-z'], $root);
-    $files->mustRun();
-    $changes = 0;
+    $changes = packageVersionChanges($root, $options['package'], $options['to']);
 
-    foreach (explode("\0", rtrim($files->getOutput(), "\0")) as $relative) {
-        // Historical audits, receipts and snapshots are evidence, not version metadata.
-        if (preg_match('~^(?:audits/|plans/|tests/(?:Consumer|Consumers)/.*receipts/|tests/(?:Arch/__snapshots__|Golden)/|\.git)~', $relative) === 1
-            || preg_match('/\.(?:json|php|md|ts|mjs|sh|ya?ml|lock)$/', $relative) !== 1
-            || ! is_file($root.'/'.$relative)) {
-            continue;
+    foreach ($changes as $path => $contents) {
+        echo $path.PHP_EOL;
+
+        if (! isset($options['dry-run']) && file_put_contents($root.'/'.$path, $contents) === false) {
+            throw new RuntimeException('Cannot update '.$path);
         }
-
-        $contents = file_get_contents($root.'/'.$relative);
-
-        if ($contents === false) {
-            throw new RuntimeException('Cannot read '.$relative);
-        }
-
-        $updated = str_replace($previous, $version, $contents);
-
-        if ($updated === $contents) {
-            continue;
-        }
-
-        if (! $dryRun && file_put_contents($root.'/'.$relative, $updated) === false) {
-            throw new RuntimeException('Cannot update '.$relative);
-        }
-
-        echo $relative.PHP_EOL;
-        $changes++;
     }
-
-    printf("%s%s -> %s: %d files. Regenerate contracts, wire types and references after applying.\n", $dryRun ? 'Dry run: ' : '', $previous, $version, $changes);
+    printf("%s%s -> %s: %d files.\n", isset($options['dry-run']) ? 'Dry run: ' : '', $options['package'], $options['to'], count($changes));
 } catch (Throwable $error) {
     fwrite(STDERR, $error->getMessage().PHP_EOL);
     exit(1);

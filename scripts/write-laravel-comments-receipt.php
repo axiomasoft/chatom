@@ -18,7 +18,7 @@ if ($root === '' || $app === '' || $reportFile === '' || $p09File === '' || $out
 
 $p09 = json_decode((string) file_get_contents($p09File), true, 512, JSON_THROW_ON_ERROR);
 $report = json_decode((string) file_get_contents($reportFile), true, 512, JSON_THROW_ON_ERROR);
-$version = json_decode((string) file_get_contents($root.'/composer.json'), true, flags: JSON_THROW_ON_ERROR)['extra']['chatom']['release-version'];
+$version = json_decode((string) file_get_contents($root.'/composer.json'), true, flags: JSON_THROW_ON_ERROR)['extra']['chatom']['packages']['core'];
 $core = 'axiomasoft-chatom-'.$version.'.zip';
 $corePath = $artifacts.'/'.$core;
 $artifactHashes = is_file($corePath) ? [$core => hash_file('sha256', $corePath)] : [];

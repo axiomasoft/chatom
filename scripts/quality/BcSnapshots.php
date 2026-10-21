@@ -18,6 +18,9 @@ use RuntimeException;
 use Symfony\Component\Process\Process;
 use Throwable;
 
+require_once dirname(__DIR__).'/release/baseline-ref.php';
+require_once dirname(__DIR__).'/release/surface-diff.php';
+
 final class BcSnapshots
 {
     public function __construct(private readonly string $root) {}
@@ -36,9 +39,22 @@ final class BcSnapshots
         return trim(self::command(['git', 'rev-parse', '--verify', '--end-of-options', $ref.'^{commit}'], $this->root));
     }
 
-    public function requireTag(string $ref): void
+    public function requireTag(string $ref, ?string $package = null): void
     {
-        // A release tag (v1.2.3, 1.0.0-rc.1) or the qualification tag candidate/1.0.0-<N> of the baseline model (D36/D37).
+        if ($package !== null) {
+            \releaseSlug($package);
+            $tag = preg_replace('#^refs/tags/#', '', $ref);
+
+            if (! str_starts_with($tag, $package.'/v')) {
+                throw new RuntimeException('Enforce requires an explicit release tag for '.$package);
+            }
+            \releaseSemver(substr($tag, strlen($package) + 2));
+            self::command(['git', 'show-ref', '--verify', 'refs/tags/'.$tag], $this->root);
+
+            return;
+        }
+
+        // Historical release tags remain readable for compatibility diagnostics.
         if (! preg_match('/^(?:refs\/tags\/)?(?:v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?|candidate\/1\.0\.0-[1-9]\d*)$/D', $ref)) {
             throw new RuntimeException('Enforce requires an explicit release tag');
         }
@@ -197,18 +213,30 @@ final class BcSnapshots
         }
         rmdir($destination.'/packages');
         $rootComposer = json_decode(self::command(['git', 'show', $revision.':composer.json'], $this->root), true, flags: JSON_THROW_ON_ERROR);
-        $release = $rootComposer['extra']['chatom']['release-version'] ?? null;
-
-        if (! is_string($release) || $release === '') {
-            throw new RuntimeException('Missing side release version at '.$revision);
-        }
+        // Historical refs predate independent package metadata.
+        $historicalRelease = $rootComposer['extra']['chatom']['release-version'] ?? null;
         $versions = [];
         foreach ($rootComposer['repositories'] ?? [] as $repository) {
             $versions = array_merge($versions, $repository['options']['versions'] ?? []);
         }
+        foreach ($packages as $owner => $manifest) {
+            $version = $rootComposer['extra']['chatom']['packages'][$owner] ?? $versions[$manifest['name']] ?? $historicalRelease;
+
+            if (! is_string($version)) {
+                throw new RuntimeException('Missing side package version for '.$owner.' at '.$revision);
+            }
+            $versions[$manifest['name']] = $version;
+        }
         $dependencies = [];
         foreach ($packages as $owner => $manifest) {
-            $manifest['version'] = $versions[$manifest['name']] ?? $release;
+            $release = $rootComposer['extra']['chatom']['packages'][$owner] ?? $versions[$manifest['name']] ?? $historicalRelease;
+
+            if (! is_string($release)) {
+                throw new RuntimeException('Missing side package version for '.$owner.' at '.$revision);
+            }
+            \releaseSemver($release);
+            $versions[$manifest['name']] = $release;
+            $manifest['version'] = $release;
             $dependencies[$owner] = ['name' => $manifest['name'], 'version' => $manifest['version'], 'source' => $revision, 'tree' => trim(self::command(['git', 'rev-parse', $revision.':packages/'.$owner], $this->root))];
 
             if ($owner === $package) {
@@ -431,19 +459,35 @@ final class BcSnapshots
             throw new RuntimeException('Unknown BC mode '.$mode);
         }
 
-        if ($mode === 'enforce') {
-            $this->requireTag($from);
-        }
-        $fromSha = $this->resolve($from);
         $toSha = $this->resolve($to);
-        $oldPackages = $this->packages($fromSha);
         $newPackages = $this->packages($toSha);
-        $all = array_values(array_unique(array_merge(array_keys($oldPackages), array_keys($newPackages))));
-        $selected = $package === 'all' ? $all : [$package];
+        $selected = $package === 'all' ? array_keys($newPackages) : [$package];
 
-        if (array_diff($selected, $all) !== []) {
+        if (array_diff($selected, array_keys($newPackages)) !== []) {
             throw new RuntimeException('Unknown package '.$package);
         }
+
+        if ($mode === 'enforce' && $package === 'all') {
+            throw new RuntimeException('Enforce requires --package=<slug> and its explicit release tag');
+        }
+        foreach ($selected as $owner) {
+            $baseline = \brPackageResolve($this->root, $owner, $toSha);
+
+            if ($mode === 'prepare' && $baseline !== null) {
+                throw new RuntimeException('Package tags exist: use enforce for '.$owner);
+            }
+
+            if ($mode === 'enforce') {
+                $this->requireTag($from, $owner);
+
+                if (preg_replace('#^refs/tags/#', '', $from) !== $baseline) {
+                    throw new RuntimeException('Enforce requires latest earlier package baseline: '.($baseline ?? 'none'));
+                }
+            }
+        }
+        $fromSha = $mode === 'enforce' ? $this->resolve($from) : $toSha;
+        $oldPackages = $this->packages($fromSha);
+        $all = array_values(array_unique(array_merge(array_keys($oldPackages), array_keys($newPackages))));
         $this->assertClean($all);
 
         if (! is_dir($output)) {
@@ -460,6 +504,13 @@ final class BcSnapshots
             $scratch = self::temporary();
 
             try {
+                if ($mode === 'prepare') {
+                    $new = $this->snapshot($owner, $toSha, $scratch.'/to');
+                    copy($scratch.'/to-install.log', $output.'/'.$owner.'-to-install.log');
+                    $report['packages'][$owner] = ['baseline' => 'none', 'to' => $new, 'surfaces' => array_keys(\sdCollect($this->root, $toSha, $owner))];
+
+                    continue;
+                }
                 $old = $this->snapshot($owner, $fromSha, $scratch.'/from');
                 $new = $this->snapshot($owner, $toSha, $scratch.'/to');
                 copy($scratch.'/from-install.log', $output.'/'.$owner.'-from-install.log');
@@ -483,7 +534,9 @@ final class BcSnapshots
                     $commits[$side] = self::commit($repo, 'source-'.$sha);
                 }
                 $comparison = $this->compare($repo, $commits['from'], $commits['to'], $old['declarations'] + $new['declarations'], $output.'/'.$owner);
-                $report['packages'][$owner] = ['from' => $old, 'to' => $new, 'comparison' => $comparison];
+                $surfaces = \sdRun($this->root, $from, $toSha, $owner);
+                $effectiveExit = ! $surfaces['major'] && ($comparison['exit'] === 3 || $surfaces['breaking'] !== []) ? 3 : 0;
+                $report['packages'][$owner] = ['from' => $old, 'to' => $new, 'comparison' => $comparison, 'surfaces' => $surfaces, 'exit' => $effectiveExit];
                 self::writeJson($output.'/report.json', $report);
             } finally {
                 self::remove($scratch);
@@ -492,6 +545,45 @@ final class BcSnapshots
         self::writeJson($output.'/report.json', $report);
 
         return $report;
+    }
+
+    /** @return array<string, mixed> */
+    public function packageIsolationSelfTest(string $output): array
+    {
+        $scratch = self::temporary();
+
+        try {
+            self::initialize($scratch);
+            mkdir($scratch.'/tools');
+            symlink($this->root.'/tools/bc-check', $scratch.'/tools/bc-check');
+            self::writeJson($scratch.'/composer.json', ['extra' => ['chatom' => ['packages' => ['core' => '1.0.0', 'forum' => '1.0.0']]]]);
+
+            foreach (['core', 'forum'] as $owner) {
+                mkdir($scratch.'/packages/'.$owner.'/src', 0700, true);
+                mkdir($scratch.'/packages/'.$owner.'/resources/contracts', 0700, true);
+                self::writeJson($scratch.'/packages/'.$owner.'/composer.json', ['name' => 'chatom-bc/'.$owner, 'autoload' => ['psr-4' => ['PackageFixture\\'.ucfirst($owner).'\\' => 'src/']], 'extra' => ['chatom' => ['owns' => ['commands' => ['fixture:'.$owner]]]]]);
+                file_put_contents($scratch.'/packages/'.$owner.'/src/Foo.php', '<?php namespace PackageFixture\\'.ucfirst($owner).'; class Foo { public function send(): void {} }');
+                self::writeJson($scratch.'/packages/'.$owner.'/resources/contracts/php-api.json', ['types' => ['PackageFixture\\'.ucfirst($owner).'\\Foo' => ['methods' => ['send' => 'send(): void']]]]);
+            }
+            self::commit($scratch, 'package-baseline');
+            self::command(['git', '-c', 'tag.gpgsign=false', 'tag', 'core/v1.0.0'], $scratch);
+            self::command(['git', '-c', 'tag.gpgsign=false', 'tag', 'forum/v1.0.0'], $scratch);
+            $manifest = self::json($scratch.'/composer.json');
+            $manifest['extra']['chatom']['packages']['forum'] = '2.0.0';
+            self::writeJson($scratch.'/composer.json', $manifest);
+            file_put_contents($scratch.'/packages/core/src/Foo.php', '<?php namespace PackageFixture\\Core; class Foo {}');
+            // Leave the manifest unchanged: real PHP source inspection must still catch the removed method.
+            self::commit($scratch, 'core-removal-with-forum-major');
+            $report = new self($scratch)->run('enforce', 'core', 'core/v1.0.0', 'HEAD', $output);
+
+            if (($report['packages']['core']['comparison']['exit'] ?? null) !== 3 || ($report['packages']['core']['exit'] ?? null) !== 3 || $report['packages']['core']['surfaces']['major']) {
+                throw new RuntimeException('Core PHP method removal escaped behind forum major');
+            }
+
+            return $report;
+        } finally {
+            self::remove($scratch);
+        }
     }
 
     /** @return array<string, mixed> */
@@ -570,7 +662,8 @@ final class BcSnapshots
             if (! $refused) {
                 throw new RuntimeException('Roave tool error did not fail closed');
             }
-            $report = ['same' => $same, 'publicRename' => $rename, 'finalPublicRename' => $finalPublic, 'internalRemoval' => $ignored, 'internalMethod' => $internalMethod, 'publicInternalReference' => $retained, 'mixed' => $combined, 'ambiguousFailsClosed' => true, 'toolErrorRefused' => true];
+            $isolation = $this->packageIsolationSelfTest($output.'/package-isolation');
+            $report = ['packageIsolation' => $isolation, 'same' => $same, 'publicRename' => $rename, 'finalPublicRename' => $finalPublic, 'internalRemoval' => $ignored, 'internalMethod' => $internalMethod, 'publicInternalReference' => $retained, 'mixed' => $combined, 'ambiguousFailsClosed' => true, 'toolErrorRefused' => true];
             self::writeJson($output.'/report.json', $report);
 
             return $report;

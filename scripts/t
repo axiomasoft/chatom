@@ -29,9 +29,6 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-COMPOSER_ROOT_VERSION="$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["extra"]["chatom"]["release-version"];' composer.json)"
-export COMPOSER_ROOT_VERSION
-
 engine=sqlite
 case "${1:-}" in
     sqlite | mysql | pgsql | all) engine="$1"; shift ;;
@@ -103,6 +100,9 @@ if ((near)); then
     printf 'near: %s\n' "${selected[*]}" >&2
     pest_args+=("${selected[@]}")
 fi
+
+COMPOSER_ROOT_VERSION="$(php -r '$m = json_decode(file_get_contents($argv[1]), true, flags: JSON_THROW_ON_ERROR); echo $m["extra"]["chatom"]["packages"][$argv[2]] ?? throw new RuntimeException("Unknown package version");' composer.json "${package:-core}")"
+export COMPOSER_ROOT_VERSION
 
 if [[ -n "$package" ]]; then
     [[ -f "packages/$package/composer.json" ]] || { printf 'Unknown package: %s\n' "$package" >&2; exit 2; }
