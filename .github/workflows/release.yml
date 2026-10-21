@@ -105,8 +105,8 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - run: pnpm install --frozen-lockfile
-      - name: Build the JavaScript package
-        run: pnpm --filter ./packages/core build
+      - name: Build the JavaScript packages
+        run: pnpm --recursive --filter './packages/*' --if-present build
 
       - name: Archives and checksums (the builder of the consumer jobs)
         run: bash scripts/release/build-archives.sh dist/release

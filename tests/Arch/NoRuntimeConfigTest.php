@@ -16,7 +16,7 @@ function noRuntimeConfigViolations(string $root, array $allowed): array
     $parser = (new ParserFactory)->createForHostVersion();
     $finder = new NodeFinder;
     $out = [];
-    foreach ([...glob($root.'/packages/*/src', GLOB_ONLYDIR) ?: [], ...glob($root.'/packages/core/modules/*/src', GLOB_ONLYDIR) ?: []] as $src) {
+    foreach ((glob($root.'/packages/*/src', GLOB_ONLYDIR) ?: []) as $src) {
         $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($src, FilesystemIterator::SKIP_DOTS));
         foreach ($it as $file) {
             if ($file->getExtension() !== 'php') {

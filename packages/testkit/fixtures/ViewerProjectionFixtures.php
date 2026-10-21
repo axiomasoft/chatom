@@ -12,8 +12,8 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\SendMessage;
 use Chatom\Messages\Models\Message;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
-use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Testkit\Internal\Support\StoredValue;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -107,8 +107,9 @@ function vpSend(Channel $channel, Actor $sender, MessageDocument $content, ?stri
         space: $space === null ? null : SpaceId::from($space),
     ));
 
-    $spaces = resolve(SpaceRegistry::class);
-    $model = ($space === null ? $spaces->default() : $spaces->get($space))->model('message');
+    $spaces = resolve(SpaceDefinitions::class);
+    /** @var class-string<Message> $model */
+    $model = ($space === null ? $spaces->default() : $spaces->get(SpaceId::from($space)))->model('message');
 
     return $model::query()->findOrFail($result->message->id->value);
 }

@@ -21,15 +21,6 @@ use PhpParser\ParserFactory;
  */
 final class PackageGraph
 {
-    /** Hosted modules have no manifest yet. Their test harness is a dev dependency of the shipping core manifest. */
-    public const array IMPLICIT_MODULE_REQUIRES = [
-        'attachments' => ['require' => ['core'], 'require-dev' => ['testkit']],
-        'poll' => ['require' => ['core'], 'require-dev' => ['testkit']],
-        'voice-message' => ['require' => ['core'], 'require-dev' => ['testkit', 'attachments']],
-        'webhooks' => ['require' => ['core'], 'require-dev' => ['testkit']],
-        'forum' => ['require' => ['core'], 'require-dev' => ['testkit', 'attachments']],
-    ];
-
     /** @var array<string, array{namespaces: list<string>, paths: list<string>, directories: list<string>, manifest: string, source: string, data: array<string, mixed>}> */
     private array $nodes = [];
 
@@ -49,7 +40,7 @@ final class PackageGraph
 
     /**
      * The repository plus the packages found one level below a root (every `<root>/<package>/composer.json` that
-     * declares `extra.chatom.owners`), as owners that are named by their Composer name.
+     * declares `extra.chatom.owns`), as owners that are named by their Composer name.
      *
      * @param  array<string, string>  $overlay  repository-relative file => replacement source, applied on top
      */
@@ -89,7 +80,11 @@ final class PackageGraph
             }
             $data = json_decode($source, true, flags: JSON_THROW_ON_ERROR);
 
-            foreach ($data['extra']['chatom']['owners'] ?? [] as $owner => $declarations) {
+            $owner = basename(dirname($path));
+
+            if (isset($data['extra']['chatom']['owns'])) {
+                $declarations = $data['extra']['chatom']['owns'];
+
                 if (! isset($this->nodes[$owner])) {
                     $paths = $declarations['paths'];
                     $directories = array_values(array_unique(array_map(fn (string $path): string => $catalogue->root.'/'.dirname($path), $paths)));
@@ -259,16 +254,9 @@ final class PackageGraph
         $source = $this->overlay[$manifest] ?? (is_file($this->catalogue->root.'/'.$manifest) ? (string) file_get_contents($this->catalogue->root.'/'.$manifest) : null);
 
         if ($source === null) {
-            $implicit = self::IMPLICIT_MODULE_REQUIRES[$owner] ?? throw new InvalidArgumentException("Owner {$owner} has no manifest or implicit requirements");
-            $data = [];
-
-            foreach ($implicit as $section => $owners) {
-                $data[$section] = array_fill_keys(array_map(self::packageName(...), $owners), '*');
-            }
-            $source = json_encode($data, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
-        } else {
-            $data = json_decode($source, true, flags: JSON_THROW_ON_ERROR);
+            throw new InvalidArgumentException("Owner {$owner} has no package manifest");
         }
+        $data = json_decode($source, true, flags: JSON_THROW_ON_ERROR);
         $this->nodes[$owner] = compact('namespaces', 'paths', 'directories', 'manifest', 'source', 'data');
     }
 
@@ -281,7 +269,7 @@ final class PackageGraph
             $roots = [];
 
             foreach ($node['paths'] as $path) {
-                if (in_array(basename($path), ['src', 'routes', 'database', 'config'], true)) {
+                if (in_array(basename($path), ['src', 'routes', 'database', 'config', 'bin'], true)) {
                     $roots[$path] = false;
                 }
             }
@@ -303,6 +291,17 @@ final class PackageGraph
                         $files[$relative] = compact('owner', 'tests', 'source');
                     }
                 }
+            }
+
+            foreach ($node['data']['autoload']['files'] ?? [] as $autoload) {
+                $relative = dirname($node['manifest']).'/'.$autoload;
+                $absolute = $this->catalogue->root.'/'.$relative;
+                $source = $this->overlay[$relative] ?? (is_file($absolute) ? (string) file_get_contents($absolute) : null);
+
+                if ($source === null) {
+                    throw new InvalidArgumentException("Missing shipped autoload file {$relative}");
+                }
+                $files[$relative] = ['owner' => $owner, 'tests' => false, 'source' => $source];
             }
         }
         ksort($files);

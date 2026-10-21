@@ -310,6 +310,21 @@
             ],
             "always": true,
             "tail": true
+        },
+        "composition-packages": {
+            "src": [],
+            "tests": [
+                "tests/Integration/Composition/Packages"
+            ],
+            "uses": [
+                "core",
+                "attachments",
+                "poll",
+                "voice-message",
+                "webhooks",
+                "forum",
+                "testkit"
+            ]
         }
     },
     "database": [

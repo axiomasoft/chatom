@@ -11,11 +11,11 @@ use RecursiveIteratorIterator;
 use SplFileInfo;
 
 /**
- * The ownership catalogue reads `extra.chatom.owns` from every package manifest and transitional module entries
- * from `extra.chatom.owners` in core. Gates and generators walk its declared paths, so moved roots are followed
+ * The ownership catalogue reads `extra.chatom.owns` from every package's own manifest.
+ * Gates and generators walk its declared paths, so moved roots are followed
  * and declared but empty roots fail instead of being skipped.
  *
- * A path names a directory of one owner (`packages/poll/src` or a transitional nested module source); the directory
+ * A path names a directory of one owner (`packages/poll/src`); the directory
  * that holds it is a unit of the owner (`poll`), the name generated per-unit files (php-api.json, error-code.json, the
  * config schema) are kept under.
  *
@@ -61,29 +61,16 @@ final class OwnersCatalogue
             $slug = basename(dirname($manifest));
             $data = json_decode((string) file_get_contents($manifest), true, flags: JSON_THROW_ON_ERROR);
             $chatom = is_array($data) ? ($data['extra']['chatom'] ?? []) : [];
-            $declared = $slug === 'core' ? ($chatom['owners'] ?? []) : [];
 
-            if (! is_array($declared)) {
-                throw new InvalidArgumentException("Invalid extra.chatom.owners in {$relative}");
+            if (array_key_exists('owners', $chatom)) {
+                throw new InvalidArgumentException("Unsupported extra.chatom.owners in {$relative}; declare extra.chatom.owns in each package.");
             }
 
-            if (array_key_exists('owns', $chatom)) {
-                if (array_key_exists($slug, $declared)) {
-                    throw new InvalidArgumentException("Invalid or duplicate owner [{$slug}] in {$relative}");
-                }
-                $declared[$slug] = $chatom['owns'];
+            if (! array_key_exists('owns', $chatom)) {
+                throw new InvalidArgumentException("Missing extra.chatom.owns in {$relative}");
             }
 
-            if ($declared === []) {
-                throw new InvalidArgumentException("Missing extra.chatom.owns or extra.chatom.owners in {$relative}");
-            }
-
-            foreach ($declared as $owner => $categories) {
-                if (! is_string($owner) || $owner === '' || isset($owners[$owner])) {
-                    throw new InvalidArgumentException("Invalid or duplicate owner [{$owner}] in {$relative}");
-                }
-                $owners[$owner] = self::categories($owner, $categories, $relative);
-            }
+            $owners[$slug] = self::categories($slug, $chatom['owns'], $relative);
         }
         ksort($owners);
 
@@ -151,7 +138,7 @@ final class OwnersCatalogue
     }
 
     /**
-     * The Composer manifests of the units that have one; transitional modules share the core manifest.
+     * The Composer manifests of the declared package units.
      *
      * @return array<string, string> unit => absolute composer.json
      */
@@ -188,7 +175,7 @@ final class OwnersCatalogue
         return $providers;
     }
 
-    /** The composer.json that ships a unit: its own, or the nearest one above it (a module inside packages/core). */
+    /** The composer.json that ships a unit. */
     public function composerManifestOf(string $unit): string
     {
         $dir = $this->units[$unit]['dir'] ?? throw new InvalidArgumentException("Unknown unit [{$unit}]");

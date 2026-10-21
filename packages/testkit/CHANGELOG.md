@@ -12,6 +12,8 @@ All notable changes to `axiomasoft/chatom-testkit` are documented here. The form
 
 ### Changed
 
+- `PluginContractTestCase::graph()` declares `GraphView`; existing overrides returning `CompiledPluginGraph` remain covariant and return the original concrete graph. The shipped `extensionsFixture()` helper declares `NodeRegistryView`, and `spaceRegistryFixture()` accepts and returns `SpaceRegistryView`, preserving concrete registry objects, argument names and behavior.
+- Harness orchestration uses supported core testing ports and public Laravel contracts; shipped Composer autoload fixtures are checked by the package dependency gate.
 - Shared configuration and viewer projection fixtures are autoloaded from `fixtures/` for independent package suites.
 
 - `PackageTestCase` keeps the SQLite in-memory schema between `RefreshDatabase` tests of one process (each test still runs in its own rolled-back transaction) instead of rebuilding it before every test.

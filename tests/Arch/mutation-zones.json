@@ -5901,6 +5901,56 @@
             "path": "packages/webhooks/src/WebhooksServiceProvider.php",
             "package": "webhooks",
             "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Agents/Testing/AgentJob.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Agents/Testing/AgentJobs.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Documents/Testing/DocumentTesting.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Documents/Testing/NodeRegistryView.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Plugins/Contracts/GraphView.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Plugins/Testing/PluginTesting.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Schema/Testing/SchemaTesting.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Spaces/Testing/SpaceRegistryView.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Spaces/Testing/SpaceTesting.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/testkit/src/Internal/Contracts/ContractFiles.php",
+            "package": "testkit",
+            "zone": "general"
         }
     ],
     "security_files": {

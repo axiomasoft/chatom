@@ -63,11 +63,6 @@ final class MutationPlan
         foreach ($catalogue->composerManifests() as $unit => $file) {
             $packages[$unit] = self::json($file);
         }
-        // A module inside packages/core ships no composer.json: it is its own mutation unit and follows its owner.
-        foreach (array_diff_key($catalogue->sourceRoots(), $packages) as $unit => $source) {
-            $owner = self::json($catalogue->composerManifestOf($unit));
-            $packages[$unit] = ['name' => $owner['name'].'#'.$unit, 'require' => [$owner['name'] => '*']];
-        }
         ksort($packages);
 
         return $packages;

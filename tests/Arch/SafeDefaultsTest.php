@@ -58,7 +58,7 @@ function unsafeDefaultsViolations(array $schemaFiles, array $nullableToggles, ar
 }
 
 it('keeps every numeric setting bounded', function (): void {
-    $files = [...glob(dirname(__DIR__, 2).'/packages/*/resources/contracts/config-schema.json') ?: [], ...glob(dirname(__DIR__, 2).'/packages/core/modules/*/resources/contracts/config-schema.json') ?: []];
+    $files = (glob(dirname(__DIR__, 2).'/packages/*/resources/contracts/config-schema.json') ?: []);
     expect($files)->not->toBeEmpty()
         ->and(unsafeDefaultsViolations($files, NULLABLE_TOGGLES, ZERO_IS_STRICTEST))->toBe([]);
 });

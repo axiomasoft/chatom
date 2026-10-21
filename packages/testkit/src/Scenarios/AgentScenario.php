@@ -9,7 +9,8 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Agents\Contracts\AgentHandler;
 use Chatom\Agents\Contracts\AgentReply;
 use Chatom\Agents\Contracts\AgentTrigger;
-use Chatom\Agents\Internal\Jobs\RunAgentHandler;
+use Chatom\Agents\Testing\AgentJob;
+use Chatom\Agents\Testing\AgentJobs;
 use Chatom\Agents\Triggers\ChannelTypeTrigger;
 use Chatom\Agents\Triggers\CommandTrigger;
 use Chatom\Agents\Triggers\DirectChannelTrigger;
@@ -19,8 +20,6 @@ use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
-use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
-use Chatom\Configuration\Internal\Settings\ActorSettings;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
@@ -29,6 +28,7 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\SendMessage;
 use Chatom\Messages\Models\Message;
+use Chatom\Plugins\Contracts\GraphView;
 use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\SignalName;
@@ -36,6 +36,7 @@ use Chatom\Testkit\Internal\Support\StoredValue;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Testing\Fakes\QueueFake;
 use Illuminate\Testing\PendingCommand;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -62,19 +63,19 @@ abstract class AgentScenario extends PackageTestCase
             ]);
         }
         $queue = $this->application()->make('queue');
-        $fake = Queue::fake();
+        Queue::fake();
         $sent = $this->application()->make(Messages::class)->send($this->mention(ChannelId::from(StoredValue::string($channel->getKey())), $human, [$first, $second]));
         $body = $sent->message->body;
         self::assertSame('@'.$first.' @'.$second.' hello', $body);
-        Queue::assertPushed(RunAgentHandler::class, 2);
-        $jobs = $fake->pushed(RunAgentHandler::class)->all();
+        self::assertCount(2, $this->pushedAgentJobs());
+        $jobs = $this->pushedAgentJobs();
         foreach ($jobs as $job) {
-            self::assertInstanceOf(RunAgentHandler::class, $job);
+            self::assertInstanceOf(AgentJob::class, $job);
         }
         Queue::swap($queue);
         foreach ($jobs as $job) {
-            self::assertInstanceOf(RunAgentHandler::class, $job);
-            $this->application()->call($job->handle(...));
+            self::assertInstanceOf(AgentJob::class, $job);
+            $this->runAgentJob($job);
         }
         self::assertSame(3, Message::query()->toBase()->count());
         $replies = Message::query()->where('sender_type', $first->type)->get();
@@ -83,11 +84,11 @@ abstract class AgentScenario extends PackageTestCase
             self::assertSame('echo: '.$body, $reply->getAttribute('body'));
         }
         foreach ($jobs as $job) {
-            self::assertInstanceOf(RunAgentHandler::class, $job);
-            $this->application()->call($job->handle(...));
+            self::assertInstanceOf(AgentJob::class, $job);
+            $this->runAgentJob($job);
         }
         self::assertSame(3, Message::query()->toBase()->count());
-        self::assertSame($sent->message->id->value, ($jobs[0] instanceof RunAgentHandler ? $jobs[0]->trigger->message->id->value : null));
+        self::assertSame($sent->message->id->value, $jobs[0]->trigger->message->id->value);
     }
 
     /**
@@ -159,11 +160,11 @@ abstract class AgentScenario extends PackageTestCase
                 ['type' => 'mention', 'attrs' => ['userId' => $bot->id, 'label' => '@legacy']],
             ]]]]),
         ));
-        Queue::assertNotPushed(RunAgentHandler::class);
+        self::assertSame([], $this->pushedAgentJobs());
         self::assertSame(7, Message::query()->toBase()->count());
 
         $messages->send($this->mention($channel, $human, [$bot]));
-        Queue::assertPushed(RunAgentHandler::class, 1);
+        self::assertCount(1, $this->pushedAgentJobs());
     }
 
     #[Test]
@@ -171,33 +172,33 @@ abstract class AgentScenario extends PackageTestCase
     {
         [$human, $bot] = $this->createActors();
         $this->application()->bind(MentionTrigger::class, TextMentionTrigger::class);
-        $fake = Queue::fake();
+        Queue::fake();
         $channel = $this->channel([$human, $bot]);
         $messages = $this->application()->make(Messages::class);
 
         foreach (['hello', '@user:'.$human->id, '@'.$bot->type.':'.$bot->id.'0', '@'.$bot.'-other', 'mail@'.$bot, '`@'.$bot.'`', "```\n@".$bot."\n```", '> @'.$bot, '@'.$bot->id] as $body) {
             $messages->send(SendMessage::text($channel, $human, $body));
         }
-        Queue::assertNotPushed(RunAgentHandler::class);
+        self::assertSame([], $this->pushedAgentJobs());
 
         $messages->send(SendMessage::text($channel, $human, 'hi @'.$bot.', please'));
         $messages->send(SendMessage::text($channel, $human, '@'.$bot));
-        self::assertCount(2, $fake->pushed(RunAgentHandler::class));
+        self::assertCount(2, $this->pushedAgentJobs());
     }
 
     #[Test]
     public function removing_membership_before_a_queued_reply_denies_the_send(): void
     {
         [$human, $bot] = $this->createActors();
-        $fake = Queue::fake();
+        Queue::fake();
         $channel = $this->channel([$human, $bot]);
         $this->application()->make(Messages::class)->send($this->mention($channel, $human, [$bot]));
-        $job = $fake->pushed(RunAgentHandler::class)->first();
-        self::assertInstanceOf(RunAgentHandler::class, $job);
+        $job = ($this->pushedAgentJobs()[0] ?? null);
+        self::assertInstanceOf(AgentJob::class, $job);
         ChannelMember::query()->where('actor_type', $bot->type)->where('actor_id', $bot->id)->delete();
 
         try {
-            $this->application()->call($job->handle(...));
+            $this->runAgentJob($job);
             self::fail('Removed agent must not send.');
         } catch (NotAMemberException) {
             self::assertSame(1, Message::query()->toBase()->count());
@@ -212,26 +213,26 @@ abstract class AgentScenario extends PackageTestCase
         $channel = $this->channel([$human, $bot]);
         DB::beginTransaction();
         $this->application()->make(Messages::class)->send($this->mention($channel, $human, [$bot]));
-        Queue::assertNotPushed(RunAgentHandler::class);
+        self::assertSame([], $this->pushedAgentJobs());
         DB::rollBack();
-        Queue::assertNotPushed(RunAgentHandler::class);
+        self::assertSame([], $this->pushedAgentJobs());
         self::assertSame(0, Message::query()->toBase()->count());
         DB::beginTransaction();
         $this->application()->make(Messages::class)->send($this->mention($channel, $human, [$bot]));
-        Queue::assertNotPushed(RunAgentHandler::class);
+        self::assertSame([], $this->pushedAgentJobs());
         DB::commit();
-        Queue::assertPushed(RunAgentHandler::class, 1);
+        self::assertCount(1, $this->pushedAgentJobs());
     }
 
     #[Test]
     public function a_progressive_reply_revises_its_draft_and_replays_the_send(): void
     {
         [$human, $bot] = $this->createActors();
-        $fake = Queue::fake();
+        Queue::fake();
         $channel = $this->channel([$human, $bot]);
         $this->application()->make(Messages::class)->send($this->mention($channel, $human, [$bot]));
-        $job = $fake->pushed(RunAgentHandler::class)->first();
-        self::assertInstanceOf(RunAgentHandler::class, $job);
+        $job = ($this->pushedAgentJobs()[0] ?? null);
+        self::assertInstanceOf(AgentJob::class, $job);
         $handlerClass = $this->agentHandlerClass($bot->type);
         $this->application()->bind($handlerClass, static fn (): AgentHandler => new class implements AgentHandler
         {
@@ -247,11 +248,11 @@ abstract class AgentScenario extends PackageTestCase
                 $reply->send('second');
             }
         });
-        $this->application()->call($job->handle(...));
+        $this->runAgentJob($job);
         $draft = Message::query()->where('body', 'finished')->firstOrFail();
         self::assertSame(2, $draft->revision);
         self::assertSame(1, $draft->extra_data['chatom.agent.depth'] ?? null);
-        $this->application()->call($job->handle(...));
+        $this->runAgentJob($job);
         self::assertSame(3, Message::query()->toBase()->count());
         self::assertSame(2, $draft->refresh()->revision);
     }
@@ -260,7 +261,7 @@ abstract class AgentScenario extends PackageTestCase
     public function the_depth_limit_stops_a_job_and_records_a_metric(): void
     {
         [$human, $bot] = $this->createActors();
-        $fake = Queue::fake();
+        Queue::fake();
         $channel = $this->channel([$human, $bot]);
         $message = $this->application()->make(Messages::class)->send($this->mention($channel, $human, [$bot]))->message;
         $recorder = new class implements SignalRecorder
@@ -279,10 +280,10 @@ abstract class AgentScenario extends PackageTestCase
             public function trace(string $name, array $fields = []): void {}
         };
         $this->application()->instance(SignalRecorder::class, $recorder);
-        $job = $fake->pushed(RunAgentHandler::class)->first();
-        self::assertInstanceOf(RunAgentHandler::class, $job);
+        $job = ($this->pushedAgentJobs()[0] ?? null);
+        self::assertInstanceOf(AgentJob::class, $job);
         $trigger = new AgentTrigger($job->trigger->space, $channel, $message, $bot, 'messaging', 3);
-        $this->application()->call([new RunAgentHandler($trigger), 'handle']);
+        $this->runAgentJob(AgentJobs::make($trigger));
         self::assertSame(1, $recorder->stopped);
         self::assertSame(1, Message::query()->toBase()->count());
     }
@@ -291,11 +292,11 @@ abstract class AgentScenario extends PackageTestCase
     public function trigger_policies_match_exact_channel_types_and_command_boundaries(): void
     {
         [$human, $bot] = $this->createActors();
-        $fake = Queue::fake();
+        Queue::fake();
         $channel = $this->channel([$human, $bot]);
         $this->application()->make(Messages::class)->send($this->mention($channel, $human, [$bot]));
-        $job = $fake->pushed(RunAgentHandler::class)->first();
-        self::assertInstanceOf(RunAgentHandler::class, $job);
+        $job = ($this->pushedAgentJobs()[0] ?? null);
+        self::assertInstanceOf(AgentJob::class, $job);
         $trigger = $job->trigger;
         self::assertTrue(new ChannelTypeTrigger('messaging')->shouldTrigger($trigger));
         self::assertFalse(new ChannelTypeTrigger('direct')->shouldTrigger($trigger));
@@ -311,13 +312,13 @@ abstract class AgentScenario extends PackageTestCase
         $pending = $this->artisan('chatom:optimize');
         self::assertInstanceOf(PendingCommand::class, $pending);
         self::assertSame(0, $pending->run());
-        $graph = $this->application()->make(RuntimeDefinitions::class)->plugins;
+        $graph = $this->application()->make(GraphView::class);
         self::assertArrayHasKey('bot', $graph->agents);
-        $providers = $this->application()->make(ActorSettings::class)->providers;
+        $providers = ChatomConfig::actorProviders();
 
         try {
             ChatomConfig::override(['chatom.actors.providers' => []]);
-            $this->application()->make(RuntimeDefinitions::class);
+            $this->application()->make(GraphView::class);
             self::fail('An agent definition requires an agent provider.');
         } catch (InvalidPluginGraphException $exception) {
             self::assertStringContainsString('AGENT_ACTOR_PROVIDER bot', $exception->getMessage());
@@ -330,16 +331,16 @@ abstract class AgentScenario extends PackageTestCase
     public function queue_serialization_preserves_the_original_trigger_on_retry(): void
     {
         [$human, $bot] = $this->createActors();
-        $fake = Queue::fake();
+        Queue::fake();
         $channel = $this->channel([$human, $bot]);
         $this->application()->make(Messages::class)->send($this->mention($channel, $human, [$bot]));
-        $original = $fake->pushed(RunAgentHandler::class)->first();
-        self::assertInstanceOf(RunAgentHandler::class, $original);
+        $original = ($this->pushedAgentJobs()[0] ?? null);
+        self::assertInstanceOf(AgentJob::class, $original);
         $restored = unserialize(serialize($original));
-        self::assertInstanceOf(RunAgentHandler::class, $restored);
+        self::assertInstanceOf(AgentJob::class, $restored);
         self::assertSame($original->uniqueId(), $restored->uniqueId());
         self::assertSame($original->trigger->invocationKey(), $restored->uniqueId());
-        self::assertTrue($restored->afterCommit);
+        self::assertTrue(get_object_vars($restored)['afterCommit']);
         $handlerClass = $this->agentHandlerClass($bot->type);
         $inner = $this->application()->make($handlerClass);
         self::assertInstanceOf(AgentHandler::class, $inner);
@@ -362,15 +363,47 @@ abstract class AgentScenario extends PackageTestCase
             }
         };
         $this->application()->instance($handlerClass, $handler);
-        $this->application()->call($restored->handle(...));
-        $this->application()->call($restored->handle(...));
+        $this->runAgentJob($restored);
+        $this->runAgentJob($restored);
         self::assertSame([$original->trigger->invocationKey(), $original->trigger->invocationKey()], $handler->keys);
         self::assertSame(2, Message::query()->toBase()->count());
+    }
+
+    private function runAgentJob(AgentJob $job): void
+    {
+        $handler = [$job, 'handle'];
+        self::assertIsCallable($handler);
+        $this->application()->call($handler);
+    }
+
+    /**
+     * @phpstan-impure
+     *
+     * @return list<AgentJob>
+     */
+    private function pushedAgentJobs(): array
+    {
+        $fake = Queue::getFacadeRoot();
+        self::assertInstanceOf(QueueFake::class, $fake);
+        $jobs = [];
+        foreach ($fake->pushedJobs() as $pushed) {
+            self::assertIsArray($pushed);
+            foreach ($pushed as $entry) {
+                self::assertIsArray($entry);
+                $job = $entry['job'] ?? null;
+
+                if ($job instanceof AgentJob) {
+                    $jobs[] = $job;
+                }
+            }
+        }
+
+        return $jobs;
     }
 
     /** @return class-string<AgentHandler> */
     private function agentHandlerClass(string $actorType): string
     {
-        return $this->application()->make(RuntimeDefinitions::class)->plugins->agents[$actorType]->handler;
+        return $this->application()->make(GraphView::class)->agents[$actorType]->handler;
     }
 }

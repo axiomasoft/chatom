@@ -8,17 +8,32 @@
         "axiomasoft/chatom": "^1.0",
         "acme/chatom-threads": "^1.0"
     },
-    "autoload": { "psr-4": { "Acme\\Board\\": "src/" } },
+    "autoload": {
+        "psr-4": {
+            "Acme\\Board\\": "src/"
+        }
+    },
     "extra": {
-        "laravel": { "providers": ["Acme\\Board\\BoardServiceProvider"] },
+        "laravel": {
+            "providers": [
+                "Acme\\Board\\BoardServiceProvider"
+            ]
+        },
         "chatom": {
-            "owners": {
-                "acme-board": {
-                    "namespaces": ["Acme\\Board\\"],
-                    "paths": ["tests/Fixtures/Packages/acme-board/src"],
-                    "plugin-ids": ["acme.board"],
-                    "schema-components": ["acme_board", "acme_board_threads"]
-                }
+            "owns": {
+                "namespaces": [
+                    "Acme\\Board\\"
+                ],
+                "paths": [
+                    "tests/Fixtures/Packages/acme-board/src"
+                ],
+                "plugin-ids": [
+                    "acme.board"
+                ],
+                "schema-components": [
+                    "acme_board",
+                    "acme_board_threads"
+                ]
             }
         }
     }

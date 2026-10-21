@@ -260,7 +260,7 @@ it('describes the baseline it diffs against', function (): void {
     $baselineFiles = [
         ...array_map(
             static fn (string $path): string => basename(dirname($path, 3)).'.json',
-            [...glob(dirname(__DIR__, 2).'/packages/*/resources/contracts/php-api.json') ?: [], ...glob(dirname(__DIR__, 2).'/packages/core/modules/*/resources/contracts/php-api.json') ?: []],
+            (glob(dirname(__DIR__, 2).'/packages/*/resources/contracts/php-api.json') ?: []),
         ),
         ...array_map(static fn (string $package): string => $package.'.json', API_TRANSITION_RETIRED_PACKAGES),
     ];
@@ -283,14 +283,14 @@ it('describes the baseline it diffs against', function (): void {
 
 it('matches the php-api.json diff from the baseline to the code in both directions', function (): void {
     $baseline = apiTransitionLoad(glob(API_TRANSITION_DIR.'/baseline-1f3dd861/*.json') ?: []);
-    $head = apiTransitionLoad([...glob(dirname(__DIR__, 2).'/packages/*/resources/contracts/php-api.json') ?: [], ...glob(dirname(__DIR__, 2).'/packages/core/modules/*/resources/contracts/php-api.json') ?: []]);
+    $head = apiTransitionLoad((glob(dirname(__DIR__, 2).'/packages/*/resources/contracts/php-api.json') ?: []));
 
     expect(apiTransitionViolations(apiTransitionMap(), $baseline, $head))->toBe([]);
 });
 
 it('negative control: an unmapped member, a lost row and a wrong marker each fail', function (): void {
     $baseline = apiTransitionLoad(glob(API_TRANSITION_DIR.'/baseline-1f3dd861/*.json') ?: []);
-    $head = apiTransitionLoad([...glob(dirname(__DIR__, 2).'/packages/*/resources/contracts/php-api.json') ?: [], ...glob(dirname(__DIR__, 2).'/packages/core/modules/*/resources/contracts/php-api.json') ?: []]);
+    $head = apiTransitionLoad((glob(dirname(__DIR__, 2).'/packages/*/resources/contracts/php-api.json') ?: []));
     $head['types']['Chatom\Actors\Data\ActorRef']['methods']['sneaky'] = 'sneaky(): void';
     unset($head['types']['Chatom\Storage\Data\FileReference']);
     $head['types']['Chatom\Messages\Data\SearchQuery']['layer'] = 'api';

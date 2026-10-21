@@ -93,6 +93,19 @@ function parseWorkflow(string $file): array
     return Yaml::parseFile($file);
 }
 
+it('configures an isolated package suite for every Composer package', function (): void {
+    $root = dirname(__DIR__, 2);
+    $job = parseWorkflow($root.'/.github/workflows/ci.yml')['jobs']['packages'];
+    $packages = array_map(static fn (string $manifest): string => basename(dirname($manifest)), glob($root.'/packages/*/composer.json') ?: []);
+    $matrix = $job['strategy']['matrix']['package'];
+    sort($matrix);
+    sort($packages);
+
+    expect($matrix)->toBe($packages)
+        ->and(array_filter($job['steps'], static fn (array $step): bool => ($step['run'] ?? '') === 'bash scripts/test-packages.sh'
+            && ($step['env']['CHATOM_TEST_PACKAGES'] ?? '') === '${{ matrix.package }}'))->toHaveCount(1);
+});
+
 it('keeps every real workflow within the security rules', function (string $file): void {
     expect(workflowViolations(parseWorkflow($file)))->toBe([]);
 })->with(fn (): array => array_map(

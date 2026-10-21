@@ -10,6 +10,7 @@ use Chatom\Agents\Contracts\Agent;
 use Chatom\Agents\Contracts\AgentHandler;
 use Chatom\Agents\Contracts\AgentTrigger;
 use Chatom\Agents\Internal\Services\MessageAgentReply;
+use Chatom\Agents\Testing\AgentJob;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Concerns\CapturesTenantContext;
@@ -22,7 +23,7 @@ use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 
-final class RunAgentHandler implements ShouldBeUnique, ShouldQueue
+final class RunAgentHandler implements AgentJob, ShouldBeUnique, ShouldQueue
 {
     use CapturesTenantContext;
     use Dispatchable;

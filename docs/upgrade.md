@@ -37,8 +37,12 @@ This section is generated from the API transition map. It lists every supported 
 
 | Type |
 | --- |
+| `Chatom\Agents\Testing\AgentJob` |
+| `Chatom\Agents\Testing\AgentJobs` |
 | `Chatom\Agents\Triggers\TextMentionTrigger` |
 | `Chatom\Attributes\SpiKind` |
+| `Chatom\Documents\Testing\DocumentTesting` |
+| `Chatom\Documents\Testing\NodeRegistryView` |
 | `Chatom\Events\Contracts\EventEnvelopeFactory` |
 | `Chatom\Http\Enums\EndpointGroup` |
 | `Chatom\Messages\Contracts\RejectionReason` |
@@ -47,15 +51,20 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Messages\Enums\RejectionCode` |
 | `Chatom\Messages\MessageVisibility` |
 | `Chatom\Operations\Pipeline\CoreStages` |
+| `Chatom\Plugins\Contracts\GraphView` |
 | `Chatom\Plugins\Enums\DriverKind` |
+| `Chatom\Plugins\Testing\PluginTesting` |
 | `Chatom\Realtime\Contracts\ChannelNamer` |
 | `Chatom\Repair\Contracts\EnumeratesProjectionTargets` |
 | `Chatom\Repair\Data\ScanPage` |
+| `Chatom\Schema\Testing\SchemaTesting` |
 | `Chatom\Spaces\Concerns\CapturesTenantContext` |
 | `Chatom\Spaces\Contracts\SpaceSelector` |
 | `Chatom\Spaces\Contracts\TenantContext` |
 | `Chatom\Spaces\Data\TenantKey` |
 | `Chatom\Spaces\Exceptions\TenantContextMismatchException` |
+| `Chatom\Spaces\Testing\SpaceRegistryView` |
+| `Chatom\Spaces\Testing\SpaceTesting` |
 | `Chatom\Storage\Contracts\MediaProbe` |
 | `Chatom\Storage\Contracts\MessageFileSource` |
 | `Chatom\Storage\Data\FileReference` |
@@ -130,6 +139,11 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Configuration\Data\RouteSettings` | `methods.__construct` | changed |
 | `Chatom\Configuration\Data\RouteSettings` | `properties.enabled` | added |
 | `Chatom\Configuration\Data\RouteSettings` | `properties.endpoints` | added |
+| `Chatom\Configuration\Testing\ChatomConfig` | `methods.actorProviders` | added |
+| `Chatom\Configuration\Testing\ChatomConfig` | `methods.compileFixture` | added |
+| `Chatom\Configuration\Testing\ChatomConfig` | `methods.decodeFixture` | added |
+| `Chatom\Configuration\Testing\ChatomConfig` | `methods.encodeFixture` | added |
+| `Chatom\Configuration\Testing\ChatomConfig` | `methods.resetFixtures` | added |
 | `Chatom\Errors\Enums\ErrorCode` | `cases.RepairScanUnsupported` | added |
 | `Chatom\Http\Concerns\ResolvesChatomHttp` | `methods.mayView` | added |
 | `Chatom\Http\Concerns\ResolvesChatomHttp` | `methods.viewableChannelIds` | added |
@@ -148,6 +162,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Schema\Exceptions\SchemaStateException` | `methods.componentUnavailable` | added |
 | `Chatom\Telemetry\Enums\ProjectionCode` | `cases.ThreadRoot` | added |
 | `Chatom\Testkit\Contracts\HandlerContractTestCase` | `methods.unauthorizedCallerCanViewChannel` | added |
+| `Chatom\Testkit\Contracts\PluginContractTestCase` | `methods.graph` | changed |
 | `Chatom\Testkit\PackageTestCase` | `methods.tearDownInteractsWithMigrations` | added |
 | `Chatom\Testkit\Scenarios\AgentScenario` | `methods.a_text_mention_triggers_only_by_explicit_opt_in_and_only_as_a_whole_token` | added |
 | `Chatom\Testkit\Scenarios\AgentScenario` | `methods.an_unmentioned_bot_stays_silent_and_a_mention_is_an_actor_ref_not_an_id_or_text` | added |

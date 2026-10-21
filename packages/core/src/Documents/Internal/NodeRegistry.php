@@ -10,6 +10,7 @@ use Chatom\Documents\Contracts\NodeUpgrader;
 use Chatom\Documents\Exceptions\NodePayloadException;
 use Chatom\Documents\Exceptions\UnknownExtensionException;
 use Chatom\Documents\NodeDefinition;
+use Chatom\Documents\Testing\NodeRegistryView;
 use Chatom\Plugins\Internal\CompiledPluginGraph;
 use Throwable;
 
@@ -19,7 +20,7 @@ use Throwable;
  *
  * @internal
  */
-final readonly class NodeRegistry
+final readonly class NodeRegistry implements NodeRegistryView
 {
     /**
      * @param  array<string, NodeDefinition>  $nodes

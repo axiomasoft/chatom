@@ -10,63 +10,54 @@
 
 declare(strict_types=1);
 
-use Chatom\Attachments\Internal\Schema\AttachmentsSchemaComponent;
-use Chatom\Poll\Internal\Schema\PollSchemaComponent;
-use Chatom\Schema\Contracts\SchemaComponent;
-use Chatom\Schema\Data\SchemaSpace;
-use Chatom\Schema\Enums\IdStrategy;
-use Chatom\Schema\Internal\Components\AuditSchemaComponent;
-use Chatom\Schema\Internal\Components\CoreSchemaComponent;
-use Chatom\Schema\Internal\Components\RegistrySchemaComponent;
-use Chatom\Schema\Internal\Data\PlannedStep;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Schema\Internal\Services\SchemaMigrationFiles;
-use Chatom\Schema\Internal\Services\SchemaNames;
 use Chatom\Tests\Arch\Support\OwnersCatalogue;
-use Chatom\Webhooks\Internal\Schema\WebhooksSchemaComponent;
+use Illuminate\Contracts\Console\Kernel;
 
 require __DIR__.'/../vendor/autoload.php';
 
 $root = dirname(__DIR__);
 $check = in_array('--check', $argv, true);
 
-/** Package => components it registers (append when a package adds a component). */
-$packages = [
-    'core' => [CoreSchemaComponent::class, AuditSchemaComponent::class, RegistrySchemaComponent::class],
-    'attachments' => [AttachmentsSchemaComponent::class],
-    'webhooks' => [WebhooksSchemaComponent::class],
-    'poll' => [PollSchemaComponent::class],
-];
+$catalogue = OwnersCatalogue::fromRoot($root);
+$app = (require __DIR__.'/all-modules-application.php')($catalogue->providers());
+$app->make(Kernel::class)->bootstrap();
+$compiled = $app->make(RuntimeDefinitions::class)->compiledSchema;
+$databases = $catalogue->directories('database');
+$packages = array_fill_keys(array_keys($databases), []);
+$componentOwners = [];
 
-// Only the space id and the default flag matter for the file content and for appliesTo() of these components.
-$default = new SchemaSpace('default', true, 'default', '', IdStrategy::Uuid7, 'chatom');
+foreach ($catalogue->declarations() as $owner => $categories) {
+    foreach ($categories['schema-components'] as $component) {
+        if (isset($componentOwners[$component])) {
+            throw new RuntimeException("Schema component [{$component}] has multiple owners.");
+        }
+
+        $componentOwners[$component] = $owner;
+    }
+}
+
+$registered = array_keys($compiled->components);
+$catalogued = array_keys($componentOwners);
+sort($registered);
+sort($catalogued);
+
+if ($registered !== $catalogued) {
+    throw new RuntimeException('Compiled schema components differ from the ownership catalogue.');
+}
+
+foreach ($compiled->plan('default') as $step) {
+    $package = $componentOwners[$step->component];
+    $dir = ($databases[$package] ?? throw new RuntimeException("Owner [{$package}] declares no database path.")).'/migrations';
+    $packages[$package]["{$dir}/{$step->migration}.php"] = SchemaMigrationFiles::render($step);
+}
+
 $failed = false;
 $total = 0;
 
-$databases = OwnersCatalogue::fromRoot($root)->directories('database');
-
-foreach ($packages as $package => $classes) {
-    // The database path the ownership catalogue declares for the unit (it moves with the module).
-    $dir = ($databases[$package] ?? throw new RuntimeException("Unit [{$package}] declares no database path.")).'/migrations';
-    $expected = [];
-
-    foreach ($classes as $class) {
-        if (! class_exists($class)) {
-            continue; // component has no schema steps yet
-        }
-
-        /** @var SchemaComponent $component */
-        $component = new $class;
-
-        if (! $component->appliesTo($default)) {
-            continue;
-        }
-
-        foreach ($component->steps() as $stepId => $stepClass) {
-            $step = new PlannedStep('default', $component->id(), $stepId, $stepClass, SchemaNames::migration('default', $component->id(), $stepId));
-            $expected["{$dir}/{$step->migration}.php"] = SchemaMigrationFiles::render($step);
-        }
-    }
-
+foreach ($packages as $package => $expected) {
+    $dir = $databases[$package].'/migrations';
     $present = glob("{$dir}/*_chatom_default_*.php") ?: [];
     $stale = array_diff($present, array_keys($expected));
     $changed = 0;

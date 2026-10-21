@@ -7,17 +7,31 @@
         "php": "^8.4",
         "axiomasoft/chatom": "^1.0"
     },
-    "autoload": { "psr-4": { "Acme\\Threads\\": "src/" } },
+    "autoload": {
+        "psr-4": {
+            "Acme\\Threads\\": "src/"
+        }
+    },
     "extra": {
-        "laravel": { "providers": ["Acme\\Threads\\ThreadsServiceProvider"] },
+        "laravel": {
+            "providers": [
+                "Acme\\Threads\\ThreadsServiceProvider"
+            ]
+        },
         "chatom": {
-            "owners": {
-                "acme-threads": {
-                    "namespaces": ["Acme\\Threads\\"],
-                    "paths": ["tests/Fixtures/Packages/acme-threads/src"],
-                    "plugin-ids": ["acme.threads"],
-                    "schema-components": ["acme_threads"]
-                }
+            "owns": {
+                "namespaces": [
+                    "Acme\\Threads\\"
+                ],
+                "paths": [
+                    "tests/Fixtures/Packages/acme-threads/src"
+                ],
+                "plugin-ids": [
+                    "acme.threads"
+                ],
+                "schema-components": [
+                    "acme_threads"
+                ]
             }
         }
     }

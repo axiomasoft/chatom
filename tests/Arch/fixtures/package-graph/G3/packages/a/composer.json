@@ -5,15 +5,13 @@
     },
     "extra": {
         "chatom": {
-            "owners": {
-                "a": {
-                    "namespaces": [
-                        "Chatom\\GraphA\\"
-                    ],
-                    "paths": [
-                        "packages/a/src"
-                    ]
-                }
+            "owns": {
+                "namespaces": [
+                    "Chatom\\GraphA\\"
+                ],
+                "paths": [
+                    "packages/a/src"
+                ]
             }
         }
     }

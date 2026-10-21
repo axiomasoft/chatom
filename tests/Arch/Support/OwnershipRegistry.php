@@ -242,7 +242,7 @@ final class OwnershipRegistry
             }
         }
 
-        foreach (array_merge(glob($this->root.'/packages/*/package.json') ?: [], glob($this->root.'/packages/core/modules/*/package.json') ?: [], glob($this->root.'/apps/*/package.json') ?: []) as $manifest) {
+        foreach (array_merge(glob($this->root.'/packages/*/package.json') ?: [], glob($this->root.'/apps/*/package.json') ?: []) as $manifest) {
             $name = self::json($manifest)['name'] ?? null;
 
             if (! is_string($name) || $name === '') {

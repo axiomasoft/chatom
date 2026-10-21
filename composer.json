@@ -50,12 +50,15 @@
             "Acme\\EchoBot\\": "examples/echo-bot/src/",
             "Acme\\EchoBot\\Tests\\": "examples/echo-bot/tests/",
             "Acme\\Threads\\": "tests/Fixtures/Packages/acme-threads/src/",
-            "Acme\\Board\\": "tests/Fixtures/Packages/acme-board/src/"
+            "Acme\\Board\\": "tests/Fixtures/Packages/acme-board/src/",
+            "Chatom\\Core\\Tests\\": "packages/core/tests/"
         },
         "classmap": [
             "packages/attachments/tests/Fixtures/",
             "packages/webhooks/tests/Fixtures/",
-            "packages/forum/tests/Fixtures/"
+            "packages/forum/tests/Fixtures/",
+            "packages/core/tests/Fixtures/",
+            "tests/Integration/Composition/Packages/"
         ]
     },
     "repositories": [

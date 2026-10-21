@@ -100,7 +100,4 @@ foreach ($suggested as $name) {
         : $config->ignoreErrorsOnPackageAndPath($name, __DIR__.'/modules', [$type]);
 }
 
-// Test-local model classes declared at the bottom of a Pest file: not autoloadable, so the analyser cannot load them.
-$config->ignoreUnknownClasses(['AuditRecoveryChannel', 'AuditRecoveryMember']);
-
 return $config;

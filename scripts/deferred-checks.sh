@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Run core dependency analysis, honoring its deferral while Forum is bundled.
+# Run core dependency analysis and preserve its failure status.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 check_id=p35-core-composer-deps
-state="$(php -d display_errors=stderr -r '
+php -d display_errors=stderr -r '
     $entries = json_decode(file_get_contents($argv[1]), flags: JSON_THROW_ON_ERROR);
     if (!is_array($entries) || !array_is_list($entries)) {
         throw new RuntimeException("Deferred checks ledger must be a list.");
@@ -31,13 +31,7 @@ state="$(php -d display_errors=stderr -r '
             }
         }
     }
-    echo $matches[0]->status ?? "";
-' "$ROOT/tests/Arch/deferred-checks.json" "$check_id" "$ROOT/packages/core/composer.json")"
-
-if [ "$state" = deferred ] && [ ! -f "$ROOT/packages/forum/composer.json" ]; then
-    printf '[deferred] %s: deferred until Forum is extracted (tests/Arch/deferred-checks.json)\n' "$check_id"
-    exit 0
-fi
+' "$ROOT/tests/Arch/deferred-checks.json" "$check_id" "$ROOT/packages/core/composer.json"
 
 printf '[deferred] %s: running composer deps in packages/core\n' "$check_id"
 cd "$ROOT/packages/core"

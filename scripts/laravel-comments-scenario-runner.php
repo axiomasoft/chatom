@@ -36,6 +36,7 @@ use Chatom\Realtime\Data\StartTyping;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Spaces\Internal\Services\ScopeRehydrator;
+use Composer\InstalledVersions;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -71,7 +72,7 @@ $assert(isset($loaded['Chatom\\ChatomServiceProvider']), 'engine provider missin
 // Core-only: the webhooks package is not installed, so its plugin is not in the graph, nothing is bound and no
 // config root exists.
 $deliveryInactive = ! in_array('chatom.webhooks', $app->make(PluginContributions::class)->graph()->order, true)
-    && ! $app->bound('Chatom\\Webhooks\\Contracts\\WebhookEndpoints')
+    && ! InstalledVersions::isInstalled('axiomasoft/chatom-webhooks')
     && config('chatom-webhooks') === null;
 $assert($deliveryInactive, 'delivery must stay inactive in core-only');
 $assert(config('chatom.drivers.broadcast') === 'null', 'broadcast driver must stay null');

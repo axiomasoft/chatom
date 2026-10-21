@@ -149,7 +149,7 @@ jobs:
       - run: composer install --prefer-dist --no-interaction --no-progress
       - name: Install the BC checker needed by original root suites
         run: composer --working-dir=tools/bc-check install --prefer-dist --no-interaction --no-progress
-      - name: Collect original root and owning suites
+      - name: Collect root composition and owning package suites
         env:
           PACKAGE: ${{ matrix.package }}
           MODE: ${{ needs.planner.outputs.mode }}

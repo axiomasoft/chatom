@@ -17,10 +17,9 @@ export const packages = {
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-/** Directory of a JS owner: core and testkit are packages, every other owner is a module of core. */
+/** Directory of a JS owner in the package workspace. */
 export function ownerDirectory(repo, name) {
-  const module = join(repo, "packages/core/modules", name);
-  return name === "core" || name === "testkit" || !existsSync(join(module, "js")) ? join(repo, "packages", name) : module;
+  return join(repo, "packages", name);
 }
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 
@@ -50,9 +49,7 @@ export function historyComments(source, filename = "source.ts") {
 
 export function checkCommentHygiene(repo = root) {
   const violations = [];
-  const modules = join(repo, "packages/core/modules");
-  const owners = [...readdirSync(join(repo, "packages")).map((owner) => join(repo, "packages", owner)),
-    ...(existsSync(modules) ? readdirSync(modules).map((module) => join(modules, module)) : [])];
+  const owners = readdirSync(join(repo, "packages")).map((owner) => join(repo, "packages", owner));
   for (const owner of owners) {
     const directory = join(owner, "js");
     if (!existsSync(directory)) continue;

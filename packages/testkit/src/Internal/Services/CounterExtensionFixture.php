@@ -6,8 +6,8 @@ namespace Chatom\Testkit\Internal\Services;
 
 use Chatom\Documents\Enums\NodeStorage;
 use Chatom\Documents\Enums\ReferencePolicy;
-use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\NodeDefinition;
+use Chatom\Documents\Testing\DocumentTesting;
 use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Space;
@@ -56,7 +56,7 @@ final class CounterExtensionFixture
      */
     public static function register(): void
     {
-        app()->instance(NodeRegistry::class, resolve(NodeRegistry::class)->with(self::definition()));
+        DocumentTesting::register(self::definition());
     }
 
     public static function migrate(?Space $space = null, ?string $tableName = null): void

@@ -192,6 +192,30 @@
                 "__construct": "__construct(string $actorType, string $handler, string $trigger, int $maxDepth = 3, array $allowedAgentOrigins = [])"
             }
         },
+        "Chatom\\Agents\\Testing\\AgentJob": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "properties": {
+                "trigger": "\\Chatom\\Agents\\Contracts\\AgentTrigger"
+            },
+            "methods": {
+                "uniqueId": "uniqueId(): string"
+            }
+        },
+        "Chatom\\Agents\\Testing\\AgentJobs": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "methods": {
+                "make": "static make(\\Chatom\\Agents\\Contracts\\AgentTrigger $trigger): \\Chatom\\Agents\\Testing\\AgentJob"
+            }
+        },
         "Chatom\\Agents\\Triggers\\ChannelTypeTrigger": {
             "kind": "class",
             "layer": "spi",
@@ -1271,7 +1295,12 @@
                 "final"
             ],
             "methods": {
+                "actorProviders": "static actorProviders(): array",
+                "compileFixture": "static compileFixture(callable $factory, array $values): object",
+                "decodeFixture": "static decodeFixture(array $value): array",
+                "encodeFixture": "static encodeFixture(array $value): array",
                 "override": "static override(array $values): void",
+                "resetFixtures": "static resetFixtures(\\Illuminate\\Contracts\\Container\\Container $container): void",
                 "set": "static set(string $key, mixed $value): void"
             }
         },
@@ -1753,6 +1782,39 @@
             },
             "methods": {
                 "__construct": "__construct(string $channelId, string $messageId, string $instanceId, string $type, int $version, array $data, string $actorId, ?string $idempotencyKey, ?array $viewerState)"
+            }
+        },
+        "Chatom\\Documents\\Testing\\DocumentTesting": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "methods": {
+                "nodes": "static nodes(array $definitions): \\Chatom\\Documents\\Testing\\NodeRegistryView",
+                "register": "static register(\\Chatom\\Documents\\NodeDefinition $definition): void",
+                "standing": "static standing(array $attrs, array $definitions): array",
+                "upgrade": "static upgrade(\\Chatom\\Documents\\NodeDefinition $definition, int $from, array $data): array",
+                "validate": "static validate(\\Chatom\\Documents\\Data\\MessageDocument $document, array $definitions): void",
+                "validateEdit": "static validateEdit(\\Chatom\\Documents\\Data\\MessageDocument $document, \\Chatom\\Documents\\Data\\MessageDocument $stored, array $definitions): \\Chatom\\Documents\\Data\\MessageDocument"
+            }
+        },
+        "Chatom\\Documents\\Testing\\NodeRegistryView": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "methods": {
+                "all": "all(): array",
+                "decode": "decode(\\Chatom\\Documents\\NodeDefinition $definition, array $data): ?\\Chatom\\Documents\\Contracts\\MessageNodePayload",
+                "get": "get(string $slug): \\Chatom\\Documents\\NodeDefinition",
+                "has": "has(string $slug): bool",
+                "hasPayload": "hasPayload(\\Chatom\\Documents\\NodeDefinition $definition): bool",
+                "isEmpty": "isEmpty(): bool",
+                "upgrade": "upgrade(\\Chatom\\Documents\\NodeDefinition $definition, int $from, array $data): array",
+                "with": "with(\\Chatom\\Documents\\NodeDefinition ...$definitions): \\self"
             }
         },
         "Chatom\\Errors\\Enums\\ErrorCategory": {
@@ -3989,6 +4051,21 @@
                 "make": "make(\\Illuminate\\Contracts\\Container\\Container $container, \\Chatom\\Plugins\\Enums\\DriverKind $kind, string $name): object"
             }
         },
+        "Chatom\\Plugins\\Contracts\\GraphView": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "properties": {
+                "agents": "array",
+                "order": "array",
+                "resourceRoots": "array",
+                "sections": "array"
+            },
+            "methods": {
+                "resourceRoot": "resourceRoot(string $owner): ?string"
+            }
+        },
         "Chatom\\Plugins\\Contracts\\Plugin": {
             "kind": "interface",
             "layer": "spi",
@@ -4122,6 +4199,20 @@
             "methods": {
                 "add": "static add(\\Illuminate\\Contracts\\Foundation\\Application $app, string ...$plugins): void",
                 "registered": "static registered(\\Illuminate\\Contracts\\Foundation\\Application $app): array"
+            }
+        },
+        "Chatom\\Plugins\\Testing\\PluginTesting": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "methods": {
+                "cachePath": "static cachePath(): string",
+                "cached": "static cached(): \\Chatom\\Plugins\\Contracts\\GraphView",
+                "compile": "static compile(array $plugins): \\Chatom\\Plugins\\Contracts\\GraphView"
             }
         },
         "Chatom\\Reactions\\Contracts\\Reactions": {
@@ -5010,6 +5101,22 @@
                 "wrapTable": "wrapTable(string $logical): string"
             }
         },
+        "Chatom\\Schema\\Testing\\SchemaTesting": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "methods": {
+                "exercise": "static exercise(string $sourceId, callable $assertMigrated, callable $assertFindings, callable $assertRollback): void",
+                "migrate": "static migrate(\\Chatom\\Schema\\Data\\SchemaSpace $target, array $configuration, array $excluded): void",
+                "rollback": "static rollback(\\Chatom\\Schema\\Data\\SchemaSpace $target, array $configuration, array $excluded): void",
+                "syncMigrationFiles": "static syncMigrationFiles(string $directory): void",
+                "table": "static table(\\Chatom\\Schema\\Data\\SchemaSpace $target, array $configuration, array $excluded, string $entity): void"
+            }
+        },
         "Chatom\\Spaces\\ChatSpaceProvider": {
             "kind": "class",
             "layer": "spi",
@@ -5363,6 +5470,30 @@
                 "tablePrefixValue": "tablePrefixValue(): ?string",
                 "tables": "tables(array $map): \\self",
                 "withoutMembers": "withoutMembers(): \\self"
+            }
+        },
+        "Chatom\\Spaces\\Testing\\SpaceRegistryView": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "methods": {
+                "all": "all(): array",
+                "default": "default(): \\Chatom\\Spaces\\Space",
+                "get": "get(string $name): \\Chatom\\Spaces\\Space",
+                "has": "has(string $name): bool"
+            }
+        },
+        "Chatom\\Spaces\\Testing\\SpaceTesting": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "methods": {
+                "register": "static register(\\Chatom\\Spaces\\Testing\\SpaceRegistryView $registry, \\Chatom\\Spaces\\Space $space): \\Chatom\\Spaces\\Testing\\SpaceRegistryView"
             }
         },
         "Chatom\\Storage\\Contracts\\AddressableStorageDriver": {

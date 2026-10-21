@@ -479,7 +479,12 @@ final class
 
 Methods:
 
+- `static actorProviders(): array`
+- `static compileFixture(callable $factory, array $values): object`
+- `static decodeFixture(array $value): array`
+- `static encodeFixture(array $value): array`
 - `static override(array $values): void`
+- `static resetFixtures(\Illuminate\Contracts\Container\Container $container): void`
 - `static set(string $key, mixed $value): void`
 
 ### `Chatom\Documents\Contracts\Documents` <Badge text="since 1.0" />
@@ -3168,6 +3173,26 @@ Methods:
 
 - `__construct(string $actorType, string $handler, string $trigger, int $maxDepth = 3, array $allowedAgentOrigins = [])`
 
+### `Chatom\Agents\Testing\AgentJob` <Badge text="since 1.0" />
+
+interface
+
+Properties:
+
+- `\Chatom\Agents\Contracts\AgentTrigger $trigger`
+
+Methods:
+
+- `uniqueId(): string`
+
+### `Chatom\Agents\Testing\AgentJobs` <Badge text="since 1.0" />
+
+final class
+
+Methods:
+
+- `static make(\Chatom\Agents\Contracts\AgentTrigger $trigger): \Chatom\Agents\Testing\AgentJob`
+
 ### `Chatom\Agents\Triggers\ChannelTypeTrigger` <Badge text="since 1.0" />
 
 final readonly class
@@ -3718,6 +3743,34 @@ Properties:
 Methods:
 
 - `__construct(string $channelId, string $messageId, string $instanceId, string $type, int $version, array $data, string $actorId, ?string $idempotencyKey, ?array $viewerState)`
+
+### `Chatom\Documents\Testing\DocumentTesting` <Badge text="since 1.0" />
+
+final class
+
+Methods:
+
+- `static nodes(array $definitions): \Chatom\Documents\Testing\NodeRegistryView`
+- `static register(\Chatom\Documents\NodeDefinition $definition): void`
+- `static standing(array $attrs, array $definitions): array`
+- `static upgrade(\Chatom\Documents\NodeDefinition $definition, int $from, array $data): array`
+- `static validate(\Chatom\Documents\Data\MessageDocument $document, array $definitions): void`
+- `static validateEdit(\Chatom\Documents\Data\MessageDocument $document, \Chatom\Documents\Data\MessageDocument $stored, array $definitions): \Chatom\Documents\Data\MessageDocument`
+
+### `Chatom\Documents\Testing\NodeRegistryView` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `all(): array`
+- `decode(\Chatom\Documents\NodeDefinition $definition, array $data): ?\Chatom\Documents\Contracts\MessageNodePayload`
+- `get(string $slug): \Chatom\Documents\NodeDefinition`
+- `has(string $slug): bool`
+- `hasPayload(\Chatom\Documents\NodeDefinition $definition): bool`
+- `isEmpty(): bool`
+- `upgrade(\Chatom\Documents\NodeDefinition $definition, int $from, array $data): array`
+- `with(\Chatom\Documents\NodeDefinition ...$definitions): \self`
 
 ### `Chatom\Events\Contracts\EventEnvelopeFactory` <Badge text="since 1.0" />
 
@@ -4314,6 +4367,21 @@ Methods:
 - `dispatch(\Chatom\Outbox\Enums\OutboxEvent $event, array $payload, ?string $space = null): void`
 - `stage(\Chatom\Spaces\Space $space, string $event, string $eventId, array $payload, ?string $topic = null): \Chatom\Outbox\Data\OutboxStageResult`
 
+### `Chatom\Plugins\Contracts\GraphView` <Badge text="since 1.0" />
+
+interface
+
+Properties:
+
+- `array $agents`
+- `array $order`
+- `array $resourceRoots`
+- `array $sections`
+
+Methods:
+
+- `resourceRoot(string $owner): ?string`
+
 ### `Chatom\Plugins\PluginManifest` <Badge text="since 1.0" />
 
 final readonly class
@@ -4379,6 +4447,16 @@ Methods:
 
 - `static add(\Illuminate\Contracts\Foundation\Application $app, string ...$plugins): void`
 - `static registered(\Illuminate\Contracts\Foundation\Application $app): array`
+
+### `Chatom\Plugins\Testing\PluginTesting` <Badge text="since 1.0" />
+
+final class
+
+Methods:
+
+- `static cachePath(): string`
+- `static cached(): \Chatom\Plugins\Contracts\GraphView`
+- `static compile(array $plugins): \Chatom\Plugins\Contracts\GraphView`
 
 ### `Chatom\Reactions\Pipeline\ReactionMutation` <Badge text="since 1.0" />
 
@@ -4551,6 +4629,18 @@ Methods:
 - `unique(\Illuminate\Database\Schema\Blueprint $table, array $columns, string $suffix): void`
 - `wrapTable(string $logical): string`
 
+### `Chatom\Schema\Testing\SchemaTesting` <Badge text="since 1.0" />
+
+final class
+
+Methods:
+
+- `static exercise(string $sourceId, callable $assertMigrated, callable $assertFindings, callable $assertRollback): void`
+- `static migrate(\Chatom\Schema\Data\SchemaSpace $target, array $configuration, array $excluded): void`
+- `static rollback(\Chatom\Schema\Data\SchemaSpace $target, array $configuration, array $excluded): void`
+- `static syncMigrationFiles(string $directory): void`
+- `static table(\Chatom\Schema\Data\SchemaSpace $target, array $configuration, array $excluded, string $entity): void`
+
 ### `Chatom\Spaces\Contracts\SpaceDefinitions` <Badge text="since 1.0" />
 
 interface
@@ -4625,6 +4715,25 @@ Methods:
 - `tablePrefixValue(): ?string`
 - `tables(array $map): \self`
 - `withoutMembers(): \self`
+
+### `Chatom\Spaces\Testing\SpaceRegistryView` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `all(): array`
+- `default(): \Chatom\Spaces\Space`
+- `get(string $name): \Chatom\Spaces\Space`
+- `has(string $name): bool`
+
+### `Chatom\Spaces\Testing\SpaceTesting` <Badge text="since 1.0" />
+
+final class
+
+Methods:
+
+- `static register(\Chatom\Spaces\Testing\SpaceRegistryView $registry, \Chatom\Spaces\Space $space): \Chatom\Spaces\Testing\SpaceRegistryView`
 
 ### `Chatom\Storage\Data\MediaProbeResult` <Badge text="since 1.0" />
 
@@ -5164,7 +5273,7 @@ Implements `Countable`, `Orchestra\Testbench\Contracts\TestCase`, `PHPUnit\Frame
 Methods:
 
 - `protected assertMigratedSchema(\Chatom\Schema\Data\SchemaSpace $space): void`
-- `protected graph(): \Chatom\Plugins\Internal\CompiledPluginGraph`
+- `protected graph(): \Chatom\Plugins\Contracts\GraphView`
 - `protected abstract plugin(): string`
 - `protected schemaSpaceId(): string`
 - `test_config_cache_round_trip(): void`

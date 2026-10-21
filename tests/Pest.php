@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use Chatom\Core\Tests\EndpointsTestCase;
 use Chatom\Support\Internal\CanonicalJson;
+use Chatom\Tests\Support\Composition\VoiceMessageTestCase;
 use Chatom\Tests\TestCase;
 use ChatomTooling\Quality\ZoneMap;
 use Pest\Expectation;
@@ -15,7 +17,23 @@ require_once dirname(__DIR__).'/packages/voice-message/tests/Pest.php';
 require_once dirname(__DIR__).'/packages/webhooks/tests/Pest.php';
 require_once dirname(__DIR__).'/packages/forum/tests/Pest.php';
 
-uses(TestCase::class)->in('Integration', 'Regression', 'Performance', 'Golden');
+$integration = [];
+foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__.'/Integration', FilesystemIterator::SKIP_DOTS)) as $file) {
+    if ($file->isFile() && str_ends_with($file->getPathname(), 'Test.php') && ! str_contains($file->getPathname(), '/Composition/Packages/')) {
+        $integration[] = $file->getPathname();
+    }
+}
+uses(TestCase::class)->in(...$integration);
+uses(TestCase::class)->in('Regression', 'Performance', 'Golden');
+
+$composition = __DIR__.'/Integration/Composition/Packages';
+uses(Chatom\Core\Tests\TestCase::class)->in($composition.'/core/Feature', $composition.'/core/Unit');
+uses(EndpointsTestCase::class)->in($composition.'/core/Search');
+uses(Chatom\Attachments\Tests\TestCase::class)->in($composition.'/attachments');
+uses(Chatom\Poll\Tests\TestCase::class)->in($composition.'/poll/Feature');
+uses(VoiceMessageTestCase::class)->in($composition.'/voice-message/Feature');
+uses(Chatom\Webhooks\Tests\TestCase::class)->in($composition.'/webhooks');
+uses(Chatom\Forum\Tests\TestCase::class)->in($composition.'/forum/Feature');
 uses(TestCase::class)->in('Feature');
 
 // Decoded JSON compared strictly (types and values) but regardless of object key order, which MySQL normalises.

@@ -37,6 +37,7 @@
         "symfony/http-kernel": "^7.0|^8.1"
     },
     "require-dev": {
+        "ext-pdo": "*",
         "axiomasoft/chatom-attachments": "^1.0",
         "axiomasoft/chatom-testkit": "^1.0",
         "orchestra/testbench": "^11.3",

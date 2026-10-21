@@ -23,29 +23,28 @@ function catalogueManifest(string $root, string $slug, array $chatom): void
     ], JSON_THROW_ON_ERROR));
 }
 
-test('catalogue reads per-package owns and transitional core module owners', function (): void {
+test('catalogue reads every package from its own manifest', function (): void {
     catalogueManifest($this->catalogueRoot, 'core', [
         'owns' => ['namespaces' => ['Chatom\\'], 'paths' => ['packages/core/src']],
-        'owners' => ['acme' => ['namespaces' => ['Chatom\\Acme\\'], 'paths' => ['packages/core/modules/acme/src']]],
     ]);
-    (new Filesystem)->ensureDirectoryExists($this->catalogueRoot.'/packages/core/modules/acme/src');
+    catalogueManifest($this->catalogueRoot, 'acme', ['owns' => ['namespaces' => ['Chatom\\Acme\\'], 'paths' => ['packages/acme/src']]]);
     catalogueManifest($this->catalogueRoot, 'webhooks', ['owns' => ['namespaces' => ['Chatom\\Webhooks\\'], 'paths' => ['packages/webhooks/src']]]);
     catalogueManifest($this->catalogueRoot, 'testkit', ['owns' => ['namespaces' => ['Chatom\\Testkit\\'], 'paths' => ['packages/testkit/src']]]);
     $catalogue = OwnersCatalogue::fromRoot($this->catalogueRoot);
 
     expect($catalogue->owners())->toBe(['acme', 'core', 'testkit', 'webhooks'])
         ->and($catalogue->sourceRoots()['webhooks'])->toBe($this->catalogueRoot.'/packages/webhooks/src')
-        ->and($catalogue->ownerOfPath('packages/core/modules/acme/src/Probe.php'))->toBe('acme')
-        ->and($catalogue->composerManifestOf('acme'))->toBe($this->catalogueRoot.'/packages/core/composer.json')
+        ->and($catalogue->ownerOfPath('packages/acme/src/Probe.php'))->toBe('acme')
+        ->and($catalogue->composerManifestOf('acme'))->toBe($this->catalogueRoot.'/packages/acme/composer.json')
         ->and($catalogue->composerManifestOf('webhooks'))->toBe($this->catalogueRoot.'/packages/webhooks/composer.json');
 });
 
-test('catalogue rejects an owner declared by both sources', function (): void {
+test('catalogue rejects the retired owners source even alongside owns', function (): void {
     catalogueManifest($this->catalogueRoot, 'core', ['owns' => [], 'owners' => ['poll' => []]]);
     catalogueManifest($this->catalogueRoot, 'poll', ['owns' => []]);
 
     expect(fn () => OwnersCatalogue::fromRoot($this->catalogueRoot))
-        ->toThrow(InvalidArgumentException::class, 'duplicate owner [poll]');
+        ->toThrow(InvalidArgumentException::class, 'Unsupported extra.chatom.owners');
 });
 
 test('catalogue rejects missing ownership for an existing package namespace', function (): void {
@@ -60,7 +59,7 @@ test('legacy owners outside core do not substitute for package owns', function (
     catalogueManifest($this->catalogueRoot, 'testkit', ['owners' => ['testkit' => []]]);
 
     expect(fn () => OwnersCatalogue::fromRoot($this->catalogueRoot))
-        ->toThrow(InvalidArgumentException::class, 'Missing extra.chatom.owns');
+        ->toThrow(InvalidArgumentException::class, 'Unsupported extra.chatom.owners');
 });
 
 test('catalogue fails closed when no ownership manifests exist', function (): void {

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Internal\Contracts;
 
-use Chatom\Schema\Internal\Services\SchemaInspector;
 use Chatom\Testkit\Internal\Support\StoredValue;
 use Illuminate\Database\Connection;
 
@@ -14,7 +13,9 @@ final class DatabaseEffects
     /** @return array<string, list<array<string, mixed>>> */
     public static function snapshot(Connection $connection): array
     {
-        $tables = (new SchemaInspector)->tables($connection);
+        $schema = $connection->getDriverName() === 'mysql' ? $connection->getDatabaseName() : null;
+        $tables = $connection->getSchemaBuilder()->getTableListing($schema, schemaQualified: false);
+        sort($tables);
         $result = [];
 
         foreach ($tables as $table) {

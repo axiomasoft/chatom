@@ -1,0 +1,29 @@
+{
+    "schema": "chatom.testing-boundary-signatures/1",
+    "basis": "D33 revision2",
+    "changes": [
+        {
+            "symbol": "Chatom\\Testkit\\Contracts\\PluginContractTestCase::graph",
+            "before": "protected graph(): Chatom\\Plugins\\Internal\\CompiledPluginGraph",
+            "after": "protected graph(): Chatom\\Plugins\\Contracts\\GraphView",
+            "compatibility": "The retained concrete graph implements GraphView; concrete overrides remain covariant. Object identity and full equality are preserved."
+        },
+        {
+            "symbol": "extensionsFixture",
+            "before": "extensionsFixture(array $definitions): Chatom\\Documents\\Internal\\NodeRegistry",
+            "after": "extensionsFixture(array $definitions): Chatom\\Documents\\Testing\\NodeRegistryView",
+            "compatibility": "The same retained concrete registry is returned, including with/get/all/decode/upgrade behavior."
+        },
+        {
+            "symbol": "spaceRegistryFixture",
+            "before": "spaceRegistryFixture(Chatom\\Spaces\\Internal\\SpaceRegistry $registry, Chatom\\Spaces\\Space $space): Chatom\\Spaces\\Internal\\SpaceRegistry",
+            "after": "spaceRegistryFixture(Chatom\\Spaces\\Testing\\SpaceRegistryView $registry, Chatom\\Spaces\\Space $space): Chatom\\Spaces\\Testing\\SpaceRegistryView",
+            "compatibility": "The original concrete input remains valid; the same concrete replacement registry is bound and returned. Names and positional/named arguments stay unchanged."
+        }
+    ],
+    "verification": [
+        "tests/Integration/Composition/TestingPortsTest.php",
+        "tests/Arch/TestingBoundarySignaturesTest.php",
+        "tests/Arch/PackageGraphTest.php"
+    ]
+}

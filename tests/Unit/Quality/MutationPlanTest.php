@@ -76,9 +76,7 @@ it('binds fingerprints to test source framework config and selected files', func
     $root = dirname(__DIR__, 3).'/var/mutation-plan-test-'.bin2hex(random_bytes(5));
     mkdir($root.'/packages/sample/src', 0777, true);
     mkdir($root.'/tests', 0777, true);
-    mkdir($root.'/packages/core', 0777, true);
-    file_put_contents($root.'/packages/core/composer.json', json_encode(['extra' => ['chatom' => ['owners' => ['sample' => ['namespaces' => ['Sample\\'], 'paths' => ['packages/sample/src']]]]]], JSON_THROW_ON_ERROR));
-    file_put_contents($root.'/packages/sample/composer.json', '{"name":"sample/pkg"}');
+    file_put_contents($root.'/packages/sample/composer.json', json_encode(['name' => 'sample/pkg', 'extra' => ['chatom' => ['owns' => ['namespaces' => ['Sample\\'], 'paths' => ['packages/sample/src']]]]], JSON_THROW_ON_ERROR));
     file_put_contents($root.'/packages/sample/src/Foo.php', '<?php class Foo {}');
     file_put_contents($root.'/tests/A.php', '<?php // one');
     $plan = new MutationPlan($root);
@@ -98,9 +96,7 @@ it('includes root integration tests reached through dynamic helpers', function (
     $root = dirname(__DIR__, 3).'/var/mutation-suite-test-'.bin2hex(random_bytes(5));
     mkdir($root.'/packages/sample/src', 0777, true);
     mkdir($root.'/tests/Integration', 0777, true);
-    mkdir($root.'/packages/core', 0777, true);
-    file_put_contents($root.'/packages/core/composer.json', json_encode(['extra' => ['chatom' => ['owners' => ['sample' => ['namespaces' => ['Sample\\'], 'paths' => ['packages/sample/src']]]]]], JSON_THROW_ON_ERROR));
-    file_put_contents($root.'/packages/sample/composer.json', '{"name":"sample/pkg","autoload":{"psr-4":{"Sample\\\\":"src/"}}}');
+    file_put_contents($root.'/packages/sample/composer.json', json_encode(['name' => 'sample/pkg', 'autoload' => ['psr-4' => ['Sample\\' => 'src/']], 'extra' => ['chatom' => ['owns' => ['namespaces' => ['Sample\\'], 'paths' => ['packages/sample/src']]]]], JSON_THROW_ON_ERROR));
     $test = $root.'/tests/Integration/IndirectTest.php';
     file_put_contents($test, '<?php it("checks a container-resolved driver", function (): void { expect(true)->toBeTrue(); });');
     $suites = (new MutationCoverage($root))->suites('sample');

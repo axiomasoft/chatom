@@ -7,6 +7,7 @@ namespace Chatom\Webhooks\Internal\Jobs;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Events\Contracts\EventEnvelopeFactory;
 use Chatom\Events\EventFamilyRegistry;
+use Chatom\Plugins\Contracts\GraphView;
 use Chatom\Plugins\Plugins;
 use Chatom\Spaces\Concerns\CapturesTenantContext;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
@@ -68,6 +69,11 @@ final class DeliverWebhook implements ShouldQueue
         // Queued while the package was registered, handled after it was unregistered. The job ends without an
         // effect; the delivery stays pending in its table for the retry once the module runs again.
         if (! in_array(WebhooksPlugin::class, Plugins::registered(app()), true)) {
+            return;
+        }
+
+        // Disabled plugins have no compiled models. Preserve the queued delivery until the plugin is enabled again.
+        if (! in_array(WebhooksPlugin::ID, resolve(GraphView::class)->order, true)) {
             return;
         }
 

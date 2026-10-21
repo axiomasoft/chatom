@@ -6,16 +6,18 @@ namespace Chatom\Testkit\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
-use Chatom\Authorization\Internal\SenderAuthorization;
+use Chatom\Channels\Contracts\ChannelLookup;
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
-use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\ProjectsActionState;
 use Chatom\Members\Exceptions\NotAMemberException;
-use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Models\Message;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\Internal\Support\StoredValue;
 use Illuminate\Database\Eloquent\Model;
 use UnexpectedValueException;
@@ -35,13 +37,13 @@ use UnexpectedValueException;
  *
  * AUTHORIZATION lives here, not in the transport (the Matrix lesson): the actor must
  * be an active member of the instance's channel AND hold the InteractWithExtension
- * grant, resolved through the same SenderAuthorization the send/reaction paths use.
+ * grant, resolved through the public Authorizer used by the application.
  */
 final readonly class CounterHandler implements ExtensionHandler, ProjectsActionState
 {
     public function __construct(
-        private ChannelRepository $channels,
-        private SenderAuthorization $authorization,
+        private ChannelLookup $channels,
+        private Authorizer $authorization,
     ) {}
 
     /**
@@ -121,19 +123,22 @@ final readonly class CounterHandler implements ExtensionHandler, ProjectsActionS
         $channelId = StoredValue::string($message->getAttribute('channel_id'));
         $space = $this->spaceOf(instance: $instance);
 
-        $channel = $this->channels->find(id: $channelId, space: $space);
+        $channel = $this->channels->find($channelId, $space);
 
         if (! $channel instanceof Channel) {
             throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$channelId}].");
         }
 
-        $member = $this->authorization->memberOf(channelId: $channelId, userId: resolve(ActorDirectory::class)->refOf($actor), space: $space);
+        $reference = resolve(ActorDirectory::class)->refOf($actor);
+        $id = ChannelId::from($channelId);
+        $spaceId = $space === null ? null : SpaceId::from($space);
+        $member = $this->authorization->memberOf($id, $reference, $spaceId);
 
-        if (! $member instanceof ChannelMember) {
+        if ($member === null) {
             throw NotAMemberException::forMessage("Actor [{$actor->getChatomId()}] is not a member of channel [{$channelId}].");
         }
 
-        if (! $this->authorization->canInteract(member: $member, channelType: StoredValue::string($channel->getAttribute('type')))) {
+        if (! $this->authorization->can($reference, ChannelAction::InteractWithExtension, $id, $spaceId)) {
             throw ActionNotAllowedException::forMessage("Actor [{$actor->getChatomId()}] may not interact with nodes in channel [{$channelId}].");
         }
     }

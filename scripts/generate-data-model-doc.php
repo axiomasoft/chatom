@@ -8,20 +8,11 @@
 
 declare(strict_types=1);
 
-use Chatom\Attachments\Internal\Schema\AttachmentsSchemaComponent;
-use Chatom\Forum\Internal\Schema\ForumSchemaComponent;
-use Chatom\Poll\Internal\Schema\PollSchemaComponent;
-use Chatom\Schema\Data\SchemaSpace;
-use Chatom\Schema\Enums\IdStrategy;
-use Chatom\Schema\Internal\Components\AuditSchemaComponent;
-use Chatom\Schema\Internal\Components\CoreSchemaComponent;
-use Chatom\Schema\Internal\Components\RegistrySchemaComponent;
-use Chatom\Schema\Internal\Services\ConnectionIdentity;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Schema\Internal\Services\RecordingSchemaWriter;
-use Chatom\Schema\Internal\Services\SchemaCompiler;
 use Chatom\Schema\Internal\Services\SpaceSchemaFactory;
 use Chatom\Tests\Arch\Support\OwnersCatalogue;
-use Chatom\Webhooks\Internal\Schema\WebhooksSchemaComponent;
+use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\SQLiteConnection;
 
@@ -33,10 +24,15 @@ $check = in_array('--check', $argv, true);
 $begin = '<!-- generated:data-model -->';
 $end = '<!-- /generated:data-model -->';
 
-// The documented components are every schema component the ownership catalogue assigns to an owner.
-$documented = ['core', 'audit', 'registry', 'attachments', 'webhooks', 'poll', 'forum'];
+$catalogue = OwnersCatalogue::fromRoot($root);
+$app = (require __DIR__.'/all-modules-application.php')($catalogue->providers());
+$app->make(Kernel::class)->bootstrap();
+$compiled = $app->make(RuntimeDefinitions::class)->compiledSchema;
+
+// Document the actual compiled graph and fail if an owned component was not registered.
+$documented = array_keys($compiled->components);
 $catalogued = array_merge(...array_map(
-    static fn (array $categories): array => $categories['schema-components'], array_values(OwnersCatalogue::fromRoot($root)->declarations()),
+    static fn (array $categories): array => $categories['schema-components'], array_values($catalogue->declarations()),
 ));
 sort($documented);
 sort($catalogued);
@@ -47,11 +43,6 @@ if ($documented !== $catalogued) {
 }
 
 $connection = new SQLiteConnection(new PDO('sqlite::memory:'), ':memory:', '', ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']);
-$compiled = (new SchemaCompiler)->compile(
-    [new CoreSchemaComponent, new AuditSchemaComponent, new RegistrySchemaComponent, new AttachmentsSchemaComponent, new WebhooksSchemaComponent, new PollSchemaComponent, new ForumSchemaComponent('forum')],
-    [new SchemaSpace('default', true, 'doc', '', IdStrategy::Uuid7, 'chatom'), new SchemaSpace('forum', false, 'doc', '', IdStrategy::Uuid7, 'chatom_forum')],
-    ['doc' => ConnectionIdentity::of('doc', ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => ''])],
-);
 
 /** @return array{0: array<string, array<string, mixed>>, 1: array<string, string>} recorded tables by database name and their owning component */
 $record = static function (string $spaceId) use ($compiled, $connection): array {

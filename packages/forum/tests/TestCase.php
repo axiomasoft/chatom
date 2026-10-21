@@ -7,16 +7,12 @@ namespace Chatom\Forum\Tests;
 use Chatom\Attachments\AttachmentsServiceProvider;
 use Chatom\ChatomServiceProvider;
 use Chatom\Forum\ForumServiceProvider;
+use Chatom\Forum\Tests\Support\TestActorProvider;
+use Chatom\Forum\Tests\Support\TestDatabaseGuard;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
-use Chatom\Schema\Internal\Console\MigrationJournal;
-use Chatom\Schema\Internal\Data\CompiledSchema;
-use Chatom\Schema\Internal\Data\SchemaPaths;
-use Chatom\Schema\Internal\Services\SchemaMigrationFiles;
-use Chatom\Testkit\Internal\Providers\TestActorProvider;
-use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
+use Chatom\Schema\Testing\SchemaTesting;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Database\Migrations\Migrator;
-use Illuminate\Filesystem\Filesystem;
 use Orchestra\Testbench\Database\MigrateProcessor;
 
 abstract class TestCase extends PackageTestCase
@@ -62,12 +58,7 @@ abstract class TestCase extends PackageTestCase
         }
 
         $directory = sys_get_temp_dir().'/chatom-package-schema-'.getmypid();
-        $files = new Filesystem;
-        $files->deleteDirectory($directory);
-        $this->application()->instance(SchemaPaths::class, new SchemaPaths($directory));
-        new SchemaMigrationFiles($files)->sync(
-            $this->application()->make(CompiledSchema::class), $directory, $this->application()->make(MigrationJournal::class)->files(), dryRun: false,
-        );
+        SchemaTesting::syncMigrationFiles($directory);
 
         if (! is_dir($directory)) {
             return;

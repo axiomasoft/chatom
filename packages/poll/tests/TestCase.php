@@ -6,7 +6,7 @@ namespace Chatom\Poll\Tests;
 
 use Chatom\ChatomServiceProvider;
 use Chatom\Poll\PollServiceProvider;
-use Chatom\Testkit\Internal\Providers\TestActorProvider;
+use Chatom\Poll\Tests\Support\TestActorProvider;
 use Chatom\Testkit\PackageTestCase;
 
 abstract class TestCase extends PackageTestCase

@@ -15,10 +15,33 @@
             "D27",
             "D28",
             "D34",
-            "D35"
+            "D35",
+            "D33"
         ]
     },
     "types": [
+        {
+            "baseline": null,
+            "target": "Chatom\\Agents\\Testing\\AgentJob",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "D33 revision2: bounded core testing ports and compatible graph/registry views",
+            "target_sha256": "4e862d8bad11ee98d10b92d79fc004bf59a44821c07d054df61d26f9cf9e0eeb"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Agents\\Testing\\AgentJobs",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "D33 revision2: bounded core testing ports and compatible graph/registry views",
+            "target_sha256": "8d1ca7344dbbf5da5150c7f68e47686fdc28e2138985990564a8b33128fce410"
+        },
         {
             "baseline": "Chatom\\Agents\\Triggers\\MentionTrigger",
             "target": "Chatom\\Agents\\Triggers\\MentionTrigger",
@@ -161,6 +184,28 @@
             "surface": "semantic",
             "basis": "type-map; mention attrs actorType/actorId, legacy userId read as user (F19; document format, not a signature)",
             "target_sha256": null
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Documents\\Testing\\DocumentTesting",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "D33 revision2: bounded document testing port; nodes(array $definitions): NodeRegistryView uses the retained registry; shipped extensionsFixture name and signature remain as recorded in tests/Fixtures/Api/testing-boundary-signatures.json",
+            "target_sha256": "192f6d7640ec677ead8c3a60942df0311256cbb4cf48d0b5b3018259c3ed7448"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Documents\\Testing\\NodeRegistryView",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "D33 revision2: bounded core testing ports and compatible graph/registry views",
+            "target_sha256": "a1a7c5f2f7c6487189e44ae4756b2aa3a751ba7799436d0ea15407089d528ed9"
         },
         {
             "baseline": null,
@@ -384,6 +429,17 @@
         },
         {
             "baseline": null,
+            "target": "Chatom\\Plugins\\Contracts\\GraphView",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "D33 revision2: bounded core testing ports and compatible graph/registry views",
+            "target_sha256": "b16cfc12fbcc5bb4ecc25ee1edd1378fecbae453541a97ee95af9c8473f305ff"
+        },
+        {
+            "baseline": null,
             "target": "Chatom\\Plugins\\Enums\\DriverKind",
             "marker": null,
             "target_marker": "Api",
@@ -414,6 +470,17 @@
             "surface": "members",
             "basis": "type-map",
             "target_sha256": "e0d067fabfd02c9844ee707d04210b9e191f3d13eed2ed64dedb585fa1236a28"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Plugins\\Testing\\PluginTesting",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "D33 revision2: bounded core testing ports and compatible graph/registry views",
+            "target_sha256": "14d0060ab7184707c6f388cea7815b5d89da304f8849adfb143b976025233cca"
         },
         {
             "baseline": "Chatom\\Poll\\PollServiceProvider",
@@ -493,6 +560,17 @@
             "target_sha256": "29364f32f3a3396cc31edafa4530d7048d3374a403dfadadeda72361107cddc9"
         },
         {
+            "baseline": null,
+            "target": "Chatom\\Schema\\Testing\\SchemaTesting",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "D33 revision2: bounded core testing ports and compatible graph/registry views",
+            "target_sha256": "f1a8a40f531d0906a0eb9e6f3c104668a443f8d4b34bb1c9c2fa357ebbebd3d1"
+        },
+        {
             "baseline": "Chatom\\Search\\SearchPlugin",
             "target": "Chatom\\Search\\Internal\\SearchPlugin",
             "marker": "SpiC",
@@ -568,6 +646,28 @@
             "surface": null,
             "basis": "type-map",
             "target_sha256": "c02c7726c64da225206f478ef03c6eed0f5366c3472e9a16982e06c072b17695"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Spaces\\Testing\\SpaceRegistryView",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "D33 revision2: bounded core testing ports and compatible graph/registry views",
+            "target_sha256": "0c59e9291c2be138a6e64337393e46ebc96b32a98ea6221df584b9d4549e0cf7"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Spaces\\Testing\\SpaceTesting",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "D33 revision2: bounded core testing ports and compatible graph/registry views",
+            "target_sha256": "2b203440046c9d40c4ca0a9deaf250cbcdd923f0a78a6c193d387bc8ede69816"
         },
         {
             "baseline": "Chatom\\Storage\\Contracts\\DriverFactory",
@@ -926,6 +1026,42 @@
             "member": "methods.mention",
             "change": "added",
             "basis": "D28 (D7 structured trigger)"
+        },
+        {
+            "type": "Chatom\\Configuration\\Testing\\ChatomConfig",
+            "member": "methods.actorProviders",
+            "change": "added",
+            "basis": "D33 revision2: bounded fixture codec, reset, section compilation and compiled actor providers"
+        },
+        {
+            "type": "Chatom\\Configuration\\Testing\\ChatomConfig",
+            "member": "methods.compileFixture",
+            "change": "added",
+            "basis": "D33 revision2: bounded fixture codec, reset, section compilation and compiled actor providers"
+        },
+        {
+            "type": "Chatom\\Configuration\\Testing\\ChatomConfig",
+            "member": "methods.decodeFixture",
+            "change": "added",
+            "basis": "D33 revision2: bounded fixture codec, reset, section compilation and compiled actor providers"
+        },
+        {
+            "type": "Chatom\\Configuration\\Testing\\ChatomConfig",
+            "member": "methods.encodeFixture",
+            "change": "added",
+            "basis": "D33 revision2: bounded fixture codec, reset, section compilation and compiled actor providers"
+        },
+        {
+            "type": "Chatom\\Configuration\\Testing\\ChatomConfig",
+            "member": "methods.resetFixtures",
+            "change": "added",
+            "basis": "D33 revision2: bounded fixture codec, reset, section compilation and compiled actor providers"
+        },
+        {
+            "type": "Chatom\\Testkit\\Contracts\\PluginContractTestCase",
+            "member": "methods.graph",
+            "change": "changed",
+            "basis": "D33 revision2: compatible GraphView implemented by the retained concrete graph; tests/Fixtures/Api/testing-boundary-signatures.json"
         }
     ],
     "platform": [

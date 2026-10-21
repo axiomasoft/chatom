@@ -225,7 +225,7 @@ function qualityMixedCatalog(string $root): array
         if (! is_string($key) || ! preg_match('/^Chatom\\\\[A-Za-z0-9_\\\\]+::(?:[A-Za-z_][A-Za-z0-9_]*#(?:return|param:[A-Za-z_][A-Za-z0-9_]*)|\$[A-Za-z_][A-Za-z0-9_]*)$/', $key)
             || ! is_array($entry) || array_keys($entry) !== ['reason', 'test']
             || ! is_string($entry['reason']) || trim($entry['reason']) === ''
-            || ! is_string($entry['test']) || ! preg_match('#^(?:tests|packages/(?:core/modules/)?[^/]+/tests)/.+\.php$#', $entry['test'])
+            || ! is_string($entry['test']) || ! preg_match('#^(?:tests|packages/[^/]+/tests)/.+\.php$#', $entry['test'])
             || ! is_file($root.'/'.$entry['test'])) {
             throw new RuntimeException('POLICY_MIXED '.$file.': malformed, broad, or undocumented member '.$key);
         }
@@ -402,7 +402,7 @@ function qualityHygienePolicy(string $root): void
         if (! is_string($name) || ! preg_match('/^[A-Za-z_][A-Za-z0-9_]*(?:\\\\[A-Za-z_][A-Za-z0-9_]*)+$/', $name)
             || ! is_array($entry) || array_keys($entry) !== ['reason', 'test']
             || ! is_string($entry['reason']) || trim($entry['reason']) === ''
-            || ! is_string($entry['test']) || ! preg_match('#^(?:tests|packages/(?:core/modules/)?[^/]+/tests)/.+\.php$#', $entry['test'])
+            || ! is_string($entry['test']) || ! preg_match('#^(?:tests|packages/[^/]+/tests)/.+\.php$#', $entry['test'])
             || ! is_file($root.'/'.$entry['test'])) {
             throw new RuntimeException('POLICY_FINAL '.$policyFile.': malformed, broad, or undocumented class '.$name);
         }

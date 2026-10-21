@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Tests\Contract;
 
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatomServiceProvider;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Internal\Data\SendMessageInput;
-use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Messages\Contracts\Messages;
+use Chatom\Messages\Data\SendMessage;
 use Chatom\Messages\Models\Message;
 use Chatom\Testkit\Contracts\HandlerContractTestCase;
 use Chatom\Testkit\Internal\Actors\TestActor;
@@ -66,15 +68,15 @@ final class VisibleChannelHandlerContractTest extends HandlerContractTestCase
             ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'actor_type' => 'user', 'actor_id' => $id, 'channel_role' => $role, 'joined_at' => now()]);
         }
 
-        $this->message = $this->app->make(MessageService::class)->send(new SendMessageInput(
-            channelId: (string) $channel->getKey(),
-            sender: $author,
-            body: '',
+        $sent = $this->app->make(Messages::class)->send(new SendMessage(
+            channel: ChannelId::from((string) $channel->getKey()),
+            sender: ActorRef::of(ActorRef::USER, $author->getChatomId()),
             content: MessageDocument::fromArray(['type' => 'doc', 'content' => [[
                 'type' => 'extension',
                 'attrs' => ['ext' => CounterExtensionFixture::SLUG, 'instanceId' => 'visible-1', 'version' => 1, 'fallbackText' => '[counter]', 'data' => ['label' => 'Votes', 'count' => 0]],
             ]]]),
         ));
+        $this->message = Message::query()->findOrFail($sent->message->id->value);
     }
 
     protected function performAction(string $key, bool $authorized): TestResponse

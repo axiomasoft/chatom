@@ -45,6 +45,15 @@ const MARKERS = [
 
 /** Supported types added by plan decisions after the target map was drawn. */
 const EXTRA_TYPES = [
+    ['baseline' => null, 'target' => 'Plugins\Contracts\GraphView', 'marker' => null, 'target_marker' => 'SpiC', 'action' => 'new', 'phase' => 'P3', 'basis' => 'D33 revision2'],
+    ['baseline' => null, 'target' => 'Plugins\Testing\PluginTesting', 'marker' => null, 'target_marker' => 'SpiC', 'action' => 'new', 'phase' => 'P3', 'basis' => 'D33 revision2'],
+    ['baseline' => null, 'target' => 'Documents\Testing\NodeRegistryView', 'marker' => null, 'target_marker' => 'SpiC', 'action' => 'new', 'phase' => 'P3', 'basis' => 'D33 revision2'],
+    ['baseline' => null, 'target' => 'Documents\Testing\DocumentTesting', 'marker' => null, 'target_marker' => 'SpiC', 'action' => 'new', 'phase' => 'P3', 'basis' => 'D33 revision2: bounded document testing port; nodes(array $definitions): NodeRegistryView uses the retained registry; shipped extensionsFixture name and signature remain as recorded in tests/Fixtures/Api/testing-boundary-signatures.json'],
+    ['baseline' => null, 'target' => 'Spaces\Testing\SpaceRegistryView', 'marker' => null, 'target_marker' => 'SpiC', 'action' => 'new', 'phase' => 'P3', 'basis' => 'D33 revision2'],
+    ['baseline' => null, 'target' => 'Spaces\Testing\SpaceTesting', 'marker' => null, 'target_marker' => 'SpiC', 'action' => 'new', 'phase' => 'P3', 'basis' => 'D33 revision2'],
+    ['baseline' => null, 'target' => 'Agents\Testing\AgentJob', 'marker' => null, 'target_marker' => 'SpiC', 'action' => 'new', 'phase' => 'P3', 'basis' => 'D33 revision2'],
+    ['baseline' => null, 'target' => 'Agents\Testing\AgentJobs', 'marker' => null, 'target_marker' => 'SpiC', 'action' => 'new', 'phase' => 'P3', 'basis' => 'D33 revision2'],
+    ['baseline' => null, 'target' => 'Schema\Testing\SchemaTesting', 'marker' => null, 'target_marker' => 'SpiC', 'action' => 'new', 'phase' => 'P3', 'basis' => 'D33 revision2'],
     ['baseline' => null, 'target' => 'Spaces\Concerns\CapturesTenantContext', 'marker' => null, 'target_marker' => 'SpiI', 'action' => 'new', 'phase' => 'P2', 'basis' => 'D27'],
     ['baseline' => null, 'target' => 'Events\Contracts\EventEnvelopeFactory', 'marker' => null, 'target_marker' => 'SpiC', 'action' => 'new', 'phase' => 'P2', 'basis' => 'D10'],
     ['baseline' => null, 'target' => 'Operations\Pipeline\CoreStages', 'marker' => null, 'target_marker' => 'SpiC', 'action' => 'new', 'phase' => 'P2', 'basis' => 'D9'],
@@ -52,6 +61,12 @@ const EXTRA_TYPES = [
 
 /** Member changes of kept types: [type, member key, added|removed|changed, basis]. */
 const MEMBERS = [
+    ['Configuration\Testing\ChatomConfig', 'methods.actorProviders', 'added', 'D33 revision2: bounded fixture codec, reset, section compilation and compiled actor providers'],
+    ['Configuration\Testing\ChatomConfig', 'methods.compileFixture', 'added', 'D33 revision2: bounded fixture codec, reset, section compilation and compiled actor providers'],
+    ['Configuration\Testing\ChatomConfig', 'methods.decodeFixture', 'added', 'D33 revision2: bounded fixture codec, reset, section compilation and compiled actor providers'],
+    ['Configuration\Testing\ChatomConfig', 'methods.encodeFixture', 'added', 'D33 revision2: bounded fixture codec, reset, section compilation and compiled actor providers'],
+    ['Configuration\Testing\ChatomConfig', 'methods.resetFixtures', 'added', 'D33 revision2: bounded fixture codec, reset, section compilation and compiled actor providers'],
+    ['Testkit\Contracts\PluginContractTestCase', 'methods.graph', 'changed', 'D33 revision2: compatible GraphView implemented by the retained concrete graph; tests/Fixtures/Api/testing-boundary-signatures.json'],
     ['Actors\Data\ActorRef', 'constants.TYPE_PATTERN', 'added', 'D28 (P2.13 actor type grammar)'],
     ['Agents\Contracts\AgentTrigger', 'methods.invocationKey', 'added', 'D12: stable handler invocation key'],
     ['Agents\Contracts\AgentTrigger', 'methods.withInvocation', 'added', 'D12: bind invocation before dispatch'],
@@ -279,7 +294,7 @@ usort($types, static fn (array $a, array $b): int => [$a['baseline'] ?? $a['targ
 $fixture = [
     'schema' => 'chatom.api-transition-map/1',
     'baseline' => BASELINE,
-    'source' => ['target_map_sha256' => hash_file('sha256', $source), 'decisions' => ['D8', 'D9', 'D10', 'D11', 'D13', 'D15', 'D16', 'D22', 'D27', 'D28', 'D34', 'D35']],
+    'source' => ['target_map_sha256' => hash_file('sha256', $source), 'decisions' => ['D8', 'D9', 'D10', 'D11', 'D13', 'D15', 'D16', 'D22', 'D27', 'D28', 'D33', 'D34', 'D35']],
     'types' => $types,
     'members' => array_map(static fn (array $m): array => ['type' => fqcn($m[0]), 'member' => $m[1], 'change' => $m[2], 'basis' => $m[3]], MEMBERS),
     'platform' => array_map(static fn (array $p): array => [

@@ -1,9 +1,9 @@
 /**
  * Source import ownership of the JS owners (O3.4 N8, target-structure#npm): every `js` path the ownership catalogue
- * declares (per-package extra.chatom.owns and transitional core owners; testkit is not scanned) imports
+ * declares (per-package extra.chatom.owns; testkit is not scanned) imports
  *  - another owner only through the public `@axiomasoft/chatom[/<subpath>]` entry, never by a relative path;
  *  - no module subpath of another module, and core no module subpath at all;
- *  - in a headless entry (`core/js/core`, `modules/<m>/js/{core,headless}`) no Vue, React, laravel-echo or UI subpath.
+ *  - in a headless entry (`core/js/core`, `packages/<slug>/js/{core,headless}`) no Vue, React, laravel-echo or UI subpath.
  * Runtime sources only, as js-quality runtimeSources(): tests, fixtures, the widget demo and build/test configs are
  * tooling (a test that needs two modules belongs in the root Composition suite, target-structure rule 8).
  * Dependency free (node:fs/path only), so the PHP architecture suite runs it without a workspace install:
@@ -31,9 +31,9 @@ function jsOwners(repo = root) {
     if (!existsSync(path)) continue;
     const manifest = JSON.parse(readFileSync(path, "utf8"));
     const chatom = manifest.extra?.chatom ?? {};
-    const declared = Object.entries(slug === "core" ? (chatom.owners ?? {}) : {});
-    if (Object.hasOwn(chatom, "owns")) declared.push([slug, chatom.owns]);
-    if (!declared.length) throw new Error(`Missing extra.chatom.owns or extra.chatom.owners in ${path}`);
+    if (Object.hasOwn(chatom, "owners")) throw new Error(`Unsupported extra.chatom.owners in ${path}`);
+    if (!Object.hasOwn(chatom, "owns")) throw new Error(`Missing extra.chatom.owns in ${path}`);
+    const declared = [[slug, chatom.owns]];
     for (const [owner, declarations] of declared) {
       if (seen.has(owner)) throw new Error(`Duplicate owner [${owner}] in ${path}`);
       seen.add(owner);

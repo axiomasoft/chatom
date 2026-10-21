@@ -191,25 +191,20 @@ foreach ($selection['zones'] as $name) {
 }
 
 /**
- * The root groups of the zones that own tests of the root suite, the packages whose own suite a zone owns, and the
- * module test directories inside packages/core, which run as paths of the root suite (root vendor, root autoload-dev).
+ * The root groups of the zones that own root-suite tests and the packages whose own suites a zone owns.
  */
 $rootZones = [];
 $packages = [];
-$modules = [];
 
 foreach ($zones as $name) {
     foreach ($map->zones[$name]['tests'] as $path) {
         if (str_starts_with($path, 'tests/')) {
             $rootZones[$name] = true;
-        } elseif (preg_match('#^packages/core/modules/[a-z-]+/tests$#', $path) === 1) {
-            $modules[$name][] = $path;
         } elseif (preg_match('#^packages/([a-z-]+)/tests$#', $path, $match) === 1) {
             $packages[$name] = $match[1];
         }
     }
 }
-$modulePaths = array_values(array_unique(array_merge([], ...array_values($modules))));
 
 fwrite(STDOUT, 'Changed files: '.count($files)."\n");
 
@@ -232,9 +227,9 @@ if ($options['keep']) {
 /**
  * @param  list<string>  $groupNames  group names of the root suite
  * @param  array<string, string>  $packageSuites  zone => package whose own suite runs
- * @return list<list<string>> the scripts/t invocations (module test directories run as root-suite paths)
+ * @return list<list<string>> the scripts/t invocations
  */
-$commandsFor = function (string $engine, array $groupNames, array $packageSuites) use ($base, $forward, $passthrough, $modulePaths): array {
+$commandsFor = function (string $engine, array $groupNames, array $packageSuites) use ($base, $forward, $passthrough): array {
     $commands = [];
 
     if ($groupNames !== []) {
@@ -243,10 +238,6 @@ $commandsFor = function (string $engine, array $groupNames, array $packageSuites
 
     foreach (array_unique(array_values($packageSuites)) as $package) {
         $commands[] = [...$base, $engine, ...$forward, '-p', $package, ...$passthrough];
-    }
-
-    foreach ($modulePaths as $path) {
-        $commands[] = [...$base, $engine, ...$forward, $path, ...$passthrough];
     }
 
     return $commands;

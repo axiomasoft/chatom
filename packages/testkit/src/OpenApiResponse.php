@@ -6,7 +6,7 @@ namespace Chatom\Testkit;
 
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
-use Chatom\Http\Internal\Contract\ContractFiles;
+use Chatom\Testkit\Internal\Contracts\ContractFiles;
 use Illuminate\Testing\TestResponse;
 use RuntimeException;
 use stdClass;

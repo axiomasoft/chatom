@@ -72,6 +72,7 @@ use Chatom\Documents\Contracts\Documents;
 use Chatom\Documents\Internal\Console\UpgradeNodesCommand;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\Internal\Services\DocumentsApi;
+use Chatom\Documents\Testing\NodeRegistryView;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
 use Chatom\Events\Contracts\EventEnvelopeFactory;
@@ -123,6 +124,7 @@ use Chatom\Pins\Contracts\Pins;
 use Chatom\Pins\Internal\Contracts\PinRepository;
 use Chatom\Pins\Internal\Persistence\EloquentPinRepository;
 use Chatom\Pins\Internal\Services\PinsApi;
+use Chatom\Plugins\Contracts\GraphView;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Plugins\Plugins;
 use Chatom\Presence\Internal\PresencePlugin;
@@ -169,6 +171,7 @@ use Chatom\Spaces\Internal\Services\ConnectionSpaceTransactions;
 use Chatom\Spaces\Internal\Services\RegistrySpaceDefinitions;
 use Chatom\Spaces\Internal\Services\SpacesApi;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Spaces\Testing\SpaceRegistryView;
 use Chatom\Storage\Contracts\MediaProbe;
 use Chatom\Storage\Internal\MediaProbes;
 use Chatom\Support\Internal\Values;
@@ -272,6 +275,10 @@ final class ChatomServiceProvider extends ServiceProvider
             RuntimeDefinitions::class,
             static fn (Application $app): RuntimeDefinitions => $app->make(DefinitionsLoader::class)->load(),
         );
+
+        $this->app->bind(GraphView::class, static fn (Application $app): GraphView => $app->make(RuntimeDefinitions::class)->plugins);
+        $this->app->bind(NodeRegistryView::class, static fn (Application $app): NodeRegistryView => $app->make(NodeRegistry::class));
+        $this->app->bind(SpaceRegistryView::class, static fn (Application $app): SpaceRegistryView => $app->make(SpaceRegistry::class));
 
         $this->app->bind(
             CompiledSchema::class,

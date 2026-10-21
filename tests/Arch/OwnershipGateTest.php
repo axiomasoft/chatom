@@ -129,7 +129,12 @@ function ownershipMiniTree(array $declarations, string $source = ''): OwnershipR
         if (! is_dir($root.'/packages/core')) {
             mkdir($root.'/packages/core', 0777, true);
         }
-        file_put_contents($root.'/packages/core/composer.json', json_encode(['extra' => ['chatom' => ['owners' => $owners]]], JSON_THROW_ON_ERROR));
+        foreach ($owners as $owner => $owns) {
+            if (! is_dir($root.'/packages/'.$owner)) {
+                mkdir($root.'/packages/'.$owner, 0777, true);
+            }
+            file_put_contents($root.'/packages/'.$owner.'/composer.json', json_encode(['extra' => ['chatom' => ['owns' => $owns]]], JSON_THROW_ON_ERROR));
+        }
 
         return OwnershipRegistry::fromRoot($root);
     } finally {
@@ -199,7 +204,7 @@ test('missing ownership declarations fail closed', function (): void {
     file_put_contents($root.'/packages/core/composer.json', '{}');
 
     try {
-        expect(fn () => OwnershipRegistry::fromRoot($root))->toThrow(InvalidArgumentException::class, 'Missing extra.chatom.owns or extra.chatom.owners');
+        expect(fn () => OwnershipRegistry::fromRoot($root))->toThrow(InvalidArgumentException::class, 'Missing extra.chatom.owns');
     } finally {
         unlink($root.'/packages/core/composer.json');
         rmdir($root.'/packages/core');

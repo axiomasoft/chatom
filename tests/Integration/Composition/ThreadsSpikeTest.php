@@ -226,18 +226,17 @@ function spikeSegment(int $position): string
 
 it('keeps the fixture packages on the public surface: the board imports only core and the threads contracts, the threads only core', function (): void {
     $graph = PackageGraph::forRoots('tests/Fixtures/Packages');
-    $allowlist = require dirname(__DIR__, 2).'/Arch/package-graph-allowlist.php';
     $mine = static fn (array $violations): array => array_values(array_filter($violations, static fn (string $line): bool => str_contains($line, 'tests/Fixtures/Packages/')));
 
     expect($graph->edges())->toMatchArray(['acme-board' => ['acme-threads', 'core'], 'acme-threads' => ['core']])
-        ->and($mine($graph->violations($allowlist)))->toBe([]);
+        ->and($mine($graph->violations()))->toBe([]);
 
     // The check sees these files: a deep import of the neighbour, and a back edge, are reported.
     $overlay = [
         'tests/Fixtures/Packages/acme-board/src/Reach.php' => "<?php\nnamespace Acme\\Board;\nuse Acme\\Threads\\Internal\\Persistence\\ThreadNodes;\nuse Acme\\Threads\\ThreadsPlugin;\nfinal class Reach { public ThreadNodes \$nodes; public const ID = 'acme.threads'; }\n",
         'tests/Fixtures/Packages/acme-threads/src/Reach.php' => "<?php\nnamespace Acme\\Threads;\nuse Acme\\Board\\BoardPlugin;\nfinal class Reach { public const T = BoardPlugin::TYPE; }\n",
     ];
-    $found = $mine(PackageGraph::forRoots('tests/Fixtures/Packages', $overlay)->violations($allowlist));
+    $found = $mine(PackageGraph::forRoots('tests/Fixtures/Packages', $overlay)->violations());
 
     expect(implode("\n", $found))
         ->toContain('PKG-GRAPH-2 owner=acme-board tests/Fixtures/Packages/acme-board/src/Reach.php:3 foreign Internal type Acme\\Threads\\Internal\\Persistence\\ThreadNodes')

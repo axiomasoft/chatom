@@ -9,7 +9,7 @@ use Chatom\Tests\Arch\Support\PackageGraph;
 /** @return list<array{source_file: string, source_class: string, target_fqcn: string, kind: string, owner: string, reason: string, removal: string, occurrences?: int}> */
 function packageGraphAllowlist(): array
 {
-    return require __DIR__.'/package-graph-allowlist.php';
+    return [];
 }
 
 /** @return array<string, string> */
@@ -35,11 +35,40 @@ function packageGraphRequiredForum(): array
     ];
 }
 
-test('package graph covers every catalogue owner and the live tree passes its identity ratchet', function (): void {
+test('package graph covers every catalogue owner with no violations or allowances', function (): void {
     $graph = packageGraph();
 
     expect(array_keys($graph->edges()))->toBe(OwnersCatalogue::repository()->owners())
         ->and($graph->violations(packageGraphAllowlist()))->toBe([]);
+});
+
+test('package graph checks each shipped Composer autoload file for foreign Internal references', function (string $file): void {
+    $violations = packageGraph([$file => '<?php use Chatom\\Spaces\\Internal\\SpaceRegistry;'])->violations();
+
+    expect($violations)->toHaveCount(1)
+        ->and($violations[0])->toStartWith('PKG-GRAPH-2 owner=testkit '.$file.':1 ')
+        ->toContain('foreign Internal type Chatom\\Spaces\\Internal\\SpaceRegistry');
+})->with([
+    'configuration helpers' => 'packages/testkit/fixtures/ConfigurationFixtures.php',
+    'viewer helpers' => 'packages/testkit/fixtures/ViewerProjectionFixtures.php',
+]);
+
+test('package graph fails closed for a missing declared autoload file', function (): void {
+    $file = 'packages/testkit/composer.json';
+    $manifest = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/'.$file), true, flags: JSON_THROW_ON_ERROR);
+    $manifest['autoload']['files'][] = 'fixtures/Missing.php';
+
+    expect(fn () => packageGraph([$file => json_encode($manifest, JSON_THROW_ON_ERROR)])->scan())
+        ->toThrow(InvalidArgumentException::class, 'Missing shipped autoload file packages/testkit/fixtures/Missing.php');
+});
+
+test('package graph checks shipped worker scripts as production sources', function (): void {
+    $file = 'packages/testkit/bin/InjectedInternal.php';
+    $violations = packageGraph([$file => '<?php use Chatom\\Operations\\Internal\\Data\\ReceiptIntent;'])->violations();
+
+    expect($violations)->toHaveCount(1)
+        ->and($violations[0])->toStartWith('PKG-GRAPH-2 owner=testkit '.$file.':1 ')
+        ->toContain('foreign Internal');
 });
 
 test('package graph has all seven negative fixtures', function (): void {
@@ -213,7 +242,7 @@ test('package graph ratchet keeps every identity field significant', function (s
     'owner' => ['owner', 'voice-message'],
 ]);
 
-test('package graph ratchet rejects an additional aliased import in an allowlisted file', function (): void {
+test('package graph rejects an aliased foreign Internal import in a package test bootstrap', function (): void {
     $path = 'packages/attachments/tests/TestCase.php';
     $source = (string) file_get_contents(dirname(__DIR__, 2).'/'.$path);
     $source = str_replace(

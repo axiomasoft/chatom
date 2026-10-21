@@ -6,13 +6,9 @@ namespace Chatom\Testkit;
 
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
-use Chatom\Schema\Internal\Console\MigrationJournal;
-use Chatom\Schema\Internal\Data\CompiledSchema;
-use Chatom\Schema\Internal\Data\SchemaPaths;
-use Chatom\Schema\Internal\Services\SchemaMigrationFiles;
+use Chatom\Schema\Testing\SchemaTesting;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 use Illuminate\Database\Migrations\Migrator;
-use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use LogicException;
@@ -68,14 +64,8 @@ abstract class PackageTestCase extends Orchestra
     protected function defineDatabaseMigrations(): void
     {
         $this->wipeGuardedDatabase();
-        $compiled = $this->application()->make(CompiledSchema::class);
         $directory = sys_get_temp_dir().'/chatom-package-schema-'.getmypid();
-        $files = new Filesystem;
-        $files->deleteDirectory($directory);
-        $this->application()->instance(SchemaPaths::class, new SchemaPaths($directory));
-        new SchemaMigrationFiles($files)->sync(
-            $compiled, $directory, $this->application()->make(MigrationJournal::class)->files(), dryRun: false,
-        );
+        SchemaTesting::syncMigrationFiles($directory);
 
         if (is_dir($directory)) {
             $this->application()->make(Migrator::class)->path($directory);
@@ -105,7 +95,7 @@ abstract class PackageTestCase extends Orchestra
      */
     private function migrateOncePerProcess(string $directory): void
     {
-        $files = $this->application()->make(MigrationJournal::class)->files();
+        $files = $this->application()->make(Migrator::class)->getMigrationFiles([$this->application()->databasePath('migrations'), ...$this->application()->make(Migrator::class)->paths()]);
         ksort($files);
         $fingerprint = hash('sha256', implode("\n", array_map(
             static fn (string $name, string $file): string => $name.':'.hash_file('sha256', $file),
@@ -133,7 +123,10 @@ abstract class PackageTestCase extends Orchestra
      */
     private function migrationsStillApplied(array $migrations): bool
     {
-        return array_diff($migrations, $this->application()->make(MigrationJournal::class)->ran()) === [];
+        $repository = $this->application()->make(Migrator::class)->getRepository();
+        $ran = $repository->repositoryExists() ? array_values($repository->getRan()) : [];
+
+        return array_diff($migrations, $ran) === [];
     }
 
     /**

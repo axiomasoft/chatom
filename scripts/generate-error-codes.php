@@ -70,7 +70,7 @@ foreach ($targets as $target => $content) {
 }
 
 // A module that no longer declares a code must not keep a schema of its own.
-foreach ([...glob($root.'/packages/*/resources/contracts/json-schema/error-code.json') ?: [], ...glob($root.'/packages/core/modules/*/resources/contracts/json-schema/error-code.json') ?: []] as $existing) {
+foreach ((glob($root.'/packages/*/resources/contracts/json-schema/error-code.json') ?: []) as $existing) {
     if (! isset($targets[$existing])) {
         fwrite(STDERR, 'error-codes: orphan '.substr($existing, strlen($root) + 1)."\n");
         $stale = true;

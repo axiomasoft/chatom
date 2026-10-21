@@ -15,10 +15,11 @@ and the checks in `tests/Arch/ZonesMapTest.php`. Do not copy it into shell or YA
 | `core` | `packages/core` | `packages/core/tests` |
 | `testkit` | `packages/testkit` | `packages/testkit/tests` |
 | `testkit-root` | | `tests/Unit/Testkit`, `tests/Feature/Testkit` |
-| `attachments`, `broadcasting`, `forum`, `poll`, `presence`, `search`, `voice-message`, `webhooks` | `packages/<name>` | `packages/<name>/tests` |
+| `attachments`, `forum`, `poll`, `voice-message`, `webhooks` | `packages/<name>` | `packages/<name>/tests` |
 | `unit` | | `tests/Unit` (Configuration, Documents, Errors, Operations, Plugins, Schema, Spaces, Support) |
 | `feature` | | `tests/Feature` |
 | `integration` | | `tests/Integration` (top-level files, Http, Contracts, Pipelines, Repair, Realtime, Configuration, Forum) |
+| `composition-packages` | | `tests/Integration/Composition/Packages` (package-specific bootstraps, cross-package assertions) |
 | `schema` | | `tests/Integration/Schema` |
 | `relocation` | | `tests/Integration/Extraction` |
 | `security` | | `tests/Integration/Security` |

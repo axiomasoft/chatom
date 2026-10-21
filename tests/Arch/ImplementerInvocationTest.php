@@ -36,7 +36,7 @@ function implementerMethods(): array
 
     $methods = [];
 
-    foreach ([...glob(dirname(__DIR__, 2).'/packages/*/src') ?: [], ...glob(dirname(__DIR__, 2).'/packages/core/modules/*/src') ?: []] as $root) {
+    foreach ((glob(dirname(__DIR__, 2).'/packages/*/src') ?: []) as $root) {
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)) as $file) {
             $source = $file->getExtension() === 'php' ? (string) file_get_contents($file->getPathname()) : '';
 
@@ -382,7 +382,7 @@ it('calls every Implement method positionally from core and the built-in modules
     $root = dirname(__DIR__, 2);
     $violations = [];
 
-    foreach (implementerPhpFiles(...([...glob($root.'/packages/*/src') ?: [], ...glob($root.'/packages/core/modules/*/src') ?: []])) as $file) {
+    foreach (implementerPhpFiles(...((glob($root.'/packages/*/src') ?: []))) as $file) {
         $violations = [...$violations, ...implementerNamedCalls((string) file_get_contents($file), substr($file, strlen($root) + 1))];
     }
 

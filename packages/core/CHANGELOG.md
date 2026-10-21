@@ -11,6 +11,7 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ### Added
 
+- Bounded plugin, schema, document and agent testing ports, plus compatible graph and registry views, let companion test harnesses use core through supported contracts while retaining the original compiled objects and jobs.
 - `MessagePipeData::parentId()` gives stages the id of the parent a send command carries (a key of the space, `null` for a top-level message) before the message is persisted, so a package can validate reply depth in a Validate stage.
 - Core compilation rejects spaces that enable `attachments` without a registered `MessageFileSource` with the compile diagnostic `CAP-FILES-002`; custom file providers satisfy the requirement. The wire error code remains `invalid_configuration`.
 - `AgentTrigger::withInvocation()` and `invocationKey()` bind a stable, tenant-aware handler invocation key before enqueue for external-call deduplication; queued agent jobs use the same key for their one-hour uniqueness lock. Enqueue after commit is best-effort; execution after enqueue is at-least-once.

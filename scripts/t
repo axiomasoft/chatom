@@ -91,7 +91,7 @@ if ((near)); then
             *Test.php) selected+=("$file") ;;
             *.php)
                 base="$(basename "$file" .php)"
-                while IFS= read -r hit; do selected+=("$hit"); done < <(git ls-files 'tests/*' 'packages/*/tests/*' 'packages/core/modules/*/tests/*' | grep -E "/${base}[A-Za-z]*Test\.php$" || true)
+                while IFS= read -r hit; do selected+=("$hit"); done < <(git ls-files 'tests/*' 'packages/*/tests/*' | grep -E "/${base}[A-Za-z]*Test\.php$" || true)
                 ;;
         esac
     done

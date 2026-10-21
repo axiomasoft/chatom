@@ -27,7 +27,7 @@ function firstPartyListenerViolations(string $root): array
 it('has no first party event listeners in package sources', function (): void {
     $violations = [];
 
-    foreach ([...glob(dirname(__DIR__, 2).'/packages/*/src') ?: [], ...glob(dirname(__DIR__, 2).'/packages/core/modules/*/src') ?: []] as $root) {
+    foreach ((glob(dirname(__DIR__, 2).'/packages/*/src') ?: []) as $root) {
         $violations = [...$violations, ...firstPartyListenerViolations($root)];
     }
 

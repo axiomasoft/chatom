@@ -48,6 +48,18 @@
             "Chatom\\Webhooks\\Internal\\Console\\ShowEndpointCommand",
             "Chatom\\Webhooks\\Internal\\Console\\RotateEndpointCommand",
             "Chatom\\Webhooks\\Internal\\Console\\DisableEndpointCommand"
+        ],
+        "D33": [
+            "Chatom\\Plugins\\Contracts\\GraphView",
+            "Chatom\\Plugins\\Testing\\PluginTesting",
+            "Chatom\\Documents\\Testing\\NodeRegistryView",
+            "Chatom\\Documents\\Testing\\DocumentTesting",
+            "Chatom\\Spaces\\Testing\\SpaceRegistryView",
+            "Chatom\\Spaces\\Testing\\SpaceTesting",
+            "Chatom\\Agents\\Testing\\AgentJob",
+            "Chatom\\Agents\\Testing\\AgentJobs",
+            "Chatom\\Schema\\Testing\\SchemaTesting",
+            "Chatom\\Testkit\\Internal\\Contracts\\ContractFiles"
         ]
     },
     "types": [
@@ -250,6 +262,26 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Agents\\Testing\\AgentJob",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Agents/Testing/AgentJob.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Agents\\Testing\\AgentJobs",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Agents/Testing/AgentJobs.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
         },
         {
             "fqcn": "Chatom\\Agents\\Triggers\\ChannelTypeTrigger",
@@ -2910,6 +2942,26 @@
             "target_marker": "SpiC",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Documents\\Testing\\DocumentTesting",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Documents/Testing/DocumentTesting.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Documents\\Testing\\NodeRegistryView",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Documents/Testing/NodeRegistryView.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
         },
         {
             "fqcn": "Chatom\\Errors\\Enums\\ErrorCategory",
@@ -7502,6 +7554,16 @@
             "phase": "P2"
         },
         {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Plugins\\Contracts\\GraphView",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Contracts/GraphView.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
             "fqcn": "Chatom\\Plugins\\Contracts\\Plugin",
             "owner": "core",
             "target": "Chatom\\Plugins\\Contracts\\Plugin",
@@ -7690,6 +7752,16 @@
             "target_marker": "SpiC",
             "action": "change",
             "phase": "P2"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Plugins\\Testing\\PluginTesting",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Testing/PluginTesting.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
         },
         {
             "fqcn": "Chatom\\Poll\\Data\\PollData",
@@ -9402,6 +9474,16 @@
             "phase": null
         },
         {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Schema\\Testing\\SchemaTesting",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Schema/Testing/SchemaTesting.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
             "fqcn": "Chatom\\Search\\Internal\\Drivers\\DatabaseDriverFactory",
             "owner": "search",
             "target": "Chatom\\Search\\Internal\\Drivers\\DatabaseDriverFactory",
@@ -9822,6 +9904,26 @@
             "phase": null
         },
         {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Spaces\\Testing\\SpaceRegistryView",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Spaces/Testing/SpaceRegistryView.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Spaces\\Testing\\SpaceTesting",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Spaces/Testing/SpaceTesting.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
             "fqcn": "Chatom\\Storage\\Contracts\\AddressableStorageDriver",
             "owner": "core",
             "target": "Chatom\\Storage\\Contracts\\AddressableStorageDriver",
@@ -10210,6 +10312,16 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Testkit\\Internal\\Contracts\\ContractFiles",
+            "target_owner": "testkit",
+            "target_path": "packages/testkit/src/Internal/Contracts/ContractFiles.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
         },
         {
             "fqcn": "Chatom\\Testkit\\Internal\\Contracts\\DatabaseEffects",

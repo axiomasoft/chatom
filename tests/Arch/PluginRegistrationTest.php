@@ -11,7 +11,7 @@ use Chatom\Documents\NodeDefinition;
 function foreignConfigWrites(string $root): array
 {
     $hits = [];
-    foreach ([...glob($root.'/packages/*/src', GLOB_ONLYDIR) ?: [], ...glob($root.'/packages/core/modules/*/src', GLOB_ONLYDIR) ?: []] as $src) {
+    foreach ((glob($root.'/packages/*/src', GLOB_ONLYDIR) ?: []) as $src) {
         $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($src, FilesystemIterator::SKIP_DOTS));
         foreach ($it as $file) {
             if ($file->getExtension() !== 'php' || str_starts_with($src, $root.'/packages/core/')) {

@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Internal\Plugins;
 
-use Chatom\Configuration\Internal\Services\DefinitionsCodec;
-use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Plugins\Contracts\Plugin;
 use Chatom\Plugins\Plugins;
-use Closure;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Foundation\Application;
 use LogicException;
@@ -23,7 +21,7 @@ final class FixturePlugins
      */
     public static function add(Application $app, string $namespace, array $calls, string $kind = 'fixture'): string
     {
-        $encoded = (new DefinitionsCodec)->encode($calls);
+        $encoded = ChatomConfig::encodeFixture($calls);
         $hash = hash('sha256', serialize([$kind, $namespace, $encoded]));
         $short = 'ChatomFixture'.$hash;
         $class = $namespace.'\\'.$short;
@@ -52,7 +50,7 @@ final class {{class}} implements \Chatom\Plugins\Contracts\Plugin
 
     public function register(\Chatom\Plugins\PluginRegistrar $registrar): void
     {
-        foreach ((new \Chatom\Configuration\Internal\Services\DefinitionsCodec)->decode({{data}}) as [$method, $arguments]) {
+        foreach (\Chatom\Configuration\Testing\ChatomConfig::decodeFixture({{data}}) as [$method, $arguments]) {
             $registrar->$method(...$arguments);
         }
     }
@@ -70,22 +68,11 @@ PLUGIN, ['{{namespace}}' => $namespace, '{{class}}' => $short, '{{id}}' => $id, 
         if (! $app instanceof Container) {
             throw new LogicException('Fixture plugins require a Laravel container.');
         }
-        self::invalidate($app);
+        ChatomConfig::resetFixtures($app);
         Plugins::add($app, $class);
 
         /** @var class-string<Plugin> $class */
         return $class;
-    }
-
-    private static function invalidate(Container $container): void
-    {
-        $binding = $container->getBindings()[RuntimeDefinitions::class];
-        $container->offsetUnset(RuntimeDefinitions::class);
-
-        if (! is_array($binding) || ! $binding['concrete'] instanceof Closure && ! is_string($binding['concrete']) || ! is_bool($binding['shared'])) {
-            throw new LogicException('Invalid runtime definitions binding.');
-        }
-        $container->bind(RuntimeDefinitions::class, $binding['concrete'], $binding['shared']);
     }
 
     /**

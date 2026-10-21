@@ -118,7 +118,7 @@
     },
     "Chatom\\Diagnostics\\Contracts\\HealthCheck::slice#return": {
       "reason": "Health-check slices расширяются установленными пакетами; общий report сохраняет их данные, а finding остаётся типизированным.",
-      "test": "packages/forum/tests/Feature/ForumPluginTest.php"
+      "test": "tests/Integration/Composition/Packages/forum/Feature/ForumPluginTest.php"
     },
     "Chatom\\Diagnostics\\Data\\DoctorReport::__construct#param:slices": {
       "reason": "Health-check slices расширяются установленными пакетами; общий report сохраняет их данные, а finding остаётся типизированным.",
@@ -170,7 +170,7 @@
     },
     "Chatom\\Documents\\Data\\LinkCardData::fromArray#param:data": {
       "reason": "Открытая map сохраняет совместимый контракт владельца; специализированная валидация и интерпретация остаются на его boundary.",
-      "test": "packages/attachments/tests/Unit/NodeRegistryTest.php"
+      "test": "tests/Integration/Composition/Packages/attachments/Unit/NodeRegistryTest.php"
     },
     "Chatom\\Documents\\Data\\MessageDocument::__construct#param:content": {
       "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
@@ -306,11 +306,11 @@
     },
     "Chatom\\Notifications\\Data\\PushNotificationData::__construct#param:data": {
       "reason": "Открытая map сохраняет совместимый контракт владельца; специализированная валидация и интерпретация остаются на его boundary.",
-      "test": "packages/attachments/tests/Unit/DataTest.php"
+      "test": "tests/Integration/Composition/Packages/attachments/Unit/DataTest.php"
     },
     "Chatom\\Notifications\\Data\\PushNotificationData::from#param:attributes": {
       "reason": "Открытая map сохраняет совместимый контракт владельца; специализированная валидация и интерпретация остаются на его boundary.",
-      "test": "packages/attachments/tests/Unit/DataTest.php"
+      "test": "tests/Integration/Composition/Packages/attachments/Unit/DataTest.php"
     },
     "Chatom\\Operations\\Data\\ReceiptRequest::__construct#param:intent": {
       "reason": "Intent map определяет конкретный operation handler; общий receipt transport сохраняет его поля без core-specific coercion.",
@@ -322,7 +322,7 @@
     },
     "Chatom\\Outbox\\Data\\OutboxRecord::__construct#param:payload": {
       "reason": "Payload является версионируемым событием его владельца и хранится/доставляется непрозрачно для core outbox.",
-      "test": "packages/webhooks/tests/Feature/OutboxWriterTest.php"
+      "test": "tests/Integration/Composition/Packages/webhooks/Feature/OutboxWriterTest.php"
     },
     "Chatom\\Outbox\\OutboxWriter::completeLocked#param:row": {
       "reason": "Payload является версионируемым событием его владельца и хранится/доставляется непрозрачно для core outbox.",
@@ -454,11 +454,71 @@
     },
     "Chatom\\Testkit\\Exceptions\\BarrierTimeoutException::__construct#param:diagnostics": {
       "reason": "Barrier diagnostics preserve structured driver-specific evidence used by the concurrency harness.",
-      "test": "packages/core/tests/Feature/Evidence/ConcurrencyHarnessTest.php"
+      "test": "tests/Integration/Composition/Packages/core/Feature/Evidence/ConcurrencyHarnessTest.php"
     },
     "Chatom\\Testkit\\PackageTestCase::databaseConnection#return": {
       "reason": "Laravel connection configuration is a driver-specific open map, supplied by the isolated database resolver.",
-      "test": "packages/core/tests/Feature/Evidence/ConcurrencyHarnessTest.php"
+      "test": "tests/Integration/Composition/Packages/core/Feature/Evidence/ConcurrencyHarnessTest.php"
+    },
+    "Chatom\\Configuration\\Testing\\ChatomConfig::compileFixture#param:values": {
+      "reason": "Approved bounded fixture support preserves the existing definitions codec and config compiler, including arbitrary invalid input rejection; the envelope is checked by the production codec.",
+      "test": "tests/Integration/Composition/TestingPortsTest.php"
+    },
+    "Chatom\\Configuration\\Testing\\ChatomConfig::decodeFixture#param:value": {
+      "reason": "Approved bounded fixture support preserves the existing definitions codec and config compiler, including arbitrary invalid input rejection; the envelope is checked by the production codec.",
+      "test": "tests/Integration/Composition/TestingPortsTest.php"
+    },
+    "Chatom\\Configuration\\Testing\\ChatomConfig::decodeFixture#return": {
+      "reason": "Approved bounded fixture support preserves the existing definitions codec and config compiler, including arbitrary invalid input rejection; the envelope is checked by the production codec.",
+      "test": "tests/Integration/Composition/TestingPortsTest.php"
+    },
+    "Chatom\\Configuration\\Testing\\ChatomConfig::encodeFixture#param:value": {
+      "reason": "Approved bounded fixture support preserves the existing definitions codec and config compiler, including arbitrary invalid input rejection; the envelope is checked by the production codec.",
+      "test": "tests/Integration/Composition/TestingPortsTest.php"
+    },
+    "Chatom\\Configuration\\Testing\\ChatomConfig::encodeFixture#return": {
+      "reason": "Approved bounded fixture support preserves the existing definitions codec and config compiler, including arbitrary invalid input rejection; the envelope is checked by the production codec.",
+      "test": "tests/Integration/Composition/TestingPortsTest.php"
+    },
+    "Chatom\\Documents\\Testing\\DocumentTesting::standing#param:attrs": {
+      "reason": "Approved bounded testing port delegates the unchanged document version policy; node payload values are defined by the supplied codec and upgrader.",
+      "test": "tests/Feature/Testkit/NodeContractSmokeTest.php"
+    },
+    "Chatom\\Documents\\Testing\\DocumentTesting::standing#return": {
+      "reason": "Approved bounded testing port delegates the unchanged document version policy; node payload values are defined by the supplied codec and upgrader.",
+      "test": "tests/Feature/Testkit/NodeContractSmokeTest.php"
+    },
+    "Chatom\\Documents\\Testing\\DocumentTesting::upgrade#param:data": {
+      "reason": "Approved bounded testing port delegates the unchanged document version policy; node payload values are defined by the supplied codec and upgrader.",
+      "test": "tests/Feature/Testkit/NodeContractSmokeTest.php"
+    },
+    "Chatom\\Documents\\Testing\\DocumentTesting::upgrade#return": {
+      "reason": "Approved bounded testing port delegates the unchanged document version policy; node payload values are defined by the supplied codec and upgrader.",
+      "test": "tests/Feature/Testkit/NodeContractSmokeTest.php"
+    },
+    "Chatom\\Documents\\Testing\\NodeRegistryView::decode#param:data": {
+      "reason": "Compatible fixture view preserves the retained registry codec and upgrader payload contract; node definitions own payload validation.",
+      "test": "tests/Integration/Composition/Packages/attachments/Unit/NodeRegistryTest.php"
+    },
+    "Chatom\\Documents\\Testing\\NodeRegistryView::upgrade#param:data": {
+      "reason": "Compatible fixture view preserves the retained registry codec and upgrader payload contract; node definitions own payload validation.",
+      "test": "tests/Integration/Composition/Packages/attachments/Unit/NodeRegistryTest.php"
+    },
+    "Chatom\\Documents\\Testing\\NodeRegistryView::upgrade#return": {
+      "reason": "Compatible fixture view preserves the retained registry codec and upgrader payload contract; node definitions own payload validation.",
+      "test": "tests/Integration/Composition/Packages/attachments/Unit/NodeRegistryTest.php"
+    },
+    "Chatom\\Schema\\Testing\\SchemaTesting::migrate#param:configuration": {
+      "reason": "Approved bounded testing port retains the database connection configuration passed through the production schema compiler; driver-specific options remain extensible.",
+      "test": "tests/Unit/Testkit/MigratedSchemaTest.php"
+    },
+    "Chatom\\Schema\\Testing\\SchemaTesting::rollback#param:configuration": {
+      "reason": "Approved bounded testing port retains the database connection configuration passed through the production schema compiler; driver-specific options remain extensible.",
+      "test": "tests/Unit/Testkit/MigratedSchemaTest.php"
+    },
+    "Chatom\\Schema\\Testing\\SchemaTesting::table#param:configuration": {
+      "reason": "Approved bounded testing port retains the database connection configuration passed through the production schema compiler; driver-specific options remain extensible.",
+      "test": "tests/Unit/Testkit/MigratedSchemaTest.php"
     }
   },
   "nonfinal": {

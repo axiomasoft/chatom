@@ -78,8 +78,7 @@ final class ApiManifestPlatform
 
     public static function packageOfFile(string $file): string
     {
-        // packages/<package>/… now, packages/core/modules/<module>/… once a module moved into core.
-        if (preg_match('~/packages/(?:core/modules/)?([^/]+)/(?:src|resources|config|routes)/~', str_replace('\\', '/', $file), $matches) !== 1) {
+        if (preg_match('~/packages/([^/]+)/(?:src|resources|config|routes)/~', str_replace('\\', '/', $file), $matches) !== 1) {
             throw new RuntimeException('Platform declaration has no package owner: '.$file);
         }
 

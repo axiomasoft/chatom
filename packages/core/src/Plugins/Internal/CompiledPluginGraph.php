@@ -12,6 +12,7 @@ use Chatom\Documents\NodeDefinition;
 use Chatom\Events\EventFamily;
 use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Plugins\Contracts\GraphView;
 use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Storage\Contracts\MediaProbe;
@@ -23,7 +24,7 @@ use Illuminate\Database\Eloquent\Model;
  * A promoted field of RuntimeDefinitions, so it is read from the chatom:optimize cache without instantiating a plugin.
  * Every field is a list of class names, scalars or readonly value objects (DefinitionsCodec round trip).
  */
-final readonly class CompiledPluginGraph
+final readonly class CompiledPluginGraph implements GraphView
 {
     /**
      * @param  array<string, AgentDefinition>  $agents  actor type => definition

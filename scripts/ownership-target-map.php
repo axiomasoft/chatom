@@ -83,15 +83,13 @@ file_put_contents($directory.'/target-map.json', $encode([
 ]));
 
 if (in_array('--pending', $argv, true)) {
-    // Every type P3 still has to move or retire, by the FQCN the code holds until its item runs: the relocate,
-    // close+move and retire rows of P3, and the rows P2 already changed in place whose target lies in a module root
-    // (packages/core/modules) or in a core adapter zone moving out of packages/{broadcasting,presence,search}.
+    // Types still awaiting relocation or retirement, including feature packages and core adapters.
     $pending = array_values(array_map(
         // A P2 rename already gave the type its target FQCN; a P3 close+move gives it later.
         static fn (array $row): string => (string) ($row['phase'] === 'P3' ? $row['fqcn'] : $row['target']),
         array_filter($rows, static fn (array $row): bool => (
             ($row['phase'] === 'P3' && in_array($row['action'], ['relocate', 'close+move', 'retire'], true))
-            || ($row['action'] !== 'retire' && (str_starts_with((string) $row['target_path'], 'packages/core/modules/')
+            || ($row['action'] !== 'retire' && ($row['target_owner'] !== 'core'
                 || in_array($row['owner'], ['broadcasting', 'presence', 'search'], true)))
         )),
     ));

@@ -50,6 +50,8 @@ final class BadgePluginTest extends PluginContractTestCase
 
 The suites, their hooks and what each one proves, the JavaScript harness and the node manifest are described in [Testing plugins](/advanced/testing-plugins). The complete working example is `examples/acme-badge`, explained in [Writing a plugin](/advanced/plugins#walkthrough-the-acme-badge-plugin).
 
+The plugin suite's protected `graph()` hook declares the compatible `GraphView` interface and retains the concrete graph. Shipped registry helpers use compatible `NodeRegistryView` and `SpaceRegistryView` declarations; their concrete objects and behavior are preserved. See [Testing plugins](/advanced/testing-plugins#plugin-suite).
+
 ## Stability
 
 The marked classes of the testkit are SemVer surfaces, listed in `packages/testkit/resources/contracts/php-api.json`:

@@ -112,7 +112,7 @@
             ],
             "methods": {
                 "assertMigratedSchema": "protected assertMigratedSchema(\\Chatom\\Schema\\Data\\SchemaSpace $space): void",
-                "graph": "protected graph(): \\Chatom\\Plugins\\Internal\\CompiledPluginGraph",
+                "graph": "protected graph(): \\Chatom\\Plugins\\Contracts\\GraphView",
                 "plugin": "protected abstract plugin(): string",
                 "schemaSpaceId": "protected schemaSpaceId(): string",
                 "test_config_cache_round_trip": "test_config_cache_round_trip(): void",

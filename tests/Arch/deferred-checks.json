@@ -1,11 +1,1 @@
-[
-    {
-        "id": "p35-core-composer-deps",
-        "status": "deferred",
-        "package": "axiomasoft/chatom",
-        "check": "isolated-composer-resolution",
-        "blocked_by": "P3.6",
-        "owner": "package-migration",
-        "required_by": "G3"
-    }
-]
+[]

@@ -236,13 +236,13 @@
         },
         {
             "rule": "G09",
-            "path": "packages/attachments/tests/Feature/AttachmentUploadTest.php",
+            "path": "tests/Integration/Composition/Packages/attachments/Feature/AttachmentUploadTest.php",
             "contains": "it('keeps a failed voice probe off the public response', function (): void {",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/attachments/tests/Unit/DataTest.php",
+            "path": "tests/Integration/Composition/Packages/attachments/Unit/DataTest.php",
             "contains": "'type' => 'voice',",
             "term": "voice"
         },
@@ -416,55 +416,55 @@
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Feature/VoiceAttachmentProbeSeamTest.php",
+            "path": "tests/Integration/Composition/Packages/voice-message/Feature/VoiceAttachmentProbeSeamTest.php",
             "contains": "* Drives the AttachmentProbe seam (voice slice 1, core enrichment) end-to-end through",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Feature/VoiceDefinitionRegistrationTest.php",
+            "path": "tests/Integration/Composition/Packages/voice-message/Feature/VoiceDefinitionRegistrationTest.php",
             "contains": "'fallbackText' => '[voice message]',",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Feature/VoiceDefinitionRegistrationTest.php",
+            "path": "tests/Integration/Composition/Packages/voice-message/Feature/VoiceDefinitionRegistrationTest.php",
             "contains": "* Pins the config-path registration of the chatom.voice-message definition (voice slice 1):",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Feature/VoiceDefinitionRegistrationTest.php",
+            "path": "tests/Integration/Composition/Packages/voice-message/Feature/VoiceDefinitionRegistrationTest.php",
             "contains": "// A registered, well-formed voice node validates cleanly (no throw).",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Feature/VoiceDefinitionRegistrationTest.php",
+            "path": "tests/Integration/Composition/Packages/voice-message/Feature/VoiceDefinitionRegistrationTest.php",
             "contains": "// the voice node rides inline in content (storage:attachment — no child row)",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Feature/VoiceDefinitionRegistrationTest.php",
+            "path": "tests/Integration/Composition/Packages/voice-message/Feature/VoiceDefinitionRegistrationTest.php",
             "contains": "it('pushes the voice definition into chatom.nodes config without clobbering presets', function (): void {",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Feature/VoiceWaveformReadBackTest.php",
+            "path": "tests/Integration/Composition/Packages/voice-message/Feature/VoiceWaveformReadBackTest.php",
             "contains": "'fallbackText' => '[voice]',",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Feature/VoiceWaveformReadBackTest.php",
+            "path": "tests/Integration/Composition/Packages/voice-message/Feature/VoiceWaveformReadBackTest.php",
             "contains": "// The voice node carries attachmentIndex 0...",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/voice-message/tests/Feature/VoiceWaveformReadBackTest.php",
+            "path": "tests/Integration/Composition/Packages/voice-message/Feature/VoiceWaveformReadBackTest.php",
             "contains": "expect($referenced['type'])->toBe('voice')",
             "term": "voice"
         },

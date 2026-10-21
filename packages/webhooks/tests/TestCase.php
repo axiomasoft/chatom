@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Webhooks\Tests;
 
 use Chatom\ChatomServiceProvider;
-use Chatom\Testkit\Internal\Providers\TestActorProvider;
 use Chatom\Testkit\PackageTestCase;
+use Chatom\Webhooks\Tests\Support\TestActorProvider;
 use Chatom\Webhooks\WebhooksServiceProvider;
 
 abstract class TestCase extends PackageTestCase

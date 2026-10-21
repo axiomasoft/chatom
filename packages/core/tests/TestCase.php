@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Core\Tests;
 
 use Chatom\ChatomServiceProvider;
-use Chatom\Testkit\Internal\Providers\TestActorProvider;
+use Chatom\Core\Tests\Support\TestActorProvider;
 use Chatom\Testkit\PackageTestCase;
 use Composer\Autoload\ClassLoader;
 use Illuminate\Filesystem\Filesystem;

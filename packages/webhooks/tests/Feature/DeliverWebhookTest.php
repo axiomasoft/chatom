@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Plugins\Contracts\GraphView;
+use Chatom\Plugins\Plugins;
 use Chatom\Webhooks\Contracts\Internal\DnsResolver;
 use Chatom\Webhooks\Data\Secret;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
@@ -12,11 +14,13 @@ use Chatom\Webhooks\Internal\Services\WebhookEgress;
 use Chatom\Webhooks\Internal\Services\WebhookSignature;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
+use Chatom\Webhooks\WebhooksPlugin;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
 
 /**
  * Drives the reliable webhook delivery half at the job level: DeliverWebhook
@@ -83,6 +87,45 @@ function runDeliver(WebhookDelivery $delivery): void
     (new DeliverWebhook(deliveryId: (string) $delivery->getKey()))
         ->handle(app(WebhookDispatcher::class));
 }
+
+it('pauses a previously queued delivery while the installed plugin is globally disabled and resumes it afterwards', function (): void {
+    Http::fake(['https://hooks.test/*' => Http::response('', 200)]);
+    $endpoint = webhookEndpoint();
+    $delivery = pendingDelivery($endpoint);
+    $beforeDelivery = $delivery->refresh()->getRawOriginal();
+    $beforeEndpoint = $endpoint->refresh()->getRawOriginal();
+    $fake = Queue::fake()->serializeAndRestore();
+    Queue::push(new DeliverWebhook((string) $delivery->getKey()));
+    $job = $fake->pushed(DeliverWebhook::class)->first();
+    expect($job)->toBeInstanceOf(DeliverWebhook::class);
+
+    ChatomConfig::set('chatom.plugins.disabled', [WebhooksPlugin::ID]);
+    expect(Plugins::registered(app()))->toContain(WebhooksPlugin::class)
+        ->and(app(GraphView::class)->order)->not->toContain(WebhooksPlugin::ID);
+
+    $connection = $delivery->getConnection();
+    $connection->flushQueryLog();
+    $connection->enableQueryLog();
+    $job->handle(app(WebhookDispatcher::class));
+    $queries = $connection->getQueryLog();
+    $connection->disableQueryLog();
+
+    expect($queries)->toBe([]);
+    Http::assertNothingSent();
+    expect($delivery->refresh()->getRawOriginal())->toBe($beforeDelivery)
+        ->and($endpoint->refresh()->getRawOriginal())->toBe($beforeEndpoint);
+
+    ChatomConfig::set('chatom.plugins.disabled', []);
+    bindPublicDns();
+    expect(app(GraphView::class)->order)->toContain(WebhooksPlugin::ID);
+    $job->handle(app(WebhookDispatcher::class));
+    expect($delivery->refresh()->status)->toBe('delivered')
+        ->and($delivery->attempts)->toBe(1);
+
+    $job->handle(app(WebhookDispatcher::class));
+    expect($delivery->refresh()->attempts)->toBe(1);
+    Http::assertSentCount(1);
+});
 
 // ---------------------------------------------------------------------------
 // 2xx — delivered, signed, endpoint touched + failure_count reset

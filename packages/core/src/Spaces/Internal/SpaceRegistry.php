@@ -6,6 +6,7 @@ namespace Chatom\Spaces\Internal;
 
 use Chatom\Spaces\Exceptions\UnknownSpaceException;
 use Chatom\Spaces\Space;
+use Chatom\Spaces\Testing\SpaceRegistryView;
 
 /**
  * The central registry of resolved spaces: one place that owns every Space
@@ -14,7 +15,7 @@ use Chatom\Spaces\Space;
  * compiled hydration happens via ConfigurationCompiler (fromConfig() is the
  * public adapter over that compiler).
  */
-final class SpaceRegistry
+final class SpaceRegistry implements SpaceRegistryView
 {
     /**
      * @param  array<string, Space>  $spaces

@@ -7,12 +7,9 @@ namespace Chatom\Testkit\Contracts;
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
 use Chatom\ChatomServiceProvider;
-use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Chatom\Documents\Data\MessageDocument;
-use Chatom\Documents\Internal\NodeRegistry;
-use Chatom\Documents\Internal\Services\DocumentValidator;
-use Chatom\Documents\Internal\Services\NodeVersioning;
 use Chatom\Documents\NodeDefinition;
+use Chatom\Documents\Testing\DocumentTesting;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Testkit\Internal\Support\StoredValue;
 use Chatom\Testkit\PackageTestCase;
@@ -62,11 +59,11 @@ abstract class NodeContractTestCase extends PackageTestCase
             yield from static::invalidPayloads();
         })());
         self::assertNotEmpty($cases, 'Supply at least one invalid payload.');
-        $validator = new DocumentValidator($this->application()->make(MessageLimits::class), new NodeRegistry([$this->definition()->slug => $this->definition()]));
+        $definitions = [$this->definition()->slug => $this->definition()];
 
         foreach ($cases as [$data, $reason]) {
             try {
-                $validator->validate($this->document($data));
+                DocumentTesting::validate($this->document($data), $definitions);
                 self::fail('Invalid payload was accepted.');
             } catch (MessageRejectedException $exception) {
                 self::assertSame($reason, $exception->reason()->code());
@@ -83,7 +80,7 @@ abstract class NodeContractTestCase extends PackageTestCase
         foreach (static::upgradeCases() as [$from, $data, $expected]) {
             self::assertGreaterThanOrEqual(1, $from);
             self::assertLessThan($definition->version, $from);
-            self::assertEquals($expected, (new NodeRegistry)->upgrade($definition, $from, $data));
+            self::assertEquals($expected, DocumentTesting::upgrade($definition, $from, $data));
             $covered[] = $from;
         }
         $required = $definition->version > 1 ? range(1, $definition->version - 1) : [];
@@ -101,20 +98,19 @@ abstract class NodeContractTestCase extends PackageTestCase
         self::assertNotNull($data);
         $document = $this->document($data);
         // A non-empty registry models an installed core with this plugin disabled.
-        $registry = new NodeRegistry(['test.other' => NodeDefinition::make('test.other')]);
-        $validator = new DocumentValidator($this->application()->make(MessageLimits::class), $registry);
+        $definitions = ['test.other' => NodeDefinition::make('test.other')];
         self::assertEquals($document->toArray(), MessageDocument::fromArray($document->toArray())->toArray());
-        $standing = new NodeVersioning($registry)->standing(StoredValue::map($document->content[0]['attrs']));
-        self::assertSame('unknown', $standing->status);
-        self::assertEquals($data, $standing->data);
-        self::assertSame($document, $validator->validateEdit($document, $document));
+        $standing = DocumentTesting::standing(StoredValue::map($document->content[0]['attrs']), $definitions);
+        self::assertSame('unknown', $standing['status']);
+        self::assertEquals($data, $standing['data']);
+        self::assertSame($document, DocumentTesting::validateEdit($document, $document, $definitions));
         $changed = $document->toArray();
         self::assertIsArray($changed['content']);
         self::assertIsArray($changed['content'][0]);
         self::assertIsArray($changed['content'][0]['attrs']);
         $changed['content'][0]['attrs']['fallbackText'] = 'modified';
         $this->expectException(MessageRejectedException::class);
-        $validator->validateEdit(MessageDocument::fromArray($changed), $document);
+        DocumentTesting::validateEdit(MessageDocument::fromArray($changed), $document, $definitions);
     }
 
     /** @param array<string, mixed> $data */

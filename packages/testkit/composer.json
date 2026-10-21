@@ -56,6 +56,11 @@
     "require-dev": {
         "shipmonk/composer-dependency-analyser": "^1.8"
     },
+    "autoload-dev": {
+        "psr-4": {
+            "Chatom\\Testkit\\Tests\\": "tests/"
+        }
+    },
     "repositories": [
         {
             "type": "path",
@@ -77,6 +82,7 @@
     "minimum-stability": "dev",
     "prefer-stable": true,
     "scripts": {
+        "test": "@php -d memory_limit=1G vendor/bin/pest",
         "deps": "vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php"
     }
 }

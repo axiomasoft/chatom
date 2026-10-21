@@ -41,13 +41,26 @@ for dir in "$ROOT"/packages/*/; do
         cd "$dir"
         composer validate --no-interaction
         composer install --no-interaction --no-progress -q
-        if [ "$package" = testkit ]; then
-            (cd "$ROOT" && CHATOM_USER_MODEL='Illuminate\Foundation\Auth\User' php -d memory_limit=1G scripts/with-clean-testbench.php vendor/bin/pest tests/Feature/Testkit packages/testkit/tests)
-        elif [ -d tests ]; then
+        if [ -d tests ]; then
             if [ -z "${CHATOM_TEST_SUITE:-}" ]; then
                 composer test
-            elif [ -d "tests/$CHATOM_TEST_SUITE" ]; then
+            elif php -r '
+                $path = is_file("phpunit.xml") ? "phpunit.xml" : "phpunit.xml.dist";
+                if (!is_file($path)) {
+                    exit(1);
+                }
+                $config = new DOMDocument;
+                $config->load($path);
+                foreach ($config->getElementsByTagName("testsuite") as $suite) {
+                    if ($suite->getAttribute("name") === $argv[1]) {
+                        exit(0);
+                    }
+                }
+                exit(1);
+            ' "$CHATOM_TEST_SUITE"; then
                 composer test -- --testsuite="$CHATOM_TEST_SUITE"
+            elif [ -d "tests/$CHATOM_TEST_SUITE" ]; then
+                composer test -- "tests/$CHATOM_TEST_SUITE"
             fi
         else
             printf 'Source package has no test suite: %s\n' "$package" >&2

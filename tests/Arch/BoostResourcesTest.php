@@ -13,7 +13,7 @@ it('ships Boost guidelines and skills that name only real symbols and commands',
     expect($files)->not->toBeEmpty();
 
     $commands = [];
-    foreach ([...glob($root.'/packages/*/resources/contracts/php-api.json') ?: [], ...glob($root.'/packages/core/modules/*/resources/contracts/php-api.json') ?: []] as $manifest) {
+    foreach ((glob($root.'/packages/*/resources/contracts/php-api.json') ?: []) as $manifest) {
         preg_match_all('/"name": "(chatom:[^"]+)"/', (string) file_get_contents($manifest), $m);
         $commands = [...$commands, ...$m[1]];
     }

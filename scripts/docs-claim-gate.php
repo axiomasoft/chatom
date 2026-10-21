@@ -159,7 +159,7 @@ function chatomDocsResolveLink(string $fromFile, string $href, string $docsDir):
 function chatomDocsSurface(string $root): array
 {
     $view = ['contracts' => [], 'exceptions' => [], 'facade' => [], 'commands' => [], 'packages' => []];
-    foreach ([...glob($root.'/packages/*/resources/contracts/php-api.json') ?: [], ...glob($root.'/packages/core/modules/*/resources/contracts/php-api.json') ?: []] as $file) {
+    foreach ((glob($root.'/packages/*/resources/contracts/php-api.json') ?: []) as $file) {
         $m = chatomDocsLoadJson($file);
         foreach ($m['types'] as $fqcn => $t) {
             if ($t['kind'] === 'interface') {

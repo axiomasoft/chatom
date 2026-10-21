@@ -70,6 +70,8 @@ final class BadgePluginTest extends PluginContractTestCase
 
 (`examples/acme-badge/tests/BadgePluginTest.php`.) The suite compiles the plugin with the production graph compiler and enforces the namespace rules and the core SPI exemptions. It runs `config:cache` and `chatom:optimize` and reloads the definitions cache. It migrates and rolls back two independent prefixed spaces, one with bigint ids and one with UUIDv7. Override `schemaSpaceId()` when the plugin belongs to a space other than `default`; the forum uses `forum`. On PostgreSQL and MySQL it requires zero schema doctor findings. SQLite checks structure and rollback, but it cannot prove full column, index and foreign-key definitions or the difference between an integer primary key and an identity, so use a catalog-backed database for that. The suite cleans up its temporary cache and schema spaces, also when an assertion fails.
 
+The protected `graph()` hook declares `Chatom\Plugins\Contracts\GraphView`. It returns the original compiled graph, so concrete overrides remain covariant and cache checks compare every field of the concrete object. The view exposes `order`, `sections`, `agents`, `resourceRoots` and `resourceRoot()`.
+
 ### Node suite
 
 ```php
@@ -115,7 +117,7 @@ These three are boundary tests. Drive a real HTTP or service boundary and list e
 - `HandlerContractTestCase`: repeating an action key returns the same result without further effects; an action that is not authorized returns `403` without effects, or `404` when the refused caller cannot view the channel (override `unauthorizedCallerCanViewChannel()` to `false` for that fixture).
 - `ProjectionContractTestCase`: two viewers with different private state see only their own expected projection.
 
-Use an isolated test database and `RefreshDatabase` for fixtures. The first-party contract tests in `packages/*/tests/Contract` show concrete providers, poll actions and viewer projections. `tests/Feature/Testkit/ContractSensitivityTest.php` runs intentionally broken fixtures in separate Pest processes and checks exit status 1 for all ten audit categories; setup errors cannot count as detection.
+Use an isolated test database and `RefreshDatabase` for fixtures. The first-party contract tests in `packages/testkit/tests/Contract` and root `tests/Integration/Composition/Packages/*/Contract` show concrete providers and poll actions. `tests/Feature/Testkit/ContractSensitivityTest.php` runs intentionally broken fixtures in separate Pest processes and checks exit status 1 for all ten audit categories; setup errors cannot count as detection.
 
 ## Testing a bot
 
@@ -133,6 +135,8 @@ Use an isolated test database and `RefreshDatabase` for fixtures. The first-part
 | `OpenApiResponse::assert($response, $operationId)` | Validate a real HTTP response against the OpenAPI document and record operation coverage. |
 
 These are helpers for tests. Production code must not use them.
+
+The shipped global helper `extensionsFixture()` declares `Chatom\Documents\Testing\NodeRegistryView`; `spaceRegistryFixture()` accepts and returns `Chatom\Spaces\Testing\SpaceRegistryView`. Both retain the original concrete registry objects, error behavior and container rebinding. Other packages use supported core contracts and the bounded testing ports; implementation-level composition assertions and their worker scripts live in the root suite.
 
 ## JavaScript
 

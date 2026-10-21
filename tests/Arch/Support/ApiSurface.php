@@ -46,7 +46,7 @@ final class ApiSurface
     /** Extra external roots an #[Spi] signature may name: the framework it extends. */
     public const SPI_EXTERNAL = ['Illuminate\\', 'Symfony\\Component\\HttpFoundation\\'];
 
-    /** The development-only testkit extends the test framework and may use core Internal (lockstep with core). */
+    /** The development-only testkit extends the test framework. */
     public const TESTKIT_PACKAGE = 'testkit';
 
     public const TESTKIT_EXTERNAL = ['Orchestra\\', 'PHPUnit\\'];
@@ -190,9 +190,6 @@ final class ApiSurface
             }
         }
         foreach ($this->crossPackageReferences() as [$file, $package, $name, $owner]) {
-            if ($package === self::TESTKIT_PACKAGE) {
-                continue;
-            }
             $problem = $this->foreignUse($name);
 
             if ($problem !== null) {
@@ -323,7 +320,7 @@ final class ApiSurface
             }
 
             if (self::isInternal($name)) {
-                return $testkit ? null : 'internal';
+                return 'internal';
             }
             $target = $this->classify($name)['layer'];
 

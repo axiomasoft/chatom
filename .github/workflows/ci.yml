@@ -528,11 +528,11 @@ jobs:
           CHATOM_TEST_FORUM_DATABASE: chatom_forum_test
         run: |
           DB_DATABASE="$CHATOM_TEST_FORUM_DATABASE" php scripts/db-preflight.php
-          composer --working-dir=packages/forum test -- tests/Feature/ForumNamedPostgresTest.php
+          php vendor/bin/pest tests/Integration/Composition/Packages/forum/Feature/ForumNamedPostgresTest.php
 
       # Repeat the two-session race harness on the same Postgres service.
       - name: Re-run concurrency harness (repeatability)
-        run: php scripts/db-preflight.php && composer --working-dir=packages/core test -- --colors=always tests/Feature/Evidence/ConcurrencyHarnessTest.php
+        run: php scripts/db-preflight.php && php vendor/bin/pest --colors=always tests/Integration/Composition/Packages/core/Feature/Evidence/ConcurrencyHarnessTest.php
 
       # Commit-bound known-red catalog. Not part of default Pest: a generic xfail
       # would stay green while the protected behaviour drifted.
@@ -638,7 +638,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [core, testkit]
+        package: [attachments, core, forum, poll, testkit, voice-message, webhooks]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -650,10 +650,10 @@ jobs:
           coverage: none
           tools: composer:v2
       - run: composer install --prefer-dist --no-interaction --no-progress
-      - name: Run the owning suite (testkit uses the root harness)
+      - name: Run the owning package suite
         env:
-          PACKAGE: ${{ matrix.package }}
-        run: bash scripts/test-quality-packages.sh --packages="$PACKAGE"
+          CHATOM_TEST_PACKAGES: ${{ matrix.package }}
+        run: bash scripts/test-packages.sh
 
   test-mysql:
     if: ${{ !inputs.quality_only }}

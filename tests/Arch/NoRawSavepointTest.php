@@ -52,7 +52,7 @@ function rawTransactionViolations(string $path): array
 it('keeps raw savepoints and connection transactions inside their owning adapters', function (): void {
     $violations = [];
 
-    foreach ([...glob(dirname(__DIR__, 2).'/packages/*/src') ?: [], ...glob(dirname(__DIR__, 2).'/packages/core/modules/*/src') ?: []] as $root) {
+    foreach ((glob(dirname(__DIR__, 2).'/packages/*/src') ?: []) as $root) {
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)) as $file) {
             if ($file->isFile() && $file->getExtension() === 'php') {
                 $violations = [...$violations, ...rawTransactionViolations($file->getPathname())];

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Attachments\Tests;
 
 use Chatom\Attachments\AttachmentsServiceProvider;
+use Chatom\Attachments\Tests\Support\TestActorProvider;
 use Chatom\ChatomServiceProvider;
-use Chatom\Testkit\Internal\Providers\TestActorProvider;
 use Chatom\Testkit\PackageTestCase;
 
 abstract class TestCase extends PackageTestCase
