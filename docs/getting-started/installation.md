@@ -35,7 +35,7 @@ composer config minimum-stability RC
 composer config prefer-stable true
 ```
 
-Set this before requiring the engine. Install `axiomasoft/chatom:1.0.0`. Broadcasting, presence and search are part of `axiomasoft/chatom`; their HTTP endpoints stay off until `chatom.route.endpoints` lists them. Attachments, webhooks, poll, forum and voice-message are modules of `axiomasoft/chatom` that you enable by plugin id in `chatom.modules`. Forum and voice-message also need the attachments module enabled. See [Package structure](/architecture/structure) for the graph.
+Set this before requiring the engine. Install `axiomasoft/chatom:1.0.0`. Broadcasting, presence and search are part of `axiomasoft/chatom`; their HTTP endpoints stay off until `chatom.route.endpoints` lists them. Attachments, webhooks, poll, forum and voice-message are separate Composer packages (`axiomasoft/chatom-attachments`, `-webhooks`, `-poll`, `-forum`, `-voice-message`); installing one registers it. Forum and voice-message also need `axiomasoft/chatom-attachments` for file features. See [Package structure](/architecture/structure) for the graph.
 
 The current engine version is `1.0.0`.
 
@@ -45,7 +45,7 @@ composer require axiomasoft/chatom
 
 The service provider `Chatom\ChatomServiceProvider` is auto-discovered (registered under `extra.laravel.providers` in the package's `composer.json`), so there is nothing to add to `bootstrap/providers.php`.
 
-Attachments, webhooks, poll, forum and voice-message are modules: installing one does not run it. List its plugin id in `config/chatom.php` (`'modules' => ['chatom.attachments']`) and run `config:cache` and `route:cache` again after a change. See [Enabling modules](/advanced/plugins#enabling-modules).
+Feature packages register themselves once installed, for example `composer require axiomasoft/chatom-attachments`. To switch an installed package off, use `extra.laravel.dont-discover` or `chatom.plugins.disabled`, and run `config:cache` and `route:cache` again after a change. See [Installing and removing packages](/advanced/plugins#installing-and-removing-packages).
 
 ## Step 2 — Run the installer
 

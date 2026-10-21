@@ -563,8 +563,8 @@ does not enforce an invariant. Keep the schema and executable validation in agre
 
 ## First-party example
 
-`axiomasoft/chatom-attachments` is a plugin like any other. Its provider asks `Plugins::module()` whether `chatom.modules` lists it, merges its config, loads its migrations and
-publishes the config only then; every other contribution is declared by the plugin:
+`axiomasoft/chatom-attachments` is a plugin like any other. Its provider calls `Plugins::add()`, merges its config, loads its migrations and
+publishes the config; every other contribution is declared by the plugin:
 
 ```php
 final class AttachmentsPlugin implements Plugin
@@ -620,44 +620,23 @@ before running component maintenance. `chatom:schema:uninstall` is a separate de
 see [Schema](/advanced/schema#removing-a-component).
 
 
-## Enabling modules
+## Installing and removing packages
 
-The first-party feature packages attachments, voice-message, poll, forum and webhooks are *modules*: installing the
-package does not run it. A module runs only when its plugin id is listed in `chatom.modules` (default `[]`):
-
-```php
-// config/chatom.php
-'modules' => ['chatom.attachments', 'chatom.poll'],
-```
-
-The provider of an unlisted module registers and boots nothing: no config root, binding, route, command, listener,
-migration path or publish. Its tables and rows stay. Run `config:cache` and `route:cache` again after a change: a cached
-route file keeps the old set until it is rebuilt. An id that no installed module offers fails the compile with
-`MODULE_UNKNOWN`; an id that is also in `chatom.plugins.disabled` fails with `MODULE_DISABLED_CONFLICT`.
-`chatom:schema:status` shows the steps of an installed module that is not enabled as `unregistered`; enabling it
-again finds the tables and repeats no step. A module provider written by a third party follows the same rules:
+Installing a feature package is enough: `composer require axiomasoft/chatom-forum` makes Laravel auto-discovery call the
+package provider, which registers its plugin with `Plugins::add()`. Whether a feature works in a space is decided by
+capabilities. To switch an installed package off for the whole application, list it in `extra.laravel.dont-discover` of
+the host `composer.json`, or list its plugin id in `chatom.plugins.disabled`. The plugin is then absent from the
+compiled graph: no config root, binding, route, command, listener, migration path or publish. Its tables and rows stay, and a package that ships migrations adds none of them to `migrate` while it is disabled: a database migrated with the package disabled has none of its tables, and enabling it later applies its steps then.
+Run `config:cache` and `route:cache` again after a change: a cached route file keeps the old set until it is rebuilt.
+`chatom:schema:status` shows the components of a package that is not registered as `unregistered`; registering it
+again finds the tables and repeats no step. A package provider written by a third party registers the same way:
 
 ```php
 public function register(): void
 {
-    $this->active = Plugins::module($this->app, AcmeBadgePlugin::class);
-
-    if (! $this->active) {
-        return;
-    }
-    // everything else the provider registers
-}
-
-public function boot(): void
-{
-    if (! $this->active) {
-        return;
-    }
+    Plugins::add($this->app, AcmeBadgePlugin::class);
 }
 ```
-
-Declare no `$bindings` or `$singletons` property on such a provider: Laravel reads them even when `register()` returns early.
-A plugin registered with `Plugins::add()` needs none of this and is switched off with `chatom.plugins.disabled`.
 
 ## The graph and the cache
 
@@ -680,8 +659,6 @@ each line starts with its code and names the plugin ids involved. A malformed cl
 | `PLUGIN_DUPLICATE_ID` | two classes declare one id |
 | `PLUGIN_RESERVED_ID` | a reserved id outside the `Chatom\` namespace |
 | `PLUGIN_UNKNOWN_DISABLED` | `chatom.plugins.disabled` names an unregistered id |
-| `MODULE_UNKNOWN` | `chatom.modules` names an id no installed module offers |
-| `MODULE_DISABLED_CONFLICT` | an id is in both `chatom.modules` and `chatom.plugins.disabled` |
 | `PLUGIN_DATABASE` | a space connection driver is outside the plugin's databases |
 | `PLUGIN_DUPLICATE_CONTRIBUTION` | one key from two plugins (stage, operation, channel type, capability, driver, default driver, schema component, config section, event family, space entity, command, node) |
 | `PLUGIN_FOREIGN_NAMESPACE` | a contributed class outside the plugin namespace root and not core SPI |
@@ -693,7 +670,7 @@ each line starts with its code and names the plugin ids involved. A malformed cl
 
 ## First-party companions
 
-Five first-party modules register through `Plugins::module()` and run only when `chatom.modules` lists them: attachments, voice-message, poll, forum and webhooks. Broadcasting, presence and search register through `Plugins::add()`. Drivers use `DriverFactory` class names; each companion declares its routes and commands through the registrar. Tests can add stages with `Chatom\Testkit\PipelineTesting::stage($app, $stage)`.
+The five first-party packages (attachments, voice-message, poll, forum and webhooks) and the built-in broadcasting, presence and search register through `Plugins::add()`. Drivers use `DriverFactory` class names; each companion declares its routes and commands through the registrar. Tests can add stages with `Chatom\Testkit\PipelineTesting::stage($app, $stage)`.
 The test helper is development-only; external packages use the registrar for their declarations.
 
 ## Frontend

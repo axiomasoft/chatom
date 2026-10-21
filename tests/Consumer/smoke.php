@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Packed-consumer smoke (O3.5, G1/G9), run inside a disposable Laravel application that installed the
  * `axiomasoft/chatom` archive no-dev (scripts/test-consumer-install.sh), never inside the monorepo.
  *
- * Every profile: the discovered providers boot, exactly the modules of `chatom.modules` (CHATOM_MODULES) register
+ * Every profile: the discovered providers boot, exactly the packages of CHATOM_PACKAGES (their plugin ids) register
  * and the others leave no route, command, config root, plugin or migration path; send, history and read work;
  * `chatom:relay` succeeds; `chatom:doctor --json` reports no error. Each active module then runs one operation of its
  * own: poll vote, attachments upload, voice-message upload through the fake probe, webhook register + relay with a
@@ -65,7 +65,7 @@ if (! is_file($autoload) || ! is_file($bootstrap)) {
 require $autoload;
 
 /** Module owner => [plugin id, route-name prefix, command prefix, config root, migrations directory]. */
-const SMOKE_MODULES = [
+const SMOKE_PACKAGES = [
     'attachments' => ['chatom.attachments', 'chatom.channels.attachments', 'chatom:attachments:', 'chatom-attachments', 'chatom-attachments/database/migrations'],
     'voice-message' => ['chatom.voice-message', null, null, 'chatom-voice-message', null],
     'poll' => ['chatom.poll', null, null, null, 'chatom-poll/database/migrations'],
@@ -164,7 +164,7 @@ try {
     $kernel = $app->make(Kernel::class);
     $kernel->bootstrap();
 
-    $modules = array_values(array_filter(explode(',', (string) getenv('CHATOM_MODULES')), static fn (string $id): bool => $id !== ''));
+    $packages = array_values(array_filter(explode(',', (string) getenv('CHATOM_PACKAGES')), static fn (string $id): bool => $id !== ''));
     $requiredProviders = array_values(array_filter(
         explode(',', getenv('CHATOM_SMOKE_PROVIDERS') ?: 'Chatom\\ChatomServiceProvider'),
         static fn (string $class): bool => $class !== '',
@@ -175,16 +175,16 @@ try {
         smokeCheck(isset($loaded[$provider]), "provider not loaded: {$provider}");
     }
     smokeCheck(is_array($app->make('config')->get('chatom')), 'chatom config is missing');
-    smokeCheck($app->make('config')->get('chatom.modules') === $modules, 'chatom.modules differs from CHATOM_MODULES: '.json_encode($app->make('config')->get('chatom.modules')));
+    smokeCheck(array_values((array) $app->make('config')->get('chatom.plugins.disabled', [])) === [], 'chatom.plugins.disabled lists a package the profile did not install');
 
-    // Exactly the listed modules register; an inactive one leaves nothing a request, a command or migrate could reach.
+    // Exactly the installed packages register; an absent one leaves nothing a request, a command or migrate could reach.
     $graph = $app->make(PluginContributions::class)->graph()->order;
     $routeNames = array_values(array_filter(array_map(static fn ($route): ?string => $route->getName(), iterator_to_array(Route::getRoutes()))));
     $commands = array_keys(Artisan::all());
     $migrations = array_map(static fn (string $path): string => str_replace('\\', '/', realpath($path) ?: $path), $app->make('migrator')->paths());
 
-    foreach (SMOKE_MODULES as $owner => [$id, $route, $command, $config, $database]) {
-        $active = in_array($id, $modules, true);
+    foreach (SMOKE_PACKAGES as $owner => [$id, $route, $command, $config, $database]) {
+        $active = in_array($id, $packages, true);
         smokeCheck(in_array($id, $graph, true) === $active, "{$owner}: plugin registered=".var_export(! $active, true));
 
         if ($route !== null) {
@@ -228,7 +228,7 @@ try {
     $app->make('config')->set('queue.default', 'sync');
     $actor = new SmokeActor('owner');
 
-    if (in_array('chatom.voice-message', $modules, true)) {
+    if (in_array('chatom.voice-message', $packages, true)) {
         // The ffprobe binary is a documented runtime requirement of the module; the fake probe stands in for it before
         // any upload service is built.
         $app->bind(MediaProbes::class, static fn (Application $app): MediaProbes => new MediaProbes($app, [MediaKind::Voice->value => FakeMediaProbe::class]));
@@ -245,7 +245,7 @@ try {
     fwrite(STDOUT, "core: send=ok history=ok read=ok\n");
 
     // Webhooks: a faked public endpoint (DNS pinned to a public address, HTTP faked) receives the relayed message.
-    if (in_array('chatom.webhooks', $modules, true)) {
+    if (in_array('chatom.webhooks', $packages, true)) {
         $app->instance(DnsResolver::class, new class implements DnsResolver
         {
             public function resolve(string $host): array
@@ -260,7 +260,7 @@ try {
 
     smokeCommand('chatom:relay');
 
-    if (in_array('chatom.webhooks', $modules, true)) {
+    if (in_array('chatom.webhooks', $packages, true)) {
         $delivered = array_filter(Http::recorded()->all(), static fn (array $pair): bool => $pair[0]->url() === 'https://hooks.smoke.test/receive' && $pair[0]->hasHeader('webhook-signature'));
         smokeCheck($delivered !== [], 'the relayed message.created was not delivered to the webhook endpoint');
         fwrite(STDOUT, "webhooks: register=ok relay=ok delivered=ok\n");
@@ -268,7 +268,7 @@ try {
         fwrite(STDOUT, "core: relay=ok\n");
     }
 
-    if (in_array('chatom.poll', $modules, true)) {
+    if (in_array('chatom.poll', $packages, true)) {
         $instance = 'smoke-poll';
         $poll = $messages->send(new SendMessage(channel: $channel->id, sender: $ref, content: MessageDocument::fromArray(['type' => 'doc', 'content' => [[
             'type' => 'extension',
@@ -283,21 +283,21 @@ try {
 
     $channelModel = Channel::query()->findOrFail($channel->id->value);
 
-    if (in_array('chatom.attachments', $modules, true)) {
+    if (in_array('chatom.attachments', $packages, true)) {
         $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', true);
         $attachment = $app->make(AttachmentService::class)->upload($channelModel, smokeUpload('pixel.png', 'image/png', (string) $png), actor: $actor);
         smokeCheck($attachment->exists && $attachment->type === MediaKind::Image, 'the image upload was not stored as an image attachment');
         fwrite(STDOUT, "attachments: upload=ok type=image\n");
     }
 
-    if (in_array('chatom.voice-message', $modules, true)) {
+    if (in_array('chatom.voice-message', $packages, true)) {
         $clip = $app->make(AttachmentService::class)->upload($channelModel, smokeUpload('clip.wav', 'audio/wav', smokeWav()), actor: $actor);
         $meta = is_array($clip->meta) ? $clip->meta : [];
         smokeCheck($clip->type === MediaKind::Voice && ($meta['duration_ms'] ?? null) === FakeMediaProbe::DURATION_MS, 'the voice-message upload was not probed: '.json_encode($meta));
         fwrite(STDOUT, 'voice-message: upload=ok duration_ms='.FakeMediaProbe::DURATION_MS."\n");
     }
 
-    if (in_array('chatom.forum', $modules, true)) {
+    if (in_array('chatom.forum', $packages, true)) {
         $http = $app->make(HttpKernel::class);
         $request = Request::create('/'.trim($prefix, '/').'/forum/topics', 'POST', server: [
             'HTTP_X_SMOKE_ACTOR' => 'owner', 'HTTP_ACCEPT' => 'application/json', 'CONTENT_TYPE' => 'application/json',

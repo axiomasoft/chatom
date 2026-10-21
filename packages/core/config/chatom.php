@@ -255,20 +255,6 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Modules
-    |--------------------------------------------------------------------------
-    | An installed module runs only when its plugin id is listed here, e.g.
-    | ['chatom.attachments', 'chatom.poll']; an unlisted module registers no
-    | service, route, command, listener, migration path or config. An id that no
-    | installed module offers fails the compile (MODULE_UNKNOWN), and an id that
-    | is also in plugins.disabled fails it too (MODULE_DISABLED_CONFLICT).
-    | Disabling a module keeps its tables and rows. Run config:cache and
-    | route:cache again after a change.
-    */
-    'modules' => [],
-
-    /*
-    |--------------------------------------------------------------------------
     | Operations — telemetry and audit recorders
     |--------------------------------------------------------------------------
     | Config-cache safe FQCN swap; null keeps the built-in recorder. The core

@@ -13,7 +13,6 @@ use Chatom\Operations\Internal\Pipeline\UnsafePipelineOverrides;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Plugins\Internal\CompiledPluginGraph;
-use Chatom\Plugins\Internal\ModuleActivation;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
 use Chatom\Plugins\Plugins;
 use Chatom\Schema\Contracts\SchemaComponent;
@@ -178,10 +177,6 @@ final readonly class DefinitionsLoader
             : $this->app->make('config')->get('chatom.plugins.disabled', []);
         // A malformed value is reported by PluginsSection; the graph compiles without it.
         $disabled = is_array($disabled) ? array_values(array_filter($disabled, is_string(...))) : [];
-        $modules = array_key_exists('chatom.modules', $overrides) && is_array($overrides['chatom.modules'])
-            ? array_values(array_filter($overrides['chatom.modules'], is_string(...)))
-            : Plugins::activeModules($this->app);
-        ModuleActivation::assert($modules, Plugins::offered($this->app), $disabled);
         $key = DefinitionsCache::graphKey($plugins, $disabled);
         $graph = $cache?->graph($key) ?? (new PluginGraphCompiler)->compile($plugins, $disabled, $key);
         SectionRegistrar::bindSettings($this->app, ...$graph->sections);

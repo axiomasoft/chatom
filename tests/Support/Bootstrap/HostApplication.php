@@ -23,6 +23,9 @@ final readonly class HostApplication
 {
     public const string ROOT = 'var/bootstrap-cache';
 
+    /** The first-party packages' plugin ids; a host runs the ones it does not list in `chatom.plugins.disabled`. */
+    public const array PACKAGE_IDS = ['chatom.attachments', 'chatom.voice-message', 'chatom.poll', 'chatom.webhooks', 'chatom.forum'];
+
     /** Fixed so a cached config never depends on the environment of the run. */
     private const string APP_KEY = 'base64:AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=';
 
@@ -31,9 +34,9 @@ final readonly class HostApplication
     /**
      * A clean host: the case directory is removed first, so no cache of an earlier run survives.
      *
-     * @param  list<string>  $modules  `chatom.modules`
+     * @param  list<string>  $packages  the plugin ids of the packages the host runs
      */
-    public static function create(string $case, bool $discovery, array $modules): self
+    public static function create(string $case, bool $discovery, array $packages): self
     {
         $repository = dirname(__DIR__, 3);
         $base = $repository.'/'.self::ROOT.'/'.$case;
@@ -73,7 +76,7 @@ final readonly class HostApplication
         $files->put($base.'/composer.json', json_encode(['autoload' => ['psr-4' => ['App\\' => 'app/']], 'extra' => ['laravel' => ['dont-discover' => $discovery ? [] : ['*']]]], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n");
 
         $host = new self($base, $repository);
-        $host->modules($modules);
+        $host->packages($packages);
 
         return $host;
     }
@@ -101,13 +104,15 @@ final readonly class HostApplication
     }
 
     /**
-     * Rewrite the host's `config/chatom.php`; a cached host keeps serving the old value until it is rebuilt.
+     * Rewrite the host's `config/chatom.php` so that only `$packages` run; a cached host keeps serving the old value
+     * until it is rebuilt.
      *
-     * @param  list<string>  $modules
+     * @param  list<string>  $packages  plugin ids of the packages that run
      */
-    public function modules(array $modules): void
+    public function packages(array $packages): void
     {
-        (new Filesystem)->put($this->base.'/config/chatom.php', '<?php return '.var_export(['modules' => $modules], true).";\n");
+        $disabled = array_values(array_diff(self::PACKAGE_IDS, $packages));
+        (new Filesystem)->put($this->base.'/config/chatom.php', '<?php return '.var_export(['plugins' => ['disabled' => $disabled]], true).";\n");
     }
 
     /** Run `php artisan …` in the host; a non-zero exit fails with the command's output. */
@@ -119,7 +124,7 @@ final readonly class HostApplication
     /**
      * Boot the host's console kernel in a fresh process and describe what it registered (tests/Support/Bootstrap/probe.php).
      *
-     * @return array{config_cached: bool, routes_cached: bool, routes: list<string>, commands: list<string>, config: list<string>, bindings: list<string>, listeners: list<string>, migrations: list<string>, registered: list<string>, offered: list<string>, graph: list<string>, definitions: ?string}
+     * @return array{config_cached: bool, routes_cached: bool, routes: list<string>, commands: list<string>, config: list<string>, bindings: list<string>, listeners: list<string>, migrations: list<string>, registered: list<string>, graph: list<string>, definitions: ?string}
      */
     public function probe(): array
     {
@@ -133,7 +138,7 @@ final readonly class HostApplication
             throw new RuntimeException("Probe of {$this->base} wrote no JSON: {$e->getMessage()}", 0, $e);
         }
 
-        /** @var array{config_cached: bool, routes_cached: bool, routes: list<string>, commands: list<string>, config: list<string>, bindings: list<string>, listeners: list<string>, migrations: list<string>, registered: list<string>, offered: list<string>, graph: list<string>, definitions: ?string} $probe */
+        /** @var array{config_cached: bool, routes_cached: bool, routes: list<string>, commands: list<string>, config: list<string>, bindings: list<string>, listeners: list<string>, migrations: list<string>, registered: list<string>, graph: list<string>, definitions: ?string} $probe */
         return $probe;
     }
 

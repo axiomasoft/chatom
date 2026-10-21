@@ -31,6 +31,7 @@ use Chatom\Messages\Data\MessageHistory;
 use Chatom\Messages\Data\SendMessage;
 use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Realtime\Data\StartTyping;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\ScopeResolver;
@@ -67,9 +68,9 @@ $assert = static function (bool $ok, string $message) use ($fail): void {
 
 $loaded = $app->getLoadedProviders();
 $assert(isset($loaded['Chatom\\ChatomServiceProvider']), 'engine provider missing');
-// The webhooks module ships inside the archive and its provider is discovered (D8): core-only means it is inactive —
-// not listed in chatom.modules, nothing bound, no config root — not that its provider class is missing.
-$deliveryInactive = ! in_array('chatom.webhooks', (array) config('chatom.modules', []), true)
+// Core-only: the webhooks package is not installed, so its plugin is not in the graph, nothing is bound and no
+// config root exists.
+$deliveryInactive = ! in_array('chatom.webhooks', $app->make(PluginContributions::class)->graph()->order, true)
     && ! $app->bound('Chatom\\Webhooks\\Contracts\\WebhookEndpoints')
     && config('chatom-webhooks') === null;
 $assert($deliveryInactive, 'delivery must stay inactive in core-only');

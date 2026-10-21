@@ -102,7 +102,6 @@ $probe = [
     'listeners' => $sorted($listeners),
     'migrations' => $sorted(array_map($relative, $app->make('migrator')->paths())),
     'registered' => $sorted(Plugins::registered($app)),
-    'offered' => $sorted(Plugins::offered($app)),
     'graph' => $sorted($app->make(PluginContributions::class)->graph()->order),
     'definitions' => is_array($cache) && is_string($cache['fingerprint'] ?? null) ? $cache['fingerprint'] : null,
 ];

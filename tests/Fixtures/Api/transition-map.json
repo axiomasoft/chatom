@@ -49,7 +49,7 @@
             "action": "change",
             "phase": "P2",
             "surface": "semantic",
-            "basis": "type-map; self-gated by chatom.modules (D8; tests/Arch/ModuleProviderLifecycleTest)",
+            "basis": "type-map; registered via Plugins::add (D5; tests/Arch/PackageProviderLifecycleTest)",
             "target_sha256": null
         },
         {
@@ -214,7 +214,7 @@
             "action": "change",
             "phase": "P2",
             "surface": "semantic",
-            "basis": "type-map; self-gated by chatom.modules (D8)",
+            "basis": "type-map; registered via Plugins::add (D5)",
             "target_sha256": null
         },
         {
@@ -416,17 +416,6 @@
             "target_sha256": "e0d067fabfd02c9844ee707d04210b9e191f3d13eed2ed64dedb585fa1236a28"
         },
         {
-            "baseline": "Chatom\\Plugins\\Plugins",
-            "target": "Chatom\\Plugins\\Plugins",
-            "marker": "SpiC",
-            "target_marker": "SpiC",
-            "action": "change",
-            "phase": "P2",
-            "surface": "members",
-            "basis": "type-map",
-            "target_sha256": "392c8e282e0ae58281b8a190f021ce30a506f6513d4b2f182f2f3ce890f6483d"
-        },
-        {
             "baseline": "Chatom\\Poll\\PollServiceProvider",
             "target": "Chatom\\Poll\\PollServiceProvider",
             "marker": "SpiC",
@@ -434,7 +423,7 @@
             "action": "change",
             "phase": "P2",
             "surface": "semantic",
-            "basis": "type-map; self-gated by chatom.modules (D8)",
+            "basis": "type-map; registered via Plugins::add (D5)",
             "target_sha256": null
         },
         {
@@ -720,7 +709,7 @@
             "action": "change",
             "phase": "P2",
             "surface": "semantic",
-            "basis": "type-map; self-gated; no AttachmentProbe binding",
+            "basis": "type-map; registered via Plugins::add; no AttachmentProbe binding",
             "target_sha256": null
         },
         {
@@ -753,7 +742,7 @@
             "action": "change",
             "phase": "P2",
             "surface": "semantic",
-            "basis": "type-map; self-gated; 'enabled' key retired (D9)",
+            "basis": "type-map; registered via Plugins::add; 'enabled' key retired (D9)",
             "target_sha256": null
         }
     ],
@@ -988,13 +977,6 @@
             "change": "added",
             "to": "null",
             "basis": "D15 (contracts#tenancy)"
-        },
-        {
-            "package": "core",
-            "key": "config:chatom.modules",
-            "change": "added",
-            "to": "[\"chatom.webhooks\",\"chatom.attachments\",\"chatom.poll\",\"chatom.forum\",\"chatom.voice-message\"]",
-            "basis": "D8"
         },
         {
             "package": "core",
@@ -1285,12 +1267,6 @@
             "row": "axiomasoft/chatom-{attachments,voice-message,poll,webhooks,forum,broadcasting,presence,search,full} removed; code in axiomasoft/chatom",
             "phase": "P3",
             "verify": "vendor/bin/pest tests/Integration/PackageLayoutTest.php && bash scripts/test-consumer-install.sh"
-        },
-        {
-            "surface": "composer",
-            "row": "installing a companion package no longer enables a module: axiomasoft/chatom + chatom.modules",
-            "phase": "P3",
-            "verify": "vendor/bin/pest tests/Integration/Composition/ModuleActivationTest.php tests/Integration/Composition/ModuleBootstrapCacheTest.php"
         },
         {
             "surface": "config",

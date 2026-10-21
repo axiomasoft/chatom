@@ -1056,7 +1056,7 @@
             ],
             "extends": "Illuminate\\Support\\ServiceProvider",
             "constants": {
-                "CONFIG_SECTIONS": "['Chatom\\Configuration\\Internal\\Sections\\UnsafeSection', 'Chatom\\Configuration\\Internal\\Sections\\RouteSection', 'Chatom\\Configuration\\Internal\\Sections\\ActorsSection', 'Chatom\\Configuration\\Internal\\Sections\\StorageSection', 'Chatom\\Configuration\\Internal\\Sections\\IdsSection', 'Chatom\\Configuration\\Internal\\Sections\\DriversSection', 'Chatom\\Configuration\\Internal\\Sections\\PresenceSection', 'Chatom\\Broadcasting\\Internal\\Sections\\BroadcastingSection', 'Chatom\\Configuration\\Internal\\Sections\\WireSection', 'Chatom\\Configuration\\Internal\\Sections\\PaginationSection', 'Chatom\\Configuration\\Internal\\Sections\\ExtraDataSection', 'Chatom\\Configuration\\Internal\\Sections\\MigrationsSection', 'Chatom\\Configuration\\Internal\\Sections\\SpacesSection', 'Chatom\\Configuration\\Internal\\Sections\\MessagesSection', 'Chatom\\Configuration\\Internal\\Sections\\ContentFiltersSection', 'Chatom\\Configuration\\Internal\\Sections\\ChannelTypesSection', 'Chatom\\Configuration\\Internal\\Sections\\OperationsSection', 'Chatom\\Configuration\\Internal\\Sections\\PluginsSection', 'Chatom\\Configuration\\Internal\\Sections\\ModulesSection', 'Chatom\\Configuration\\Internal\\Sections\\TenancySection', 'Chatom\\Configuration\\Internal\\Sections\\HttpSection']"
+                "CONFIG_SECTIONS": "['Chatom\\Configuration\\Internal\\Sections\\UnsafeSection', 'Chatom\\Configuration\\Internal\\Sections\\RouteSection', 'Chatom\\Configuration\\Internal\\Sections\\ActorsSection', 'Chatom\\Configuration\\Internal\\Sections\\StorageSection', 'Chatom\\Configuration\\Internal\\Sections\\IdsSection', 'Chatom\\Configuration\\Internal\\Sections\\DriversSection', 'Chatom\\Configuration\\Internal\\Sections\\PresenceSection', 'Chatom\\Broadcasting\\Internal\\Sections\\BroadcastingSection', 'Chatom\\Configuration\\Internal\\Sections\\WireSection', 'Chatom\\Configuration\\Internal\\Sections\\PaginationSection', 'Chatom\\Configuration\\Internal\\Sections\\ExtraDataSection', 'Chatom\\Configuration\\Internal\\Sections\\MigrationsSection', 'Chatom\\Configuration\\Internal\\Sections\\SpacesSection', 'Chatom\\Configuration\\Internal\\Sections\\MessagesSection', 'Chatom\\Configuration\\Internal\\Sections\\ContentFiltersSection', 'Chatom\\Configuration\\Internal\\Sections\\ChannelTypesSection', 'Chatom\\Configuration\\Internal\\Sections\\OperationsSection', 'Chatom\\Configuration\\Internal\\Sections\\PluginsSection', 'Chatom\\Configuration\\Internal\\Sections\\TenancySection', 'Chatom\\Configuration\\Internal\\Sections\\HttpSection']"
             },
             "methods": {
                 "boot": "boot(): void",
@@ -4120,10 +4120,7 @@
                 "final"
             ],
             "methods": {
-                "activeModules": "static activeModules(\\Illuminate\\Contracts\\Foundation\\Application $app): array",
                 "add": "static add(\\Illuminate\\Contracts\\Foundation\\Application $app, string ...$plugins): void",
-                "module": "static module(\\Illuminate\\Contracts\\Foundation\\Application $app, string $plugin): bool",
-                "offered": "static offered(\\Illuminate\\Contracts\\Foundation\\Application $app): array",
                 "registered": "static registered(\\Illuminate\\Contracts\\Foundation\\Application $app): array"
             }
         },
@@ -5635,13 +5632,6 @@
             "chatom.messages.unsafe_unbounded": false,
             "chatom.migrations.path": null,
             "chatom.models": [],
-            "chatom.modules": [
-                "chatom.webhooks",
-                "chatom.attachments",
-                "chatom.poll",
-                "chatom.forum",
-                "chatom.voice-message"
-            ],
             "chatom.operations.audit_recorder": null,
             "chatom.operations.signal_recorder": null,
             "chatom.pagination.default_limit": 50,

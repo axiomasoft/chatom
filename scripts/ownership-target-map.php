@@ -32,16 +32,13 @@ $amended = static fn (string $fqcn, string $marker, string $action = 'new', stri
 ];
 $d31 = [
     $amended('Chatom\\Configuration\\Internal\\Sections\\HttpSection', 'internal'),
-    $amended('Chatom\\Configuration\\Internal\\Sections\\ModulesSection', 'internal'),
     $amended('Chatom\\Configuration\\Internal\\Sections\\TenancySection', 'internal'),
     $amended('Chatom\\Configuration\\Internal\\Settings\\HttpSettings', 'internal'),
-    $amended('Chatom\\Configuration\\Internal\\Settings\\ModuleSettings', 'internal'),
     $amended('Chatom\\Configuration\\Internal\\Settings\\TenancySettings', 'internal'),
     $amended('Chatom\\Documents\\Internal\\Services\\MentionTarget', 'internal'),
     $amended('Chatom\\Messages\\Internal\\Data\\ContentRejection', 'internal'),
     $amended('Chatom\\Messages\\Internal\\Services\\RejectionReasons', 'internal'),
     $amended('Chatom\\Messages\\Internal\\Views\\FilelessMessages', 'internal'),
-    $amended('Chatom\\Plugins\\Internal\\ModuleActivation', 'internal'),
     $amended('Chatom\\Spaces\\Concerns\\CapturesTenantContext', 'SpiI'),
     $amended('Chatom\\Broadcasting\\Internal\\Services\\RealtimeOutboxFanout', 'internal', 'relocate', 'P3', 'broadcasting',
         'packages/core/src/Broadcasting/Internal/Services/RealtimeOutboxFanout.php'),

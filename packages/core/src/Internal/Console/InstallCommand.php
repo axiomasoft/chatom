@@ -80,7 +80,7 @@ final class InstallCommand extends Command
             $this->line('Skipped migrations — run <info>php artisan migrate</info> when ready.');
         }
 
-        $this->printNextSteps();
+        $this->printNextSteps($definitions->plugins->order);
 
         return self::SUCCESS;
     }
@@ -141,10 +141,15 @@ final class InstallCommand extends Command
         $this->components->task("Set CHATOM_ID_STRATEGY={$strategy} in .env");
     }
 
-    private function printNextSteps(): void
+    /**
+     * @param  list<string>  $plugins  ids in the compiled plugin graph
+     */
+    private function printNextSteps(array $plugins): void
     {
         $this->newLine();
         $this->components->info('chatom installed.');
+        $this->line('Registered plugins: <info>'.($plugins === [] ? 'none' : implode(', ', $plugins)).'</info>');
+        $this->line('Add a feature package with <info>composer require axiomasoft/chatom-<name></info>; an installed package registers itself.');
         $this->line('Next steps:');
         $this->line('  - Embed a domain chat: <info>php artisan chatom:make-space <name> --host=App\\Models\\YourModel</info>');
         $this->line('  - Then register the space and run <info>php artisan chatom:schema:sync --space=<name></info>');

@@ -31,6 +31,11 @@ package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versi
 - **core:** `chatom:schema:uninstall` refuses with `SCHEMA_UNINSTALL_DEPENDENT` while another component of the space
   that depends on the target is in the registry, registered or not.
 
+### Removed
+
+- **core:** `Plugins::module()`, `Plugins::activeModules()` and `Plugins::offered()`, the `chatom.modules` config key (and its `MODULE_UNKNOWN` and `MODULE_DISABLED_CONFLICT` compile errors), `Chatom\Plugins\Internal\ModuleActivation` and `PackageTestCase::MODULE_PROVIDERS`. An installed feature package registers itself through `Plugins::add()`; switch it off with `extra.laravel.dont-discover` or `chatom.plugins.disabled`. Replace `chatom.modules` entries in the host config with `composer require axiomasoft/chatom-<name>`.
+- **core:** `chatom:install` prints the registered plugins and the `composer require axiomasoft/chatom-<name>` hint; there is no `--modules` option.
+
 ### Changed
 
 - **poll:** Poll is distributed as `axiomasoft/chatom-poll` (`composer require axiomasoft/chatom-poll`) with unchanged namespaces, plugin activation and database schema.

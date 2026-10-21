@@ -5,7 +5,7 @@ title: Webhooks
 
 # Webhooks
 
-The module ships inside `axiomasoft/chatom`. Enable `chatom.webhooks` in `chatom.modules`, then provision its component for every space:
+Install `axiomasoft/chatom-webhooks`; it registers with the engine. To switch it off, list `chatom.webhooks` in `chatom.plugins.disabled`. Then provision its component for every space:
 
 ```sh
 php artisan chatom:schema:sync

@@ -35,7 +35,7 @@ The other feature packages work the same way:
 
 Broadcasting, presence and search are plugins too (`chatom.broadcasting`, `chatom.presence`, `chatom.search`), but they ship inside `axiomasoft/chatom` and are always registered; their HTTP endpoints load only when `chatom.route.endpoints` lists them (see [Core adapters](/packages/core/)).
 
-A plugin names no other plugin. Attachments, voice-message, poll, forum and webhooks are modules: they run only when `chatom.modules` lists their plugin id (see [Enabling modules](/advanced/plugins#enabling-modules)).
+A plugin names no other plugin. Attachments, voice-message, poll, forum and webhooks are Composer packages: installing one registers it (see [Installing and removing packages](/advanced/plugins#installing-and-removing-packages)).
 
 ## 2. See what a plugin contributes
 

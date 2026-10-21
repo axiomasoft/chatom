@@ -12,9 +12,9 @@ It runs on its **own [space](/concepts/spaces)**, so its channels, messages and 
 
 [[toc]]
 
-## Enabling the module
+## Installing the package
 
-The forum ships inside `axiomasoft/chatom`; there is no separate Composer package. Add `chatom.forum` to `chatom.modules` (together with `chatom.attachments`, which it requires), then provision its component for every space:
+Install `axiomasoft/chatom-forum`; it registers with the engine. To switch it off, list `chatom.forum` in `chatom.plugins.disabled`. Install `axiomasoft/chatom-attachments` too for file features, then provision its component for every space:
 
 ```sh
 php artisan chatom:schema:sync

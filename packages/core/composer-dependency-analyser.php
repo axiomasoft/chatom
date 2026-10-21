@@ -81,7 +81,7 @@ if (($result->getUsages()['ext-zend-opcache'] ?? []) !== []) {
 }
 
 // A dependency only a module needs is a `suggest` of the engine (ext-curl, ext-fileinfo, symfony/process, …): it may be
-// used under modules/, where nothing runs unless the host lists the module in chatom.modules; the engine's own src/
+// used by a package that is installed only when the host requires it; the engine's own src/
 // stays strict, so a suggested dependency used by core still fails as a shadow.
 foreach ($suggested as $name) {
     $inModules = array_filter(

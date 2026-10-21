@@ -16,16 +16,9 @@ final class AttachmentsServiceProvider extends ServiceProvider
 {
     public const array CONFIG_SECTIONS = AttachmentsPlugin::CONFIG_SECTIONS;
 
-    /** Whether `chatom.modules` lists this module; an inactive module registers and boots nothing. */
-    private bool $active = false;
-
     public function register(): void
     {
-        $this->active = Plugins::module($this->app, AttachmentsPlugin::class);
-
-        if (! $this->active) {
-            return;
-        }
+        Plugins::add($this->app, AttachmentsPlugin::class);
 
         $this->mergeConfigFrom(__DIR__.'/../config/chatom-attachments.php', 'chatom-attachments');
 
@@ -34,10 +27,6 @@ final class AttachmentsServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        if (! $this->active) {
-            return;
-        }
-
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
 
         if ($this->app->runningInConsole()) {

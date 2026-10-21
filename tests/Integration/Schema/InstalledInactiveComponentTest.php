@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 use Chatom\Schema\Exceptions\SchemaStateException;
 use Chatom\Schema\Internal\Services\SchemaStepRunner;
-use Chatom\Tests\Fixtures\Modules\WithoutModules;
+use Chatom\Tests\Fixtures\Packages\WithoutPackages;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-uses(RefreshDatabase::class, WithoutModules::class);
+uses(RefreshDatabase::class, WithoutPackages::class);
 
 /**
  * A component installed earlier whose package is no longer registered keeps its tables, its journal rows and its
  * registry rows. Its steps show up as unregistered, nothing drops them, and a step that has not run yet fails with the
- * module hint.
+ * hint to register the package.
  */
 const INACTIVE_STEP = '2026_10_01_000101_chatom_default_attachments_create_attachments';
 
@@ -85,8 +85,8 @@ it('refuses to run a step of a component no registered package provides and drop
     $runner = app(SchemaStepRunner::class);
 
     expect(fn () => $runner->up('default', 'attachments', '2026_10_01_000101_create_attachments'))
-        ->toThrow(SchemaStateException::class, 'chatom.modules')
+        ->toThrow(SchemaStateException::class, 'Register the package')
         ->and(fn () => $runner->down('default', 'attachments', '2026_10_01_000101_create_attachments'))
-        ->toThrow(SchemaStateException::class, 'chatom.modules')
+        ->toThrow(SchemaStateException::class, 'Register the package')
         ->and(Schema::hasTable('chatom_attachments'))->toBeTrue();
 });

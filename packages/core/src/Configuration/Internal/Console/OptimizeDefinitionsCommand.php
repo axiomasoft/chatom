@@ -23,7 +23,7 @@ final class OptimizeDefinitionsCommand extends Command
     public function handle(DefinitionsLoader $loader, ApplicationContract $app): int
     {
         // `optimize` runs config:cache before this command in the same process. When this process read its config from
-        // the cache file, that file may now hold another config (a changed chatom.modules): compile in a fresh
+        // the cache file, that file may now hold another config (a changed chatom.plugins.disabled): compile in a fresh
         // application, as config:cache and route:cache do, or the cache is written for the old config and ignored at
         // every later boot.
         if ($app instanceof Application && $app->configurationIsCached()) {

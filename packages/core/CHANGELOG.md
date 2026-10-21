@@ -20,6 +20,15 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 - `php artisan chatom:about` (`--json`) and a Chatom section in `php artisan about`.
 - Laravel Boost guidelines and the `chatom-development` and `chatom-plugin-development` skills.
 
+### Removed
+
+- **core:** The distribution-module activation API: the `Plugins` methods `module()`, `activeModules()` and `offered()`, the `modules` key of `config/chatom.php` (and its `MODULE_UNKNOWN` and `MODULE_DISABLED_CONFLICT` compile errors), the internal module activation service and the testkit module-provider map. An installed feature package registers itself through `Plugins::add()`; switch it off with `extra.laravel.dont-discover` or `chatom.plugins.disabled`. Replace entries of the removed key with `composer require axiomasoft/chatom-<name>`.
+- **core:** `chatom:install` prints the registered plugins and the `composer require axiomasoft/chatom-<name>` hint; there is no `--modules` option.
+
+### Fixed
+
+- **core:** A plugin listed in `chatom.plugins.disabled` no longer contributes its migration directory, so `migrate` on a database that has not run its steps skips them instead of failing; enabling the plugin later applies the steps.
+
 ### Changed
 
 - Poll is distributed as `axiomasoft/chatom-poll` (`composer require axiomasoft/chatom-poll`) with unchanged namespaces, plugin activation and database schema.

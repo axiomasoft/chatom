@@ -54,7 +54,7 @@ function noRuntimeConfigViolations(string $root, array $allowed): array
                     $repository = $call->var instanceof Node\Expr\FuncCall && $call->var->name instanceof Node\Name && strtolower($call->var->name->toString()) === 'config' && $call->var->args === []
                         || $call->var instanceof Node\Expr\ArrayDimFetch && $call->var->dim instanceof Node\Scalar\String_ && $call->var->dim->value === 'config';
 
-                    if ($repository && ($literal === 'app.key' || $literal === 'chatom.modules' || (is_string($literal) && str_starts_with($literal, 'database.')))) {
+                    if ($repository && ($literal === 'app.key' || (is_string($literal) && str_starts_with($literal, 'database.')))) {
                         $frameworkWrites[spl_object_id($call)] = true;
                         $frameworkWrites[spl_object_id($call->var)] = true;
                     }
@@ -93,7 +93,6 @@ const NO_RUNTIME_CONFIG_ALLOWED = [
 
     'packages/core/src/Configuration/Internal/Services/DefinitionsLoader.php', // the single raw-config reader
     'packages/core/src/Configuration/Testing/ChatomConfig.php',                  // test-time writes
-    'packages/core/src/Plugins/Plugins.php',                                     // reads chatom.modules before any definition exists (Plugins::module)
 ];
 
 it('reads configuration only through compiled settings', function (): void {

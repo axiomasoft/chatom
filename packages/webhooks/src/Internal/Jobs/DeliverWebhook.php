@@ -65,7 +65,7 @@ final class DeliverWebhook implements ShouldQueue
         $this->verifyTenantContext();
         unset($dispatcher);
 
-        // Queued while the module ran, handled after it was left out of chatom.modules. The job ends without an
+        // Queued while the package was registered, handled after it was unregistered. The job ends without an
         // effect; the delivery stays pending in its table for the retry once the module runs again.
         if (! in_array(WebhooksPlugin::class, Plugins::registered(app()), true)) {
             return;

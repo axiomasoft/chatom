@@ -28,24 +28,9 @@ final class ForumServiceProvider extends ServiceProvider
 
     public const array CONFIG_SECTIONS = ForumPlugin::CONFIG_SECTIONS;
 
-    /** Whether `chatom.modules` lists this module; an inactive module registers and boots nothing. */
-    private bool $active = false;
-
-    /** The space name of the config default; a renamed space is read from config only while the module is active. */
-    private const string DEFAULT_SPACE = 'forum';
-
-    /** Container key with the spaces inactive modules name. The schema status no longer reads it: the schema registry knows the space. */
-    private const string OFFERED_SPACES = 'chatom.modules.offered-spaces';
-
     public function register(): void
     {
-        $this->active = Plugins::module($this->app, ForumPlugin::class);
-
-        if (! $this->active) {
-            $this->offerInactiveSpace();
-
-            return;
-        }
+        Plugins::add($this->app, ForumPlugin::class);
 
         $this->mergeConfigFrom(__DIR__.'/../config/chatom-forum.php', 'chatom-forum');
         // The schema component is built from the compiled sections (definitions compile before any container service).
@@ -62,22 +47,8 @@ final class ForumServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        if (! $this->active) {
-            return;
-        }
-
         if ($this->app->runningInConsole()) {
             $this->publishes([__DIR__.'/../config/chatom-forum.php' => config_path('chatom-forum.php')], 'chatom-forum-config');
         }
-    }
-
-    /**
-     * An inactive module still names its space under a container key. Not registration: the key only carries a name,
-     * nothing is bound, booted or resolved.
-     */
-    private function offerInactiveSpace(): void
-    {
-        $offered = $this->app->bound(self::OFFERED_SPACES) ? $this->app->make(self::OFFERED_SPACES) : [];
-        $this->app->instance(self::OFFERED_SPACES, [...(is_array($offered) ? $offered : []), self::DEFAULT_SPACE]);
     }
 }

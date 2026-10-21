@@ -4,7 +4,7 @@ title: Attachments
 
 # Attachments
 
-The module ships inside `axiomasoft/chatom`. Enable `chatom.attachments` in `chatom.modules`, then provision its component for every space:
+Install `axiomasoft/chatom-attachments`; it registers with the engine. To switch it off, list `chatom.attachments` in `chatom.plugins.disabled`. Then provision its component for every space:
 
 ```sh
 php artisan chatom:schema:sync

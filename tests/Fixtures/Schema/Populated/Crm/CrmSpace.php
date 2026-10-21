@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Tests\Fixtures\Schema\Populated\Crm;
 
+use Chatom\Attachments\AttachmentsPlugin;
 use Chatom\Plugins\Plugins;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Space;
@@ -22,8 +23,8 @@ final class CrmSpace extends ChatSpaceProvider
             ->models([
                 'channel' => CrmChannel::class, 'member' => CrmMember::class, 'message' => CrmMessage::class,
                 'reaction' => CrmReaction::class, 'pin' => CrmPin::class, 'mention' => CrmMention::class,
-                // The entity key exists only while the attachments module runs: a host that turns it off drops it.
-                ...(in_array('chatom.attachments', Plugins::activeModules(app()), true) ? ['attachment' => CrmAttachment::class] : []),
+                // The entity key exists only while the attachments package runs: a host that leaves it unregistered or disabled drops it.
+                ...(in_array(AttachmentsPlugin::class, Plugins::registered(app()), true) && ! in_array('chatom.attachments', (array) config('chatom.plugins.disabled', []), true) ? ['attachment' => CrmAttachment::class] : []),
             ]);
     }
 }

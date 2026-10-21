@@ -53,7 +53,6 @@
                 "chatom-forum.models": "new P2: host models of the forum space (D10)",
                 "chatom.broadcasting": "new P3: broadcasting settings of the core adapter, max_payload_bytes (D9)",
                 "chatom.http": "new P2: SpaceSelector class of HTTP requests (D15)",
-                "chatom.modules": "new P2: activation allowlist of distribution modules (D8)",
                 "chatom.tenancy": "new P2: TenantContext class of the host tenancy library (D15)"
             }
         },

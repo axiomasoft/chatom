@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Packed Laravel consumer matrix (O3.5, G1, G9): the axiomasoft/chatom archive, installed no-dev with an authoritative
 # classmap into disposable Laravel applications, one per row of tests/Consumer/matrix.json. A row's profile
-# (tests/Consumer/projects/<profile>/composer.json) names the modules listed in chatom.modules; each row runs
+# (tests/Consumer/projects/<profile>/composer.json) requires the package archives it installs; each row runs
 # chatom:install, migrate and tests/Consumer/smoke.php uncached, after optimize and after optimize:clear.
 #
 #   CONSUMER_ROW_ID=<id>        run one row (an unknown id fails)
@@ -84,15 +84,16 @@ build_artifacts() {
   ' "$ARTIFACTS" > "${ARTIFACTS}/SHA256SUMS"
 }
 
-# chatom.modules of a profile, comma separated (acme-badge installs core and the external plugin only).
-profile_modules() {
+# Plugin ids of the packages a profile installs, comma separated: axiomasoft/chatom-<slug> is plugin chatom.<slug>
+# (acme-badge installs core and the external plugin only).
+profile_packages() {
   local fragment="${PROJECTS}/$1/composer.json"
   if [[ "$1" == "acme-badge" ]]; then
     echo ""
     return 0
   fi
   [[ -f "$fragment" ]] || die "unknown profile: $1 (no ${fragment})"
-  php -r '$data = json_decode(file_get_contents($argv[1]), true, 512, JSON_THROW_ON_ERROR); echo implode(",", $data["extra"]["chatom"]["modules"] ?? []);' "$fragment"
+  php -r '$data = json_decode(file_get_contents($argv[1]), true, 512, JSON_THROW_ON_ERROR); $ids = []; foreach (array_keys($data["require"] ?? []) as $name) { if (str_starts_with($name, "axiomasoft/chatom-")) { $ids[] = "chatom.".substr($name, strlen("axiomasoft/chatom-")); } } echo implode(",", $ids);' "$fragment"
 }
 
 profile_requirements() {
@@ -131,16 +132,16 @@ write_receipt() {
 # The deterministic smoke lines: boot evidence, then one line per check of the profile.
 check_smoke_output() {
   local path="$1"
-  local modules="$2"
+  local packages="$2"
   php -r '
     $output = file_get_contents($argv[1]);
-    $modules = array_filter(explode(",", $argv[2]));
+    $packages = array_filter(explode(",", $argv[2]));
     $required = ["/^smoke: ok providers=[0-9]+ routes=[0-9]+$/m", "/^chatom-definitions-digest=[a-f0-9]{64}$/m", "/^chatom-settings=[0-9]+$/m",
       "/^core: send=ok history=ok read=ok$/m", "/^doctor: errors=0$/m"];
-    $required[] = in_array("chatom.webhooks", $modules, true) ? "/^webhooks: register=ok relay=ok delivered=ok$/m" : "/^core: relay=ok$/m";
+    $required[] = in_array("chatom.webhooks", $packages, true) ? "/^webhooks: register=ok relay=ok delivered=ok$/m" : "/^core: relay=ok$/m";
     foreach (["chatom.poll" => "/^poll: vote=ok$/m", "chatom.attachments" => "/^attachments: upload=ok type=image$/m",
       "chatom.voice-message" => "/^voice-message: upload=ok duration_ms=[0-9]+$/m", "chatom.forum" => "/^forum: create-topic=201$/m"] as $id => $line) {
-      if (in_array($id, $modules, true)) {
+      if (in_array($id, $packages, true)) {
         $required[] = $line;
       }
     }
@@ -150,7 +151,7 @@ check_smoke_output() {
         exit(1);
       }
     }
-  ' "$path" "$modules"
+  ' "$path" "$packages"
 }
 
 # What the installed consumer proves about optional dependencies and the install mode; written into the app and
@@ -210,13 +211,13 @@ record_runtime() {
 install_and_smoke() {
   local row_file="$1"
   local app_dir="$2"
-  local profile laravel database runtime modules
+  local profile laravel database runtime packages
   profile="$(row_field "$row_file" profile)"
   laravel="$(row_field "$row_file" laravel)"
   database="$(row_field "$row_file" database)"
   runtime="$(row_field "$row_file" runtime)"
   runtime="${runtime:-host}"
-  modules="$(profile_modules "$profile")"
+  packages="$(profile_packages "$profile")"
 
   if [[ "$database" == "sqlite" ]]; then
     export DB_CONNECTION=sqlite
@@ -254,24 +255,23 @@ install_and_smoke() {
   cp "$SMOKE_SRC" ./smoke.php
 
   export CHATOM_SMOKE_PROVIDERS="$(profile_providers "$app_dir")"
-  # An installed module stays off until chatom.modules lists it; the profile lists its modules.
-  export CHATOM_MODULES="$modules"
-  printf '%s\n' '<?php' '' "return ['modules' => array_values(array_filter(explode(',', (string) env('CHATOM_MODULES', '')))), ];" > config/chatom.php
+  # An installed package runs; the profile installs its packages, so the smoke expects exactly those plugin ids.
+  export CHATOM_PACKAGES="$packages"
   php artisan chatom:install --no-interaction
   php artisan migrate --force --no-interaction
   # The getting-started walkthrough checks the install with these two commands.
   php artisan config:show chatom --no-interaction > /dev/null
   php artisan migrate:status --no-interaction > /dev/null
   php smoke.php > smoke-uncached.txt
-  check_smoke_output smoke-uncached.txt "$modules"
+  check_smoke_output smoke-uncached.txt "$packages"
   php artisan optimize --no-interaction
   test -f bootstrap/cache/chatom.php || die "chatom:optimize did not run under optimize"
   php smoke.php > smoke-optimized.txt
-  check_smoke_output smoke-optimized.txt "$modules"
+  check_smoke_output smoke-optimized.txt "$packages"
   php artisan optimize:clear --no-interaction
   test ! -f bootstrap/cache/chatom.php || die "chatom:clear did not run under optimize:clear"
   php smoke.php > smoke-cleared.txt
-  check_smoke_output smoke-cleared.txt "$modules"
+  check_smoke_output smoke-cleared.txt "$packages"
   diff -u smoke-uncached.txt smoke-optimized.txt || die "smoke differs under optimize"
   diff -u smoke-uncached.txt smoke-cleared.txt || die "smoke differs after optimize:clear"
   if [[ "$profile" == "acme-badge" ]]; then
@@ -381,7 +381,7 @@ run_row() {
   local app_dir
   app_dir="$(mktemp -d "${WORK_ROOT}/${row_id}.XXXXXX")"
   guard_disposable_target "$app_dir"
-  log "row ${row_id}: php=${php} laravel=${laravel} db=${database} profile=${profile} runtime=${runtime} modules=[$(profile_modules "$profile")]"
+  log "row ${row_id}: php=${php} laravel=${laravel} db=${database} profile=${profile} runtime=${runtime} packages=[$(profile_packages "$profile")]"
 
   if [[ "$runtime" == "minimal" ]]; then
     run_in_minimal_image "$row_file" "$app_dir"

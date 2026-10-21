@@ -32,16 +32,13 @@
         ],
         "D31": [
             "Chatom\\Configuration\\Internal\\Sections\\HttpSection",
-            "Chatom\\Configuration\\Internal\\Sections\\ModulesSection",
             "Chatom\\Configuration\\Internal\\Sections\\TenancySection",
             "Chatom\\Configuration\\Internal\\Settings\\HttpSettings",
-            "Chatom\\Configuration\\Internal\\Settings\\ModuleSettings",
             "Chatom\\Configuration\\Internal\\Settings\\TenancySettings",
             "Chatom\\Documents\\Internal\\Services\\MentionTarget",
             "Chatom\\Messages\\Internal\\Data\\ContentRejection",
             "Chatom\\Messages\\Internal\\Services\\RejectionReasons",
             "Chatom\\Messages\\Internal\\Views\\FilelessMessages",
-            "Chatom\\Plugins\\Internal\\ModuleActivation",
             "Chatom\\Spaces\\Concerns\\CapturesTenantContext",
             "Chatom\\Broadcasting\\Internal\\Services\\RealtimeOutboxFanout"
         ],
@@ -1955,16 +1952,6 @@
             "phase": null
         },
         {
-            "fqcn": "Chatom\\Configuration\\Internal\\Sections\\ModulesSection",
-            "owner": "core",
-            "target": "Chatom\\Configuration\\Internal\\Sections\\ModulesSection",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Configuration/Internal/Sections/ModulesSection.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P2"
-        },
-        {
             "fqcn": "Chatom\\Configuration\\Internal\\Sections\\OperationsSection",
             "owner": "core",
             "target": "Chatom\\Configuration\\Internal\\Sections\\OperationsSection",
@@ -2233,16 +2220,6 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
-        },
-        {
-            "fqcn": "Chatom\\Configuration\\Internal\\Settings\\ModuleSettings",
-            "owner": "core",
-            "target": "Chatom\\Configuration\\Internal\\Settings\\ModuleSettings",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Configuration/Internal/Settings/ModuleSettings.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P2"
         },
         {
             "fqcn": "Chatom\\Configuration\\Internal\\Settings\\OperationRecorders",
@@ -7663,16 +7640,6 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
-        },
-        {
-            "fqcn": "Chatom\\Plugins\\Internal\\ModuleActivation",
-            "owner": "core",
-            "target": "Chatom\\Plugins\\Internal\\ModuleActivation",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Plugins/Internal/ModuleActivation.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P2"
         },
         {
             "fqcn": "Chatom\\Plugins\\Internal\\PluginContributions",

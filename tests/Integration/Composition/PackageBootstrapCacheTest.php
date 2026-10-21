@@ -3,34 +3,33 @@
 declare(strict_types=1);
 
 use Chatom\Tests\Arch\Support\OwnersCatalogue;
-use Chatom\Tests\Support\AllModulesProvider;
 use Chatom\Tests\Support\Bootstrap\HostApplication;
 use Illuminate\Filesystem\Filesystem;
 
 /**
- * O3.6 (D8, p3-relocation pairs (b) and (d)): activation in a real host bootstrap, not in the Testbench container of
+ * O3.6 (D8, p3-relocation pairs (b) and (d)): registration in a real host bootstrap, not in the Testbench container of
  * the suite. Each case builds a Laravel skeleton (HostApplication) with providers from package discovery or an explicit
  * `bootstrap/providers.php` under `dont-discover: ['*']`, and boots it in its own process before and after
  * `php artisan optimize` (config:cache, route:cache, chatom:optimize). Uncached and cached hosts, and both provider
  * paths, register the same Chatom routes, commands, config roots, bindings, listeners, migration paths and plugin
- * graph; a module registers exactly when `chatom.modules` lists it. Toggling a module and rebuilding leaves nothing
- * stale behind and changes the definitions fingerprint.
+ * graph. A package listed in `chatom.plugins.disabled` leaves the graph, its routes and its commands. Toggling a
+ * package and rebuilding leaves nothing stale behind and changes the definitions fingerprint.
  */
 /** @return list<string> */
-function bootstrapModuleOwners(): array
+function bootstrapPackageOwners(): array
 {
-    return array_map(static fn (string $id): string => substr($id, strlen('chatom.')), AllModulesProvider::moduleIds());
+    return array_map(static fn (string $id): string => substr($id, strlen('chatom.')), HostApplication::PACKAGE_IDS);
 }
 
-/** @return array<string, list<string>> dataset name => chatom.modules */
-function bootstrapModuleSets(): array
+/** @return array<string, list<string>> dataset name => enabled plugin ids */
+function bootstrapPackageSets(): array
 {
     $sets = ['core-only' => []];
 
-    foreach (bootstrapModuleOwners() as $module) {
-        $sets[$module] = ["chatom.{$module}"];
+    foreach (bootstrapPackageOwners() as $package) {
+        $sets[$package] = ["chatom.{$package}"];
     }
-    $sets['all'] = array_map(static fn (string $module): string => "chatom.{$module}", bootstrapModuleOwners());
+    $sets['all'] = HostApplication::PACKAGE_IDS;
 
     return $sets;
 }
@@ -45,9 +44,9 @@ function bootstrapProcess(): string
 }
 
 /** A host per test process, so two runs of the suite never share a cache directory. */
-function bootstrapHost(string $case, bool $discovery, array $modules): HostApplication
+function bootstrapHost(string $case, bool $discovery, array $packages): HostApplication
 {
-    return HostApplication::create($case.'-'.bootstrapProcess(), $discovery, $modules);
+    return HostApplication::create($case.'-'.bootstrapProcess(), $discovery, $packages);
 }
 
 /**
@@ -119,21 +118,22 @@ function bootstrapFootprint(array $probe, string $owner): array
 }
 
 /**
- * Active modules show every declared config root, command, route glob, plugin id and migration path; inactive ones
- * show nothing at all.
+ * Enabled packages show every declared config root, command, route glob, plugin id and migration path. A disabled
+ * package is out of the graph with no command and no route; its provider still merges config and loads its migration
+ * path, because the schema registry keeps its tables and steps as unregistered (P1.4).
  *
  * @param  array<string, mixed>  $probe
- * @param  list<string>  $modules
+ * @param  list<string>  $enabled  enabled plugin ids
  */
-function expectModulesActive(array $probe, array $modules, string $context): void
+function expectPackagesActive(array $probe, array $enabled, string $context): void
 {
     $catalogue = OwnersCatalogue::repository();
 
-    foreach (bootstrapModuleOwners() as $owner) {
+    foreach (bootstrapPackageOwners() as $owner) {
         $footprint = bootstrapFootprint($probe, $owner);
 
-        if (! in_array("chatom.{$owner}", $modules, true)) {
-            expect(array_filter($footprint))->toBe([], "{$context}: inactive {$owner} left a footprint");
+        if (! in_array("chatom.{$owner}", $enabled, true)) {
+            expect([$footprint['plugins'], $footprint['commands'], $footprint['routes']])->toBe([[], [], []], "{$context}: disabled {$owner} left a graph, command or route");
 
             continue;
         }
@@ -151,10 +151,6 @@ function expectModulesActive(array $probe, array $modules, string $context): voi
         $databases = array_filter($catalogue->category($owner, 'paths'), static fn (string $path): bool => str_ends_with($path, '/database'));
         expect(count($footprint['migrations']))->toBe(count($databases), "{$context}: {$owner} migration path");
     }
-
-    $offered = array_map(static fn (string $module): string => "chatom.{$module}", bootstrapModuleOwners());
-    sort($offered);
-    expect($probe['offered'])->toBe($offered, "{$context}: every installed module offers itself");
 }
 
 afterEach(function (): void {
@@ -163,11 +159,11 @@ afterEach(function (): void {
     }
 });
 
-it('registers the same modules uncached and cached, with and without package discovery', function (array $modules): void {
+it('registers the same packages uncached and cached, with and without package discovery', function (array $packages): void {
     $probes = [];
 
     foreach (['explicit' => false, 'discovery' => true] as $mode => $discovery) {
-        $host = bootstrapHost(($modules === [] ? 'core-only' : str_replace('chatom.', '', implode('+', $modules))).'-'.$mode, $discovery, $modules);
+        $host = bootstrapHost(($packages === [] ? 'core-only' : str_replace('chatom.', '', implode('+', $packages))).'-'.$mode, $discovery, $packages);
         $uncached = $host->probe();
         $host->artisan('optimize');
         $cached = $host->probe();
@@ -177,34 +173,34 @@ it('registers the same modules uncached and cached, with and without package dis
             ->and($cached['definitions'])->toBeString("{$mode}: chatom:optimize wrote the definitions cache")
             ->and(bootstrapRegistered($cached))->toBe(bootstrapRegistered($uncached), "{$mode}: cached host differs from uncached");
 
-        expectModulesActive($uncached, $modules, $mode);
+        expectPackagesActive($uncached, $packages, $mode);
         $probes[$mode] = bootstrapRegistered($uncached);
     }
 
     expect($probes['discovery'])->toBe($probes['explicit'], 'package discovery and an explicit provider list register the same');
-})->with(array_map(static fn (array $modules): array => [$modules], bootstrapModuleSets()));
+})->with(array_map(static fn (array $packages): array => [$packages], bootstrapPackageSets()));
 
-it('rebuilds without stale routes, commands or listeners when a module is disabled and enabled again', function (bool $discovery): void {
-    $all = bootstrapModuleSets()['all'];
+it('rebuilds without stale routes, commands or listeners when a package is disabled and enabled again', function (bool $discovery): void {
+    $all = bootstrapPackageSets()['all'];
     $host = bootstrapHost('toggle-'.($discovery ? 'discovery' : 'explicit'), $discovery, $all);
     $host->artisan('optimize');
     $enabled = $host->probe();
-    expectModulesActive($enabled, $all, 'enabled');
+    expectPackagesActive($enabled, $all, 'enabled');
 
-    // A config change alone is not seen by a cached host: it keeps serving the cached state as a whole (D8: a change
-    // of chatom.modules requires the rebuild), never a mix of new config and old routes.
-    $host->modules([]);
+    // A config change alone is not seen by a cached host: it keeps serving the cached state as a whole (a change of
+    // chatom.plugins.disabled requires the rebuild), never a mix of new config and old routes.
+    $host->packages([]);
     expect(bootstrapRegistered($host->probe()))->toBe(bootstrapRegistered($enabled), 'cached host before the rebuild');
 
     $host->artisan('optimize');
     $disabled = $host->probe();
-    expectModulesActive($disabled, [], 'disabled');
-    expect($disabled['definitions'])->toBeString()->not->toBe($enabled['definitions'], 'definitions fingerprint follows chatom.modules');
+    expectPackagesActive($disabled, [], 'disabled');
+    expect($disabled['definitions'])->toBeString()->not->toBe($enabled['definitions'], 'definitions fingerprint follows chatom.plugins.disabled');
 
     $reference = bootstrapHost('toggle-reference', $discovery, []);
     expect(bootstrapRegistered($disabled))->toBe(bootstrapRegistered($reference->probe()), 'disabled host equals a fresh core-only host');
 
-    $host->modules($all);
+    $host->packages($all);
     $host->artisan('optimize');
     $again = $host->probe();
     expect(bootstrapRegistered($again))->toBe(bootstrapRegistered($enabled), 're-enabled host equals the first enabled one')

@@ -48,7 +48,7 @@ it('compiles the voice-message plugin: node, health check and the dependency on 
 });
 
 it('compiles with attachments disabled: voice-message requires no other plugin', function (): void {
-    config(['chatom.modules' => [VoiceMessagePlugin::ID], 'chatom.plugins.disabled' => [AttachmentsPlugin::ID]]);
+    config(['chatom.plugins.disabled' => [AttachmentsPlugin::ID]]);
 
     $graph = app(DefinitionsLoader::class)->load()->plugins;
 
@@ -124,7 +124,7 @@ it('reads a stored voice-message node as unknown once voice-message is disabled,
         ), $sender, $channel)]],
     ));
 
-    ChatomConfig::override(['chatom.modules' => [], 'chatom.plugins.disabled' => [VoiceMessagePlugin::ID]]);
+    ChatomConfig::override(['chatom.plugins.disabled' => [VoiceMessagePlugin::ID]]);
     $graph = app(RuntimeDefinitions::class)->plugins;
     $view = app(MessageViewMapper::class)->map($message->fresh(), app(SpaceDefinitions::class)->default());
     $node = $view->nodes[0]->toArray();

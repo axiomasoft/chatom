@@ -109,6 +109,15 @@ it('publishes the config when installing', function (): void {
     expect(File::exists(config_path('chatom.php')))->toBeTrue();
 });
 
+it('lists the registered plugins and hints at composer require after install', function (): void {
+    $this->artisan('chatom:install')
+        ->expectsChoice('Primary key strategy?', 'uuid7', ['uuid7', 'ulid', 'bigint'])
+        ->expectsConfirmation('Run migrations now?', 'no')
+        ->expectsOutputToContain('Registered plugins:')
+        ->expectsOutputToContain('composer require axiomasoft/chatom-<name>')
+        ->assertExitCode(0);
+});
+
 it('prints the next-step embed guidance after install', function (): void {
     $this->artisan('chatom:install')
         ->expectsChoice('Primary key strategy?', 'uuid7', ['uuid7', 'ulid', 'bigint'])

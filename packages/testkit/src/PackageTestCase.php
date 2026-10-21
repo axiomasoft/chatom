@@ -49,43 +49,7 @@ abstract class PackageTestCase extends Orchestra
     /** @param Application $app */
     protected function getPackageProviders($app): array
     {
-        $providers = $this->chatomProviders();
-        // Testbench asks for the providers right after the configuration loads and before it registers them; a module
-        // provider reads `chatom.modules` while registering, so the list is set here and not in defineEnvironment().
-        $app['config']->set('chatom.modules', $this->chatomModules($providers));
-
-        return $providers;
-    }
-
-    /**
-     * Module providers of the chatom packages and the plugin id each one offers. The providers a test case lists run
-     * only when `chatom.modules` names them, so the case switches on every module it installs.
-     */
-    private const array MODULE_PROVIDERS = [
-        'Chatom\\Attachments\\AttachmentsServiceProvider' => 'chatom.attachments',
-        'Chatom\\VoiceMessage\\VoiceMessageServiceProvider' => 'chatom.voice-message',
-        'Chatom\\Poll\\PollServiceProvider' => 'chatom.poll',
-        'Chatom\\Webhooks\\WebhooksServiceProvider' => 'chatom.webhooks',
-        'Chatom\\Forum\\ForumServiceProvider' => 'chatom.forum',
-    ];
-
-    /**
-     * Plugin ids of the modules this case runs: the module providers among the package providers.
-     *
-     * @param  list<class-string>  $providers
-     * @return list<string>
-     */
-    private function chatomModules(array $providers): array
-    {
-        $modules = [];
-
-        foreach ($providers as $provider) {
-            if (isset(self::MODULE_PROVIDERS[$provider])) {
-                $modules[] = self::MODULE_PROVIDERS[$provider];
-            }
-        }
-
-        return $modules;
+        return $this->chatomProviders();
     }
 
     /** @param Application $app */

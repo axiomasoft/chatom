@@ -118,7 +118,7 @@ it('writes the intent on the space connection', function (): void {
 });
 
 it('stages a settled intent when the webhooks plugin is disabled', function (): void {
-    ChatomConfig::override(['chatom.modules' => [], 'chatom.plugins.disabled' => ['chatom.webhooks']]);
+    ChatomConfig::override(['chatom.plugins.disabled' => ['chatom.webhooks']]);
     $space = app(SpaceRegistry::class)->get('default');
     $result = app(OutboxWriter::class)->stage($space, 'message.created', 'core:settled', []);
     expect($result->status)->toBe('settled')->and($result->consumers)->toBe([])
@@ -126,7 +126,7 @@ it('stages a settled intent when the webhooks plugin is disabled', function (): 
 });
 
 it('calls a durable consumer once and reports replay without calling it again', function (): void {
-    ChatomConfig::override(['chatom.modules' => [], 'chatom.plugins.disabled' => ['chatom.webhooks']]);
+    ChatomConfig::override(['chatom.plugins.disabled' => ['chatom.webhooks']]);
     $consumer = new class implements OutboxConsumer
     {
         public int $calls = 0;

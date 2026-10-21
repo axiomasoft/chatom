@@ -23,18 +23,18 @@ const SUPPORTED = ['Api', 'SpiC', 'SpiI'];
 /** Change rows whose signature stays; the change is behavior or a docblock, proven by the named tests. */
 const SEMANTIC = [
     'Agents\Triggers\MentionTrigger' => 'structured mention set instead of a body regex (F16; tests/Feature/Agents)',
-    'Attachments\AttachmentsServiceProvider' => 'self-gated by chatom.modules (D8; tests/Arch/ModuleProviderLifecycleTest)',
+    'Attachments\AttachmentsServiceProvider' => 'registered via Plugins::add (D5; tests/Arch/PackageProviderLifecycleTest)',
     'Documents\Data\MessageDocument' => 'mention attrs actorType/actorId, legacy userId read as user (F19; document format, not a signature)',
     'Forum\ForumPlugin' => 'no requires (PluginManifest shape changed, the plugin class did not)',
-    'Forum\ForumServiceProvider' => 'self-gated by chatom.modules (D8)',
+    'Forum\ForumServiceProvider' => 'registered via Plugins::add (D5)',
     'Forum\ForumSpaceProvider' => 'no attachment model and no attachments feature default (D10)',
     'Operations\Pipeline\OperationContext' => 'replaceCommand() refuses actor/space/target/channel type changes (F10)',
     'Outbox\OutboxWriter' => 'completeLocked() is @internal (docblock; the manifest lists public members regardless)',
-    'Poll\PollServiceProvider' => 'self-gated by chatom.modules (D8)',
+    'Poll\PollServiceProvider' => 'registered via Plugins::add (D5)',
     'VoiceMessage\Exceptions\MediaProbeUnavailableException' => 'message names Chatom\Storage\Contracts\MediaProbe',
     'VoiceMessage\VoiceMessagePlugin' => 'no requires; declares mediaProbe(MediaKind::Voice, ...)',
-    'VoiceMessage\VoiceMessageServiceProvider' => 'self-gated; no AttachmentProbe binding',
-    'Webhooks\WebhooksServiceProvider' => "self-gated; 'enabled' key retired (D9)",
+    'VoiceMessage\VoiceMessageServiceProvider' => 'registered via Plugins::add; no AttachmentProbe binding',
+    'Webhooks\WebhooksServiceProvider' => "registered via Plugins::add; 'enabled' key retired (D9)",
 ];
 
 /** Marker of the 1.0 type where a plan decision corrected the target map. */
@@ -93,7 +93,6 @@ const PLATFORM = [
     ['broadcasting', 'providers', 'removed', 'type-map#retired: BroadcastingServiceProvider (P3.4, F20)'],
     ['broadcasting', 'publishTags', 'removed', 'identities#resources: chatom-broadcasting-config retired (D9, P3.4)'],
     ['core', 'config:chatom.http.space_selector', 'added', 'D15 (contracts#tenancy)'],
-    ['core', 'config:chatom.modules', 'added', 'D8'],
     ['core', 'config:chatom.route.enabled', 'added', 'D11: REST opt-out, default true, env CHATOM_ROUTES'],
     ['core', 'config:chatom.route.endpoints', 'added', 'upgrade-map#config-cli: presence/typing/search routes by chatom.route.endpoints (D8, P3.4)'],
     ['core', 'route:GET channels/{channel}/online', 'added', 'identities#routes: endpoint group presence (D8, P3.4)'],
@@ -141,7 +140,6 @@ const SURFACES = [
     ['js', 'channelName(channelId, space?, tenant?), userChannelName(actor, tenant?); tenant option/attribute', 'P2', 'pnpm quality:js'],
     ['js', 'UserId aliases -> ActorRef', 'P2', 'pnpm quality:js'],
     ['composer', 'axiomasoft/chatom-{attachments,voice-message,poll,webhooks,forum,broadcasting,presence,search,full} removed; code in axiomasoft/chatom', 'P3', 'vendor/bin/pest tests/Integration/PackageLayoutTest.php && bash scripts/test-consumer-install.sh'],
-    ['composer', 'installing a companion package no longer enables a module: axiomasoft/chatom + chatom.modules', 'P3', 'vendor/bin/pest tests/Integration/Composition/ModuleActivationTest.php tests/Integration/Composition/ModuleBootstrapCacheTest.php'],
     ['config', 'Broadcasting/Presence/Search ServiceProvider lines leave bootstrap/providers.php', 'P3', 'vendor/bin/pest tests/Arch/ProviderRegistrationTest.php tests/Integration/PackageLayoutTest.php'],
     ['rest', 'presence/typing/search routes load by chatom.route.endpoints (names and URIs unchanged)', 'P3', 'scripts/t sqlite -p core --filter=EndpointGroup'],
     ['rest', 'json-schema $id of the presence endpoints urn:chatom:schema:presence:* -> urn:chatom:schema:core:* (bodies unchanged, D35)', 'P3', 'composer test:contracts'],

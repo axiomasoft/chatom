@@ -115,7 +115,7 @@ Core retains `.`, `./vue`, `./vue/style.css`, `./vue/theme.css`, `./vue/theme/*.
 
 Each package's `extra.chatom.owns` declares namespaces, paths, tables, config roots, publish tags, commands, routes, event types, npm exports, plugin IDs and schema components. Ownership gates reject overlaps and unresolved declarations.
 
-Composer-installed features register through Laravel auto-discovery and `Plugins::add()`. Capabilities determine availability in a space. Global disabling uses `extra.laravel.dont-discover` or the existing `chatom.plugins.disabled` key. `Plugins::module()` and `chatom.modules` are removed in the target model. Package removal does not remove data; the registry reports retained components as `unregistered`.
+Composer-installed features register through Laravel auto-discovery and `Plugins::add()`. Capabilities determine availability in a space. Global disabling uses `extra.laravel.dont-discover` or the existing `chatom.plugins.disabled` key. Package removal does not remove data; the registry reports retained components as `unregistered`.
 
 Configuration roots remain `chatom`, `chatom-attachments`, `chatom-webhooks`, `chatom-forum` and `chatom-voice-message`. Packages use typed `PluginRegistrar` methods rather than writing another package's configuration. Schema components own their tables; [ADR-0008](/architecture/adr/0008-data-extension-and-component-lifecycle) defines companion tables, registry tracking and explicit uninstall.
 

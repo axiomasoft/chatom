@@ -7,7 +7,7 @@ namespace Chatom\Poll;
 use Chatom\Plugins\Plugins;
 use Illuminate\Support\ServiceProvider;
 
-/** N11: a module provider that binds through \$bindings, past Plugins::module. */
+/** N11: a package provider that binds through \$bindings, which Laravel reads even when register() does nothing. */
 final class InjectedServiceProvider extends ServiceProvider
 {
     /** @var array<class-string, class-string> */
@@ -17,10 +17,6 @@ final class InjectedServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->active = Plugins::module($this->app, PollPlugin::class);
-
-        if (! $this->active) {
-            return;
-        }
+        Plugins::add($this->app, PollPlugin::class);
     }
 }

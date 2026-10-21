@@ -18,7 +18,7 @@ uses(TestCase::class);
 
 it('registers each package publish group commands sections and optimize hooks', function (): void {
     $providers = [
-        ChatomServiceProvider::class => ['core', ['config'], 'Chatom\\Configuration\\Internal\\Sections\\', ['Unsafe', 'Route', 'Actors', 'Storage', 'Ids', 'Drivers', 'Presence', 'Chatom\\Broadcasting\\Internal\\Sections\\BroadcastingSection', 'Wire', 'Pagination', 'ExtraData', 'Migrations', 'Spaces', 'Messages', 'ContentFilters', 'ChannelTypes', 'Operations', 'Plugins', 'Modules', 'Tenancy', 'Http']],
+        ChatomServiceProvider::class => ['core', ['config'], 'Chatom\\Configuration\\Internal\\Sections\\', ['Unsafe', 'Route', 'Actors', 'Storage', 'Ids', 'Drivers', 'Presence', 'Chatom\\Broadcasting\\Internal\\Sections\\BroadcastingSection', 'Wire', 'Pagination', 'ExtraData', 'Migrations', 'Spaces', 'Messages', 'ContentFilters', 'ChannelTypes', 'Operations', 'Plugins', 'Tenancy', 'Http']],
         AttachmentsServiceProvider::class => ['attachments', ['config'], 'Chatom\\Attachments\\Internal\\Sections\\', ['Attachments']],
         WebhooksServiceProvider::class => ['webhooks', ['config'], 'Chatom\\Webhooks\\Internal\\Sections\\', ['Webhooks', 'WebhookStorage', 'EgressProfiles']],
         VoiceMessageServiceProvider::class => ['voice-message', ['config'], 'Chatom\\VoiceMessage\\Internal\\Sections\\', ['VoiceProbe', 'VoiceWaveform']],

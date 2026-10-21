@@ -26,15 +26,14 @@ test('consumer profiles require multiple artifacts and retain their version cons
     $files->ensureDirectoryExists($this->consumerRoot.'/profile');
     $files->put($this->consumerRoot.'/profile/composer.json', json_encode([
         'require' => ['axiomasoft/chatom' => '@release-version', 'axiomasoft/chatom-poll' => '^1.0'],
-        'extra' => ['chatom' => ['modules' => ['chatom.poll']]],
     ], JSON_THROW_ON_ERROR));
-    $process = consumerHarness('PROJECTS="$1"; PACKAGE_VERSION=1.0.0; profile_requirements profile; profile_modules profile', $this->consumerRoot);
+    $process = consumerHarness('PROJECTS="$1"; PACKAGE_VERSION=1.0.0; profile_requirements profile; profile_packages profile', $this->consumerRoot);
 
     expect($process->getExitCode())->toBe(0, $process->getErrorOutput())
         ->and($process->getOutput())->toBe("axiomasoft/chatom:1.0.0\naxiomasoft/chatom-poll:^1.0\nchatom.poll");
 });
 
-test('consumer providers come from installed package metadata without absent module providers', function (): void {
+test('consumer providers come from installed package metadata without absent package providers', function (): void {
     $files = new Filesystem;
     $files->ensureDirectoryExists($this->consumerRoot.'/vendor/composer');
     $files->put($this->consumerRoot.'/vendor/composer/installed.json', json_encode(['packages' => [

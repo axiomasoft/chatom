@@ -1,13 +1,7 @@
 {
-    "$comment": "Profile of scripts/test-consumer-install.sh: the disposable Laravel consumer requires the packed axiomasoft/chatom archive no-dev and lists extra.chatom.modules in config/chatom.php (chatom.modules). Attachments alone: upload into the default space.",
+    "$comment": "Profile of scripts/test-consumer-install.sh: the disposable Laravel consumer requires the packed axiomasoft/chatom archive and the packed package archives axiomasoft/chatom-attachments no-dev. An installed package runs; its plugin id is the one the smoke checks.",
     "require": {
-        "axiomasoft/chatom": "@release-version"
-    },
-    "extra": {
-        "chatom": {
-            "modules": [
-                "chatom.attachments"
-            ]
-        }
+        "axiomasoft/chatom": "@release-version",
+        "axiomasoft/chatom-attachments": "@release-version"
     }
 }

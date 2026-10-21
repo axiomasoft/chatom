@@ -47,7 +47,6 @@ use Chatom\Configuration\Internal\Sections\HttpSection;
 use Chatom\Configuration\Internal\Sections\IdsSection;
 use Chatom\Configuration\Internal\Sections\MessagesSection;
 use Chatom\Configuration\Internal\Sections\MigrationsSection;
-use Chatom\Configuration\Internal\Sections\ModulesSection;
 use Chatom\Configuration\Internal\Sections\OperationsSection;
 use Chatom\Configuration\Internal\Sections\PaginationSection;
 use Chatom\Configuration\Internal\Sections\PluginsSection;
@@ -184,6 +183,7 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Foundation\Console\AboutCommand;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\JsonResponse;
@@ -231,7 +231,6 @@ final class ChatomServiceProvider extends ServiceProvider
         ChannelTypesSection::class,
         OperationsSection::class,
         PluginsSection::class,
-        ModulesSection::class,
         TenancySection::class,
         HttpSection::class,
     ];
@@ -473,6 +472,9 @@ final class ChatomServiceProvider extends ServiceProvider
             $this->loadMigrationsFrom($spaceMigrations);
         }
 
+        // After every provider has added its paths: a disabled plugin contributes no migration directory.
+        $this->app->booted(fn () => $this->callAfterResolving('migrator', $this->withoutDisabledMigrations(...)));
+
         $this->registerHttpStack();
         $this->registerPolicies();
         $this->registerExceptionRendering();
@@ -559,6 +561,46 @@ final class ChatomServiceProvider extends ServiceProvider
      * Wire the HTTP access layer: alias the chatom.user middleware that
      * resolves the acting Actor, and load the REST routes.
      */
+    /**
+     * A plugin that is registered but disabled has no compiled component, so its generated steps would fail on a
+     * database that has not run them yet. Its migration directory (`database/migrations` next to the declared resource
+     * root) is taken off the migrator, so `migrate` skips the steps and enabling the plugin later applies them.
+     */
+    private function withoutDisabledMigrations(Migrator $migrator): void
+    {
+        $disabled = $this->app->make(RuntimeDefinitions::class)->plugins->disabled;
+        $directories = [];
+
+        foreach (Plugins::registered($this->app) as $class) {
+            $manifest = (new $class)->manifest();
+
+            if ($manifest->resourceRoot !== null && in_array($manifest->id, $disabled, true)) {
+                $directories[] = $this->realPath(dirname($manifest->resourceRoot).'/database/migrations');
+            }
+        }
+
+        if ($directories === []) {
+            return;
+        }
+
+        $kept = array_values(array_filter(
+            $migrator->paths(),
+            fn (string $path): bool => ! in_array($this->realPath($path), $directories, true),
+        ));
+
+        // The migrator offers no way to drop a path it was given.
+        (function () use ($kept): void {
+            $this->paths = $kept;
+        })->call($migrator);
+    }
+
+    private function realPath(string $path): string
+    {
+        $real = realpath($path);
+
+        return $real === false ? $path : $real;
+    }
+
     private function registerHttpStack(): void
     {
         /** @var Router $router */

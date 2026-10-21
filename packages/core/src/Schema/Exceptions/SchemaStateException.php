@@ -46,7 +46,7 @@ final class SchemaStateException extends ChatomException
     {
         return self::conflict(
             "Step [{$component}/{$step}] of space [{$space}] belongs to a component no enabled module provides. ".
-            'Enable the module in chatom.modules (config:cache and route:cache need a rebuild), or remove the migration file if the module is gone for good; '.
+            'Register the package that provides it (config:cache and route:cache need a rebuild), or remove the migration file if the package is gone for good; '.
             'the installed tables and rows are never dropped by disabling a module.',
             ['space' => $space, 'component' => $component],
         );

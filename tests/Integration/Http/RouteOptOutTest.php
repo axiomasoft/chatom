@@ -29,7 +29,7 @@ trait WithChatomRoutesDisabled
 uses(WithChatomRoutesDisabled::class, RefreshDatabase::class);
 
 it('honours the route opt-out before and after rebuilding the route cache', function (): void {
-    $host = HostApplication::create(case: 'route-opt-out-'.getmypid(), discovery: false, modules: ['chatom.forum']);
+    $host = HostApplication::create(case: 'route-opt-out-'.getmypid(), discovery: false, packages: ['chatom.forum']);
     $files = new Filesystem;
     $files->put($host->base.'/routes/web.php', "<?php\nIlluminate\\Support\\Facades\\Route::get('/host', static fn () => 'host')->name('host');\n");
     // Cached closures have no reflection source path; compare the registered surface.
@@ -45,7 +45,7 @@ it('honours the route opt-out before and after rebuilding the route cache', func
             }
 
             $files->put($host->base.'/config/chatom.php', '<?php return '.var_export([
-                'modules' => ['chatom.forum'],
+                'plugins' => ['disabled' => array_values(array_diff(HostApplication::PACKAGE_IDS, ['chatom.forum']))],
                 'route' => $route,
             ], true).";\n");
             $host->artisan('route:clear');

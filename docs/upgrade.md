@@ -86,7 +86,6 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Outbox\OutboxWriter` |
 | `Chatom\Plugins\PluginManifest` |
 | `Chatom\Plugins\PluginRegistrar` |
-| `Chatom\Plugins\Plugins` |
 | `Chatom\Poll\PollServiceProvider` |
 | `Chatom\Realtime\Contracts\BroadcastDriver` |
 | `Chatom\VoiceMessage\Exceptions\MediaProbeUnavailableException` |
@@ -184,7 +183,6 @@ This section is generated from the API transition map. It lists every supported 
 | `broadcasting` | `chatom-broadcasting.max_payload_bytes` | removed |  |
 | `core` | `chatom.broadcasting.max_payload_bytes` | added | `8192` |
 | `core` | `chatom.http.space_selector` | added | `null` |
-| `core` | `chatom.modules` | added | `chatom.webhooks, chatom.attachments, chatom.poll, chatom.forum, chatom.voice-message` |
 | `core` | `chatom.route.enabled` | added | `1` |
 | `core` | `chatom.route.endpoints` | added |  |
 | `core` | `chatom.tenancy.context` | added | `null` |
@@ -240,7 +238,6 @@ This section is generated from the API transition map. It lists every supported 
 #### Composer
 
 - axiomasoft/chatom-{attachments,voice-message,poll,webhooks,forum,broadcasting,presence,search,full} removed; code in axiomasoft/chatom
-- installing a companion package no longer enables a module: axiomasoft/chatom + chatom.modules
 
 #### Configuration
 
@@ -269,13 +266,13 @@ space, and a later change is rejected as definition drift.
 
 | 0.5 | 1.0 |
 | --- | --- |
-| `axioma-studio/chatom` | `axiomasoft/chatom`, one package that also carries the optional modules |
+| `axioma-studio/chatom` | `axiomasoft/chatom`, plus optional feature packages `axiomasoft/chatom-{attachments,poll,voice-message,webhooks,forum}` |
 | `axioma-studio/chatom-full` | Removed. Its engine is `axiomasoft/chatom` |
-| `axioma-studio/chatom-delivery` | Part of `axiomasoft/chatom`: enable `chatom.webhooks` in `chatom.modules`; broadcasting is part of the core |
-| `axioma-studio/chatom-attachments` | Part of `axiomasoft/chatom`; enable `chatom.attachments` in `chatom.modules` |
+| `axioma-studio/chatom-delivery` | `axiomasoft/chatom-webhooks`; broadcasting is part of the core |
+| `axioma-studio/chatom-attachments` | `axiomasoft/chatom-attachments` |
 | `axioma-studio/chatom-presence`, `-search` | Part of `axiomasoft/chatom`; list the `presence`, `typing` and `search` groups in `chatom.route.endpoints` to expose their routes |
 | `axioma-studio/chatom-push` | Removed. The core keeps the push driver contract and a null driver |
-| `chatom/forum`, `chatom/poll`, `chatom/voice` | Part of `axiomasoft/chatom` (enable `chatom.forum`, `chatom.poll` and `chatom.voice-message` in `chatom.modules`) |
+| `chatom/forum`, `chatom/poll`, `chatom/voice` | `axiomasoft/chatom-forum`, `axiomasoft/chatom-poll` and `axiomasoft/chatom-voice-message` |
 | Test doubles | `axiomasoft/chatom-testkit`, a separate development package |
 | npm `@chatom/vue` and siblings | `@axiomasoft/chatom`, one package with the subpaths `./vue`, `./react`, `./widget`, `./attachments`, `./poll`, `./voice-message` and `./forum`; `@axiomasoft/chatom-testkit` for tests |
 

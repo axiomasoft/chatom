@@ -3,14 +3,14 @@
 declare(strict_types=1);
 
 use Chatom\Outbox\Internal\Models\OutboxMessage;
-use Chatom\Tests\Fixtures\Modules\WithoutModules;
 use Chatom\Tests\Fixtures\Outbox\AcmeOutboxConsumer;
 use Chatom\Tests\Fixtures\Outbox\WithAcmeOutbox;
+use Chatom\Tests\Fixtures\Packages\WithoutPackages;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 
-uses(RefreshDatabase::class, WithoutModules::class, WithAcmeOutbox::class);
+uses(RefreshDatabase::class, WithoutPackages::class, WithAcmeOutbox::class);
 
 /**
  * O2.6 / F22: `chatom:relay` belongs to core. With no module active (webhooks included) it still completes the

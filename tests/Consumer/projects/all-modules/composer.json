@@ -1,17 +1,11 @@
 {
-    "$comment": "Profile of scripts/test-consumer-install.sh: the disposable Laravel consumer requires the packed axiomasoft/chatom archive no-dev and lists extra.chatom.modules in config/chatom.php (chatom.modules). Every module of the archive at once.",
+    "$comment": "Profile of scripts/test-consumer-install.sh: the disposable Laravel consumer requires the packed axiomasoft/chatom archive and the packed package archives axiomasoft/chatom-attachments, axiomasoft/chatom-forum, axiomasoft/chatom-poll, axiomasoft/chatom-voice-message, axiomasoft/chatom-webhooks no-dev. An installed package runs; its plugin id is the one the smoke checks.",
     "require": {
-        "axiomasoft/chatom": "@release-version"
-    },
-    "extra": {
-        "chatom": {
-            "modules": [
-                "chatom.attachments",
-                "chatom.forum",
-                "chatom.poll",
-                "chatom.voice-message",
-                "chatom.webhooks"
-            ]
-        }
+        "axiomasoft/chatom": "@release-version",
+        "axiomasoft/chatom-attachments": "@release-version",
+        "axiomasoft/chatom-forum": "@release-version",
+        "axiomasoft/chatom-poll": "@release-version",
+        "axiomasoft/chatom-voice-message": "@release-version",
+        "axiomasoft/chatom-webhooks": "@release-version"
     }
 }

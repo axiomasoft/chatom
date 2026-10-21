@@ -41,11 +41,11 @@ CAP-FILES-002 [<space>] attachments are enabled but no message file provider is 
 
 ## Invalid plugin graph
 
-The enabled plugins do not form a valid graph: an unknown or conflicting module, a duplicate id, or a contribution outside the plugin's own namespace. Every line starts with a code: a `PLUGIN_*` code from the first table below, or a node, agent or contribution code from the second.
+The enabled plugins do not form a valid graph: a duplicate id, or a contribution outside the plugin's own namespace. Every line starts with a code: a `PLUGIN_*` code from the first table below, or a node, agent or contribution code from the second.
 
 ```text
 Invalid chatom plugin graph (1 problem):
- - MODULE_UNKNOWN chatom.nope is not offered by any installed module
+ - PLUGIN_UNKNOWN_DISABLED chatom.nope is not a registered plugin
 Fix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.
 Docs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph
 ```
@@ -57,8 +57,6 @@ Docs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#i
 | `PLUGIN_UNKNOWN_DISABLED` | `chatom.plugins.disabled` names an id no registered plugin has | Remove the id or register the plugin |
 | `PLUGIN_DUPLICATE_ID` | Two registered classes declare the same plugin id | Keep one class per id |
 | `PLUGIN_RESERVED_ID` | The id is reserved for chatom itself | Choose a vendor-prefixed id |
-| `MODULE_UNKNOWN` | `chatom.modules` lists an id no installed module offers | Install the package that provides it, or remove the id |
-| `MODULE_DISABLED_CONFLICT` | An id is in both `chatom.modules` and `chatom.plugins.disabled` | Keep it in one of the two lists |
 | `PLUGIN_DATABASE` | A space connection uses a database driver the plugin does not support | Change the space connection or disable the plugin |
 | `PLUGIN_FOREIGN_OPERATION` | An operation id does not start with the plugin's own segment | Prefix the operation id with the plugin segment |
 | `PLUGIN_FOREIGN_NAMESPACE` | A contributed class lives outside the plugin's package namespace | Move the class into the plugin namespace |

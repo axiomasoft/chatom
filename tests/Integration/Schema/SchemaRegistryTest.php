@@ -34,7 +34,7 @@ beforeEach(function (): void {
     Harness::migrateApplication();
     $this->baseline = app(CompiledSchema::class);
     $this->config = [
-        'chatom.modules' => config('chatom.modules'), 'chatom.plugins.disabled' => config('chatom.plugins.disabled'), 'chatom.default_space' => config('chatom.default_space'),
+        'chatom.plugins.disabled' => config('chatom.plugins.disabled'), 'chatom.default_space' => config('chatom.default_space'),
     ];
     $this->journal = [];
 });
@@ -128,7 +128,6 @@ function registryGraph(array $spaces, array $components): CompiledSchema
 function registryDisable(array $ids, array $extra = []): void
 {
     ChatomConfig::override([
-        'chatom.modules' => array_values(array_diff(config('chatom.modules'), $ids)),
         'chatom.plugins.disabled' => $ids,
         ...$extra,
     ]);
