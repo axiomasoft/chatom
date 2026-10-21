@@ -129,6 +129,51 @@ it('can prepare an install with the configured strategy without connecting to th
     }
 });
 
+it('leaves the deferred registry reconciliation to a later sync after an offline install without migrations', function (): void {
+    expect(Artisan::call('migrate'))->toBe(0);
+    $table = app(RuntimeDefinitions::class)->compiledSchema->space('default')->table('schema_registry');
+    $registry = static fn (): array => DB::table($table)->orderBy('migration')
+        ->get(['migration', 'space', 'connection', 'component', 'step', 'depends_on', 'tables'])
+        ->map(static fn (object $row): array => (array) $row)->all();
+    $journal = static fn (): array => DB::table('migrations')->orderBy('id')->get()->toArray();
+    $installed = $registry();
+    $registryStep = '2026_10_20_000001_chatom_default_registry_create_schema_registry';
+
+    // Mimic an installation whose steps were applied before the registry existed: journal and tables stay, rows go.
+    expect(array_column($installed, 'migration'))->toContain($registryStep);
+    DB::table($table)->whereIn('migration', array_column($installed, 'migration'))->delete();
+    expect($registry())->toBe([]);
+    $applied = $journal();
+
+    $database = $this->app->make('db');
+    $offline = Mockery::mock($database);
+    $offline->shouldNotReceive('connection');
+    $this->app->instance('db', $offline);
+
+    try {
+        $this->artisan('chatom:install')
+            ->expectsChoice('Primary key strategy?', 'uuid7', ['uuid7', 'ulid', 'bigint'])
+            ->expectsConfirmation('Run migrations now?', 'no')
+            ->assertSuccessful();
+    } finally {
+        $this->app->instance('db', $database);
+    }
+
+    // The install neither reconciled the registry nor touched the journal.
+    expect($registry())->toBe([])
+        ->and($journal())->toEqual($applied);
+
+    // A normal public sync afterwards, on the same application, is not affected by the install's one-shot deferral.
+    expect(Artisan::call('chatom:schema:sync'))->toBe(0)
+        ->and($registry())->toBe($installed)
+        ->and($journal())->toEqual($applied);
+
+    // And it stays idempotent: a second sync adds nothing.
+    expect(Artisan::call('chatom:schema:sync'))->toBe(0)
+        ->and($registry())->toBe($installed)
+        ->and($journal())->toEqual($applied);
+});
+
 it('names the sync and migrate follow-up in the next steps', function (): void {
     $this->artisan('chatom:install')
         ->expectsChoice('Primary key strategy?', 'uuid7', ['uuid7', 'ulid', 'bigint'])

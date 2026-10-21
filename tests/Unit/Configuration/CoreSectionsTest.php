@@ -10,9 +10,30 @@ use Chatom\Configuration\Internal\Services\SectionCompiler;
 use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Illuminate\Foundation\Auth\User;
 
-it('compiles all twenty-one core sections with bounded message defaults', function (): void {
+it('compiles the twenty core sections with bounded message defaults', function (): void {
     $sections = array_map(static fn (string $class): object => new $class, ChatomServiceProvider::CONFIG_SECTIONS);
-    expect($sections)->toHaveCount(21);
+    expect(array_map(class_basename(...), ChatomServiceProvider::CONFIG_SECTIONS))->toBe([
+        'UnsafeSection',
+        'RouteSection',
+        'ActorsSection',
+        'StorageSection',
+        'IdsSection',
+        'DriversSection',
+        'PresenceSection',
+        'BroadcastingSection',
+        'WireSection',
+        'PaginationSection',
+        'ExtraDataSection',
+        'MigrationsSection',
+        'SpacesSection',
+        'MessagesSection',
+        'ContentFiltersSection',
+        'ChannelTypesSection',
+        'OperationsSection',
+        'PluginsSection',
+        'TenancySection',
+        'HttpSection',
+    ])->and(class_exists('Chatom\\Configuration\\Internal\\Sections\\ModulesSection'))->toBeFalse();
     $compiled = (new SectionCompiler)->compile($sections, ['chatom' => require dirname(__DIR__, 3).'/packages/core/config/chatom.php'],
         new CompileContext('testing', 'sqlite', ['sqlite'], User::class, false));
     expect($compiled->get(MessageLimits::class)->maxLength)->toBe(4000);

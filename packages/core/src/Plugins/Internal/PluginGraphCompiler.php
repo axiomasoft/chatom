@@ -90,14 +90,14 @@ final class PluginGraphCompiler
 
         $checks = new ContributionChecks($this->problems);
         $contributions = [
-            ...(new ConfigSchemaCompiler($checks))->compile($enabled),
-            ...(new OperationsStagesCompiler($checks))->compile($enabled),
-            ...(new ChannelsCompiler($checks))->compile($enabled),
-            ...(new CapabilitiesDriversCompiler($checks))->compile($enabled),
-            ...(new HttpCompiler($checks))->compile($enabled),
-            ...(new DiagnosticsCompiler($checks))->compile($enabled),
-            ...(new DeliveryCompiler($checks))->compile($enabled),
-            ...(new ContentCompiler($checks))->compile($enabled),
+            ...new ConfigSchemaCompiler($checks)->compile($enabled),
+            ...new OperationsStagesCompiler($checks)->compile($enabled),
+            ...new ChannelsCompiler($checks)->compile($enabled),
+            ...new CapabilitiesDriversCompiler($checks)->compile($enabled),
+            ...new HttpCompiler($checks)->compile($enabled),
+            ...new DiagnosticsCompiler($checks)->compile($enabled),
+            ...new DeliveryCompiler($checks)->compile($enabled),
+            ...new ContentCompiler($checks)->compile($enabled),
         ];
         $graph = new CompiledPluginGraph(
             ...$contributions,

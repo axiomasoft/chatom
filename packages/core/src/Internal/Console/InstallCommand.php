@@ -9,6 +9,7 @@ use Chatom\Configuration\Internal\Services\DefinitionsLoader;
 use Chatom\Configuration\Internal\Services\DefinitionsReset;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Schema\Exceptions\SchemaStateException;
+use Chatom\Schema\Internal\Console\SchemaSyncCommand;
 use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Chatom\Support\Internal\Values;
 use Illuminate\Console\Command;
@@ -68,11 +69,18 @@ final class InstallCommand extends Command
         $this->laravel->instance(RuntimeDefinitions::class, $definitions);
         $this->persistIdStrategy(strategy: $strategy);
 
-        if ($this->call('chatom:schema:sync') !== self::SUCCESS) {
+        $offline = $strategy === $ids->default->value;
+
+        if ($this->syncSchema(offline: $offline) !== self::SUCCESS) {
             return self::FAILURE;
         }
 
         if ($this->confirm('Run migrations now?', default: true)) {
+            // The registry rows of steps applied before the registry existed are added once the database is in use.
+            if ($offline && $this->callSilently('chatom:schema:sync') !== self::SUCCESS) {
+                return self::FAILURE;
+            }
+
             if ($this->call('migrate') !== self::SUCCESS) {
                 return self::FAILURE;
             }
@@ -83,6 +91,18 @@ final class InstallCommand extends Command
         $this->printNextSteps($definitions->plugins->order);
 
         return self::SUCCESS;
+    }
+
+    /** Writes the migration files; offline, the schema registry (database) is left to the later steps. */
+    private function syncSchema(bool $offline): int
+    {
+        $sync = $this->getApplication()?->find('chatom:schema:sync');
+
+        if ($offline && $sync instanceof SchemaSyncCommand) {
+            $sync->withoutRegistry();
+        }
+
+        return $this->call('chatom:schema:sync');
     }
 
     private function publishTag(string $tag, bool $force): void
