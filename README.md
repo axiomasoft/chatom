@@ -8,7 +8,7 @@
 
 A chat engine for Laravel 13: channels, members and messages as a typed PHP API and a REST API, in your
 own database. Core includes realtime, presence, search and UI clients; feature packages add attachments,
-polls, voice messages, webhooks and a forum.
+polls, voice-message support, webhooks and a forum.
 
 - Your users stay yours. Any model implements `Actor`; bots and guests are actors too.
 - Every write (send, edit, react, add a member) runs through one ordered pipeline in one transaction, with
