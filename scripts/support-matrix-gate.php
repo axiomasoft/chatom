@@ -29,7 +29,7 @@ function checkManifests(string $root, array $matrix): array
             $errors[] = "{$path}: PHP constraint must be {$php}";
         }
         foreach ($manifest['require'] ?? [] as $package => $constraint) {
-            if (str_starts_with($package, 'illuminate/') && $constraint !== $laravel) {
+            if ((str_starts_with($package, 'illuminate/') || $package === 'laravel/framework') && $constraint !== $laravel) {
                 $errors[] = "{$path}: {$package} constraint must be {$laravel}";
             }
         }
@@ -51,6 +51,31 @@ function matrixSetEqual(array $actual, array $expected): bool
     sort($expected);
 
     return $actual === $expected;
+}
+
+/** @return list<string> */
+function checkPackageMatrix(string $root, array $matrix): array
+{
+    $errors = [];
+    $packages = array_map(static fn (string $path): string => basename(dirname($path)), glob($root.'/packages/*/composer.json') ?: []);
+    $rows = $matrix['packages'] ?? [];
+
+    if (! matrixSetEqual(array_keys($rows), $packages)) {
+        $errors[] = 'packages: support rows must cover exactly the published packages';
+    }
+    $databases = array_keys(array_filter($matrix['databases'], static fn (array $database): bool => $database['tier'] !== 'unsupported'));
+
+    foreach ($rows as $slug => $row) {
+        foreach (['php', 'laravel', 'databases'] as $axis) {
+            $expected = $axis === 'databases' ? $databases : $matrix[$axis];
+
+            if (! matrixSetEqual($row[$axis] ?? [], $expected)) {
+                $errors[] = "packages: {$slug}.{$axis} differs from support matrix";
+            }
+        }
+    }
+
+    return $errors;
 }
 
 /**
@@ -199,6 +224,27 @@ function negative(string $root, array $matrix, array $workflow, array $auxiliary
 {
     $errors = [];
     $bad = $matrix;
+    unset($bad['packages']['core']);
+
+    if (checkPackageMatrix($root, $bad) === []) {
+        $errors[] = 'negative: missing package support row accepted';
+    }
+    $bad = $matrix;
+    $bad['packages']['unknown'] = $matrix['packages']['core'];
+
+    if (checkPackageMatrix($root, $bad) === []) {
+        $errors[] = 'negative: unknown package support row accepted';
+    }
+
+    foreach (['php' => ['8.3'], 'laravel' => ['12'], 'databases' => ['pgsql', 'mysql', 'mariadb']] as $axis => $values) {
+        $bad = $matrix;
+        $bad['packages']['core'][$axis] = $values;
+
+        if (checkPackageMatrix($root, $bad) === []) {
+            $errors[] = "negative: unsupported package {$axis} accepted";
+        }
+    }
+    $bad = $matrix;
     $bad['php'] = ['8.3', '8.4'];
 
     if (checkManifests($root, $bad) === []) {
@@ -274,7 +320,7 @@ try {
         $auxiliary[$name] = Yaml::parseFile($root.'/.github/workflows/'.$name.'.yml');
     }
     $errors = ($argv[1] ?? '') === 'negative' ? negative($root, $matrix, $workflow, $auxiliary) : [
-        ...checkManifests($root, $matrix), ...checkWorkflow($workflow, $matrix), ...checkAuxiliaryWorkflows($auxiliary, $matrix),
+        ...checkManifests($root, $matrix), ...checkPackageMatrix($root, $matrix), ...checkWorkflow($workflow, $matrix), ...checkAuxiliaryWorkflows($auxiliary, $matrix),
         ...checkConsumerMatrix($root.'/tests/Consumer/matrix.json', $matrix), ...checkDocs($root.'/docs', $matrix),
     ];
     echo json_encode(['ok' => $errors === [], 'errors' => $errors], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES).PHP_EOL;

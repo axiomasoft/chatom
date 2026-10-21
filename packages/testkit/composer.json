@@ -5,7 +5,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "axiomasoft/chatom": "self.version",
+        "axiomasoft/chatom": "^1.0",
         "orchestra/testbench": "^11.3",
         "pestphp/pest": "^5.0",
         "symfony/process": "^7.0|^8.0",
@@ -79,8 +79,6 @@
             "pestphp/pest-plugin": true
         }
     },
-    "minimum-stability": "dev",
-    "prefer-stable": true,
     "scripts": {
         "test": "@php -d memory_limit=1G vendor/bin/pest",
         "deps": "vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php"

@@ -1,0 +1,93 @@
+{
+    "runtime_require": {
+        "ext-filter": "*",
+        "ext-mbstring": "*",
+        "illuminate/auth": "^13.0",
+        "illuminate/bus": "^13.0",
+        "illuminate/collections": "^13.0",
+        "illuminate/console": "^13.0",
+        "illuminate/container": "^13.0",
+        "illuminate/contracts": "^13.0",
+        "illuminate/database": "^13.0",
+        "illuminate/filesystem": "^13.0",
+        "illuminate/http": "^13.0",
+        "illuminate/pagination": "^13.0",
+        "illuminate/routing": "^13.0",
+        "illuminate/support": "^13.0",
+        "illuminate/validation": "^13.0",
+        "laravel/framework": "^13.0",
+        "nesbot/carbon": "^3.0",
+        "php": "^8.4",
+        "ramsey/uuid": "^4.9",
+        "symfony/console": "^7.0|^8.0",
+        "symfony/http-foundation": "^7.0|^8.1",
+        "symfony/http-kernel": "^7.0|^8.1"
+    },
+    "providers": [
+        "Chatom\\ChatomServiceProvider"
+    ],
+    "logical_tables": {
+        "audit": [
+            "audit_records"
+        ],
+        "core": [
+            "channels",
+            "members",
+            "mentions",
+            "messages",
+            "outbox",
+            "pins",
+            "reactions",
+            "receipts",
+            "space_state"
+        ],
+        "registry": [
+            "schema_registry"
+        ]
+    },
+    "commands": [
+        "chatom:about",
+        "chatom:clear",
+        "chatom:doctor",
+        "chatom:install",
+        "chatom:make-space",
+        "chatom:nodes:upgrade",
+        "chatom:optimize",
+        "chatom:pipelines",
+        "chatom:prune",
+        "chatom:relay",
+        "chatom:repair",
+        "chatom:restore-rehearse",
+        "chatom:schema:doctor",
+        "chatom:schema:repair",
+        "chatom:schema:status",
+        "chatom:schema:sync",
+        "chatom:schema:uninstall"
+    ],
+    "config_roots": {
+        "chatom": [
+            "actors",
+            "broadcasting",
+            "channel_types",
+            "content_filters",
+            "default_space",
+            "drivers",
+            "extra_data",
+            "http",
+            "ids",
+            "messages",
+            "migrations",
+            "models",
+            "operations",
+            "pagination",
+            "plugins",
+            "presence",
+            "route",
+            "spaces",
+            "table_names",
+            "tenancy",
+            "unsafe",
+            "wire"
+        ]
+    }
+}

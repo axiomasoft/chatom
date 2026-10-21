@@ -166,7 +166,7 @@
         "orchestra/testbench-core": "^11.3",
         "pestphp/pest": "^5.0",
         "shipmonk/composer-dependency-analyser": "^1.8",
-        "axiomasoft/chatom-testkit": "self.version",
+        "axiomasoft/chatom-testkit": "^1.0",
         "symfony/process": "^7.0|^8.0",
         "opis/json-schema": "2.3.0",
         "mockery/mockery": "^1.6"
@@ -201,7 +201,5 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true
         }
-    },
-    "minimum-stability": "dev",
-    "prefer-stable": true
+    }
 }

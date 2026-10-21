@@ -10,7 +10,7 @@ use Chatom\Configuration\Contracts\SettingsLookup;
 use Chatom\Forum\Internal\Schema\ForumSchemaComponent;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Plugins\Plugins;
-use Illuminate\Foundation\Application;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 use UnexpectedValueException;
 

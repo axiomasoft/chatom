@@ -11,3 +11,8 @@
 /vitest.config.ts export-ignore
 /node_modules export-ignore
 /dist export-ignore
+/infection.json5 export-ignore
+/.roave-backward-compatibility-check.xml export-ignore
+/composer.lock export-ignore
+/vendor export-ignore
+/var export-ignore

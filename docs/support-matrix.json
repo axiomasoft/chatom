@@ -36,5 +36,105 @@
   "node": [
     "22",
     "24"
-  ]
+  ],
+  "packages": {
+    "attachments": {
+      "php": [
+        "8.4",
+        "8.5"
+      ],
+      "laravel": [
+        "13"
+      ],
+      "databases": [
+        "sqlite",
+        "pgsql",
+        "mysql"
+      ]
+    },
+    "core": {
+      "php": [
+        "8.4",
+        "8.5"
+      ],
+      "laravel": [
+        "13"
+      ],
+      "databases": [
+        "sqlite",
+        "pgsql",
+        "mysql"
+      ]
+    },
+    "forum": {
+      "php": [
+        "8.4",
+        "8.5"
+      ],
+      "laravel": [
+        "13"
+      ],
+      "databases": [
+        "sqlite",
+        "pgsql",
+        "mysql"
+      ]
+    },
+    "poll": {
+      "php": [
+        "8.4",
+        "8.5"
+      ],
+      "laravel": [
+        "13"
+      ],
+      "databases": [
+        "sqlite",
+        "pgsql",
+        "mysql"
+      ]
+    },
+    "testkit": {
+      "php": [
+        "8.4",
+        "8.5"
+      ],
+      "laravel": [
+        "13"
+      ],
+      "databases": [
+        "sqlite",
+        "pgsql",
+        "mysql"
+      ]
+    },
+    "voice-message": {
+      "php": [
+        "8.4",
+        "8.5"
+      ],
+      "laravel": [
+        "13"
+      ],
+      "databases": [
+        "sqlite",
+        "pgsql",
+        "mysql"
+      ]
+    },
+    "webhooks": {
+      "php": [
+        "8.4",
+        "8.5"
+      ],
+      "laravel": [
+        "13"
+      ],
+      "databases": [
+        "sqlite",
+        "pgsql",
+        "mysql"
+      ]
+    }
+  }
 }

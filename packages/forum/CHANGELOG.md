@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- The internal schema binding uses the application contract from `illuminate/contracts`; the package no longer requires `laravel/framework` directly.
+
 - The standalone `@axiomasoft/chatom-forum` npm package provides the headless client, `/vue` adapter and `/vue/style.css`, with `@axiomasoft/chatom` as its peer dependency.
 
 - Extracted from axiomasoft/chatom. Install with `composer require axiomasoft/chatom-forum`; the forum space keeps its identities, tables, routes, commands and wire format.
