@@ -16,7 +16,7 @@ final class ContractFiles
     public static function directory(string $owner = 'core'): string
     {
         if ($owner === 'core') {
-            return dirname((string) (new ReflectionClass(ChatomServiceProvider::class))->getFileName(), 2).'/resources/contracts';
+            return dirname((string) new ReflectionClass(ChatomServiceProvider::class)->getFileName(), 2).'/resources/contracts';
         }
         $root = resolve(GraphView::class)->resourceRoot($owner)
             ?? throw new RuntimeException('Unknown contract owner: '.$owner);

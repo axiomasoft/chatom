@@ -21,13 +21,13 @@ final class DocumentTesting
     /** @param array<string, NodeDefinition> $definitions */
     public static function validate(MessageDocument $document, array $definitions): void
     {
-        (new DocumentValidator(resolve(MessageLimits::class), new NodeRegistry($definitions)))->validate($document);
+        new DocumentValidator(resolve(MessageLimits::class), new NodeRegistry($definitions))->validate($document);
     }
 
     /** @param array<string, NodeDefinition> $definitions */
     public static function validateEdit(MessageDocument $document, MessageDocument $stored, array $definitions): MessageDocument
     {
-        return (new DocumentValidator(resolve(MessageLimits::class), new NodeRegistry($definitions)))->validateEdit($document, $stored);
+        return new DocumentValidator(resolve(MessageLimits::class), new NodeRegistry($definitions))->validateEdit($document, $stored);
     }
 
     /**
@@ -37,7 +37,7 @@ final class DocumentTesting
      */
     public static function standing(array $attrs, array $definitions): array
     {
-        $standing = (new NodeVersioning(new NodeRegistry($definitions)))->standing($attrs);
+        $standing = new NodeVersioning(new NodeRegistry($definitions))->standing($attrs);
 
         return ['status' => $standing->status, 'reason' => $standing->reason, 'version' => $standing->version, 'data' => $standing->data, 'upgraded' => $standing->upgraded];
     }
@@ -59,6 +59,6 @@ final class DocumentTesting
     /** @param list<NodeDefinition> $definitions */
     public static function nodes(array $definitions): NodeRegistryView
     {
-        return (new NodeRegistry(array_column(PluginGraphCompiler::coreNodes(), null, 'slug')))->with(...$definitions);
+        return new NodeRegistry(array_column(PluginGraphCompiler::coreNodes(), null, 'slug'))->with(...$definitions);
     }
 }

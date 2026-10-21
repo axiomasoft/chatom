@@ -128,7 +128,21 @@ function relocationExpectSnapshot(array $snapshot, array $expected): void
     $snapshot = RelocationInstallation::withoutAddedAfterSnapshot($snapshot);
 
     foreach (['tables', 'functions', 'journal', 'wrappers', 'locators', 'fingerprints'] as $part) {
-        expect($snapshot[$part])->toBe($expected[$part], "populated.json [{$part}] differs");
+        $message = "populated.json [{$part}] differs";
+
+        if ($part === 'functions' && $snapshot[$part] !== $expected[$part] && RelocationInstallation::engine() === 'pgsql') {
+            $functions = DB::connection(RelocationInstallation::CONNECTION)->select(<<<'SQL'
+select p.proname as name, pg_get_functiondef(p.oid) as definition,
+       (select e.extname from pg_depend d join pg_extension e on e.oid = d.refobjid
+        where d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e') as extension
+from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+where n.nspname = current_schema() and p.prokind = 'f'
+order by p.proname, pg_get_function_identity_arguments(p.oid)
+SQL);
+            $message .= "\nPostgreSQL function definitions: ".json_encode($functions, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+        }
+
+        expect($snapshot[$part])->toBe($expected[$part], $message);
     }
 }
 

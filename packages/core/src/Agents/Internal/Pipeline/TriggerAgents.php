@@ -71,7 +71,7 @@ final readonly class TriggerAgents implements Stage
                 if (! $actor instanceof Agent) {
                     continue;
                 }
-                $trigger = (new AgentTrigger($context->space(), $message->channel, $message, $agent, $context->channelType() ?? 'messaging', $depth))
+                $trigger = new AgentTrigger($context->space(), $message->channel, $message, $agent, $context->channelType() ?? 'messaging', $depth)
                     ->withInvocation($actor->handlerKey());
                 $policy = Values::makeAs($this->container, $definition->trigger, TriggerPolicy::class);
 

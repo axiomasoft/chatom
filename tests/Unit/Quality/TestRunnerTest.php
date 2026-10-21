@@ -5,6 +5,21 @@ declare(strict_types=1);
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
 
+/** Release metadata and a selectable package, as scripts/t reads them in the repository. */
+function writeTestRunnerComposerFixture(Filesystem $filesystem, string $directory): void
+{
+    $filesystem->dumpFile($directory.'/composer.json', json_encode([
+        'name' => 'axiomasoft/chatom-monorepo',
+        'type' => 'project',
+        'extra' => ['chatom' => ['packages' => ['core' => '1.2.3', 'poll' => '2.3.4']]],
+    ], JSON_THROW_ON_ERROR));
+    $filesystem->dumpFile($directory.'/packages/poll/composer.json', json_encode([
+        'name' => 'axiomasoft/chatom-poll',
+        'require' => ['axiomasoft/chatom' => '^1.0'],
+    ], JSON_THROW_ON_ERROR));
+    $filesystem->dumpFile($directory.'/packages/poll/tests/FirstTest.php', "<?php\n");
+}
+
 /** @param list<string> $arguments */
 function runSqliteTestRunner(array $arguments, int $exit = 0): Process
 {
@@ -12,9 +27,13 @@ function runSqliteTestRunner(array $arguments, int $exit = 0): Process
     $filesystem = new Filesystem;
     $filesystem->mkdir([$directory.'/scripts', $directory.'/bin', $directory.'/tests/Second path']);
     $filesystem->copy(dirname(__DIR__, 3).'/scripts/t', $directory.'/scripts/t');
+    writeTestRunnerComposerFixture($filesystem, $directory);
     $filesystem->touch($directory.'/tests/FirstTest.php');
     $filesystem->dumpFile($directory.'/bin/php', <<<'BASH'
 #!/usr/bin/env bash
+if [[ "${1:-}" == '-r' ]]; then exec "$RUNNER_TEST_PHP" "$@"; fi
+printf 'COMPOSER_ROOT_VERSION=%s\n' "$COMPOSER_ROOT_VERSION" >&2
+printf 'TEST_DB_DIR=%s\n' "${TEST_DB_DIR:-}" >&2
 printf '%s\0' "$@"
 exit "$RUNNER_TEST_EXIT"
 BASH);
@@ -24,6 +43,9 @@ BASH);
         $process = new Process(['bash', 'scripts/t', 'sqlite', ...$arguments], $directory, [
             'PATH' => $directory.'/bin'.PATH_SEPARATOR.(getenv('PATH') ?: ''),
             'RUNNER_TEST_EXIT' => (string) $exit,
+            'RUNNER_TEST_PHP' => PHP_BINARY,
+            'COMPOSER_ROOT_VERSION' => '9.9.9',
+            'TEST_DB_DIR' => false,
             'TEST_LOG_DIR' => 'var/logs with spaces',
         ]);
         $process->run();
@@ -81,8 +103,11 @@ function runDatabaseTestRunner(string $engine, array $arguments, int $exit = 0):
     $filesystem = new Filesystem;
     $filesystem->mkdir([$directory.'/scripts', $directory.'/bin', $directory.'/tests/Second path']);
     $filesystem->copy(dirname(__DIR__, 3).'/scripts/t', $directory.'/scripts/t');
+    writeTestRunnerComposerFixture($filesystem, $directory);
     $filesystem->touch($directory.'/tests/FirstTest.php');
     $filesystem->dumpFile($directory.'/scripts/test-db.sh', <<<'BASH'
+printf 'COMPOSER_ROOT_VERSION=%s\n' "$COMPOSER_ROOT_VERSION" >&2
+printf 'TEST_DB_DIR=%s\n' "${TEST_DB_DIR:-}" >&2
 printf '%s\0' "$DB_PARALLEL" "$@"
 exit "$RUNNER_TEST_EXIT"
 BASH);
@@ -93,6 +118,8 @@ BASH);
         $process = new Process(['bash', 'scripts/t', $engine, ...$arguments], $directory, [
             'PATH' => $directory.'/bin'.PATH_SEPARATOR.(getenv('PATH') ?: ''),
             'RUNNER_TEST_EXIT' => (string) $exit,
+            'COMPOSER_ROOT_VERSION' => '9.9.9',
+            'TEST_DB_DIR' => false,
         ]);
         $process->run();
 
@@ -125,3 +152,18 @@ it('keeps parallel server-engine execution for a single path or the configured s
 it('returns the Pest failure when several server-engine paths are selected', function (): void {
     expect(runDatabaseTestRunner('mysql', ['tests/FirstTest.php', 'tests/Second path'], exit: 17)->getExitCode())->toBe(17);
 });
+
+it('exports the release version from the root metadata instead of the inherited Composer version', function (string $engine): void {
+    $process = $engine === 'sqlite' ? runSqliteTestRunner([]) : runDatabaseTestRunner($engine, []);
+
+    expect($process->getExitCode())->toBe(0, $process->getErrorOutput())
+        ->and($process->getErrorOutput())->toBe("COMPOSER_ROOT_VERSION=1.2.3\nTEST_DB_DIR=\n");
+})->with(['sqlite', 'mysql', 'pgsql']);
+
+it('exports the selected package release version and its isolated test directory', function (string $engine): void {
+    $arguments = ['-p', 'poll', 'tests/FirstTest.php'];
+    $process = $engine === 'sqlite' ? runSqliteTestRunner($arguments) : runDatabaseTestRunner($engine, $arguments);
+
+    expect($process->getExitCode())->toBe(0, $process->getErrorOutput())
+        ->and($process->getErrorOutput())->toBe("COMPOSER_ROOT_VERSION=2.3.4\nTEST_DB_DIR=packages/poll\n");
+})->with(['sqlite', 'mysql', 'pgsql']);

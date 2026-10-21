@@ -39,5 +39,36 @@ SQL);
         }
     }
     usort($constraints, fn (object $left, object $right): int => [$left->table_name, $left->constraint_name, $left->constraint_type, $left->columns] <=> [$right->table_name, $right->constraint_name, $right->constraint_type, $right->columns]);
-    GoldenFiles::assert('schema/pgsql-default.json', json_decode(json_encode(compact('columns', 'indexes', 'constraints'), JSON_THROW_ON_ERROR), true, flags: JSON_THROW_ON_ERROR));
+    $schema = json_decode(json_encode(compact('columns', 'indexes', 'constraints'), JSON_THROW_ON_ERROR), true, flags: JSON_THROW_ON_ERROR);
+    $registry = [];
+
+    // The frozen schema predates the registry. Assert its complete addition separately, then compare every older object unchanged.
+    foreach (['columns' => 'table_name', 'indexes' => 'tablename', 'constraints' => 'table_name'] as $part => $tableKey) {
+        $registry[$part] = array_values(array_filter($schema[$part], static fn (array $row): bool => $row[$tableKey] === 'chatom_schema_registry'));
+        $schema[$part] = array_values(array_filter($schema[$part], static fn (array $row): bool => $row[$tableKey] !== 'chatom_schema_registry'));
+    }
+    $registryColumns = [
+        'applied_at' => 'timestamp without time zone',
+        'component' => 'character varying',
+        'connection' => 'character varying',
+        'depends_on' => 'json',
+        'migration' => 'character varying',
+        'space' => 'character varying',
+        'step' => 'character varying',
+        'tables' => 'json',
+    ];
+    expect($registry)->toBe([
+        'columns' => array_map(static fn (string $name, string $type): array => [
+            'table_name' => 'chatom_schema_registry', 'column_name' => $name, 'data_type' => $type, 'is_nullable' => 'NO', 'column_default' => '',
+        ], array_keys($registryColumns), array_values($registryColumns)),
+        'indexes' => [
+            ['tablename' => 'chatom_schema_registry', 'indexname' => 'chatom_schema_registry_pkey', 'indexdef' => 'CREATE UNIQUE INDEX chatom_schema_registry_pkey ON public.chatom_schema_registry USING btree (migration)'],
+            ['tablename' => 'chatom_schema_registry', 'indexname' => 'chatom_schema_registry_space_component_idx', 'indexdef' => 'CREATE INDEX chatom_schema_registry_space_component_idx ON public.chatom_schema_registry USING btree (space, component)'],
+        ],
+        'constraints' => [
+            ...array_fill(0, 8, ['table_name' => 'chatom_schema_registry', 'constraint_name' => '<not-null>', 'constraint_type' => 'CHECK', 'columns' => null]),
+            ['table_name' => 'chatom_schema_registry', 'constraint_name' => 'chatom_schema_registry_pkey', 'constraint_type' => 'PRIMARY KEY', 'columns' => 'migration'],
+        ],
+    ]);
+    GoldenFiles::assert('schema/pgsql-default.json', $schema);
 });

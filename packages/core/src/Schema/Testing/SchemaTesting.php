@@ -145,7 +145,7 @@ final class SchemaTesting
         $files = new Filesystem;
         $files->deleteDirectory($directory);
         app()->instance(SchemaPaths::class, new SchemaPaths($directory));
-        (new SchemaMigrationFiles($files))->sync(
+        new SchemaMigrationFiles($files)->sync(
             $compiled, $directory, resolve(MigrationJournal::class)->files(), dryRun: false,
         );
     }

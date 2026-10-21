@@ -24,7 +24,46 @@ function packedJson(string $relative): array
 /** @return list<string> */
 function packedProfileModules(string $profile): array
 {
-    return $profile === 'acme-badge' ? [] : packedJson("tests/Consumer/projects/{$profile}/composer.json")['extra']['chatom']['modules'];
+    if ($profile === 'acme-badge') {
+        return [];
+    }
+    $packages = [];
+
+    foreach (glob(dirname(__DIR__, 3).'/packages/*/composer.json') ?: [] as $file) {
+        $manifest = packedJson('packages/'.basename(dirname($file)).'/composer.json');
+        $packages[$manifest['name']] = $manifest;
+    }
+
+    return packedRequiredModules(array_keys(packedJson("tests/Consumer/projects/{$profile}/composer.json")['require']), $packages);
+}
+
+/**
+ * @param  list<string>  $requirements
+ * @param  array<string, array<string, mixed>>  $packages
+ * @return list<string>
+ */
+function packedRequiredModules(array $requirements, array $packages): array
+{
+    $visited = $modules = [];
+
+    while ($requirements !== []) {
+        $name = array_pop($requirements);
+
+        if (isset($visited[$name]) || ($name !== 'axiomasoft/chatom' && ! str_starts_with($name, 'axiomasoft/chatom-'))) {
+            continue;
+        }
+        $manifest = $packages[$name] ?? throw new RuntimeException("Unknown packed package [{$name}].");
+        $visited[$name] = true;
+        $requirements = [...$requirements, ...array_keys($manifest['require'] ?? [])];
+
+        if ($name !== 'axiomasoft/chatom') {
+            $modules = [...$modules, ...($manifest['extra']['chatom']['owns']['plugin-ids'] ?? [])];
+        }
+    }
+    $modules = array_values(array_unique($modules));
+    sort($modules);
+
+    return $modules;
 }
 
 /** @return list<array<string, mixed>> */
@@ -44,9 +83,28 @@ test('the matrix runs every profile, and each profile lists only installed modul
     }
 
     expect(packedProfileModules('core-only'))->toBe([])
+        ->and(packedProfileModules('voice-message'))->toBe(['chatom.attachments', 'chatom.voice-message'])
         ->and(packedProfileModules('all-modules'))->toEqualCanonicalizing(PACKED_MODULE_IDS)
         ->and(array_filter(packedRows(), static fn (array $row): bool => $row['profile'] === 'core-only' && ($row['runtime'] ?? null) === 'minimal'))->not->toBe([])
         ->and(array_filter(packedRows(), static fn (array $row): bool => $row['profile'] === 'all-modules' && $row['database'] === 'pgsql'))->not->toBe([]);
+});
+
+test('the packed module inventory follows transitive requirements and metapackages', function (): void {
+    $packages = ['axiomasoft/chatom' => ['require' => []]];
+
+    foreach (PACKED_MODULE_IDS as $id) {
+        $packages['axiomasoft/chatom-'.substr($id, strlen('chatom.'))] = [
+            'require' => ['axiomasoft/chatom' => '^1.0'],
+            'extra' => ['chatom' => ['owns' => ['plugin-ids' => [$id]]]],
+        ];
+    }
+    $packages['axiomasoft/chatom-voice-message']['require']['axiomasoft/chatom-attachments'] = '^1.0';
+    $packages['axiomasoft/chatom-voice-message']['require-dev'] = ['axiomasoft/chatom-forum' => '^1.0'];
+    $packages['axiomasoft/chatom-voice-message']['suggest'] = ['axiomasoft/chatom-poll' => 'Optional integration'];
+    $packages['axiomasoft/chatom-full'] = ['require' => array_fill_keys(array_diff(array_keys($packages), ['axiomasoft/chatom-attachments']), '^1.0')];
+
+    expect(packedRequiredModules(['axiomasoft/chatom-voice-message'], $packages))->toBe(['chatom.attachments', 'chatom.voice-message'])
+        ->and(packedRequiredModules(['axiomasoft/chatom-full'], $packages))->toBe(PACKED_MODULE_IDS);
 });
 
 test('every row has a green receipt with the packed-install evidence', function (array $row): void {
@@ -69,7 +127,7 @@ test('every row has a green receipt with the packed-install evidence', function 
         expect($requiredBy)->not->toContain('axiomasoft/chatom', "axiomasoft/chatom requires {$dependency}");
     }
 
-    foreach (['chatom.poll' => 'poll: vote=ok', 'chatom.attachments' => 'attachments: upload=ok type=image', 'chatom.forum' => 'forum: create-topic=201'] as $id => $line) {
+    foreach (['chatom.poll' => 'poll: vote=ok', 'chatom.attachments' => 'attachments: upload=ok type=image', 'chatom.voice-message' => 'voice-message: upload=ok duration_ms=18342', 'chatom.forum' => 'forum: create-topic=201'] as $id => $line) {
         if (in_array($id, $modules, true)) {
             expect($smoke)->toContain($line);
         }
@@ -78,4 +136,4 @@ test('every row has a green receipt with the packed-install evidence', function 
     if (($row['runtime'] ?? null) === 'minimal') {
         expect($evidence['runtime']['php_modules'] ?? [])->not->toContain('curl')->not->toContain('redis');
     }
-})->with(array_map(static fn (array $row): array => [$row], array_filter(packedRows(), static fn (array $row): bool => $row['profile'] !== 'acme-badge')));
+})->with(array_map(static fn (array $row): array => [$row], packedRows()));

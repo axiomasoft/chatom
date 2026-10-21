@@ -209,6 +209,7 @@
                 "phpstan.strict.neon",
                 "pint.json",
                 "rector.php",
+                "split.json",
                 "tests/Quality"
             ],
             "tests": [

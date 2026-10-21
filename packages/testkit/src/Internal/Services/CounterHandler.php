@@ -15,6 +15,7 @@ use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\ProjectsActionState;
+use Chatom\Members\Data\MemberView;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Data\SpaceId;
@@ -134,7 +135,7 @@ final readonly class CounterHandler implements ExtensionHandler, ProjectsActionS
         $spaceId = $space === null ? null : SpaceId::from($space);
         $member = $this->authorization->memberOf($id, $reference, $spaceId);
 
-        if ($member === null) {
+        if (! $member instanceof MemberView) {
             throw NotAMemberException::forMessage("Actor [{$actor->getChatomId()}] is not a member of channel [{$channelId}].");
         }
 

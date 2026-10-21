@@ -219,17 +219,19 @@ abstract class TestCase extends PackageTestCase
 
         if (is_dir($directory)) {
             $this->app['migrator']->path($directory);
-            $this->bootedChatom = [
-                'config' => array_filter($this->app['config']->all(), static fn (string $key): bool => str_starts_with($key, 'chatom'), ARRAY_FILTER_USE_KEY),
-                'plugins' => Plugins::registered($this->app),
-            ];
+        }
+        $this->bootedChatom = [
+            'config' => array_filter($this->app['config']->all(), static fn (string $key): bool => str_starts_with($key, 'chatom'), ARRAY_FILTER_USE_KEY),
+            'plugins' => Plugins::registered($this->app),
+        ];
 
-            if (static::usesRefreshDatabaseTestingConcern()) {
-                $this->migrateOncePerProcess($directory);
+        if (static::usesRefreshDatabaseTestingConcern()) {
+            $this->migrateOncePerProcess($directory);
 
-                return;
-            }
+            return;
+        }
 
+        if (is_dir($directory)) {
             $baseline = match (true) {
                 in_array('shared-baseline', $this->groups(), true) => 'plain',
                 in_array('committed-baseline', $this->groups(), true) => 'full',
@@ -255,14 +257,14 @@ abstract class TestCase extends PackageTestCase
 
     /**
      * RefreshDatabase suites build the schema once per process: the first test runs `migrate:fresh` and every later one only
-     * opens its transaction, instead of Testbench migrating and rolling back through each test. A test whose generated
-     * schema differs from the migrated one forces a fresh build.
+     * opens its transaction, instead of Testbench migrating and rolling back through each test. The provider and generated
+     * migrations must match, and their journal rows must still be applied after another harness used the worker database.
      */
     private function migrateOncePerProcess(string $directory): void
     {
         $fingerprint = $this->schemaFingerprint($directory);
 
-        if (RefreshDatabaseState::$migrated && self::$migratedSchema !== $fingerprint) {
+        if (RefreshDatabaseState::$migrated && (self::$migratedSchema !== $fingerprint || ! $this->migrationsStillApplied())) {
             ResetRefreshDatabaseState::run();
         }
 
@@ -270,7 +272,10 @@ abstract class TestCase extends PackageTestCase
         self::$leftSharedSchema = false;
         $this->keepsInMemorySchema = $this->usesSqliteInMemoryDatabaseConnection();
         $this->restoreMysqlBaseline($fingerprint);
-        load_migration_paths($this->app, $directory);
+
+        if (is_dir($directory)) {
+            load_migration_paths($this->app, $directory);
+        }
     }
 
     /**
@@ -311,10 +316,31 @@ abstract class TestCase extends PackageTestCase
 
     private function schemaFingerprint(string $directory): string
     {
+        $files = $this->app['migrator']->getMigrationFiles([$this->app->databasePath('migrations'), ...$this->app['migrator']->paths(), $directory]);
+        ksort($files);
+
         return hash('sha256', implode("\n", array_map(
-            static fn (string $file): string => basename($file).':'.hash_file('sha256', $file),
-            glob($directory.'/*.php') ?: [],
+            static fn (string $name, string $file): string => $name.':'.hash_file('sha256', $file),
+            array_keys($files),
+            array_values($files),
         )));
+    }
+
+    /** Another package's suite can rebuild the shared worker database while this harness retains its fingerprint. */
+    private function migrationsStillApplied(): bool
+    {
+        if ($this->usesSqliteInMemoryDatabaseConnection()) {
+            // Testbench calls this before RefreshDatabase restores its saved SQLite connection.
+            $connection = $this->app['db']->connection();
+            $pdo = RefreshDatabaseState::$inMemoryConnections[$connection->getName()] ?? RefreshDatabaseState::$inMemoryConnections[null] ?? null;
+
+            if ($pdo !== null) {
+                $connection->setPdo($pdo);
+            }
+        }
+        $journal = $this->app->make(MigrationJournal::class);
+
+        return array_diff(array_keys($journal->files()), $journal->ran()) === [];
     }
 
     /**
