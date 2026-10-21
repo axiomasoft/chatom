@@ -91,6 +91,22 @@ final class SchemaDoctorHarness
             || ($connection->getDriverName() === 'mysql' && str_starts_with($version, '8.4.'));
     }
 
+    /**
+     * Table names of the testing connection's own database, sorted. Without a schema MySQL lists the tables of every
+     * database on the server, and parallel workers each keep one there.
+     *
+     * @return list<string>
+     */
+    public static function tables(): array
+    {
+        $connection = DB::connection('testing');
+        $schema = $connection->getDriverName() === 'mysql' ? $connection->getDatabaseName() : null;
+        $tables = $connection->getSchemaBuilder()->getTableListing($schema, schemaQualified: false);
+        sort($tables);
+
+        return $tables;
+    }
+
     /** @return array{0: int, 1: string} */
     public static function command(string $name, array $options): array
     {

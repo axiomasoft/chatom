@@ -475,14 +475,14 @@ describe('adoption of a populated installation', function (): void {
             ->and(spikePaged($a1, 3))->toBe(spikeIds($subtree));
 
         // (6) The registry knows the integration component depends on the threads component: uninstalling the latter is refused.
-        $tables = Schema::getTableListing(schemaQualified: false);
+        $tables = Harness::tables();
         $exit = Artisan::call('chatom:schema:uninstall', ['--space' => SPIKE_SPACE, '--component' => 'acme_threads', '--force' => true]);
         $output = Artisan::output();
 
         expect($exit)->not->toBe(0)
             ->and($output)->toContain('SCHEMA_UNINSTALL_DEPENDENT')
             ->toContain('acme_board_threads')
-            ->and(Schema::getTableListing(schemaQualified: false))->toBe($tables)
+            ->and(Harness::tables())->toBe($tables)
             ->and(spikeNodes())->not->toBeEmpty();
     })->with(['bigint', 'ulid', 'uuid7']);
 });
