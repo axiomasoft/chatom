@@ -1,6 +1,6 @@
 import { defineConfig } from "vitest/config";
 import vue from "@vitejs/plugin-vue";
-import { chatomSourceAliases, pollVueSourceAlias } from "../../../vite.aliases";
+import { chatomSourceAliases, pollVueSourceAlias } from "../../core/vite.aliases";
 
 /**
  * Test config for `@axiomasoft/chatom/forum`. Runs BOTH the framework-agnostic client tests
