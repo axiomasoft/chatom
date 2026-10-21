@@ -143,18 +143,38 @@ final class PostgresBarrier
      */
     public function terminateBackends(array $backendPids): void
     {
-        $statement = $this->coordinator->prepare('select pg_terminate_backend(:pid)');
-        foreach (array_unique(array_filter($backendPids, static fn (int $pid): bool => $pid !== 0)) as $pid) {
-            if ($pid === StoredValue::integer(PdoQuery::run($this->coordinator, 'select pg_backend_pid()')->fetchColumn())) {
-                continue;
-            }
+        foreach ($this->leftoverHarnessBackends() as $backend) {
+            $backendPids[] = StoredValue::integer($backend['pid']);
+        }
 
+        $statement = $this->coordinator->prepare(
+            'select pg_terminate_backend(pid, 1000) from pg_stat_activity
+             where pid = :pid
+               and datname = current_database()
+               and application_name like :prefix
+               and application_name <> :coordinator
+               and pid <> pg_backend_pid()',
+        );
+        foreach (array_unique(array_filter($backendPids, static fn (int $pid): bool => $pid > 0)) as $pid) {
             try {
-                $statement->execute(['pid' => $pid]);
+                $statement->execute([
+                    'pid' => $pid,
+                    'prefix' => 'chatom-harness-'.$this->runId.'-%',
+                    'coordinator' => 'chatom-harness-'.$this->runId.'-coordinator',
+                ]);
                 $statement->fetch();
             } catch (PDOException) {
                 // Backend may already be gone.
             }
+        }
+
+        $remaining = $this->leftoverHarnessBackends();
+
+        if ($remaining !== []) {
+            throw new BarrierTimeoutException(
+                "Harness backends for run [{$this->runId}] did not terminate within the cleanup timeout.",
+                ['run_id' => $this->runId, 'pg_stat_activity' => $remaining],
+            );
         }
     }
 
@@ -162,12 +182,16 @@ final class PostgresBarrier
     public function leftoverHarnessBackends(): array
     {
         $statement = $this->coordinator->prepare(
-            "select pid, application_name, state from pg_stat_activity
-             where application_name like :prefix
-               and application_name not like '%coordinator'
-               and pid <> pg_backend_pid()",
+            'select pid, application_name, state from pg_stat_activity
+             where datname = current_database()
+               and application_name like :prefix
+               and application_name <> :coordinator
+               and pid <> pg_backend_pid()',
         );
-        $statement->execute(['prefix' => 'chatom-harness-'.$this->runId.'%']);
+        $statement->execute([
+            'prefix' => 'chatom-harness-'.$this->runId.'-%',
+            'coordinator' => 'chatom-harness-'.$this->runId.'-coordinator',
+        ]);
 
         return array_values(array_map(StoredValue::map(...), $statement->fetchAll(PDO::FETCH_ASSOC)));
     }

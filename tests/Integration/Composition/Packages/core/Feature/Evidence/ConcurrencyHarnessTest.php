@@ -253,6 +253,45 @@ it('a killed worker leaves no hanging child or open test transaction', function 
     TestDatabaseGuard::PGSQL_ONLY_REASON,
 );
 
+it('cleanup reaps work and auxiliary backends while protecting other sessions', function (): void {
+    $config = harnessConfig();
+    $scenario = ConcurrencyScenario::open('cleanup-ownership', $config);
+    $neighbor = ConcurrencyScenario::open('cleanup-neighbor', $config);
+    $parentPid = (int) $scenario->coordinator()->query('select pg_backend_pid()')->fetchColumn();
+    $neighborPid = (int) $neighbor->coordinator()->query('select pg_backend_pid()')->fetchColumn();
+    $names = [
+        'work' => 'chatom-harness-'.$scenario->runId.'-A',
+        'auxiliary' => 'chatom-harness-'.$scenario->runId.'-A-coord',
+        'similar_run' => 'chatom-harness-'.$scenario->runId.'0-A',
+        'other_project' => 'other-project-harness',
+    ];
+    $connections = [];
+    $pids = [];
+    foreach ($names as $key => $name) {
+        $connection = TestDatabaseGuard::connect($config);
+        $connection->exec('set application_name = '.$connection->quote($name));
+        $connections[$key] = $connection;
+        $pids[$key] = (int) $connection->query('select pg_backend_pid()')->fetchColumn();
+    }
+
+    expect(array_column($scenario->leftoverHarnessBackends(), 'application_name'))
+        ->toEqualCanonicalizing([$names['work'], $names['auxiliary']]);
+
+    $scenario->barrier()->terminateBackends([$parentPid, $neighborPid, $pids['similar_run'], $pids['other_project']]);
+
+    expect($scenario->leftoverHarnessBackends())->toBe([]);
+    $statement = $scenario->coordinator()->prepare('select pid from pg_stat_activity where pid in (:work, :auxiliary)');
+    $statement->execute(['work' => $pids['work'], 'auxiliary' => $pids['auxiliary']]);
+    expect($statement->fetchAll(PDO::FETCH_ASSOC))->toBe([])
+        ->and((int) $scenario->coordinator()->query('select pg_backend_pid()')->fetchColumn())->toBe($parentPid)
+        ->and((int) $neighbor->coordinator()->query('select pg_backend_pid()')->fetchColumn())->toBe($neighborPid)
+        ->and((int) $connections['similar_run']->query('select pg_backend_pid()')->fetchColumn())->toBe($pids['similar_run'])
+        ->and((int) $connections['other_project']->query('select pg_backend_pid()')->fetchColumn())->toBe($pids['other_project']);
+})->skip(
+    ! TestDatabaseGuard::isPostgresProfile(),
+    TestDatabaseGuard::PGSQL_ONLY_REASON,
+);
+
 it('detects a negative control that reuses one physical connection', function (): void {
     $one = new PhysicalConnection(harnessConfig());
     $pid = $one->backendPid();

@@ -255,7 +255,12 @@ final class ConcurrencyScenario
                 $pids[] = $worker->backendPid();
             }
         }
-        $this->cleanup($pids);
+
+        try {
+            $this->cleanup($pids);
+        } catch (BarrierTimeoutException $exception) {
+            $diagnostics['cleanup'] = $exception->diagnostics;
+        }
 
         throw new BarrierTimeoutException($message, $diagnostics);
     }
@@ -271,9 +276,12 @@ final class ConcurrencyScenario
             }
         }
 
-        $this->barrier->terminateBackends(array_values(array_filter($backendPids, fn (?int $pid): bool => is_int($pid) && $pid > 0)));
-        $this->barrier->cleanup();
-        $this->removePayloadDirectory();
+        try {
+            $this->barrier->terminateBackends(array_values(array_filter($backendPids, fn (?int $pid): bool => is_int($pid) && $pid > 0)));
+        } finally {
+            $this->barrier->cleanup();
+            $this->removePayloadDirectory();
+        }
     }
 
     private function removePayloadDirectory(): void

@@ -241,6 +241,16 @@ final class PgSnapshot
             $present = (bool) $db->scalar("SELECT count(*) FROM pg_extension WHERE extname = 'pg_stat_statements'");
 
             if (! $present) {
+                $preloaded = Values::string($db->scalar("SELECT current_setting('shared_preload_libraries')"));
+                $libraries = array_map(
+                    static fn (?string $library): string => pathinfo(trim($library ?? '', " \t\n\r\0\x0B\""), PATHINFO_FILENAME),
+                    str_getcsv($preloaded, escape: ''),
+                );
+
+                if (! in_array('pg_stat_statements', $libraries, true)) {
+                    return false;
+                }
+
                 $db->statement('CREATE EXTENSION IF NOT EXISTS pg_stat_statements');
             }
 
