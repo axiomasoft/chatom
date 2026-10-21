@@ -46,16 +46,16 @@ function releaseJobRuns(array $job): array
     return array_values(array_filter(array_map(static fn (array $step): string => (string) ($step['run'] ?? ''), $job['steps'])));
 }
 
-it('runs on a v* tag push and a dispatch that names an existing tag, with no default permission', function (): void {
+it('runs on a package tag push and a dispatch that names an existing tag, with no default permission', function (): void {
     $workflow = releaseWorkflow();
     $triggers = $workflow['on'] ?? $workflow[true];
 
     expect(array_keys($triggers))->toBe(['push', 'workflow_dispatch'])
-        ->and($triggers['push'])->toBe(['tags' => ['v*']])
+        ->and($triggers['push'])->toBe(['tags' => ['*/v*']])
         ->and(array_keys($triggers['workflow_dispatch']['inputs']))->toBe(['tag'])
         ->and($triggers['workflow_dispatch']['inputs']['tag']['required'])->toBeTrue()
         ->and($workflow['permissions'])->toBe([])
-        ->and(array_keys($workflow['jobs']))->toBe(['qualify', 'build', 'release']);
+        ->and(array_keys($workflow['jobs']))->toBe(['qualify', 'build', 'release', 'npm']);
 });
 
 it('chains qualify, build and release, and the release waits for the owner environment', function (): void {
@@ -88,7 +88,9 @@ it('checks the version and the qualification before anything is built', function
     $text = implode("\n", releaseJobRuns($build));
 
     expect($text)->not->toContain('verify-qualified')
-        ->and($text)->toContain('scripts/release/build-archives.sh')
+        ->and($text)->toContain('source "$ROOT/scripts/consumer-archive.sh"')
+        ->and($text)->toContain('stage_package_archive "$ROOT/packages/$SLUG" "$artifact_basename"')
+        ->and($text)->toContain('pnpm --dir "$ROOT/packages/$SLUG" pack')
         ->and($build['needs'])->toBe('qualify');
 });
 
@@ -175,7 +177,8 @@ it('builds the Composer archives with the builder of the consumer jobs, to the s
     $script = (string) file_get_contents(RELEASE_WORKFLOW_ROOT.'/scripts/release/build-archives.sh');
 
     expect($script)->toContain('source "$ROOT/scripts/consumer-archive.sh"')
-        ->and($script)->toContain('stage_package_archive "$ROOT/packages/core" "axiomasoft-chatom"')
+        ->and($script)->toContain('for manifest in "$ROOT"/packages/*/composer.json')
+        ->and($script)->toContain('stage_package_archive "$(dirname "$manifest")" "$artifact_basename"')
         ->and($script)->not->toContain('composer archive');
 
     $directory = sys_get_temp_dir().'/chatom-release-test-'.bin2hex(random_bytes(6));
@@ -248,4 +251,143 @@ it('takes the release notes from the version section of the changelog and refuse
         ->and($notes->getOutput())->not->toContain('Next.')
         ->and($missing->getExitCode())->toBe(1)
         ->and($empty->getExitCode())->toBe(1);
+});
+
+it('selects exactly the tagged package and rejects invalid release identities', function (): void {
+    $identity = collect(releaseWorkflow()['jobs']['qualify']['steps'])->first(static fn (array $step): bool => ($step['id'] ?? '') === 'identity');
+    $output = tempnam(sys_get_temp_dir(), 'chatom-release-identity-');
+
+    try {
+        foreach (['core' => 'true', 'poll' => 'true', 'testkit' => 'true', 'webhooks' => 'false'] as $slug => $npm) {
+            file_put_contents($output, '');
+            $tag = $slug.'/v1.0.0';
+            $process = releaseWorkflowRun(['bash', '-euo', 'pipefail', '-c', $identity['run']], ['TAG' => $tag, 'REF' => 'refs/tags/'.$tag, 'GITHUB_OUTPUT' => $output]);
+            expect($process->getExitCode())->toBe(0, $process->getErrorOutput())
+                ->and(file_get_contents($output))->toContain("slug=$slug\n", "version=1.0.0\n", "has_npm=$npm\n");
+        }
+
+        foreach (['v1.0.0', 'unknown/v1.0.0', 'poll/v01.0.0', 'poll/v1.0.0-01', '../poll/v1.0.0', 'poll/v1.0.0/extra'] as $tag) {
+            $process = releaseWorkflowRun(['bash', '-euo', 'pipefail', '-c', $identity['run']], ['TAG' => $tag, 'REF' => 'refs/tags/'.$tag, 'GITHUB_OUTPUT' => $output]);
+            expect($process->getExitCode())->not->toBe(0);
+        }
+        $branch = releaseWorkflowRun(['bash', '-euo', 'pipefail', '-c', $identity['run']], ['TAG' => 'poll/v1.0.0', 'REF' => 'refs/heads/main', 'GITHUB_OUTPUT' => $output]);
+        expect($branch->getExitCode())->not->toBe(0);
+    } finally {
+        unlink($output);
+    }
+});
+
+it('keeps package archives and notes scoped and publishes npm only after the approved release', function (): void {
+    $jobs = releaseWorkflow()['jobs'];
+    $build = implode("\n", releaseJobRuns($jobs['build']));
+    $release = implode("\n", releaseJobRuns($jobs['release']));
+
+    expect($build)->toContain('stage_package_archive "$ROOT/packages/$SLUG" "$artifact_basename"')
+        ->and($build)->not->toContain("--filter './packages/*'")
+        ->and($release)->toContain('"packages/$SLUG/CHANGELOG.md"')
+        ->and($release)->toContain('[[ "$current" == "$SHA" ]]')
+        ->and($jobs['npm']['needs'])->toBe(['qualify', 'release'])
+        ->and($jobs['npm']['if'])->toBe("needs.qualify.outputs.has_npm == 'true'")
+        ->and($jobs['npm']['uses'])->toBe('./.github/workflows/npm-publish.yml')
+        ->and($jobs['npm']['with'])->toBe([
+            'slug' => '${{ needs.qualify.outputs.slug }}',
+            'version' => '${{ needs.qualify.outputs.version }}',
+            'sha' => '${{ needs.qualify.outputs.sha }}',
+        ]);
+});
+
+it('prepares all mapped splits on main and just one on a package tag', function (): void {
+    $workflow = Yaml::parseFile(RELEASE_WORKFLOW_ROOT.'/.github/workflows/split.yml');
+    $step = collect($workflow['jobs']['prepare']['steps'])->first(static fn (array $step): bool => ($step['id'] ?? '') === 'packages');
+    $output = tempnam(sys_get_temp_dir(), 'chatom-split-matrix-');
+
+    try {
+        foreach (['refs/heads/main' => 'main', 'refs/tags/poll/v1.0.0' => 'poll/v1.0.0', 'refs/tags/testkit/v1.0.0-rc.1' => 'testkit/v1.0.0-rc.1'] as $ref => $tag) {
+            file_put_contents($output, '');
+            $process = releaseWorkflowRun(['bash', '-euo', 'pipefail', '-c', $step['run']], ['REF' => $ref, 'TAG' => $tag, 'GITHUB_OUTPUT' => $output]);
+            expect($process->getExitCode())->toBe(0, $process->getErrorOutput());
+            $matrix = json_decode(substr(trim((string) file_get_contents($output)), strlen('matrix=')), true, flags: JSON_THROW_ON_ERROR)['include'];
+
+            if ($tag === 'main') {
+                $map = json_decode((string) file_get_contents(RELEASE_WORKFLOW_ROOT.'/split.json'), true, flags: JSON_THROW_ON_ERROR);
+                expect(array_column($matrix, 'prefix'))->toBe(array_keys($map))
+                    ->and(array_unique(array_column($matrix, 'version')))->toBe(['']);
+            } else {
+                [$slug, $version] = explode('/v', $tag, 2);
+                expect($matrix)->toHaveCount(1)
+                    ->and($matrix[0]['prefix'])->toBe('packages/'.$slug)
+                    ->and($matrix[0]['repo'])->toBe('axiomasoft/chatom-'.$slug)
+                    ->and($matrix[0]['version'])->toBe($version);
+            }
+        }
+        foreach (['unknown/v1.0.0', 'poll/v01.0.0', 'poll/v1.0.0-01', 'v1.0.0'] as $tag) {
+            $process = releaseWorkflowRun(['bash', '-euo', 'pipefail', '-c', $step['run']], ['REF' => 'refs/tags/'.$tag, 'TAG' => $tag, 'GITHUB_OUTPUT' => $output]);
+            expect($process->getExitCode())->not->toBe(0);
+        }
+    } finally {
+        unlink($output);
+    }
+});
+
+it('uses splitsh on the immutable commit and never force pushes or rewinds main on a tag', function (): void {
+    $workflow = Yaml::parseFile(RELEASE_WORKFLOW_ROOT.'/.github/workflows/split.yml');
+    $triggers = $workflow['on'] ?? $workflow[true];
+    $job = $workflow['jobs']['split'];
+    $checkout = collect($job['steps'])->first(static fn (array $step): bool => str_starts_with($step['uses'] ?? '', 'actions/checkout@'));
+    $text = implode("\n", releaseJobRuns($job));
+    $prepare = implode("\n", releaseJobRuns($workflow['jobs']['prepare']));
+
+    expect($triggers)->toBe(['push' => ['branches' => ['main'], 'tags' => ['*/v*']]])
+        ->and($workflow['permissions'])->toBe([])
+        ->and($job['permissions'])->toBe(['contents' => 'read'])
+        ->and($job['environment'])->toBe('release')
+        ->and($checkout['with']['ref'])->toBe('${{ github.sha }}')
+        ->and($checkout['with']['fetch-depth'])->toBe(0)
+        ->and($prepare)->toContain('php scripts/release/check-version.php "$TAG"')
+        ->and($text)->toContain('splitsh-lite --prefix="$PREFIX"', 'git show "$sha:composer.json"', 'git ls-remote --exit-code "$remote" refs/heads/main', '"$SHA:refs/tags/v$VERSION"')
+        ->and($text)->not->toContain('--force', 'git tag', 'remote add');
+    $push = collect($job['steps'])->last();
+    expect($push['env']['SPLIT_TOKEN'])->toBe('${{ secrets.SPLIT_TOKEN }}');
+});
+
+it('publishes only a verified npm tarball with narrowly scoped credentials after owner approval', function (): void {
+    $workflow = Yaml::parseFile(RELEASE_WORKFLOW_ROOT.'/.github/workflows/npm-publish.yml');
+    $triggers = $workflow['on'] ?? $workflow[true];
+    $job = $workflow['jobs']['publish'];
+    $text = implode("\n", releaseJobRuns($job));
+    $publish = collect($job['steps'])->last();
+
+    expect(array_keys($triggers))->toBe(['workflow_call'])
+        ->and(array_keys($triggers['workflow_call']['inputs']))->toBe(['slug', 'version', 'sha'])
+        ->and($workflow['permissions'])->toBe([])
+        ->and($job['environment'])->toBe('release')
+        ->and($job['permissions'])->toBe(['contents' => 'read', 'attestations' => 'read', 'id-token' => 'write'])
+        ->and($text)->toContain('sha256sum --check SHA256SUMS', 'gh attestation verify', '"$TAG" == "$SLUG/v$VERSION"', '[[ "$current" == "$SHA" ]]', 'includes("workspace:")')
+        ->and($text)->toContain('pnpm publish "${archives[0]}" --access public --no-git-checks --provenance --tag "$dist_tag"')
+        ->and($text)->not->toContain('pnpm -r publish', 'npm publish', 'pnpm install')
+        ->and(strpos($text, 'gh attestation verify'))->toBeLessThan(strpos($text, 'pnpm publish'))
+        ->and($publish['env']['NODE_AUTH_TOKEN'])->toBe('${{ secrets.NPM_TOKEN }}');
+
+    foreach (array_slice($job['steps'], 0, -1) as $step) {
+        expect(json_encode($step))->not->toContain('secrets.NPM_TOKEN');
+    }
+});
+
+it('rejects an npm archive of another package or version and unresolved workspace dependencies', function (): void {
+    $workflow = Yaml::parseFile(RELEASE_WORKFLOW_ROOT.'/.github/workflows/npm-publish.yml');
+    $step = collect($workflow['jobs']['publish']['steps'])->first(static fn (array $step): bool => ($step['name'] ?? '') === 'Verify the archive before publication');
+    expect(preg_match("~node --input-type=module -e '(.*?)'\\s*$~s", $step['run'], $match))->toBe(1);
+
+    foreach ([
+        [['name' => '@axiomasoft/chatom-poll', 'version' => '1.0.0'], true],
+        [['name' => '@axiomasoft/chatom-forum', 'version' => '1.0.0'], false],
+        [['name' => '@axiomasoft/chatom-poll', 'version' => '2.0.0'], false],
+        [['name' => '@axiomasoft/chatom-poll', 'version' => '1.0.0', 'private' => true], false],
+        [['name' => '@axiomasoft/chatom-poll', 'version' => '1.0.0', 'peerDependencies' => ['@axiomasoft/chatom' => 'workspace:^']], false],
+    ] as [$manifest, $valid]) {
+        $process = new Process(['node', '--input-type=module', '-e', $match[1]], RELEASE_WORKFLOW_ROOT, ['SLUG' => 'poll', 'VERSION' => '1.0.0']);
+        $process->setInput(json_encode($manifest));
+        $process->run();
+        expect($process->getExitCode() === 0)->toBe($valid, $process->getErrorOutput());
+    }
 });

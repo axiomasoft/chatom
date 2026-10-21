@@ -119,6 +119,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Schema commands', link: '/operations/schema' },
       { text: 'Compile errors', link: '/operations/errors' },
       { text: 'chatom:about', link: '/operations/about' },
+      { text: 'Releasing packages', link: '/operations/releasing' },
     ],
   },
   {

@@ -1,0 +1,132 @@
+name: Split packages
+
+on:
+  push:
+    branches: [main]
+    tags: ['*/v*']
+
+permissions: {}
+
+# Preserve each package tag run; the owner waits for the first main split before tagging.
+concurrency:
+  group: split-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.packages.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          coverage: none
+      - name: Check the tagged package version before splitting
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          TAG: ${{ github.ref_name }}
+        run: php scripts/release/check-version.php "$TAG"
+      - name: Select all packages on main or the one tagged package
+        id: packages
+        env:
+          REF: ${{ github.ref }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          php <<'PHP' >> "$GITHUB_OUTPUT"
+          <?php
+          require 'scripts/release/package-metadata.php';
+          $ref = getenv('REF');
+          $selected = null;
+          $version = '';
+          if ($ref !== 'refs/heads/main') {
+              if ($ref !== 'refs/tags/'.getenv('TAG') || preg_match('~^([^/]+)/v(.+)$~D', getenv('TAG'), $match) !== 1) {
+                  throw new RuntimeException('Expected main or a package release tag');
+              }
+              [$selected, $version] = [$match[1], $match[2]];
+              releaseSlug($selected);
+              releaseSemver($version);
+          }
+          $packages = [];
+          foreach (releaseJson('split.json') as $prefix => $entry) {
+              $slug = basename($prefix);
+              releaseSlug($slug);
+              $name = 'axiomasoft/chatom'.($slug === 'core' ? '' : '-'.$slug);
+              if ($prefix !== 'packages/'.$slug || $entry['repo'] !== 'axiomasoft/chatom-'.$slug || $entry['name'] !== $name
+                  || releaseJson($prefix.'/composer.json')['name'] !== $name) {
+                  throw new RuntimeException('Invalid split identity');
+              }
+              if ($selected === null || $selected === $slug) {
+                  $packages[] = ['prefix' => $prefix, 'repo' => $entry['repo'], 'name' => $name, 'version' => $version];
+              }
+          }
+          if ($packages === []) {
+              throw new RuntimeException('No mapped package for this tag');
+          }
+          echo 'matrix='.json_encode(['include' => $packages], JSON_THROW_ON_ERROR)."\n";
+          PHP
+
+  split:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: release
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+
+      - name: Install splitsh-lite
+        run: |
+          curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 \
+            https://github.com/splitsh/lite/releases/download/v1.0.1/lite_linux_amd64.tar.gz \
+            --output "$RUNNER_TEMP/splitsh-lite.tar.gz"
+          mkdir -p "$RUNNER_TEMP/splitsh-bin"
+          tar -xzf "$RUNNER_TEMP/splitsh-lite.tar.gz" -C "$RUNNER_TEMP/splitsh-bin" splitsh-lite
+          echo "$RUNNER_TEMP/splitsh-bin" >> "$GITHUB_PATH"
+
+      - name: Split the immutable source commit and check its root
+        id: split
+        env:
+          PREFIX: ${{ matrix.prefix }}
+          EXPECTED: ${{ matrix.name }}
+        run: |
+          sha="$(splitsh-lite --prefix="$PREFIX")"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          git show "$sha:composer.json" | jq --exit-status --arg name "$EXPECTED" '.name == $name'
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Push only the selected split commit or release tag
+        env:
+          SPLIT_TOKEN: ${{ secrets.SPLIT_TOKEN }}
+          REPO: ${{ matrix.repo }}
+          VERSION: ${{ matrix.version }}
+          SHA: ${{ steps.split.outputs.sha }}
+        run: |
+          [[ -n "$SPLIT_TOKEN" && "$REPO" =~ ^axiomasoft/chatom-[a-z][a-z0-9-]*$ ]]
+          auth="$(printf 'x-access-token:%s' "$SPLIT_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
+          remote="https://github.com/$REPO.git"
+          if [[ -z "$VERSION" ]]; then
+            git push "$remote" "$SHA:refs/heads/main"
+          else
+            git ls-remote --exit-code "$remote" refs/heads/main >/dev/null
+            git push "$remote" "$SHA:refs/tags/v$VERSION"
+          fi

@@ -1,15 +1,14 @@
 name: Release
 
-# A stable tag (v*) publishes a GitHub Release, and only for a commit that already passed the whole qualification as a
-# candidate/* or v* tag push (scripts/release/verify-qualified.sh). The archives are the ones the consumer jobs install.
-# Packagist and npm publication are outside this workflow (D38).
+# A package tag releases only its owning package from a previously qualified commit.
+# Qualification remains fail-closed; publication waits for the release environment.
 on:
   push:
-    tags: ['v*']
+    tags: ['*/v*']
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing v* tag to run again; run the workflow from that tag ("Use workflow from"), so the workflow file is the tagged one
+        description: Existing <slug>/vX.Y.Z tag to run again; run the workflow from that tag ("Use workflow from"), so the workflow file is the tagged one
         required: true
         type: string
 
@@ -31,12 +30,21 @@ jobs:
       tag: ${{ steps.identity.outputs.tag }}
       version: ${{ steps.identity.outputs.version }}
       sha: ${{ steps.identity.outputs.sha }}
+      slug: ${{ steps.identity.outputs.slug }}
+      has_npm: ${{ steps.identity.outputs.has_npm }}
     steps:
       - name: Checkout the tag
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           ref: ${{ github.ref }}
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
 
       - name: Identify the tag and its commit
         id: identity
@@ -46,24 +54,30 @@ jobs:
         run: |
           # A dispatch from a branch would run that branch's copy of this workflow: only the tagged one is trusted.
           [[ "$REF" == "refs/tags/$TAG" ]] || { echo "run the workflow from the tag $TAG, not from $REF" >&2; exit 1; }
-          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "not a release tag: $TAG" >&2; exit 1; }
-          {
-            echo "tag=$TAG"
-            echo "version=${TAG#v}"
-            echo "sha=$(git rev-parse HEAD)"
-          } >> "$GITHUB_OUTPUT"
-
-      - name: Setup PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
-        with:
-          php-version: '8.4'
-          coverage: none
-          tools: composer:v2
+          php <<'PHP' >> "$GITHUB_OUTPUT"
+          <?php
+          require 'scripts/release/package-metadata.php';
+          $tag = getenv('TAG');
+          if (preg_match('~^([^/]+)/v(.+)$~D', $tag, $match) !== 1) {
+              throw new RuntimeException('Expected <slug>/v<semver>');
+          }
+          [$slug, $version] = [$match[1], $match[2]];
+          releaseSlug($slug);
+          releaseSemver($version);
+          $map = releaseJson('split.json');
+          $entry = $map['packages/'.$slug] ?? throw new RuntimeException('Unknown package');
+          $composer = releaseJson('packages/'.$slug.'/composer.json');
+          if ($entry['repo'] !== 'axiomasoft/chatom-'.$slug || $entry['name'] !== $composer['name']) {
+              throw new RuntimeException('Split identity mismatch');
+          }
+          echo "tag=$tag\nslug=$slug\nversion=$version\nhas_npm=".(is_file('packages/'.$slug.'/package.json') ? 'true' : 'false')."\n";
+          PHP
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Install dependencies (the workflow files are parsed with symfony/yaml)
         run: composer install --prefer-dist --no-interaction --no-progress --no-scripts
 
-      - name: One version in every manifest
+      - name: Tagged package version in its manifests
         env:
           TAG: ${{ steps.identity.outputs.tag }}
         run: php scripts/release/check-version.php "$TAG"
@@ -105,11 +119,30 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - run: pnpm install --frozen-lockfile
-      - name: Build the JavaScript packages
-        run: pnpm --recursive --filter './packages/*' --if-present build
+      - name: Build the selected JavaScript package and its workspace dependencies
+        if: needs.qualify.outputs.has_npm == 'true'
+        env:
+          SLUG: ${{ needs.qualify.outputs.slug }}
+        run: pnpm --recursive --filter "./packages/${SLUG}..." --if-present build
 
       - name: Archives and checksums (the builder of the consumer jobs)
-        run: bash scripts/release/build-archives.sh dist/release
+        env:
+          SLUG: ${{ needs.qualify.outputs.slug }}
+          VERSION: ${{ needs.qualify.outputs.version }}
+          HAS_NPM: ${{ needs.qualify.outputs.has_npm }}
+        run: |
+          export ROOT="$PWD" ARTIFACTS="$PWD/dist/release" PACKAGE_VERSION="$VERSION"
+          source "$ROOT/scripts/consumer-archive.sh"
+          artifact_basename="axiomasoft-chatom-$SLUG"
+          [[ "$SLUG" != core ]] || artifact_basename=axiomasoft-chatom
+          stage_package_archive "$ROOT/packages/$SLUG" "$artifact_basename"
+          if [[ "$HAS_NPM" == true ]]; then
+            pnpm --dir "$ROOT/packages/$SLUG" pack --pack-destination "$ARTIFACTS"
+          fi
+          (cd "$ARTIFACTS" && sha256sum -- *.zip > SHA256SUMS)
+          if [[ "$HAS_NPM" == true ]]; then
+            (cd "$ARTIFACTS" && sha256sum -- *.tgz >> SHA256SUMS)
+          fi
 
       - name: Attest build provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
@@ -173,7 +206,8 @@ jobs:
       - name: Release notes from the changelog
         env:
           VERSION: ${{ needs.qualify.outputs.version }}
-        run: bash scripts/release/release-notes.sh "$VERSION" > "${RUNNER_TEMP}/notes.md"
+          SLUG: ${{ needs.qualify.outputs.slug }}
+        run: bash scripts/release/release-notes.sh "$VERSION" "packages/$SLUG/CHANGELOG.md" > "${RUNNER_TEMP}/notes.md"
 
       - name: Create the release
         env:
@@ -181,11 +215,26 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.qualify.outputs.tag }}
           VERSION: ${{ needs.qualify.outputs.version }}
+          SLUG: ${{ needs.qualify.outputs.slug }}
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "the release $TAG exists already; remove it deliberately to publish again" >&2
             exit 1
           fi
           prerelease=()
-          [[ "$VERSION" == *-* ]] && prerelease=(--prerelease)
-          gh release create "$TAG" --verify-tag --title "chatom ${VERSION}" --notes-file "${RUNNER_TEMP}/notes.md" ${prerelease[@]+"${prerelease[@]}"} dist/release/*
+          [[ "${VERSION%%+*}" == *-* ]] && prerelease=(--prerelease)
+          gh release create "$TAG" --verify-tag --title "chatom ${SLUG} ${VERSION}" --notes-file "${RUNNER_TEMP}/notes.md" ${prerelease[@]+"${prerelease[@]}"} dist/release/*
+
+  npm:
+    name: Publish the selected npm package
+    needs: [qualify, release]
+    if: needs.qualify.outputs.has_npm == 'true'
+    permissions:
+      contents: read
+      attestations: read
+      id-token: write
+    uses: ./.github/workflows/npm-publish.yml
+    with:
+      slug: ${{ needs.qualify.outputs.slug }}
+      version: ${{ needs.qualify.outputs.version }}
+      sha: ${{ needs.qualify.outputs.sha }}

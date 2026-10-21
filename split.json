@@ -1,0 +1,9 @@
+{
+    "packages/attachments": {"repo": "axiomasoft/chatom-attachments", "name": "axiomasoft/chatom-attachments"},
+    "packages/core": {"repo": "axiomasoft/chatom-core", "name": "axiomasoft/chatom"},
+    "packages/forum": {"repo": "axiomasoft/chatom-forum", "name": "axiomasoft/chatom-forum"},
+    "packages/poll": {"repo": "axiomasoft/chatom-poll", "name": "axiomasoft/chatom-poll"},
+    "packages/testkit": {"repo": "axiomasoft/chatom-testkit", "name": "axiomasoft/chatom-testkit"},
+    "packages/voice-message": {"repo": "axiomasoft/chatom-voice-message", "name": "axiomasoft/chatom-voice-message"},
+    "packages/webhooks": {"repo": "axiomasoft/chatom-webhooks", "name": "axiomasoft/chatom-webhooks"}
+}

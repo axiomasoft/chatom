@@ -1,0 +1,105 @@
+name: Publish npm package
+
+on:
+  workflow_call:
+    inputs:
+      slug:
+        required: true
+        type: string
+      version:
+        required: true
+        type: string
+      sha:
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: read
+      attestations: read
+      id-token: write
+    steps:
+      - name: Checkout the qualified commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.sha }}
+
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+          registry-url: https://registry.npmjs.org
+
+      - name: Check the package and immutable release identity
+        env:
+          SLUG: ${{ inputs.slug }}
+          VERSION: ${{ inputs.version }}
+          SHA: ${{ inputs.sha }}
+          TAG: ${{ github.ref_name }}
+          REF: ${{ github.ref }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          [[ "$SLUG" =~ ^[a-z][a-z0-9]*(-[a-z0-9]+)*$ ]]
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ && "$(git rev-parse HEAD)" == "$SHA" ]]
+          [[ "$REF" == "refs/tags/$TAG" && "$TAG" == "$SLUG/v$VERSION" ]]
+          current="$(gh api "repos/${GH_REPO}/commits/refs/tags/${TAG}" --jq .sha)"
+          [[ "$current" == "$SHA" ]]
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const {SLUG, VERSION} = process.env;
+          const map = JSON.parse(fs.readFileSync('split.json', 'utf8'));
+          const manifest = JSON.parse(fs.readFileSync(`packages/${SLUG}/package.json`, 'utf8'));
+          const name = '@axiomasoft/chatom' + (SLUG === 'core' ? '' : `-${SLUG}`);
+          if (map[`packages/${SLUG}`]?.repo !== `axiomasoft/chatom-${SLUG}` || manifest.name !== name || manifest.version !== VERSION || manifest.private === true) {
+            throw new Error('Package does not match the release identity');
+          }
+          JS
+
+      - name: Download the attested release archives
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-archives
+          path: dist/release
+
+      - name: Verify the archive before publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SLUG: ${{ inputs.slug }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          cd dist/release
+          sha256sum --check SHA256SUMS
+          diff <(awk '{ print $2 }' SHA256SUMS | LC_ALL=C sort) <(LC_ALL=C ls -1 | grep -v '^SHA256SUMS$' | LC_ALL=C sort)
+          archives=(*.tgz)
+          [[ "${#archives[@]}" == 1 && -f "${archives[0]}" ]]
+          gh attestation verify "${archives[0]}" --repo "$GH_REPO"
+          tar -xOf "${archives[0]}" package/package.json | node --input-type=module -e '
+            import fs from "node:fs";
+            const m = JSON.parse(fs.readFileSync(0, "utf8"));
+            const expected = "@axiomasoft/chatom" + (process.env.SLUG === "core" ? "" : "-" + process.env.SLUG);
+            if (m.name !== expected || m.version !== process.env.VERSION || m.private === true || JSON.stringify(m).includes("workspace:")) {
+              throw new Error("Published manifest does not match the package or contains workspace dependencies");
+            }
+          '
+
+      - name: Publish the verified tarball
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          [[ -n "$NODE_AUTH_TOKEN" ]]
+          archives=(dist/release/*.tgz)
+          [[ "${#archives[@]}" == 1 && -f "${archives[0]}" ]]
+          dist_tag=latest
+          [[ "${VERSION%%+*}" != *-* ]] || dist_tag=next
+          pnpm publish "${archives[0]}" --access public --no-git-checks --provenance --tag "$dist_tag"
