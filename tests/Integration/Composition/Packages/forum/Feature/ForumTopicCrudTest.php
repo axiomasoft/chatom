@@ -488,6 +488,33 @@ it('422s a POST with a missing title', function (): void {
     expect(ForumTopic::query()->count())->toBe(0);
 });
 
+it('accepts a 255 character title and rejects a 256 character title without opening another topic', function (): void {
+    $title = str_repeat('a', 255);
+    $created = openTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', $title)->assertCreated();
+
+    expect(ForumChannel::query()->findOrFail($created->json('data.channel_id'))->title)->toBe($title);
+
+    openTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', $title.'b')
+        ->assertUnprocessable()
+        ->assertJsonFragment(['pointer' => '#/title']);
+
+    expect(ForumTopic::query()->count())->toBe(1)
+        ->and(ForumChannel::query()->count())->toBe(1)
+        ->and(ForumMessage::query()->count())->toBe(1);
+});
+
+it('rejects a client supplied slug before creating a topic or its first post', function (): void {
+    $this->postJson(forumUrl('topics.store'), [
+        'title' => 'Server Derived', 'body' => 'first post', 'slug' => 'client-selected',
+    ], forumHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
+        ->assertUnprocessable()
+        ->assertJsonFragment(['pointer' => '#/slug']);
+
+    expect(ForumTopic::query()->count())->toBe(0)
+        ->and(ForumChannel::query()->count())->toBe(0)
+        ->and(ForumMessage::query()->count())->toBe(0);
+});
+
 it('422s a POST with a blank title', function (): void {
     $this->postJson(forumUrl('topics.store'), ['title' => '', 'body' => 'post'], forumHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertStatus(422)

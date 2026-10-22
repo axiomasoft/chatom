@@ -272,7 +272,8 @@ it('upserts the read watermark with last_seen_post_number and last_read_at', fun
     expect((string) $row->member_id)->toBe('25f2b827-1f7f-fa7e-5a33-96421f54155f')
         ->and((string) $row->channel_id)->toBe($channelId)
         ->and($row->last_seen_post_number)->toBe(2)
-        ->and($row->last_read_at)->not->toBeNull();
+        ->and($row->last_read_at)->not->toBeNull()
+        ->and($row->notification_level)->toBe('normal');
 });
 
 it('never moves the watermark backwards — a lower post_number keeps the max', function (): void {
@@ -535,6 +536,33 @@ it('suppresses the unread indicator for a MUTED topic subscription', function ()
 
     expect(viewerStateForSlug(topicListFor('25f2b827-1f7f-fa7e-5a33-96421f54155f'), $slug))->toBeNull();
 });
+
+it('persists an unmuted subscription level and keeps new and unread indicators tied to the watermark', function (string $level): void {
+    [$channelId, , $slug] = openReadTopic();
+    postReadReply($channelId, 'another post', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
+
+    $this->postJson(readUrl('subscriptions.store'), [
+        'target_type' => 'topic', 'target_id' => $channelId, 'level' => $level,
+    ], readHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
+        ->assertCreated()
+        ->assertJsonPath('data.level', $level);
+
+    expect(ForumSubscription::query()->sole()->level->value)->toBe($level);
+    $this->getJson(readUrl('subscriptions.index'), readHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
+        ->assertOk()->assertJsonPath('data.0.level', $level);
+
+    $new = viewerStateForSlug(topicListFor('25f2b827-1f7f-fa7e-5a33-96421f54155f'), $slug);
+    expect($new['read']['status'])->toBe('new-since')
+        ->and($new['read']['unread_count'])->toBe(2);
+
+    markRead($slug, ['post_number' => 1], '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
+    $unread = viewerStateForSlug(topicListFor('25f2b827-1f7f-fa7e-5a33-96421f54155f'), $slug);
+    expect($unread['read']['status'])->toBe('unread')
+        ->and($unread['read']['unread_count'])->toBe(1);
+
+    markRead($slug, ['post_number' => 2], '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
+    expect(viewerStateForSlug(topicListFor('25f2b827-1f7f-fa7e-5a33-96421f54155f'), $slug))->toBeNull();
+})->with(['normal', 'tracking', 'watching']);
 
 it('batches the unread read-state queries — query count does not scale per topic', function (): void {
     // A one-topic page and a three-topic page must issue the SAME number of read-state

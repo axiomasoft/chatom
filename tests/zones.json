@@ -200,6 +200,7 @@
             "src": [
                 "scripts",
                 "tools",
+                "artifacts",
                 ".github",
                 "phpstan.neon",
                 "phpstan-baseline.neon",

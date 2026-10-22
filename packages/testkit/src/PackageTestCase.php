@@ -108,9 +108,9 @@ abstract class PackageTestCase extends Orchestra
         }
 
         self::$migratedSchema = $fingerprint;
+        $this->keepsInMemorySchema = $this->usesSqliteInMemoryDatabaseConnection();
 
         if (is_dir($directory)) {
-            $this->keepsInMemorySchema = $this->usesSqliteInMemoryDatabaseConnection();
             load_migration_paths($this->application(), $directory);
         }
     }
@@ -123,6 +123,16 @@ abstract class PackageTestCase extends Orchestra
      */
     private function migrationsStillApplied(array $migrations): bool
     {
+        if ($this->usesSqliteInMemoryDatabaseConnection()) {
+            // Testbench calls this before RefreshDatabase restores its saved SQLite connection.
+            $connection = $this->application()->make('db')->connection();
+            $pdo = RefreshDatabaseState::$inMemoryConnections[$connection->getName() ?? ''] ?? RefreshDatabaseState::$inMemoryConnections[''] ?? null;
+
+            if ($pdo !== null) {
+                $connection->setPdo($pdo);
+            }
+        }
+
         $repository = $this->application()->make(Migrator::class)->getRepository();
         $ran = $repository->repositoryExists() ? array_values($repository->getRan()) : [];
 

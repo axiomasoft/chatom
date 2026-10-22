@@ -7,11 +7,12 @@ use Chatom\Diagnostics\Internal\Services\AboutReport;
 use Illuminate\Support\Facades\Artisan;
 
 it('prints a JSON report of the running chatom', function (): void {
-    $this->artisan('chatom:about', ['--json' => true])->assertSuccessful();
+    expect(Artisan::call('chatom:about', ['--json' => true]))->toBe(0);
 
-    $data = app(AboutReport::class)->toArray();
+    $data = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
 
-    expect(array_keys($data))->toBe(['version', 'packages', 'plugins', 'disabled', 'spaces', 'capabilities', 'tenant', 'cache', 'digest'])
+    expect($data)->toBe(app(AboutReport::class)->toArray())
+        ->and(array_keys($data))->toBe(['version', 'packages', 'plugins', 'disabled', 'spaces', 'capabilities', 'tenant', 'cache', 'digest'])
         ->and($data['tenant'])->toBeNull()
         ->and($data['spaces'])->toContain('default')
         ->and($data['packages'])->toHaveKey('axiomasoft/chatom');
@@ -30,7 +31,7 @@ it('prints the text report', function (): void {
 });
 
 it('adds a Chatom section to php artisan about', function (): void {
-    Artisan::call('about', ['--only' => 'chatom', '--json' => true]);
+    expect(Artisan::call('about', ['--only' => 'chatom', '--json' => true]))->toBe(0);
 
     expect(Artisan::output())->toContain('"chatom"')->toContain('"version"');
 });

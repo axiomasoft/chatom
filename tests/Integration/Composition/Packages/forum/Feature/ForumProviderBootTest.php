@@ -10,6 +10,7 @@ use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\ForumServiceProvider;
 use Chatom\Forum\Internal\Schema\ForumSchemaComponent;
+use Chatom\Forum\Topics\Enums\ForumAction;
 use Chatom\Members\Enums\MemberRole;
 
 /**
@@ -35,9 +36,34 @@ it('resolves the forum_topic channel type from the registry', function (): void 
 
     // The hydrated definition is the threaded, moderated topic the package declared.
     expect($definition)->toBeInstanceOf(ChannelTypeDefinition::class)
+        ->and($definition->typingEvents)->toBeTrue()
+        ->and($definition->readEvents)->toBeTrue()
         ->and($definition->threads)->toBeTrue()
         ->and($definition->reactions)->toBeTrue()
         ->and($definition->slowModeSeconds)->toBe(5);
+});
+
+it('grants the forum owner every core and forum action through the resolved channel type', function (): void {
+    $definition = app(ChannelTypeRegistry::class)->get(ForumServiceProvider::TYPE);
+
+    foreach ([...ChannelAction::cases(), ...ForumAction::cases()] as $action) {
+        expect($definition->allows(MemberRole::Owner, $action))->toBeTrue($action->value);
+    }
+});
+
+it('grants the forum moderator exactly the documented moderation actions', function (): void {
+    $definition = app(ChannelTypeRegistry::class)->get(ForumServiceProvider::TYPE);
+    $allowed = [
+        ChannelAction::SendMessage, ChannelAction::EditOwnMessage, ChannelAction::DeleteOwnMessage,
+        ChannelAction::DeleteAnyMessage, ChannelAction::UpdateChannel, ChannelAction::RemoveMembers,
+        ChannelAction::PinMessage, ChannelAction::MuteMembers, ChannelAction::AddReaction,
+        ChannelAction::InteractWithExtension, ForumAction::CreateTopic, ForumAction::AcceptAnswer,
+        ForumAction::ManageTags,
+    ];
+
+    foreach ([...ChannelAction::cases(), ...ForumAction::cases()] as $action) {
+        expect($definition->allows(MemberRole::Moderator, $action))->toBe(in_array($action, $allowed, true), $action->value);
+    }
 });
 
 it('encodes a moderation-leaning grant matrix on forum_topic', function (): void {

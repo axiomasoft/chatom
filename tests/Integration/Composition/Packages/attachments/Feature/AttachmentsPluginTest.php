@@ -6,7 +6,9 @@ use Chatom\Attachments\AttachmentsPlugin;
 use Chatom\Attachments\Internal\Drivers\FlysystemDriverFactory;
 use Chatom\Attachments\Internal\Models\DefaultAttachment;
 use Chatom\Attachments\Internal\Pipeline\ValidateAttachments;
+use Chatom\Attachments\Models\Attachment;
 use Chatom\ChatManager;
+use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Enums\NodeStorage;
@@ -17,6 +19,16 @@ use Chatom\Plugins\Plugins;
 use Chatom\Storage\Contracts\StorageDriver;
 use Chatom\Testkit\PipelineTesting;
 use Illuminate\Support\Facades\Artisan;
+
+final class HostProofAttachment extends Attachment {}
+
+it('keeps the host attachment model ahead of the plugin default in the resolved default space', function (): void {
+    ChatomConfig::set('chatom.models.attachment', HostProofAttachment::class);
+
+    expect(app(StorageSettings::class)->model('attachment'))->toBe(HostProofAttachment::class)
+        ->and(app(RuntimeDefinitions::class)->spaces->default()->model('attachment'))->toBe(HostProofAttachment::class)
+        ->and(app(RuntimeDefinitions::class)->plugins->models['attachment'])->toBe(DefaultAttachment::class);
+});
 
 it('registers the attachments plugin and compiles every contribution into the graph', function (): void {
     $graph = app(RuntimeDefinitions::class)->plugins;

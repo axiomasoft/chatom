@@ -58,6 +58,8 @@ test('the shipped manifests match the catalogue, and testkit requires only the e
 
     expect($manifests)->toBe(array_map(static fn (string $file): string => substr($file, strlen(p09ArchitectureRepo()) + 1), glob(p09ArchitectureRepo().'/packages/*/composer.json') ?: []))
         ->and($internal)->toBe(['axiomasoft/chatom']);
+    expect(OwnersCatalogue::repository()->category('testkit', 'tables'))->toBe([])
+        ->and(OwnersCatalogue::repository()->category('testkit', 'schema-components'))->toBe([]);
 });
 
 test('L1 mutation: injected core→companion import is detected, then the live tree stays clean', function (): void {

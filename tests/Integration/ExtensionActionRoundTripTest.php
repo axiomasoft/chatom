@@ -573,6 +573,40 @@ it('rejects a body missing the required action_id and idempotency_key', function
         ->assertJsonFragment(['pointer' => '#/action_id'])->assertJsonFragment(['pointer' => '#/idempotency_key']);
 });
 
+it('rejects action request strings beyond their documented bounds before any transition', function (string $field, int $length): void {
+    $sender = actionActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = actionChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
+    $message = sendCounterMessage($channel, $sender);
+    $spy = registerActionBroadcastSpy();
+
+    postAction($message, 'cnt-1', array_replace(
+        ['action_id' => 'increment', 'idempotency_key' => 'bounds'], [$field => str_repeat('x', $length)],
+    ), '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
+        ->assertUnprocessable()
+        ->assertJsonFragment(['pointer' => '#/'.$field]);
+
+    expect(CounterExtension::query()->sole()->getAttribute('data')['count'])->toBe(0)
+        ->and(actionCallsFor($spy, 'extension.updated'))->toBe([]);
+})->with(['action id' => ['action_id', 65], 'idempotency key' => ['idempotency_key', 129]]);
+
+it('accepts the action and idempotency string bounds through the request and replays a maximum length receipt', function (): void {
+    $sender = actionActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = actionChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
+    $message = sendCounterMessage($channel, $sender);
+    $spy = registerActionBroadcastSpy();
+
+    postAction($message, 'cnt-1', ['action_id' => str_repeat('n', 64), 'idempotency_key' => 'maximum-action'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
+        ->assertOk()->assertJsonPath('data.count', 0);
+
+    for ($attempt = 0; $attempt < 2; $attempt++) {
+        postAction($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => str_repeat('k', 128)], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
+            ->assertOk()->assertJsonPath('data.count', 1);
+    }
+
+    expect(CounterExtension::query()->sole()->getAttribute('data')['count'])->toBe(1)
+        ->and(actionCallsFor($spy, 'extension.updated'))->toHaveCount(1);
+});
+
 // ===========================================================================
 // direct-service guard — a null idempotency key disables dedup (no double-apply
 // guard), proving the cache guard is keyed on the supplied key, not implicit.

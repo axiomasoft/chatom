@@ -364,6 +364,33 @@ it('searches a channel of another space in that space only, never in a private c
     expect($search('private'))->toBe([]);
 });
 
+it('marks read in the body selected space and defaults an omitted selector without advancing the twin space', function (): void {
+    ['channel' => $channel, 'message' => $message] = oracleWorld();
+    $twin = ForumChannel::query()->findOrFail($channel->getKey());
+    oracleSeat($twin, ORACLE_ALICE, MemberRole::Member, ForumMember::class);
+    ForumMessage::query()->create([
+        'id' => $message->getKey(), 'channel_id' => $twin->getKey(),
+        'sender_type' => 'user', 'sender_id' => ORACLE_MALLORY,
+        'type' => MessageType::Regular, 'status' => MessageStatus::Sent,
+        'body' => 'forum read target', 'position' => 7, 'position_source' => 'commit',
+    ]);
+    $seat = static fn (string $model) => $model::query()->where('channel_id', $channel->getKey())->where('actor_id', ORACLE_ALICE);
+    $url = route('chatom.reads.store', ['channel' => $channel->getKey()]);
+    $headers = ['X-Chatom-Actor' => ORACLE_ALICE];
+
+    $this->postJson($url, ['space' => 'forum', 'up_to' => $message->getKey()], $headers)
+        ->assertOk()->assertJsonPath('unread_count', 0);
+
+    expect($seat(ForumMember::class)->value('last_read_position'))->toBe(7)
+        ->and($seat(ChannelMember::class)->value('last_read_position'))->toBeNull();
+
+    $this->postJson($url, ['up_to' => $message->getKey()], $headers)
+        ->assertOk()->assertJsonPath('unread_count', 0);
+
+    expect($seat(ChannelMember::class)->value('last_read_position'))->toBe(1)
+        ->and($seat(ForumMember::class)->value('last_read_position'))->toBe(7);
+});
+
 it('answers a forum topic or flag whose channel is deleted exactly like a missing one', function (string $method, string $route, string $key, array $body): void {
     $world = oracleForum();
     ForumChannel::query()->whereKey(ForumTopic::query()->where('slug', $world['slug'])->value('channel_id'))->delete();

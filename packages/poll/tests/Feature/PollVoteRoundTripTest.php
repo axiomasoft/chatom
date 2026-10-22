@@ -432,7 +432,7 @@ it('rejects a vote for an unknown option with a 422', function (): void {
 
     postVote($message, 'poll-1', 'Z', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertStatus(422)
-        ->assertJsonFragment(['pointer' => '#/value']);
+        ->assertJsonFragment(['pointer' => '#/value', 'detail' => 'Unknown poll option [Z].']);
 
     // No ballot was cast and the aggregate stayed untouched.
     expect(DB::table('chatom_poll_votes')->count())->toBe(0)
@@ -446,11 +446,26 @@ it('rejects a multi-value vote on a single-select poll with a 422', function ():
 
     postVote($message, 'poll-1', ['A', 'B'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertStatus(422)
-        ->assertJsonFragment(['pointer' => '#/value']);
+        ->assertJsonFragment(['pointer' => '#/value', 'detail' => 'This poll accepts a single option per vote.']);
 
     expect(DB::table('chatom_poll_votes')->count())->toBe(0)
         ->and(pollCallsFor($this->spy, 'extension.updated'))->toBe([]);
 });
+
+it('rejects an empty vote with the documented message and leaves ballots aggregate and broadcasts untouched', function (string|array $value): void {
+    $sender = pollActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = pollChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
+    $message = sendPollMessage($channel, $sender);
+    $before = pollData();
+
+    postVote($message, 'poll-1', $value, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
+        ->assertUnprocessable()
+        ->assertJsonFragment(['pointer' => '#/value', 'detail' => 'A vote must name at least one poll option.']);
+
+    expect(DB::table('chatom_poll_votes')->count())->toBe(0)
+        ->and(pollData())->toBe($before)
+        ->and(pollCallsFor($this->spy, 'extension.updated'))->toBe([]);
+})->with(['empty string' => [''], 'empty list' => [[]]]);
 
 // ===========================================================================
 // 10. DOCUMENTED LIMITATION (// TODO(per-viewer-projection)) — a FRESH read of the

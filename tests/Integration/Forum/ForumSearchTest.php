@@ -667,3 +667,26 @@ it('cursor-paginates the default recent sort stably across pages (newest-first, 
     // Newest-first: the most recent reply leads page 1.
     expect($page1Ids[0])->toBe($r3);
 });
+
+it('serves relevance by rank on PostgreSQL and by recent cursor pages on other drivers', function (): void {
+    [$channelId, $best] = openSearchTopic(body: str_repeat('rankproof ', 12));
+    $middle = searchReply($channelId, 'rankproof middle', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
+    $newest = searchReply($channelId, 'rankproof newest', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
+
+    $page = fsearchRun(['q' => 'rankproof', 'sort' => 'relevance', 'limit' => 1])->assertOk();
+
+    if ((new ForumSearchDocument)->getConnection()->getDriverName() === 'pgsql') {
+        expect(fsearchResultIds($page))->toBe([$best, $newest, $middle])
+            ->and($page->json())->not->toHaveKey('meta.next_cursor');
+
+        return;
+    }
+
+    $recent = fsearchRun(['q' => 'rankproof', 'sort' => 'recent', 'limit' => 1])->assertOk();
+    expect(fsearchResultIds($page))->toBe([$newest])
+        ->and(fsearchResultIds($page))->toBe(fsearchResultIds($recent));
+    $cursor = $page->json('meta.next_cursor');
+    expect($cursor)->not->toBeNull();
+    $next = fsearchRun(['q' => 'rankproof', 'sort' => 'relevance', 'limit' => 1, 'cursor' => $cursor])->assertOk();
+    expect(fsearchResultIds($next))->toBe([$middle]);
+});

@@ -16,6 +16,7 @@ use Chatom\Messages\Data\SearchResult;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
+use Chatom\Search\Internal\Services\SearchService;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -39,6 +40,29 @@ use Illuminate\Support\Str;
  * whitespace query yields an empty 200 collection (no error).
  */
 uses(RefreshDatabase::class);
+
+it('uses the compiled default search size when omitted and clamps direct service calls at the configured maximum', function (): void {
+    expect(app(PaginationLimits::class)->defaultLimit)->toBe(50)
+        ->and(app(PaginationLimits::class)->maxLimit)->toBe(100);
+    ChatomConfig::override(['chatom.pagination.default_limit' => 2, 'chatom.pagination.max_limit' => 3]);
+    $actor = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = searchChannelWithMember($actor);
+    $ids = [];
+    for ($index = 0; $index < 4; $index++) {
+        $ids[] = (string) searchSeedMessage($channel, 'pagebound '.$index)->getKey();
+    }
+
+    $default = $this->getJson(searchUrl('channels.search', ['channel' => $channel->getKey(), 'q' => 'pagebound']), searchHeaders($actor))->assertOk();
+    $maximum = $this->getJson(searchUrl('channels.search', ['channel' => $channel->getKey(), 'q' => 'pagebound', 'limit' => 3]), searchHeaders($actor))->assertOk();
+    expect(array_column($default->json('data'), 'id'))->toHaveCount(2)
+        ->and(array_column($maximum->json('data'), 'id'))->toHaveCount(3);
+
+    $found = app(SearchService::class)->search($channel, searchHttpActor($actor), 'pagebound', limit: 4);
+    expect($found->messageIds)->toHaveCount(3);
+    foreach ($found->messageIds as $id) {
+        expect($ids)->toContain($id);
+    }
+});
 
 // ---------------------------------------------------------------------------
 // Test actor wiring — a header-driven ActorProvider bound via config
