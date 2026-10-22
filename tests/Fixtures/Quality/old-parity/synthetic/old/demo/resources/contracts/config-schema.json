@@ -1,0 +1,8 @@
+{
+    "package": "demo",
+    "root": "acme-demo",
+    "keys": [
+        {"path": "acme-demo.enabled", "type": "bool", "default": true, "doc": "Turns the widgets on."},
+        {"path": "acme-demo.limits.max", "type": "int", "default": 5, "min": 1, "max": 10}
+    ]
+}

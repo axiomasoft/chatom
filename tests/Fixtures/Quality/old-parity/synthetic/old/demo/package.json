@@ -1,0 +1,7 @@
+{
+    "name": "@acme/demo",
+    "exports": {
+        ".": {"types": "./dist/index.d.ts", "import": "./dist/index.js"},
+        "./style.css": {"types": "./dist/style.css.d.ts", "default": "./dist/style.css"}
+    }
+}
