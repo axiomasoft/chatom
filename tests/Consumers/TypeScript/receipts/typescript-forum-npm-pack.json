@@ -2,16 +2,16 @@
     "row_id": "typescript-forum-npm-pack",
     "status": "green",
     "expect": "green",
-    "observed_at": "2026-10-21T19:01:10+00:00",
+    "observed_at": "2026-10-21T22:48:57+00:00",
     "node": "v24.12.0",
     "npm": "11.6.2",
     "command": "scripts/test-typescript-reference-consumer.sh",
     "artifact_sha256": {
         "axiomasoft-chatom-1.0.0.tgz": "e200d31c49a9097455ba0694f8f531c883e7f0aa07f7e2d7149892fb2a0ac74a",
-        "axiomasoft-chatom-attachments-1.0.0.tgz": "194e46bf0fe57b82ccf542aebd2de47b26252a6c641019d126e6470bde675124",
-        "axiomasoft-chatom-poll-1.0.0.tgz": "e1131588db825e7b9b5c92d9b3e4c2395d784926749ed6a64349c8f3b51484a7",
-        "axiomasoft-chatom-voice-message-1.0.0.tgz": "2e96d74d6aa42de9fa4a31dcf81425888447baa761fab7be282bca985816a135",
-        "axiomasoft-chatom-forum-1.0.0.tgz": "dca1dfba44e3b590881d38e7e6a4710664cd5bf026705b0282d658cd04b1797d"
+        "axiomasoft-chatom-attachments-1.0.0.tgz": "b37fcb03e7a41cdb4484640ec97f0592262d5711b8dd2824c422f3d25e6702f0",
+        "axiomasoft-chatom-poll-1.0.0.tgz": "d912a9d8e87ded2daeb1020dcb59ab04383544fda822c601036b3084d4d4b2c6",
+        "axiomasoft-chatom-voice-message-1.0.0.tgz": "73a3066b7e36e818711b4776572d4330177f4ae3681bfb41d6a99c613597033a",
+        "axiomasoft-chatom-forum-1.0.0.tgz": "b455c168ba0a37b5784217abc97fe607bc7b171583743a5b5008ee367b11deed"
     },
     "report": {
         "exports": {

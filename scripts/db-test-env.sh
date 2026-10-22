@@ -11,8 +11,10 @@ DB_OWN_IDS=()
 DB_NETWORK_ID=''
 DB_ENGINES_STARTED=()
 declare -A DB_ENGINE_IDS=()
-# Optional speed knob for disposable databases: data in tmpfs and no fsync; behavior under test is unchanged.
+# Optional speed knobs for disposable databases: DB_FAST=1 disables durability; DB_TMPFS=1 keeps data in RAM.
+# DB_TMPFS defaults to DB_FAST; DB_FAST=0 DB_TMPFS=1 keeps server durability defaults with data in RAM.
 DB_FAST=${DB_FAST:-0}
+DB_TMPFS=${DB_TMPFS:-$DB_FAST}
 # DB_KEEP=1 reuses long-lived containers (`chatom-keep-<engine>` on network `chatom-keep`) and leaves them running;
 # `scripts/t --stop` removes them.
 DB_KEEP=${DB_KEEP:-0}
@@ -76,23 +78,27 @@ _db_start() {
     fi
     case "$engine" in
         pgsql)
-            local pg_fast=() pg_args=()
+            local pg_tmpfs=() pg_args=()
+            if [[ "$DB_TMPFS" == 1 ]]; then
+                pg_tmpfs=(--tmpfs /var/lib/postgresql/data:rw,mode=1777)
+            fi
             if [[ "$DB_FAST" == 1 ]]; then
-                pg_fast=(--tmpfs /var/lib/postgresql/data:rw,mode=1777)
                 pg_args=(-c fsync=off -c synchronous_commit=off -c full_page_writes=off)
             fi
-            own=$(docker run -d "${name[@]}" --network "$DB_NETWORK_ID" --network-alias postgres "${pg_fast[@]}" \
+            own=$(docker run -d "${name[@]}" --network "$DB_NETWORK_ID" --network-alias postgres "${pg_tmpfs[@]}" \
                 -e POSTGRES_DB="$DB_DATABASE" -e POSTGRES_USER="$DB_USERNAME" -e POSTGRES_PASSWORD="$DB_PASSWORD" \
                 --health-cmd='pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
                 --health-interval=1s --health-timeout=3s --health-retries=90 "$PG_IMAGE" "${pg_args[@]}") || return
             ;;
         mysql)
-            local mysql_fast=() mysql_args=()
+            local mysql_tmpfs=() mysql_args=()
+            if [[ "$DB_TMPFS" == 1 ]]; then
+                mysql_tmpfs=(--tmpfs /var/lib/mysql:rw,mode=1777)
+            fi
             if [[ "$DB_FAST" == 1 ]]; then
-                mysql_fast=(--tmpfs /var/lib/mysql:rw,mode=1777)
                 mysql_args=(--innodb-flush-log-at-trx-commit=0 --sync-binlog=0 --skip-log-bin --innodb-doublewrite=0)
             fi
-            own=$(docker run -d "${name[@]}" --network "$DB_NETWORK_ID" --network-alias mysql "${mysql_fast[@]}" \
+            own=$(docker run -d "${name[@]}" --network "$DB_NETWORK_ID" --network-alias mysql "${mysql_tmpfs[@]}" \
                 -e MYSQL_DATABASE="$DB_DATABASE" -e MYSQL_USER="$DB_USERNAME" -e MYSQL_PASSWORD="$DB_PASSWORD" -e MYSQL_ROOT_PASSWORD=design_root \
                 --health-cmd='mysqladmin ping -h 127.0.0.1 -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" --silent' \
                 --health-interval=1s --health-timeout=3s --health-retries=90 "$MYSQL_IMAGE" --log-bin-trust-function-creators=1 "${mysql_args[@]}") || return

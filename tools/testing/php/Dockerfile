@@ -7,6 +7,7 @@ RUN apt-get update \
     && docker-php-ext-install -j2 zip intl bcmath pdo_pgsql pdo_mysql gd \
     && rm -rf /var/lib/apt/lists/*
 RUN pecl install pcov-1.0.12 && docker-php-ext-enable pcov
+RUN echo 'pcov.enabled=0' > /usr/local/etc/php/conf.d/zz-pcov.ini
 RUN echo 'memory_limit=2G' > /usr/local/etc/php/conf.d/zz-memory.ini
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 # python3, jq and rsync: used by scripts/ci-gate.sh, scripts/release/{verify-qualified,ci-receipt}.sh and scripts/consumer-archive.sh (run by the arch tests), as on CI runners.

@@ -8,7 +8,26 @@ if (is_string($original) && $original !== '' && realpath($original) !== __FILE__
     require_once $original;
 }
 $root = dirname(__DIR__, 2);
-$loader = require $root.'/vendor/autoload.php';
+$autoload = $root.'/vendor/autoload.php';
+$testDirectory = getenv('CHATOM_MUTATION_TEST_DIRECTORY');
+
+if (is_string($testDirectory) && $testDirectory !== '' && $testDirectory !== $root.'/tests') {
+    $packageRoot = dirname($testDirectory);
+
+    if (basename($testDirectory) !== 'tests'
+        || dirname($packageRoot) !== $root.'/packages'
+        || realpath($testDirectory) !== $testDirectory
+        || ! is_file($packageRoot.'/composer.json')) {
+        throw new RuntimeException('Invalid mutation test directory: '.$testDirectory);
+    }
+    // Composer file IDs are shared across vendors; classes and functions must use the same owner.
+    $autoload = $packageRoot.'/vendor/autoload.php';
+
+    if (! is_file($autoload)) {
+        throw new RuntimeException('Missing owning package autoload: '.$autoload);
+    }
+}
+$loader = require $autoload;
 foreach (glob($root.'/packages/*/composer.json') ?: [] as $manifest) {
     $config = json_decode(file_get_contents($manifest), true, flags: JSON_THROW_ON_ERROR);
     foreach ($config['autoload-dev']['psr-4'] ?? [] as $namespace => $paths) {

@@ -5,18 +5,24 @@
     "runtime": "host",
     "expect": "green",
     "status": "green",
-    "observed_at": "2026-10-16T19:29:33+00:00",
+    "observed_at": "2026-10-21T22:46:19+00:00",
     "php_cli": "8.4.26",
-    "composer": "Composer version 2.8.2 2024-10-29 16:12:11",
+    "composer": "Composer version 2.8.3 2024-11-17 13:13:04",
     "artifact_sha256": {
-        "axiomasoft-chatom-1.0.0.zip": "b125129b9db752686320a25e680ed3a90b76bc0127c7bfab37c6aefd21ad7158"
+        "axiomasoft-chatom-1.0.0.zip": "6543353fb01155ec192d5dc0be519b22941fd25cac71b25504c874fc8742c216",
+        "axiomasoft-chatom-attachments-1.0.0.zip": "99944d96c87ecba0199464338e4cd62ef4f1b9453da354fa79ce79c937de0818",
+        "axiomasoft-chatom-forum-1.0.0.zip": "12d21d5f1d692722dbc9515ae920db7e5f18f33330243308ac4bfb6d4246d36d",
+        "axiomasoft-chatom-poll-1.0.0.zip": "b5833ac3835b2dc782d2a8e0b7157194ea1587630e3774a8f09f8fdeaab09b97",
+        "axiomasoft-chatom-testkit-1.0.0.zip": "061eb661e986b9fb3975eb0c321526c0e1f4570a25a64e7099857b24f42711fa",
+        "axiomasoft-chatom-voice-message-1.0.0.zip": "ed39adad45829847080a04e79b07653610a05f183dea870672d7f5f34fabbb94",
+        "axiomasoft-chatom-webhooks-1.0.0.zip": "aaf9c160abcabdb4a1940e44a651ef2fcb2fcfe14836152a2d402e0e6cb7030f"
     },
     "source_sha256": {
-        "axiomasoft/chatom": "96b0b660f4158ec37d8757854371121675043a6e6cb1ca305edd0713115e0ba3"
+        "axiomasoft/chatom": "cad88db28e6b2031bb6f727cc5a2471f95873c5ca9816a8996fda100a10c9cb4"
     },
     "command": "scripts/test-consumer-install.sh",
     "evidence": {
-        "archive_check": "archive-check: ok files=1232 owners=attachments,core,forum,poll,voice-message,webhooks",
+        "archive_check": "archive-check: ok files=885 owners=core",
         "runtime": {
             "runtime": "host",
             "php": "8.4.26",
@@ -41,6 +47,7 @@
                 "igbinary",
                 "intl",
                 "json",
+                "ldap",
                 "libxml",
                 "mbstring",
                 "mysqli",
@@ -72,6 +79,7 @@
                 "sysvsem",
                 "sysvshm",
                 "tokenizer",
+                "xdebug",
                 "xml",
                 "xmlreader",
                 "xmlwriter",
@@ -79,11 +87,13 @@
                 "zend opcache",
                 "zip",
                 "zlib",
+                "xdebug",
                 "zend opcache"
             ],
             "optional_dependencies": {
                 "ext-curl": [],
                 "ext-fileinfo": [
+                    "axiomasoft/chatom-attachments",
                     "league/flysystem-local",
                     "league/mime-type-detection"
                 ],
@@ -97,8 +107,8 @@
             "classmap_authoritative": true
         },
         "smoke": [
-            "smoke: ok providers=6 routes=25",
-            "chatom-settings=22",
+            "smoke: ok providers=5 routes=25",
+            "chatom-settings=21",
             "core: send=ok history=ok read=ok",
             "core: relay=ok",
             "attachments: upload=ok type=image",
@@ -106,7 +116,7 @@
         ]
     },
     "resolved": {
-        "laravel/framework": "versions : * v13.37.0",
+        "laravel/framework": "versions : * v13.38.0",
         "axiomasoft/chatom": "versions : * 1.0.0"
     }
 }

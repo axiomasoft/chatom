@@ -5,7 +5,9 @@
 #
 # Environment:
 #   DB_PARALLEL   worker processes (default 4; about 12 is the most that still helps: the longest test file sets the time); 0 runs serially in one process. Every worker gets its own database.
-#   DB_FAST       1 (default) keeps the disposable data directory in tmpfs without fsync; 0 uses durable storage.
+#   DB_FAST       1 (default) disables database durability for speed; 0 keeps server durability defaults.
+#   DB_TMPFS      1 keeps disposable data in RAM; 0 uses disk (default DB_FAST).
+#                 DB_FAST=0 DB_TMPFS=1 uses RAM with normal server durability.
 #   TEST_LOG_DIR  where the run output goes (default var/quality/test-db); follow it with `tail -f`. A serial run also
 #                 writes the PHPUnit event log (`--log-events-text`), which ParaTest does not support.
 #   Output ends with the ten slowest test files from the JUnit log, `<engine>-junit.xml`.

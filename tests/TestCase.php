@@ -26,6 +26,7 @@ use Chatom\VoiceMessage\Testing\FakeMediaProbe;
 use Chatom\VoiceMessage\VoiceMessageServiceProvider;
 use Chatom\Webhooks\WebhooksServiceProvider;
 use Composer\Autoload\ClassLoader;
+use FilesystemIterator;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Connection;
 use Illuminate\Filesystem\Filesystem;
@@ -82,10 +83,38 @@ abstract class TestCase extends PackageTestCase
         $files = new Filesystem;
         $base = sys_get_temp_dir().'/chatom-skeleton-'.getmypid();
         $files->deleteDirectory($base);
+        self::copySkeleton($files, $source, $base);
 
-        foreach (['app', 'bootstrap', 'config', 'database', 'lang', 'migrations', 'public', 'resources', 'routes'] as $directory) {
+        symlink(dirname((string) (new ReflectionClass(ClassLoader::class))->getFileName(), 2), $base.'/vendor');
+        register_shutdown_function(static fn () => (new Filesystem)->deleteDirectory($base));
+
+        return self::$skeleton = $base;
+    }
+
+    private static function copySkeleton(Filesystem $files, string $source, string $base): void
+    {
+        foreach (['app', 'config', 'database', 'lang', 'migrations', 'public', 'resources', 'routes'] as $directory) {
             if (is_dir($source.'/'.$directory)) {
                 $files->copyDirectory($source.'/'.$directory, $base.'/'.$directory);
+            }
+        }
+
+        // Shared cache temp files can vanish between discovery and copy; never traverse that directory.
+        if (is_dir($source.'/bootstrap')) {
+            $files->ensureDirectoryExists($base.'/bootstrap');
+
+            foreach (new FilesystemIterator($source.'/bootstrap', FilesystemIterator::SKIP_DOTS) as $entry) {
+                if ($entry->getFilename() === 'cache') {
+                    continue;
+                }
+
+                $target = $base.'/bootstrap/'.$entry->getFilename();
+
+                if ($entry->isDir()) {
+                    $files->copyDirectory($entry->getPathname(), $target);
+                } else {
+                    $files->copy($entry->getPathname(), $target);
+                }
             }
         }
 
@@ -93,15 +122,10 @@ abstract class TestCase extends PackageTestCase
             $files->ensureDirectoryExists($base.'/'.$directory);
         }
 
-        // Files an earlier run published into the shared skeleton, and its cached package manifest, are not part of the defaults.
-        foreach ([...$files->glob($base.'/config/chatom.php'), ...$files->glob($base.'/bootstrap/cache/*.php')] as $stale) {
+        // Files an earlier run published into the shared skeleton are not part of the defaults.
+        foreach ($files->glob($base.'/config/chatom.php') as $stale) {
             $files->delete($stale);
         }
-
-        symlink(dirname((string) (new ReflectionClass(ClassLoader::class))->getFileName(), 2), $base.'/vendor');
-        register_shutdown_function(static fn () => (new Filesystem)->deleteDirectory($base));
-
-        return self::$skeleton = $base;
     }
 
     /**
