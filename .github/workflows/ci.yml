@@ -37,6 +37,8 @@ jobs:
     name: Lint & static analysis
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      package_matrix: ${{ steps.packages.outputs.matrix }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -51,6 +53,21 @@ jobs:
           extensions: dom, mbstring, pdo_sqlite, sqlite3
           coverage: none
           tools: composer:v2
+
+      - name: Discover Composer packages
+        id: packages
+        run: |
+          php <<'PHP' >> "$GITHUB_OUTPUT"
+          <?php
+          $packages = array_map(
+              static fn (string $manifest): string => basename(dirname($manifest)),
+              glob('packages/*/composer.json') ?: [],
+          );
+          if ($packages === []) {
+              throw new RuntimeException('No Composer packages found');
+          }
+          echo 'matrix='.json_encode(['package' => $packages], JSON_THROW_ON_ERROR)."\n";
+          PHP
 
       - name: Get composer cache directory
         id: composer-cache
@@ -631,14 +648,13 @@ jobs:
     if: ${{ !inputs.quality_only }}
     # Fast gate: the server lanes start once the SQLite suite is green, so a red change stops in minutes instead of
     # holding the PostgreSQL/MySQL runners for the whole suite.
-    needs: test
+    needs: [test, lint]
     name: Isolated package · ${{ matrix.package }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
-      matrix:
-        package: [attachments, core, forum, poll, testkit, voice-message, webhooks]
+      matrix: ${{ fromJSON(needs.lint.outputs.package_matrix) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

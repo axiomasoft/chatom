@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Symfony\Component\Process\Process;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -95,15 +96,46 @@ function parseWorkflow(string $file): array
 
 it('configures an isolated package suite for every Composer package', function (): void {
     $root = dirname(__DIR__, 2);
-    $job = parseWorkflow($root.'/.github/workflows/ci.yml')['jobs']['packages'];
+    $jobs = parseWorkflow($root.'/.github/workflows/ci.yml')['jobs'];
+    $job = $jobs['packages'];
     $packages = array_map(static fn (string $manifest): string => basename(dirname($manifest)), glob($root.'/packages/*/composer.json') ?: []);
-    $matrix = $job['strategy']['matrix']['package'];
-    sort($matrix);
-    sort($packages);
+    $discovery = array_values(array_filter($jobs['lint']['steps'], static fn (array $step): bool => ($step['id'] ?? '') === 'packages'));
 
-    expect($matrix)->toBe($packages)
+    expect($job['needs'])->toContain('test', 'lint')
+        ->and($job['strategy']['matrix'])->toBe('${{ fromJSON(needs.lint.outputs.package_matrix) }}')
+        ->and($jobs['lint']['outputs']['package_matrix'])->toBe('${{ steps.packages.outputs.matrix }}')
+        ->and($discovery)->toHaveCount(1)
         ->and(array_filter($job['steps'], static fn (array $step): bool => ($step['run'] ?? '') === 'bash scripts/test-packages.sh'
             && ($step['env']['CHATOM_TEST_PACKAGES'] ?? '') === '${{ matrix.package }}'))->toHaveCount(1);
+
+    $directory = sys_get_temp_dir().'/chatom-package-matrix-'.bin2hex(random_bytes(6));
+    $extra = 'matrix-probe-'.bin2hex(random_bytes(4));
+    mkdir($directory, 0700);
+
+    try {
+        foreach ([...$packages, $extra] as $package) {
+            mkdir($directory.'/packages/'.$package, 0700, true);
+            file_put_contents($directory.'/packages/'.$package.'/composer.json', '{}');
+        }
+
+        $output = $directory.'/output';
+        $process = new Process(['bash', '-euc', $discovery[0]['run']], $directory, ['GITHUB_OUTPUT' => $output]);
+        $process->mustRun();
+        $matrix = json_decode(substr(trim((string) file_get_contents($output)), strlen('matrix=')), true, flags: JSON_THROW_ON_ERROR);
+
+        expect($matrix['package'])->toEqualCanonicalizing([...$packages, $extra]);
+    } finally {
+        foreach (glob($directory.'/packages/*/composer.json') ?: [] as $manifest) {
+            unlink($manifest);
+            rmdir(dirname($manifest));
+        }
+
+        if (is_file($directory.'/output')) {
+            unlink($directory.'/output');
+        }
+        rmdir($directory.'/packages');
+        rmdir($directory);
+    }
 });
 
 it('keeps every real workflow within the security rules', function (string $file): void {

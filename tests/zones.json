@@ -344,6 +344,7 @@
         "tests/Arch/ProviderRegistrationTest.php",
         "tests/Arch/SchemaJsonColumnsTest.php",
         "tests/Consumers/Docs/CommandsReferenceTest.php",
+        "tests/Consumers/Docs/DataModelDocumentTest.php",
         "tests/Consumers/Tenancy/TenancyRecipesTest.php",
         "tests/Unit/Quality/RootTestSkeletonTest.php",
         "packages/core/tests",

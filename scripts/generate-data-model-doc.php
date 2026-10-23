@@ -1,7 +1,7 @@
 <?php
 
 // docs/reference/data-model.md: the block between the generated markers is rendered from the schema steps (what
-// RecordingSchemaWriter records for the default and forum spaces); --check exits 1 when it is stale and when a
+// RecordingSchemaWriter records for all compiled spaces, with shared components shown once); --check exits 1 when stale or a
 // "query -> index" row of the hand-written table names an index or table the recorded schema does not have.
 //
 //   php scripts/generate-data-model-doc.php [--check]
@@ -9,12 +9,8 @@
 declare(strict_types=1);
 
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
-use Chatom\Schema\Internal\Services\RecordingSchemaWriter;
-use Chatom\Schema\Internal\Services\SpaceSchemaFactory;
 use Chatom\Tests\Arch\Support\OwnersCatalogue;
 use Illuminate\Contracts\Console\Kernel;
-use Illuminate\Contracts\Database\Query\Expression;
-use Illuminate\Database\SQLiteConnection;
 
 require __DIR__.'/../vendor/autoload.php';
 
@@ -42,101 +38,9 @@ if ($documented !== $catalogued) {
     exit(1);
 }
 
-$connection = new SQLiteConnection(new PDO('sqlite::memory:'), ':memory:', '', ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']);
-
-/** @return array{0: array<string, array<string, mixed>>, 1: array<string, string>} recorded tables by database name and their owning component */
-$record = static function (string $spaceId) use ($compiled, $connection): array {
-    $space = $compiled->space($spaceId);
-    $writer = new RecordingSchemaWriter($connection);
-    $owner = [];
-
-    foreach ($compiled->plan($spaceId) as $step) {
-        $before = array_keys($writer->schema->tables);
-        (new $step->class)->up(SpaceSchemaFactory::make($space, $step->component, $compiled->components[$step->component]['tables'], $compiled->referenceable($step->component), $writer));
-
-        foreach (array_diff(array_keys($writer->schema->tables), $before) as $table) {
-            $owner[$table] = $step->component;
-        }
-    }
-
-    return [$writer->schema->tables, $owner];
-};
-
-$type = static function (array $column): string {
-    $name = $column['type'];
-
-    return match ($name) {
-        'string', 'char' => $name.'('.($column['length'] ?? 255).')',
-        'decimal' => 'decimal('.($column['total'] ?? 8).','.($column['places'] ?? 2).')',
-        default => $name.(($column['unsigned'] ?? false) ? ' unsigned' : ''),
-    };
-};
-$grammar = $connection->getQueryGrammar();
-$default = static function (array $column) use ($grammar): string {
-    if (! array_key_exists('default', $column)) {
-        return '—';
-    }
-
-    $value = $column['default'];
-
-    return '`'.(is_bool($value) ? ($value ? 'true' : 'false') : (string) ($value instanceof Expression ? $value->getValue($grammar) : $value)).'`';
-};
-
-$render = static function (string $heading, array $tables, array $owner, ?string $only) use ($type, $default): string {
-    $out = "### {$heading}\n\n";
-
-    foreach ($tables as $name => $table) {
-        if ($only !== null && $owner[$name] !== $only) {
-            continue;
-        }
-
-        $out .= "#### `{$name}` — component `{$owner[$name]}`\n\n| Column | Type | Null | Default |\n| --- | --- | --- | --- |\n";
-
-        foreach ($table['columns'] as $column => $shape) {
-            $out .= "| `{$column}` | {$type($shape)} | ".($shape['nullable'] ? 'yes' : 'no')." | {$default($shape)} |\n";
-        }
-
-        $out .= "\nPrimary key: ".($table['primary'] === [] ? '—' : '`'.implode('`, `', $table['primary']).'`').".\n\n";
-
-        if ($table['indexes'] !== []) {
-            $out .= "| Index | Columns | Unique |\n| --- | --- | --- |\n";
-
-            foreach ($table['indexes'] as $index => $definition) {
-                $out .= "| `{$index}` | `".implode('`, `', $definition['columns']).'` | '.($definition['unique'] ? 'yes' : 'no')." |\n";
-            }
-
-            $out .= "\n";
-        }
-
-        if ($table['foreign'] !== []) {
-            $out .= "| Foreign key | Columns | References | On delete |\n| --- | --- | --- | --- |\n";
-
-            foreach ($table['foreign'] as $key => $definition) {
-                $out .= "| `{$key}` | `".implode('`, `', $definition['columns'])."` | `{$definition['on']}`(`".implode('`, `', $definition['references'])."`) | {$definition['on_delete']} |\n";
-            }
-
-            $out .= "\n";
-        }
-
-        if ($table['objects'] !== []) {
-            $out .= "| Object | Kind | Definition |\n| --- | --- | --- |\n";
-
-            foreach ($table['objects'] as $object => $definition) {
-                $out .= "| `{$object}` | {$definition['kind']} | `".str_replace('|', '\\|', preg_replace('/\s+/', ' ', trim($definition['definition'])) ?? '')."` |\n";
-            }
-
-            $out .= "\n";
-        }
-    }
-
-    return $out;
-};
-
-[$defaultTables, $defaultOwner] = $record('default');
-[$forumTables, $forumOwner] = $record('forum');
-$generated = $begin."\n\n".$render('Default space (`chatom_` tables)', $defaultTables, $defaultOwner, null)
-    .$render('Forum space (`chatom_forum_` tables owned by the `forum` component; the core tables repeat the default space)', $forumTables, $forumOwner, 'forum')
-    .$end;
+require_once __DIR__.'/docs/data-model-document.php';
+[$rendered, $all] = chatomDataModelDocument($compiled);
+$generated = $begin."\n\n".$rendered.$end;
 
 $document = (string) file_get_contents($path);
 $start = strpos($document, $begin);
@@ -151,11 +55,9 @@ $updated = substr($document, 0, $start).$generated.substr($document, $finish + s
 $failed = false;
 
 // Every "| query | `table` | `index`, `index` |" row of the hand-written table must name a recorded table and index.
-$all = [...$defaultTables, ...$forumTables];
-
 if (preg_match_all('/^\| (?!Query|---)([^|]+) \| `([a-z_]+)` \| ([^|]+) \|$/m', substr($updated, 0, $start), $rows, PREG_SET_ORDER) !== false) {
     foreach ($rows as $row) {
-        $matches = array_filter(array_keys($all), static fn (string $name): bool => str_ends_with($name, '_'.$row[2]));
+        $matches = array_filter($all, static fn (array $record): bool => str_ends_with($record['name'], '_'.$row[2]));
 
         if ($matches === []) {
             fwrite(STDERR, "data-model-doc: query table [{$row[2]}] is not in the recorded schema\n");
@@ -169,8 +71,10 @@ if (preg_match_all('/^\| (?!Query|---)([^|]+) \| `([a-z_]+)` \| ([^|]+) \|$/m', 
         foreach ($names[1] as $index) {
             $found = false;
 
-            foreach ($matches as $table) {
-                $found = $found || isset($all[$table]['indexes'][$table.'_'.$index]) || array_key_exists($table.'_'.$index, $all[$table]['indexes']);
+            foreach ($matches as $record) {
+                $name = $record['name'];
+                $indexes = $record['definition']['indexes'];
+                $found = $found || isset($indexes[$name.'_'.$index]) || array_key_exists($name.'_'.$index, $indexes);
             }
 
             if (! $found) {

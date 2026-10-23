@@ -8,6 +8,8 @@ outline: [2, 3]
 
 The schema of every [space](/concepts/spaces) is defined by versioned **schema steps** that ship with the package that owns each table. The tables below are not written by hand: the block between the generated markers is rendered by `php scripts/generate-data-model-doc.php` from what those steps record, and CI fails when it is stale (`--check`). The hand-written text only describes how the generated tables are named and keyed.
 
+Each component is shown once, in its first applicable space, beginning with the default space. Shared components are omitted from later sections; query and index validation still checks every space's physical tables.
+
 How the steps reach your database is described in [Schema lifecycle](/advanced/schema); the commands are in [Commands](/operations/schema).
 
 ## Naming and physical tables
