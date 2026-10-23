@@ -9,3 +9,7 @@ it('makes a widget of the requested kind', function (): void {
 it('runs the demo command', function (): void {
     expect(true)->toBeTrue();
 });
+
+it('publishes the demo configuration under its tag', function (): void {
+    expect(true)->toBeTrue();
+});

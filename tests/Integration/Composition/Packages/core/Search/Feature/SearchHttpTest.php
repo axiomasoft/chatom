@@ -17,7 +17,15 @@ use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
 use Chatom\Search\Internal\Services\SearchService;
+use Chatom\Spaces\ChatSpaceProvider;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Data\SpaceId;
+use Chatom\Spaces\Models\Concerns\HasChatomSpace;
+use Chatom\Spaces\Space;
+use Chatom\Testkit\DriverTesting;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
+use Chatom\Testkit\SchemaFixtures;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -63,6 +71,127 @@ it('uses the compiled default search size when omitted and clamps direct service
         expect($ids)->toContain($id);
     }
 });
+
+it('selects the channel space search driver override and falls back to the global driver without an override', function (): void {
+    $globalDriver = new class implements SearchDriver
+    {
+        /** @var list<SearchQuery> */
+        public array $queries = [];
+
+        /** @var list<string> */
+        public array $messageIds = [];
+
+        public function search(SearchQuery $query): SearchResult
+        {
+            $this->queries[] = $query;
+
+            return new SearchResult(messageIds: $this->messageIds);
+        }
+    };
+    $spaceDriver = clone $globalDriver;
+
+    DriverTesting::register(app: app(), type: 'search', name: 'global-spy', factory: static fn (Container $container): SearchDriver => $globalDriver);
+    DriverTesting::register(app: app(), type: 'search', name: 'space-spy', factory: static fn (Container $container): SearchDriver => $spaceDriver);
+
+    $provider = new class extends ChatSpaceProvider
+    {
+        public function space(Space $space): Space
+        {
+            return $space->id('search_override')->tablePrefix('search_override')->connection('search_override')
+                ->models([
+                    'channel' => SearchOverrideChannel::class,
+                    'member' => SearchOverrideMember::class,
+                    'message' => SearchOverrideMessage::class,
+                ])
+                ->driver(kind: 'search', name: 'space-spy');
+        }
+    };
+    ChatomConfig::override(values: [
+        // Keep fixture DDL off RefreshDatabase's transaction on the default connection.
+        'database.connections.search_override' => config('database.connections.'.DB::getDefaultConnection()),
+        'chatom.drivers.search' => 'global-spy',
+        'chatom.spaces' => [...config('chatom.spaces', []), $provider::class],
+    ]);
+
+    $space = app(SpaceDefinitions::class)->get(SpaceId::from('search_override'));
+    $schema = new SchemaFixtures;
+    $schema->migrate(space: $space);
+
+    try {
+        $actorId = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+        $channel = SearchOverrideChannel::query()->create([
+            'type' => 'messaging',
+            'created_by_type' => 'user', 'created_by_id' => $actorId,
+        ]);
+        SearchOverrideMember::query()->create([
+            'channel_id' => $channel->getKey(),
+            'actor_type' => 'user', 'actor_id' => $actorId,
+            'channel_role' => MemberRole::Member,
+            'joined_at' => now(),
+            'notifications' => true,
+        ]);
+        $hit = SearchOverrideMessage::query()->create([
+            'channel_id' => $channel->getKey(),
+            'sender_type' => 'user', 'sender_id' => $actorId,
+            'type' => MessageType::Regular,
+            'status' => MessageStatus::Sent,
+            'body' => 'space driver hit',
+        ]);
+        $defaultChannel = searchChannelWithMember(actorId: $actorId);
+        $defaultHit = searchSeedMessage(channel: $defaultChannel, body: 'global driver hit');
+        $spaceDriver->messageIds = [(string) $hit->getKey()];
+        $globalDriver->messageIds = [(string) $defaultHit->getKey()];
+        $service = app(SearchService::class);
+        $viewer = searchHttpActor(id: $actorId);
+
+        expect(app(SpaceDefinitions::class)->get(SpaceId::from('default'))->driverOverride('search'))->toBeNull();
+
+        $overridden = $service->search(channel: $channel, viewer: $viewer, text: 'needle', limit: 1);
+
+        expect($overridden->messageIds)->toBe([(string) $hit->getKey()])
+            ->and($spaceDriver->queries)->toHaveCount(1)
+            ->and($globalDriver->queries)->toBe([])
+            ->and($spaceDriver->queries[0]->space->value)->toBe('search_override')
+            ->and($spaceDriver->queries[0]->channelId)->toBe((string) $channel->getKey())
+            ->and($spaceDriver->queries[0]->text)->toBe('needle');
+
+        $fallback = $service->search(channel: $defaultChannel, viewer: $viewer, text: 'needle', limit: 1);
+
+        expect($fallback->messageIds)->toBe([(string) $defaultHit->getKey()])
+            ->and($globalDriver->queries)->toHaveCount(1)
+            ->and($spaceDriver->queries)->toHaveCount(1)
+            ->and($globalDriver->queries[0]->space->value)->toBe('default')
+            ->and($globalDriver->queries[0]->channelId)->toBe((string) $defaultChannel->getKey())
+            ->and($globalDriver->queries[0]->text)->toBe('needle');
+    } finally {
+        try {
+            $schema->rollback(space: $space);
+        } finally {
+            DB::purge('search_override');
+        }
+    }
+});
+
+final class SearchOverrideChannel extends Channel
+{
+    use HasChatomSpace;
+
+    protected string $chatomSpace = 'search_override';
+}
+
+final class SearchOverrideMember extends ChannelMember
+{
+    use HasChatomSpace;
+
+    protected string $chatomSpace = 'search_override';
+}
+
+final class SearchOverrideMessage extends Message
+{
+    use HasChatomSpace;
+
+    protected string $chatomSpace = 'search_override';
+}
 
 // ---------------------------------------------------------------------------
 // Test actor wiring — a header-driven ActorProvider bound via config

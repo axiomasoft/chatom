@@ -142,6 +142,33 @@ it('finds a body containing a literal percent sign', function (): void {
     expect(searchIds($channel, '50%'))->toBe([(string) $hit->getKey()]);
 });
 
+it('finds a literal exclamation mark without matching an escaped-percent decoy', function (): void {
+    $channel = searchChannel();
+
+    $hit = seedMessage(channel: $channel, body: 'literal ! marker');
+    $decoy = seedMessage(channel: $channel, body: 'literal marker%');
+    $plain = seedMessage(channel: $channel, body: 'literal marker');
+
+    expect(searchIds(channel: $channel, text: '!'))
+        ->toContain((string) $hit->getKey())
+        ->not->toContain((string) $decoy->getKey(), (string) $plain->getKey())
+        ->toHaveCount(1);
+});
+
+it('matches combined literal exclamation percent and underscore characters without wildcard decoys', function (): void {
+    $channel = searchChannel();
+
+    $hit = seedMessage(channel: $channel, body: 'literal !%_ marker');
+    $expandedPercent = seedMessage(channel: $channel, body: 'literal !expanded_ marker');
+    $expandedUnderscore = seedMessage(channel: $channel, body: 'literal !%x marker');
+    $missingExclamation = seedMessage(channel: $channel, body: 'literal %_ marker');
+
+    expect(searchIds(channel: $channel, text: '!%_'))
+        ->toContain((string) $hit->getKey())
+        ->not->toContain((string) $expandedPercent->getKey(), (string) $expandedUnderscore->getKey(), (string) $missingExclamation->getKey())
+        ->toHaveCount(1);
+});
+
 it('matches case-insensitively so a lowercase term hits a mixed-case body', function (): void {
     $channel = searchChannel();
 

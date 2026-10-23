@@ -1,11 +1,15 @@
 {
     "schema": "chatom.old-parity-ledger/1",
+    "reference_pins": {"old": {"files": 20, "sha256": "a2a0281778803ac2dbc2013fa883ce2845fcacc16c48b67ee71d6daaa5480a67"}, "baseline": {"files": 5, "sha256": "0a6c84a37fea32e04cfac138106debbccbdfdc5b7e1ca90c44dc6c76363e217d"}},
     "owners": {
         "old/demo": {"owner": "demo"}
     },
     "features": [
         {"ids": ["old:demo:docs/index.md:7"], "text": "heading Widgets", "tests": [{"file": "packages/demo/tests/Feature/WidgetCheck.php", "name": "makes a widget of the requested kind"}], "assertion": "makes a widget of the given kind and reads its name back"},
         {"ids": ["old:demo:docs/index.md:11"], "text": "row command | `acme:demo:run`", "tests": [{"file": "packages/demo/tests/Feature/WidgetCheck.php", "name": "runs the demo command"}], "assertion": "runs the acme:demo:run command successfully"},
-        {"ids": ["baseline:root:CHANGELOG.md:7"], "text": "change **core:** The kernel boots once.", "tests": [{"file": "packages/core/tests/Unit/KernelCheck.php", "name": "boots the kernel once"}], "assertion": "boots the kernel with the default once flag"}
+        {"ids": ["baseline:root:CHANGELOG.md:7"], "text": "change **core:** The kernel boots once.", "tests": [{"file": "packages/core/tests/Unit/KernelCheck.php", "name": "boots the kernel once"}], "assertion": "boots the kernel with the default once flag"},
+        {"ids": ["old:demo:docs/index.md:13"], "text": "item A widget keeps the kind it was made with.", "tests": [{"file": "packages/demo/tests/Feature/WidgetCheck.php", "name": "makes a widget of the requested kind"}], "assertion": "makes a widget of the given kind and reads its name back"},
+        {"ids": ["old:demo:docs/index.md:16"], "text": "rule **No widget changes its name after it is made.** The name is read-only.", "tests": [{"file": "packages/demo/tests/Feature/WidgetCheck.php", "name": "makes a widget of the requested kind"}], "assertion": "the name read back equals the name the widget was made with"},
+        {"ids": ["old:demo:docs/index.md:18#vendor:publish--tag=acme-demo-config"], "text": "command vendor:publish --tag=acme-demo-config — Publish the configuration with `php artisan vendor:publish --tag=acme-demo-config`; run `php artisan queue:work` for queued widgets.", "tests": [{"file": "packages/demo/tests/Feature/WidgetCheck.php", "name": "publishes the demo configuration under its tag"}], "assertion": "the acme-demo-config tag publishes the demo configuration"}
     ]
 }

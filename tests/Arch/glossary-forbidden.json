@@ -689,6 +689,138 @@
             "path": "tests/Integration/Composition/MessageFilesSlotTest.php",
             "contains": "[$first, 'voice', 'b.ogg']",
             "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "artifacts/P6.3/old-parity.json",
+            "contains": "\"old_ref\": \"config-schema.json /keys[chatom-attachments.allowed_types]/allowed=\\\"voice\\\"\",",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "artifacts/P6.3/old-parity.json",
+            "contains": "\"old_ref\": \"config-schema.json /keys[chatom-attachments.max_size]/allowed_keys=\\\"voice\\\"\",",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "artifacts/P6.3/old-parity.json",
+            "contains": "\"old_ref\": \"tests/Feature/AttachmentUploadTest.php::keeps a failed voice probe off the public response\",",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "artifacts/P6.3/old-parity.json",
+            "contains": "\"new_ref\": \"tests/Integration/Composition/Packages/attachments/Feature/AttachmentUploadTest.php::keeps a failed voice probe off the public response\",",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "artifacts/P6.3/old-parity.json",
+            "contains": "\"new_ref\": \"packages/voice-message/tests/Unit/FfprobeMediaProbeTest.php::throws MediaProbeUnavailableException when the ffprobe binary is not on PATH | packages/voice-message/tests/Unit/FfprobeMediaProbeTest.php::throws MediaProbeUnavailableException when ffprobe fails on an unparsable Voice file | tests/Integration/Composition/Packages/attachments/Feature/AttachmentUploadTest.php::keeps a failed voice probe off the public response\",",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "artifacts/P6.3/old-parity.json",
+            "contains": "\"new_ref\": \"packages/voice-message/tests/Unit/FfprobeWaveformTest.php::merges voice.waveform.peaks config defaulting to 64 | packages/voice-message/tests/Unit/FfprobeWaveformTest.php::honors a non-default config bucket count for the real waveform | packages/voice-message/tests/Unit/FfprobeMediaProbeTest.php::fails a stalled ffprobe at the configured bounded timeout\",",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "artifacts/P6.3/old-parity.json",
+            "contains": "\"new_ref\": \"packages/voice-message/tests/Unit/FfprobeWaveformTest.php::yields fewer peaks than buckets for a clip with fewer samples than buckets | packages/voice-message/tests/Unit/FfprobeWaveformTest.php::merges voice.waveform.peaks config defaulting to 64 | packages/voice-message/tests/Unit/FfprobeWaveformTest.php::honors a non-default config bucket count for the real waveform\",",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "artifacts/P6.3/old-parity.json",
+            "contains": "\"old_ref\": \"baseline:core/modules/voice-message:docs/index.md:159 item **`waveform.max_seconds`** — set it at or above your longest allowed voice note (a 2–5 min cap is a sensible target).\",",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "artifacts/P6.3/old-parity.json",
+            "contains": "\"old_ref\": \"tests/Unit/FfprobeWaveformTest.php::merges voice.waveform.peaks config defaulting to 64\",",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "artifacts/P6.3/old-parity.json",
+            "contains": "\"new_ref\": \"packages/voice-message/tests/Unit/FfprobeWaveformTest.php::merges voice.waveform.peaks config defaulting to 64\",",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "artifacts/P6.3/old-parity.json",
+            "contains": "\"old_ref\": \"baseline:root:CHANGELOG.md:199 change **core, attachments:** **Breaking:** the files of a message are core vocabulary. `Chatom\\\\Storage\\\\Enums\\\\MediaKind` (`image`, `document`, `voice`, `video`; the stored `attachments.type` values are unchanged) replaces `Chatom\\\\Attachments\\\\Enums\\\\AttachmentType`, `Chatom\\\\Storage\\\\Data\\\\FileReference` and `Chatom\\\\Storage\\\\Contracts\\\\MessageFileSource` are new, `Capability::Attachments` is a core case, and `PluginRegistrar::messageFiles()` registers the one provider of message files (a second one is a compile error). `MessageView::$attachments` is `list<FileReference>|null` (`null` while the capability is off or no plugin provides files); the attachments module provides it with `AttachmentFileSource`. The dynamic relation `Message::attachments` is gone: read files from `MessageView::$attachments` (it replaces `MessageView::$contributions['attachments']`), or query the space's attachment model. The wire `attachments` items keep `type`, `url`, `size_bytes`, `name`, `meta` and gain `index`. A message with `attachments` and no provider fails with `CapabilityAbsentException` (capability `attachments`).\",",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "artifacts/P6.3/old-parity.json",
+            "contains": "\"old_ref\": \"baseline:root:CHANGELOG.md:364 change Attachment uploads require the `SendMessage` grant before any staging row or file is written; voice probing reads only regular files from the upload or system temporary directory.\",",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "artifacts/P6.3/old-parity.json",
+            "contains": "\"old_ref\": \"tests/Integration/SendMessageAttachmentsTest.php::resolves a chatom.voice-message node attachmentIndex to the persisted voice attachment on read-back\",",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "artifacts/P6.3/old-parity.json",
+            "contains": "\"new_ref\": \"tests/Integration/SendMessageAttachmentsTest.php::resolves a chatom.voice-message node attachmentIndex to the persisted voice attachment on read-back\",",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "artifacts/P6.3/old-parity.json",
+            "contains": "\"old_ref\": \"old:voice-message:docs/index.md:159 item **`waveform.max_seconds`** — set it at or above your longest allowed voice note (a 2–5 min cap is a sensible target).\",",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "artifacts/P6.3/old-parity.json",
+            "contains": "\"old_ref\": \"Chatom\\\\Storage\\\\Enums\\\\MediaKind::cases.Voice Voice = 'voice'\",",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "tests/Fixtures/Quality/old-parity/capabilities/root.json",
+            "contains": "\"text\": \"change **core, attachments:** **Breaking:** the files of a message are core vocabulary. `Chatom\\\\Storage\\\\Enums\\\\MediaKind` (`image`, `document`, `voice`, `video`; the stored `attachments.type` values are unchanged) replaces `Chatom\\\\Attachments\\\\Enums\\\\AttachmentType`, `Chatom\\\\Storage\\\\Data\\\\FileReference` and `Chatom\\\\Storage\\\\Contracts\\\\MessageFileSource` are new, `Capability::Attachments` is a core case, and `PluginRegistrar::messageFiles()` registers the one provider of message files (a second one is a compile error). `MessageView::$attachments` is `list<FileReference>|null` (`null` while the capability is off or no plugin provides files); the attachments module provides it with `AttachmentFileSource`. The dynamic relation `Message::attachments` is gone: read files from `MessageView::$attachments` (it replaces `MessageView::$contributions['attachments']`), or query the space's attachment model. The wire `attachments` items keep `type`, `url`, `size_bytes`, `name`, `meta` and gain `index`. A message with `attachments` and no provider fails with `CapabilityAbsentException` (capability `attachments`).\"",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "tests/Fixtures/Quality/old-parity/capabilities/root.json",
+            "contains": "{\"ids\": [\"baseline:root:CHANGELOG.md:364\"], \"text\": \"change Attachment uploads require the `SendMessage` grant before any staging row or file is written; voice probing reads only regular files from the upload or system temporary directory.\", \"tests\": [{\"file\": \"tests/Integration/Composition/Packages/attachments/Feature/AttachmentUploadTest.php\", \"name\": \"refuses upload for muted members and guests lacking SendMessage before staging or bytes\"}, {\"file\": \"packages/voice-message/tests/Unit/FfprobeMediaProbeTest.php\", \"name\": \"rejects unsafe inputs before discovering or executing a binary\"}], \"assertion\": \"an upload without SendMessage is refused before a staging row or file exists, and the voice-message FfprobeMediaProbe rejects unsafe inputs before running a binary\"},",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "tests/Fixtures/Quality/old-parity/capabilities/voice-message.json",
+            "contains": "{\"ids\": [\"baseline:core/modules/voice-message:docs/index.md:144\", \"old:voice-message:docs/index.md:144\"], \"text\": \"heading Configuration\", \"tests\": [{\"file\": \"packages/voice-message/tests/Unit/FfprobeWaveformTest.php\", \"name\": \"merges voice.waveform.peaks config defaulting to 64\"}, {\"file\": \"packages/voice-message/tests/Unit/FfprobeWaveformTest.php\", \"name\": \"honors a non-default config bucket count for the real waveform\"}, {\"file\": \"packages/voice-message/tests/Unit/FfprobeMediaProbeTest.php\", \"name\": \"fails a stalled ffprobe at the configured bounded timeout\"}], \"assertion\": \"waveform.peaks defaults to 64 and a configured count is honoured; probe.timeout_seconds bounds a stalled ffprobe\"},",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "tests/Fixtures/Quality/old-parity/capabilities/voice-message.json",
+            "contains": "{\"ids\": [\"baseline:core/modules/voice-message:docs/index.md:158\", \"old:voice-message:docs/index.md:158\"], \"text\": \"item **`waveform.peaks`** — a modest, fixed bucket count keeps the meta compact and the client render trivial. A clip with *fewer* samples than buckets yields fewer peaks (one per available sample), never padded zeros — the renderer treats the array length as the bar count.\", \"tests\": [{\"file\": \"packages/voice-message/tests/Unit/FfprobeWaveformTest.php\", \"name\": \"yields fewer peaks than buckets for a clip with fewer samples than buckets\"}, {\"file\": \"packages/voice-message/tests/Unit/FfprobeWaveformTest.php\", \"name\": \"merges voice.waveform.peaks config defaulting to 64\"}, {\"file\": \"packages/voice-message/tests/Unit/FfprobeWaveformTest.php\", \"name\": \"honors a non-default config bucket count for the real waveform\"}], \"assertion\": \"peaks default to 64 buckets, honor a configured count, and a short clip yields fewer peaks without zero padding\"},",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "tests/Fixtures/Quality/old-parity/capabilities/voice-message.json",
+            "contains": "{\"ids\": [\"baseline:core/modules/voice-message:docs/index.md:159\", \"old:voice-message:docs/index.md:159\"], \"text\": \"item **`waveform.max_seconds`** — set it at or above your longest allowed voice note (a 2–5 min cap is a sensible target).\", \"tests\": [{\"file\": \"packages/voice-message/tests/Unit/FfprobeMediaProbeTest.php\", \"name\": \"keeps the measured duration but omits an oversized waveform\"}, {\"file\": \"tests/Unit/Configuration/CompanionSectionsTest.php\", \"name\": \"aggregates invalid companion values without clamps or disabled zero limits\"}], \"assertion\": \"waveform.max_seconds bounds the waveform work (past it no waveform, the duration stays) and an out-of-range value is a compile error\"},",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "tests/Fixtures/Quality/old-parity/capabilities/voice-message.json",
+            "contains": "{\"ids\": [\"baseline:core/modules/voice-message:docs/index.md:137\", \"old:voice-message:docs/index.md:137\"], \"text\": \"row **Duration** | **Required** | If `ffprobe` is absent or fails (or yields no numeric duration), the probe throws `MediaProbeUnavailableException` and the **upload aborts**. A duration is never guessed.\", \"tests\": [{\"file\": \"packages/voice-message/tests/Unit/FfprobeMediaProbeTest.php\", \"name\": \"throws MediaProbeUnavailableException when the ffprobe binary is not on PATH\"}, {\"file\": \"packages/voice-message/tests/Unit/FfprobeMediaProbeTest.php\", \"name\": \"throws MediaProbeUnavailableException when ffprobe fails on an unparsable Voice file\"}, {\"file\": \"tests/Integration/Composition/Packages/attachments/Feature/AttachmentUploadTest.php\", \"name\": \"keeps a failed voice probe off the public response\"}], \"assertion\": \"absent or failing ffprobe throws MediaProbeUnavailableException and the failed probe aborts the upload without leaking its reason\"},",
+            "term": "voice"
         }
     ],
     "schema": "chatom-glossary-gate/v1",

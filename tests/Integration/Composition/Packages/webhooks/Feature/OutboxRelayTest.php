@@ -243,6 +243,36 @@ it('chatom:webhooks:retry re-dispatches a due failed retry but skips a not-yet-d
     Bus::assertDispatched(DeliverWebhook::class, 1);
 });
 
+it('chatom:webhooks:retry honours the --limit option for due deliveries', function (): void {
+    Bus::fake();
+    $endpoint = relayEndpoint();
+    $deliveries = [];
+
+    foreach (range(1, 3) as $index) {
+        $deliveries[] = WebhookDelivery::query()->create([
+            'endpoint_id' => $endpoint->getKey(),
+            'event' => 'message.created',
+            'payload' => ['message_id' => 'limited-'.$index],
+            'status' => 'failed',
+            'attempts' => 1,
+            'next_retry_at' => now()->subMinutes($index),
+        ]);
+    }
+
+    $this->artisan('chatom:webhooks:retry', ['--limit' => 1])->assertSuccessful();
+
+    Bus::assertDispatched(DeliverWebhook::class, 1);
+    $dispatchedIds = Bus::dispatched(DeliverWebhook::class)
+        ->map(static fn (DeliverWebhook $job): string => (new ReflectionProperty($job, 'deliveryId'))->getValue($job))
+        ->all();
+    $eligibleIds = array_map(static fn (WebhookDelivery $delivery): string => (string) $delivery->getKey(), $deliveries);
+
+    expect($dispatchedIds)->toHaveCount(1)
+        ->and(array_diff($dispatchedIds, $eligibleIds))->toBe([])
+        ->and(array_diff($eligibleIds, $dispatchedIds))->toHaveCount(2)
+        ->and(WebhookDelivery::query()->whereIn('id', array_diff($eligibleIds, $dispatchedIds))->where('status', 'failed')->count())->toBe(2);
+});
+
 it('chatom:webhooks:retry wakes an expired lease left by a crashed worker', function (): void {
     Bus::fake();
     $endpoint = relayEndpoint();

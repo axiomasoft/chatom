@@ -42,7 +42,13 @@ final class OldParity
     public const array STATUSES = ['same', 'moved', 'renamed', 'retired', 'MISSING'];
 
     /** Boilerplate headings that describe the README or link elsewhere rather than name a capability. */
-    private const array BOILERPLATE_HEADINGS = ['installation', 'usage', 'documentation', 'changelog', 'license', 'unreleased', 'added', 'changed', 'deprecated', 'removed', 'fixed', 'security', 'see also', 'related', 'notes & related'];
+    private const array BOILERPLATE_HEADINGS = ['installation', 'usage', 'documentation', 'changelog', 'license', 'unreleased', 'added', 'changed', 'deprecated', 'removed', 'fixed', 'security', 'see also', 'related', 'notes & related', 'features', 'packages', 'contributing and security'];
+
+    /** Sections whose tables and lists point at other pages. */
+    private const array LINK_SECTIONS = ['documentation', 'see also', 'related', 'notes & related', 'changelog', 'license', 'contributing and security'];
+
+    /** Commands of the host framework a page asks to run; they are no capability of a chatom package. */
+    private const array HOST_COMMANDS = ['queue', 'reverb', 'route', 'config', 'optimize', 'make'];
 
     private const array SKIP_DIRECTORIES = ['vendor', 'node_modules', 'dist', '.git', 'var', 'coverage', '.cursor'];
 
@@ -164,11 +170,19 @@ final class OldParity
 
         usort($this->rows, static fn (array $a, array $b): int => [$a['source'], $a['package'], $a['kind'], $a['old_ref']] <=> [$b['source'], $b['package'], $b['kind'], $b['old_ref']]);
 
+        $references = [
+            'old' => $this->reference($this->paths['old'], 'old/'),
+            'baseline' => $this->reference($this->paths['baseline'], './'),
+        ];
+
         return [
             'schema' => self::SCHEMA,
-            'references' => [
-                'old' => $this->reference($this->paths['old']),
-                'baseline' => $this->reference($this->paths['baseline']),
+            'references' => $references,
+            'reference_integrity' => $this->referenceIntegrity($references),
+            'capability_scope' => [
+                'extracted' => ['section headings', 'table rows', 'list items', 'bold rules', 'named artisan commands', 'CHANGELOG entries'],
+                'section_review' => ['plain prose', 'admonitions', 'blockquotes', 'non-command code examples'],
+                'limitation' => 'These prose forms are represented by their section heading, not individual rows. Each linked proof must cover the claims in that section through manual content review; a green static scan verifies references and test links, not semantic completeness. Navigation links and host commands are excluded.',
             ],
             'summary' => $this->summary(),
             'rows' => $this->rows,
@@ -1674,6 +1688,34 @@ final class OldParity
                 default => $assertion,
             };
 
+            // A proof that admits a gap is no proof: the gap needs a test or a retirement.
+            if ($assertion !== null && preg_match('/\bPARTIAL\b|(?i:\bnot asserted\b)/', $assertion)) {
+                $this->row($unit, 'feature', $feature['id'].' '.$feature['text'], 'MISSING', $evidence, 'the recorded assertion admits an unproven part of the capability');
+
+                continue;
+            }
+
+            // A reviewed finding: the part of the capability no current test asserts, kept MISSING until a test lands.
+            if ($status === 'gap') {
+                $this->row($unit, 'feature', $feature['id'].' '.$feature['text'], 'MISSING', $evidence, 'unproven: '.(is_string($entry['gap'] ?? null) ? $entry['gap'] : 'no gap recorded'));
+
+                continue;
+            }
+
+            // The documentation claimed more than the reference implementation did; the same behaviour is asserted.
+            $divergence = $entry['divergence'] ?? null;
+
+            if ($divergence !== null) {
+                $reference = is_array($divergence) ? $this->referenceLine((string) ($divergence['reference'] ?? '')) : null;
+
+                if ($reference === null || $status !== 'same' || ! is_string($divergence['note'] ?? null) || strlen($divergence['note']) < 20) {
+                    $this->row($unit, 'feature', $feature['id'].' '.$feature['text'], 'MISSING', $evidence, 'documentation divergence without a reference implementation line and a note');
+
+                    continue;
+                }
+                $basis = $basis === null ? null : $basis.' | DOC-DIVERGENCE: '.$divergence['note'].' (reference '.$divergence['reference'].': '.$reference.')';
+            }
+
             if ($evidence === null || $basis === null || ! in_array($status, ['same', 'moved', 'changed', 'retired'], true)) {
                 $this->row($unit, 'feature', $feature['id'].' '.$feature['text'], 'MISSING', $evidence, 'linked test absent or no asserted behaviour recorded');
 
@@ -1684,15 +1726,25 @@ final class OldParity
     }
 
     /**
-     * Capabilities documented by a reference unit: headings and capability table rows of `docs/index.md` and the
-     * README, the commands they list, and the entries of the CHANGELOG.
+     * Capabilities documented by a reference unit, from `docs/index.md` and the README (the root README for the root
+     * unit) and the CHANGELOG:
+     *
+     * - `heading` — a section heading below the title;
+     * - `row` — a row of a table (a capability, limit, field or default);
+     * - `item` — a list item, nested items included, with its wrapped lines;
+     * - `rule` — a paragraph that opens with bold text, the way the documentation states a constraint;
+     * - `command` — every `php artisan namespace:name` the text names, inside a code fence or inline in prose;
+     * - `change` — a CHANGELOG entry.
+     *
+     * Navigation (link-only items, tables and lists of link sections) and the host commands of {@see HOST_COMMANDS}
+     * are not capabilities of the package.
      *
      * @param  array<string, mixed>  $unit
      * @return list<array{id: string, text: string}>
      */
     private function features(array $unit): array
     {
-        $files = $unit['scope'] === 'root' ? ['CHANGELOG.md'] : ['docs/index.md', 'README.md', 'CHANGELOG.md'];
+        $files = $unit['scope'] === 'root' ? ['README.md', 'CHANGELOG.md'] : ['docs/index.md', 'README.md', 'CHANGELOG.md'];
         $features = [];
 
         foreach ($files as $file) {
@@ -1705,9 +1757,17 @@ final class OldParity
             $fence = false;
             $section = '';
             $table = false;
+            $frontMatter = ($lines[0] ?? '') === '---';
+            $consumed = -1;
 
             foreach ($lines as $index => $line) {
                 $number = $index + 1;
+
+                if ($frontMatter) {
+                    $frontMatter = $index === 0 || $line !== '---';
+
+                    continue;
+                }
 
                 if (preg_match('/^\s*```/', $line)) {
                     $fence = ! $fence;
@@ -1717,12 +1777,25 @@ final class OldParity
                 $id = $unit['source'].':'.$unit['package'].':'.$file.':'.$number;
 
                 if ($fence) {
-                    if (preg_match('/php artisan (chatom:[\w:-]+)/', $line, $command)) {
-                        $features[] = ['id' => $id, 'text' => 'command '.$command[1]];
+                    foreach (array_slice($this->commands($line), 0, 1) as $command) {
+                        $features[] = ['id' => $id, 'text' => 'command '.$command];
                     }
 
                     continue;
                 }
+
+                // Lines already merged into the previous item or rule still name their commands.
+                $merged = $index <= $consumed;
+
+                // A command named in prose keeps its sentence: the constraint stated around it is part of the capability.
+                foreach ($this->commands($line) as $command) {
+                    $features[] = ['id' => $id.'#'.str_replace(' ', '', $command), 'text' => 'command '.$command.' — '.trim((string) preg_replace('/\s+/', ' ', $line))];
+                }
+
+                if ($merged) {
+                    continue;
+                }
+                $navigation = in_array($section, self::LINK_SECTIONS, true);
 
                 if (preg_match('/^(#{1,4})\s+(.+?)\s*$/', $line, $heading)) {
                     $section = self::normalize($heading[2]);
@@ -1742,7 +1815,7 @@ final class OldParity
                         continue;
                     }
 
-                    if ($table) {
+                    if ($table && ! $navigation) {
                         $features[] = ['id' => $id, 'text' => 'row '.trim((string) preg_replace('/\s+/', ' ', $cells[1]))];
                     }
 
@@ -1750,18 +1823,88 @@ final class OldParity
                 }
                 $table = false;
 
-                if ($file === 'CHANGELOG.md' && preg_match('/^- (.+)$/', $line, $bullet) && trim($bullet[1]) !== 'Initial release candidate.') {
-                    $text = $bullet[1];
+                if ($file === 'CHANGELOG.md') {
+                    if (preg_match('/^- (.+)$/', $line, $bullet) && trim($bullet[1]) !== 'Initial release candidate.') {
+                        $text = $bullet[1];
 
-                    for ($next = $index + 1; isset($lines[$next]) && preg_match('/^\s{2,}\S/', $lines[$next]); $next++) {
-                        $text .= ' '.trim($lines[$next]);
+                        for ($next = $index + 1; isset($lines[$next]) && preg_match('/^\s{2,}\S/', $lines[$next]); $next++) {
+                            $text .= ' '.trim($lines[$next]);
+                        }
+                        $features[] = ['id' => $id, 'text' => 'change '.trim($text)];
                     }
-                    $features[] = ['id' => $id, 'text' => 'change '.trim($text)];
+
+                    continue;
+                }
+
+                $isItem = preg_match('/^\s*(?:[-*+]|\d+[.)])\s+(\S.*)$/', $line, $match) === 1;
+
+                // A rule opens its paragraph; a wrapped line that starts with bold text belongs to the prose above it.
+                if ($isItem || (trim($lines[$index - 1] ?? '') === '' && preg_match('/^\s*(\*\*\S.*)$/', $line, $match) === 1)) {
+                    $text = $match[1];
+
+                    for ($next = $index + 1; isset($lines[$next]) && self::continues($lines[$next]); $next++) {
+                        $text .= ' '.trim($lines[$next]);
+                        $consumed = $next;
+                    }
+                    $text = trim((string) preg_replace('/\s+/', ' ', $text));
+
+                    if ($isItem && (! $navigation || ! str_contains($text, '](')) && ! self::linksOnly($text)) {
+                        $features[] = ['id' => $id, 'text' => 'item '.$text];
+                    } elseif (! $isItem && ! str_ends_with(rtrim($text, '*_ '), ':')) {
+                        $features[] = ['id' => $id, 'text' => 'rule '.$text];
+                    }
                 }
             }
         }
 
         return $features;
+    }
+
+    /**
+     * Artisan commands a line names: `php artisan namespace:name`, a publish tag kept with `vendor:publish`.
+     *
+     * @return list<string>
+     */
+    private function commands(string $line): array
+    {
+        preg_match_all('/php artisan ([a-z][\w-]*:[\w:-]+)(\s+--tag[= ][\w.-]+)?/', $line, $matches, PREG_SET_ORDER);
+        $commands = [];
+
+        foreach ($matches as $match) {
+            if (! in_array(strstr($match[1], ':', true), self::HOST_COMMANDS, true)) {
+                $commands[] = $match[1].(isset($match[2]) && $match[1] === 'vendor:publish' ? ' --tag='.substr(trim($match[2]), 6) : '');
+            }
+        }
+
+        return array_values(array_unique($commands));
+    }
+
+    /** A wrapped line of the list item or paragraph above it: not blank and not the start of another block. */
+    private static function continues(string $line): bool
+    {
+        return trim($line) !== '' && ! preg_match('/^\s*(?:[-*+]\s|\d+[.)]\s|#{1,6}\s|\||```|>|<)/', $line);
+    }
+
+    /** An item made of links (and separators) only names other pages. */
+    private static function linksOnly(string $text): bool
+    {
+        return trim((string) preg_replace('/\[[^\]]*\]\([^)]*\)|[\s·,;:.|—–-]+/u', '', $text)) === '';
+    }
+
+    /**
+     * The trimmed text of `old/<path>:<line>` or `baseline/<path>:<line>` in an immutable reference tree, or null when
+     * the reference names no such non-blank line.
+     */
+    private function referenceLine(string $reference): ?string
+    {
+        if (! preg_match('#^(old|baseline)/(.+):(\d+)$#', $reference, $match) || str_contains($match[2], '..')) {
+            return null;
+        }
+        $path = $this->paths[$match[1]].'/'.$match[2];
+        $lines = is_file($path) ? file($path, FILE_IGNORE_NEW_LINES) : false;
+        $line = is_array($lines) ? trim($lines[(int) $match[3] - 1] ?? '') : '';
+
+        return $line === '' ? null : $line;
     }
 
     // ---------------------------------------------------------------- ledger, rows and report
@@ -1872,30 +2015,81 @@ final class OldParity
         return $summary;
     }
 
-    /** @return array{path: string, files: int, sha256: string} */
-    private function reference(string $dir): array
+    /**
+     * The content hash of a reference tree by the formula of its acceptance check: `sha256sum` of every file, named as
+     * `find` names it from the directory the check runs in (`old/…` from the root, `./…` inside the baseline), sorted
+     * under the en_US.UTF-8 collation, then hashed once more. Without that locale the order falls back to bytes and the
+     * report says so, because the hash then differs from the recorded one.
+     *
+     * @return array{path: string, files: int, sha256: string, collation: string}
+     */
+    private function reference(string $dir, string $prefix): array
     {
         $hashes = [];
 
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS)) as $file) {
             if ($file->isFile()) {
-                $hashes[substr($file->getPathname(), strlen($dir) + 1)] = hash_file('sha256', $file->getPathname());
+                $hashes[$prefix.substr($file->getPathname(), strlen($dir) + 1)] = hash_file('sha256', $file->getPathname());
             }
         }
-        ksort($hashes, SORT_STRING);
+        $previous = setlocale(LC_COLLATE, '0');
+        // Some static PHP builds accept the locale name while strcoll remains bytewise.
+        $collation = setlocale(LC_COLLATE, 'en_US.UTF-8', 'en_US.utf8') !== false && strcoll('a', 'B') < 0 ? 'en_US.UTF-8' : 'bytes';
+        $collation === 'en_US.UTF-8' ? uksort($hashes, strcoll(...)) : ksort($hashes, SORT_STRING);
+        setlocale(LC_COLLATE, $previous === false ? 'C' : $previous);
         $lines = '';
 
         foreach ($hashes as $path => $hash) {
             $lines .= $hash.'  '.$path."\n";
         }
 
-        return ['path' => $this->relative($dir), 'files' => count($hashes), 'sha256' => hash('sha256', $lines)];
+        return ['path' => $this->relative($dir), 'files' => count($hashes), 'sha256' => hash('sha256', $lines), 'collation' => $collation];
+    }
+
+    /**
+     * @param  array<string, array{path: string, files: int, sha256: string, collation: string}>  $references
+     * @return array<string, array{expected: mixed, matches: bool}>
+     */
+    private function referenceIntegrity(array $references): array
+    {
+        $checks = [];
+
+        foreach ($references as $name => $reference) {
+            $expected = $this->ledger['reference_pins'][$name] ?? null;
+            $valid = is_array($expected)
+                && is_int($expected['files'] ?? null) && $expected['files'] > 0
+                && is_string($expected['sha256'] ?? null) && preg_match('/^[a-f0-9]{64}$/D', $expected['sha256']) === 1;
+            $checks[$name] = [
+                'expected' => $expected,
+                'matches' => $valid && $expected['files'] === $reference['files'] && $expected['sha256'] === $reference['sha256'],
+            ];
+        }
+
+        return $checks;
     }
 
     /** @param array<string, mixed> $report */
     public static function markdown(array $report): string
     {
         $lines = ['# Old parity report', '', 'Static preservation audit of `'.$report['references']['old']['path'].'` ('.$report['references']['old']['files'].' files) and `'.$report['references']['baseline']['path'].'` ('.$report['references']['baseline']['files'].' files) against the current packages. Source rows: `old-parity.json`.', ''];
+
+        foreach ($report['references'] as $name => $reference) {
+            $check = $report['reference_integrity'][$name];
+            $lines[] = '- '.$name.' reference `'.$reference['path'].'`: '.$reference['files'].' files, content sha256 `'.$reference['sha256'].'` ('.$reference['collation'].' order), reviewed pin '.($check['matches'] ? 'PASS' : 'FAIL');
+
+            if (! $check['matches']) {
+                $lines[] = '  Expected reviewed reference: `'.json_encode($check['expected'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES).'`.';
+            }
+        }
+        $lines[] = '';
+        $lines[] = '## C8 extraction scope';
+        $lines[] = '';
+        $lines[] = 'Individual rows: '.implode(', ', $report['capability_scope']['extracted']).'.';
+        $lines[] = 'Section-level proof: '.implode(', ', $report['capability_scope']['section_review']).'.';
+        $lines[] = $report['capability_scope']['limitation'];
+        $lines[] = '';
+        $lines[] = '## By reference package';
+        $lines[] = '';
         $lines[] = '| Reference package | Rows | same | moved | renamed | retired | MISSING |';
         $lines[] = '| --- | ---: | ---: | ---: | ---: | ---: | ---: |';
 
@@ -1990,10 +2184,10 @@ final class OldParity
     }
 
     /**
-     * @param  list<string>  $extensions
+     * @param  list<string>  $suffixes
      * @return list<string>
      */
-    public static function files(string $dir, array $extensions): array
+    public static function files(string $dir, array $suffixes): array
     {
         if (! is_dir($dir)) {
             return [];
@@ -2005,7 +2199,7 @@ final class OldParity
         ));
 
         foreach ($iterator as $file) {
-            if ($file->isFile() && in_array($file->getExtension(), $extensions, true)) {
+            if ($file->isFile() && in_array($file->getExtension(), $suffixes, true)) {
                 $files[] = $file->getPathname();
             }
         }
@@ -2090,6 +2284,17 @@ final class OldParity
         $status = $report['summary']['status'];
         fwrite(STDOUT, sprintf("old-parity: %d rows, same %d, moved %d, renamed %d, retired %d, MISSING %d\n", $report['summary']['total'], $status['same'], $status['moved'], $status['renamed'], $status['retired'], $status['MISSING']));
 
+        $referencesValid = true;
+
+        if ($options['check']) {
+            foreach ($report['reference_integrity'] as $name => $integrity) {
+                if (! $integrity['matches']) {
+                    $referencesValid = false;
+                    fwrite(STDERR, 'REFERENCE '.$name.' differs from the reviewed pin: expected '.json_encode($integrity['expected'], JSON_THROW_ON_ERROR).', actual '.json_encode($report['references'][$name], JSON_THROW_ON_ERROR)."\n");
+                }
+            }
+        }
+
         if ($options['check'] && $status['MISSING'] > 0) {
             foreach (array_slice(array_values(array_filter($report['rows'], static fn (array $row): bool => $row['status'] === 'MISSING')), 0, 50) as $row) {
                 fwrite(STDERR, 'MISSING '.$row['source'].'/'.$row['package'].' '.$row['kind'].' '.$row['old_ref'].' — '.$row['basis']."\n");
@@ -2098,7 +2303,7 @@ final class OldParity
             return 1;
         }
 
-        return 0;
+        return $options['check'] && ! $referencesValid ? 1 : 0;
     }
 }
 

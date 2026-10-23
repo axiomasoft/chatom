@@ -3,14 +3,14 @@
     "baseline": "B-SUPPORT-laravel-13",
     "expect": "green",
     "status": "green",
-    "observed_at": "2026-10-21T22:49:22+00:00",
+    "observed_at": "2026-10-23T17:02:22+00:00",
     "php_cli": "8.4.26",
     "composer": "Composer version 2.8.3 2024-11-17 13:13:04",
     "artifact_sha256": {
         "axiomasoft-chatom-1.0.0.zip": "6543353fb01155ec192d5dc0be519b22941fd25cac71b25504c874fc8742c216"
     },
     "source_sha256": {
-        "axiomasoft/chatom": "cad88db28e6b2031bb6f727cc5a2471f95873c5ca9816a8996fda100a10c9cb4"
+        "axiomasoft/chatom": "8708b61576946c6ebfc5b7e9be9105ca93c490a456a89072bae2c721bea74d3f"
     },
     "p09_cell": "cell-php84-l13-sqlite-core",
     "p09_core_sha256": "6543353fb01155ec192d5dc0be519b22941fd25cac71b25504c874fc8742c216",
@@ -28,7 +28,7 @@
             "no_delivery_runtime": true
         },
         "ux01": {
-            "channel_id": "01a160a7-a6c2-70e4-93c3-93d11e4cea39",
+            "channel_id": "01a169b6-b07a-73f2-9f34-c93c1f235a62",
             "php_send": true,
             "http_send": true,
             "history": 2

@@ -313,13 +313,13 @@ JSON, логи и JUnit трёх СУБД сохранены в
 
 | Исторический gate `checks.2` | Exit / ограничение | Сохранённый лог |
 |:--|:--|:--|
-| V1 | 1; локализованы SQLite 1, MySQL 4 и PostgreSQL 8 failures | `var/quality/plan5/operator-20261021/p61-checks2-before-additional-fixes/V1.log` |
+| V1 | 1; локализованы failures: SQLite — 1, MySQL — 4, PostgreSQL — 8 | `var/quality/plan5/operator-20261021/p61-checks2-before-additional-fixes/V1.log` |
 | V2 | 0 на прежнем кандидате | `var/quality/plan5/operator-20261021/p61-checks2-before-additional-fixes/V2.log` |
 | V3 | 0 на прежнем кандидате | `var/quality/plan5/operator-20261021/p61-checks2-before-additional-fixes/V3.log` |
 | V4 | 1; оператор остановил только собственный coverage-процесс после известных root failures; type coverage не запускался | `var/quality/plan5/operator-20261021/p61-checks2-before-additional-fixes/V4.log` |
 | V6 | 1; Laravel reference отказал из-за несовпадения нового core archive со старой receipt V5 | `var/quality/plan5/operator-20261021/p61-checks2-before-additional-fixes/V6.log` |
 
-Во второй попытке V5 не выполнялся заново: его сохранённый JSON относился к checks.1 / HEAD 621b012d. Дополнительные owning fixes включали bounded MySQL worker DB scoping, PostgreSQL preload/owned backend cleanup и документацию; текущие V5/V6/V10 затем реально обновлены на 4de25acb. Исторические preparation diagnostics (PostgreSQL 32/342 + 1 profile skip, MySQL 4/327 при 8 workers, docs/glossary 5/39) не подменяют текущие acceptance gates. Их доказательства остаются в `var/quality/plan5/operator-20261021/p61-additional-owning-fixes-integration-proof.json`, `p61-additional-pgsql.exit.json`, `p61-additional-mysql.exit.json`, `p61-additional-docs.exit.json` и `p61-additional-format-ast-proof.json` в том же каталоге. Причина самого первого MySQL падения не установлена; OOM ему не приписывается.
+Во второй попытке V5 не выполнялся заново: его сохранённый JSON относился к checks.1 / HEAD 621b012d. Дополнительные owning fixes включали bounded MySQL worker DB scoping, PostgreSQL preload/owned backend cleanup и документацию; текущие V5/V6/V10 затем реально обновлены на 4de25acb. Исторические preparation diagnostics (PostgreSQL — 32/342 + 1 profile skip, MySQL — 4/327 при 8 workers, docs/glossary — 5/39) не подменяют текущие acceptance gates. Их доказательства остаются в `var/quality/plan5/operator-20261021/p61-additional-owning-fixes-integration-proof.json`, `p61-additional-pgsql.exit.json`, `p61-additional-mysql.exit.json`, `p61-additional-docs.exit.json` и `p61-additional-format-ast-proof.json` в том же каталоге. Причина самого первого MySQL падения не установлена; OOM ему не приписывается.
 
 Дальнейшие реальные ограничения и их статус:
 

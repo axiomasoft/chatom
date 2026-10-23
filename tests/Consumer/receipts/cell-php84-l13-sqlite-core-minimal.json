@@ -5,7 +5,7 @@
     "runtime": "minimal",
     "expect": "green",
     "status": "green",
-    "observed_at": "2026-10-21T22:44:20+00:00",
+    "observed_at": "2026-10-23T16:51:37+00:00",
     "php_cli": "8.4.26",
     "composer": "Composer version 2.8.3 2024-11-17 13:13:04",
     "artifact_sha256": {
@@ -13,19 +13,19 @@
         "axiomasoft-chatom-attachments-1.0.0.zip": "99944d96c87ecba0199464338e4cd62ef4f1b9453da354fa79ce79c937de0818",
         "axiomasoft-chatom-forum-1.0.0.zip": "12d21d5f1d692722dbc9515ae920db7e5f18f33330243308ac4bfb6d4246d36d",
         "axiomasoft-chatom-poll-1.0.0.zip": "b5833ac3835b2dc782d2a8e0b7157194ea1587630e3774a8f09f8fdeaab09b97",
-        "axiomasoft-chatom-testkit-1.0.0.zip": "061eb661e986b9fb3975eb0c321526c0e1f4570a25a64e7099857b24f42711fa",
+        "axiomasoft-chatom-testkit-1.0.0.zip": "de554e6bb70dc36ae859b4ff9975f8520aa81c984c4ce147c5684998a568c0bd",
         "axiomasoft-chatom-voice-message-1.0.0.zip": "ed39adad45829847080a04e79b07653610a05f183dea870672d7f5f34fabbb94",
         "axiomasoft-chatom-webhooks-1.0.0.zip": "aaf9c160abcabdb4a1940e44a651ef2fcb2fcfe14836152a2d402e0e6cb7030f"
     },
     "source_sha256": {
-        "axiomasoft/chatom": "cad88db28e6b2031bb6f727cc5a2471f95873c5ca9816a8996fda100a10c9cb4"
+        "axiomasoft/chatom": "8708b61576946c6ebfc5b7e9be9105ca93c490a456a89072bae2c721bea74d3f"
     },
     "command": "scripts/test-consumer-install.sh",
     "evidence": {
         "archive_check": "archive-check: ok files=885 owners=core",
         "runtime": {
             "runtime": "minimal",
-            "php": "8.4.16",
+            "php": "8.4.27",
             "php_modules": [
                 "core",
                 "ctype",

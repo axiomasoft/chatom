@@ -5,9 +5,11 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Internal\Models\ForumMessage;
 use Chatom\Forum\Ranking\Internal\Enums\ForumFeedSort;
+use Chatom\Forum\Ranking\Internal\Persistence\ForumRankingReadRepository;
 use Chatom\Forum\Ranking\Internal\Services\ForumRankKey;
 use Chatom\Forum\Ranking\Internal\Services\HotScore;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
@@ -17,6 +19,7 @@ use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Cursor;
@@ -399,6 +402,62 @@ it('leaves a non-dirty, already-scored topic untouched', function (): void {
     expect($after->hot_score)->toBe(123.456)
         ->and($after->top_score)->toBe(78.9)
         ->and($after->needs_rerank)->toBeFalse();
+});
+
+it('reranks changed activity with needs_rerank false and then leaves the scored topic untouched', function (): void {
+    Carbon::setTestNow(Carbon::parse('2026-01-01 10:00:00', 'UTC'));
+    [$channelId, $firstMessageId] = openRankedTopic();
+
+    $this->artisan('chatom:forum:rerank', ['--chunk' => 1])
+        ->expectsOutputToContain('Reranked 1 forum topic(s).')
+        ->assertExitCode(0);
+    $before = ForumTopic::query()->findOrFail($channelId);
+
+    rankReply($channelId, 'activity after scoring', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
+    rankVote($firstMessageId, ForumMessageVote::UP, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
+    // Simulate a missed dirty flag while preserving the previous, non-null scoring timestamp.
+    ForumTopic::query()->whereKey($channelId)->update(['needs_rerank' => false]);
+
+    $stale = ForumTopic::query()->findOrFail($channelId);
+    $channel = ForumChannel::query()->findOrFail($channelId);
+    expect($stale->needs_rerank)->toBeFalse()
+        ->and($stale->score_updated_at)->not->toBeNull()
+        ->and($stale->score_updated_at->equalTo($before->score_updated_at))->toBeTrue()
+        ->and($channel->last_message_at->greaterThan($stale->score_updated_at))->toBeTrue()
+        ->and($stale->hot_score)->toBe($before->hot_score)
+        ->and($stale->top_score)->toBe($before->top_score);
+
+    Carbon::setTestNow(now()->addMinute());
+    $scoredAt = now();
+    $expectedTop = (new HotScore)->quality(voteScore: 1, replyCount: 1, hasAcceptedAnswer: false);
+    $expectedHot = (new HotScore)->hot(quality: $expectedTop, createdAt: $stale->created_at);
+
+    $this->artisan('chatom:forum:rerank', ['--chunk' => 1])
+        ->expectsOutputToContain('Reranked 1 forum topic(s).')
+        ->assertExitCode(0);
+
+    $reranked = ForumTopic::query()->findOrFail($channelId);
+    expect($reranked->needs_rerank)->toBeFalse()
+        ->and($reranked->score_updated_at->equalTo($scoredAt))->toBeTrue()
+        ->and($reranked->score_updated_at->greaterThan($channel->last_message_at))->toBeTrue()
+        ->and($reranked->hot_score)->not->toBe($before->hot_score)
+        ->and($reranked->top_score)->not->toBe($before->top_score)
+        ->and($reranked->hot_score)->toEqualWithDelta($expectedHot, 1e-6)
+        ->and($reranked->top_score)->toEqualWithDelta($expectedTop, 1e-6)
+        ->and($reranked->hot_rank_key)->toBe(ForumRankKey::fromFloat($expectedHot))
+        ->and($reranked->top_rank_key)->toBe(ForumRankKey::fromFloat($expectedTop));
+
+    $remaining = $reranked->getConnection()->transaction(
+        static fn (): Collection => app(ForumRankingReadRepository::class)->lockDirtyChunk(limit: 1),
+    );
+    expect($remaining)->toBeEmpty();
+
+    Carbon::setTestNow(now()->addMinute());
+    $this->artisan('chatom:forum:rerank', ['--chunk' => 1])
+        ->expectsOutputToContain('Reranked 0 forum topic(s).')
+        ->assertExitCode(0);
+
+    expect(ForumTopic::query()->findOrFail($channelId)->getRawOriginal())->toBe($reranked->getRawOriginal());
 });
 
 // ===========================================================================

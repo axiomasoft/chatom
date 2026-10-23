@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Tests\Arch\Support\GlossaryScanner;
+use Illuminate\Filesystem\Filesystem;
 
 function glossaryGateData(): array
 {
@@ -48,5 +49,41 @@ test('glossary mutation: retired names in a fixture are reported', function (): 
         rmdir(dirname($file));
         rmdir(dirname($file, 2));
         rmdir($root);
+    }
+});
+
+test('parity evidence preserves only reviewed text at its reviewed path', function (): void {
+    $data = glossaryGateData();
+    $entries = array_values(array_filter($data['preserve'], static fn (array $entry): bool => str_starts_with($entry['path'], 'tests/Fixtures/Quality/old-parity/')
+        || $entry['path'] === 'artifacts/P6.3/old-parity.json',
+    ));
+    expect($entries)->not->toBeEmpty();
+
+    foreach ($entries as $entry) {
+        $root = sys_get_temp_dir().'/chatom-parity-glossary-'.bin2hex(random_bytes(6));
+        $file = $root.'/'.$entry['path'];
+        mkdir(dirname($file), 0700, true);
+
+        try {
+            file_put_contents($file, $entry['contains']);
+            expect(GlossaryScanner::scan($root, $data))->toBe([]);
+
+            // A new occurrence outside the approved snippet must still be reported.
+            file_put_contents($file, $entry['contains'].' '.$entry['term']);
+            expect(GlossaryScanner::scan($root, $data))->toHaveCount(1);
+
+            // The preserved term cannot shelter a different forbidden name on the same line.
+            file_put_contents($file, $entry['contains'].' Chat'.'able');
+            $hits = GlossaryScanner::scan($root, $data);
+            expect($hits)->toHaveCount(1)
+                ->and($hits[0])->toContain(' A01 ');
+
+            // Copying a historic quote to a different path does not preserve it there.
+            file_put_contents($file, $entry['contains']);
+            rename($file, $file.'.unreviewed');
+            expect(GlossaryScanner::scan($root, $data))->not->toBeEmpty();
+        } finally {
+            new Filesystem()->deleteDirectory($root);
+        }
     }
 });

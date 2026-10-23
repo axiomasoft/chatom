@@ -1,6 +1,7 @@
 {
     "schema": "chatom.old-parity-ledger/1",
-    "capabilities": ["capabilities/attachments.json", "capabilities/core.json", "capabilities/forum.json", "capabilities/poll.json", "capabilities/testkit.json", "capabilities/voice-message.json", "capabilities/webhooks.json"],
+    "reference_pins": {"old": {"files": 757, "sha256": "423856e88596de52a2079eaed044924717fc24403da9d7bf097b8ed8cece1042"}, "baseline": {"files": 3332, "sha256": "cef9028e4b95eb6eeadb30c7ed13b03915609349185b39eeecae1411aa25e07d"}},
+    "capabilities": ["capabilities/attachments.json", "capabilities/core.json", "capabilities/forum.json", "capabilities/poll.json", "capabilities/root.json", "capabilities/testkit.json", "capabilities/voice-message.json", "capabilities/webhooks.json"],
     "owners": {
         "old/attachments": {"owner": "attachments"},
         "old/broadcasting": {"owner": "core", "pages": {"docs/index.md": "packages/core/docs/broadcasting.md"}},
@@ -56,7 +57,7 @@
         {"type": "Chatom\\Broadcasting\\Internal\\Pipeline\\PublishMutation", "member": "methods.__construct", "old": "__construct(Chatom\\Broadcasting\\Internal\\Services\\RealtimePublisher $publisher)", "new": "__construct(Chatom\\Broadcasting\\Internal\\Services\\RealtimePublisher $publisher, Chatom\\ChatManager $manager, Chatom\\Spaces\\Contracts\\SpaceDefinitions $spaces)", "basis": "D16/D23: the old/ split snapshot predates PLAN4 fix d392a5b8 (no envelope under the null broadcast driver); the current file is byte-identical to the full 5cce7d0f baseline"}
     ],
     "functions": [
-        {"name": "imageNodeRegistry", "old": "imageNodeRegistry(): Chatom\\Documents\\Internal\\NodeRegistry", "new": "imageNodeRegistry(): Chatom\\Documents\\Testing\\NodeRegistryView", "basis": "D33 with ADR-0007: unshipped bootstrap helper of the attachments package tests (tests/Pest.php); a package test bootstrap may not name core Internal types, so it returns the retained registry through the D33 NodeRegistryView, like extensionsFixture"}
+        {"name": "imageNodeRegistry", "old": "imageNodeRegistry(): Chatom\\Documents\\Internal\\NodeRegistry", "new": "imageNodeRegistry(): Chatom\\Documents\\Testing\\NodeRegistryView", "basis": "ADR-0007: this unshipped attachments test-bootstrap helper is not one of the D33 public signature changes; its retained registry is returned as NodeRegistryView because package tests cannot import foreign Internal types, following the explicitly changed extensionsFixture return"}
     ],
     "tests": [
         {"source": "baseline", "package": "root", "name": "the shipped manifests are the engine and testkit, and testkit requires only the engine", "status": "renamed", "evidence": [{"file": "tests/Arch/ArchitectureGatesTest.php", "name": "the shipped manifests match the catalogue, and testkit requires only the engine"}], "basis": "D1/D16 with ADR-0006: shipped manifests follow the package catalogue instead of engine+testkit; the testkit-requires-only-the-engine assertion is kept"},
