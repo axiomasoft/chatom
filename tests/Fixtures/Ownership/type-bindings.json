@@ -1,0 +1,36 @@
+{
+    "schema": "chatom-type-bindings/v1",
+    "note": "Host model definitions: model subclasses a package declares for a core entity. Permanent SPI, legal only with the approved space-binding hooks (trait HasChatomSpace, property chatomEntity, method chatomSpaceName) and no other member; they authorize no query, join or child-state read.",
+    "bindings": [
+        {
+            "class": "Chatom\\Forum\\Internal\\Models\\ForumChannel",
+            "extends": "Chatom\\Channels\\Models\\Channel",
+            "package": "forum",
+            "entity_owner": "core"
+        },
+        {
+            "class": "Chatom\\Forum\\Internal\\Models\\ForumMember",
+            "extends": "Chatom\\Members\\Models\\ChannelMember",
+            "package": "forum",
+            "entity_owner": "core"
+        },
+        {
+            "class": "Chatom\\Forum\\Internal\\Models\\ForumMention",
+            "extends": "Chatom\\Mentions\\Models\\Mention",
+            "package": "forum",
+            "entity_owner": "core"
+        },
+        {
+            "class": "Chatom\\Forum\\Internal\\Models\\ForumMessage",
+            "extends": "Chatom\\Messages\\Models\\Message",
+            "package": "forum",
+            "entity_owner": "core"
+        },
+        {
+            "class": "Chatom\\Forum\\Internal\\Models\\ForumReaction",
+            "extends": "Chatom\\Reactions\\Models\\Reaction",
+            "package": "forum",
+            "entity_owner": "core"
+        }
+    ]
+}

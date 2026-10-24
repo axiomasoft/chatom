@@ -5,6 +5,8 @@ declare(strict_types=1);
 use Chatom\Tests\Arch\Support\ApiSurface;
 use Chatom\Tests\Arch\Support\OwnersCatalogue;
 use Chatom\Tests\Arch\Support\OwnershipGuards;
+use Chatom\Tests\Arch\Support\ReadBoundary;
+use Chatom\Tests\Arch\Support\WriteOwnership;
 use ChatomTooling\Quality\MutationPlan;
 use Illuminate\Filesystem\Filesystem;
 use Nette\Neon\Neon;
@@ -273,4 +275,34 @@ test('catalogue generators walk declared roots only and fail on an empty one', f
     } finally {
         rmdir($empty);
     }
+});
+
+test('N13: the audited feature to core UPDATE passes the import, table and classmap guards and is caught by the write gate', function (): void {
+    $catalogue = OwnersCatalogue::repository();
+    $overlay = WriteOwnership::overlay($catalogue, __DIR__.'/fixtures/write-ownership/foreign-core');
+    $file = array_key_first($overlay);
+
+    // A core table written by a feature leaves the older guards silent (a core table is no module table)…
+    $guards = array_values(array_filter(OwnershipGuards::scan($catalogue, $overlay), static fn (array $hit): bool => $hit['file'] === $file));
+    // …the write gate names the owner, the file and the line, and keeps the frozen starting debt apart.
+    $report = WriteOwnership::report($catalogue, $overlay);
+    $mine = array_values(array_filter($report['violations'], static fn (string $violation): bool => str_contains($violation, $file)));
+
+    expect($guards)->toBe([])
+        ->and($mine)->toHaveCount(1)
+        ->and($mine[0])->toMatch('~'.preg_quote($file, '~').':\d+ .* writes physical:chatom_messages owned by core, not by forum~')
+        ->and($report['pending'])->toHaveCount(count(WriteOwnership::registries()['seams']));
+});
+
+test('N14: the read gate catches a foreign table read with no foreign model in sight, and an unlisted growth of the inventory', function (): void {
+    $catalogue = OwnersCatalogue::repository();
+    $overlay = WriteOwnership::overlay($catalogue, __DIR__.'/fixtures/read-boundary/foreign-core-table-select');
+    $file = array_key_first($overlay);
+
+    $report = ReadBoundary::report($catalogue, $overlay);
+    $mine = array_values(array_filter($report['violations'], static fn (string $violation): bool => str_contains($violation, $file)));
+
+    expect($mine)->toHaveCount(1)
+        ->and($mine[0])->toContain('table → physical:chatom_messages (owner core)')
+        ->and($report['pending'])->toHaveCount(count(ReadBoundary::registries()['seams']));
 });

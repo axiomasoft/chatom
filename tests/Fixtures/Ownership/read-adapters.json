@@ -1,0 +1,14 @@
+{
+    "schema": "chatom-read-adapters/v1",
+    "note": "Closed list of owner-issued value-only query seams: an exact method that takes a caller-owned framework builder and adds an owner-owned predicate or runs a strictly bounded aggregate projection (kinds, exact tables, method AST digest, executable test). There is no generic foreign-table SQL exception; a method that is not listed here and reads a foreign or unresolvable table is a violation.",
+    "planned": [
+        "ChannelListingScope::constrain",
+        "ChannelListingScope::whereActivityAfter",
+        "MessageListingScope::constrain",
+        "MessageListingScope::constrainStream",
+        "MessageStreamAggregates::sumOwnedMetric",
+        "host ChannelListingPolicy adapters",
+        "host MessageListingPolicy adapters"
+    ],
+    "adapters": []
+}

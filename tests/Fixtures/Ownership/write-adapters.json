@@ -1,0 +1,111 @@
+{
+    "schema": "chatom-write-adapters/v1",
+    "note": "Permanent, exact, reviewed adapters. Every row names one method, its package, a finite component set, the permitted sink families, the method AST digest and one executable invariant test. A changed digest, a stale row or an added sink fails until the row is reviewed again. Never a directory, namespace or wildcard grant.",
+    "adapters": [
+        {
+            "method": "Chatom\\Schema\\Internal\\Services\\LiveSchemaWriter::create",
+            "package": "core",
+            "components": [
+                "core",
+                "audit",
+                "registry",
+                "forum",
+                "poll",
+                "attachments",
+                "webhooks"
+            ],
+            "sink_families": [
+                "schema-create"
+            ],
+            "reason": "Creates the table of one step of a component; every table name reaches this executor only through SpaceSchema, which rejects a logical table the step's own component does not own before any DDL runs.",
+            "method_ast_digest": "a5869ade2022f6e627a679ae97d22a0d5fdadc14",
+            "guard_method": "Chatom\\Schema\\SpaceSchema::assertOwned",
+            "guard_method_ast_digest": "7de39dacad801792ccf34e4b9df4acb3eb6b88ad",
+            "test": "tests/Integration/Schema/SpaceSchemaRulesTest.php::rejects a table the component does not own"
+        },
+        {
+            "method": "Chatom\\Schema\\Internal\\Services\\LiveSchemaWriter::alter",
+            "package": "core",
+            "components": [
+                "core",
+                "audit",
+                "registry",
+                "forum",
+                "poll",
+                "attachments",
+                "webhooks"
+            ],
+            "sink_families": [
+                "schema-alter"
+            ],
+            "reason": "Alters the table of one step of a component; every table name reaches this executor only through SpaceSchema, which rejects a logical table the step's own component does not own before any DDL runs.",
+            "method_ast_digest": "33f574cf01219fddc3e754090d9137644a678bae",
+            "guard_method": "Chatom\\Schema\\SpaceSchema::assertOwned",
+            "guard_method_ast_digest": "7de39dacad801792ccf34e4b9df4acb3eb6b88ad",
+            "test": "tests/Integration/Schema/SpaceSchemaRulesTest.php::rejects a table the component does not own"
+        },
+        {
+            "method": "Chatom\\Schema\\Internal\\Services\\LiveSchemaWriter::drop",
+            "package": "core",
+            "components": [
+                "core",
+                "audit",
+                "registry",
+                "forum",
+                "poll",
+                "attachments",
+                "webhooks"
+            ],
+            "sink_families": [
+                "schema-drop"
+            ],
+            "reason": "Drops the table of one step of a component; every table name reaches this executor only through SpaceSchema, which rejects a logical table the step's own component does not own before any DDL runs.",
+            "method_ast_digest": "33709b85389a5cc3207a5c581db3a8ac484ff422",
+            "guard_method": "Chatom\\Schema\\SpaceSchema::assertOwned",
+            "guard_method_ast_digest": "7de39dacad801792ccf34e4b9df4acb3eb6b88ad",
+            "test": "tests/Integration/Schema/SpaceSchemaRulesTest.php::rejects a table the component does not own"
+        },
+        {
+            "method": "Chatom\\Schema\\Internal\\Services\\LiveSchemaWriter::createObject",
+            "package": "core",
+            "components": [
+                "core",
+                "audit",
+                "registry",
+                "forum",
+                "poll",
+                "attachments",
+                "webhooks"
+            ],
+            "sink_families": [
+                "raw-sql"
+            ],
+            "reason": "Runs the compiled DDL of a schema object (CHECK, index) declared by a step; every table name reaches this executor only through SpaceSchema, which rejects a logical table the step's own component does not own before any DDL runs.",
+            "method_ast_digest": "8b2688b47fd569c3bcd57335a706aa0d7a43a543",
+            "guard_method": "Chatom\\Schema\\SpaceSchema::assertOwned",
+            "guard_method_ast_digest": "7de39dacad801792ccf34e4b9df4acb3eb6b88ad",
+            "test": "tests/Integration/Schema/SpaceSchemaRulesTest.php::rejects a table the component does not own"
+        },
+        {
+            "method": "Chatom\\Schema\\Internal\\Services\\LiveSchemaWriter::dropObject",
+            "package": "core",
+            "components": [
+                "core",
+                "audit",
+                "registry",
+                "forum",
+                "poll",
+                "attachments",
+                "webhooks"
+            ],
+            "sink_families": [
+                "raw-sql"
+            ],
+            "reason": "Drops the schema object a step declared; every table name reaches this executor only through SpaceSchema, which rejects a logical table the step's own component does not own before any DDL runs.",
+            "method_ast_digest": "030abafd59cd9467c5a93817142d158c7255fe6a",
+            "guard_method": "Chatom\\Schema\\SpaceSchema::assertOwned",
+            "guard_method_ast_digest": "7de39dacad801792ccf34e4b9df4acb3eb6b88ad",
+            "test": "tests/Integration/Schema/SpaceSchemaRulesTest.php::rejects a table the component does not own"
+        }
+    ]
+}
