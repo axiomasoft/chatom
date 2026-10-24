@@ -1,0 +1,722 @@
+{
+    "schema": "chatom-conformance-baseline/v1",
+    "head": "17168c71241ac8c9724748117a4cb78b5f6cd15b",
+    "note": "The starting state the migration is measured against. Identity digests change only with a reviewed, listed compatibility change.",
+    "identities": [
+        {
+            "path": "packages/attachments/resources/contracts/php-api.json",
+            "kind": "api-manifest",
+            "sha256": "6aa3384cf0b74a98cc62a892cc206af6f6375683a0d9becf4c92b1d979e11b24"
+        },
+        {
+            "path": "packages/core/resources/contracts/php-api.json",
+            "kind": "api-manifest",
+            "sha256": "1f85512b2b12cd06e2df85c06f3e82fbe7feec3f6d40b0e91a8dbc01599fbf76"
+        },
+        {
+            "path": "packages/forum/resources/contracts/php-api.json",
+            "kind": "api-manifest",
+            "sha256": "870010a629fac65d9ba0e98673b9667183a741d3a5749f8c5332cde206e01240"
+        },
+        {
+            "path": "packages/poll/resources/contracts/php-api.json",
+            "kind": "api-manifest",
+            "sha256": "88d9d1c6e1bf5af04149c7f4317cce147ae74fbf07391fd09dab1236b11f88b4"
+        },
+        {
+            "path": "packages/testkit/resources/contracts/php-api.json",
+            "kind": "api-manifest",
+            "sha256": "bec41e7cb6e2c1b314e4dc5d75f0f89e6ce6ee4ac895b9b831746999194b8489"
+        },
+        {
+            "path": "packages/voice-message/resources/contracts/php-api.json",
+            "kind": "api-manifest",
+            "sha256": "e0bacf37556040f2f0e53d9b6539cbfd12e44de367b7f6ff131c17d3b8e0abb8"
+        },
+        {
+            "path": "packages/webhooks/resources/contracts/php-api.json",
+            "kind": "api-manifest",
+            "sha256": "f5edaf8398f4a8f3547db32ad35062e2c55aa14677812577c92eee25140e40fd"
+        },
+        {
+            "path": "tests/Arch/__snapshots__/core-budget.json",
+            "kind": "snapshot",
+            "sha256": "8b79c60722dcdbe83b194557ea497765703a414c9cc7b16fd0a6320ba1282b8b"
+        },
+        {
+            "path": "tests/Arch/__snapshots__/core-stages.json",
+            "kind": "snapshot",
+            "sha256": "7c04dcfbdef57dde10981778c3c2e46c9fce40b861c2e96eb1fa8ad21e46a657"
+        },
+        {
+            "path": "tests/Fixtures/Api/baseline-1f3dd861/attachments.json",
+            "kind": "api-manifest",
+            "sha256": "a4b99907125c9dcfb8fe916dcfc1afdf7a837bb7711bbd64f3185de516160122"
+        },
+        {
+            "path": "tests/Fixtures/Api/baseline-1f3dd861/broadcasting.json",
+            "kind": "api-manifest",
+            "sha256": "dc8aa6bac23ec680fed86a40509db5d8b1debe17f76bece7f7d07d7d82fc29cc"
+        },
+        {
+            "path": "tests/Fixtures/Api/baseline-1f3dd861/core.json",
+            "kind": "api-manifest",
+            "sha256": "5d1c3fb55176dbb1326ac6c47716793e0ccd2301771f9e4551f50d2880d8057b"
+        },
+        {
+            "path": "tests/Fixtures/Api/baseline-1f3dd861/forum.json",
+            "kind": "api-manifest",
+            "sha256": "520048d3a974793c095851f60f71b4e72548995c0dd2a9500b706ab5ff5ebb3e"
+        },
+        {
+            "path": "tests/Fixtures/Api/baseline-1f3dd861/poll.json",
+            "kind": "api-manifest",
+            "sha256": "88d9d1c6e1bf5af04149c7f4317cce147ae74fbf07391fd09dab1236b11f88b4"
+        },
+        {
+            "path": "tests/Fixtures/Api/baseline-1f3dd861/presence.json",
+            "kind": "api-manifest",
+            "sha256": "c1b9abbcb37bc6b07e4718cff7b0bb0caba5206d28cfff845a5c822412741c9b"
+        },
+        {
+            "path": "tests/Fixtures/Api/baseline-1f3dd861/search.json",
+            "kind": "api-manifest",
+            "sha256": "d4da2d15b16efaffbda4c6e3825eec9b05a09b57258bf72b5090dbc9eddeb059"
+        },
+        {
+            "path": "tests/Fixtures/Api/baseline-1f3dd861/testkit.json",
+            "kind": "api-manifest",
+            "sha256": "cee863a0b9c7d2c3a58197dd643dc193c24c121d3a492c05c7fa05d9ff8c6328"
+        },
+        {
+            "path": "tests/Fixtures/Api/baseline-1f3dd861/voice-message.json",
+            "kind": "api-manifest",
+            "sha256": "77e35617d12d50aa6cc6f4e458a1f9c28f3b06e98f61ee984da91fe6d1563ab8"
+        },
+        {
+            "path": "tests/Fixtures/Api/baseline-1f3dd861/webhooks.json",
+            "kind": "api-manifest",
+            "sha256": "09207dc13c02dc15735f2228c8640fb83f9208d0864adf788a0033e098a81fe4"
+        },
+        {
+            "path": "tests/Fixtures/Api/transition-map.json",
+            "kind": "snapshot",
+            "sha256": "00641a95750d2a4c04daabccf08d96824837bff4958660e6357df172ab0a6222"
+        },
+        {
+            "path": "tests/Fixtures/Contracts/errors.json",
+            "kind": "contract",
+            "sha256": "74a4fd33a15ba4d2f7b30a6a6181ded268bb0b8dad80735f0fedc4995702c5c2"
+        },
+        {
+            "path": "tests/Fixtures/Contracts/events.json",
+            "kind": "contract",
+            "sha256": "a791f15fb0456758787d9b9fb7a3e7cd90b3a000a106878079264dbd92adc384"
+        },
+        {
+            "path": "tests/Fixtures/Contracts/manifest.json",
+            "kind": "contract",
+            "sha256": "027edf5537b35111c52f372a93da280c7fb7c4306b2ac3ca738ac10a949a5c84"
+        },
+        {
+            "path": "tests/Fixtures/Contracts/messages.json",
+            "kind": "contract",
+            "sha256": "dd6950d9d256a64655bb5241cf7f83b6a184a3a65586870865b5eae0364700b5"
+        },
+        {
+            "path": "tests/Fixtures/Contracts/rejection-reasons.json",
+            "kind": "contract",
+            "sha256": "be097bf8fc691744830aee3192e25912d47e44fd395d098a724a14f5cc21c68d"
+        },
+        {
+            "path": "tests/Fixtures/Identities/commands.json",
+            "kind": "operation",
+            "sha256": "a6bd0c231b8ee226ee5a5c37afc54f07430592d26dda90eec5d06e62d9f11add"
+        },
+        {
+            "path": "tests/Fixtures/Identities/config.json",
+            "kind": "config",
+            "sha256": "6f156c2f2c053ebf48d3be609c828fd125eca2924c50ad1afc6c68fa0c501367"
+        },
+        {
+            "path": "tests/Fixtures/Identities/errors.json",
+            "kind": "snapshot",
+            "sha256": "20df07193dbef6b318b85c43a17cd911f384e589957270b1ca2d1d1d46affeb5"
+        },
+        {
+            "path": "tests/Fixtures/Identities/events.json",
+            "kind": "event",
+            "sha256": "407419ad5f724d245a2bef82e3cf363902b03a8dae9940ae5612a3ac4017daf4"
+        },
+        {
+            "path": "tests/Fixtures/Identities/morph-sources.json",
+            "kind": "snapshot",
+            "sha256": "42c7fe3e1374762a3758e477f81527c22092ad05db74e7ace44e634e6e116e13"
+        },
+        {
+            "path": "tests/Fixtures/Identities/npm.json",
+            "kind": "snapshot",
+            "sha256": "675f29b0c1c891f09ca03d5936ea9ee6be270d334cfb2df3a17395c36e188038"
+        },
+        {
+            "path": "tests/Fixtures/Identities/persisted.json",
+            "kind": "schema",
+            "sha256": "3dd9c34350324eafa5030938f7ece9dd8c442566e73d42a9781441c7db4631ba"
+        },
+        {
+            "path": "tests/Fixtures/Identities/resources.json",
+            "kind": "snapshot",
+            "sha256": "3a3e9fd112a82b56c66ee834295fae44981f552839441b70b36f6510c10a0839"
+        },
+        {
+            "path": "tests/Fixtures/Identities/routes.json",
+            "kind": "route",
+            "sha256": "7be54ab0f908fc3f0c146a32192854156d8480906bedc5b7862019edbd86a933"
+        },
+        {
+            "path": "tests/Fixtures/Schema/logical-ownership.json",
+            "kind": "snapshot",
+            "sha256": "1b8a1442d304acd7eb341581eb47ec21eec1eda44392454c97ef31de08ecbf34"
+        }
+    ],
+    "boundary_callsites": {
+        "viewable_channel_ids": [
+            {
+                "file": "packages/core/src/Http/Concerns/ResolvesChatomHttp.php",
+                "line": 147,
+                "symbol": "viewableChannelIds",
+                "note": "definition: the unbounded PHP fallback of the channel listing"
+            },
+            {
+                "file": "packages/core/src/Channels/Internal/Http/Controllers/ChannelController.php",
+                "line": 75,
+                "symbol": "viewableChannelIds",
+                "note": "core channel index"
+            },
+            {
+                "file": "packages/core/src/Mentions/Internal/Http/Controllers/MentionController.php",
+                "line": 40,
+                "symbol": "viewableChannelIds",
+                "note": "core mention lookup"
+            },
+            {
+                "file": "packages/forum/src/Topics/Internal/Http/Controllers/ForumTopicController.php",
+                "line": 95,
+                "symbol": "viewableChannelIds",
+                "note": "forum topic feed"
+            },
+            {
+                "file": "packages/forum/src/Search/Internal/Http/Controllers/ForumSearchController.php",
+                "line": 63,
+                "symbol": "viewableChannelIds",
+                "note": "forum search"
+            },
+            {
+                "file": "packages/forum/src/Subscriptions/Internal/Http/Controllers/ForumSubscriptionController.php",
+                "line": 85,
+                "symbol": "viewableChannelIds",
+                "note": "forum subscriptions"
+            }
+        ],
+        "forum_core_reads": {
+            "note": "Seed evidence of the forum feature reading core visibility and tables at the starting head; occurrences, not a callsite count. Normalised into the executable read inventory by the read-boundary gate.",
+            "references": [
+                {
+                    "file": "packages/forum/src/Search/Internal/Persistence/ForumSearchReadRepository.php",
+                    "line": 13,
+                    "kind": "import",
+                    "replacement_domain": "message-predicate"
+                },
+                {
+                    "file": "packages/forum/src/Search/Internal/Persistence/ForumSearchReadRepository.php",
+                    "line": 262,
+                    "kind": "core-table-read",
+                    "replacement_domain": "message-predicate"
+                },
+                {
+                    "file": "packages/forum/src/Search/Internal/Persistence/ForumSearchReadRepository.php",
+                    "line": 266,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "message-predicate"
+                },
+                {
+                    "file": "packages/forum/src/Search/Internal/Persistence/ForumSearchReadRepository.php",
+                    "line": 292,
+                    "kind": "documentation-reference",
+                    "replacement_domain": "message-predicate"
+                },
+                {
+                    "file": "packages/forum/src/Search/Internal/Persistence/ForumSearchReadRepository.php",
+                    "line": 297,
+                    "kind": "documentation-reference",
+                    "replacement_domain": "message-predicate"
+                },
+                {
+                    "file": "packages/forum/src/Search/Internal/Persistence/ForumSearchReadRepository.php",
+                    "line": 299,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "message-predicate"
+                },
+                {
+                    "file": "packages/forum/src/Search/Internal/Persistence/ForumSearchReadRepository.php",
+                    "line": 302,
+                    "kind": "core-table-read",
+                    "replacement_domain": "message-predicate"
+                },
+                {
+                    "file": "packages/forum/src/Search/Internal/Persistence/ForumSearchReadRepository.php",
+                    "line": 317,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "message-predicate"
+                },
+                {
+                    "file": "packages/forum/src/Search/Internal/Persistence/ForumSearchReadRepository.php",
+                    "line": 324,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "message-predicate"
+                },
+                {
+                    "file": "packages/forum/src/Search/Internal/Persistence/ForumSearchReadRepository.php",
+                    "line": 327,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "message-predicate"
+                },
+                {
+                    "file": "packages/forum/src/Search/Internal/Data/ForumSearchQuery.php",
+                    "line": 10,
+                    "kind": "import",
+                    "replacement_domain": "message-predicate"
+                },
+                {
+                    "file": "packages/forum/src/Search/Internal/Data/ForumSearchQuery.php",
+                    "line": 33,
+                    "kind": "documentation-reference",
+                    "replacement_domain": "message-predicate"
+                },
+                {
+                    "file": "packages/forum/src/Search/Internal/Data/ForumSearchQuery.php",
+                    "line": 34,
+                    "kind": "documentation-reference",
+                    "replacement_domain": "message-predicate"
+                },
+                {
+                    "file": "packages/forum/src/Search/Internal/Data/ForumSearchQuery.php",
+                    "line": 45,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "message-predicate"
+                },
+                {
+                    "file": "packages/forum/src/Search/Internal/Http/Controllers/ForumSearchController.php",
+                    "line": 21,
+                    "kind": "import",
+                    "replacement_domain": "message-predicate"
+                },
+                {
+                    "file": "packages/forum/src/Search/Internal/Http/Controllers/ForumSearchController.php",
+                    "line": 57,
+                    "kind": "documentation-reference",
+                    "replacement_domain": "message-predicate"
+                },
+                {
+                    "file": "packages/forum/src/Search/Internal/Http/Controllers/ForumSearchController.php",
+                    "line": 72,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "message-predicate"
+                },
+                {
+                    "file": "packages/forum/src/Search/Internal/Http/Controllers/ForumSearchController.php",
+                    "line": 87,
+                    "kind": "documentation-reference",
+                    "replacement_domain": "message-predicate"
+                },
+                {
+                    "file": "packages/forum/src/Search/Internal/Http/Controllers/ForumSearchController.php",
+                    "line": 91,
+                    "kind": "documentation-reference",
+                    "replacement_domain": "message-predicate"
+                },
+                {
+                    "file": "packages/forum/src/Search/Internal/Http/Controllers/ForumSearchController.php",
+                    "line": 103,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "message-predicate"
+                },
+                {
+                    "file": "packages/forum/src/ReadState/Internal/Persistence/ForumReadStateReadRepository.php",
+                    "line": 15,
+                    "kind": "import",
+                    "replacement_domain": "read-state-aggregates"
+                },
+                {
+                    "file": "packages/forum/src/ReadState/Internal/Persistence/ForumReadStateReadRepository.php",
+                    "line": 56,
+                    "kind": "core-table-read",
+                    "replacement_domain": "read-state-aggregates"
+                },
+                {
+                    "file": "packages/forum/src/ReadState/Internal/Persistence/ForumReadStateReadRepository.php",
+                    "line": 89,
+                    "kind": "core-table-read",
+                    "replacement_domain": "read-state-aggregates"
+                },
+                {
+                    "file": "packages/forum/src/ReadState/Internal/Persistence/ForumReadStateReadRepository.php",
+                    "line": 110,
+                    "kind": "core-table-read",
+                    "replacement_domain": "read-state-aggregates"
+                },
+                {
+                    "file": "packages/forum/src/ReadState/Internal/Persistence/ForumReadStateReadRepository.php",
+                    "line": 194,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "read-state-aggregates"
+                },
+                {
+                    "file": "packages/forum/src/Topics/Internal/Pipeline/PersistAcceptAnswer.php",
+                    "line": 19,
+                    "kind": "import",
+                    "replacement_domain": "history-projection-access"
+                },
+                {
+                    "file": "packages/forum/src/Topics/Internal/Pipeline/PersistAcceptAnswer.php",
+                    "line": 101,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "history-projection-access"
+                },
+                {
+                    "file": "packages/forum/src/Topics/Internal/Services/ForumTopicWithheldPointers.php",
+                    "line": 12,
+                    "kind": "import",
+                    "replacement_domain": "history-projection-access"
+                },
+                {
+                    "file": "packages/forum/src/Topics/Internal/Services/ForumTopicWithheldPointers.php",
+                    "line": 19,
+                    "kind": "documentation-reference",
+                    "replacement_domain": "history-projection-access"
+                },
+                {
+                    "file": "packages/forum/src/Topics/Internal/Services/ForumTopicWithheldPointers.php",
+                    "line": 69,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "history-projection-access"
+                },
+                {
+                    "file": "packages/forum/src/Topics/Internal/Http/Controllers/ForumTopicController.php",
+                    "line": 40,
+                    "kind": "import",
+                    "replacement_domain": "history-projection-access"
+                },
+                {
+                    "file": "packages/forum/src/Topics/Internal/Http/Controllers/ForumTopicController.php",
+                    "line": 206,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "history-projection-access"
+                },
+                {
+                    "file": "packages/forum/src/Topics/Internal/Http/Controllers/ForumTopicController.php",
+                    "line": 329,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "history-projection-access"
+                },
+                {
+                    "file": "packages/forum/src/Votes/Internal/Pipeline/PersistCastVote.php",
+                    "line": 19,
+                    "kind": "import",
+                    "replacement_domain": "history-projection-access"
+                },
+                {
+                    "file": "packages/forum/src/Votes/Internal/Pipeline/PersistCastVote.php",
+                    "line": 61,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "history-projection-access"
+                },
+                {
+                    "file": "packages/forum/src/Internal/Services/ForumActorGuard.php",
+                    "line": 20,
+                    "kind": "import",
+                    "replacement_domain": "history-projection-access"
+                },
+                {
+                    "file": "packages/forum/src/Internal/Services/ForumActorGuard.php",
+                    "line": 123,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "history-projection-access"
+                },
+                {
+                    "file": "packages/forum/src/Internal/Services/ForumActorGuard.php",
+                    "line": 127,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "history-projection-access"
+                },
+                {
+                    "file": "packages/forum/src/Moderation/Internal/Pipeline/PersistResolveFlag.php",
+                    "line": 15,
+                    "kind": "import",
+                    "replacement_domain": "history-projection-access"
+                },
+                {
+                    "file": "packages/forum/src/Moderation/Internal/Pipeline/PersistResolveFlag.php",
+                    "line": 45,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "history-projection-access"
+                },
+                {
+                    "file": "packages/forum/src/Moderation/Internal/Pipeline/PersistFlagPost.php",
+                    "line": 15,
+                    "kind": "import",
+                    "replacement_domain": "history-projection-access"
+                },
+                {
+                    "file": "packages/forum/src/Moderation/Internal/Pipeline/PersistFlagPost.php",
+                    "line": 41,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "history-projection-access"
+                },
+                {
+                    "file": "packages/forum/src/Moderation/Internal/Persistence/ForumPostReadRepository.php",
+                    "line": 8,
+                    "kind": "import",
+                    "replacement_domain": "history-projection-access"
+                },
+                {
+                    "file": "packages/forum/src/Moderation/Internal/Persistence/ForumPostReadRepository.php",
+                    "line": 17,
+                    "kind": "documentation-reference",
+                    "replacement_domain": "history-projection-access"
+                },
+                {
+                    "file": "packages/forum/src/Moderation/Internal/Persistence/ForumPostReadRepository.php",
+                    "line": 40,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "history-projection-access"
+                },
+                {
+                    "file": "packages/forum/src/Moderation/Internal/Persistence/ForumPostReadRepository.php",
+                    "line": 47,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "history-projection-access"
+                },
+                {
+                    "file": "packages/forum/src/Moderation/Internal/Persistence/ForumPostReadRepository.php",
+                    "line": 79,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "history-projection-access"
+                },
+                {
+                    "file": "packages/forum/src/Moderation/Internal/Persistence/ForumFlagReadRepository.php",
+                    "line": 10,
+                    "kind": "import",
+                    "replacement_domain": "history-projection-access"
+                },
+                {
+                    "file": "packages/forum/src/Moderation/Internal/Persistence/ForumFlagReadRepository.php",
+                    "line": 60,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "history-projection-access"
+                },
+                {
+                    "file": "packages/forum/src/Moderation/Internal/Persistence/ForumFlagReadRepository.php",
+                    "line": 81,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "history-projection-access"
+                },
+                {
+                    "file": "packages/forum/src/Moderation/Internal/Http/Controllers/ForumModerationController.php",
+                    "line": 37,
+                    "kind": "import",
+                    "replacement_domain": "history-projection-access"
+                },
+                {
+                    "file": "packages/forum/src/Moderation/Internal/Http/Controllers/ForumModerationController.php",
+                    "line": 163,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "history-projection-access"
+                },
+                {
+                    "file": "packages/forum/src/Moderation/Internal/Http/Controllers/ForumModerationController.php",
+                    "line": 187,
+                    "kind": "documentation-reference",
+                    "replacement_domain": "history-projection-access"
+                },
+                {
+                    "file": "packages/forum/src/Moderation/Internal/Http/Controllers/ForumModerationController.php",
+                    "line": 188,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "history-projection-access"
+                },
+                {
+                    "file": "packages/forum/src/Ranking/Internal/Persistence/ForumRankingReadRepository.php",
+                    "line": 13,
+                    "kind": "import",
+                    "replacement_domain": "ranking-aggregates"
+                },
+                {
+                    "file": "packages/forum/src/Ranking/Internal/Persistence/ForumRankingReadRepository.php",
+                    "line": 54,
+                    "kind": "core-table-read",
+                    "replacement_domain": "ranking-aggregates"
+                },
+                {
+                    "file": "packages/forum/src/Ranking/Internal/Persistence/ForumRankingReadRepository.php",
+                    "line": 134,
+                    "kind": "core-table-read",
+                    "replacement_domain": "ranking-aggregates"
+                },
+                {
+                    "file": "packages/forum/src/Ranking/Internal/Persistence/ForumRankingReadRepository.php",
+                    "line": 135,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "ranking-aggregates"
+                },
+                {
+                    "file": "packages/forum/src/Ranking/Internal/Persistence/ForumRankingReadRepository.php",
+                    "line": 157,
+                    "kind": "core-table-read",
+                    "replacement_domain": "ranking-aggregates"
+                },
+                {
+                    "file": "packages/forum/src/Ranking/Internal/Persistence/ForumRankingReadRepository.php",
+                    "line": 163,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "ranking-aggregates"
+                },
+                {
+                    "file": "packages/forum/src/Ranking/Internal/Persistence/ForumRankingReadRepository.php",
+                    "line": 189,
+                    "kind": "core-table-read",
+                    "replacement_domain": "ranking-aggregates"
+                },
+                {
+                    "file": "packages/forum/src/Ranking/Internal/Persistence/ForumRankingReadRepository.php",
+                    "line": 190,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "ranking-aggregates"
+                },
+                {
+                    "file": "packages/forum/src/Ranking/Internal/Persistence/ForumRankingReadRepository.php",
+                    "line": 211,
+                    "kind": "core-table-read",
+                    "replacement_domain": "ranking-aggregates"
+                },
+                {
+                    "file": "packages/forum/src/Ranking/Internal/Persistence/ForumRankingReadRepository.php",
+                    "line": 217,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "ranking-aggregates"
+                },
+                {
+                    "file": "packages/forum/src/Ranking/Internal/Persistence/ForumRankingReadRepository.php",
+                    "line": 244,
+                    "kind": "core-table-read",
+                    "replacement_domain": "ranking-aggregates"
+                },
+                {
+                    "file": "packages/forum/src/Ranking/Internal/Persistence/ForumRankingReadRepository.php",
+                    "line": 245,
+                    "kind": "visibility-reference",
+                    "replacement_domain": "ranking-aggregates"
+                }
+            ]
+        },
+        "write_inventory": "tests/Fixtures/Ownership/write-seams.json"
+    },
+    "host_only_deprecated": [
+        {
+            "name": "Chatom\\Messages\\Pipeline\\SentMessage",
+            "path": "packages/core/src/Messages/Pipeline/SentMessage.php",
+            "kind": "model-bearing operation fact",
+            "status": "to_be_deprecated",
+            "reason": "Carries a core Message into transaction stages; first-party stages move to immutable facts and owner operations.",
+            "removal": "not before the next major and one minor (docs/reference/semver-policy.md)"
+        },
+        {
+            "name": "Chatom\\Operations\\Data\\MessageTransition",
+            "path": "packages/core/src/Operations/Data/MessageTransition.php",
+            "kind": "model-bearing operation fact",
+            "status": "to_be_deprecated",
+            "reason": "Same as SentMessage.",
+            "removal": "not before the next major and one minor"
+        },
+        {
+            "name": "Chatom\\Messages\\Pipeline\\MessageMutation",
+            "path": "packages/core/src/Messages/Pipeline/MessageMutation.php",
+            "kind": "model-bearing operation fact",
+            "status": "to_be_deprecated",
+            "reason": "Same as SentMessage.",
+            "removal": "not before the next major and one minor"
+        },
+        {
+            "name": "ResolvesChatomHttp::viewableChannelIds",
+            "path": "packages/core/src/Http/Concerns/ResolvesChatomHttp.php",
+            "kind": "unbounded PHP visibility fallback",
+            "status": "to_be_deprecated",
+            "reason": "Replaced by bounded owner listing; arbitrary host view policies need a listing adapter.",
+            "removal": "not before the next major and one minor"
+        },
+        {
+            "name": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter",
+            "path": null,
+            "kind": "guarded external-host node state adapter",
+            "status": "planned",
+            "reason": "Permanent host compatibility for old external-host stateModel descriptors, kept apart from first-party migration debt.",
+            "removal": "host-only; removal follows the semver policy"
+        }
+    ],
+    "new_spi": [
+        {
+            "name": "ChannelListingPolicy",
+            "status": "planned",
+            "purpose": "host adapter that bounds a channel listing for a custom view policy"
+        },
+        {
+            "name": "MessageListingPolicy",
+            "status": "planned",
+            "purpose": "host adapter that bounds a message listing for a custom visibility policy"
+        },
+        {
+            "name": "ChannelListingScope",
+            "status": "planned",
+            "purpose": "owner-issued value-only predicate over a caller-owned query builder"
+        },
+        {
+            "name": "MessageListingScope",
+            "status": "planned",
+            "purpose": "owner-issued value-only predicate over a caller-owned query builder"
+        },
+        {
+            "name": "MessageStreamAggregates",
+            "status": "planned",
+            "purpose": "strictly bounded aggregate projection"
+        },
+        {
+            "name": "SearchProjectionDefinition / SearchProjectionSink",
+            "status": "planned",
+            "purpose": "optional external search indexing, separate from the read-only SearchDriver"
+        },
+        {
+            "name": "owner-state-store",
+            "status": "planned",
+            "purpose": "owner state ports replacing foreign Model, Builder and DML use"
+        },
+        {
+            "name": "typed route group contribution",
+            "status": "planned",
+            "purpose": "owner, stable group ID, file, prefix/name, chatom.api middleware; core_enabled and disabled_groups switches"
+        }
+    ],
+    "intentional_tightening": [
+        {
+            "code": "CHANNEL_LISTING_POLICY_REQUIRED",
+            "status": "planned",
+            "change": "A host whose view policy overrides ChannelPolicy::view() must install a ChannelListingPolicy; until then listings fail closed instead of the unbounded PHP fallback.",
+            "endpoints": [
+                "core ChannelController index",
+                "core MentionController lookup",
+                "forum topic feed, forum search and forum subscriptions"
+            ],
+            "unchanged": "Detail routes keep the policy semantics.",
+            "upgrade_guide": "docs/upgrade.md must name the existing core endpoints, not only the Forum API."
+        }
+    ]
+}

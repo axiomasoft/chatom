@@ -1,0 +1,3298 @@
+{
+    "schema": "chatom-invariants/v1",
+    "baseline_head": "17168c71241ac8c9724748117a4cb78b5f6cd15b",
+    "audit": "audits/2026-10-19-perplexity-primary.md",
+    "adr": "docs/architecture/adr/0011-core-conformance-contract.md",
+    "owners": {
+        "governance": {
+            "description": "The conformance registry, its tool and the ADR that records the contract.",
+            "source": "scripts/architecture-conformance.php"
+        },
+        "decision-records": {
+            "description": "Architecture decision records: identity, boundary criterion, classification, non-goals.",
+            "source": "docs/architecture/adr"
+        },
+        "package-boundaries": {
+            "description": "Which features are separate Composer packages and what each declares.",
+            "source": "tests/Arch/PackageBoundaryTest.php"
+        },
+        "package-graph": {
+            "description": "Dependency direction between core, features and the testkit.",
+            "source": "tests/Arch/PackageGraphTest.php"
+        },
+        "operation-pipeline": {
+            "description": "Operation owner, phases, the sole Persist and per-phase effect policy.",
+            "source": "packages/core/src/Operations"
+        },
+        "event-contracts": {
+            "description": "Domain, integration and delivery event contracts, envelope and wire versioning.",
+            "source": "packages/core/src/Events"
+        },
+        "outbox-delivery": {
+            "description": "Durable required effects: outbox, per-destination delivery state, retry, redrive.",
+            "source": "packages/core/src/Outbox"
+        },
+        "plugin-contributions": {
+            "description": "Typed contributions, capabilities and deterministic cache-safe registration.",
+            "source": "packages/core/src/Plugins"
+        },
+        "schema-lifecycle": {
+            "description": "Space schema, stored identities, own-table writes, disable/remove/reinstall.",
+            "source": "packages/core/src/Schema"
+        },
+        "read-boundary": {
+            "description": "Cross-package reads: bounded view ports, listing policies, no foreign ORM.",
+            "source": "packages/core/src/Http/Concerns/ResolvesChatomHttp.php"
+        },
+        "write-boundary": {
+            "description": "Cross-package writes: owner operations only, foreign DML refused.",
+            "source": "packages/core/src/Documents/Internal/Services/ExtensionChildWriter.php"
+        },
+        "http-routes": {
+            "description": "Typed route groups, middleware policy and the global and per-group switches.",
+            "source": "packages/core/routes"
+        },
+        "forum-package": {
+            "description": "The forum bounded context: read ports, contributions, attachments, search.",
+            "source": "packages/forum/src"
+        },
+        "internal-structure": {
+            "description": "Provider and plugin assembly helpers; internal responsibility split.",
+            "source": "packages/core/src/ChatomServiceProvider.php"
+        },
+        "release-compat": {
+            "description": "Independent versions, tags, changelogs, compatibility surfaces and archives.",
+            "source": "scripts/bc-check.php"
+        },
+        "public-surface": {
+            "description": "API/SPI classification, manifests and the public-symbol budget.",
+            "source": "tests/Arch/ApiManifestTest.php"
+        },
+        "observability": {
+            "description": "Operation and delivery telemetry, diagnostics and operational commands.",
+            "source": "packages/core/src/Telemetry"
+        },
+        "security-evidence": {
+            "description": "Reauthorization and the threat-to-test security matrix.",
+            "source": "packages/core/src/Authorization"
+        },
+        "frontend-packages": {
+            "description": "Independent npm packages and their packed consumers.",
+            "source": "packages/core/js"
+        },
+        "consumer-artifacts": {
+            "description": "Packed-archive consumers: install, discovery, caches, schema, uninstall.",
+            "source": "scripts/consumer-archive.sh"
+        },
+        "database-matrix": {
+            "description": "SQLite, PostgreSQL and MySQL scenarios and skipped-test accounting.",
+            "source": "scripts/test-db.sh"
+        },
+        "performance-budgets": {
+            "description": "Installation and runtime budgets of core and the forum.",
+            "source": "tests/Arch/CoreBudgetTest.php"
+        },
+        "test-organisation": {
+            "description": "Package-local tests versus composition-root tests.",
+            "source": "tests/Arch/ZonesMapTest.php"
+        }
+    },
+    "migration_contracts": [
+        {
+            "id": "owner-state-store",
+            "description": "The repository migration contract for first-party foreign reads and writes: owner stores replace foreign Model, Builder and DML use. Rows A4 and A23 stay planned while either inventory lists an entry; qualification and closure refuse a nonempty inventory regardless of digest validity.",
+            "inventories": [
+                {
+                    "path": "tests/Fixtures/Ownership/write-seams.json",
+                    "required": true
+                },
+                {
+                    "path": "tests/Fixtures/Ownership/read-seams.json",
+                    "required": false
+                }
+            ]
+        }
+    ],
+    "final_review": {
+        "state": "pending",
+        "envelope": "artifacts/architecture/final-review.json"
+    },
+    "digest": "802e384381b3d49339c25e301345a669074fa10e73ab1e89fbc2ba0c5ca4e2a8",
+    "invariants": [
+        {
+            "id": "T01",
+            "kind": "T",
+            "title": "Brand, vendor, npm, GitHub, PHP namespace and table identity",
+            "audit_lines": "9-68",
+            "contract": "Vendor axiomasoft, GitHub axiomasoft, PHP namespace Chatom stay; no rename or replace package.",
+            "owner": "decision-records",
+            "disposition": "preserve_adapted",
+            "status": "verified",
+            "security": false,
+            "sources": [
+                "packages/core/composer.json"
+            ],
+            "proof": {
+                "positive": [
+                    "docs/architecture/adr/0011-core-conformance-contract.md::### Identity",
+                    "packages/core/composer.json"
+                ],
+                "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a removed invariant row"
+                ]
+            }
+        },
+        {
+            "id": "T02",
+            "kind": "T",
+            "title": "Small core with independent feature artifacts",
+            "audit_lines": "72-163",
+            "contract": "Feature packages are real Composer artifacts over public API/SPI; a packed install is proven separately.",
+            "owner": "package-boundaries",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "split.json",
+                "packages/forum/composer.json"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/PackageBoundaryTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T03",
+            "kind": "T",
+            "title": "Stable dependencies: leaf contracts, no foreign internals",
+            "audit_lines": "165-203",
+            "contract": "Feature packages depend on classified API/SPI only; immutable data crosses packages, never ORM.",
+            "owner": "package-graph",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/PackageBoundaryTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/PackageGraphTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T04",
+            "kind": "T",
+            "title": "Forum is a bounded context",
+            "audit_lines": "205-275",
+            "contract": "Boundary criterion A and one of B1-B3 (ADR-0006) decides package placement.",
+            "owner": "decision-records",
+            "disposition": "preserve_adapted",
+            "status": "verified",
+            "security": false,
+            "sources": [
+                "docs/architecture/adr/0006-package-boundary-1-0.md"
+            ],
+            "proof": {
+                "positive": [
+                    "docs/architecture/adr/0011-core-conformance-contract.md::### Boundary criterion",
+                    "docs/architecture/adr/0006-package-boundary-1-0.md"
+                ],
+                "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a removed invariant row"
+                ]
+            }
+        },
+        {
+            "id": "T05",
+            "kind": "T",
+            "title": "Core module, distribution module, Composer package levels",
+            "audit_lines": "277-351",
+            "contract": "Optional features are packages; distribution-module machinery is gone; the chat domain stays in core.",
+            "owner": "decision-records",
+            "disposition": "preserve_adapted",
+            "status": "verified",
+            "security": false,
+            "sources": [
+                "docs/architecture/adr/0006-package-boundary-1-0.md"
+            ],
+            "proof": {
+                "positive": [
+                    "docs/architecture/adr/0011-core-conformance-contract.md::### Boundary criterion",
+                    "docs/architecture/adr/0006-package-boundary-1-0.md"
+                ],
+                "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a removed invariant row"
+                ]
+            }
+        },
+        {
+            "id": "T06",
+            "kind": "T",
+            "title": "Classification of Reactions, Pins and Mentions",
+            "audit_lines": "353-383",
+            "contract": "Each stays in core as an explicit chat-domain module with a recorded reason and a measured budget.",
+            "owner": "decision-records",
+            "disposition": "complete_and_prove",
+            "status": "verified",
+            "security": false,
+            "sources": [
+                "tests/Arch/CoreBudgetTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "docs/architecture/adr/0011-core-conformance-contract.md::### Core chat domain",
+                    "tests/Arch/CoreBudgetTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a removed invariant row"
+                ]
+            }
+        },
+        {
+            "id": "T07",
+            "kind": "T",
+            "title": "Concrete search, broadcast, push and presence drivers",
+            "audit_lines": "156-159, 379-382",
+            "contract": "Dependency-free drivers stay in core; a driver with a dependency, artifact or security surface becomes a package.",
+            "owner": "decision-records",
+            "disposition": "preserve_adapted",
+            "status": "verified",
+            "security": false,
+            "sources": [
+                "docs/architecture/adr/0006-package-boundary-1-0.md"
+            ],
+            "proof": {
+                "positive": [
+                    "docs/architecture/adr/0011-core-conformance-contract.md::### Drivers",
+                    "docs/architecture/adr/0006-package-boundary-1-0.md"
+                ],
+                "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a removed invariant row"
+                ]
+            },
+            "non_goals": [
+                {
+                    "what": "Extract each tiny dependency-free driver into its own package",
+                    "rationale": "No additional lifecycle, dependency or security surface; extraction would add release cost without a boundary gain."
+                }
+            ]
+        },
+        {
+            "id": "T08",
+            "kind": "T",
+            "title": "Declarative cache-safe plugin registration",
+            "audit_lines": "388-400",
+            "contract": "Registration is declarative and serializable; no runtime handler is built to learn a key.",
+            "owner": "plugin-contributions",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/PluginRegistrationTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Unit/Plugins/ContributionContractTest.php"
+                ],
+                "negative": [
+                    "tests/Unit/Plugins/ContributionConflictTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T09",
+            "kind": "T",
+            "title": "Compiler split and typed catalogs behind the registrar",
+            "audit_lines": "402-432",
+            "contract": "Typed registrar kept; internal compilers per family; a bad anchor or cycle is a compile failure.",
+            "owner": "plugin-contributions",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Plugins/Internal/PluginGraphCompiler.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Unit/Plugins/ContributionContractTest.php"
+                ],
+                "negative": [
+                    "tests/Unit/Plugins/ContributionConflictTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T10",
+            "kind": "T",
+            "title": "Capabilities are availability, contributions are implementation",
+            "audit_lines": "436-534",
+            "contract": "Every slot has owner/key/type/cardinality/order/cache/required-availability; no generic ContributionResolver.",
+            "owner": "plugin-contributions",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/PluginRegistrarTypesTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Unit/Plugins/ContributionContractTest.php"
+                ],
+                "negative": [
+                    "tests/Unit/Plugins/ContributionConflictTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T11",
+            "kind": "T",
+            "title": "No events as RPC; mechanism matrix",
+            "audit_lines": "536-593",
+            "contract": "Command is an operation, read a bounded port, in-transaction extension an immutable fact; events replace neither query nor authorization.",
+            "owner": "plugin-contributions",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "docs/architecture/adr/0005-operation-facts-at-package-seams.md"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Unit/Plugins/ContributionContractTest.php"
+                ],
+                "negative": [
+                    "tests/Unit/Plugins/ContributionConflictTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T12",
+            "kind": "T",
+            "title": "All writes through the operation envelope and phases",
+            "audit_lines": "597-635",
+            "contract": "Each write path is inventoried; per-phase effect restrictions are enforced and tested.",
+            "owner": "operation-pipeline",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Operations/Internal/Pipeline/PipelineCompiler.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Unit/Operations/UnconditionalPersistTest.php"
+                ],
+                "negative": [
+                    "tests/Unit/Operations/EffectPolicyTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T13",
+            "kind": "T",
+            "title": "Exactly one owner and one unconditional Persist",
+            "audit_lines": "637-661",
+            "contract": "One owner, one unconditional Persist, owner Authorize/Reauthorize; a filtered, zero, two or foreign Persist is refused.",
+            "owner": "operation-pipeline",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Operations/Internal/Pipeline/PipelineCompiler.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Unit/Operations/UnconditionalPersistTest.php"
+                ],
+                "negative": [
+                    "tests/Unit/Operations/EffectPolicyTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T14",
+            "kind": "T",
+            "title": "Query ports return immutable DTOs, no ORM across packages",
+            "audit_lines": "665-710",
+            "contract": "No first-party feature path uses a foreign Model, Eloquent Builder or Relation; legacy ports are host-only deprecated.",
+            "owner": "read-boundary",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/MessageVisibilityTest.php",
+                "packages/core/src/Messages/Pipeline/SentMessage.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/ReadBoundaryTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/ReadBoundaryNegativeTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T15",
+            "kind": "T",
+            "title": "Forum topic, feed and search read ports",
+            "audit_lines": "712-747",
+            "contract": "Concrete HTTP-independent Forum read ports by use case; immutable cross-package seams.",
+            "owner": "forum-package",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/forum/src/Topics"
+            ],
+            "proof": {
+                "positive": [
+                    "packages/forum/tests/Feature/ForumReadPortsTest.php"
+                ],
+                "negative": [
+                    "packages/forum/tests/Feature/ForumReadPortsBoundaryTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T16",
+            "kind": "T",
+            "title": "Distinct domain, integration and delivery events",
+            "audit_lines": "751-792",
+            "contract": "No class serves all three responsibilities; the Forum catalogue lists each family and consumer.",
+            "owner": "event-contracts",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Events/EventFamilyRegistry.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Contracts/EventTaxonomyTest.php"
+                ],
+                "negative": [
+                    "tests/Integration/Contracts/EventTaxonomyRejectionTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T17",
+            "kind": "T",
+            "title": "Container-free EventEnvelope and factory",
+            "audit_lines": "794-858",
+            "contract": "Final readonly envelope; wrap goes through a factory keeping the exact wire shape.",
+            "owner": "event-contracts",
+            "disposition": "preserve_adapted",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Events/EventEnvelope.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Contracts/EventTaxonomyTest.php"
+                ],
+                "negative": [
+                    "tests/Integration/Contracts/EventTaxonomyRejectionTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T18",
+            "kind": "T",
+            "title": "Event schema, version, privacy, time and identifier rules",
+            "audit_lines": "860-888",
+            "contract": "Type plus versioned dataschema; existing types live through 1.x; a breaking schema is a new type or version.",
+            "owner": "event-contracts",
+            "disposition": "preserve_adapted",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "docs/reference/wire-versioning.md"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Contracts/EventTaxonomyTest.php"
+                ],
+                "negative": [
+                    "tests/Integration/Contracts/EventTaxonomyRejectionTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T19",
+            "kind": "T",
+            "title": "Outbox consume semantics and failure handling",
+            "audit_lines": "892-957",
+            "contract": "consume is same-connection, durable-staging only, no network/queue/FS; true only after staging; partial fanout rolls back.",
+            "owner": "outbox-delivery",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Outbox/Contracts/OutboxConsumer.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                ],
+                "negative": [
+                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T20",
+            "kind": "T",
+            "title": "Per-destination delivery state, retry, dead letter, redrive",
+            "audit_lines": "959-1004",
+            "contract": "Generic required handlers get a per-destination ledger with lease/retry/dead/redrive; Webhooks keep their own ledger.",
+            "owner": "outbox-delivery",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/webhooks/src"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                ],
+                "negative": [
+                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                ]
+            },
+            "non_goals": [
+                {
+                    "what": "A generic ledger duplicating Webhook deliveries",
+                    "rationale": "Webhooks own a delivery ledger already; the generic ledger serves only handlers without one."
+                }
+            ]
+        },
+        {
+            "id": "T21",
+            "kind": "T",
+            "title": "Durable Forum rerank mark before commit",
+            "audit_lines": "1008-1054",
+            "contract": "The dirty mark is written synchronously in Project/Record; the expensive rerank is recoverably asynchronous.",
+            "owner": "outbox-delivery",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/forum/src/Ranking"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                ],
+                "negative": [
+                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T22",
+            "kind": "T",
+            "title": "Configured side effects through durable intent",
+            "audit_lines": "1044-1054",
+            "contract": "Configured broadcasts, new-message push, agents, external search updates and enabled audit have durable intent before commit; typing and presence stay best effort.",
+            "owner": "outbox-delivery",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/after-commit-allowlist.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                ],
+                "negative": [
+                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T23",
+            "kind": "T",
+            "title": "Forum extraction moves tests and tooling ownership",
+            "audit_lines": "1058-1103",
+            "contract": "Forum tests and tooling live with the package; root composition exceptions have reasons.",
+            "owner": "forum-package",
+            "disposition": "preserve_adapted",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/forum/composer.json"
+            ],
+            "proof": {
+                "positive": [
+                    "packages/forum/tests/Feature/ForumReadPortsTest.php"
+                ],
+                "negative": [
+                    "packages/forum/tests/Feature/ForumReadPortsBoundaryTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T24",
+            "kind": "T",
+            "title": "Monorepo layout and test organisation",
+            "audit_lines": "1107-1171",
+            "contract": "The existing monorepo tree with a root coordinator is the layout; folder names in the audit are examples.",
+            "owner": "governance",
+            "disposition": "preserve_adapted",
+            "status": "verified",
+            "security": false,
+            "sources": [
+                "split.json",
+                "pnpm-workspace.yaml"
+            ],
+            "proof": {
+                "positive": [
+                    "docs/architecture/adr/0011-core-conformance-contract.md::### Repository layout",
+                    "split.json"
+                ],
+                "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a removed invariant row"
+                ]
+            }
+        },
+        {
+            "id": "T25",
+            "kind": "T",
+            "title": "Internal core structure",
+            "audit_lines": "1175-1338",
+            "contract": "Internal assembly helpers redistribute existing responsibilities; the old graph is compared with the new one.",
+            "owner": "internal-structure",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/ChatomServiceProvider.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/AssemblyParityTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/AssemblyParityNegativeTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T26",
+            "kind": "T",
+            "title": "Internal Forum layering",
+            "audit_lines": "1342-1471",
+            "contract": "Ownership and layering are enforced by gates, not by copying the audit directory names.",
+            "owner": "internal-structure",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/forum/src/ForumPlugin.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/AssemblyParityTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/AssemblyParityNegativeTest.php"
+                ]
+            },
+            "non_goals": [
+                {
+                    "what": "Rename Forum directories to the audit layout",
+                    "rationale": "Layering and ownership are enforced by gates; renaming for its own sake adds churn and no guarantee."
+                }
+            ]
+        },
+        {
+            "id": "T27",
+            "kind": "T",
+            "title": "ForumPlugin split into contribution classes",
+            "audit_lines": "1475-1522",
+            "contract": "ForumPlugin::register is split into internal contribution classes; facade and IDs unchanged.",
+            "owner": "internal-structure",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/forum/src/ForumPlugin.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/AssemblyParityTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/AssemblyParityNegativeTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T28",
+            "kind": "T",
+            "title": "Package manifests and minimal dependencies",
+            "audit_lines": "1526-1579",
+            "contract": "Each manifest requires only its real dependencies; optional ones live in the package that needs them.",
+            "owner": "package-boundaries",
+            "disposition": "preserve_adapted",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/composer.json"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/PackageBoundaryTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T29",
+            "kind": "T",
+            "title": "Forum attachments are optional",
+            "audit_lines": "1583-1638",
+            "contract": "Attachments through MessageFileSource; no sibling model, config or plugin-ID knowledge; the host binds the space model.",
+            "owner": "forum-package",
+            "disposition": "preserve_adapted",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Storage/Contracts/MessageFileSource.php"
+            ],
+            "proof": {
+                "positive": [
+                    "packages/forum/tests/Feature/ForumReadPortsTest.php"
+                ],
+                "negative": [
+                    "packages/forum/tests/Feature/ForumReadPortsBoundaryTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T30",
+            "kind": "T",
+            "title": "Ports for optional integration, bridges only when bilateral",
+            "audit_lines": "1642-1686",
+            "contract": "Simple optional integration uses a port; no bridge package until a bilateral behaviour needs one.",
+            "owner": "plugin-contributions",
+            "disposition": "preserve_adapted",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "docs/architecture/adr/0006-package-boundary-1-0.md"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Unit/Plugins/ContributionContractTest.php"
+                ],
+                "negative": [
+                    "tests/Unit/Plugins/ContributionConflictTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T31",
+            "kind": "T",
+            "title": "Space independent of package, plugin and prefix",
+            "audit_lines": "1690-1731",
+            "contract": "One connection per space, no cross-space transaction or FK; model map and provider validated at compile.",
+            "owner": "schema-lifecycle",
+            "disposition": "preserve_adapted",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Spaces"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T32",
+            "kind": "T",
+            "title": "Own-table writes, one projection writer and rebuilder",
+            "audit_lines": "1735-1767",
+            "contract": "A package writes only its own tables; every projection has one writer and a rebuilder; uninstall is explicit.",
+            "owner": "schema-lifecycle",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Fixtures/Schema/logical-ownership.json"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T33",
+            "kind": "T",
+            "title": "Frozen schema identities and append-only evolution",
+            "audit_lines": "1771-1807",
+            "contract": "Schema IDs, logical tables, keys, FKs, JSON, indexes, models and uninstall stay frozen; steps are append-only.",
+            "owner": "schema-lifecycle",
+            "disposition": "preserve_adapted",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/FrozenIdentitiesTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T34",
+            "kind": "T",
+            "title": "Disable, code removal and drop data are separate",
+            "audit_lines": "1809-1825",
+            "contract": "Disable, remove code and drop data are different actions; reinstall uses the journal.",
+            "owner": "schema-lifecycle",
+            "disposition": "preserve_adapted",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Schema"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T35",
+            "kind": "T",
+            "title": "Cheap registration and boot wiring",
+            "audit_lines": "1829-1896",
+            "contract": "Registration builds no graph, touches no DB and no routes; boot wires; packages add through Plugins::add.",
+            "owner": "internal-structure",
+            "disposition": "preserve_adapted",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/ChatomServiceProvider.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/AssemblyParityTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/AssemblyParityNegativeTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T36",
+            "kind": "T",
+            "title": "API/SPI taxonomy and optional interfaces",
+            "audit_lines": "1900-1940",
+            "contract": "Call/Implement/Wire/Testing/Internal classification with per-package manifests; new SPI instead of changing Implement methods.",
+            "owner": "public-surface",
+            "disposition": "preserve_adapted",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/ApiClassificationTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/PublicBudgetTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/ApiClassificationTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T37",
+            "kind": "T",
+            "title": "Public-symbol budget",
+            "audit_lines": "1944-1953",
+            "contract": "A new public type states caller, owner, reason, compatibility and alternative; the budget is measured.",
+            "owner": "public-surface",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/ApiManifestTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/PublicBudgetTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/ApiClassificationTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T38",
+            "kind": "T",
+            "title": "Architecture gates with negative fixtures",
+            "audit_lines": "1957-1989",
+            "contract": "Every gate A1-A25 has a detector, a positive and a negative control, and an evidence owner in this registry.",
+            "owner": "governance",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/ArchitectureGatesTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/ArchitectureConformanceTest.php::positive"
+                ],
+                "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::negative"
+                ]
+            }
+        },
+        {
+            "id": "T39",
+            "kind": "T",
+            "title": "Typed route contributions",
+            "audit_lines": "1993-2035",
+            "contract": "Typed groups carry owner, stable ID, file, prefix/name and the chatom.api middleware; core_enabled and disabled_groups switch them; no unused webhook/admin/standalone scopes.",
+            "owner": "http-routes",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Plugins/PluginRegistrar.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Feature/Api/RouteGroupContractTest.php"
+                ],
+                "negative": [
+                    "tests/Feature/Api/RouteGroupRejectionTest.php"
+                ]
+            },
+            "non_goals": [
+                {
+                    "what": "Webhook, admin and standalone framework route scopes",
+                    "rationale": "No first-party caller exists and their security policy cannot be derived from the actor API policy; a scope is added with a real consumer."
+                }
+            ]
+        },
+        {
+            "id": "T40",
+            "kind": "T",
+            "title": "HTTP, OpenAPI, request/response, error and auth contracts",
+            "audit_lines": "2029-2035",
+            "contract": "Existing contracts are retained and every Chatom route is cache-safe, checked by a negative fixture.",
+            "owner": "http-routes",
+            "disposition": "preserve_adapted",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "docs/reference/rest-api.md"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Feature/Api/RouteGroupContractTest.php"
+                ],
+                "negative": [
+                    "tests/Feature/Api/RouteGroupRejectionTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T41",
+            "kind": "T",
+            "title": "Independent npm packages and peers",
+            "audit_lines": "2041-2070",
+            "contract": "Independent npm packages with a packed consumer; Forum is headless plus Vue, React is not in the product.",
+            "owner": "frontend-packages",
+            "disposition": "preserve_adapted",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/package.json"
+            ],
+            "proof": {
+                "positive": [
+                    "scripts/check-js-pack.mjs"
+                ],
+                "negative": [
+                    "scripts/js-ownership.mjs"
+                ]
+            },
+            "non_goals": [
+                {
+                    "what": "A Forum React adapter",
+                    "rationale": "Not part of the current product; no consumer; adding an adapter from an illustrative tree would be unowned scope."
+                }
+            ]
+        },
+        {
+            "id": "T42",
+            "kind": "T",
+            "title": "Package-local tests and composition-root tests",
+            "audit_lines": "2074-2125",
+            "contract": "A package tests its own behaviour; retained root tests state a composition reason.",
+            "owner": "test-organisation",
+            "disposition": "preserve_adapted",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/README.md"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/ZonesMapTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/SplitMapTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T43",
+            "kind": "T",
+            "title": "Real packed install, add package, caches, schema, uninstall",
+            "audit_lines": "2129-2160",
+            "contract": "Packed archives, not monorepo sources, are installed and exercised; preserved old receipts are history, not qualification.",
+            "owner": "consumer-artifacts",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "scripts/consumer-archive.sh"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Consumer/lifecycle.php"
+                ],
+                "negative": [
+                    "scripts/test-consumer-install.sh"
+                ]
+            }
+        },
+        {
+            "id": "T44",
+            "kind": "T",
+            "title": "Database matrix and skipped-test accounting",
+            "audit_lines": "2164-2186",
+            "contract": "Fresh/upgrade/uninstall/race/deadlock/outbox/rebuild scenarios on the supported engines; no required skip.",
+            "owner": "database-matrix",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "scripts/test-db.sh"
+            ],
+            "proof": {
+                "positive": [
+                    "scripts/test-db.sh"
+                ],
+                "negative": [
+                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T45",
+            "kind": "T",
+            "title": "Reauthorization under lock",
+            "audit_lines": "2190-2212",
+            "contract": "Reauthorize on mutable permission state in core and plugin paths, shown by a negative control.",
+            "owner": "security-evidence",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": true,
+            "sources": [
+                "packages/core/src/Authorization"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Feature/Security/SecurityMatrixTest.php"
+                ],
+                "negative": [
+                    "tests/Feature/Security/SecurityMatrixNegativeTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T46",
+            "kind": "T",
+            "title": "Specific security cases mapped to tests",
+            "audit_lines": "2216-2237",
+            "contract": "Each threat (IDOR, privacy, SSRF, injection, rate, cursor, revision, replay) maps to a current test.",
+            "owner": "security-evidence",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": true,
+            "sources": [
+                "packages/core/src/Authorization"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Feature/Security/SecurityMatrixTest.php"
+                ],
+                "negative": [
+                    "tests/Feature/Security/SecurityMatrixNegativeTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T47",
+            "kind": "T",
+            "title": "Core installation and runtime budgets",
+            "audit_lines": "2241-2261",
+            "contract": "Measured budgets beyond the five recorded axes: routes, archives, autoload, graph, boot, memory, send queries.",
+            "owner": "performance-budgets",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/CoreBudgetTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/CoreBudgetTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/PublicBudgetTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T48",
+            "kind": "T",
+            "title": "Forum budgets",
+            "audit_lines": "2263-2292",
+            "contract": "Forum boot, routes, graph, query, latency, lag, rerank and backlog budgets are recorded and checked.",
+            "owner": "performance-budgets",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "docs/reference/performance.md"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/CoreBudgetTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/PublicBudgetTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T49",
+            "kind": "T",
+            "title": "Operation and outbox observability",
+            "audit_lines": "2296-2339",
+            "contract": "Stable field sets and bounded metric labels per operation and per delivery consumer.",
+            "owner": "observability",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Telemetry"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Feature/Diagnostics/OperationTelemetryTest.php"
+                ],
+                "negative": [
+                    "tests/Feature/Diagnostics/TelemetryLabelBoundTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T50",
+            "kind": "T",
+            "title": "Diagnostic and operational commands",
+            "audit_lines": "2341-2349",
+            "contract": "Plugin inspect, outbox status/redrive, forum doctor and rebuild exist as generic or specific commands.",
+            "owner": "observability",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "docs/reference/artisan-commands.md"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Feature/Diagnostics/OperationTelemetryTest.php"
+                ],
+                "negative": [
+                    "tests/Feature/Diagnostics/TelemetryLabelBoundTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T51",
+            "kind": "T",
+            "title": "Independent SemVer, tags, splits and changelogs",
+            "audit_lines": "2353-2375",
+            "contract": "Independent versions, tags and changelogs; publication is a separate act.",
+            "owner": "release-compat",
+            "disposition": "preserve_adapted",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "split.json"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/ReleaseBaselineToolingTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/SupportMatrixTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T52",
+            "kind": "T",
+            "title": "Compatibility across the sixteen surfaces",
+            "audit_lines": "2379-2396",
+            "contract": "Every compatibility surface, including CSS and routes, has a baseline diff.",
+            "owner": "release-compat",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "scripts/bc-check.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/ReleaseBaselineToolingTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/SupportMatrixTest.php"
+                ]
+            }
+        },
+        {
+            "id": "T53",
+            "kind": "T",
+            "title": "Extraction phases and PR sequence",
+            "audit_lines": "2400-2624",
+            "contract": "The dependency-safe order of the plans is the sequence; the audit order is not a conformance defect.",
+            "owner": "governance",
+            "disposition": "preserve_adapted",
+            "status": "verified",
+            "security": false,
+            "sources": [
+                "docs/architecture/adr/0006-package-boundary-1-0.md"
+            ],
+            "proof": {
+                "positive": [
+                    "docs/architecture/adr/0011-core-conformance-contract.md::### Sequencing",
+                    "docs/architecture/adr/0006-package-boundary-1-0.md"
+                ],
+                "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a removed invariant row"
+                ]
+            }
+        },
+        {
+            "id": "T54",
+            "kind": "T",
+            "title": "Fifty-seven questions each end in ADR, test or accepted exception",
+            "audit_lines": "2628-2714",
+            "contract": "Q1-Q57 are answered in the ADR, and each answer is a registry row with its proof.",
+            "owner": "governance",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "docs/architecture/adr/0011-core-conformance-contract.md"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/ArchitectureConformanceTest.php::positive"
+                ],
+                "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::negative"
+                ]
+            }
+        },
+        {
+            "id": "T55",
+            "kind": "T",
+            "title": "Definition of Done 1.0",
+            "audit_lines": "2718-2764",
+            "contract": "The full audit DoD, including budgets, projection recovery and observability, is checked at qualification.",
+            "owner": "governance",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "audits/2026-10-19-perplexity-primary.md"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/ArchitectureConformanceTest.php::positive"
+                ],
+                "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::negative"
+                ]
+            }
+        },
+        {
+            "id": "T56",
+            "kind": "T",
+            "title": "The ten final architecture rules",
+            "audit_lines": "2767-2782",
+            "contract": "Objective boundary and guarantee gates; the chat domain is in core; capabilities use typed methods.",
+            "owner": "governance",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "audits/2026-10-19-perplexity-primary.md"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/ArchitectureConformanceTest.php::positive"
+                ],
+                "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::negative"
+                ]
+            }
+        },
+        {
+            "id": "A1",
+            "kind": "A",
+            "title": "Core imports no optional package",
+            "audit_lines": "1957-1989",
+            "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
+            "owner": "package-graph",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/PackageGraphTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/PackageGraphTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                ]
+            }
+        },
+        {
+            "id": "A2",
+            "kind": "A",
+            "title": "A feature imports no core Internal namespace",
+            "audit_lines": "1957-1989",
+            "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
+            "owner": "package-graph",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/PackageGraphTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/PackageGraphTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                ]
+            }
+        },
+        {
+            "id": "A3",
+            "kind": "A",
+            "title": "No sibling Internal import; declared require only",
+            "audit_lines": "1957-1989",
+            "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
+            "owner": "package-graph",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/PackageGraphTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/PackageGraphTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                ]
+            }
+        },
+        {
+            "id": "A4",
+            "kind": "A",
+            "title": "No foreign-owned write, whatever the directory is called",
+            "audit_lines": "1957-1989",
+            "contract": "Feature, sibling and core-to-feature writes are refused by their sink, including aliased facades, model saves and DDL; recorded starting debt stays planned until it is empty.",
+            "owner": "write-boundary",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": true,
+            "sources": [
+                "tests/Arch/OwnershipGateTest.php"
+            ],
+            "migration_gated": true,
+            "proof": {
+                "positive": [
+                    "tests/Arch/WriteOwnershipTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                ]
+            }
+        },
+        {
+            "id": "A5",
+            "kind": "A",
+            "title": "Every public symbol is classified",
+            "audit_lines": "1957-1989",
+            "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
+            "owner": "public-surface",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/ApiClassificationTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/PublicBudgetTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/ApiClassificationTest.php"
+                ]
+            }
+        },
+        {
+            "id": "A6",
+            "kind": "A",
+            "title": "SPI implementation stays backward compatible",
+            "audit_lines": "1957-1989",
+            "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
+            "owner": "release-compat",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "scripts/bc-check.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/ReleaseBaselineToolingTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/SupportMatrixTest.php"
+                ]
+            }
+        },
+        {
+            "id": "A7",
+            "kind": "A",
+            "title": "Every contribution has an owner, for every family",
+            "audit_lines": "1957-1989",
+            "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
+            "owner": "plugin-contributions",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/PluginRegistrationTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Unit/Plugins/ContributionContractTest.php"
+                ],
+                "negative": [
+                    "tests/Unit/Plugins/ContributionConflictTest.php"
+                ]
+            }
+        },
+        {
+            "id": "A8",
+            "kind": "A",
+            "title": "Exactly one operation owner and one Persist",
+            "audit_lines": "1957-1989",
+            "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
+            "owner": "operation-pipeline",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Operations/Internal/Pipeline/PipelineCompiler.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Unit/Operations/UnconditionalPersistTest.php"
+                ],
+                "negative": [
+                    "tests/Unit/Operations/EffectPolicyTest.php"
+                ]
+            }
+        },
+        {
+            "id": "A9",
+            "kind": "A",
+            "title": "No foreign Persist",
+            "audit_lines": "1957-1989",
+            "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
+            "owner": "operation-pipeline",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": true,
+            "sources": [
+                "packages/core/src/Operations/Internal/Pipeline/PipelineCompiler.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Unit/Operations/UnconditionalPersistTest.php"
+                ],
+                "negative": [
+                    "tests/Unit/Operations/EffectPolicyTest.php"
+                ]
+            }
+        },
+        {
+            "id": "A10",
+            "kind": "A",
+            "title": "No external effect inside the domain transaction",
+            "audit_lines": "1957-1989",
+            "contract": "Phase and effect metadata refuse network, queue and filesystem work between Lock and Record; Effects::External is compatibility, not a sandbox.",
+            "owner": "operation-pipeline",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": true,
+            "sources": [
+                "tests/Arch/AfterCommitStagesTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Unit/Operations/UnconditionalPersistTest.php"
+                ],
+                "negative": [
+                    "tests/Unit/Operations/EffectPolicyTest.php"
+                ]
+            }
+        },
+        {
+            "id": "A11",
+            "kind": "A",
+            "title": "Required work is durable before commit",
+            "audit_lines": "1957-1989",
+            "contract": "Each configured required effect has durable intent before commit and a stable delivery identity; presence and typing are the only best-effort hints.",
+            "owner": "outbox-delivery",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": true,
+            "sources": [
+                "tests/Arch/after-commit-allowlist.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                ],
+                "negative": [
+                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                ]
+            }
+        },
+        {
+            "id": "A12",
+            "kind": "A",
+            "title": "Every projection has a rebuilder",
+            "audit_lines": "1957-1989",
+            "contract": "A projection registry maps every projection to one writer and one rebuilder, with a positive and a negative control.",
+            "owner": "schema-lifecycle",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/LifecycleWritersTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                ]
+            }
+        },
+        {
+            "id": "A13",
+            "kind": "A",
+            "title": "Every event family has a schema",
+            "audit_lines": "1957-1989",
+            "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
+            "owner": "event-contracts",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Events/EventFamilyRegistry.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Contracts/EventTaxonomyTest.php"
+                ],
+                "negative": [
+                    "tests/Integration/Contracts/EventTaxonomyRejectionTest.php"
+                ]
+            }
+        },
+        {
+            "id": "A14",
+            "kind": "A",
+            "title": "Schema step IDs are stable",
+            "audit_lines": "1957-1989",
+            "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
+            "owner": "schema-lifecycle",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/FrozenIdentitiesTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                ]
+            }
+        },
+        {
+            "id": "A15",
+            "kind": "A",
+            "title": "A disabled package contributes no routes, commands or tables",
+            "audit_lines": "1957-1989",
+            "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
+            "owner": "plugin-contributions",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/PackageProviderLifecycleTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Unit/Plugins/ContributionContractTest.php"
+                ],
+                "negative": [
+                    "tests/Unit/Plugins/ContributionConflictTest.php"
+                ]
+            }
+        },
+        {
+            "id": "A16",
+            "kind": "A",
+            "title": "Core boots alone",
+            "audit_lines": "1957-1989",
+            "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
+            "owner": "consumer-artifacts",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Integration/CoreOnlyBootTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Consumer/lifecycle.php"
+                ],
+                "negative": [
+                    "scripts/test-consumer-install.sh"
+                ]
+            }
+        },
+        {
+            "id": "A17",
+            "kind": "A",
+            "title": "Packed tests use no monorepo source",
+            "audit_lines": "1957-1989",
+            "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
+            "owner": "consumer-artifacts",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "scripts/consumer-archive.sh"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Consumer/lifecycle.php"
+                ],
+                "negative": [
+                    "scripts/test-consumer-install.sh"
+                ]
+            }
+        },
+        {
+            "id": "A18",
+            "kind": "A",
+            "title": "Docs name no sibling internals",
+            "audit_lines": "1957-1989",
+            "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
+            "owner": "package-boundaries",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/PackageDocsTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/PackageBoundaryTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                ]
+            }
+        },
+        {
+            "id": "A19",
+            "kind": "A",
+            "title": "Ownership never overlaps",
+            "audit_lines": "1957-1989",
+            "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
+            "owner": "package-boundaries",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/OwnershipGateTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/PackageBoundaryTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                ]
+            }
+        },
+        {
+            "id": "A20",
+            "kind": "A",
+            "title": "Registration order is deterministic",
+            "audit_lines": "1957-1989",
+            "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
+            "owner": "plugin-contributions",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/PipelineAnchorsTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Unit/Plugins/ContributionContractTest.php"
+                ],
+                "negative": [
+                    "tests/Unit/Plugins/ContributionConflictTest.php"
+                ]
+            }
+        },
+        {
+            "id": "A21",
+            "kind": "A",
+            "title": "The compiled graph is cache-serializable",
+            "audit_lines": "1957-1989",
+            "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
+            "owner": "plugin-contributions",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/PluginRegistrationTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Unit/Plugins/ContributionContractTest.php"
+                ],
+                "negative": [
+                    "tests/Unit/Plugins/ContributionConflictTest.php"
+                ]
+            }
+        },
+        {
+            "id": "A22",
+            "kind": "A",
+            "title": "No container or service in a value object",
+            "audit_lines": "1957-1989",
+            "contract": "The set of value paths is checked as pure (no container, config, clock, service); legacy host compatibility is named exactly.",
+            "owner": "event-contracts",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Events/EventEnvelope.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Contracts/EventTaxonomyTest.php"
+                ],
+                "negative": [
+                    "tests/Integration/Contracts/EventTaxonomyRejectionTest.php"
+                ]
+            }
+        },
+        {
+            "id": "A23",
+            "kind": "A",
+            "title": "No ORM crossing between packages",
+            "audit_lines": "1957-1989",
+            "contract": "Foreign ORM crossings are an exact, shrinking inventory; a scanner refuses new ones; zero is the qualification criterion.",
+            "owner": "read-boundary",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": true,
+            "sources": [
+                "packages/core/src/Http/Concerns/ResolvesChatomHttp.php"
+            ],
+            "migration_gated": true,
+            "proof": {
+                "positive": [
+                    "tests/Arch/ReadBoundaryTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/ReadBoundaryNegativeTest.php"
+                ]
+            }
+        },
+        {
+            "id": "A24",
+            "kind": "A",
+            "title": "No package identity in stored rows unless it is a protocol",
+            "audit_lines": "1957-1989",
+            "contract": "A row schema rule separates protocol IDs (plugin, owner) from deployment package names.",
+            "owner": "schema-lifecycle",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": true,
+            "sources": [
+                "tests/Arch/FrozenIdentitiesTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                ]
+            }
+        },
+        {
+            "id": "A25",
+            "kind": "A",
+            "title": "Ratchets only shrink",
+            "audit_lines": "1957-1989",
+            "contract": "Occurrence ratchets are compared with the frozen baseline, not with the current snapshot alone.",
+            "owner": "governance",
+            "disposition": "complete_and_prove",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/ArchitectureGatesTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/ArchitectureConformanceTest.php::positive"
+                ],
+                "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::negative"
+                ]
+            }
+        },
+        {
+            "id": "Q1",
+            "kind": "Q",
+            "title": "Question 1",
+            "audit_lines": "2628-2714",
+            "contract": "axiomasoft, @axiomasoft, GitHub axiomasoft and PHP Chatom stay; there is no rename and no replace package.",
+            "owner": "decision-records",
+            "disposition": "answered",
+            "status": "verified",
+            "security": false,
+            "sources": [
+                "packages/core/composer.json",
+                "docs/architecture/adr/0006-package-boundary-1-0.md"
+            ],
+            "proof": {
+                "positive": [
+                    "docs/architecture/adr/0011-core-conformance-contract.md::**Q1–Q4**",
+                    "packages/core/composer.json"
+                ],
+                "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
+                ]
+            },
+            "answer_anchor": "**Q1–Q4**"
+        },
+        {
+            "id": "Q2",
+            "kind": "Q",
+            "title": "Question 2",
+            "audit_lines": "2628-2714",
+            "contract": "axiomasoft, @axiomasoft, GitHub axiomasoft and PHP Chatom stay; there is no rename and no replace package.",
+            "owner": "decision-records",
+            "disposition": "answered",
+            "status": "verified",
+            "security": false,
+            "sources": [
+                "packages/core/composer.json",
+                "docs/architecture/adr/0006-package-boundary-1-0.md"
+            ],
+            "proof": {
+                "positive": [
+                    "docs/architecture/adr/0011-core-conformance-contract.md::**Q1–Q4**",
+                    "packages/core/composer.json"
+                ],
+                "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
+                ]
+            },
+            "answer_anchor": "**Q1–Q4**"
+        },
+        {
+            "id": "Q3",
+            "kind": "Q",
+            "title": "Question 3",
+            "audit_lines": "2628-2714",
+            "contract": "axiomasoft, @axiomasoft, GitHub axiomasoft and PHP Chatom stay; there is no rename and no replace package.",
+            "owner": "decision-records",
+            "disposition": "answered",
+            "status": "verified",
+            "security": false,
+            "sources": [
+                "packages/core/composer.json",
+                "docs/architecture/adr/0006-package-boundary-1-0.md"
+            ],
+            "proof": {
+                "positive": [
+                    "docs/architecture/adr/0011-core-conformance-contract.md::**Q1–Q4**",
+                    "packages/core/composer.json"
+                ],
+                "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
+                ]
+            },
+            "answer_anchor": "**Q1–Q4**"
+        },
+        {
+            "id": "Q4",
+            "kind": "Q",
+            "title": "Question 4",
+            "audit_lines": "2628-2714",
+            "contract": "axiomasoft, @axiomasoft, GitHub axiomasoft and PHP Chatom stay; there is no rename and no replace package.",
+            "owner": "decision-records",
+            "disposition": "answered",
+            "status": "verified",
+            "security": false,
+            "sources": [
+                "packages/core/composer.json",
+                "docs/architecture/adr/0006-package-boundary-1-0.md"
+            ],
+            "proof": {
+                "positive": [
+                    "docs/architecture/adr/0011-core-conformance-contract.md::**Q1–Q4**",
+                    "packages/core/composer.json"
+                ],
+                "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
+                ]
+            },
+            "answer_anchor": "**Q1–Q4**"
+        },
+        {
+            "id": "Q5",
+            "kind": "Q",
+            "title": "Question 5",
+            "audit_lines": "2628-2714",
+            "contract": "Reactions, Pins and Mentions are the built-in chat modules; dependency-free drivers stay; the minimal core is the base model plus safety and kernel.",
+            "owner": "decision-records",
+            "disposition": "answered",
+            "status": "verified",
+            "security": false,
+            "sources": [
+                "tests/Arch/CoreBudgetTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "docs/architecture/adr/0011-core-conformance-contract.md::**Q5–Q9**",
+                    "tests/Arch/CoreBudgetTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
+                ]
+            },
+            "answer_anchor": "**Q5–Q9**"
+        },
+        {
+            "id": "Q6",
+            "kind": "Q",
+            "title": "Question 6",
+            "audit_lines": "2628-2714",
+            "contract": "Reactions, Pins and Mentions are the built-in chat modules; dependency-free drivers stay; the minimal core is the base model plus safety and kernel.",
+            "owner": "decision-records",
+            "disposition": "answered",
+            "status": "verified",
+            "security": false,
+            "sources": [
+                "tests/Arch/CoreBudgetTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "docs/architecture/adr/0011-core-conformance-contract.md::**Q5–Q9**",
+                    "tests/Arch/CoreBudgetTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
+                ]
+            },
+            "answer_anchor": "**Q5–Q9**"
+        },
+        {
+            "id": "Q7",
+            "kind": "Q",
+            "title": "Question 7",
+            "audit_lines": "2628-2714",
+            "contract": "Reactions, Pins and Mentions are the built-in chat modules; dependency-free drivers stay; the minimal core is the base model plus safety and kernel.",
+            "owner": "decision-records",
+            "disposition": "answered",
+            "status": "verified",
+            "security": false,
+            "sources": [
+                "tests/Arch/CoreBudgetTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "docs/architecture/adr/0011-core-conformance-contract.md::**Q5–Q9**",
+                    "tests/Arch/CoreBudgetTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
+                ]
+            },
+            "answer_anchor": "**Q5–Q9**"
+        },
+        {
+            "id": "Q8",
+            "kind": "Q",
+            "title": "Question 8",
+            "audit_lines": "2628-2714",
+            "contract": "Reactions, Pins and Mentions are the built-in chat modules; dependency-free drivers stay; the minimal core is the base model plus safety and kernel.",
+            "owner": "decision-records",
+            "disposition": "answered",
+            "status": "verified",
+            "security": false,
+            "sources": [
+                "tests/Arch/CoreBudgetTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "docs/architecture/adr/0011-core-conformance-contract.md::**Q5–Q9**",
+                    "tests/Arch/CoreBudgetTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
+                ]
+            },
+            "answer_anchor": "**Q5–Q9**"
+        },
+        {
+            "id": "Q9",
+            "kind": "Q",
+            "title": "Question 9",
+            "audit_lines": "2628-2714",
+            "contract": "Reactions, Pins and Mentions are the built-in chat modules; dependency-free drivers stay; the minimal core is the base model plus safety and kernel.",
+            "owner": "decision-records",
+            "disposition": "answered",
+            "status": "verified",
+            "security": false,
+            "sources": [
+                "tests/Arch/CoreBudgetTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "docs/architecture/adr/0011-core-conformance-contract.md::**Q5–Q9**",
+                    "tests/Arch/CoreBudgetTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
+                ]
+            },
+            "answer_anchor": "**Q5–Q9**"
+        },
+        {
+            "id": "Q10",
+            "kind": "Q",
+            "title": "Question 10",
+            "audit_lines": "2628-2714",
+            "contract": "Attachments are optional through MessageFileSource; Forum has a dedicated configurable space; conflicting Forum contexts are refused; the host binds the file model.",
+            "owner": "forum-package",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/forum/docs/index.md"
+            ],
+            "proof": {
+                "positive": [
+                    "packages/forum/tests/Feature/ForumReadPortsTest.php"
+                ],
+                "negative": [
+                    "packages/forum/tests/Feature/ForumReadPortsBoundaryTest.php"
+                ]
+            },
+            "answer_anchor": "**Q10–Q14**"
+        },
+        {
+            "id": "Q11",
+            "kind": "Q",
+            "title": "Question 11",
+            "audit_lines": "2628-2714",
+            "contract": "Attachments are optional through MessageFileSource; Forum has a dedicated configurable space; conflicting Forum contexts are refused; the host binds the file model.",
+            "owner": "forum-package",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/forum/docs/index.md"
+            ],
+            "proof": {
+                "positive": [
+                    "packages/forum/tests/Feature/ForumReadPortsTest.php"
+                ],
+                "negative": [
+                    "packages/forum/tests/Feature/ForumReadPortsBoundaryTest.php"
+                ]
+            },
+            "answer_anchor": "**Q10–Q14**"
+        },
+        {
+            "id": "Q12",
+            "kind": "Q",
+            "title": "Question 12",
+            "audit_lines": "2628-2714",
+            "contract": "Attachments are optional through MessageFileSource; Forum has a dedicated configurable space; conflicting Forum contexts are refused; the host binds the file model.",
+            "owner": "forum-package",
+            "disposition": "answered",
+            "status": "verified",
+            "security": false,
+            "sources": [
+                "packages/forum/docs/index.md"
+            ],
+            "proof": {
+                "positive": [
+                    "docs/architecture/adr/0011-core-conformance-contract.md::**Q10–Q14**",
+                    "packages/forum/docs/index.md::FORUM_MULTIPLE_CONTEXTS"
+                ],
+                "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
+                ]
+            },
+            "answer_anchor": "**Q10–Q14**"
+        },
+        {
+            "id": "Q13",
+            "kind": "Q",
+            "title": "Question 13",
+            "audit_lines": "2628-2714",
+            "contract": "Attachments are optional through MessageFileSource; Forum has a dedicated configurable space; conflicting Forum contexts are refused; the host binds the file model.",
+            "owner": "forum-package",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/forum/docs/index.md"
+            ],
+            "proof": {
+                "positive": [
+                    "packages/forum/tests/Feature/ForumReadPortsTest.php"
+                ],
+                "negative": [
+                    "packages/forum/tests/Feature/ForumReadPortsBoundaryTest.php"
+                ]
+            },
+            "answer_anchor": "**Q10–Q14**"
+        },
+        {
+            "id": "Q14",
+            "kind": "Q",
+            "title": "Question 14",
+            "audit_lines": "2628-2714",
+            "contract": "Attachments are optional through MessageFileSource; Forum has a dedicated configurable space; conflicting Forum contexts are refused; the host binds the file model.",
+            "owner": "forum-package",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/forum/docs/index.md"
+            ],
+            "proof": {
+                "positive": [
+                    "packages/forum/tests/Feature/ForumReadPortsTest.php"
+                ],
+                "negative": [
+                    "packages/forum/tests/Feature/ForumReadPortsBoundaryTest.php"
+                ]
+            },
+            "answer_anchor": "**Q10–Q14**"
+        },
+        {
+            "id": "Q15",
+            "kind": "Q",
+            "title": "Question 15",
+            "audit_lines": "2628-2714",
+            "contract": "Forum is headless plus Vue; React is not part of the current product.",
+            "owner": "decision-records",
+            "disposition": "answered",
+            "status": "verified",
+            "security": false,
+            "sources": [
+                "packages/forum/composer.json"
+            ],
+            "proof": {
+                "positive": [
+                    "docs/architecture/adr/0011-core-conformance-contract.md::**Q15**",
+                    "packages/forum/composer.json"
+                ],
+                "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
+                ]
+            },
+            "answer_anchor": "**Q15**",
+            "non_goals": [
+                {
+                    "what": "Forum React in the current product",
+                    "rationale": "Forum is headless plus Vue; React needs a consumer and an owner first."
+                }
+            ]
+        },
+        {
+            "id": "Q16",
+            "kind": "Q",
+            "title": "Question 16",
+            "audit_lines": "2628-2714",
+            "contract": "Forum database search keeps its read repository and needs no core SearchDriver; external indexing is a separate projection sink.",
+            "owner": "forum-package",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/forum/src/Search"
+            ],
+            "proof": {
+                "positive": [
+                    "packages/forum/tests/Feature/ForumReadPortsTest.php"
+                ],
+                "negative": [
+                    "packages/forum/tests/Feature/ForumReadPortsBoundaryTest.php"
+                ]
+            },
+            "answer_anchor": "**Q16**"
+        },
+        {
+            "id": "Q17",
+            "kind": "Q",
+            "title": "Question 17",
+            "audit_lines": "2628-2714",
+            "contract": "The dirty mark is synchronous, the expensive rerank recoverably asynchronous.",
+            "owner": "outbox-delivery",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/forum/src/Ranking"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                ],
+                "negative": [
+                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                ]
+            },
+            "answer_anchor": "**Q17**"
+        },
+        {
+            "id": "Q18",
+            "kind": "Q",
+            "title": "Question 18",
+            "audit_lines": "2628-2714",
+            "contract": "The local audit intent is atomic; the default or external audit store is idempotent and eventually consistent.",
+            "owner": "outbox-delivery",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Audit"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                ],
+                "negative": [
+                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                ]
+            },
+            "answer_anchor": "**Q18**"
+        },
+        {
+            "id": "Q19",
+            "kind": "Q",
+            "title": "Question 19",
+            "audit_lines": "2628-2714",
+            "contract": "One owner, exactly one unconditional Persist, mandatory owner Authorize and Reauthorize.",
+            "owner": "operation-pipeline",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Operations/Internal/Pipeline/PipelineCompiler.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Unit/Operations/UnconditionalPersistTest.php"
+                ],
+                "negative": [
+                    "tests/Unit/Operations/EffectPolicyTest.php"
+                ]
+            },
+            "answer_anchor": "**Q19–Q21**"
+        },
+        {
+            "id": "Q20",
+            "kind": "Q",
+            "title": "Question 20",
+            "audit_lines": "2628-2714",
+            "contract": "One owner, exactly one unconditional Persist, mandatory owner Authorize and Reauthorize.",
+            "owner": "operation-pipeline",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Operations/Internal/Pipeline/PipelineCompiler.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Unit/Operations/UnconditionalPersistTest.php"
+                ],
+                "negative": [
+                    "tests/Unit/Operations/EffectPolicyTest.php"
+                ]
+            },
+            "answer_anchor": "**Q19–Q21**"
+        },
+        {
+            "id": "Q21",
+            "kind": "Q",
+            "title": "Question 21",
+            "audit_lines": "2628-2714",
+            "contract": "One owner, exactly one unconditional Persist, mandatory owner Authorize and Reauthorize.",
+            "owner": "operation-pipeline",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Operations/Internal/Pipeline/PipelineCompiler.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Unit/Operations/UnconditionalPersistTest.php"
+                ],
+                "negative": [
+                    "tests/Unit/Operations/EffectPolicyTest.php"
+                ]
+            },
+            "answer_anchor": "**Q19–Q21**"
+        },
+        {
+            "id": "Q22",
+            "kind": "Q",
+            "title": "Question 22",
+            "audit_lines": "2628-2714",
+            "contract": "Normalisation stays in Prepare and Validate; identity is not replaced; replaceCommand is refused after Validate; facts are write-once.",
+            "owner": "operation-pipeline",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Operations/Pipeline/OperationContext.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Unit/Operations/UnconditionalPersistTest.php"
+                ],
+                "negative": [
+                    "tests/Unit/Operations/EffectPolicyTest.php"
+                ]
+            },
+            "answer_anchor": "**Q22**"
+        },
+        {
+            "id": "Q23",
+            "kind": "Q",
+            "title": "Question 23",
+            "audit_lines": "2628-2714",
+            "contract": "Foreign stages run in contributable phases, write only their own data and reach owner state through a typed port or operation on the same transaction.",
+            "owner": "operation-pipeline",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Operations/Pipeline/Phase.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Unit/Operations/UnconditionalPersistTest.php"
+                ],
+                "negative": [
+                    "tests/Unit/Operations/EffectPolicyTest.php"
+                ]
+            },
+            "answer_anchor": "**Q23**"
+        },
+        {
+            "id": "Q24",
+            "kind": "Q",
+            "title": "Question 24",
+            "audit_lines": "2628-2714",
+            "contract": "A missing anchor, a cycle or an unstable order is a compile failure.",
+            "owner": "plugin-contributions",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Plugins/Internal/PluginGraphCompiler.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Unit/Plugins/ContributionContractTest.php"
+                ],
+                "negative": [
+                    "tests/Unit/Plugins/ContributionConflictTest.php"
+                ]
+            },
+            "answer_anchor": "**Q24**"
+        },
+        {
+            "id": "Q25",
+            "kind": "Q",
+            "title": "Question 25",
+            "audit_lines": "2628-2714",
+            "contract": "Type plus a versioned dataschema; existing event names do not change.",
+            "owner": "event-contracts",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "docs/reference/wire-versioning.md"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Contracts/EventTaxonomyTest.php"
+                ],
+                "negative": [
+                    "tests/Integration/Contracts/EventTaxonomyRejectionTest.php"
+                ]
+            },
+            "answer_anchor": "**Q25**"
+        },
+        {
+            "id": "Q26",
+            "kind": "Q",
+            "title": "Question 26",
+            "audit_lines": "2628-2714",
+            "contract": "The Forum domain, integration and delivery catalogue is explicit; process-only events publish no wire payload.",
+            "owner": "event-contracts",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Events/EventFamilyRegistry.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Contracts/EventTaxonomyTest.php"
+                ],
+                "negative": [
+                    "tests/Integration/Contracts/EventTaxonomyRejectionTest.php"
+                ]
+            },
+            "answer_anchor": "**Q26–Q27**"
+        },
+        {
+            "id": "Q27",
+            "kind": "Q",
+            "title": "Question 27",
+            "audit_lines": "2628-2714",
+            "contract": "The Forum domain, integration and delivery catalogue is explicit; process-only events publish no wire payload.",
+            "owner": "event-contracts",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Events/EventFamilyRegistry.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Contracts/EventTaxonomyTest.php"
+                ],
+                "negative": [
+                    "tests/Integration/Contracts/EventTaxonomyRejectionTest.php"
+                ]
+            },
+            "answer_anchor": "**Q26–Q27**"
+        },
+        {
+            "id": "Q28",
+            "kind": "Q",
+            "title": "Question 28",
+            "audit_lines": "2628-2714",
+            "contract": "Shared payloads are privacy-safe; viewer-specific data lives in the viewer read API and delivery re-checks visibility.",
+            "owner": "event-contracts",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Events/EventEnvelope.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Contracts/EventTaxonomyTest.php"
+                ],
+                "negative": [
+                    "tests/Integration/Contracts/EventTaxonomyRejectionTest.php"
+                ]
+            },
+            "answer_anchor": "**Q28–Q29**"
+        },
+        {
+            "id": "Q29",
+            "kind": "Q",
+            "title": "Question 29",
+            "audit_lines": "2628-2714",
+            "contract": "Shared payloads are privacy-safe; viewer-specific data lives in the viewer read API and delivery re-checks visibility.",
+            "owner": "event-contracts",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Events/EventEnvelope.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Contracts/EventTaxonomyTest.php"
+                ],
+                "negative": [
+                    "tests/Integration/Contracts/EventTaxonomyRejectionTest.php"
+                ]
+            },
+            "answer_anchor": "**Q28–Q29**"
+        },
+        {
+            "id": "Q30",
+            "kind": "Q",
+            "title": "Question 30",
+            "audit_lines": "2628-2714",
+            "contract": "An existing event type is supported for all of 1.x; a breaking schema is a new type or version.",
+            "owner": "event-contracts",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "docs/reference/wire-versioning.md"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Contracts/EventTaxonomyTest.php"
+                ],
+                "negative": [
+                    "tests/Integration/Contracts/EventTaxonomyRejectionTest.php"
+                ]
+            },
+            "answer_anchor": "**Q30**"
+        },
+        {
+            "id": "Q31",
+            "kind": "Q",
+            "title": "Question 31",
+            "audit_lines": "2628-2714",
+            "contract": "OutboxConsumer keeps durable rows on the same connection with no network, queue or filesystem; true only after durable staging.",
+            "owner": "outbox-delivery",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Outbox/Contracts/OutboxConsumer.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                ],
+                "negative": [
+                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                ]
+            },
+            "answer_anchor": "**Q31–Q32**"
+        },
+        {
+            "id": "Q32",
+            "kind": "Q",
+            "title": "Question 32",
+            "audit_lines": "2628-2714",
+            "contract": "OutboxConsumer keeps durable rows on the same connection with no network, queue or filesystem; true only after durable staging.",
+            "owner": "outbox-delivery",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Outbox/Contracts/OutboxConsumer.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                ],
+                "negative": [
+                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                ]
+            },
+            "answer_anchor": "**Q31–Q32**"
+        },
+        {
+            "id": "Q33",
+            "kind": "Q",
+            "title": "Question 33",
+            "audit_lines": "2628-2714",
+            "contract": "Generic required handlers have per-destination ledger, lease, retry, dead and redrive; Webhooks keep their ledger; partial fanout rolls back; delivery is at-least-once with a stable key.",
+            "owner": "outbox-delivery",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Outbox/Internal/OutboxRelay.php",
+                "packages/webhooks/src"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                ],
+                "negative": [
+                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                ]
+            },
+            "answer_anchor": "**Q33–Q37**"
+        },
+        {
+            "id": "Q34",
+            "kind": "Q",
+            "title": "Question 34",
+            "audit_lines": "2628-2714",
+            "contract": "Generic required handlers have per-destination ledger, lease, retry, dead and redrive; Webhooks keep their ledger; partial fanout rolls back; delivery is at-least-once with a stable key.",
+            "owner": "outbox-delivery",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Outbox/Internal/OutboxRelay.php",
+                "packages/webhooks/src"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                ],
+                "negative": [
+                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                ]
+            },
+            "answer_anchor": "**Q33–Q37**"
+        },
+        {
+            "id": "Q35",
+            "kind": "Q",
+            "title": "Question 35",
+            "audit_lines": "2628-2714",
+            "contract": "Generic required handlers have per-destination ledger, lease, retry, dead and redrive; Webhooks keep their ledger; partial fanout rolls back; delivery is at-least-once with a stable key.",
+            "owner": "outbox-delivery",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Outbox/Internal/OutboxRelay.php",
+                "packages/webhooks/src"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                ],
+                "negative": [
+                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                ]
+            },
+            "answer_anchor": "**Q33–Q37**"
+        },
+        {
+            "id": "Q36",
+            "kind": "Q",
+            "title": "Question 36",
+            "audit_lines": "2628-2714",
+            "contract": "Generic required handlers have per-destination ledger, lease, retry, dead and redrive; Webhooks keep their ledger; partial fanout rolls back; delivery is at-least-once with a stable key.",
+            "owner": "outbox-delivery",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Outbox/Internal/OutboxRelay.php",
+                "packages/webhooks/src"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                ],
+                "negative": [
+                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                ]
+            },
+            "answer_anchor": "**Q33–Q37**"
+        },
+        {
+            "id": "Q37",
+            "kind": "Q",
+            "title": "Question 37",
+            "audit_lines": "2628-2714",
+            "contract": "Generic required handlers have per-destination ledger, lease, retry, dead and redrive; Webhooks keep their ledger; partial fanout rolls back; delivery is at-least-once with a stable key.",
+            "owner": "outbox-delivery",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Outbox/Internal/OutboxRelay.php",
+                "packages/webhooks/src"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                ],
+                "negative": [
+                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                ]
+            },
+            "answer_anchor": "**Q33–Q37**"
+        },
+        {
+            "id": "Q38",
+            "kind": "Q",
+            "title": "Question 38",
+            "audit_lines": "2628-2714",
+            "contract": "Required work is not lost between commit and wakeup; optional hints may be lost, explicitly.",
+            "owner": "outbox-delivery",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/after-commit-allowlist.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                ],
+                "negative": [
+                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                ]
+            },
+            "answer_anchor": "**Q38**"
+        },
+        {
+            "id": "Q39",
+            "kind": "Q",
+            "title": "Question 39",
+            "audit_lines": "2628-2714",
+            "contract": "Schema IDs, snapshot and append-only steps stay; disable, remove and drop differ; reinstall uses the journal; FKs only to declared dependencies in the same space.",
+            "owner": "schema-lifecycle",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/FrozenIdentitiesTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                ]
+            },
+            "answer_anchor": "**Q39–Q43**"
+        },
+        {
+            "id": "Q40",
+            "kind": "Q",
+            "title": "Question 40",
+            "audit_lines": "2628-2714",
+            "contract": "Schema IDs, snapshot and append-only steps stay; disable, remove and drop differ; reinstall uses the journal; FKs only to declared dependencies in the same space.",
+            "owner": "schema-lifecycle",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/FrozenIdentitiesTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                ]
+            },
+            "answer_anchor": "**Q39–Q43**"
+        },
+        {
+            "id": "Q41",
+            "kind": "Q",
+            "title": "Question 41",
+            "audit_lines": "2628-2714",
+            "contract": "Schema IDs, snapshot and append-only steps stay; disable, remove and drop differ; reinstall uses the journal; FKs only to declared dependencies in the same space.",
+            "owner": "schema-lifecycle",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/FrozenIdentitiesTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                ]
+            },
+            "answer_anchor": "**Q39–Q43**"
+        },
+        {
+            "id": "Q42",
+            "kind": "Q",
+            "title": "Question 42",
+            "audit_lines": "2628-2714",
+            "contract": "Schema IDs, snapshot and append-only steps stay; disable, remove and drop differ; reinstall uses the journal; FKs only to declared dependencies in the same space.",
+            "owner": "schema-lifecycle",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/FrozenIdentitiesTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                ]
+            },
+            "answer_anchor": "**Q39–Q43**"
+        },
+        {
+            "id": "Q43",
+            "kind": "Q",
+            "title": "Question 43",
+            "audit_lines": "2628-2714",
+            "contract": "Schema IDs, snapshot and append-only steps stay; disable, remove and drop differ; reinstall uses the journal; FKs only to declared dependencies in the same space.",
+            "owner": "schema-lifecycle",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/FrozenIdentitiesTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                ]
+            },
+            "answer_anchor": "**Q39–Q43**"
+        },
+        {
+            "id": "Q44",
+            "kind": "Q",
+            "title": "Question 44",
+            "audit_lines": "2628-2714",
+            "contract": "Renaming a populated space is not a configuration change; an unsupported identity change fails closed with remediation; export/import is a future function.",
+            "owner": "schema-lifecycle",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/core/src/Spaces"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                ]
+            },
+            "answer_anchor": "**Q44**",
+            "non_goals": [
+                {
+                    "what": "Automatic migration of a populated space to another identity",
+                    "rationale": "Moving physical data is an export/import feature, not a configuration change, and is not hidden behind a rename."
+                }
+            ]
+        },
+        {
+            "id": "Q45",
+            "kind": "Q",
+            "title": "Question 45",
+            "audit_lines": "2628-2714",
+            "contract": "Existing API plus concrete Forum read ports per use case, HTTP-independent, plus immutable cross-package seams.",
+            "owner": "forum-package",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/forum/src/Topics"
+            ],
+            "proof": {
+                "positive": [
+                    "packages/forum/tests/Feature/ForumReadPortsTest.php"
+                ],
+                "negative": [
+                    "packages/forum/tests/Feature/ForumReadPortsBoundaryTest.php"
+                ]
+            },
+            "answer_anchor": "**Q45–Q46**"
+        },
+        {
+            "id": "Q46",
+            "kind": "Q",
+            "title": "Question 46",
+            "audit_lines": "2628-2714",
+            "contract": "Existing API plus concrete Forum read ports per use case, HTTP-independent, plus immutable cross-package seams.",
+            "owner": "forum-package",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "packages/forum/src/Topics"
+            ],
+            "proof": {
+                "positive": [
+                    "packages/forum/tests/Feature/ForumReadPortsTest.php"
+                ],
+                "negative": [
+                    "packages/forum/tests/Feature/ForumReadPortsBoundaryTest.php"
+                ]
+            },
+            "answer_anchor": "**Q45–Q46**"
+        },
+        {
+            "id": "Q47",
+            "kind": "Q",
+            "title": "Question 47",
+            "audit_lines": "2628-2714",
+            "contract": "Public enums, operation IDs, routes and errors are a versioned compatibility surface.",
+            "owner": "public-surface",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/FrozenIdentitiesTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/PublicBudgetTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/ApiClassificationTest.php"
+                ]
+            },
+            "answer_anchor": "**Q47–Q50**"
+        },
+        {
+            "id": "Q48",
+            "kind": "Q",
+            "title": "Question 48",
+            "audit_lines": "2628-2714",
+            "contract": "Public enums, operation IDs, routes and errors are a versioned compatibility surface.",
+            "owner": "public-surface",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/FrozenIdentitiesTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/PublicBudgetTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/ApiClassificationTest.php"
+                ]
+            },
+            "answer_anchor": "**Q47–Q50**"
+        },
+        {
+            "id": "Q49",
+            "kind": "Q",
+            "title": "Question 49",
+            "audit_lines": "2628-2714",
+            "contract": "Public enums, operation IDs, routes and errors are a versioned compatibility surface.",
+            "owner": "public-surface",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/FrozenIdentitiesTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/PublicBudgetTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/ApiClassificationTest.php"
+                ]
+            },
+            "answer_anchor": "**Q47–Q50**"
+        },
+        {
+            "id": "Q50",
+            "kind": "Q",
+            "title": "Question 50",
+            "audit_lines": "2628-2714",
+            "contract": "Public enums, operation IDs, routes and errors are a versioned compatibility surface.",
+            "owner": "public-surface",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "tests/Arch/FrozenIdentitiesTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/PublicBudgetTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/ApiClassificationTest.php"
+                ]
+            },
+            "answer_anchor": "**Q47–Q50**"
+        },
+        {
+            "id": "Q51",
+            "kind": "Q",
+            "title": "Question 51",
+            "audit_lines": "2628-2714",
+            "contract": "Independent versions, tags, splits, changelogs and packed archives; publication is separate, the local build proves the source delivery.",
+            "owner": "release-compat",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "split.json"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/ReleaseBaselineToolingTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/SupportMatrixTest.php"
+                ]
+            },
+            "answer_anchor": "**Q51–Q55**"
+        },
+        {
+            "id": "Q52",
+            "kind": "Q",
+            "title": "Question 52",
+            "audit_lines": "2628-2714",
+            "contract": "Independent versions, tags, splits, changelogs and packed archives; publication is separate, the local build proves the source delivery.",
+            "owner": "release-compat",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "split.json"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/ReleaseBaselineToolingTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/SupportMatrixTest.php"
+                ]
+            },
+            "answer_anchor": "**Q51–Q55**"
+        },
+        {
+            "id": "Q53",
+            "kind": "Q",
+            "title": "Question 53",
+            "audit_lines": "2628-2714",
+            "contract": "Independent versions, tags, splits, changelogs and packed archives; publication is separate, the local build proves the source delivery.",
+            "owner": "release-compat",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "split.json"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/ReleaseBaselineToolingTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/SupportMatrixTest.php"
+                ]
+            },
+            "answer_anchor": "**Q51–Q55**"
+        },
+        {
+            "id": "Q54",
+            "kind": "Q",
+            "title": "Question 54",
+            "audit_lines": "2628-2714",
+            "contract": "Independent versions, tags, splits, changelogs and packed archives; publication is separate, the local build proves the source delivery.",
+            "owner": "release-compat",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "split.json"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/ReleaseBaselineToolingTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/SupportMatrixTest.php"
+                ]
+            },
+            "answer_anchor": "**Q51–Q55**"
+        },
+        {
+            "id": "Q55",
+            "kind": "Q",
+            "title": "Question 55",
+            "audit_lines": "2628-2714",
+            "contract": "Independent versions, tags, splits, changelogs and packed archives; publication is separate, the local build proves the source delivery.",
+            "owner": "release-compat",
+            "disposition": "answered",
+            "status": "planned",
+            "security": false,
+            "sources": [
+                "split.json"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/ReleaseBaselineToolingTest.php"
+                ],
+                "negative": [
+                    "tests/Arch/SupportMatrixTest.php"
+                ]
+            },
+            "answer_anchor": "**Q51–Q55**"
+        },
+        {
+            "id": "Q56",
+            "kind": "Q",
+            "title": "Question 56",
+            "audit_lines": "2628-2714",
+            "contract": "No new calendar support SLA; SECURITY and the semver policy stay, supported ranges are proven by minimum and current dependencies.",
+            "owner": "release-compat",
+            "disposition": "answered",
+            "status": "verified",
+            "security": false,
+            "sources": [
+                "SECURITY.md"
+            ],
+            "proof": {
+                "positive": [
+                    "docs/architecture/adr/0011-core-conformance-contract.md::**Q56**",
+                    "SECURITY.md"
+                ],
+                "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
+                ]
+            },
+            "answer_anchor": "**Q56**",
+            "non_goals": [
+                {
+                    "what": "A new calendar support SLA",
+                    "rationale": "The published SECURITY and semver policy is the promise; inventing a duration would create an unowned obligation."
+                }
+            ]
+        },
+        {
+            "id": "Q57",
+            "kind": "Q",
+            "title": "Question 57",
+            "audit_lines": "2628-2714",
+            "contract": "Deprecation is explicit; removal not before the next major and at least one minor under the existing policy.",
+            "owner": "release-compat",
+            "disposition": "answered",
+            "status": "verified",
+            "security": false,
+            "sources": [
+                "docs/reference/semver-policy.md"
+            ],
+            "proof": {
+                "positive": [
+                    "docs/architecture/adr/0011-core-conformance-contract.md::**Q57**",
+                    "docs/reference/semver-policy.md"
+                ],
+                "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
+                ]
+            },
+            "answer_anchor": "**Q57**"
+        }
+    ]
+}

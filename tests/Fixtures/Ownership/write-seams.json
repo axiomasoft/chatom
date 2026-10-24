@@ -1,0 +1,47 @@
+{
+    "schema": "chatom-write-seams/v1",
+    "contract": "owner-state-store",
+    "baseline_head": "17168c71241ac8c9724748117a4cb78b5f6cd15b",
+    "note": "Exact starting-code first-party foreign writes. Entries are migration_pending, never verified architecture and never a permanent exception. The write-ownership gate fills sink_ast_digest and refuses any added or changed sink. Qualification and closure refuse a nonempty list.",
+    "seams": [
+        {
+            "caller": "Chatom\\Documents\\Internal\\Services\\ExtensionChildWriter::writeRow",
+            "package": "core",
+            "file": "packages/core/src/Documents/Internal/Services/ExtensionChildWriter.php",
+            "line": 163,
+            "target": "child-state component resolved from the node descriptor (first-party Poll child state)",
+            "target_owner": "poll",
+            "sink_family": "model-save",
+            "sink_ast_digest": null,
+            "baseline_source_sha256": "bd7598e8a6274963aff4f22feef022a39ab89821d9963fcddc446296d659d2fc",
+            "migration_owner": "owner-state-store",
+            "regression_test": "tests/Arch/WriteOwnershipTest.php"
+        },
+        {
+            "caller": "Chatom\\Documents\\Internal\\Services\\ExtensionChildWriter::writeRow",
+            "package": "core",
+            "file": "packages/core/src/Documents/Internal/Services/ExtensionChildWriter.php",
+            "line": 177,
+            "target": "child-state component resolved from the node descriptor (first-party Poll child state)",
+            "target_owner": "poll",
+            "sink_family": "model-create",
+            "sink_ast_digest": null,
+            "baseline_source_sha256": "bd7598e8a6274963aff4f22feef022a39ab89821d9963fcddc446296d659d2fc",
+            "migration_owner": "owner-state-store",
+            "regression_test": "tests/Arch/WriteOwnershipTest.php"
+        },
+        {
+            "caller": "Chatom\\Documents\\Internal\\Services\\ExtensionChildWriter::reconcile",
+            "package": "core",
+            "file": "packages/core/src/Documents/Internal/Services/ExtensionChildWriter.php",
+            "line": 101,
+            "target": "every stateful child-state component of the compiled node set (first-party Poll child state)",
+            "target_owner": "poll",
+            "sink_family": "query-delete",
+            "sink_ast_digest": null,
+            "baseline_source_sha256": "bd7598e8a6274963aff4f22feef022a39ab89821d9963fcddc446296d659d2fc",
+            "migration_owner": "owner-state-store",
+            "regression_test": "tests/Arch/WriteOwnershipTest.php"
+        }
+    ]
+}
