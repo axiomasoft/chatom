@@ -53,7 +53,7 @@ it('reports CAP-FILES-002 when the forum space enables files and no provider of 
         $this->fail('Expected enabled files without a provider to fail compilation.');
     } catch (InvalidConfigurationException $exception) {
         expect($exception->problems())->toContain(
-            'CAP-FILES-002 [forum] attachments are enabled but no message file provider is registered. Install axiomasoft/chatom-attachments or register a MessageFileSource via PluginRegistrar::messageFiles().',
+            'CAP-FILES-002 [forum] attachments are enabled but no message file provider is registered. Register a MessageFileSource via PluginRegistrar::messageFiles() (a plugin that provides message files) and bind the file model of the space, or disable the attachments feature for this space.',
         )->and($exception->errorCode())->toBe('invalid_configuration');
     }
 });

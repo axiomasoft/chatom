@@ -69,7 +69,7 @@ function compileMessageFilesRequired(CompiledPluginGraph $plugins, array $provid
 
 function messageFilesRequiredProblem(string $space): string
 {
-    return "CAP-FILES-002 [{$space}] attachments are enabled but no message file provider is registered. Install axiomasoft/chatom-attachments or register a MessageFileSource via PluginRegistrar::messageFiles().";
+    return "CAP-FILES-002 [{$space}] attachments are enabled but no message file provider is registered. Register a MessageFileSource via PluginRegistrar::messageFiles() (a plugin that provides message files) and bind the file model of the space, or disable the attachments feature for this space.";
 }
 
 it('compiles enabled attachments with the attachments module provider', function (): void {
@@ -144,6 +144,6 @@ it('registers the missing provider diagnostic with its space and remediation', f
         'severity' => 'error',
         'scope' => 'space:files',
         'message' => 'attachments are enabled but no message file provider is registered.',
-        'remediation' => 'Install axiomasoft/chatom-attachments or register a MessageFileSource via PluginRegistrar::messageFiles().',
+        'remediation' => 'Register a MessageFileSource via PluginRegistrar::messageFiles() (a plugin that provides message files) and bind the file model of the space, or disable the attachments feature for this space.',
     ]]);
 });

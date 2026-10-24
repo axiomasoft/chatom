@@ -40,7 +40,7 @@ final class ConfigurationDiagnostics
                     severity: Severity::Error,
                     scope: "space:{$spaceId}",
                     message: 'attachments are enabled but no message file provider is registered.',
-                    remediation: 'Install axiomasoft/chatom-attachments or register a MessageFileSource via PluginRegistrar::messageFiles().',
+                    remediation: 'Register a MessageFileSource via PluginRegistrar::messageFiles() (a plugin that provides message files) and bind the file model of the space, or disable the attachments feature for this space.',
                 );
             }
 

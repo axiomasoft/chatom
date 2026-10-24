@@ -32,7 +32,7 @@ final class CapabilityCompiler
 
         foreach ($spaces->all() as $id => $space) {
             if ($space->featureEnabled(Capability::Attachments->value)) {
-                $problems[] = "CAP-FILES-002 [{$id}] attachments are enabled but no message file provider is registered. Install axiomasoft/chatom-attachments or register a MessageFileSource via PluginRegistrar::messageFiles().";
+                $problems[] = "CAP-FILES-002 [{$id}] attachments are enabled but no message file provider is registered. Register a MessageFileSource via PluginRegistrar::messageFiles() (a plugin that provides message files) and bind the file model of the space, or disable the attachments feature for this space.";
             }
         }
 

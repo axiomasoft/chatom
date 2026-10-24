@@ -36,7 +36,7 @@ Fix the listed keys, then rebuild the cache with `php artisan chatom:optimize` i
 `CAP-FILES-002` is a compile diagnostic; the exception's wire error code remains `invalid_configuration`. The problem names each affected space:
 
 ```text
-CAP-FILES-002 [<space>] attachments are enabled but no message file provider is registered. Install axiomasoft/chatom-attachments or register a MessageFileSource via PluginRegistrar::messageFiles().
+CAP-FILES-002 [<space>] attachments are enabled but no message file provider is registered. Register a MessageFileSource via PluginRegistrar::messageFiles() (a plugin that provides message files) and bind the file model of the space, or disable the attachments feature for this space.
 ```
 
 ## Invalid plugin graph

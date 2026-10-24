@@ -205,7 +205,7 @@ Each provider's `space(Space $space)` method overrides tables, models, id strate
 Enabling `attachments` on any space requires a `Chatom\Storage\Contracts\MessageFileSource` in the compiled plugin graph. The attachments module supplies one; a custom plugin can register its own with `PluginRegistrar::messageFiles()`. Core checks every space before compiling the runtime snapshot and reports this problem for each enabled space without a provider:
 
 ```text
-CAP-FILES-002 [<space>] attachments are enabled but no message file provider is registered. Install axiomasoft/chatom-attachments or register a MessageFileSource via PluginRegistrar::messageFiles().
+CAP-FILES-002 [<space>] attachments are enabled but no message file provider is registered. Register a MessageFileSource via PluginRegistrar::messageFiles() (a plugin that provides message files) and bind the file model of the space, or disable the attachments feature for this space.
 ```
 
 If no space enables the feature, no message file provider is required. See [Compile errors](/operations/errors#invalid-configuration).

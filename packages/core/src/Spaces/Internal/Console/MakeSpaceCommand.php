@@ -377,13 +377,13 @@ final class MakeSpaceCommand extends Command
         $this->newLine();
         $this->components->info("Entity models for space [{$id}] scaffolded.");
         $this->line('Next steps:');
-        $this->line('  1. Bind the models you need in the space provider (or, for the forum, under <info>chatom-forum.models</info>):');
+        $this->line('  1. Bind the models you need in the space provider (or in the models config your space owner declares):');
 
         foreach ($models as $entity => $class) {
             $this->line("         '{$entity}' => \\{$class}::class,");
         }
 
-        $this->line('  2. Turn the matching features on (e.g. <info>chatom-forum.features</info>) — tables are not touched here.');
+        $this->line('  2. Turn the matching features on in the config your space owner declares — tables are not touched here.');
     }
 
     private function stubPath(string $name): string

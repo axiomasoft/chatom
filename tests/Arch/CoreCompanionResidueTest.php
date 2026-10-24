@@ -26,29 +26,13 @@ function coreCompanionResidueReaderRenames(): array
     ];
 }
 
-/**
- * Declared exceptions: residue that a later plan admitted by name, with the limit it was admitted at.
- * A manifest entry that carries a removal item enters the base only when it is listed here.
- *
- * @return array<string, int>
- */
-function coreCompanionResidueDeclaredExceptions(): array
-{
-    $path = 'packages/core/src/Diagnostics/Internal/Services/ConfigurationDiagnostics.php';
-
-    return [
-        $path."\n".'~^'.preg_quote('if ($definitions->plugins->messageFiles === null && $definitions->spaces->get($spaceId)->featureEnabled(Capability::Attachments->value)) {', '~').'$~' => 1,
-        $path."\n".'~^'.preg_quote("message: 'attachments are enabled but no message file provider is registered.',", '~').'$~' => 1,
-        $path."\n".'~^'.preg_quote("remediation: 'Install axiomasoft/chatom-attachments or register a MessageFileSource via PluginRegistrar::messageFiles().',", '~').'$~' => 1,
-    ];
-}
-
 /** Core owns the file vocabulary of a message: these files may name attachments, the `webhook` term stays residue. */
 function coreCompanionResidueFileVocabulary(): array
 {
     return [
         'packages/core/src/Capabilities/Enums/Capability.php',
         'packages/core/src/Capabilities/Internal/Services/CapabilityCompiler.php',
+        'packages/core/src/Diagnostics/Internal/Services/ConfigurationDiagnostics.php',
         'packages/core/src/Messages/Data/MessageView.php',
         'packages/core/src/Messages/Enums/RejectionCode.php',
         'packages/core/src/Messages/Http/Resources/MessageResource.php',
@@ -122,11 +106,6 @@ function coreCompanionResidueProblems(string $root, string $manifest, ?string $b
         }
         foreach ($entries as $entry) {
             $key = $entry['path']."\n".$entry['pattern'];
-
-            // Only a named exception enters the base, at the limit it was admitted at; the base keeps it from growing afterwards.
-            if (isset($entry['removal']) && isset(coreCompanionResidueDeclaredExceptions()[$key])) {
-                $limits[$key] ??= coreCompanionResidueDeclaredExceptions()[$key];
-            }
         }
         foreach ($entries as $entry) {
             $key = $entry['path']."\n".$entry['pattern'];
@@ -223,52 +202,6 @@ test('residue terminology renames preserve the inventory and reject larger limit
         file_put_contents($temporary, json_encode($data, JSON_THROW_ON_ERROR));
         expect(coreCompanionResidueProblems($root, $temporary, $base))
             ->toContain('residue inventory growth: '.$data['entries'][0]['path']);
-    } finally {
-        unlink($temporary);
-    }
-});
-
-test('declared residue exceptions admit only the approved entries', function (): void {
-    $root = dirname(__DIR__, 2);
-    $manifest = __DIR__.'/core-companion-residue.json';
-    $data = json_decode((string) file_get_contents($manifest), true, flags: JSON_THROW_ON_ERROR);
-
-    // An inventory with nothing left has no exception to admit.
-    if ($data['entries'] === []) {
-        return;
-    }
-    $bases = [
-        'before the exceptions' => json_encode(['schema' => $data['schema'], 'entries' => []], JSON_THROW_ON_ERROR),
-        'after the exceptions' => json_encode($data, JSON_THROW_ON_ERROR),
-    ];
-
-    // The approved entries enter a base that lacks them.
-    expect(coreCompanionResidueProblems($root, $manifest, $bases['before the exceptions']))->toBe([]);
-
-    $path = $data['entries'][0]['path'];
-    $widened = $data;
-    $widened['entries'][0]['pattern'] = '~attachment~i';
-    $widened['entries'][0]['max'] = 3;
-    $added = $data;
-    $added['entries'][] = [
-        'path' => $path,
-        'pattern' => '~attachment~i',
-        'max' => 1,
-        'owner' => 'PLAN5.P2.9',
-        'removal' => 'PLAN5.P9.9',
-    ];
-    $temporary = tempnam(sys_get_temp_dir(), 'chatom-residue-');
-
-    try {
-        // Carrying a removal item admits no other path, pattern or limit.
-        foreach ([$widened, $added] as $candidate) {
-            file_put_contents($temporary, json_encode($candidate, JSON_THROW_ON_ERROR));
-
-            foreach ($bases as $base) {
-                expect(coreCompanionResidueProblems($root, $temporary, $base))
-                    ->toContain('residue inventory growth: '.$path);
-            }
-        }
     } finally {
         unlink($temporary);
     }
