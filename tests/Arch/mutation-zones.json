@@ -2811,7 +2811,7 @@
             "package": "core",
             "zone": "consistency",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "d8c6814a33e857c90289916dd02de2680faba8e33b508fb993f23664de26428c"
+            "sha256": "58fdce72292be7600c7c8aa473622ff3d6166af7cb580807b389904b03207db5"
         },
         {
             "path": "packages/core/src/Operations/Pipeline/OperationContext.php",
