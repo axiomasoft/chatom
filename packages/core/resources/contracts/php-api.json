@@ -3623,6 +3623,8 @@
             "cases": {
                 "None": "none",
                 "Db": "db",
+                "Admission": "admission",
+                "Dispatch": "dispatch",
                 "External": "external"
             }
         },

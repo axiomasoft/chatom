@@ -23,6 +23,7 @@ Release notes live with each package:
 
 ### Added
 
+- **core:** Pipeline effects distinguish bounded pretransaction admission (`Effects::Admission`) from business delivery after the outer commit (`Effects::Dispatch`). First-party declarations use these explicit cases; legacy `External` remains deprecated host compatibility. Required delivery still needs a durable intent before commit.
 - **core:** `MessagePipeData::parentId()` exposes the parent id of a send command to pipeline stages before Persist (`null` for a top-level message).
 - **core:** `AgentTrigger::withInvocation()` and `invocationKey()` expose a stable key for deduplicating external handler calls across serialized job retries. Enqueue after commit is best-effort; execution after enqueue is at-least-once, with a one-hour queue uniqueness lock.
 - **core:** `chatom.route.enabled` (`CHATOM_ROUTES`, default `true`) can disable all core, plugin and optional REST routes while keeping domain operations and Artisan commands available.
@@ -45,6 +46,7 @@ Release notes live with each package:
 
 ### Changed
 
+- **core:** Sole Persist stages cannot have capability, space or channel-type filters. Plugin pretransaction I/O must declare Admission; legacy host External declarations keep their nontransactional behavior. See the pipeline migration notes in [Upgrading](docs/upgrade.md).
 - **poll:** Poll is distributed as `axiomasoft/chatom-poll` (`composer require axiomasoft/chatom-poll`) with unchanged namespaces, plugin activation and database schema.
 
 - **core:** The state `installed-inactive` of `chatom:schema:status` is replaced by `unregistered`; it no longer reads the

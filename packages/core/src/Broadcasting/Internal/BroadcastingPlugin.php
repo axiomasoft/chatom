@@ -45,7 +45,7 @@ final class BroadcastingPlugin implements Plugin
     {
         $stages = [
             StageDefinition::make('broadcasting.publish-message-created')->for('message.send')->in(Phase::AfterCommit)
-                ->effects(Effects::External)->before(CoreStages::NOTIFY_OFFLINE)->handledBy(PublishMessageCreated::class),
+                ->effects(Effects::Dispatch)->before(CoreStages::NOTIFY_OFFLINE)->handledBy(PublishMessageCreated::class),
         ];
 
         foreach ([
@@ -60,7 +60,7 @@ final class BroadcastingPlugin implements Plugin
         ] as $operation => $event) {
             $operations = $operation === 'member.add' ? [$operation, 'channel.create', 'channel.open-direct'] : [$operation];
             $stages[] = StageDefinition::make('broadcasting.publish-'.$event)->for(...$operations)->in(Phase::AfterCommit)
-                ->effects(Effects::External)->before(CoreStages::DISPATCH_EVENTS)->handledBy(PublishMutation::class);
+                ->effects(Effects::Dispatch)->before(CoreStages::DISPATCH_EVENTS)->handledBy(PublishMutation::class);
         }
 
         return $stages;

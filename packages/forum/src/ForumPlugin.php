@@ -143,9 +143,9 @@ final class ForumPlugin implements Plugin
                 ->effects(Effects::Db)->onlyFor(channelType: self::TYPE)->handledBy(MarkTopicNeedsRerank::class),
             // The immediate rescore after a delete is best effort: the mark is already stored, a failure leaves it for the rerank.
             StageDefinition::make('forum.rescore-deleted')->for('message.delete')->in(Phase::AfterCommit)
-                ->effects(Effects::External)->onlyFor(channelType: self::TYPE)->before(CoreStages::DISPATCH_EVENTS)->handledBy(MarkTopicNeedsRerank::class),
+                ->effects(Effects::Dispatch)->onlyFor(channelType: self::TYPE)->before(CoreStages::DISPATCH_EVENTS)->handledBy(MarkTopicNeedsRerank::class),
             StageDefinition::make('forum.project-search')->for('message.send', 'message.edit', 'message.delete')->in(Phase::AfterCommit)
-                ->effects(Effects::External)->onlyFor(channelType: self::TYPE)->before(CoreStages::DISPATCH_EVENTS)->handledBy(ProjectSearchDocument::class),
+                ->effects(Effects::Dispatch)->onlyFor(channelType: self::TYPE)->before(CoreStages::DISPATCH_EVENTS)->handledBy(ProjectSearchDocument::class),
         ];
     }
 
@@ -208,7 +208,7 @@ final class ForumPlugin implements Plugin
             ->stage(self::reauthorize('forum.reauthorize-read', AuthorizeRead::class, self::MARK_READ))
             ->stage(self::persist('forum.persist-mark-read', PersistMarkRead::class, self::MARK_READ))
             ->stage(StageDefinition::make('forum.record-audit')->for(self::ACCEPT_ANSWER, self::HIDE_POST, self::RESTORE_POST)->in(Phase::AfterCommit)
-                ->effects(Effects::External)->handledBy(RecordForumAudit::class));
+                ->effects(Effects::Dispatch)->handledBy(RecordForumAudit::class));
     }
 
     /** @param class-string<Stage> $handler */

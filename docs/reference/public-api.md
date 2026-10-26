@@ -4188,6 +4188,8 @@ Enum cases:
 
 - `None = 'none'`
 - `Db = 'db'`
+- `Admission = 'admission'`
+- `Dispatch = 'dispatch'`
 - `External = 'external'`
 
 ### `Chatom\Operations\Pipeline\OperationContext` <Badge text="since 1.0" />

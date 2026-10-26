@@ -87,15 +87,16 @@ final class CoreOperations
                     StageDefinition::make('core.validate-final-references')->in(Phase::Validate)->effects(Effects::None)->handledBy(ValidateReferences::class),
                     // Re-derives the mention list PersistMentions stores from the final document and rejects unknown actor types in it.
                     StageDefinition::make('core.validate-final-mentions')->in(Phase::Validate)->effects(Effects::None)->handledBy(ParseMentions::class),
-                    StageDefinition::make('core.rate-limit')->in(Phase::Validate)->effects(Effects::External)->handledBy(EnforceRateLimit::class),
+                    // Fixed-count admission cache calls; the host cache driver must configure finite I/O timeouts.
+                    StageDefinition::make('core.rate-limit')->in(Phase::Validate)->effects(Effects::Admission)->handledBy(EnforceRateLimit::class),
                     StageDefinition::make('core.lock-channel')->in(Phase::Lock)->effects(Effects::Db)->handledBy(LockChannel::class),
                     StageDefinition::make('core.reauthorize-sender')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeSender::class),
                     StageDefinition::make('core.persist-message')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistMessage::class),
                     StageDefinition::make('core.persist-mentions')->in(Phase::Project)->effects(Effects::Db)->handledBy(PersistMentions::class),
                     StageDefinition::make('core.attach-nodes')->in(Phase::Project)->effects(Effects::Db)->handledBy(AttachNodes::class),
                     StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
-                    StageDefinition::make('core.notify-offline')->in(Phase::AfterCommit)->effects(Effects::External)->handledBy(NotifyOfflineMembers::class),
-                    StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+                    StageDefinition::make('core.notify-offline')->in(Phase::AfterCommit)->effects(Effects::Dispatch)->handledBy(NotifyOfflineMembers::class),
+                    StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::Dispatch)->handledBy(DispatchDomainEvents::class),
                 ],
                 receipts: SendMessageReceipts::class,
                 terminal: ['core.validate-final-content', 'core.validate-final-length', 'core.validate-final-references', 'core.validate-final-mentions', 'core.rate-limit'],
@@ -110,7 +111,7 @@ final class CoreOperations
                 StageDefinition::make('core.persist-edit')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistMessageEdit::class),
                 StageDefinition::make('core.reconcile-nodes')->in(Phase::Project)->effects(Effects::Db)->handledBy(ReconcileNodes::class),
                 StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
-                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::Dispatch)->handledBy(DispatchDomainEvents::class),
             ], terminal: ['core.validate-final-edit']),
             new OperationChain(id: 'message.delete', stages: [
                 StageDefinition::make('core.authorize-delete')->in(Phase::Authorize)->effects(Effects::None)->handledBy(AuthorizeMessageDelete::class),
@@ -119,7 +120,7 @@ final class CoreOperations
                 StageDefinition::make('core.persist-delete')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistMessageDelete::class),
                 StageDefinition::make('core.mark-retention')->in(Phase::Project)->effects(Effects::Db)->handledBy(MarkDeletedRetention::class),
                 StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
-                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::Dispatch)->handledBy(DispatchDomainEvents::class),
             ]),
             new OperationChain(id: 'reaction.add', stages: [
                 StageDefinition::make('core.authorize-reaction')->in(Phase::Authorize)->effects(Effects::None)->handledBy(AuthorizeReaction::class),
@@ -127,7 +128,7 @@ final class CoreOperations
                 StageDefinition::make('core.reauthorize-reaction')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeReaction::class),
                 StageDefinition::make('core.persist-reaction')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistReactionAdd::class),
                 StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
-                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::Dispatch)->handledBy(DispatchDomainEvents::class),
             ]),
             new OperationChain(id: 'reaction.remove', stages: [
                 StageDefinition::make('core.authorize-reaction')->in(Phase::Authorize)->effects(Effects::None)->handledBy(AuthorizeReaction::class),
@@ -135,7 +136,7 @@ final class CoreOperations
                 StageDefinition::make('core.reauthorize-reaction')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeReaction::class),
                 StageDefinition::make('core.persist-reaction')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistReactionRemove::class),
                 StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
-                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::Dispatch)->handledBy(DispatchDomainEvents::class),
             ]),
             new OperationChain(id: 'pin.add', stages: [
                 StageDefinition::make('core.authorize-pin')->in(Phase::Authorize)->effects(Effects::None)->handledBy(AuthorizePin::class),
@@ -143,7 +144,7 @@ final class CoreOperations
                 StageDefinition::make('core.reauthorize-pin')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizePin::class),
                 StageDefinition::make('core.persist-pin')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistPin::class),
                 StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
-                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::Dispatch)->handledBy(DispatchDomainEvents::class),
             ]),
             new OperationChain(id: 'pin.remove', stages: [
                 StageDefinition::make('core.authorize-pin')->in(Phase::Authorize)->effects(Effects::None)->handledBy(AuthorizePin::class),
@@ -151,25 +152,25 @@ final class CoreOperations
                 StageDefinition::make('core.reauthorize-pin')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizePin::class),
                 StageDefinition::make('core.persist-pin')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistUnpin::class),
                 StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
-                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::Dispatch)->handledBy(DispatchDomainEvents::class),
             ]),
             new OperationChain(id: 'read.mark', stages: [
                 StageDefinition::make('core.lock-reader')->in(Phase::Lock)->effects(Effects::Db)->handledBy(LockReader::class),
                 StageDefinition::make('core.advance-watermark')->in(Phase::Persist)->effects(Effects::Db)->handledBy(AdvanceReadWatermark::class),
                 StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
-                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::Dispatch)->handledBy(DispatchDomainEvents::class),
             ]),
             new OperationChain(id: 'channel.create', stages: [
                 StageDefinition::make('core.validate-channel-type')->in(Phase::Validate)->effects(Effects::None)->handledBy(ValidateChannelType::class),
                 StageDefinition::make('core.persist-channel')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistNewChannel::class),
                 StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
-                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::Dispatch)->handledBy(DispatchDomainEvents::class),
             ]),
             new OperationChain(id: 'channel.open-direct', stages: [
                 StageDefinition::make('core.validate-direct')->in(Phase::Validate)->effects(Effects::None)->handledBy(ValidateDirectSupported::class),
                 StageDefinition::make('core.persist-direct')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistDirectChannel::class),
                 StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
-                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::Dispatch)->handledBy(DispatchDomainEvents::class),
             ]),
             new OperationChain(id: 'channel.update', stages: [
                 StageDefinition::make('core.authorize-channel')->in(Phase::Authorize)->effects(Effects::None)->handledBy(AuthorizeChannelMutation::class),
@@ -177,7 +178,7 @@ final class CoreOperations
                 StageDefinition::make('core.reauthorize-channel')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeChannelMutation::class),
                 StageDefinition::make('core.persist-channel-update')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistChannelUpdate::class),
                 StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
-                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::Dispatch)->handledBy(DispatchDomainEvents::class),
             ]),
             new OperationChain(id: 'channel.archive', stages: [
                 StageDefinition::make('core.authorize-channel')->in(Phase::Authorize)->effects(Effects::None)->handledBy(AuthorizeChannelMutation::class),
@@ -185,7 +186,7 @@ final class CoreOperations
                 StageDefinition::make('core.reauthorize-channel')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeChannelMutation::class),
                 StageDefinition::make('core.persist-channel-archive')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistChannelArchive::class),
                 StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
-                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::Dispatch)->handledBy(DispatchDomainEvents::class),
             ]),
             new OperationChain(id: 'channel.unarchive', stages: [
                 StageDefinition::make('core.authorize-channel')->in(Phase::Authorize)->effects(Effects::None)->handledBy(AuthorizeChannelMutation::class),
@@ -193,7 +194,7 @@ final class CoreOperations
                 StageDefinition::make('core.reauthorize-channel')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeChannelMutation::class),
                 StageDefinition::make('core.persist-channel-unarchive')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistChannelUnarchive::class),
                 StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
-                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::Dispatch)->handledBy(DispatchDomainEvents::class),
             ]),
             new OperationChain(id: 'channel.delete', stages: [
                 StageDefinition::make('core.authorize-channel')->in(Phase::Authorize)->effects(Effects::None)->handledBy(AuthorizeChannelMutation::class),
@@ -201,7 +202,7 @@ final class CoreOperations
                 StageDefinition::make('core.reauthorize-channel')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeChannelMutation::class),
                 StageDefinition::make('core.persist-channel-delete')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistChannelDelete::class),
                 StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
-                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::Dispatch)->handledBy(DispatchDomainEvents::class),
             ]),
             new OperationChain(id: 'member.add', stages: [
                 StageDefinition::make('core.authorize-membership')->in(Phase::Authorize)->effects(Effects::None)->handledBy(AuthorizeMembershipChange::class),
@@ -209,7 +210,7 @@ final class CoreOperations
                 StageDefinition::make('core.reauthorize-membership')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeMembershipChange::class),
                 StageDefinition::make('core.persist-membership-add')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistMembershipAdd::class),
                 StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
-                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::Dispatch)->handledBy(DispatchDomainEvents::class),
             ]),
             new OperationChain(id: 'member.remove', stages: [
                 StageDefinition::make('core.authorize-membership')->in(Phase::Authorize)->effects(Effects::None)->handledBy(AuthorizeMembershipChange::class),
@@ -217,7 +218,7 @@ final class CoreOperations
                 StageDefinition::make('core.reauthorize-membership')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeMembershipChange::class),
                 StageDefinition::make('core.persist-membership-remove')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistMembershipRemove::class),
                 StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
-                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::Dispatch)->handledBy(DispatchDomainEvents::class),
             ]),
             new OperationChain(id: 'member.change-role', stages: [
                 StageDefinition::make('core.authorize-membership')->in(Phase::Authorize)->effects(Effects::None)->handledBy(AuthorizeMembershipChange::class),
@@ -225,7 +226,7 @@ final class CoreOperations
                 StageDefinition::make('core.reauthorize-membership')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeMembershipChange::class),
                 StageDefinition::make('core.persist-membership-change-role')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistMembershipRole::class),
                 StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
-                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::Dispatch)->handledBy(DispatchDomainEvents::class),
             ]),
             new OperationChain(id: 'member.mute', stages: [
                 StageDefinition::make('core.authorize-membership')->in(Phase::Authorize)->effects(Effects::None)->handledBy(AuthorizeMembershipChange::class),
@@ -233,7 +234,7 @@ final class CoreOperations
                 StageDefinition::make('core.reauthorize-membership')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeMembershipChange::class),
                 StageDefinition::make('core.persist-membership-mute')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistMembershipMute::class),
                 StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
-                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::Dispatch)->handledBy(DispatchDomainEvents::class),
             ]),
             new OperationChain(id: 'member.unmute', stages: [
                 StageDefinition::make('core.authorize-membership')->in(Phase::Authorize)->effects(Effects::None)->handledBy(AuthorizeMembershipChange::class),
@@ -241,7 +242,7 @@ final class CoreOperations
                 StageDefinition::make('core.reauthorize-membership')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeMembershipChange::class),
                 StageDefinition::make('core.persist-membership-unmute')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistMembershipUnmute::class),
                 StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
-                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::Dispatch)->handledBy(DispatchDomainEvents::class),
             ]),
             new OperationChain(id: 'node.act', stages: [
                 StageDefinition::make('core.authorize-interaction')->in(Phase::Authorize)->effects(Effects::None)->handledBy(AuthorizeInteraction::class),
@@ -250,7 +251,7 @@ final class CoreOperations
                 StageDefinition::make('core.reauthorize-interaction')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeInteraction::class),
                 StageDefinition::make('core.apply-node-action')->in(Phase::Persist)->effects(Effects::Db)->handledBy(ApplyNodeAction::class),
                 StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
-                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::Dispatch)->handledBy(DispatchDomainEvents::class),
             ], receipts: NodeActionReceipts::class),
         ];
     }

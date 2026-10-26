@@ -22,6 +22,39 @@ A cache written by another package version is ignored and recompiled on every bo
 `chatom:optimize`. Packages start at `1.0.0` and then follow independent SemVer. Keep dependency constraints
 compatible (`^1.0` for Composer, `^1.0.0` for npm peers); each package uses its own `<slug>/vX.Y.Z` monorepo tag. Deprecations follow the [deprecation policy](/reference/semver-policy#deprecation-policy).
 
+## Pipeline ownership and effect declarations
+
+Every operation has exactly one unconditional Persist owned by its operation owner. Remove `requires()`,
+`onlyFor(space: ...)` and `onlyFor(channelType: ...)` from Persist declarations; reject unavailable operations in
+unconditional owner Authorize/Validate instead. Plugin operations still require their owner's unconditional Authorize
+and Reauthorize stages; Reauthorize must use current/locked reads. Zero, two or foreign Persist stages fail compilation.
+
+New stages must distinguish two kinds of I/O:
+
+- `Effects::Admission` runs only in Prepare, Authorize or Validate, before the operation transaction. It may probe
+  media or charge a rate-limit budget to accept/reject or normalize a command. Bound the number of calls, input sizes
+  and driver connect/read/process timeouts. Admission never sends business notifications, publishes events, queues
+  business jobs or promises durable work. Core slow-mode charging makes a fixed number of cache calls; configure
+  finite timeouts on the host cache driver. A failed command may still consume admission budget.
+- `Effects::Dispatch` runs only in AfterCommit, after the outer transaction commits. Use it for network, queue,
+  filesystem and broadcast delivery, including synchronous domain-event dispatch. For required delivery, record a
+  durable intent in the transaction and use stable deduplication keys; after-commit dispatch alone supplies neither
+  retry nor exactly-once delivery. Existing delivery/recovery guarantees are unchanged by this metadata migration.
+
+No declared admission or delivery I/O is allowed from Lock through Record. Domain database writes belong to the
+owner's Persist, Project or Record; contributed Lock writes remain forbidden. The enum checks declarations, and is
+not a security sandbox against PHP handlers that misstate their effects.
+
+`Effects::External` and its `external` backing value remain available for compatibility. It is deprecated for new
+code, with no removal release added here. Legacy host stages (registered through host configuration/space stages,
+without a plugin owner) retain their nontransactional phase behavior and must themselves avoid business delivery
+before commit. Plugin-owned contributions cannot use External before commit: replace bounded admission with
+Admission or move business delivery to AfterCommit with Dispatch. Existing plugin External stages in AfterCommit
+still compile. First-party stages have migrated to explicit metadata, including core rate limiting, offline push,
+broadcasts, agents, event dispatch and forum rerank/search/audit. No existing Implement method or stage id changes;
+there is no database schema, route, wire-key or payload-format change. Rebuild compiled definitions with
+`php artisan chatom:optimize` after updating.
+
 ## From 1.0.0-rc.1 to 1.0
 
 The `1.0.0-rc.1` build is the only documented starting point other than `0.5`. The compatibility promise starts at
@@ -154,6 +187,8 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Messages\Data\MessageView` | `methods.__construct` | changed |
 | `Chatom\Messages\Data\MessageView` | `properties.attachments` | added |
 | `Chatom\Messages\Data\MessageView` | `properties.threadRoot` | added |
+| `Chatom\Operations\Pipeline\Effects` | `cases.Admission` | added |
+| `Chatom\Operations\Pipeline\Effects` | `cases.Dispatch` | added |
 | `Chatom\Outbox\Enums\OutboxEvent` | `cases.MessageHidden` | added |
 | `Chatom\Outbox\Enums\OutboxEvent` | `cases.MessageRestored` | added |
 | `Chatom\Schema\Data\SchemaSpace` | `methods.__construct` | changed |

@@ -950,6 +950,18 @@
             "basis": "upgrade-map#rest-events: thread_root_id in view"
         },
         {
+            "type": "Chatom\\Operations\\Pipeline\\Effects",
+            "member": "cases.Admission",
+            "change": "added",
+            "basis": "Selected pipeline effect contract: bounded pretransaction admission and business delivery after the outer commit; legacy External retained."
+        },
+        {
+            "type": "Chatom\\Operations\\Pipeline\\Effects",
+            "member": "cases.Dispatch",
+            "change": "added",
+            "basis": "Selected pipeline effect contract: bounded pretransaction admission and business delivery after the outer commit; legacy External retained."
+        },
+        {
             "type": "Chatom\\Outbox\\Enums\\OutboxEvent",
             "member": "cases.MessageHidden",
             "change": "added",

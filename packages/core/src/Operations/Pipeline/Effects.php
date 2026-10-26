@@ -8,15 +8,25 @@ use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
 
 /**
- * What a stage does besides reading. Db: uses the operation's space connection. Core Lock stages may only
- * read/acquire locks; Persist is the core write. Contributed Db stages run in Project/Record inside receipt
- * work, so a failed receipt cannot commit their writes. External: HTTP, storage, cache,
- * queue, broadcast (never inside the transaction, so a slow or failing service cannot hold row locks).
+ * Declared effect policy, not a security sandbox for arbitrary PHP handlers.
+ * Db uses the operation's space connection: owner Persist, core locks, contributed Project/Record writes.
+ * Admission is bounded pretransaction I/O used only to accept/reject or normalize the command (e.g. rate limiting
+ * or a media probe). Handlers must bound calls, payload and driver timeouts; it promises no durable business work.
+ * Dispatch is business delivery (network, queue, filesystem, broadcast) only after the outer commit. Required
+ * delivery still needs a durable intent recorded before commit; this metadata provides no retry guarantee.
+ * No admission or delivery I/O may run in Lock..Record. Legacy External remains for host compatibility;
+ * new contributions must state Admission or Dispatch explicitly.
  */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 enum Effects: string
 {
     case None = 'none';
     case Db = 'db';
+
+    case Admission = 'admission';
+
+    case Dispatch = 'dispatch';
+
+    /** @deprecated Host-only compatibility for nontransactional I/O. Use Admission or Dispatch in new stages. */
     case External = 'external';
 }

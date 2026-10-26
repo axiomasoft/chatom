@@ -11,7 +11,8 @@ use Chatom\Attributes\SpiKind;
  * The fixed skeleton every operation runs through, in declaration order. Lock..Record run inside one space
  * transaction; Reauthorize..Record additionally run inside the idempotency receipt when the command carries
  * a client key. Core Lock stages only read/acquire locks; contributed Db stages run in Project/Record.
- * A throw before Lock writes nothing; a throw in Lock..Record rolls the whole operation back;
+ * Admission before Lock may consume a bounded admission budget, but delivers no business work.
+ * A throw before Lock writes no domain rows; a throw in Lock..Record rolls the whole operation back;
  * a throw in AfterCommit is reported and never undoes the committed operation.
  */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
@@ -58,6 +59,9 @@ enum Phase: string
         return match ($effects) {
             Effects::None => true,
             Effects::Db => in_array($this, [self::Lock, self::Persist, self::Project, self::Record], true),
+            Effects::Admission => in_array($this, [self::Prepare, self::Authorize, self::Validate], true),
+            Effects::Dispatch => $this === self::AfterCommit,
+            // Preserve legacy host declarations; the compiler requires explicit metadata from plugins.
             Effects::External => ! $this->transactional(),
         };
     }

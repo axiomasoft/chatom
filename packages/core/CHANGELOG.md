@@ -20,6 +20,7 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ### Added
 
+- Pipeline effect metadata now distinguishes bounded pretransaction `Effects::Admission` from business delivery via `Effects::Dispatch` after the outer commit. First-party rate limiting uses Admission; notifications, broadcasts, agents and event dispatch use Dispatch. Neither metadata nor after-commit callbacks provide durable delivery or sandbox PHP handlers.
 - Bounded plugin, schema, document and agent testing ports, plus compatible graph and registry views, let companion test harnesses use core through supported contracts while retaining the original compiled objects and jobs.
 - `MessagePipeData::parentId()` gives stages the id of the parent a send command carries (a key of the space, `null` for a top-level message) before the message is persisted, so a package can validate reply depth in a Validate stage.
 - Core compilation rejects spaces that enable `attachments` without a registered `MessageFileSource` with the compile diagnostic `CAP-FILES-002`; custom file providers satisfy the requirement. The wire error code remains `invalid_configuration`.
@@ -41,6 +42,7 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ### Changed
 
+- Every Persist must be unconditional: `requires`, `spaces` and `channelTypes` filters now fail compilation for core and plugin owners. Owner Authorize/Reauthorize and zero/two/foreign writer checks remain enforced. Plugin pretransaction `Effects::External` must migrate to explicit Admission; legacy host declarations retain nontransactional compatibility and `External` remains accepted after commit, deprecated for new code. Configure finite I/O timeouts and bounded work for admission handlers; use durable precommit intents for required delivery.
 - Poll is distributed as `axiomasoft/chatom-poll` (`composer require axiomasoft/chatom-poll`) with unchanged namespaces, plugin activation and database schema.
 
 - Package tooling reads ownership from each package manifest and builds consumer artifacts for all Composer packages.

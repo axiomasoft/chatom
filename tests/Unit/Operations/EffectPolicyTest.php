@@ -1,0 +1,155 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Broadcasting\Internal\BroadcastingPlugin;
+use Chatom\Configuration\Internal\Services\DefinitionsCodec;
+use Chatom\Forum\ForumPlugin;
+use Chatom\Operations\Exceptions\InvalidPipelineException;
+use Chatom\Operations\Internal\Pipeline\CompiledPipelines;
+use Chatom\Operations\Internal\Pipeline\CompiledStage;
+use Chatom\Operations\Internal\Pipeline\CoreOperations;
+use Chatom\Operations\Internal\Pipeline\OperationChain;
+use Chatom\Operations\Internal\Pipeline\PipelineCompiler;
+use Chatom\Operations\Pipeline\Effects;
+use Chatom\Operations\Pipeline\Phase;
+use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Plugins\PluginRegistrar;
+use Chatom\Tests\Fixtures\Plugins\Ops\OpsPlugin;
+use Chatom\Tests\Fixtures\Plugins\Ops\PersistTouch;
+
+function compileEffectPolicy(StageDefinition $stage, bool $plugin = true): CompiledPipelines
+{
+    $operation = new OperationChain('probe.write', [
+        StageDefinition::make('core.persist')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistTouch::class),
+    ]);
+
+    return (new PipelineCompiler)->compile([$operation], [$stage], [], stageOwners: $plugin ? [$stage->id => 'test.plugin'] : []);
+}
+
+it('allows bounded admission only before the transaction and dispatch only after commit', function (Phase $phase): void {
+    $admission = in_array($phase, [Phase::Prepare, Phase::Authorize, Phase::Validate], true);
+
+    expect($phase->allows(Effects::Admission))->toBe($admission)
+        ->and($phase->allows(Effects::Dispatch))->toBe($phase === Phase::AfterCommit)
+        ->and($phase->allows(Effects::None))->toBeTrue();
+})->with(Phase::cases());
+
+it('compiles explicit admission and after-commit dispatch contributions', function (Phase $phase, Effects $effect): void {
+    $stage = StageDefinition::make('plugin.effect')->for('probe.write')->in($phase)->effects($effect)->handledBy(PersistTouch::class);
+    $pipelines = compileEffectPolicy($stage);
+    $codec = new DefinitionsCodec;
+    $cached = $codec->decode($codec->encode($pipelines));
+    assert($cached instanceof CompiledPipelines);
+
+    expect($pipelines->get('probe.write')->phase($phase)[0]->effects)->toBe($effect)
+        ->and($cached->get('probe.write')->phase($phase)[0]->effects)->toBe($effect)
+        ->and($cached->describe())->toBe($pipelines->describe());
+})->with([
+    'prepare admission' => [Phase::Prepare, Effects::Admission],
+    'authorize admission' => [Phase::Authorize, Effects::Admission],
+    'validate admission' => [Phase::Validate, Effects::Admission],
+    'dispatch' => [Phase::AfterCommit, Effects::Dispatch],
+    'legacy dispatch' => [Phase::AfterCommit, Effects::External],
+]);
+
+it('rejects business delivery before commit including third-party Validate', function (Phase $phase): void {
+    $stage = StageDefinition::make('plugin.deliver')->for('probe.write')->in($phase)->effects(Effects::Dispatch)->handledBy(PersistTouch::class);
+
+    expect(fn () => compileEffectPolicy($stage))->toThrow(
+        InvalidPipelineException::class,
+        "plugin.deliver: effects [dispatch] are not allowed in phase [{$phase->value}]",
+    );
+})->with(array_values(array_filter(Phase::cases(), static fn (Phase $phase): bool => $phase !== Phase::AfterCommit)));
+
+it('rejects declared network queue and filesystem I/O throughout Lock to Record', function (Phase $phase, Effects $effect): void {
+    // Dispatch covers network, queue and FS; legacy External and admission cannot bypass the transaction rule.
+    $stage = StageDefinition::make('plugin.io')->for('probe.write')->in($phase)->effects($effect)->handledBy(PersistTouch::class);
+
+    expect(fn () => compileEffectPolicy($stage))->toThrow(
+        InvalidPipelineException::class,
+        "plugin.io: effects [{$effect->value}] are not allowed in phase [{$phase->value}]",
+    );
+})->with([Phase::Lock, Phase::Reauthorize, Phase::Persist, Phase::Project, Phase::Record])
+    ->with([Effects::Admission, Effects::Dispatch, Effects::External]);
+
+it('requires explicit admission for plugin pretransaction legacy External while retaining host compatibility', function (Phase $phase): void {
+    $stage = StageDefinition::make('plugin.legacy')->for('probe.write')->in($phase)->effects(Effects::External)->handledBy(PersistTouch::class);
+
+    expect(compileEffectPolicy($stage, plugin: false)->get('probe.write')->phase($phase)[0]->effects)->toBe(Effects::External)
+        ->and(fn () => compileEffectPolicy($stage))->toThrow(
+            InvalidPipelineException::class,
+            'plugin.legacy: legacy effects [external] before commit are host-only; declare bounded [admission] I/O',
+        );
+})->with([Phase::Prepare, Phase::Authorize, Phase::Validate]);
+
+it('rejects admission after commit rather than disguising business delivery as admission', function (): void {
+    $stage = StageDefinition::make('plugin.admission')->for('probe.write')->in(Phase::AfterCommit)
+        ->effects(Effects::Admission)->handledBy(PersistTouch::class);
+
+    expect(fn () => compileEffectPolicy($stage))->toThrow(InvalidPipelineException::class, 'effects [admission] are not allowed in phase [after_commit]');
+});
+
+it('keeps contributed database writes in Project and Record and core locks intact', function (Phase $phase, bool $allowed): void {
+    $stage = StageDefinition::make('plugin.write')->for('probe.write')->in($phase)->effects(Effects::Db)->handledBy(PersistTouch::class);
+
+    if ($allowed) {
+        expect(compileEffectPolicy($stage)->get('probe.write')->phase($phase)[0]->effects)->toBe(Effects::Db);
+    } else {
+        expect(fn () => compileEffectPolicy($stage))->toThrow(InvalidPipelineException::class);
+    }
+})->with(array_map(static fn (Phase $phase): array => [$phase, in_array($phase, [Phase::Project, Phase::Record], true)], Phase::cases()));
+
+it('uses explicit effect metadata in real first-party declarations with owner operations intact', function (): void {
+    $registrar = new PluginRegistrar(ForumPlugin::ID);
+    (new ForumPlugin)->register($registrar);
+    $declarations = $registrar->declarations();
+    $operations = CoreOperations::definitions();
+
+    foreach ($declarations['operations'] as $operation) {
+        $operations[] = OperationChain::forPlugin($operation->id, ForumPlugin::ID, $operation->receipts);
+    }
+
+    $stages = [...$declarations['stages'], ...BroadcastingPlugin::stages()];
+    $owners = array_fill_keys(array_column($declarations['stages'], 'id'), ForumPlugin::ID);
+    $pipelines = (new PipelineCompiler)->compile($operations, $stages, [], stageOwners: $owners);
+    $send = $pipelines->get('message.send');
+    $admission = array_values(array_filter($send->phase(Phase::Validate), static fn (CompiledStage $stage): bool => $stage->id === 'core.rate-limit'));
+
+    expect($admission)->toHaveCount(1)->and($admission[0]->effects)->toBe(Effects::Admission);
+
+    foreach ($pipelines->pipelines as $pipeline) {
+        foreach ($pipeline->stages as $stage) {
+            expect($stage->effects)->not->toBe(Effects::External);
+
+            if ($stage->phase === Phase::AfterCommit) {
+                expect($stage->effects)->toBe(Effects::Dispatch);
+            }
+        }
+    }
+});
+
+it('rejects a foreign sole writer or missing owner authorization despite legal database effects', function (string $violation): void {
+    $registrar = new PluginRegistrar('test.ops');
+    (new OpsPlugin)->register($registrar);
+    $stages = $registrar->declarations()['stages'];
+    $owners = array_fill_keys(array_column($stages, 'id'), 'test.ops');
+    $message = match ($violation) {
+        'foreign writer' => 'ops.persist: phase [persist] holds only the core write',
+        'authorize' => 'PIPELINE_UNAUTHORIZED_OPERATION',
+        'reauthorize' => 'PLUGIN_OPERATION_UNLOCKED',
+    };
+
+    if ($violation === 'foreign writer') {
+        $owners['ops.persist'] = 'test.other';
+    } else {
+        $owners['ops.'.$violation] = 'test.other';
+    }
+
+    expect(fn () => (new PipelineCompiler)->compile(
+        [OperationChain::forPlugin('ops.touch', 'test.ops', null)],
+        $stages,
+        [],
+        stageOwners: $owners,
+    ))->toThrow(InvalidPipelineException::class, $message);
+})->with(['foreign writer', 'authorize', 'reauthorize']);

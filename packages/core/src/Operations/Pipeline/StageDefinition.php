@@ -15,7 +15,7 @@ use Chatom\Attributes\SpiKind;
  *         ->for('message.send')
  *         ->in(Phase::Validate)
  *         ->after(CoreStages::VALIDATE_CONTENT)
- *         ->effects(Effects::External)
+ *         ->effects(Effects::Admission)
  *         ->handledBy(ProbeVoiceMessage::class);
  *
  * Without after()/before() a stage runs after the last core stage of its phase.

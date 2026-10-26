@@ -117,7 +117,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "802e384381b3d49339c25e301345a669074fa10e73ab1e89fbc2ba0c5ca4e2a8",
+    "digest": "8cabe9f9ee546fa71d79de1d2c8026f5174561f4017ae720e2c675de79da2050",
     "invariants": [
         {
             "id": "T01",
@@ -388,12 +388,17 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Unit/Operations/UnconditionalPersistTest.php"
+                    "tests/Unit/Operations/UnconditionalPersistTest.php::preserves unconditional owner Authorize Reauthorize and sole Persist without constructing handlers"
                 ],
                 "negative": [
-                    "tests/Unit/Operations/EffectPolicyTest.php"
+                    "tests/Unit/Operations/EffectPolicyTest.php::rejects a foreign sole writer or missing owner authorization despite legal database effects",
+                    "tests/Unit/Operations/UnconditionalPersistTest.php::rejects zero or two owner writers",
+                    "tests/Unit/Operations/UnconditionalPersistTest.php::rejects every conditional sole Persist even with a known capability",
+                    "tests/Unit/Operations/EffectPolicyTest.php::keeps contributed database writes in Project and Record and core locks intact",
+                    "tests/Unit/Operations/EffectPolicyTest.php::rejects declared network queue and filesystem I/O throughout Lock to Record"
                 ]
-            }
+            },
+            "verification_notes": "Compiler controls are proven; receipt-envelope owner must complete runtime integration and contribution-catalogue owner must prove final composition/cache parity."
         },
         {
             "id": "T13",
@@ -410,12 +415,15 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Unit/Operations/UnconditionalPersistTest.php"
+                    "tests/Unit/Operations/UnconditionalPersistTest.php::preserves unconditional owner Authorize Reauthorize and sole Persist without constructing handlers"
                 ],
                 "negative": [
-                    "tests/Unit/Operations/EffectPolicyTest.php"
+                    "tests/Unit/Operations/EffectPolicyTest.php::rejects a foreign sole writer or missing owner authorization despite legal database effects",
+                    "tests/Unit/Operations/UnconditionalPersistTest.php::rejects zero or two owner writers",
+                    "tests/Unit/Operations/UnconditionalPersistTest.php::rejects every conditional sole Persist even with a known capability"
                 ]
-            }
+            },
+            "verification_notes": "Compiler controls are proven; receipt-envelope owner must complete runtime integration and contribution-catalogue owner must prove final composition/cache parity."
         },
         {
             "id": "T14",
@@ -1561,12 +1569,15 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Unit/Operations/UnconditionalPersistTest.php"
+                    "tests/Unit/Operations/UnconditionalPersistTest.php::preserves unconditional owner Authorize Reauthorize and sole Persist without constructing handlers"
                 ],
                 "negative": [
-                    "tests/Unit/Operations/EffectPolicyTest.php"
+                    "tests/Unit/Operations/UnconditionalPersistTest.php::rejects zero or two owner writers",
+                    "tests/Unit/Operations/UnconditionalPersistTest.php::rejects every conditional sole Persist even with a known capability",
+                    "tests/Unit/Operations/UnconditionalPersistTest.php::rejects a sole foreign Persist despite valid owner authorization"
                 ]
-            }
+            },
+            "verification_notes": "Compiler controls are proven; receipt-envelope owner still owns the runtime integration proof."
         },
         {
             "id": "A9",
@@ -1576,17 +1587,18 @@
             "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
             "owner": "operation-pipeline",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": true,
             "sources": [
                 "packages/core/src/Operations/Internal/Pipeline/PipelineCompiler.php"
             ],
             "proof": {
                 "positive": [
-                    "tests/Unit/Operations/UnconditionalPersistTest.php"
+                    "tests/Unit/Operations/UnconditionalPersistTest.php::preserves unconditional owner Authorize Reauthorize and sole Persist without constructing handlers"
                 ],
                 "negative": [
-                    "tests/Unit/Operations/EffectPolicyTest.php"
+                    "tests/Unit/Operations/UnconditionalPersistTest.php::rejects a sole foreign Persist despite valid owner authorization",
+                    "tests/Unit/Operations/UnconditionalPersistTest.php::rejects foreign Persist added to a core or plugin owner writer"
                 ]
             }
         },
@@ -1598,17 +1610,22 @@
             "contract": "Phase and effect metadata refuse network, queue and filesystem work between Lock and Record; Effects::External is compatibility, not a sandbox.",
             "owner": "operation-pipeline",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": true,
             "sources": [
-                "tests/Arch/AfterCommitStagesTest.php"
+                "packages/core/src/Operations/Internal/Pipeline/PipelineCompiler.php",
+                "packages/core/src/Operations/Pipeline/Effects.php",
+                "packages/core/src/Operations/Pipeline/Phase.php"
             ],
             "proof": {
                 "positive": [
-                    "tests/Unit/Operations/UnconditionalPersistTest.php"
+                    "tests/Unit/Operations/EffectPolicyTest.php::compiles explicit admission and after-commit dispatch contributions",
+                    "tests/Unit/Operations/EffectPolicyTest.php::uses explicit effect metadata in real first-party declarations with owner operations intact"
                 ],
                 "negative": [
-                    "tests/Unit/Operations/EffectPolicyTest.php"
+                    "tests/Unit/Operations/EffectPolicyTest.php::rejects declared network queue and filesystem I/O throughout Lock to Record",
+                    "tests/Unit/Operations/EffectPolicyTest.php::rejects business delivery before commit including third-party Validate",
+                    "tests/Unit/Operations/EffectPolicyTest.php::requires explicit admission for plugin pretransaction legacy External while retaining host compatibility"
                 ]
             }
         },
@@ -2393,13 +2410,16 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Unit/Operations/UnconditionalPersistTest.php"
+                    "tests/Unit/Operations/UnconditionalPersistTest.php::preserves unconditional owner Authorize Reauthorize and sole Persist without constructing handlers"
                 ],
                 "negative": [
-                    "tests/Unit/Operations/EffectPolicyTest.php"
+                    "tests/Unit/Operations/EffectPolicyTest.php::rejects a foreign sole writer or missing owner authorization despite legal database effects",
+                    "tests/Unit/Operations/UnconditionalPersistTest.php::rejects zero or two owner writers",
+                    "tests/Unit/Operations/UnconditionalPersistTest.php::rejects every conditional sole Persist even with a known capability"
                 ]
             },
-            "answer_anchor": "**Q19–Q21**"
+            "answer_anchor": "**Q19–Q21**",
+            "verification_notes": "Compiler controls are proven; receipt-envelope owner still owns the runtime integration proof."
         },
         {
             "id": "Q20",
@@ -2416,13 +2436,16 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Unit/Operations/UnconditionalPersistTest.php"
+                    "tests/Unit/Operations/UnconditionalPersistTest.php::preserves unconditional owner Authorize Reauthorize and sole Persist without constructing handlers"
                 ],
                 "negative": [
-                    "tests/Unit/Operations/EffectPolicyTest.php"
+                    "tests/Unit/Operations/EffectPolicyTest.php::rejects a foreign sole writer or missing owner authorization despite legal database effects",
+                    "tests/Unit/Operations/UnconditionalPersistTest.php::rejects zero or two owner writers",
+                    "tests/Unit/Operations/UnconditionalPersistTest.php::rejects every conditional sole Persist even with a known capability"
                 ]
             },
-            "answer_anchor": "**Q19–Q21**"
+            "answer_anchor": "**Q19–Q21**",
+            "verification_notes": "Compiler controls are proven; receipt-envelope owner still owns the runtime integration proof."
         },
         {
             "id": "Q21",
@@ -2439,13 +2462,16 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Unit/Operations/UnconditionalPersistTest.php"
+                    "tests/Unit/Operations/UnconditionalPersistTest.php::preserves unconditional owner Authorize Reauthorize and sole Persist without constructing handlers"
                 ],
                 "negative": [
-                    "tests/Unit/Operations/EffectPolicyTest.php"
+                    "tests/Unit/Operations/EffectPolicyTest.php::rejects a foreign sole writer or missing owner authorization despite legal database effects",
+                    "tests/Unit/Operations/UnconditionalPersistTest.php::rejects zero or two owner writers",
+                    "tests/Unit/Operations/UnconditionalPersistTest.php::rejects every conditional sole Persist even with a known capability"
                 ]
             },
-            "answer_anchor": "**Q19–Q21**"
+            "answer_anchor": "**Q19–Q21**",
+            "verification_notes": "Compiler controls are proven; receipt-envelope owner still owns the runtime integration proof."
         },
         {
             "id": "Q22",

@@ -84,7 +84,7 @@ final class ConfigurationCompiler
             definitions: $plugins->capabilities,
         );
         $contributed = [
-            StageDefinition::make('agents.trigger')->for('message.send')->in(Phase::AfterCommit)->after(CoreStages::DISPATCH_EVENTS)->effects(Effects::External)->handledBy(TriggerAgents::class),
+            StageDefinition::make('agents.trigger')->for('message.send')->in(Phase::AfterCommit)->after(CoreStages::DISPATCH_EVENTS)->effects(Effects::Dispatch)->handledBy(TriggerAgents::class),
             ...$context->stages,
         ];
         foreach ($spaces->all() as $space) {

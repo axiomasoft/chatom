@@ -233,6 +233,12 @@ final class PipelineCompiler
                 $ok = false;
             }
 
+            if (isset($stageOwners[$id]) && $stage->effects === Effects::External
+                && $stage->phase instanceof Phase && $stage->phase !== Phase::AfterCommit && ! $stage->phase->transactional()) {
+                $this->problems[] = "{$id}: legacy effects [external] before commit are host-only; declare bounded [admission] I/O or move business delivery to [after_commit] with [dispatch]";
+                $ok = false;
+            }
+
             if ($stage->requires !== null && ! in_array($stage->requires, $capabilities, true)) {
                 $this->problems[] = "{$id}: requires unknown capability [{$stage->requires}]";
                 $ok = false;
@@ -349,6 +355,11 @@ final class PipelineCompiler
 
         if (! $stage->phase->allows($stage->effects)) {
             $this->problems[] = "{$stage->id}: effects [{$stage->effects->value}] are not allowed in phase [{$stage->phase->value}]";
+            $ok = false;
+        }
+
+        if ($stage->phase === Phase::Persist && ($stage->requires !== null || $stage->spaces !== [] || $stage->channelTypes !== [])) {
+            $this->problems[] = "{$stage->id}: phase [persist] must be unconditional; requires, spaces and channelTypes are forbidden";
             $ok = false;
         }
 
