@@ -81,6 +81,9 @@ interface MessageRepository
      */
     public function lockCurrent(Message $message, bool $shared = false): ?Message;
 
+    /** Current message read after the caller has locked its channel and actor seat. */
+    public function lockInChannel(string $channelId, string $messageId, string $space): ?Message;
+
     /**
      * The stored state row of an interactive node instance, keyed by (message_id, instance_id), in the space's table of
      * the kind's state model; null when the send or edit that placed the node left no row.

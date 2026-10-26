@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Internal\Pipeline;
 
+use Chatom\Authorization\Contracts\ChannelAccess;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Documents\Internal\Data\NodeActionInput;
+use Chatom\Messages\Contracts\MessageTransitionsV2;
+use Chatom\Messages\Data\MessageId;
+use Chatom\Operations\Internal\OperationHandles;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Spaces\Contracts\SpaceTransactions;
@@ -18,11 +23,20 @@ final readonly class LockMessageChannel implements Stage
     {
         $input = $context->command();
         assert($input instanceof NodeActionInput);
-        $channel = $this->channels->lockChannelForSend(channelId: $input->channelId, space: $input->space);
+        $channelHandle = resolve(ChannelAccess::class)->lock($context, ChannelId::from($input->channelId));
+        $messageHandle = resolve(MessageTransitionsV2::class)->lock($context, $channelHandle, MessageId::from($input->messageId));
+        $context->put($channelHandle);
+        $context->put($messageHandle);
+        $channel = resolve(OperationHandles::class)->channel($context, $channelHandle)['row'];
         // The document, kind, version and child row must all come from the locked state,
         // before receipt intent is computed or a handler makes a transition.
         $node = $this->nodes->resolve(messageId: $input->messageId, instanceId: $input->instanceId, space: $input->space, locked: true);
-        $this->transactions->assertSame($context->space(), $node->instance);
-        $context->put(new LockedMessageChannel(channel: $channel, node: $node));
+
+        if ($node instanceof OwnedActionNode) {
+            $context->put(new LockedNodeAction($channelHandle, $messageHandle, $node));
+        } else {
+            $this->transactions->assertSame($context->space(), $node->instance);
+            $context->put(new LockedMessageChannel(channel: $channel, node: $node));
+        }
     }
 }

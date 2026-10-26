@@ -31,7 +31,6 @@ use Chatom\Http\Concerns\ResolvesChatomHttp;
 use Chatom\Messages\Contracts\MessageLookup;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\FindMessage;
-use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Http\Resources\MessageResource;
 use Chatom\Messages\MessageVisibility;
@@ -117,7 +116,7 @@ final class ForumModerationController extends HttpController
             note: $request->note(),
         ))->message;
 
-        return MessageResource::make($this->messageViews->find(new FindMessage(message: MessageId::from(StoredValue::key($hidden->getKey())), space: SpaceId::from($this->space($request) ?? 'default'), includeContributions: false)))->response();
+        return MessageResource::make($this->messageViews->find(new FindMessage(message: $hidden->id, space: SpaceId::from($this->space($request) ?? 'default'), includeContributions: false)))->response();
     }
 
     /**
@@ -138,7 +137,7 @@ final class ForumModerationController extends HttpController
             expectedRevision: $request->expectedRevision(),
         ))->message;
 
-        return MessageResource::make($this->messageViews->find(new FindMessage(message: MessageId::from(StoredValue::key($restored->getKey())), space: SpaceId::from($this->space($request) ?? 'default'), includeContributions: false)))->response();
+        return MessageResource::make($this->messageViews->find(new FindMessage(message: $restored->id, space: SpaceId::from($this->space($request) ?? 'default'), includeContributions: false)))->response();
     }
 
     /**

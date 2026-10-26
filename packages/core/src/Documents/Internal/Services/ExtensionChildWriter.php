@@ -119,7 +119,7 @@ final readonly class ExtensionChildWriter
 
         $definition = $this->nodes->get($slug);
 
-        return $definition->usesChildState() ? $definition : null;
+        return $definition->usesChildState() && $definition->stateStore === null ? $definition : null;
     }
 
     /**

@@ -11,6 +11,7 @@ use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Forum\Internal\Console\RerankTopicsCommand;
 use Chatom\Forum\Internal\ForumContextHealthCheck;
 use Chatom\Forum\Internal\Pipeline\ContentLimitsStage;
+use Chatom\Forum\Internal\Pipeline\LockPostAuthority;
 use Chatom\Forum\Internal\Pipeline\MarkTopicNeedsRerank;
 use Chatom\Forum\Internal\Pipeline\ProjectSearchDocument;
 use Chatom\Forum\Internal\Pipeline\RecordForumAudit;
@@ -173,6 +174,11 @@ final class ForumPlugin implements Plugin
      */
     private function operations(PluginRegistrar $registrar): void
     {
+        $postOperations = [self::ACCEPT_ANSWER, self::CAST_VOTE, self::FLAG_POST, self::HIDE_POST, self::RESTORE_POST, self::RESOLVE_FLAG];
+        $registrar->stage(StageDefinition::make('forum.lock-post-authority')->for(...$postOperations)->in(Phase::Lock)->handledBy(LockPostAuthority::class));
+        foreach ([['forum.reauthorize-post-moderation', 'forum.reauthorize-moderation', [self::FLAG_POST, self::HIDE_POST, self::RESTORE_POST, self::RESOLVE_FLAG]], ['forum.reauthorize-post-vote', 'forum.reauthorize-vote', [self::CAST_VOTE]], ['forum.reauthorize-post-answer', 'forum.reauthorize-accept-answer', [self::ACCEPT_ANSWER]]] as [$id, $after, $operations]) {
+            $registrar->stage(StageDefinition::make($id)->for(...$operations)->in(Phase::Reauthorize)->after($after)->handledBy(LockPostAuthority::class));
+        }
         $registrar
             ->operation(OperationDefinition::make(self::CREATE_TOPIC)->receipts(CreateTopicReceipts::class)->command(CreateTopicCommand::class))
             ->stage(self::authorize('forum.authorize-create-topic', AuthorizeCreateTopic::class, self::CREATE_TOPIC))

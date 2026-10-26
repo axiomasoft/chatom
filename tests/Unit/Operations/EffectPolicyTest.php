@@ -2,19 +2,26 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Actors\Enums\ActorKind;
 use Chatom\Broadcasting\Internal\BroadcastingPlugin;
 use Chatom\Configuration\Internal\Services\DefinitionsCodec;
 use Chatom\Forum\ForumPlugin;
 use Chatom\Operations\Exceptions\InvalidPipelineException;
+use Chatom\Operations\Exceptions\PipelineViolationException;
 use Chatom\Operations\Internal\Pipeline\CompiledPipelines;
 use Chatom\Operations\Internal\Pipeline\CompiledStage;
 use Chatom\Operations\Internal\Pipeline\CoreOperations;
 use Chatom\Operations\Internal\Pipeline\OperationChain;
+use Chatom\Operations\Internal\Pipeline\OperationStart;
 use Chatom\Operations\Internal\Pipeline\PipelineCompiler;
+use Chatom\Operations\Internal\Pipeline\RunningOperation;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\PluginRegistrar;
+use Chatom\Spaces\Data\SpaceId;
+use Chatom\Tests\Fixtures\Operations\NormalizedHandleCommand;
 use Chatom\Tests\Fixtures\Plugins\Ops\OpsPlugin;
 use Chatom\Tests\Fixtures\Plugins\Ops\PersistTouch;
 
@@ -26,6 +33,25 @@ function compileEffectPolicy(StageDefinition $stage, bool $plugin = true): Compi
 
     return (new PipelineCompiler)->compile([$operation], [$stage], [], stageOwners: $plugin ? [$stage->id => 'test.plugin'] : []);
 }
+
+it('refuses normalized identity changes late command replacement and duplicate exact-class facts', function (): void {
+    $context = new RunningOperation(new OperationStart(
+        'probe.write', 'identity', SpaceId::from('default'), 'main', ActorRef::of('user', 'reader'), ActorKind::Human,
+        new NormalizedHandleCommand('raw'),
+    ));
+    $context->enter(Phase::Validate, 'core.normalize');
+    foreach ([['space' => 'other'], ['actor' => 'outsider'], ['channel' => 'two']] as $identity) {
+        expect(fn () => $context->replaceCommand(new NormalizedHandleCommand('new', ...$identity)))
+            ->toThrow(PipelineViolationException::class, 'PIPELINE_IDENTITY_CHANGED');
+    }
+    foreach ([Phase::Lock, Phase::Persist] as $phase) {
+        $context->enter($phase, 'core.late');
+        expect(fn () => $context->replaceCommand(new NormalizedHandleCommand('late')))
+            ->toThrow(PipelineViolationException::class, 'only prepare and validate');
+    }
+    $context->put(new stdClass);
+    expect(fn () => $context->put(new stdClass))->toThrow(PipelineViolationException::class, 'overwrote');
+});
 
 it('allows bounded admission only before the transaction and dispatch only after commit', function (Phase $phase): void {
     $admission = in_array($phase, [Phase::Prepare, Phase::Authorize, Phase::Validate], true);

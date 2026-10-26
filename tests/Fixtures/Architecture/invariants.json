@@ -117,7 +117,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "c6034fbdae5a739958d16efbee13db71ae78be4170fe437e2420bfc44f03efa9",
+    "digest": "802842a82dc29eabf0802a67b9134f6312dcbb004a6c6bdcbd774a7fbb091d84",
     "invariants": [
         {
             "id": "T01",
@@ -398,7 +398,7 @@
                     "tests/Unit/Operations/EffectPolicyTest.php::rejects declared network queue and filesystem I/O throughout Lock to Record"
                 ]
             },
-            "verification_notes": "Compiler controls are proven; receipt-envelope owner must complete runtime integration and contribution-catalogue owner must prove final composition/cache parity."
+            "verification_notes": "P1.4 compiler controls and P2.2 live-operation/atomic typed-port integration have scoped positive and negative proofs. P4.1 still owns final write inventory and composition/cache proof; planned until all owner receipts."
         },
         {
             "id": "T13",
@@ -423,7 +423,7 @@
                     "tests/Unit/Operations/UnconditionalPersistTest.php::rejects every conditional sole Persist even with a known capability"
                 ]
             },
-            "verification_notes": "Compiler controls are proven; receipt-envelope owner must complete runtime integration and contribution-catalogue owner must prove final composition/cache parity."
+            "verification_notes": "P1.4 compiler controls and P2.2 live-operation/atomic typed-port integration have scoped positive and negative proofs. P4.1 still owns final write inventory and composition/cache proof; planned until all owner receipts."
         },
         {
             "id": "T14",
@@ -1153,12 +1153,15 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Feature/Security/SecurityMatrixTest.php"
+                    "tests/Integration/Operations/LockedMessageHandleTest.php::denies a revoked seat and preserves null-action muted archived reads while refusing archived writes",
+                    "tests/Integration/Security/AuthorizationMatrixCoverageTest.php"
                 ],
                 "negative": [
-                    "tests/Feature/Security/SecurityMatrixNegativeTest.php"
+                    "tests/Integration/Documents/NodeActionContextContractTest.php::rejects missing authorization wrong phase and stale frames before any owner SQL",
+                    "tests/Integration/Security/AuthorizationMatrixSensitivityTest.php"
                 ]
-            }
+            },
+            "verification_notes": "P2.2 proves current locked authority and fail-before-owner-SQL controls. P5.1 owns the final authorization matrix, negative control and DB race proof; planned until those proofs and all owner receipts."
         },
         {
             "id": "T46",
@@ -1588,7 +1591,7 @@
                     "tests/Unit/Operations/UnconditionalPersistTest.php::rejects a sole foreign Persist despite valid owner authorization"
                 ]
             },
-            "verification_notes": "Compiler controls are proven; receipt-envelope owner still owns the runtime integration proof."
+            "verification_notes": "P1.4 compiler controls are retained. P2.2 exercises the live dispatcher and immutable facts; scoped proofs pass, with the P2.2 independent receipt and P2.6 gate still pending."
         },
         {
             "id": "A9",
@@ -2430,7 +2433,7 @@
                 ]
             },
             "answer_anchor": "**Q19–Q21**",
-            "verification_notes": "Compiler controls are proven; receipt-envelope owner still owns the runtime integration proof."
+            "verification_notes": "P1.4 compiler controls are retained. P2.2 exercises the live dispatcher and immutable facts; scoped proofs pass, with the P2.2 independent receipt and P2.6 gate still pending."
         },
         {
             "id": "Q20",
@@ -2456,7 +2459,7 @@
                 ]
             },
             "answer_anchor": "**Q19–Q21**",
-            "verification_notes": "Compiler controls are proven; receipt-envelope owner still owns the runtime integration proof."
+            "verification_notes": "P1.4 compiler controls are retained. P2.2 exercises the live dispatcher and immutable facts; scoped proofs pass, with the P2.2 independent receipt and P2.6 gate still pending."
         },
         {
             "id": "Q21",
@@ -2482,7 +2485,7 @@
                 ]
             },
             "answer_anchor": "**Q19–Q21**",
-            "verification_notes": "Compiler controls are proven; receipt-envelope owner still owns the runtime integration proof."
+            "verification_notes": "P1.4 compiler controls are retained. P2.2 exercises the live dispatcher and immutable facts; scoped proofs pass, with the P2.2 independent receipt and P2.6 gate still pending."
         },
         {
             "id": "Q22",
@@ -2499,13 +2502,14 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Unit/Operations/UnconditionalPersistTest.php"
+                    "tests/Unit/Operations/UnconditionalPersistTest.php::normalizes in Prepare and Validate while retaining identity and exact-class write-once facts"
                 ],
                 "negative": [
-                    "tests/Unit/Operations/EffectPolicyTest.php"
+                    "tests/Unit/Operations/EffectPolicyTest.php::refuses normalized identity changes late command replacement and duplicate exact-class facts"
                 ]
             },
-            "answer_anchor": "**Q22**"
+            "answer_anchor": "**Q22**",
+            "verification_notes": "P2.2 pins Prepare/Validate normalization, immutable identity, late rejection and exact-class facts. Planned pending the owning review receipt and P2.6 gate."
         },
         {
             "id": "Q23",
@@ -2522,13 +2526,16 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Unit/Operations/UnconditionalPersistTest.php"
+                    "tests/Integration/Operations/LockedMessageHandleTest.php::binds channel seat message authority and typed revision updates to one dispatcher transaction",
+                    "tests/Integration/Operations/LockedMessageHandleTest.php::rolls typed message transition and foreign owner writes back in one transaction"
                 ],
                 "negative": [
-                    "tests/Unit/Operations/EffectPolicyTest.php"
+                    "tests/Integration/Documents/NodeActionContextContractTest.php::rejects wrong server actor space key and compiled owner before delegation",
+                    "tests/Integration/Documents/NodeActionContextContractTest.php::rejects missing authorization wrong phase and stale frames before any owner SQL"
                 ]
             },
-            "answer_anchor": "**Q23**"
+            "answer_anchor": "**Q23**",
+            "verification_notes": "P2.2 typed core transitions and synthetic owner mutation/replay run in the dispatcher transaction. Planned pending the owning review receipt and P2.6 gate; production Poll migration belongs to P2.5."
         },
         {
             "id": "Q24",

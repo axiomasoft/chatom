@@ -5,16 +5,14 @@ declare(strict_types=1);
 namespace Chatom\Forum\Internal\Pipeline;
 
 use Chatom\Forum\Internal\Settings\ForumSettings;
-use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Search\Internal\Persistence\ForumSearchStoreRepository;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\FindMessage;
-use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageView;
 use Chatom\Messages\Pipeline\MessageMutation;
-use Chatom\Messages\Pipeline\SentMessage;
+use Chatom\Messages\Pipeline\PersistedMessage;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 
@@ -40,7 +38,7 @@ final readonly class ProjectSearchDocument implements Stage
         }
 
         $message = $context->operation() === 'message.send'
-            ? $this->messages->find(new FindMessage(MessageId::from(StoredValue::key($context->get(SentMessage::class)->message->getKey())), $context->space()))
+            ? $this->messages->find(new FindMessage($context->get(PersistedMessage::class)->message->id, $context->space()))
             : $context->get(MessageMutation::class)->message;
 
         $this->projectMessage($message);

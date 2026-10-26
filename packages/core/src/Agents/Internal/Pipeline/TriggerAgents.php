@@ -14,8 +14,7 @@ use Chatom\Agents\Internal\Data\AgentDepth;
 use Chatom\Agents\Internal\Jobs\RunAgentHandler;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Messages\Internal\Views\MessageViewMapper;
-use Chatom\Messages\MessageVisibility;
-use Chatom\Messages\Pipeline\SentMessage;
+use Chatom\Messages\Pipeline\CompletedMessage;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Plugins\Internal\PluginContributions;
@@ -42,11 +41,11 @@ final readonly class TriggerAgents implements Stage
         $definitions = $this->plugins->graph()->agents;
 
         // An agent answers what the stream shows: a message withheld at send (pending) triggers none.
-        if ($definitions === [] || ! MessageVisibility::stream()->shows($context->get(SentMessage::class)->message)) {
+        if ($definitions === [] || $context->get(CompletedMessage::class)->message->status->isHiddenFromStream()) {
             return;
         }
         $space = $this->spaces->get($context->space());
-        $message = $this->views->map($context->get(SentMessage::class)->message, $space);
+        $message = $context->get(CompletedMessage::class)->message;
         $depth = $context->origin() === ActorKind::Agent ? ($message->extraData['chatom.agent.depth'] ?? 0) : 0;
         $depth = is_int($depth) && $depth >= 0 ? $depth : 0;
         $context->put(new AgentDepth($depth));

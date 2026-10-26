@@ -4,6 +4,10 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ## [1.0.0] - Unreleased
 
+- Add `ChannelAccess::lock/reauthorize`, `MessageAccess`, `MessageTransitionsV2`, opaque channel/message authorization handles and `MessageReadLocks::fromOperation`. Handles bind the dispatcher, connection, transaction generation and savepoint frame; serializing, forging or reusing them after completion fails closed. Non-operation read scopes lock each sorted channel key separately, independent of optimizer row order.
+- Add immutable `PersistedMessage` (after Persist) and `CompletedMessage` (after Project) facts. First-party stages use them; model-backed `SentMessage` and `MessageTransitions` remain deprecated host-only compatibility without a new removal deadline.
+- Wire `NodeStateStore` persistence through core Project and `ExtensionHandlerV2` actions through current locked authorization. Receipt replay reads current owner state and calls only `projectAction`; it creates no mutation or new event. Core stages typed-transition intents atomically with plugin owner writes.
+
 - Версия пакета управляется независимо; Composer и npm используют одну версию, тег монорепозитория — `core/vX.Y.Z`. Проверки совместимости используют предыдущий тег этого пакета.
 
 - Published Composer archives include a package license and exclude development files. Package dependencies use stable `^1.0` constraints without development stability settings.

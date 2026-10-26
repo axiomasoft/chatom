@@ -7,8 +7,7 @@ namespace Chatom\Broadcasting\Internal\Pipeline;
 use Chatom\Broadcasting\Internal\Services\PayloadBudget;
 use Chatom\ChatManager;
 use Chatom\Events\Contracts\EventEnvelopeFactory;
-use Chatom\Messages\MessageVisibility;
-use Chatom\Messages\Pipeline\SentMessage;
+use Chatom\Messages\Pipeline\CompletedMessage;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Realtime\Internal\Drivers\NullBroadcastDriver;
@@ -20,10 +19,10 @@ final readonly class PublishMessageCreated implements Stage
 
     public function handle(OperationContext $context): void
     {
-        $message = $context->get(SentMessage::class)->message;
+        $message = $context->get(CompletedMessage::class)->message;
 
         // A message the stream withholds (pending) is no live event for the channel: it joins the stream when it is restored.
-        if ($message->silent || ! MessageVisibility::stream()->shows($message)) {
+        if ($message->silent || $message->status->isHiddenFromStream()) {
             return;
         }
 
@@ -34,11 +33,11 @@ final readonly class PublishMessageCreated implements Stage
             return;
         }
         /** @var int|string $key Persisted message primary key. */
-        $key = $message->getKey();
+        $key = $message->id->value;
         $messageId = (string) $key;
-        $channelId = (string) $message->channel_id;
+        $channelId = $message->channel->value;
         $context->actor();
-        $position = $message->getAttribute('position');
+        $position = $message->position;
 
         $this->manager->broadcastDriver($space->driverOverride('broadcast'))->toChannel(
             $space->spaceId(),
@@ -53,8 +52,8 @@ final readonly class PublishMessageCreated implements Stage
                     'sender' => get_object_vars($context->actor()),
                     'type' => $message->type->value,
                     'body' => $message->body,
-                    ...(is_array($message->content) ? ['content' => $message->content] : []),
-                    'client_message_id' => $message->client_message_id,
+                    'content' => $message->content->toArray(),
+                    'client_message_id' => $message->clientMessageId,
                 ],
                 space: $space->getId(),
                 actor: $context->actor(),

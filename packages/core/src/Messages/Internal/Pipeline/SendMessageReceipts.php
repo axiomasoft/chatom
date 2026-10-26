@@ -7,7 +7,11 @@ namespace Chatom\Messages\Internal\Pipeline;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\SendMessageInput;
+use Chatom\Messages\Internal\Reads\SnapshotMapper;
+use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
+use Chatom\Messages\Pipeline\CompletedMessage;
+use Chatom\Messages\Pipeline\PersistedMessage;
 use Chatom\Messages\Pipeline\SentMessage;
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Exceptions\ReceiptIntentException;
@@ -19,7 +23,6 @@ use Chatom\Operations\Internal\Services\MessageReplayGuard;
 use Chatom\Operations\Internal\Services\MessageSendFingerprint;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
-use Chatom\Support\Internal\Values;
 
 final readonly class SendMessageReceipts implements ReceiptStrategy
 {
@@ -52,7 +55,7 @@ final readonly class SendMessageReceipts implements ReceiptStrategy
 
     public function completion(OperationContext $context): ReceiptCompletion
     {
-        $id = Values::string($context->get(SentMessage::class)->message->getKey());
+        $id = $context->get(PersistedMessage::class)->message->id->value;
 
         return new ReceiptCompletion(
             outcome: ReceiptCode::Created,
@@ -79,12 +82,18 @@ final readonly class SendMessageReceipts implements ReceiptStrategy
             $message = $this->messages->lockCurrent($message);
         }
 
-        $context->put(new SentMessage($this->replays->message(
+        $restored = $this->replays->message(
             space: $space,
             actor: $data->sender,
             channelId: $data->channelId,
             message: $message,
             receipt: $receipt,
-        )));
+        );
+        $context->put(new SentMessage($restored));
+        // replicate() strips timestamps from a content-free legacy replay frame.
+        // Preserve resource metadata without restoring its withheld payload.
+        $snapshot = [...$restored->attributesToArray(), 'created_at' => $message->created_at, 'updated_at' => $message->updated_at];
+        $context->put(new PersistedMessage(SnapshotMapper::message($snapshot)));
+        $context->put(new CompletedMessage(resolve(MessageViewMapper::class)->map($restored, $space)));
     }
 }

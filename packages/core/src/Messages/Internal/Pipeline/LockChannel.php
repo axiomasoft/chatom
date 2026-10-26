@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Pipeline;
 
+use Chatom\Authorization\Contracts\ChannelAccess;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Messages\Internal\Data\SendMessageInput;
+use Chatom\Operations\Internal\OperationHandles;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 
@@ -17,6 +20,8 @@ final readonly class LockChannel implements Stage
     {
         $data = $context->command();
         assert($data instanceof SendMessageInput);
-        $context->put(new LockedSendChannel($this->channels->lockChannelForSend(channelId: $data->channelId, space: $context->space()->value)));
+        $handle = resolve(ChannelAccess::class)->lock($context, ChannelId::from($data->channelId));
+        $context->put($handle);
+        $context->put(new LockedSendChannel(resolve(OperationHandles::class)->channel($context, $handle)['row']));
     }
 }

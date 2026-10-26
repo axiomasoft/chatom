@@ -8,9 +8,11 @@ use Chatom\Messages\Events\MessageEdited;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Messages\Internal\Enums\MessageTransitionCode;
+use Chatom\Messages\Internal\Reads\SnapshotMapper;
 use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\Pipeline\MessageMutation;
+use Chatom\Messages\Pipeline\PersistedMessage;
 use Chatom\Operations\Exceptions\PipelineViolationException;
 use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
 use Chatom\Operations\Internal\Pipeline\Facts\PendingEvents;
@@ -44,6 +46,7 @@ final readonly class PersistMessageEdit implements Stage
             return;
         }
         $message = $result->message;
+        $context->put(new PersistedMessage(SnapshotMapper::message($message->attributesToArray())));
         PendingProjections::of($context)->add(fn (): MessageMutation => new MessageMutation($this->views->map($message, $this->spaces->get($context->space()))));
         OutboxIntents::of($context)->add(event: OutboxEvent::MessageUpdated, eventId: 'message.updated:'.$input->messageId.':'.$message->revision, payload: ['id' => $input->messageId, 'channel_id' => $input->channelId, 'type' => $message->type->value, 'body' => $message->body, 'edited_at' => $message->edited_at?->format(DATE_ATOM)], topic: $input->channelId, resourceRevision: $message->revision, channelPosition: $message->position);
         PendingEvents::of($context)->add(fn (): MessageEdited => new MessageEdited(space: $context->space(), message: $this->views->map($message, $this->spaces->get($context->space()))));

@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Pipeline;
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Authorization\Contracts\ChannelAccess;
+use Chatom\Authorization\Data\LockedChannel;
+use Chatom\Authorization\Enums\ChannelAccessIntent;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Internal\Policies\SpacePolicyResolver;
 use Chatom\Authorization\Internal\SenderAuthorization;
+use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\EditMessageInput;
@@ -44,6 +48,7 @@ final readonly class AuthorizeMessageUpdate implements Stage
         // concurrent archive; the unlocked authorize run has no channel row and skips it.
         if ($locked instanceof MessageTransitionContext) {
             $this->authorization->assertNotArchived($locked->channel);
+            $context->put(resolve(ChannelAccess::class)->reauthorize($context, $context->get(LockedChannel::class), ChannelAction::EditOwnMessage, ChannelAccessIntent::Write));
         }
     }
 }

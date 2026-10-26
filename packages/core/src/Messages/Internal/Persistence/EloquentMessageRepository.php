@@ -188,6 +188,12 @@ final readonly class EloquentMessageRepository implements MessageRepository
         return ($shared ? $query->sharedLock() : $query->lockForUpdate())->first();
     }
 
+    public function lockInChannel(string $channelId, string $messageId, string $space): ?Message
+    {
+        return $this->query(space: $space)->newQuery()->withTrashed()->whereKey($messageId)
+            ->where('channel_id', $channelId)->lockForUpdate()->first();
+    }
+
     public function nodeStateRow(string $stateModel, string $messageId, string $instanceId, string $space): ?Model
     {
         $model = Values::model(method_exists($stateModel, 'forSpace')

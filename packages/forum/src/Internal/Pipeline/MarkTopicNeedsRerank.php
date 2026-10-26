@@ -10,7 +10,7 @@ use Chatom\Forum\Ranking\Internal\Persistence\ForumRankingStoreRepository;
 use Chatom\Forum\Ranking\Internal\Services\RecomputeTopicScoresService;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Messages\Pipeline\MessageMutation;
-use Chatom\Messages\Pipeline\SentMessage;
+use Chatom\Messages\Pipeline\PersistedMessage;
 use Chatom\Operations\Data\MessageTransition;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
@@ -37,7 +37,7 @@ final readonly class MarkTopicNeedsRerank implements Stage
 
         // Project of a send: marked in the transaction that stores the post, from the row core.persist-message wrote.
         if ($operation === 'message.send' && $phase === Phase::Project) {
-            $this->ranking->markDirtyByChannel(StoredValue::string($context->get(SentMessage::class)->message->getAttribute('channel_id')));
+            $this->ranking->markDirtyByChannel($context->get(PersistedMessage::class)->message->channel->value);
 
             return;
         }

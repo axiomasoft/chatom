@@ -24,21 +24,31 @@ final readonly class ApplyNodeAction implements Stage
     {
         $input = $context->command();
         assert($input instanceof NodeActionInput);
-        $node = $context->get(LockedMessageChannel::class)->node;
-        $instance = $node->instance;
-        $instance->setRelation('message', $node->message);
-        $state = $node->handler->handle($input->actionId, $input->value, $instance, $input->actor);
-        $changed = $instance->wasChanged();
-        $context->put(new NodeActionOutcome(state: $state, data: $this->nodes->resolvedData($instance->fresh() ?? $instance), version: $node->version));
+
+        if ($context->has(LockedNodeAction::class)) {
+            $node = $context->get(LockedNodeAction::class)->node;
+            $result = $this->nodes->applyOwned($context);
+            $state = $result->responseState;
+            $data = $result->sharedData;
+            $viewer = $result->viewerState;
+            $changed = $result->changed;
+        } else {
+            $node = $context->get(LockedMessageChannel::class)->node;
+            $instance = $node->instance;
+            $instance->setRelation('message', $node->message);
+            $state = $node->handler->handle($input->actionId, $input->value, $instance, $input->actor);
+            $changed = $instance->wasChanged();
+            $data = $this->nodes->resolvedData($instance->fresh() ?? $instance);
+            $viewer = $this->nodes->viewerState(handler: $node->handler, messageId: $input->messageId, instanceId: $input->instanceId, actorId: $context->actor(), space: $context->space()->value);
+        }
+        $context->put(new NodeActionOutcome(state: $state, data: $data, version: $node->version));
 
         if (! $changed) {
             $context->markUnchanged();
 
             return;
         }
-        OutboxIntents::of($context)->add(event: OutboxEvent::ExtensionUpdated, eventId: 'extension.updated:'.$context->operationId(), payload: ['message_id' => $input->messageId, 'channel_id' => $input->channelId, 'instance_id' => $input->instanceId, 'type' => $node->definition->slug, 'version' => $node->version, 'data' => $this->nodes->resolvedData($instance), 'actor' => get_object_vars($context->actor()), 'idempotency_key' => $input->idempotencyKey], topic: $input->channelId);
-        $data = $this->nodes->resolvedData($instance);
-        $viewer = $this->nodes->viewerState(handler: $node->handler, messageId: $input->messageId, instanceId: $input->instanceId, actorId: $context->actor(), space: $context->space()->value);
+        OutboxIntents::of($context)->add(event: OutboxEvent::ExtensionUpdated, eventId: 'extension.updated:'.$context->operationId(), payload: ['message_id' => $input->messageId, 'channel_id' => $input->channelId, 'instance_id' => $input->instanceId, 'type' => $node->definition->slug, 'version' => $node->version, 'data' => $data, 'actor' => get_object_vars($context->actor()), 'idempotency_key' => $input->idempotencyKey], topic: $input->channelId);
         PendingProjections::of($context)->add(fn (): NodeMutation => new NodeMutation($input->channelId, $input->messageId, $input->instanceId, $node->definition->slug, $node->version, $data, (string) $input->actor->getChatomId(), $input->idempotencyKey, $viewer));
         PendingEvents::of($context)->add(fn (): ExtensionUpdated => new ExtensionUpdated(space: $context->space(), channel: ChannelId::from($input->channelId), message: MessageId::from($input->messageId), instanceId: $input->instanceId, type: $node->definition->slug, version: $node->version, data: $data, actor: $context->actor(), idempotencyKey: $input->idempotencyKey, viewerState: $viewer));
     }

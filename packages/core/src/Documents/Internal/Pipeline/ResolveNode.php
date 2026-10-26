@@ -18,7 +18,10 @@ final readonly class ResolveNode implements Stage
         $input = $context->command();
         assert($input instanceof NodeActionInput);
         $node = $this->nodes->resolve(messageId: $input->messageId, instanceId: $input->instanceId, space: $input->space);
-        $this->transactions->assertSame($context->space(), $node->instance);
+
+        if ($node instanceof ResolvedNode) {
+            $this->transactions->assertSame($context->space(), $node->instance);
+        }
         $context->put($node);
     }
 }

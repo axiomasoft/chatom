@@ -17,8 +17,10 @@ use Chatom\Audit\Internal\DatabaseAuditRecorder;
 use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Authorization\Contracts\ChannelAccess;
 use Chatom\Authorization\Contracts\ChannelPolicies;
+use Chatom\Authorization\Contracts\MessageAccess;
 use Chatom\Authorization\Internal\Policies\MessagePolicy;
 use Chatom\Authorization\Internal\SenderAuthorization;
+use Chatom\Authorization\Internal\Services\LockedMessageAccess;
 use Chatom\Authorization\Internal\Services\MemberAuthorizer;
 use Chatom\Authorization\Internal\Services\ReadChannelAccess;
 use Chatom\Authorization\Internal\Services\ResolvingChannelPolicies;
@@ -102,6 +104,7 @@ use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Contracts\MessageSnapshotReader;
 use Chatom\Messages\Contracts\MessageStreamAggregates;
 use Chatom\Messages\Contracts\MessageTransitions;
+use Chatom\Messages\Contracts\MessageTransitionsV2;
 use Chatom\Messages\Contracts\MessageViewerProjection;
 use Chatom\Messages\Contracts\ViewerMessageReader;
 use Chatom\Messages\Exceptions\MessageRejectedException;
@@ -118,17 +121,22 @@ use Chatom\Messages\Internal\Reads\SqlViewerMessages;
 use Chatom\Messages\Internal\Reads\TransactionEpochs;
 use Chatom\Messages\Internal\Reads\TransactionReadLocks;
 use Chatom\Messages\Internal\Services\MessagesApi;
+use Chatom\Messages\Internal\Services\OperationMessageTransitions;
 use Chatom\Messages\Internal\Services\RejectionReasons;
 use Chatom\Messages\Internal\Services\RepositoryMessageLookup;
 use Chatom\Messages\Internal\Services\RepositoryMessageTransitions;
 use Chatom\Messages\Internal\Views\FilelessMessages;
+use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
+use Chatom\Messages\Pipeline\CompletedMessage;
+use Chatom\Messages\Pipeline\PersistedMessage;
 use Chatom\Notifications\Contracts\PushDriver;
 use Chatom\Operations\Contracts\Operations;
 use Chatom\Operations\Exceptions\PipelineViolationException;
 use Chatom\Operations\Internal\Console\PipelinesCommand;
 use Chatom\Operations\Internal\Contracts\IdempotencyReceiptStore;
 use Chatom\Operations\Internal\Contracts\OperationTransactions;
+use Chatom\Operations\Internal\OperationHandles;
 use Chatom\Operations\Internal\Persistence\ConnectionIdempotencyReceiptStore;
 use Chatom\Operations\Internal\Pipeline\ContainerStageResolver;
 use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptGate;
@@ -136,6 +144,7 @@ use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Internal\Pipeline\SignalsOperationObserver;
 use Chatom\Operations\Internal\Pipeline\StoreReceiptGate;
 use Chatom\Operations\Internal\Services\PipelineOperations;
+use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Outbox\Contracts\OutboundEventSink;
 use Chatom\Outbox\Internal\Console\RelayCommand;
 use Chatom\Outbox\OutboxWriter;
@@ -355,6 +364,15 @@ final class ChatomServiceProvider extends ServiceProvider
             observer: $app->make(SignalsOperationObserver::class),
             reasons: $app->make(RejectionReasons::class),
             currentReads: self::currentReads($app),
+            handles: $app->make(OperationHandles::class),
+            complete: static function (OperationContext $context) use ($app): void {
+                if ($context->has(PersistedMessage::class)) {
+                    $message = $app->make(MessageRepository::class)->findWithTrashed(
+                        $context->get(PersistedMessage::class)->message->id->value, $context->space()->value,
+                    );
+                    $context->put(new CompletedMessage($app->make(MessageViewMapper::class)->map($message, $app->make(SpaceDefinitions::class)->get($context->space()))));
+                }
+            },
         ));
 
         $this->app->bind(
@@ -384,12 +402,15 @@ final class ChatomServiceProvider extends ServiceProvider
         $this->app->bind(ChannelSnapshotReader::class, SqlChannelSnapshots::class);
         $this->app->bind(ChannelListingScope::class, SqlChannelListing::class);
         $this->app->bind(ChannelAccess::class, ReadChannelAccess::class);
+        $this->app->bind(MessageAccess::class, LockedMessageAccess::class);
         $this->app->bind(MessageListingScope::class, SqlMessageListing::class);
         $this->app->bind(ViewerMessageReader::class, SqlViewerMessages::class);
         $this->app->bind(MessageViewerProjection::class, SnapshotViewerProjection::class);
         $this->app->bind(MessageReadLocks::class, TransactionReadLocks::class);
         $this->app->bind(MessageStreamAggregates::class, SqlStreamAggregates::class);
         $this->app->singleton(TransactionEpochs::class);
+        $this->app->scoped(OperationHandles::class);
+        $this->app->bind(MessageTransitionsV2::class, OperationMessageTransitions::class);
         $this->app->bind(MessageTransitions::class, RepositoryMessageTransitions::class);
 
         // Stateless resolver obtains immutable settings from the current definitions.

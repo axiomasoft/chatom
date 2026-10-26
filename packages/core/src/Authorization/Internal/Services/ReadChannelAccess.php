@@ -10,11 +10,22 @@ use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Authorization\Contracts\ChannelAccess;
 use Chatom\Authorization\Contracts\ChannelPolicies;
 use Chatom\Authorization\Data\AccessDecision;
+use Chatom\Authorization\Data\AuthorizedChannel;
+use Chatom\Authorization\Data\LockedChannel;
+use Chatom\Authorization\Enums\ChannelAccessIntent;
+use Chatom\Authorization\Exceptions\ActionNotAllowedException;
+use Chatom\Authorization\Internal\SenderAuthorization;
 use Chatom\Channels\Contracts\GrantableAction;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
+use Chatom\Members\Internal\Views\MemberViewMapper;
+use Chatom\Messages\Internal\Reads\TransactionEpochs;
+use Chatom\Operations\Internal\OperationHandles;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Phase;
 use Chatom\Spaces\Data\SpaceId;
+use Closure;
 
 final readonly class ReadChannelAccess implements ChannelAccess
 {
@@ -23,6 +34,10 @@ final readonly class ReadChannelAccess implements ChannelAccess
         private ActorDirectory $actors,
         private ChannelPolicies $policies,
         private Authorizer $authorization,
+        private OperationHandles $handles,
+        private TransactionEpochs $epochs,
+        private SenderAuthorization $seats,
+        private MemberViewMapper $members,
     ) {}
 
     public function view(SpaceId $space, ChannelId $channel, ActorRef $actor): bool
@@ -46,5 +61,44 @@ final readonly class ReadChannelAccess implements ChannelAccess
         }
 
         return new AccessDecision($allowed, $allowed ? null : 'action_not_allowed');
+    }
+
+    public function lock(OperationContext $context, ChannelId $channel): LockedChannel
+    {
+        return $this->handles->lockChannel($context, $channel);
+    }
+
+    public function reauthorize(OperationContext $context, LockedChannel $channel, ?GrantableAction $action, ChannelAccessIntent $intent = ChannelAccessIntent::Read): AuthorizedChannel
+    {
+        $this->epochs->assertOperation($context, [Phase::Reauthorize]);
+        $entry = $this->handles->channel($context, $channel);
+        $row = $entry['row'];
+        $member = $entry['member'];
+
+        if ($row->trashed() || $member === null) {
+            throw ActionNotAllowedException::forMessage('Channel access requires current active membership.');
+        }
+
+        if ($intent === ChannelAccessIntent::Write) {
+            $this->seats->assertNotArchived($row);
+        }
+        $allowed = $this->seats->withLockedSeat($context->space()->value, $channel->snapshot->id->value, $context->actor(), $member, function () use ($context, $channel, $row, $action): bool {
+            $actor = $this->actors->resolve($context->actor());
+            $policy = $this->policies->forChannel($row);
+
+            return $policy->view($actor, $row)
+                && ($action === null || $this->authorization->can($context->actor(), $action, $channel->snapshot->id, $context->space()))
+                && ($action !== ChannelAction::UpdateChannel || $policy->update($actor, $row));
+        });
+
+        if (! $allowed || ($action !== null && $this->seats->isMuted($member))) {
+            throw ActionNotAllowedException::forMessage('Current channel policy or grant denies the action.');
+        }
+        $snapshot = $channel->snapshot;
+        $view = $this->members->map($member);
+        $authorized = (Closure::bind(static fn () => new AuthorizedChannel($snapshot, $view, $action, $intent), null, AuthorizedChannel::class))();
+        $this->handles->authorize($context, $channel, $authorized);
+
+        return $authorized;
     }
 }

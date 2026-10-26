@@ -22,6 +22,39 @@ A cache written by another package version is ignored and recompiled on every bo
 `chatom:optimize`. Packages start at `1.0.0` and then follow independent SemVer. Keep dependency constraints
 compatible (`^1.0` for Composer, `^1.0.0` for npm peers); each package uses its own `<slug>/vX.Y.Z` monorepo tag. Deprecations follow the [deprecation policy](/reference/semver-policy#deprecation-policy).
 
+## Transaction handles and message pipeline facts
+
+Operation stages lock through `ChannelAccess::lock($context, $channelId)` in Lock, then
+`MessageTransitionsV2::lock($context, $lockedChannel, $messageId)`. Core acquires channel, actor seat and message
+in that order. Reauthorize calls `ChannelAccess::reauthorize` for the exact nullable action and Read/Write intent.
+Null action still requires active membership and the configured view policy, while allowing muted read access.
+Write intent rejects archived channels, including Forum hide/restore. `MessageAccess::requireVisible` checks Stream
+or viewer visibility from that locked authority; snapshots alone never authorize a mutation.
+
+Persist passes both `AuthorizedChannel` and `LockedMessage` plus `TransitionMessageStatus` to
+`MessageTransitionsV2::transition`. This supports moderation hide and restore, checks the current revision and
+status, and stages core intents in the operation transaction. Arbitrary attribute writes are not part of this port.
+Core records these intents even when a plugin owns the operation. Owner rows and core changes roll back together.
+
+Handles cannot be constructed, cloned or serialized through the public API. They expire on operation exit,
+commit, rollback, loss of the connection, or rollback of their acquisition/authorization savepoint frame.
+Nested operations receive separate authority. Retaining a handle across requests, retries or worker jobs fails.
+Use `MessageReadLocks::fromOperation` with existing channel handles for current owner reads; `forTransaction`
+is reserved for non-operation transactions and rejects calls during an operation. It locks at most 500 deduplicated
+channels using separate statements in canonical string-ID order before subordinate reads. Scopes cannot be extended.
+
+Project consumers of message.send use `PersistedMessage::message` (`MessageSnapshot`); AfterCommit consumers use
+`CompletedMessage::message` (`MessageView`), captured after Project. Receipt replay restores both facts without
+rerunning Project or AfterCommit. The exact-class write-once blackboard rule still applies. `SentMessage` and the
+old model-returning `MessageTransitions` stay callable for deprecated host adapters; this change sets no new removal
+version and adds no mandatory methods to existing Implement interfaces.
+
+New `NodeStateStore` owners receive persistence/reconciliation only from the core document Project lifecycle.
+`ExtensionHandlerV2::handle` receives the server actor, immutable current message/state, stable action ID and exact
+validated JSON value. Committed action receipts call `readMany(CurrentLocked)` and `projectAction`, with no new
+mutation or integration event. Constructible action DTOs do not grant authority. Existing host handlers remain on
+the legacy path; production Poll migration is separate from this operation wiring.
+
 ## Read ports and host listing policies
 
 Use `MessageSnapshotReader` and `ChannelSnapshotReader` for trusted, immutable state; a snapshot does **not**

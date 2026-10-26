@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Documents\Internal\Pipeline;
 
 use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Authorization\Data\AuthorizedChannel;
 use Chatom\Documents\Exceptions\ExtensionInstanceNotFoundException;
 use Chatom\Documents\Internal\Data\NodeActionInput;
 use Chatom\Documents\Internal\Services\ExtensionActionFingerprint;
@@ -30,7 +31,7 @@ final readonly class NodeActionReceipts implements ReceiptStrategy
         if ($input->idempotencyKey === null || $input->idempotencyKey === '') {
             return null;
         }
-        $node = $context->get(LockedMessageChannel::class)->node;
+        $node = $context->has(LockedNodeAction::class) ? $context->get(LockedNodeAction::class)->node : $context->get(LockedMessageChannel::class)->node;
         $actor = resolve(ActorDirectory::class)->refOf($input->actor);
 
         return new ReceiptIntent(actor: $actor, operation: 'extension.act', targetKey: 'message:'.$input->messageId.':instance:'.$input->instanceId.':type:'.$node->definition->slug.':v:'.$node->version, clientKey: $input->idempotencyKey, fingerprint: ExtensionActionFingerprint::version1(spaceId: $input->space, actor: $input->actor, messageId: $input->messageId, instanceId: $input->instanceId, extension: $node->definition->slug, version: $node->version, actionId: $input->actionId, value: $input->value));
@@ -48,7 +49,17 @@ final readonly class NodeActionReceipts implements ReceiptStrategy
     {
         $input = $context->command();
         assert($input instanceof NodeActionInput);
-        $this->authorization->handle($context);
+
+        if ($context->has(LockedNodeAction::class)) {
+            $projection = $this->nodes->replayOwned($context);
+            $context->put(new NodeActionOutcome($projection->responseState, $projection->sharedData, $context->get(LockedNodeAction::class)->node->version));
+
+            return;
+        }
+
+        if (! $context->has(AuthorizedChannel::class)) {
+            $this->authorization->handle($context);
+        }
         $current = $this->messages->findWithTrashed(id: $input->messageId, space: $input->space);
 
         // The row as committed now (a plain read may answer from a snapshot older than the lock), and only while the

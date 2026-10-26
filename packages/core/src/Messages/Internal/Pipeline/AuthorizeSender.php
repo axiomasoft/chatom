@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Pipeline;
 
 use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Authorization\Contracts\ChannelAccess;
+use Chatom\Authorization\Data\LockedChannel;
+use Chatom\Authorization\Enums\ChannelAccessIntent;
 use Chatom\Authorization\Internal\SenderAuthorization;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
@@ -60,6 +63,10 @@ final readonly class AuthorizeSender implements Stage
 
         if (! $this->authorization->allows(member: $member, action: ChannelAction::SendMessage, channelType: $channelType)) {
             throw new MessageRejectedException(reason: RejectionCode::NotAllowed);
+        }
+
+        if ($context->phase() === Phase::Reauthorize) {
+            $context->put(resolve(ChannelAccess::class)->reauthorize($context, $context->get(LockedChannel::class), ChannelAction::SendMessage, ChannelAccessIntent::Write));
         }
     }
 }

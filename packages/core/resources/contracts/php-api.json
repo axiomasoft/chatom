@@ -419,6 +419,8 @@
             "since": "1.0",
             "methods": {
                 "decide": "decide(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $actor, \\Chatom\\Channels\\Contracts\\GrantableAction $action): \\Chatom\\Authorization\\Data\\AccessDecision",
+                "lock": "lock(\\Chatom\\Operations\\Pipeline\\OperationContext $context, \\Chatom\\Channels\\Data\\ChannelId $channel): \\Chatom\\Authorization\\Data\\LockedChannel",
+                "reauthorize": "reauthorize(\\Chatom\\Operations\\Pipeline\\OperationContext $context, \\Chatom\\Authorization\\Data\\LockedChannel $channel, ?\\Chatom\\Channels\\Contracts\\GrantableAction $action, \\Chatom\\Authorization\\Enums\\ChannelAccessIntent $intent = Chatom\\Authorization\\Enums\\ChannelAccessIntent::Read): \\Chatom\\Authorization\\Data\\AuthorizedChannel",
                 "view": "view(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $actor): bool"
             }
         },
@@ -438,6 +440,15 @@
             "since": "1.0",
             "methods": {
                 "forChannel": "forChannel(\\Chatom\\Channels\\Models\\Channel $channel): \\Chatom\\Authorization\\Policies\\ChannelPolicy"
+            }
+        },
+        "Chatom\\Authorization\\Contracts\\MessageAccess": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "methods": {
+                "requireVisible": "requireVisible(\\Chatom\\Operations\\Pipeline\\OperationContext $context, \\Chatom\\Authorization\\Data\\AuthorizedChannel $channel, \\Chatom\\Messages\\Data\\LockedMessage $message, \\Chatom\\Messages\\Enums\\MessageVisibilityRequirement $requirement): \\Chatom\\Messages\\Data\\MessageSnapshot"
             }
         },
         "Chatom\\Authorization\\Contracts\\MessageListingPolicy": {
@@ -463,6 +474,52 @@
             },
             "methods": {
                 "__construct": "__construct(bool $allowed, ?string $denialCode)"
+            }
+        },
+        "Chatom\\Authorization\\Data\\AuthorizedChannel": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "action": "readonly ?\\Chatom\\Channels\\Contracts\\GrantableAction",
+                "intent": "readonly \\Chatom\\Authorization\\Enums\\ChannelAccessIntent",
+                "member": "readonly \\Chatom\\Members\\Data\\MemberView",
+                "snapshot": "readonly \\Chatom\\Channels\\Data\\ChannelSnapshot"
+            },
+            "methods": {
+                "__serialize": "__serialize(): array",
+                "__unserialize": "__unserialize(array $data): void"
+            }
+        },
+        "Chatom\\Authorization\\Data\\LockedChannel": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "operationId": "readonly string",
+                "snapshot": "readonly \\Chatom\\Channels\\Data\\ChannelSnapshot",
+                "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId"
+            },
+            "methods": {
+                "__serialize": "__serialize(): array",
+                "__unserialize": "__unserialize(array $data): void"
+            }
+        },
+        "Chatom\\Authorization\\Enums\\ChannelAccessIntent": {
+            "kind": "enum",
+            "layer": "api",
+            "since": "1.0",
+            "cases": {
+                "Read": "read",
+                "Write": "write"
             }
         },
         "Chatom\\Authorization\\Exceptions\\ActionNotAllowedException": {
@@ -3017,7 +3074,8 @@
             "methods": {
                 "assertValid": "assertValid(\\Chatom\\Messages\\Data\\MessageReadLockScope $scope, \\Chatom\\Spaces\\Data\\SpaceId $space, array $channels): void",
                 "channelSnapshots": "channelSnapshots(\\Chatom\\Messages\\Data\\MessageReadLockScope $scope): array",
-                "forTransaction": "forTransaction(\\Chatom\\Spaces\\Data\\SpaceId $space, array $channels): \\Chatom\\Messages\\Data\\MessageReadLockScope"
+                "forTransaction": "forTransaction(\\Chatom\\Spaces\\Data\\SpaceId $space, array $channels): \\Chatom\\Messages\\Data\\MessageReadLockScope",
+                "fromOperation": "fromOperation(\\Chatom\\Operations\\Pipeline\\OperationContext $context, array $lockedChannels): \\Chatom\\Messages\\Data\\MessageReadLockScope"
             }
         },
         "Chatom\\Messages\\Contracts\\MessageSnapshotReader": {
@@ -3050,6 +3108,16 @@
             "methods": {
                 "lock": "lock(string $channelId, string $messageId, ?string $space = null): \\Chatom\\Operations\\Data\\MessageTransition",
                 "update": "update(\\Chatom\\Operations\\Data\\MessageTransition $context, array $attributes, int $expectedRevision): \\Chatom\\Operations\\Data\\MessageTransitionOutcome"
+            }
+        },
+        "Chatom\\Messages\\Contracts\\MessageTransitionsV2": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "methods": {
+                "lock": "lock(\\Chatom\\Operations\\Pipeline\\OperationContext $context, \\Chatom\\Authorization\\Data\\LockedChannel $channel, \\Chatom\\Messages\\Data\\MessageId $message): \\Chatom\\Messages\\Data\\LockedMessage",
+                "transition": "transition(\\Chatom\\Operations\\Pipeline\\OperationContext $context, \\Chatom\\Authorization\\Data\\AuthorizedChannel $channel, \\Chatom\\Messages\\Data\\LockedMessage $locked, \\Chatom\\Messages\\Data\\TransitionMessageStatus $command): \\Chatom\\Messages\\Data\\MessageTransitionResult"
             }
         },
         "Chatom\\Messages\\Contracts\\MessageViewContributor": {
@@ -3184,6 +3252,22 @@
                 "__construct": "__construct(array $messages, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null, bool $includeContributions = true)"
             }
         },
+        "Chatom\\Messages\\Data\\LockedMessage": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "snapshot": "readonly \\Chatom\\Messages\\Data\\MessageSnapshot"
+            },
+            "methods": {
+                "__serialize": "__serialize(): array",
+                "__unserialize": "__unserialize(array $data): void"
+            }
+        },
         "Chatom\\Messages\\Data\\MessageHistory": {
             "kind": "class",
             "layer": "api",
@@ -3296,6 +3380,26 @@
             },
             "methods": {
                 "__construct": "__construct(\\Chatom\\Messages\\Data\\MessageId $id, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $sender, \\Chatom\\Messages\\Enums\\MessageType $type, \\Chatom\\Messages\\Enums\\MessageStatus $status, \\Chatom\\Documents\\Data\\MessageDocument $content, string $body, bool $silent, ?\\Chatom\\Messages\\Data\\MessageId $parent, ?\\Chatom\\Messages\\Data\\MessageId $threadRoot, ?\\Chatom\\Messages\\Data\\MessageId $replyTo, int $position, int $revision, \\DateTimeImmutable $createdAt, \\DateTimeImmutable $updatedAt, ?\\DateTimeImmutable $editedAt)"
+            }
+        },
+        "Chatom\\Messages\\Data\\MessageTransitionResult": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "changed": "readonly bool",
+                "currentStatus": "readonly \\Chatom\\Messages\\Enums\\MessageStatus",
+                "message": "readonly \\Chatom\\Messages\\Data\\MessageSnapshot",
+                "position": "readonly int",
+                "previousStatus": "readonly \\Chatom\\Messages\\Enums\\MessageStatus",
+                "revision": "readonly int"
+            },
+            "methods": {
+                "__construct": "__construct(bool $changed, \\Chatom\\Messages\\Enums\\MessageStatus $previousStatus, \\Chatom\\Messages\\Enums\\MessageStatus $currentStatus, \\Chatom\\Messages\\Data\\MessageSnapshot $message, int $revision, int $position)"
             }
         },
         "Chatom\\Messages\\Data\\MessageView": {
@@ -3434,6 +3538,24 @@
                 "__construct": "__construct(\\Chatom\\Messages\\Data\\MessageView $message, \\Chatom\\Operations\\Enums\\ReceiptCode $receipt)"
             }
         },
+        "Chatom\\Messages\\Data\\TransitionMessageStatus": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "expectedRevision": "readonly int",
+                "messageId": "readonly \\Chatom\\Messages\\Data\\MessageId",
+                "reasonCode": "readonly ?string",
+                "targetStatus": "readonly \\Chatom\\Messages\\Enums\\MessageStatus"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Messages\\Data\\MessageId $messageId, int $expectedRevision, \\Chatom\\Messages\\Enums\\MessageStatus $targetStatus, ?string $reasonCode = null)"
+            }
+        },
         "Chatom\\Messages\\Data\\ViewerMessageHistory": {
             "kind": "class",
             "layer": "api",
@@ -3542,6 +3664,15 @@
                 "Ephemeral": "ephemeral",
                 "Error": "error",
                 "Deleted": "deleted"
+            }
+        },
+        "Chatom\\Messages\\Enums\\MessageVisibilityRequirement": {
+            "kind": "enum",
+            "layer": "api",
+            "since": "1.0",
+            "cases": {
+                "Stream": "stream",
+                "Viewer": "viewer"
             }
         },
         "Chatom\\Messages\\Enums\\RejectionCode": {
@@ -3813,6 +3944,22 @@
                 "usesGeneratedStringKey": "protected usesGeneratedStringKey(): bool"
             }
         },
+        "Chatom\\Messages\\Pipeline\\CompletedMessage": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "message": "readonly \\Chatom\\Messages\\Data\\MessageView"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Messages\\Data\\MessageView $message)"
+            }
+        },
         "Chatom\\Messages\\Pipeline\\MessageMutation": {
             "kind": "class",
             "layer": "spi",
@@ -3828,6 +3975,22 @@
             },
             "methods": {
                 "__construct": "__construct(\\Chatom\\Messages\\Data\\MessageView $message, ?\\Chatom\\Messages\\Enums\\DeleteScope $deleteScope = null)"
+            }
+        },
+        "Chatom\\Messages\\Pipeline\\PersistedMessage": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "message": "readonly \\Chatom\\Messages\\Data\\MessageSnapshot"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Messages\\Data\\MessageSnapshot $message)"
             }
         },
         "Chatom\\Messages\\Pipeline\\SentMessage": {

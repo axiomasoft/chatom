@@ -69,7 +69,7 @@ final class SenderAuthorization
         $frame = array_key_last($this->frames) ?? throw new LogicException('A locked seat read needs an open decision frame (Reauthorize or a receipt replay).');
         $key = ($space ?? '').'|'.$channelId.'|'.$userId->type.'|'.$userId->id;
 
-        foreach ($this->frames as $held) {
+        foreach (array_reverse($this->frames) as $held) {
             if (array_key_exists($key, $held)) {
                 return $held[$key];
             }
@@ -91,6 +91,18 @@ final class SenderAuthorization
     public function deciding(Closure $work): mixed
     {
         $this->frames[] = [];
+
+        try {
+            return $work();
+        } finally {
+            array_pop($this->frames);
+        }
+    }
+
+    /** Reuse the actor seat acquired immediately after the channel, before target rows. */
+    public function withLockedSeat(string $space, string $channel, ActorRef $actor, ?ChannelMember $member, Closure $work): mixed
+    {
+        $this->frames[] = [$space.'|'.$channel.'|'.$actor->type.'|'.$actor->id => $member];
 
         try {
             return $work();

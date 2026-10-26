@@ -13,6 +13,8 @@ Release notes live with each package:
 
 ## [Unreleased]
 
+- **core / forum:** Add transaction-bound channel/message handles, typed status transitions and immutable message pipeline facts. Node-state owners receive authorized action values and replay receipts through read-only projections. See the upgrade guide for phase and lifetime rules.
+
 - **core:** Add immutable read snapshots, bounded SQL listing/viewer/aggregate ports and child-state owner contracts. Host channel view overrides need an explicit listing adapter on channel and mention listings; see the [upgrade guide](docs/upgrade.md#read-ports-and-host-listing-policies).
 
 - Per-package version bump, PHP/non-PHP compatibility baselines and `<slug>/vX.Y.Z` tags replace the shared release version. The generated [upgrade guide](docs/upgrade.md) covers rc → 1.0 package installation and extension contracts.

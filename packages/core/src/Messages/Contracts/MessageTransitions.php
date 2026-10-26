@@ -10,6 +10,7 @@ use Chatom\Operations\Data\MessageTransition;
 use Chatom\Operations\Data\MessageTransitionOutcome;
 
 #[Spi(kind: SpiKind::Call, since: '1.0')]
+/** @deprecated Host-only model compatibility. First-party code uses MessageTransitionsV2. */
 interface MessageTransitions
 {
     public function lock(string $channelId, string $messageId, ?string $space = null): MessageTransition;

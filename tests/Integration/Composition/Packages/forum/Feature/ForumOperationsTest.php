@@ -286,18 +286,18 @@ it('forum.hide-post and forum.restore-post move the post and record the audit ro
 
     $hidden = forumOps()->runFor(ModeratedPost::class, ForumPlugin::HIDE_POST, $owner, new HidePostCommand($message, $channel, $owner, $revision))->message;
 
-    expect($hidden->getRawOriginal('status'))->toBe(MessageStatus::Hidden->value)
+    expect($hidden->status)->toBe(MessageStatus::Hidden)
         ->and(forumOpsRows()['moderation'])->toBe($before['moderation'] + 1);
 
     $afterHide = forumOpsRows();
 
-    expect(fn () => forumOps()->run(ForumPlugin::RESTORE_POST, $member, new RestorePostCommand($hidden, $channel, $member, (int) $hidden->getAttribute('revision'))))
+    expect(fn () => forumOps()->run(ForumPlugin::RESTORE_POST, $member, new RestorePostCommand($message->fresh(), $channel, $member, $hidden->revision)))
         ->toThrow(ActionNotAllowedException::class)
         ->and(forumOpsRows())->toBe($afterHide);
 
-    $restored = forumOps()->runFor(ModeratedPost::class, ForumPlugin::RESTORE_POST, $owner, new RestorePostCommand($hidden, $channel, $owner, (int) $hidden->getAttribute('revision')))->message;
+    $restored = forumOps()->runFor(ModeratedPost::class, ForumPlugin::RESTORE_POST, $owner, new RestorePostCommand($message->fresh(), $channel, $owner, $hidden->revision))->message;
 
-    expect($restored->getRawOriginal('status'))->toBe(MessageStatus::Sent->value)
+    expect($restored->status)->toBe(MessageStatus::Sent)
         ->and(forumOpsRows()['moderation'])->toBe($afterHide['moderation'] + 1);
 });
 

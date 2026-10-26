@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Internal\Pipeline\Facts;
 
-use Chatom\Messages\Models\Message;
+use Chatom\Messages\Data\MessageSnapshot;
 
-/** Blackboard fact: the post a hide or restore operation left behind (the space's own message model). */
+/** Immutable post state after a core-owned hide or restore transition. */
 final readonly class ModeratedPost
 {
-    public function __construct(public Message $message) {}
+    public function __construct(public MessageSnapshot $message) {}
 }

@@ -8,9 +8,13 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Services\RejectionReasons;
 use Chatom\Operations\Contracts\ReceiptPolicy as PublicReceiptPolicy;
 use Chatom\Operations\Internal\Contracts\OperationTransactions;
+use Chatom\Operations\Internal\OperationHandles;
 use Chatom\Operations\Internal\Pipeline\Contracts\OperationObserver;
 use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptGate;
 use Chatom\Operations\Internal\Pipeline\Contracts\StageResolver;
+use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
+use Chatom\Operations\Internal\Pipeline\Stages\RecordOutboxIntents;
+use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
 use Closure;
@@ -40,12 +44,22 @@ final readonly class OperationRunner
         private RejectionReasons $reasons,
         /** @var Closure(Closure(): mixed): mixed runs Reauthorize in a decision frame: every seat read is locked and current (SenderAuthorization::deciding) */
         private Closure $currentReads,
+        private ?OperationHandles $handles = null,
+        private ?Closure $complete = null,
     ) {}
 
     public function run(OperationStart $start): RunningOperation
     {
         $pipeline = $this->pipelines->get($start->operation);
         $operation = new RunningOperation($start);
+
+        $work = fn (): RunningOperation => $this->runOperation($pipeline, $operation);
+
+        return $this->handles === null ? $work() : $this->handles->dispatch($work);
+    }
+
+    private function runOperation(CompiledPipeline $pipeline, RunningOperation $operation): RunningOperation
+    {
 
         foreach (self::BEFORE_TRANSACTION as $phase) {
             $this->runPhase($pipeline, $phase, $operation);
@@ -60,27 +74,38 @@ final readonly class OperationRunner
         $outcome = $this->transactions->transaction(
             $operation->connection(),
             function () use ($pipeline, $operation, $policy): ReceiptOutcome {
-                $this->runPhase($pipeline, Phase::Lock, $operation);
-                // Before the receipt claim: a refusal rolls back the whole transaction and leaves no receipt row, as an
-                // Authorize refusal does. A replay is admitted against the current state either way: its seat reads lock
-                // the row, as committed now, never an older snapshot of a transaction the host opened before.
-                ($this->currentReads)(fn () => $this->runPhase($pipeline, Phase::Reauthorize, $operation));
-                $work = function () use ($pipeline, $operation): void {
-                    $this->runPhase($pipeline, Phase::Persist, $operation);
+                $execute = function () use ($pipeline, $operation, $policy): ReceiptOutcome {
+                    $this->runPhase($pipeline, Phase::Lock, $operation);
+                    // Before the receipt claim: a refusal rolls back the whole transaction and leaves no receipt row, as an
+                    // Authorize refusal does. A replay is admitted against the current state either way: its seat reads lock
+                    // the row, as committed now, never an older snapshot of a transaction the host opened before.
+                    ($this->currentReads)(fn () => $this->runPhase($pipeline, Phase::Reauthorize, $operation));
+                    $work = function () use ($pipeline, $operation): void {
+                        $this->runPhase($pipeline, Phase::Persist, $operation);
 
-                    if ($operation->changed()) {
-                        $this->runPhase($pipeline, Phase::Project, $operation);
-                        $this->runPhase($pipeline, Phase::Record, $operation);
+                        if ($operation->changed()) {
+                            $this->runPhase($pipeline, Phase::Project, $operation);
+                            ($this->complete ?? static fn () => null)($operation);
+                            $this->runPhase($pipeline, Phase::Record, $operation);
+
+                            if ($operation->has(OutboxIntents::class)
+                                && ! array_any($pipeline->phase(Phase::Record), static fn (CompiledStage $stage): bool => $stage->handler === RecordOutboxIntents::class)) {
+                                // Typed core transitions may be invoked by a plugin owner. Core still owns its ledger.
+                                $this->executeStage(new CompiledStage('core.record-outbox', Phase::Record, RecordOutboxIntents::class, Effects::Db, null, [], [], true), $operation, $pipeline);
+                            }
+                        }
+                    };
+
+                    if ($policy === null) {
+                        $work();
+
+                        return ReceiptOutcome::ran();
                     }
+
+                    return ($this->receipts ?? throw new LogicException('No receipt gate is installed.'))->execute($policy, $operation, $work);
                 };
 
-                if ($policy === null) {
-                    $work();
-
-                    return ReceiptOutcome::ran();
-                }
-
-                return ($this->receipts ?? throw new LogicException('No receipt gate is installed.'))->execute($policy, $operation, $work);
+                return $this->handles === null ? $execute() : $this->handles->run($operation, $execute);
             },
         );
 
@@ -119,6 +144,12 @@ final readonly class OperationRunner
 
     private function afterCommit(CompiledPipeline $pipeline, RunningOperation $operation): void
     {
+        $work = fn () => $this->afterCommitStages($pipeline, $operation);
+        $this->handles === null ? $work() : $this->handles->dispatch($work);
+    }
+
+    private function afterCommitStages(CompiledPipeline $pipeline, RunningOperation $operation): void
+    {
         foreach ($pipeline->phase(Phase::AfterCommit) as $stage) {
             if (! $this->applies($stage, $operation)) {
                 continue;
@@ -144,6 +175,9 @@ final readonly class OperationRunner
         $level = $this->transactions->level($connection);
 
         try {
+            if ($stage->phase->transactional()) {
+                $this->handles?->assertLive($operation);
+            }
             $this->stage($stage)->handle($operation);
             $after = $this->transactions->level($connection);
 
@@ -152,6 +186,10 @@ final readonly class OperationRunner
             }
 
             $operation->assertIdentityIntact();
+
+            if ($stage->phase->transactional()) {
+                $this->handles?->assertLive($operation);
+            }
         } catch (Throwable $exception) {
             if ($this->transactions->level($connection) > $level) {
                 $this->transactions->rollBackTo($connection, $level);

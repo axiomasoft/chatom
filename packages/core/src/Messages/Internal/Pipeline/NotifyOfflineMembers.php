@@ -9,8 +9,7 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\ChatManager;
 use Chatom\Messages\Internal\Data\SendMessageInput;
-use Chatom\Messages\MessageVisibility;
-use Chatom\Messages\Pipeline\SentMessage;
+use Chatom\Messages\Pipeline\CompletedMessage;
 use Chatom\Notifications\Data\PushNotificationData;
 use Chatom\Notifications\Internal\Drivers\NullPushDriver;
 use Chatom\Operations\Pipeline\OperationContext;
@@ -18,7 +17,6 @@ use Chatom\Operations\Pipeline\Stage;
 use Chatom\Realtime\Contracts\PresenceStore;
 use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Support\Internal\Values;
 
 final readonly class NotifyOfflineMembers implements Stage
 {
@@ -36,7 +34,7 @@ final readonly class NotifyOfflineMembers implements Stage
         assert($data instanceof SendMessageInput);
 
         // A silent message and one the stream withholds (pending) notify nobody.
-        if ($data->silent || ! MessageVisibility::stream()->shows($context->get(SentMessage::class)->message)) {
+        if ($data->silent || $context->get(CompletedMessage::class)->message->status->isHiddenFromStream()) {
             return;
         }
 
@@ -84,14 +82,14 @@ final readonly class NotifyOfflineMembers implements Stage
 
     private function notification(SendMessageInput $data, OperationContext $context): PushNotificationData
     {
-        $message = $context->get(SentMessage::class)->message;
+        $message = $context->get(CompletedMessage::class)->message;
 
         return new PushNotificationData(
             title: $data->sender->getChatomName(),
             body: (string) $message->body,
             data: [
                 'channel_id' => $data->channelId,
-                'message_id' => Values::string($message->getKey()),
+                'message_id' => $message->id->value,
             ],
         );
     }

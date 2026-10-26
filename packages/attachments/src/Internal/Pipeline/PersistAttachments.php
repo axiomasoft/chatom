@@ -7,11 +7,10 @@ namespace Chatom\Attachments\Internal\Pipeline;
 use Chatom\Attachments\Contracts\Internal\AttachmentStoreRepository;
 use Chatom\Attachments\Contracts\Internal\FinalizesValidatedAttachments;
 use Chatom\Attachments\Data\AttachmentData;
-use Chatom\Attachments\Internal\Support\StoredValue;
 use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
-use Chatom\Messages\Pipeline\SentMessage;
+use Chatom\Messages\Pipeline\PersistedMessage;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 
@@ -35,7 +34,7 @@ final readonly class PersistAttachments implements Stage
         assert($data instanceof MessagePipeData);
         /** @var list<AttachmentData> $items */
         $items = $data->contributions()['attachments'] ?? [];
-        $message = $context->get(SentMessage::class)->message;
+        $message = $context->get(PersistedMessage::class)->message;
 
         if ($items !== []) {
             if (! $this->attachments instanceof FinalizesValidatedAttachments) {
@@ -43,7 +42,7 @@ final readonly class PersistAttachments implements Stage
             }
 
             $this->attachments->finalizeForMessage(
-                messageId: StoredValue::string($message->getKey()),
+                messageId: $message->id->value,
                 attachments: $items,
                 actor: $data->sender(),
                 channelId: $data->channelId(),

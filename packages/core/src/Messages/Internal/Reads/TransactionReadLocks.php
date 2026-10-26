@@ -8,26 +8,38 @@ use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Messages\Contracts\MessageReadLocks;
 use Chatom\Messages\Data\MessageReadLockScope;
+use Chatom\Operations\Internal\OperationHandles;
+use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
 use LogicException;
 
 final readonly class TransactionReadLocks implements MessageReadLocks
 {
-    public function __construct(private ReadStorage $storage, private TransactionEpochs $epochs) {}
+    public function __construct(private ReadStorage $storage, private TransactionEpochs $epochs, private OperationHandles $handles) {}
+
+    public function fromOperation(OperationContext $context, array $lockedChannels): MessageReadLockScope
+    {
+        return $this->handles->readScope($context, $lockedChannels);
+    }
 
     public function forTransaction(SpaceId $space, array $channels): MessageReadLockScope
     {
+        if ($this->epochs->inOperation()) {
+            throw new LogicException('Active operations must use fromOperation; no new channel scope is allowed.');
+        }
         $ids = $this->ids($channels);
         $connection = $this->storage->transactions->connection($space);
 
         if ($connection->transactionLevel() < 1 || ! $connection->getPdo()->inTransaction() || $ids === []) {
             throw new LogicException('Read scopes require an existing matching transaction and nonempty channels.');
         }
-        $rows = $this->storage->query($space, 'channels')->whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get();
         $snapshots = [];
-        foreach ($rows as $row) {
-            if ($row->deleted_at !== null) {
+        foreach ($ids as $id) {
+            // One key per statement: ORDER BY on a set does not prescribe physical lock acquisition.
+            $row = $this->storage->query($space, 'channels')->where('id', $id)->lockForUpdate()->first();
+
+            if ($row === null || $row->deleted_at !== null) {
                 throw ChannelNotFoundException::forMessage('A requested channel is deleted.');
             }
             $snapshots[] = SnapshotMapper::channel($space, Values::record((array) $row));
@@ -43,6 +55,10 @@ final readonly class TransactionReadLocks implements MessageReadLocks
     public function assertValid(MessageReadLockScope $scope, SpaceId $space, array $channels): void
     {
         $ids = $this->ids($channels);
+
+        if ($ids === []) {
+            throw new LogicException('Read lock validation requires nonempty channel coverage.');
+        }
         $authority = $this->epochs->validate($scope);
 
         if ($authority['space']->value !== $space->value

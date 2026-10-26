@@ -2,15 +2,24 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Actors\Enums\ActorKind;
+use Chatom\Operations\Data\ReceiptReplay;
+use Chatom\Operations\Data\ReceiptResource;
+use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Exceptions\InvalidPipelineException;
 use Chatom\Operations\Internal\Pipeline\CompiledPipelines;
 use Chatom\Operations\Internal\Pipeline\OperationChain;
+use Chatom\Operations\Internal\Pipeline\OperationStart;
 use Chatom\Operations\Internal\Pipeline\PipelineCompiler;
+use Chatom\Operations\Internal\Pipeline\RunningOperation;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Spaces\Data\SpaceId;
+use Chatom\Tests\Fixtures\Operations\NormalizedHandleCommand;
 
 /** A pure compiler probe must never construct or run a handler. */
 final class UnconditionalPersistProbe implements Stage
@@ -37,6 +46,23 @@ function unconditionalPersistStages(bool $plugin): array
         StageDefinition::make($prefix.'.persist')->for('probe.write')->in(Phase::Persist)->effects(Effects::Db)->handledBy(UnconditionalPersistProbe::class),
     ];
 }
+
+it('normalizes in Prepare and Validate while retaining identity and exact-class write-once facts', function (): void {
+    $command = new NormalizedHandleCommand(' raw ');
+    $context = new RunningOperation(new OperationStart(
+        'probe.write', 'normalization', SpaceId::from('default'), 'main', ActorRef::of('user', 'reader'), ActorKind::Human, $command,
+    ));
+    foreach ([Phase::Prepare, Phase::Validate] as $phase) {
+        $context->enter($phase, 'core.normalize');
+        $context->replaceCommand(new NormalizedHandleCommand(trim($context->command()->body)));
+        $context->assertIdentityIntact();
+    }
+    $first = new ReceiptResource('message', 'one');
+    $context->put($first);
+    $second = new ReceiptReplay(ReceiptCode::Replayed, 'message', 'one');
+    $context->put($second);
+    expect($context->command()->body)->toBe('raw')->and($context->get($first::class))->toBe($first)->and($context->get($second::class))->toBe($second);
+});
 
 /**
  * @param  list<StageDefinition>  $stages
