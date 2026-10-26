@@ -233,7 +233,7 @@ final class PipelineCompiler
                 $ok = false;
             }
 
-            if (isset($stageOwners[$id]) && $stage->effects === Effects::External
+            if (isset($stageOwners[$id]) && $stage->effects->value === 'external'
                 && $stage->phase instanceof Phase && $stage->phase !== Phase::AfterCommit && ! $stage->phase->transactional()) {
                 $this->problems[] = "{$id}: legacy effects [external] before commit are host-only; declare bounded [admission] I/O or move business delivery to [after_commit] with [dispatch]";
                 $ok = false;

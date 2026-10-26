@@ -32,8 +32,41 @@ it('allows bounded admission only before the transaction and dispatch only after
 
     expect($phase->allows(Effects::Admission))->toBe($admission)
         ->and($phase->allows(Effects::Dispatch))->toBe($phase === Phase::AfterCommit)
-        ->and($phase->allows(Effects::None))->toBeTrue();
+        ->and($phase->allows(Effects::None))->toBeTrue()
+        ->and($phase->allows(Effects::Db))->toBe(in_array($phase, [Phase::Lock, Phase::Persist, Phase::Project, Phase::Record], true))
+        ->and($phase->allows(Effects::External))->toBe(in_array($phase, [Phase::Prepare, Phase::Authorize, Phase::Validate, Phase::AfterCommit], true));
 })->with(Phase::cases());
+
+it('retains the deprecated External case and its backing value for legacy declarations', function (): void {
+    $case = new ReflectionEnumUnitCase(Effects::class, 'External');
+
+    expect($case->getDocComment())->toContain('@deprecated', 'Host-only compatibility', 'Use Admission or Dispatch')
+        ->and(Effects::from('external'))->toBe(Effects::External);
+});
+
+it('preserves legacy host and plugin compilation and cache behavior in every phase', function (Phase $phase, bool $plugin): void {
+    $stage = StageDefinition::make('plugin.legacy')->for('probe.write')->in($phase)->effects(Effects::External)->handledBy(PersistTouch::class);
+    $allowed = $phase === Phase::AfterCommit || (! $plugin && in_array($phase, [Phase::Prepare, Phase::Authorize, Phase::Validate], true));
+
+    if ($allowed) {
+        $pipelines = compileEffectPolicy($stage, plugin: $plugin);
+        $codec = new DefinitionsCodec;
+        $cached = $codec->decode($codec->encode($pipelines));
+
+        expect($cached)->toBeInstanceOf(CompiledPipelines::class)
+            ->and($pipelines->get('probe.write')->phase($phase)[0]->effects)->toBe(Effects::External)
+            ->and($cached->get('probe.write')->phase($phase)[0]->effects)->toBe(Effects::External)
+            ->and($cached->describe())->toBe($pipelines->describe());
+
+        return;
+    }
+
+    $message = in_array($phase, [Phase::Prepare, Phase::Authorize, Phase::Validate], true)
+        ? 'plugin.legacy: legacy effects [external] before commit are host-only'
+        : "plugin.legacy: effects [external] are not allowed in phase [{$phase->value}]";
+
+    expect(fn () => compileEffectPolicy($stage, plugin: $plugin))->toThrow(InvalidPipelineException::class, $message);
+})->with(Phase::cases())->with(['host' => false, 'plugin' => true]);
 
 it('compiles explicit admission and after-commit dispatch contributions', function (Phase $phase, Effects $effect): void {
     $stage = StageDefinition::make('plugin.effect')->for('probe.write')->in($phase)->effects($effect)->handledBy(PersistTouch::class);
@@ -153,3 +186,15 @@ it('rejects a foreign sole writer or missing owner authorization despite legal d
         stageOwners: $owners,
     ))->toThrow(InvalidPipelineException::class, $message);
 })->with(['foreign writer', 'authorize', 'reauthorize']);
+
+it('rejects conditional Persist stages despite legal database effects', function (string $filter): void {
+    $persist = StageDefinition::make('core.persist')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistTouch::class);
+    $persist = match ($filter) {
+        'requires' => $persist->requires('test.feature'),
+        'spaces' => $persist->onlyFor(space: 'default'),
+        'channelTypes' => $persist->onlyFor(channelType: 'team'),
+    };
+
+    expect(fn () => (new PipelineCompiler)->compile([new OperationChain('probe.write', [$persist])], [], ['test.feature']))
+        ->toThrow(InvalidPipelineException::class, 'core.persist: phase [persist] must be unconditional; requires, spaces and channelTypes are forbidden');
+})->with(['requires', 'spaces', 'channelTypes']);
