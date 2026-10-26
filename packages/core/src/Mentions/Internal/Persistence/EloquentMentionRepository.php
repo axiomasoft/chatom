@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Mentions\Internal\Persistence;
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Channels\Models\Channel;
+use Chatom\Channels\Contracts\ChannelListingScope;
+use Chatom\Channels\Data\ChannelReference;
 use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Mentions\Internal\Contracts\MentionRepository;
@@ -13,6 +14,7 @@ use Chatom\Mentions\Models\Mention;
 use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -92,24 +94,20 @@ final readonly class EloquentMentionRepository implements MentionRepository
 
         /** @var class-string<Message> $messageClass */
         $messageClass = $resolved->model('message');
-        /** @var class-string<ChannelMember> $memberClass */
-        $memberClass = $resolved->model('member');
-        /** @var class-string<Channel> $channelClass */
-        $channelClass = $resolved->model('channel');
         $message = new $messageClass;
-        $channel = new $channelClass;
 
         $visible = $message->newQuery()->select($message->getKeyName());
         MessageVisibility::stream()->constrain($visible);
+        resolve(ChannelListingScope::class)->constrain(
+            $visible->getQuery(), SpaceId::from($space ?? 'default'), $userId,
+            new ChannelReference($message->getTable()),
+        );
 
-        return $visible
-            ->whereIn(
-                'channel_id',
-                $channelIds ?? (new $memberClass)->newQuery()->select('channel_id')
-                    ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
-                    ->whereNull('left_at')
-                    ->whereIn('channel_id', $channel->newQuery()->select($channel->getKeyName())),
-            );
+        if ($channelIds !== null) {
+            $visible->whereIn('channel_id', $channelIds);
+        }
+
+        return $visible;
     }
 
     private function query(?string $space): Mention

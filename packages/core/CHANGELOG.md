@@ -20,6 +20,15 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ### Added
 
+- Immutable trusted message/channel snapshots and bounded viewer history, visibility, projection, listing and stream aggregate ports. SQL listing predicates run before pagination; CurrentLocked aggregates require an existing transaction and a channel-first read scope, traverse locked rows in batches of at most 500, and invalidate scopes when their transaction/savepoint frame ends.
+- Additive snapshot-based `MessageViewContributor`, `NodeStateStore` (persist/reconcile/exists/readMany), immutable child-state/action DTOs and `ExtensionHandlerV2`. Owner-state page reads batch by store and composite message/slug/instance identity. Operation dispatch/replay and first-party owner migration are separate follow-ups; these declarations do not grant operation authority.
+
+### Changed
+
+- **Listing compatibility tightening:** `GET channels` and `GET mentions` require an explicit `ChannelListingPolicy` when a host overrides channel `view()`. Unsupported listings fail closed with `CHANNEL_LISTING_POLICY_REQUIRED` before a broad read. Equivalent adapters can allow no-seat public/moderator visibility; the core retains space/deleted-channel restrictions. Cross-channel custom moderator authorization requires `MessageListingPolicy` (`MESSAGE_LISTING_POLICY_REQUIRED`).
+- Channel/mention cursors bind typed viewer, storage and normalized filters. Older authenticated scopes that omitted those constraints require a pagination restart (`CURSOR_SCOPE_UPGRADE`); response keys and ordering stay unchanged.
+- Model-returning lookup and model-based hydration/viewer helpers are deprecated host-only compatibility. Their signatures remain callable; new feature integrations use the value ports. New viewer-history cursors authenticate space/storage, viewer, channel and order; their HMAC-bound payload is readable and contains only returned-row seek keys and nonsecret scope identifiers.
+
 - Pipeline effect metadata now distinguishes bounded pretransaction `Effects::Admission` from business delivery via `Effects::Dispatch` after the outer commit. First-party rate limiting uses Admission; notifications, broadcasts, agents and event dispatch use Dispatch. Neither metadata nor after-commit callbacks provide durable delivery or sandbox PHP handlers.
 - Bounded plugin, schema, document and agent testing ports, plus compatible graph and registry views, let companion test harnesses use core through supported contracts while retaining the original compiled objects and jobs.
 - `MessagePipeData::parentId()` gives stages the id of the parent a send command carries (a key of the space, `null` for a top-level message) before the message is persisted, so a package can validate reply depth in a Validate stage.

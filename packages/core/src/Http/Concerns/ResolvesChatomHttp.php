@@ -16,6 +16,8 @@ use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Errors\Exceptions\ChatomException;
+use Chatom\Http\Internal\Contract\HistoryCursor;
+use Chatom\Http\Internal\Contract\HttpError;
 use Chatom\Http\Internal\Contract\PaginationQuery;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
@@ -29,6 +31,7 @@ use Chatom\Spaces\Exceptions\UnknownSpaceException;
 use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Support\Internal\Values;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use ReflectionMethod;
 
@@ -142,6 +145,8 @@ trait ResolvesChatomHttp
      * whose policy overrides view() decides each of those channels with that policy. A listing never reaches beyond
      * the actor's seats.
      *
+     * Deprecated host-only compatibility. First-party listings use ChannelListingScope; custom view policies require an explicit SQL adapter.
+     *
      * @return Builder<ChannelMember>|list<string> a channel id set whereIn() accepts
      */
     protected function viewableChannelIds(Request $request): Builder|array
@@ -195,5 +200,34 @@ trait ResolvesChatomHttp
     protected function listScope(Request $request, string $feed, string $subject): string
     {
         return $feed.':'.($this->space($request) ?? 'default').':'.$subject;
+    }
+
+    /** @param array<string, scalar|null> $criteria */
+    protected function listingCursor(Request $request, string $feed, array $criteria = []): ?string
+    {
+        $space = resolve(SpaceDefinitions::class)->get(SpaceId::from($this->space($request) ?? 'default'));
+        $viewer = resolve(ActorDirectory::class)->refOf($this->actor($request));
+        $scope = $this->listScope($request, $feed, json_encode([
+            'viewer' => (string) $viewer, 'storage' => hash('sha256', $space->storageFingerprint()), 'criteria' => $criteria,
+        ], JSON_THROW_ON_ERROR));
+
+        try {
+            return $this->cursor($request, $scope);
+        } catch (HttpResponseException $error) {
+            $input = $request->input('cursor');
+
+            if (! is_string($input)) {
+                throw $error;
+            }
+
+            // A valid old envelope omitted actor type, storage and filters. Never reinterpret its seek key.
+            try {
+                HistoryCursor::unwrap($input,
+                    $this->listScope($request, $feed, (string) $this->actor($request)->getChatomId()));
+            } catch (HttpResponseException) {
+                throw $error;
+            }
+            HttpError::validation(['cursor' => ['CURSOR_SCOPE_UPGRADE: restart pagination for this listing.']]);
+        }
     }
 }

@@ -60,7 +60,7 @@ final class ChannelController extends Controller
     ) {}
 
     /**
-     * Cursor-paginated channels the actor belongs to (read).
+     * Cursor-paginated channels the configured policy lets the actor view (read).
      */
     public function index(Request $request): CursorResourceCollection
     {
@@ -70,9 +70,11 @@ final class ChannelController extends Controller
                 type: is_string($request->input('type')) ? $request->input('type') : null,
                 space: $this->space($request),
                 includeArchived: $request->boolean('include_archived'),
-                cursor: $this->cursor($request, $this->listScope($request, 'channels', (string) $this->actor($request)->getChatomId())),
+                cursor: $this->listingCursor($request, 'channels', [
+                    'type' => is_string($request->input('type')) ? $request->input('type') : null,
+                    'include_archived' => $request->boolean('include_archived'),
+                ]),
                 limit: $this->paginationLimit($request) ?? $this->pagination->defaultLimit,
-                channelIds: $this->viewableChannelIds($request),
             ),
         );
 

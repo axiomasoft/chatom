@@ -8,6 +8,7 @@ use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
 use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\NodeCodec;
+use Chatom\Documents\Contracts\NodeStateStore;
 use Chatom\Documents\Contracts\NodeUpgrader;
 use Chatom\Documents\Enums\NodeKind;
 use Chatom\Documents\Enums\NodeStorage;
@@ -37,6 +38,7 @@ final readonly class NodeDefinition
      * @param  class-string<ExtensionHandler>|null  $handler  set for an interactive node: the owner of its actions
      * @param  class-string<Model>|null  $stateModel  the typed child model of NodeStorage::ChildState
      * @param  string|null  $schemaComponent  id of the SchemaComponent of the same plugin that creates the child table
+     * @param  class-string<NodeStateStore>|null  $stateStore  owner store, mutually exclusive with legacy stateModel
      */
     public function __construct(
         public string $slug,
@@ -49,6 +51,7 @@ final readonly class NodeDefinition
         public ?string $handler = null,
         public ?string $stateModel = null,
         public ?string $schemaComponent = null,
+        public ?string $stateStore = null,
     ) {}
 
     public static function make(string $slug): self
@@ -87,12 +90,22 @@ final readonly class NodeDefinition
         return new self(
             $this->slug, $this->version, $this->codec, $this->upgraders, $this->kind, $storage, $this->reference,
             $this->handler, $stateModel, $schemaComponent,
+            $this->stateStore,
         );
     }
 
     public function reference(ReferencePolicy $policy): self
     {
         return $this->with(reference: $policy);
+    }
+
+    /** @param class-string<NodeStateStore> $store */
+    public function stateStore(string $store, string $schemaComponent): self
+    {
+        return new self(
+            $this->slug, $this->version, $this->codec, $this->upgraders, $this->kind, NodeStorage::ChildState,
+            $this->reference, $this->handler, null, $schemaComponent, $store,
+        );
     }
 
     /** @param  class-string<ExtensionHandler>  $handler */
@@ -140,6 +153,7 @@ final readonly class NodeDefinition
             $handler ?? $this->handler,
             $this->stateModel,
             $this->schemaComponent,
+            $this->stateStore,
         );
     }
 }

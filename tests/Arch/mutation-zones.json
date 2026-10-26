@@ -347,6 +347,16 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Agents/Testing/AgentJob.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Agents/Testing/AgentJobs.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Agents/Triggers/ChannelTypeTrigger.php",
             "package": "core",
             "zone": "general"
@@ -430,11 +440,31 @@
             "sha256": "652ed787e02992f9961b51888c8cf8a2e20a3e85d339f7226e39eee5a69e2dab"
         },
         {
+            "path": "packages/core/src/Authorization/Contracts/ChannelAccess.php",
+            "package": "core",
+            "zone": "security"
+        },
+        {
+            "path": "packages/core/src/Authorization/Contracts/ChannelListingPolicy.php",
+            "package": "core",
+            "zone": "security"
+        },
+        {
             "path": "packages/core/src/Authorization/Contracts/ChannelPolicies.php",
             "package": "core",
             "zone": "security",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "80d0ac8c41d3e939c2e8f3cb65d8d319a663ec3156253d1504af7e84e5107685"
+        },
+        {
+            "path": "packages/core/src/Authorization/Contracts/MessageListingPolicy.php",
+            "package": "core",
+            "zone": "security"
+        },
+        {
+            "path": "packages/core/src/Authorization/Data/AccessDecision.php",
+            "package": "core",
+            "zone": "security"
         },
         {
             "path": "packages/core/src/Authorization/Exceptions/ActionNotAllowedException.php",
@@ -462,7 +492,17 @@
             "zone": "security"
         },
         {
+            "path": "packages/core/src/Authorization/Internal/Services/ListingPredicate.php",
+            "package": "core",
+            "zone": "security"
+        },
+        {
             "path": "packages/core/src/Authorization/Internal/Services/MemberAuthorizer.php",
+            "package": "core",
+            "zone": "security"
+        },
+        {
+            "path": "packages/core/src/Authorization/Internal/Services/ReadChannelAccess.php",
             "package": "core",
             "zone": "security"
         },
@@ -598,11 +638,21 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Channels/Contracts/ChannelListingScope.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Channels/Contracts/ChannelLookup.php",
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "fdcad76fb67e854b561b1b40372b4c1acfea01809dda13f23359745df35e222c"
+            "sha256": "35b0f67e4b2444465e51860690ea4b7ea94277193e25e8ea5e03dc437c691313"
+        },
+        {
+            "path": "packages/core/src/Channels/Contracts/ChannelSnapshotReader.php",
+            "package": "core",
+            "zone": "general"
         },
         {
             "path": "packages/core/src/Channels/Contracts/Channels.php",
@@ -625,6 +675,16 @@
         },
         {
             "path": "packages/core/src/Channels/Data/ChannelId.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Channels/Data/ChannelReference.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Channels/Data/ChannelSnapshot.php",
             "package": "core",
             "zone": "general"
         },
@@ -655,6 +715,11 @@
         },
         {
             "path": "packages/core/src/Channels/Data/OpenDirectChannel.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Channels/Data/OwnedTimestampReference.php",
             "package": "core",
             "zone": "general"
         },
@@ -873,6 +938,16 @@
         },
         {
             "path": "packages/core/src/Channels/Internal/Pipeline/ValidateDirectSupported.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Channels/Internal/Reads/SqlChannelListing.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Channels/Internal/Reads/SqlChannelSnapshots.php",
             "package": "core",
             "zone": "general"
         },
@@ -1281,6 +1356,11 @@
             "sha256": "a1f35d81f39c6e7ad235aea85dce4ed67b78533a920bc97b237c7145ec3b5210"
         },
         {
+            "path": "packages/core/src/Documents/Contracts/ExtensionHandlerV2.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Documents/Contracts/MessageNodePayload.php",
             "package": "core",
             "zone": "general",
@@ -1293,6 +1373,11 @@
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "75b1dce0b20fcdc76c3f3c22e536ea3922c5f5596689e5087dc3efae007f6368"
+        },
+        {
+            "path": "packages/core/src/Documents/Contracts/NodeStateStore.php",
+            "package": "core",
+            "zone": "general"
         },
         {
             "path": "packages/core/src/Documents/Contracts/NodeUpgrader.php",
@@ -1321,6 +1406,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Documents/Data/ExtensionActionResult.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Documents/Data/LinkCardData.php",
             "package": "core",
             "zone": "general"
@@ -1331,7 +1421,52 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Documents/Data/NodeActionContext.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Documents/Data/NodeActionProjection.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Documents/Data/NodeActionReadContext.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Documents/Data/NodeActionResult.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Documents/Data/NodeStateKey.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Documents/Data/NodeStateReadBatch.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Documents/Data/NodeStateReconciliation.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Documents/Data/NodeStateReference.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Documents/Data/NodeStateSnapshot.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Documents/Data/NodeStateWrite.php",
             "package": "core",
             "zone": "general"
         },
@@ -1428,6 +1563,11 @@
         },
         {
             "path": "packages/core/src/Documents/Internal/Http/Resources/ExtensionResource.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Documents/Internal/ImmutableJson.php",
             "package": "core",
             "zone": "general"
         },
@@ -1533,6 +1673,16 @@
         },
         {
             "path": "packages/core/src/Documents/Pipeline/NodeMutation.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Documents/Testing/DocumentTesting.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Documents/Testing/NodeRegistryView.php",
             "package": "core",
             "zone": "general"
         },
@@ -1981,14 +2131,19 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "39197a91edd5de65016faf791e5f676689d0de460fdf89fefe176e58f2566c61"
+            "sha256": "6bf40e6ed44614132bd2a6ce018c0be1d8639d78f65997cb788a598fb21a8658"
+        },
+        {
+            "path": "packages/core/src/Messages/Contracts/MessageListingScope.php",
+            "package": "core",
+            "zone": "general"
         },
         {
             "path": "packages/core/src/Messages/Contracts/MessageLookup.php",
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "6966f8e05c73a4e7c1b04ca63f2ad2ff41a248976754ed365f002994e35e9c27"
+            "sha256": "f96b8ff62092f74386f0d7de9d28b26b73dae16759478aa8f977f1febfdffcb3"
         },
         {
             "path": "packages/core/src/Messages/Contracts/MessagePipeData.php",
@@ -2005,11 +2160,36 @@
             "sha256": "eee378ad93d9146ea988c4d7abd91213e3d92fabc83ca7f5a0a4847b19adde73"
         },
         {
+            "path": "packages/core/src/Messages/Contracts/MessageReadLocks.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Contracts/MessageSnapshotReader.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Contracts/MessageStreamAggregates.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Messages/Contracts/MessageTransitions.php",
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "6d8c09a678f5554f1ac54a1c647a7eba30f93b3ebff105f3487b9bc64bb7c57b"
+        },
+        {
+            "path": "packages/core/src/Messages/Contracts/MessageViewContributor.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Contracts/MessageViewerProjection.php",
+            "package": "core",
+            "zone": "general"
         },
         {
             "path": "packages/core/src/Messages/Contracts/Messages.php",
@@ -2031,6 +2211,11 @@
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "7866ba0bff5c8a99a0e4ca2a9475704162bb762d1139ec03613a46428832d7c0"
+        },
+        {
+            "path": "packages/core/src/Messages/Contracts/ViewerMessageReader.php",
+            "package": "core",
+            "zone": "general"
         },
         {
             "path": "packages/core/src/Messages/Data/DeleteMessage.php",
@@ -2063,7 +2248,32 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Messages/Data/MessageReadLockScope.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Data/MessageReference.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Data/MessageReferenceId.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Data/MessageSnapshot.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Messages/Data/MessageView.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Data/OwnedMessageMetric.php",
             "package": "core",
             "zone": "general"
         },
@@ -2088,11 +2298,41 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Messages/Data/ViewerMessageHistory.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Data/ViewerMessageState.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Messages/Enums/DeleteScope.php",
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "47a00f6de10fbb7a99d8b3093fc1f5efec6cbc2a9655ab735c9ae5b4bb92d456"
+        },
+        {
+            "path": "packages/core/src/Messages/Enums/MessageHistoryOrder.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Enums/MessageMatch.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Enums/MessageReadConsistency.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Enums/MessageReadVisibility.php",
+            "package": "core",
+            "zone": "general"
         },
         {
             "path": "packages/core/src/Messages/Enums/MessageStatus.php",
@@ -2390,6 +2630,56 @@
             "path": "packages/core/src/Messages/Internal/Pipeline/ValidateReferences.php",
             "package": "core",
             "zone": "security"
+        },
+        {
+            "path": "packages/core/src/Messages/Internal/Reads/ReadInputs.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Internal/Reads/ReadStorage.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Internal/Reads/SnapshotMapper.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Internal/Reads/SnapshotViewerProjection.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Internal/Reads/SqlMessageListing.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Internal/Reads/SqlMessageSnapshots.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Internal/Reads/SqlStreamAggregates.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Internal/Reads/SqlViewerMessages.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Internal/Reads/TransactionEpochs.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Internal/Reads/TransactionReadLocks.php",
+            "package": "core",
+            "zone": "general"
         },
         {
             "path": "packages/core/src/Messages/Internal/Services/MessageService.php",
@@ -3047,6 +3337,11 @@
             "sha256": "6ecadd5fd67299b2fad3ee840876aabf428492e796e906b7c235b4e27f7d8ae9"
         },
         {
+            "path": "packages/core/src/Plugins/Contracts/GraphView.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
             "path": "packages/core/src/Plugins/Contracts/Plugin.php",
             "package": "core",
             "zone": "consistency",
@@ -3067,16 +3362,6 @@
         },
         {
             "path": "packages/core/src/Plugins/Exceptions/InvalidPluginGraphException.php",
-            "package": "core",
-            "zone": "consistency"
-        },
-        {
-            "path": "packages/core/src/Plugins/Internal/CompiledPluginGraph.php",
-            "package": "core",
-            "zone": "consistency"
-        },
-        {
-            "path": "packages/core/src/Plugins/Internal/PluginContributions.php",
             "package": "core",
             "zone": "consistency"
         },
@@ -3126,6 +3411,16 @@
             "zone": "consistency"
         },
         {
+            "path": "packages/core/src/Plugins/Internal/CompiledPluginGraph.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Plugins/Internal/PluginContributions.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
             "path": "packages/core/src/Plugins/Internal/PluginGraphCompiler.php",
             "package": "core",
             "zone": "consistency"
@@ -3142,6 +3437,11 @@
         },
         {
             "path": "packages/core/src/Plugins/Plugins.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Plugins/Testing/PluginTesting.php",
             "package": "core",
             "zone": "consistency"
         },
@@ -3964,6 +4264,11 @@
             "zone": "consistency"
         },
         {
+            "path": "packages/core/src/Schema/Testing/SchemaTesting.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
             "path": "packages/core/src/Search/Internal/Drivers/DatabaseDriverFactory.php",
             "package": "core",
             "zone": "general"
@@ -4175,6 +4480,16 @@
         },
         {
             "path": "packages/core/src/Spaces/Space.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Spaces/Testing/SpaceRegistryView.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Spaces/Testing/SpaceTesting.php",
             "package": "core",
             "zone": "general"
         },
@@ -5340,6 +5655,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/testkit/src/Internal/Contracts/ContractFiles.php",
+            "package": "testkit",
+            "zone": "general"
+        },
+        {
             "path": "packages/testkit/src/Internal/Contracts/DatabaseEffects.php",
             "package": "testkit",
             "zone": "general"
@@ -5900,56 +6220,6 @@
         {
             "path": "packages/webhooks/src/WebhooksServiceProvider.php",
             "package": "webhooks",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/src/Agents/Testing/AgentJob.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/src/Agents/Testing/AgentJobs.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/src/Documents/Testing/DocumentTesting.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/src/Documents/Testing/NodeRegistryView.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/src/Plugins/Contracts/GraphView.php",
-            "package": "core",
-            "zone": "consistency"
-        },
-        {
-            "path": "packages/core/src/Plugins/Testing/PluginTesting.php",
-            "package": "core",
-            "zone": "consistency"
-        },
-        {
-            "path": "packages/core/src/Schema/Testing/SchemaTesting.php",
-            "package": "core",
-            "zone": "consistency"
-        },
-        {
-            "path": "packages/core/src/Spaces/Testing/SpaceRegistryView.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/src/Spaces/Testing/SpaceTesting.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
-            "path": "packages/testkit/src/Internal/Contracts/ContractFiles.php",
-            "package": "testkit",
             "zone": "general"
         }
     ],

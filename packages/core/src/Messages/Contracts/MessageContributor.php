@@ -36,6 +36,7 @@ interface MessageContributor
      * may be absent from the result. A field named like a core field of the message wire is rejected.
      *
      * @param  list<Message>  $messages
+     *                                   Deprecated host-only model hydration. New view contributions implement MessageViewContributor.
      * @return array<string, array<string, mixed>> message id => the owner's fields
      */
     public function hydrate(Space $space, array $messages): array;

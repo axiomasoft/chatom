@@ -6,6 +6,7 @@ namespace Chatom\Documents\Data;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Attributes\Api;
+use Chatom\Documents\Internal\ImmutableJson;
 use Chatom\Documents\Internal\Services\MentionTarget;
 use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
@@ -26,6 +27,9 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
 #[Api(since: '1.0')]
 final readonly class MessageDocument
 {
+    /** @var array<int, array<string, mixed>> */
+    public array $content;
+
     /**
      * The current chatom document schema version. Bumped when the node set or
      * attribute contract changes incompatibly; readers branch on it.
@@ -37,8 +41,10 @@ final readonly class MessageDocument
      */
     public function __construct(
         public int $schemaVersion,
-        public array $content,
-    ) {}
+        array $content,
+    ) {
+        $this->content = array_map(ImmutableJson::object(...), $content);
+    }
 
     /**
      * Hydrate from a decoded document array. Lossless: the node tree is taken

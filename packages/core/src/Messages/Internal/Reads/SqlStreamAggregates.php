@@ -1,0 +1,274 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Messages\Internal\Reads;
+
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Configuration\Internal\Services\CompiledSections;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Messages\Contracts\MessageReadLocks;
+use Chatom\Messages\Contracts\MessageStreamAggregates;
+use Chatom\Messages\Data\MessageId;
+use Chatom\Messages\Data\MessageReadLockScope;
+use Chatom\Messages\Data\MessageReferenceId;
+use Chatom\Messages\Data\OwnedMessageMetric;
+use Chatom\Messages\Enums\MessageReadConsistency;
+use Chatom\Plugins\Internal\PluginContributions;
+use Chatom\Schema\Contracts\SchemaComponent;
+use Chatom\Schema\Internal\Data\CompiledSchema;
+use Chatom\Spaces\Data\SpaceId;
+use Chatom\Support\Internal\Values;
+use Illuminate\Contracts\Container\Container;
+use Illuminate\Database\Query\Builder;
+use InvalidArgumentException;
+use LogicException;
+use stdClass;
+
+final readonly class SqlStreamAggregates implements MessageStreamAggregates
+{
+    public function __construct(private ReadStorage $storage, private MessageReadLocks $locks, private CompiledSchema $schema, private PluginContributions $plugins, private Container $app) {}
+
+    /**
+     * @param  list<ChannelId>  $channels
+     * @return list<string>
+     */
+    private function ids(SpaceId $space, array $channels, MessageReadConsistency $consistency, ?MessageReadLockScope $locks): array
+    {
+        ReadInputs::bounded($channels, ChannelId::class);
+
+        if ($consistency === MessageReadConsistency::CurrentLocked) {
+            if ($locks === null) {
+                throw new LogicException('CurrentLocked requires an active covering read scope.');
+            }
+            // Validate even empty requests, rather than letting stale authority appear usable.
+            $this->locks->assertValid($locks, $space, $channels);
+        }
+
+        return array_values(array_unique(array_map(static fn (ChannelId $channel): string => $channel->value, $channels)));
+    }
+
+    private function stream(SpaceId $space): Builder
+    {
+        return $this->storage->query($space, 'messages', 'aggregate_message')->whereNull('aggregate_message.deleted_at')
+            ->whereIn('aggregate_message.status', SqlMessageListing::streamStatuses());
+    }
+
+    public function counts(SpaceId $space, array $channels, MessageReadConsistency $consistency = MessageReadConsistency::Snapshot, ?MessageReadLockScope $locks = null): array
+    {
+        $ids = $this->ids($space, $channels, $consistency, $locks);
+        $counts = array_fill_keys($ids, 0);
+
+        if ($ids === []) {
+            return $counts;
+        }
+        $query = $this->stream($space)->whereIn('aggregate_message.channel_id', $ids);
+
+        if ($consistency === MessageReadConsistency::Snapshot) {
+            foreach ($query->select('aggregate_message.channel_id')->selectRaw('count(*) as aggregate_value')->groupBy('aggregate_message.channel_id')->get() as $row) {
+                $counts[Values::string($row->channel_id)] = Values::integer($row->aggregate_value);
+            }
+
+            return $counts;
+        }
+        $this->lockedChunks($query, ['aggregate_message.id'], ['aggregate_message.id', 'aggregate_message.channel_id'],
+            function (stdClass $row) use (&$counts): void {
+                $counts[Values::string($row->channel_id)]++;
+            });
+
+        return $counts;
+    }
+
+    public function ordinal(SpaceId $space, ChannelId $channel, MessageId $message): ?int
+    {
+        $target = $this->stream($space)->where('aggregate_message.channel_id', $channel->value)->where('aggregate_message.id', $message->value)->first();
+
+        if ($target === null) {
+            return null;
+        }
+
+        return $this->stream($space)->where('aggregate_message.channel_id', $channel->value)
+            ->where(fn (Builder $query) => $query->where('aggregate_message.created_at', '<', $target->created_at)
+                ->orWhere(fn (Builder $tie) => $tie->where('aggregate_message.created_at', $target->created_at)->where('aggregate_message.id', '<=', $message->value)))
+            ->count();
+    }
+
+    public function visibleIds(SpaceId $space, array $references, MessageReadConsistency $consistency = MessageReadConsistency::Snapshot, ?MessageReadLockScope $locks = null): array
+    {
+        ReadInputs::bounded($references, MessageReferenceId::class);
+        $channels = [];
+        foreach ($references as $reference) {
+            $channels[$reference->channel->value] = $reference->channel;
+        }
+        $this->ids($space, array_values($channels), $consistency, $locks);
+
+        if ($references === []) {
+            return [];
+        }
+        $query = $this->stream($space)->where(function (Builder $query) use ($references): void {
+            foreach ($references as $reference) {
+                $query->orWhere(fn (Builder $pair) => $pair->where('aggregate_message.id', $reference->message->value)
+                    ->where('aggregate_message.channel_id', $reference->channel->value));
+            }
+        });
+        $found = [];
+
+        if ($consistency === MessageReadConsistency::CurrentLocked) {
+            $this->lockedChunks($query, ['aggregate_message.id'], ['aggregate_message.id'],
+                function (stdClass $row) use (&$found): void {
+                    $found[Values::string($row->id)] = true;
+                });
+        } else {
+            $found = array_fill_keys(Values::strings($query->pluck('aggregate_message.id')->all()), true);
+        }
+        $ordered = [];
+        foreach ($references as $requested) {
+            if (isset($found[$requested->message->value])) {
+                $ordered[$requested->message->value] ??= $requested->message;
+            }
+        }
+
+        return array_values($ordered);
+    }
+
+    public function sumOwnedMetric(Builder $ownedRows, SpaceId $space, array $channels, OwnedMessageMetric $metric, MessageReadConsistency $consistency = MessageReadConsistency::Snapshot, ?MessageReadLockScope $locks = null): array
+    {
+        $ids = $this->ids($space, $channels, $consistency, $locks);
+        $sums = array_fill_keys($ids, 0);
+
+        if ($ids === []) {
+            return $sums;
+        }
+        $primary = $this->validateOwnedRows($ownedRows, $space, $metric, $consistency);
+        $query = clone $ownedRows;
+        $messages = $this->storage->spaces->get($space)->table('messages');
+        $value = $metric->ownerAlias.'.'.$metric->integerValueColumn;
+        $query->join($messages.' as aggregate_message', 'aggregate_message.id', '=', $metric->ownerAlias.'.'.$metric->messageIdColumn)
+            ->whereNull('aggregate_message.deleted_at')->whereIn('aggregate_message.status', SqlMessageListing::streamStatuses())
+            ->whereIn('aggregate_message.channel_id', $ids);
+
+        if ($consistency === MessageReadConsistency::Snapshot) {
+            $query->select(['aggregate_message.channel_id as aggregate_channel_id', $value.' as owned_metric_value']);
+            $grouped = $this->storage->transactions->connection($space)->query()->fromSub($query, 'owned_metric_rows')
+                ->select('aggregate_channel_id')->selectRaw('sum(owned_metric_value) as aggregate_value')->groupBy('aggregate_channel_id');
+            foreach ($grouped->get() as $row) {
+                $sums[Values::string($row->aggregate_channel_id)] = Values::integer($row->aggregate_value);
+            }
+
+            return $sums;
+        }
+        $keys = array_map(static fn (string $column): string => $metric->ownerAlias.'.'.$column, $primary);
+        $selected = ['aggregate_message.channel_id', $value.' as owned_metric_value'];
+        foreach ($keys as $index => $key) {
+            $selected[] = $key.' as owned_key_'.$index;
+        }
+        $this->lockedChunks($query, $keys, $selected,
+            function (stdClass $row) use (&$sums): void {
+                $sums[Values::string($row->channel_id)] += Values::integer($row->owned_metric_value);
+            }, true);
+
+        return $sums;
+    }
+
+    /** @return list<string> Primary key columns for CurrentLocked; empty for Snapshot. */
+    private function validateOwnedRows(Builder $query, SpaceId $space, OwnedMessageMetric $metric, MessageReadConsistency $consistency): array
+    {
+        $this->storage->assertConnection($query, $space);
+
+        if (! is_string($query->from) || preg_match('/^([A-Za-z_][A-Za-z0-9_.]*)(?: as ([A-Za-z_][A-Za-z0-9_]*))?$/Di', $query->from, $match) !== 1
+            || ($match[2] ?? $match[1]) !== $metric->ownerAlias || ($query->columns !== null && $query->columns !== ['*'])
+            || ($query->joins ?? []) !== [] || ($query->groups ?? []) !== [] || ($query->havings ?? []) !== [] || ($query->orders ?? []) !== [] || $query->limit !== null
+            || $query->offset !== null || $query->groupLimit !== null || ($query->unions ?? []) !== []
+            || $query->unionLimit !== null || $query->unionOffset !== null || ($query->unionOrders ?? []) !== []
+            || $query->distinct !== false || $query->lock !== null || $query->fetchUsing !== []
+            || (((array) $query)["\0*\0afterQueryCallbacks"] ?? []) !== []
+            || $query->aggregate !== null || $query->beforeQueryCallbacks !== []) {
+            throw new InvalidArgumentException('Owned metric requires one declared owner table and only an owned WHERE predicate.');
+        }
+        $compiledSpace = $this->storage->spaces->get($space);
+        while ($compiledSpace->aliasOfId() !== null) {
+            $compiledSpace = $this->storage->spaces->get(SpaceId::from($compiledSpace->aliasOfId()));
+        }
+        $schemaSpace = $this->schema->space($compiledSpace->getId());
+        $ownerComponents = [];
+        $runtime = $this->app->make(RuntimeDefinitions::class);
+        $sections = new CompiledSections($runtime->settings, $runtime->schema, $runtime->unsafePaths);
+        foreach ($this->plugins->graph()->schemaOwners as $class => $owner) {
+            $ownerComponents[Values::makeAs($this->app, $class, SchemaComponent::class, ['sections' => $sections])->id()] = $owner;
+        }
+        $declared = false;
+        foreach ($this->schema->tableOwners() as $logical => $component) {
+            if ($schemaSpace !== null && $schemaSpace->table($logical) === $match[1]
+                && isset($ownerComponents[$component])
+                && $this->schema->applies($compiledSpace->getId(), $component)) {
+                $declared = true;
+
+                break;
+            }
+        }
+
+        if (! $declared) {
+            throw new InvalidArgumentException('Owned metric source is not a compiled foreign owner table in this space.');
+        }
+        $primary = [];
+
+        if ($consistency === MessageReadConsistency::CurrentLocked) {
+            foreach ($this->storage->transactions->connection($space)->getSchemaBuilder()->getIndexes($match[1]) as $index) {
+                if ($index['primary'] === true) {
+                    $primary = Values::strings($index['columns']);
+                }
+            }
+
+            if ($primary === []) {
+                throw new InvalidArgumentException('Current owned metrics require a deterministic primary key.');
+            }
+        }
+
+        return $primary;
+    }
+
+    /**
+     * Current reads lock actual rows, never aggregate SQL. Memory is O(500 + channels).
+     *
+     * @param  list<string>  $keys
+     * @param  list<string>  $selected
+     * @param  callable(stdClass): void  $reduce
+     */
+    private function lockedChunks(Builder $base, array $keys, array $selected, callable $reduce, bool $aliasedKeys = false): void
+    {
+        $last = null;
+        do {
+            $query = clone $base;
+
+            if ($last !== null) {
+                $query->where(function (Builder $seek) use ($keys, $last): void {
+                    foreach ($keys as $index => $key) {
+                        $seek->orWhere(function (Builder $part) use ($keys, $last, $index, $key): void {
+                            for ($previous = 0; $previous < $index; $previous++) {
+                                $part->where($keys[$previous] ?? throw new LogicException('Missing seek key.'), $last[$previous] ?? throw new LogicException('Missing seek value.'));
+                            }
+                            $part->where($key, '>', $last[$index] ?? throw new LogicException('Missing seek value.'));
+                        });
+                    }
+                });
+            }
+            foreach ($keys as $key) {
+                $query->orderBy($key);
+            }
+            $rows = $query->select($selected)->limit(500)->sharedLock()->get();
+            foreach ($rows as $row) {
+                $reduce($row);
+            }
+
+            if ($rows->isNotEmpty()) {
+                $tail = $rows->last();
+                $last = [];
+                foreach ($keys as $index => $key) {
+                    $separator = strrpos($key, '.');
+                    $column = $aliasedKeys ? 'owned_key_'.$index : ($separator === false ? $key : substr($key, $separator + 1));
+                    $last[] = Values::string($tail->{$column});
+                }
+            }
+        } while ($rows->count() === 500);
+    }
+}

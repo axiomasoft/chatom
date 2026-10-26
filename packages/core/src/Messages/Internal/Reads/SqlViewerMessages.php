@@ -1,0 +1,113 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Messages\Internal\Reads;
+
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Authorization\Contracts\Authorizer;
+use Chatom\Authorization\Contracts\ChannelAccess;
+use Chatom\Channels\Contracts\ChannelListingScope;
+use Chatom\Channels\Data\ChannelReference;
+use Chatom\Channels\Enums\ChannelAction;
+use Chatom\Channels\Exceptions\ChannelNotFoundException;
+use Chatom\Configuration\Data\PaginationLimits;
+use Chatom\Http\Internal\Contract\HistoryCursor;
+use Chatom\Messages\Contracts\MessageListingScope;
+use Chatom\Messages\Contracts\ViewerMessageReader;
+use Chatom\Messages\Data\MessageReference;
+use Chatom\Messages\Data\MessageReferenceId;
+use Chatom\Messages\Data\ViewerMessageHistory;
+use Chatom\Messages\Enums\MessageHistoryOrder;
+use Chatom\Messages\Enums\MessageReadVisibility;
+use Chatom\Messages\Internal\Views\MessageViewMapper;
+use Chatom\Messages\Models\Message;
+use Chatom\Spaces\Data\SpaceId;
+use Chatom\Support\Data\Page;
+use Chatom\Support\Internal\Values;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Pagination\Cursor;
+use InvalidArgumentException;
+use LogicException;
+
+final readonly class SqlViewerMessages implements ViewerMessageReader
+{
+    public function __construct(
+        private ReadStorage $storage, private ChannelAccess $access, private Authorizer $authorization,
+        private ChannelListingScope $channels, private MessageListingScope $visibility, private PaginationLimits $limits,
+        private MessageViewMapper $views,
+    ) {}
+
+    public function history(ViewerMessageHistory $query): Page
+    {
+        if ($query->limit > min(100, $this->limits->maxLimit)) {
+            throw new InvalidArgumentException('History exceeds the configured page limit.');
+        }
+
+        if (! $this->access->view($query->space, $query->channel, $query->viewer)) {
+            throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$query->channel->value}].");
+        }
+        $space = $this->storage->spaces->get($query->space);
+        $scope = implode(':', ['viewer-message-history', hash('sha256', $space->storageFingerprint()), $query->space->value,
+            (string) $query->viewer, $query->channel->value, $query->order->value]);
+        $cursor = HistoryCursor::unwrap($query->cursor, $scope);
+        $class = $space->model('message');
+        $model = new $class;
+
+        if (! $model instanceof Message) {
+            throw new LogicException('The message model binding is invalid.');
+        }
+        $this->storage->transactions->assertSame($query->space, $model);
+        $rows = $model->newQuery()->where('channel_id', $query->channel->value)->whereNull('deleted_at');
+
+        if (! $this->authorization->can($query->viewer, ChannelAction::DeleteAnyMessage, $query->channel, $query->space)) {
+            $rows->whereIn('status', SqlMessageListing::streamStatuses());
+        }
+        $order = $query->order === MessageHistoryOrder::CreatedAtDescending ? 'created_at' : 'position';
+        $page = $rows->orderByDesc($order)->orderByDesc('id')->cursorPaginate($query->limit, ['*'], 'cursor',
+            $cursor === null ? null : Cursor::fromEncoded($cursor));
+        $views = $this->views->mapMany($page->items(), $space);
+        $items = [];
+        foreach ($page->items() as $row) {
+            $id = Values::string($row->getKey());
+
+            if (isset($views[$id])) {
+                $items[] = $views[$id];
+            }
+        }
+        $next = $page->nextCursor()?->encode();
+
+        return new Page($items, $next === null ? null : HistoryCursor::wrap($scope, $next));
+    }
+
+    public function visibilityOf(SpaceId $space, ActorRef $viewer, array $references): array
+    {
+        ReadInputs::bounded($references, MessageReferenceId::class, 200);
+
+        if ($references === []) {
+            return [];
+        }
+        $rows = $this->storage->query($space, 'messages', 'requested_message');
+        $rows->where(function (Builder $query) use ($references): void {
+            foreach ($references as $reference) {
+                $query->orWhere(fn (Builder $pair) => $pair->where('requested_message.id', $reference->message->value)
+                    ->where('requested_message.channel_id', $reference->channel->value));
+            }
+        });
+        $this->channels->constrain($rows, $space, $viewer, new ChannelReference('requested_message'));
+        $visible = clone $rows;
+        $this->visibility->constrain($visible, $space, $viewer, new MessageReference('requested_message', 'id', 'channel_id'));
+        $visibleIds = array_fill_keys(Values::strings($visible->pluck('requested_message.id')->all()), true);
+        $found = $rows->get(['requested_message.id', 'requested_message.deleted_at'])->keyBy('id');
+        $result = [];
+        foreach ($references as $reference) {
+            $id = $reference->message->value;
+            $row = $found[$id] ?? null;
+            $result[$id] = $row === null ? MessageReadVisibility::Missing
+                : ($row->deleted_at !== null ? MessageReadVisibility::Deleted
+                    : (isset($visibleIds[$id]) ? MessageReadVisibility::Visible : MessageReadVisibility::Withheld));
+        }
+
+        return $result;
+    }
+}

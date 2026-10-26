@@ -13,6 +13,8 @@ Release notes live with each package:
 
 ## [Unreleased]
 
+- **core:** Add immutable read snapshots, bounded SQL listing/viewer/aggregate ports and child-state owner contracts. Host channel view overrides need an explicit listing adapter on channel and mention listings; see the [upgrade guide](docs/upgrade.md#read-ports-and-host-listing-policies).
+
 - Per-package version bump, PHP/non-PHP compatibility baselines and `<slug>/vX.Y.Z` tags replace the shared release version. The generated [upgrade guide](docs/upgrade.md) covers rc → 1.0 package installation and extension contracts.
 
 - Package checks validate each selected Composer manifest, run its suite and check its dependencies. Core dependency analysis runs through `bash scripts/deferred-checks.sh`; its validated ledger deferral expires when Forum is extracted, even if its status remains deferred.

@@ -33,6 +33,7 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  * decides the moderator exception for one reader in one channel, or decided(), for a decision already taken on rows
  * locked by a Reauthorize stage.
  */
+/** Deprecated host-only model compatibility. First-party features use owner-issued viewer/stream read ports. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class MessageVisibility
 {

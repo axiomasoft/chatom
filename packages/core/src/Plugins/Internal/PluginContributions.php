@@ -6,8 +6,11 @@ namespace Chatom\Plugins\Internal;
 
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Diagnostics\Contracts\HealthCheck;
+use Chatom\Documents\Internal\ImmutableJson;
 use Chatom\Messages\Contracts\MessageContributor;
 use Chatom\Messages\Contracts\MessagePurgeMember;
+use Chatom\Messages\Contracts\MessageViewContributor;
+use Chatom\Messages\Internal\Reads\SnapshotMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Outbox\Contracts\OutboxConsumer;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
@@ -42,7 +45,8 @@ final readonly class PluginContributions
     /** @return list<MessageContributor> */
     public function messageContributors(): array
     {
-        return $this->make($this->graph()->messageContributors, MessageContributor::class);
+        return $this->make(array_values(array_filter($this->graph()->messageContributors,
+            static fn (string $class): bool => is_a($class, MessageContributor::class, true))), MessageContributor::class);
     }
 
     /**
@@ -59,11 +63,43 @@ final readonly class PluginContributions
         }
         $fields = [];
 
-        foreach ($this->messageContributors() as $contributor) {
-            foreach ($contributor->hydrate($space, $messages) as $id => $owned) {
+        $ids = array_fill_keys(array_map(static fn (Message $message): string => Values::string($message->getKey()), $messages), true);
+        $snapshots = null;
+        $keys = [];
+        foreach ($this->graph()->messageContributors as $class) {
+            $contributor = $this->container->make($class);
+
+            if (! $contributor instanceof MessageViewContributor && ! $contributor instanceof MessageContributor) {
+                throw new LogicException("Invalid message contributor {$class}.");
+            }
+            $key = $contributor->key();
+
+            if ($key === '' || isset($keys[$key]) || in_array($key, self::RESERVED_MESSAGE_FIELDS, true)) {
+                throw new LogicException("Invalid or duplicate message contributor key {$key}.");
+            }
+            $keys[$key] = true;
+
+            if ($contributor instanceof MessageViewContributor) {
+                $snapshots ??= array_map(static fn (Message $message) => SnapshotMapper::message($message->getAttributes()), $messages);
+                $hydrated = $contributor->hydrate($space->spaceId(), $snapshots);
+            } elseif ($contributor instanceof MessageContributor) {
+                $hydrated = $contributor->hydrate($space, $messages);
+            }
+            foreach ($hydrated as $id => $owned) {
+                if (! isset($ids[$id])) {
+                    throw new LogicException('Contributor returned a foreign message or invalid field map.');
+                }
+
+                if ($contributor instanceof MessageViewContributor) {
+                    $owned = ImmutableJson::object($owned);
+                }
                 foreach ($owned as $name => $value) {
                     if (in_array($name, self::RESERVED_MESSAGE_FIELDS, true)) {
                         throw new LogicException("Message contributor {$contributor->key()} hydrates the reserved core field {$name}.");
+                    }
+
+                    if (array_key_exists($name, $fields[Values::string($id)] ?? [])) {
+                        throw new LogicException("Message contributor {$key} collides on field {$name}.");
                     }
                     $fields[Values::string($id)][$name] = $value;
                 }

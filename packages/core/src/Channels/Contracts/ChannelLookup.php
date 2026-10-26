@@ -8,6 +8,7 @@ use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
 use Chatom\Channels\Models\Channel;
 
+/** Deprecated host-only model compatibility. First-party readers use ChannelSnapshotReader or Channels. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 interface ChannelLookup
 {

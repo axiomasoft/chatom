@@ -117,7 +117,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "ddd204c25d361b53f913e750e42cfe7c090dbea6a4ae938f0177de1d0af4206b",
+    "digest": "c6034fbdae5a739958d16efbee13db71ae78be4170fe437e2420bfc44f03efa9",
     "invariants": [
         {
             "id": "T01",
@@ -436,17 +436,21 @@
             "status": "planned",
             "security": false,
             "sources": [
-                "tests/Arch/MessageVisibilityTest.php",
-                "packages/core/src/Messages/Pipeline/SentMessage.php"
+                "tests/Arch/ReadBoundaryTest.php",
+                "packages/core/src/Messages/Contracts/MessageSnapshotReader.php",
+                "packages/core/src/Channels/Contracts/ChannelListingScope.php"
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/ReadBoundaryTest.php"
+                    "tests/Arch/ReadBoundaryTest.php::permits an own repository model, an immutable core view and a page of views",
+                    "tests/Integration/Composition/SnapshotPortsContractTest.php::returns detached snapshots in caller order with missing and duplicate ids omitted"
                 ],
                 "negative": [
-                    "tests/Arch/ReadBoundaryNegativeTest.php"
+                    "tests/Arch/OwnershipNegativeControlsTest.php::N14: the read gate catches a foreign table read with no foreign model in sight, and an unlisted growth of the inventory",
+                    "tests/Integration/Composition/SnapshotPortsContractTest.php::rejects reachable mutable objects in snapshot documents"
                 ]
-            }
+            },
+            "verification_notes": "P2.1 supplies immutable owner read/listing/state contracts and runtime positive/negative cases. T14 stays planned: P2.3 must migrate Forum reads; P2.5 must migrate remaining feature/owner paths and provide the final proof at gate P2.6."
         },
         {
             "id": "T15",

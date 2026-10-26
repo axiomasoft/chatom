@@ -3,25 +3,39 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Authorization\Contracts\ChannelListingPolicy;
 use Chatom\Authorization\Internal\Policies\MessagePolicy;
 use Chatom\Authorization\Policies\ChannelPolicy;
 use Chatom\Channels\Models\Channel;
 use Chatom\Messages\Models\Message;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
+use Illuminate\Database\Query\Builder;
 
-final readonly class AlwaysDenyChannelPolicy extends ChannelPolicy
+final readonly class AlwaysDenyChannelPolicy extends ChannelPolicy implements ChannelListingPolicy
 {
     public function view(Actor $actor, Channel $channel): bool
     {
         return false;
     }
+
+    public function constrain(Builder $coreChannelIds, SpaceId $space, ActorRef $viewer): void
+    {
+        $coreChannelIds->whereRaw('1 = 0');
+    }
 }
 
-final readonly class AlwaysAllowChannelPolicy extends ChannelPolicy
+final readonly class AlwaysAllowChannelPolicy extends ChannelPolicy implements ChannelListingPolicy
 {
     public function view(Actor $actor, Channel $channel): bool
     {
         return true;
+    }
+
+    public function constrain(Builder $coreChannelIds, SpaceId $space, ActorRef $viewer): void
+    {
+        $coreChannelIds->whereRaw('1 = 1');
     }
 }
 

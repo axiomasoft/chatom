@@ -22,6 +22,82 @@ A cache written by another package version is ignored and recompiled on every bo
 `chatom:optimize`. Packages start at `1.0.0` and then follow independent SemVer. Keep dependency constraints
 compatible (`^1.0` for Composer, `^1.0.0` for npm peers); each package uses its own `<slug>/vX.Y.Z` monorepo tag. Deprecations follow the [deprecation policy](/reference/semver-policy#deprecation-policy).
 
+## Read ports and host listing policies
+
+Use `MessageSnapshotReader` and `ChannelSnapshotReader` for trusted, immutable state; a snapshot does **not**
+authorize display. Use `ViewerMessageReader` for viewer history and pointer classification, and
+`MessageViewerProjection` for sparse viewer state. History filters deleted/withheld rows before keyset pagination;
+moderator eligibility comes from the configured authorizer. Its explicit order defaults to created-at descending,
+while the existing `Messages::history` position order and ABI stay unchanged.
+
+`GET {api-prefix}/channels` and `GET {api-prefix}/mentions` now apply the owner listing predicate before paging.
+`Channels::query` uses the same channel-owner query and listing policy adapter.
+A host that overrides `ChannelPolicy::view()` must implement
+`Chatom\Authorization\Contracts\ChannelListingPolicy` on that policy, or bind an equivalent adapter in its container.
+Without one these listings fail closed with the diagnostic `CHANNEL_LISTING_POLICY_REQUIRED`, before reading a broad
+channel set. Detail routes still call the original view policy. The old `viewableChannelIds` helper remains callable
+as deprecated host-only compatibility; first-party core listings do not invoke its unbounded PHP fallback.
+The diagnostic uses the existing `invalid_configuration` wire error code.
+New channel/mention cursors also bind the typed viewer, storage fingerprint and normalized listing filters.
+An authenticated old cursor lacking those constraints is rejected with `CURSOR_SCOPE_UPGRADE`; restart pagination.
+Cursor keys, ordering and HTTP response shapes are unchanged.
+
+For example, a host policy that allows only public channels can pair its detail and listing rules:
+
+```php
+final readonly class PublicChannelPolicy extends \Chatom\Authorization\Policies\ChannelPolicy
+    implements \Chatom\Authorization\Contracts\ChannelListingPolicy
+{
+    public function view(\Chatom\Actors\Contracts\Actor $actor, \Chatom\Channels\Models\Channel $channel): bool
+    {
+        return $channel->name === 'public';
+    }
+
+    public function constrain(
+        \Illuminate\Database\Query\Builder $coreChannelIds,
+        \Chatom\Spaces\Data\SpaceId $space,
+        \Chatom\Actors\Data\ActorRef $viewer,
+    ): void {
+        $coreChannelIds->where('name', 'public');
+    }
+}
+```
+
+The adapter replaces the default active-seat predicate, so public/moderator access may legitimately require no seat.
+Core retains the matching space/connection and undeleted-channel envelope. Add only a nested WHERE predicate: changes
+to FROM, SELECT, joins, ordering, limit, bindings outside WHERE or connection fail `LISTING_POLICY_QUERY_MUTATION`.
+Installed PHP is trusted; this structural check is not a sandbox. Prove both directions of list/detail parity,
+including active-seat denials. The executable example is
+`tests/Fixtures/Composition/PublicListingPolicy.php`, covered by
+`ForumListingScopeContractTest` and `CoreListingPolicyCompatibilityTest`.
+Custom cross-channel moderator grants require a `MessageListingPolicy` adapter too, otherwise
+`MESSAGE_LISTING_POLICY_REQUIRED`; it controls only the withheld branch within core channel/deleted-row restrictions.
+
+New snapshot batches are bounded to 500 IDs/references (pointer classification: 200); missing values are omitted and
+message snapshot results follow deduplicated caller order. New viewer-history cursors authenticate viewer, originating
+space/storage, channel and order. An incompatible legacy cursor must restart pagination; it is never reinterpreted for
+another viewer. HMAC provides integrity, not confidentiality: the payload contains readable nonsecret scope identifiers
+and the last **returned visible** row's seek key. Concurrent ranking/membership edits retain keyset semantics rather
+than a dataset snapshot guarantee.
+
+`MessageViewContributor` is additive; the old `MessageContributor` methods are unchanged. Register either through
+`PluginRegistrar::messageContributor()`; send rules still belong to the legacy send contribution contract.
+Snapshot hydration runs once per contributor/page and rejects foreign message IDs, reserved core keys (including
+`nodes`) and field collisions.
+
+`NodeStateStore` has exactly `persist/reconcile/exists/readMany`; `NodeDefinition::stateStore()` registers its owner
+and schema component. Shared reads batch across that store's slugs using composite message/slug/instance identities.
+The write/action DTOs and `ExtensionHandlerV2` declare the owner ABI; operation authorization, dispatcher phase binding,
+receipt replay and first-party state-owner migration are follow-up work. Constructing a DTO grants no authority.
+Existing legacy stateModel registrations and host Implement signatures continue to load during that migration.
+
+`MessageReadLocks::forTransaction()` requires an existing matching transaction and locks channels in canonical order
+before subordinate rows. `assertValid()` and `channelSnapshots()` add no SQL or locks. CurrentLocked aggregates read
+actual rows in deterministic chunks of at most 500, retaining locks until the caller transaction ends; query count
+grows with row chunks, while memory is bounded. Scope identity includes the connection object, transaction generation
+and monotonic savepoint frame. Commit/rollback or a rolled-back frame invalidates it; re-entering the same depth never
+revives it. Operation handles and `fromOperation` are not supplied by these non-operation contracts.
+
 ## Pipeline ownership and effect declarations
 
 Every operation has exactly one unconditional Persist owned by its operation owner. Remove `requires()`,

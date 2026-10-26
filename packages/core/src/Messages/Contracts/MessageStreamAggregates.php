@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Messages\Contracts;
+
+use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Messages\Data\MessageId;
+use Chatom\Messages\Data\MessageReadLockScope;
+use Chatom\Messages\Data\MessageReferenceId;
+use Chatom\Messages\Data\OwnedMessageMetric;
+use Chatom\Messages\Enums\MessageReadConsistency;
+use Chatom\Spaces\Data\SpaceId;
+use Illuminate\Database\Query\Builder;
+
+#[Spi(kind: SpiKind::Call, since: '1.0')]
+interface MessageStreamAggregates
+{
+    /**
+     * @param  list<ChannelId>  $channels
+     * @return array<string, int>
+     */
+    public function counts(SpaceId $space, array $channels, MessageReadConsistency $consistency = MessageReadConsistency::Snapshot, ?MessageReadLockScope $locks = null): array;
+
+    public function ordinal(SpaceId $space, ChannelId $channel, MessageId $message): ?int;
+
+    /**
+     * @param  list<MessageReferenceId>  $references
+     * @return list<MessageId>
+     */
+    public function visibleIds(SpaceId $space, array $references, MessageReadConsistency $consistency = MessageReadConsistency::Snapshot, ?MessageReadLockScope $locks = null): array;
+
+    /**
+     * @param  list<ChannelId>  $channels
+     * @return array<string, int>
+     */
+    public function sumOwnedMetric(Builder $ownedRows, SpaceId $space, array $channels, OwnedMessageMetric $metric, MessageReadConsistency $consistency = MessageReadConsistency::Snapshot, ?MessageReadLockScope $locks = null): array;
+}

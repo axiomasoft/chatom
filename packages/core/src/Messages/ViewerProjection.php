@@ -42,6 +42,7 @@ use Illuminate\Contracts\Container\Container;
  * instance ids of its kind. A 50-message page costs one reaction query plus one
  * query per distinct stateful kind on the page — never one per message or per node.
  */
+/** Deprecated host-only model input. First-party callers use MessageViewerProjection. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class ViewerProjection
 {

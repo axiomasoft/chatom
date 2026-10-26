@@ -8,10 +8,13 @@ use Chatom\Agents\Contracts\AgentHandler;
 use Chatom\Agents\Contracts\TriggerPolicy;
 use Chatom\Agents\Data\AgentDefinition;
 use Chatom\Documents\Contracts\ExtensionHandler;
+use Chatom\Documents\Contracts\ExtensionHandlerV2;
 use Chatom\Documents\Contracts\NodeCodec;
+use Chatom\Documents\Contracts\NodeStateStore;
 use Chatom\Documents\Contracts\NodeUpgrader;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Messages\Contracts\MessageContributor;
+use Chatom\Messages\Contracts\MessageViewContributor;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
 use Chatom\Plugins\PluginManifest;
@@ -37,7 +40,8 @@ final readonly class ContentCompiler
             $declarations = $node['declarations'];
 
             foreach ($declarations['messageContributors'] ?? [] as $class) {
-                $this->checks->checkClass($id, $node, 'messageContributors', $class, MessageContributor::class);
+                $this->checks->checkClass($id, $node, 'messageContributors', $class,
+                    is_a($class, MessageViewContributor::class, true) ? MessageViewContributor::class : MessageContributor::class);
             }
 
             foreach ($declarations['messageFiles'] ?? [] as $class) {
@@ -223,7 +227,8 @@ final readonly class ContentCompiler
         $this->checkChildState($id, $node, $definition);
 
         if ($definition->handler !== null) {
-            $this->checkNodeClass($id, $node, 'NODE_HANDLER', "node {$slug} handler", 'node handler', $definition->handler, ExtensionHandler::class, instantiable: false);
+            $this->checkNodeClass($id, $node, 'NODE_HANDLER', "node {$slug} handler", 'node handler', $definition->handler,
+                is_a($definition->handler, ExtensionHandlerV2::class, true) ? ExtensionHandlerV2::class : ExtensionHandler::class, instantiable: false);
         }
     }
 
@@ -291,7 +296,7 @@ final readonly class ContentCompiler
         $slug = $definition->slug;
 
         if (! $definition->usesChildState()) {
-            if ($definition->stateModel !== null || $definition->schemaComponent !== null) {
+            if ($definition->stateModel !== null || $definition->stateStore !== null || $definition->schemaComponent !== null) {
                 $this->checks->problems[] = "NODE_CHILD_STATE {$id} node {$slug} storage {$definition->storage->value} must not declare a stateModel or schemaComponent";
             }
 
@@ -302,7 +307,12 @@ final readonly class ContentCompiler
             $this->checks->problems[] = "NODE_CHILD_STATE {$id} node {$slug} child_state storage must stay at version 1 without upgraders: stored child rows are not upgraded";
         }
 
-        if ($definition->stateModel === null || ! is_a($definition->stateModel, Model::class, true)) {
+        if ($definition->stateStore !== null) {
+            if ($definition->stateModel !== null) {
+                $this->checks->problems[] = "NODE_CHILD_STATE {$id} node {$slug} requires exactly one stateStore or legacy stateModel";
+            }
+            $this->checkNodeClass($id, $node, 'NODE_CHILD_STATE', "node {$slug} store", 'node state store', $definition->stateStore, NodeStateStore::class, instantiable: false);
+        } elseif ($definition->stateModel === null || ! is_a($definition->stateModel, Model::class, true)) {
             $this->checks->problems[] = "NODE_CHILD_STATE {$id} node {$slug} child_state storage requires a stateModel that is an Eloquent model";
         } else {
             $this->checks->checkNamespace($id, $node, 'node state model', $definition->stateModel);
@@ -321,7 +331,7 @@ final readonly class ContentCompiler
      */
     private function checkContributorKey(string $id, string $class, array &$keys): void
     {
-        if (! $this->checks->instantiable($class) || ! is_a($class, MessageContributor::class, true)) {
+        if (! $this->checks->instantiable($class) || (! is_a($class, MessageContributor::class, true) && ! is_a($class, MessageViewContributor::class, true))) {
             return;
         }
         $key = new $class()->key();

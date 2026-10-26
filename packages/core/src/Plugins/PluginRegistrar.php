@@ -16,6 +16,7 @@ use Chatom\Documents\NodeDefinition;
 use Chatom\Events\EventFamily;
 use Chatom\Messages\Contracts\MessageContributor;
 use Chatom\Messages\Contracts\MessagePurgeMember;
+use Chatom\Messages\Contracts\MessageViewContributor;
 use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Contracts\OutboxConsumer;
@@ -43,7 +44,7 @@ use Illuminate\Database\Eloquent\Model;
  * routes?: list<string>, commands?: list<class-string<Command>>, rebuilders?: list<class-string<ProjectionRebuilder>>,
  * healthChecks?: list<class-string<HealthCheck>>, pruners?: list<class-string<RetentionPruner>>,
  * purgeMembers?: list<class-string<MessagePurgeMember>>, outboxConsumers?: list<class-string<OutboxConsumer>>,
- * messageContributors?: list<class-string<MessageContributor>>, messageFiles?: list<class-string<MessageFileSource>>, mediaProbes?: list<array{string, class-string<MediaProbe>}>, spaceEntities?: list<array{string, string, class-string<Model>}>,
+ * messageContributors?: list<class-string<MessageContributor>|class-string<MessageViewContributor>>, messageFiles?: list<class-string<MessageFileSource>>, mediaProbes?: list<array{string, class-string<MediaProbe>}>, spaceEntities?: list<array{string, string, class-string<Model>}>,
  * models?: list<array{string, class-string<Model>}>, agents?: list<AgentDefinition>, nodes?: list<NodeDefinition>,
  * eventFamilies?: list<EventFamily>, telemetryLabels?: list<array{string, list<string>}>
  * }
@@ -221,7 +222,7 @@ final class PluginRegistrar
         return $this;
     }
 
-    /** @param class-string<MessageContributor> $contributor */
+    /** @param class-string<MessageContributor>|class-string<MessageViewContributor> $contributor */
     public function messageContributor(string $contributor): self
     {
         $this->declarations['messageContributors'][] = $contributor;

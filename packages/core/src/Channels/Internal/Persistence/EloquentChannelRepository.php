@@ -9,6 +9,7 @@ use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Internal\Data\ChannelTransitionResult;
 use Chatom\Channels\Internal\Enums\ChannelTransitionCode;
+use Chatom\Channels\Internal\Reads\SqlChannelListing;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Members\Enums\MemberRole;
@@ -21,6 +22,7 @@ use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\ReadState\Internal\Data\ReadWatermarkAdvanceResult;
 use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Support\Internal\Values;
 use DateTimeInterface;
@@ -189,7 +191,9 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         $channel = $this->channel(space: $space);
 
         $query = $channel->newQuery();
-        $this->restrictToMemberChannels(query: $query, userId: $userId, space: $space);
+        resolve(SqlChannelListing::class)->constrainChannels(
+            $query->getQuery(), SpaceId::from($space ?? 'default'), $userId, $channel->getTable(),
+        );
         $query
             ->when($channelIds !== null, fn (Builder $q) => $q->whereIn($channel->getQualifiedKeyName(), $channelIds))
             ->when($type !== null, fn (Builder $q) => $q->where('type', $type))

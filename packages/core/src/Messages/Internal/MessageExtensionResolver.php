@@ -6,15 +6,22 @@ namespace Chatom\Messages\Internal;
 
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Internal\CapabilityRegistry;
+use Chatom\Documents\Contracts\NodeStateStore;
 use Chatom\Documents\Data\MessageDocument;
+use Chatom\Documents\Data\NodeStateReadBatch;
+use Chatom\Documents\Data\NodeStateReference;
+use Chatom\Documents\Data\NodeStateSnapshot;
 use Chatom\Documents\Data\ResolvedExtension;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\Internal\Services\NodeVersioning;
+use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Models\Message;
 use Chatom\Schema\Internal\Data\CompiledSchema;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Support\Internal\Values;
 use Illuminate\Database\Eloquent\Model;
+use LogicException;
 
 /**
  * Read-only evaluator that builds the unified resolved nodes[] companion for
@@ -75,6 +82,7 @@ final readonly class MessageExtensionResolver
         }
 
         $state = $this->loadChildState(messages: $messages, nodes: $nodes, space: $space);
+        $state = [...$state, ...$this->loadOwnedState($nodes, SpaceId::from($space ?? 'default'))];
 
         $resolved = [];
 
@@ -165,7 +173,17 @@ final readonly class MessageExtensionResolver
 
         $definition = $this->nodes->get($slug);
 
-        if (! $definition->usesChildState() || $definition->stateModel === null) {
+        if (! $definition->usesChildState()) {
+            return $nodeData;
+        }
+
+        if ($definition->stateStore !== null) {
+            $rowData = $state['store:'.$definition->stateStore][$messageKey."\0".$slug."\0".$instanceId] ?? null;
+
+            return is_array($rowData) ? [...$nodeData, ...$rowData] : $nodeData;
+        }
+
+        if ($definition->stateModel === null) {
             return $nodeData;
         }
 
@@ -211,6 +229,73 @@ final readonly class MessageExtensionResolver
         }
 
         return $state;
+    }
+
+    /**
+     * One owner batch across all its slugs, chunked by references rather than by message or instance.
+     *
+     * @param  array<array-key, array<int, array<string, mixed>>>  $nodes
+     * @return array<string, array<string, array<string, mixed>>>
+     */
+    private function loadOwnedState(array $nodes, SpaceId $space): array
+    {
+        if (! $this->capabilities->forSpace($space->value)->allowsRead(Capability::ExtensionChildStorage)) {
+            return [];
+        }
+        $groups = [];
+        foreach ($nodes as $message => $attributes) {
+            foreach ($attributes as $attrs) {
+                $slug = $attrs['ext'] ?? null;
+
+                if (! is_string($slug) || ! $this->nodes->has($slug) || ! $this->versioning->standing($attrs)->known()) {
+                    continue;
+                }
+                $definition = $this->nodes->get($slug);
+
+                if (! $definition->usesChildState() || $definition->stateStore === null) {
+                    continue;
+                }
+                $reference = new NodeStateReference(MessageId::from($message), $slug, Values::string($attrs['instanceId']));
+                $identity = $reference->message->value."\0".$slug."\0".$reference->instanceId;
+                $groups[$definition->stateStore][$identity] = $reference;
+            }
+        }
+        $state = [];
+        foreach ($groups as $class => $references) {
+            $store = resolve($class);
+
+            if (! $store instanceof NodeStateStore) {
+                throw new LogicException('Registered child-state owner must implement NodeStateStore.');
+            }
+            foreach (array_chunk($references, 500, true) as $chunk) {
+                $seen = [];
+                foreach ($store->readMany(new NodeStateReadBatch($space, array_values($chunk))) as $snapshot) {
+                    $snapshot = $this->ownerSnapshot($snapshot);
+                    $ref = $snapshot->reference;
+                    $identity = $ref->message->value."\0".$ref->nodeSlug."\0".$ref->instanceId;
+
+                    if (! isset($chunk[$identity]) || isset($seen[$identity])) {
+                        throw new LogicException('Owner returned a duplicate or foreign child-state reference.');
+                    }
+                    $seen[$identity] = true;
+
+                    if ($snapshot->version === $this->nodes->get($ref->nodeSlug)->version) {
+                        $state['store:'.$class][$identity] = $snapshot->data;
+                    }
+                }
+            }
+        }
+
+        return $state;
+    }
+
+    private function ownerSnapshot(mixed $snapshot): NodeStateSnapshot
+    {
+        if (! $snapshot instanceof NodeStateSnapshot) {
+            throw new LogicException('Owner returned a mutable or invalid child-state result.');
+        }
+
+        return $snapshot;
     }
 
     /**
