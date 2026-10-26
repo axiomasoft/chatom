@@ -117,7 +117,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "8cabe9f9ee546fa71d79de1d2c8026f5174561f4017ae720e2c675de79da2050",
+    "digest": "ddd204c25d361b53f913e750e42cfe7c090dbea6a4ae938f0177de1d0af4206b",
     "invariants": [
         {
             "id": "T01",
@@ -1407,17 +1407,19 @@
             "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
             "owner": "package-graph",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "tests/Arch/PackageGraphTest.php"
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/PackageGraphTest.php"
+                    "tests/Arch/PackageGraphTest.php::package graph covers every catalogue owner with no violations or allowances"
                 ],
                 "negative": [
-                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                    "tests/Arch/PackageGraphTest.php::G4 core requires a feature",
+                    "tests/Arch/PackageGraphTest.php::core names a module component",
+                    "tests/Arch/OwnershipNegativeControlsTest.php::N2 core → module import"
                 ]
             }
         },
@@ -1429,17 +1431,18 @@
             "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
             "owner": "package-graph",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "tests/Arch/PackageGraphTest.php"
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/PackageGraphTest.php"
+                    "tests/Arch/PackageGraphTest.php::package graph covers every catalogue owner with no violations or allowances"
                 ],
                 "negative": [
-                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                    "tests/Arch/PackageGraphTest.php::package graph checks each shipped Composer autoload file for foreign Internal references",
+                    "tests/Arch/PackageGraphTest.php::package graph checks shipped worker scripts as production sources"
                 ]
             }
         },
@@ -1451,17 +1454,21 @@
             "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
             "owner": "package-graph",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "tests/Arch/PackageGraphTest.php"
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/PackageGraphTest.php"
+                    "tests/Arch/PackageGraphTest.php::package graph covers every catalogue owner with no violations or allowances",
+                    "tests/Arch/PackageGraphTest.php::package graph follows require for every reference form"
                 ],
                 "negative": [
-                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                    "tests/Arch/PackageGraphTest.php::G1 undeclared poll to forum import",
+                    "tests/Arch/PackageGraphTest.php::G2 foreign attachments Internal",
+                    "tests/Arch/PackageGraphTest.php::G5 suggested attachments grant no runtime edge",
+                    "tests/Arch/PackageGraphTest.php::package graph rejects an aliased foreign Internal import in a package test bootstrap"
                 ]
             }
         },
