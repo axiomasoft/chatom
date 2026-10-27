@@ -21,6 +21,7 @@ use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\SchemaFixtures;
 use Chatom\Tests\Support\Outbox\RelayFixture as F;
+use Illuminate\Foundation\Auth\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Symfony\Component\Process\Process;
@@ -113,7 +114,7 @@ it('preserves untouched deliveries when worker timeout functions are unavailable
     try {
         foreach ($functions as $disabled) {
             // PHPUnit itself needs pcntl_signal when pcntl_alarm is present; probe partial support directly.
-            $probe = new Process(['/usr/bin/php8.4', '-d', 'disable_functions='.$disabled, '-r', <<<'PHP'
+            $probe = new Process([PHP_BINARY, '-d', 'disable_functions='.$disabled, '-r', <<<'PHP'
 require getcwd().'/vendor/autoload.php';
 try {
     \Chatom\Outbox\Internal\DeliveryTimeout::run(1, fn () => \Chatom\Outbox\Data\DeliveryResult::succeeded());
@@ -128,11 +129,12 @@ PHP,
                 ->and($probe->getOutput())->toBe('DELIVERY_WORKER_TIMEOUT_UNAVAILABLE');
         }
         // Transfer the identical durable row through an isolated SQLite :memory: worker.
-        $worker = new Process(['/usr/bin/php8.4', 'scripts/with-clean-testbench.php', '-d', 'disable_functions='.implode(',', $functions),
+        $worker = new Process([PHP_BINARY, 'scripts/with-clean-testbench.php', '-d', 'disable_functions='.implode(',', $functions),
             'vendor/bin/pest', 'tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php',
             '--filter', 'preserves untouched deliveries', '--do-not-record-test-run-history', '--colors=never',
         ], dirname(__DIR__, 3), [
             'DB_CONNECTION' => 'sqlite', 'DB_DATABASE' => ':memory:',
+            'AUTH_MODEL' => User::class, 'CHATOM_USER_MODEL' => User::class,
             'CHATOM_TEST_TIMEOUT_ROW' => json_encode($row, JSON_THROW_ON_ERROR), 'CHATOM_TEST_TIMEOUT_RESULT' => $result,
         ]);
         $worker->setTimeout(60);
@@ -324,6 +326,62 @@ it('rolls back children and checkpoint together and rejects stale checkpoint wri
         ->and(json_decode(F::row()->where('delivery_id', $id->value)->value('progress'), true))->toBe(['last_member_id' => F::cursor(100)])
         ->and(F::row()->where('delivery_id', $id->value)->value('attempts'))->toBe(0);
 });
+
+it('honours continued availability after checkpoint advancement using the owning database UTC clock', function (int $delay): void {
+    $id = F::stage();
+    $leases = app(DeliveryLeases::class);
+    $original = $leases->claim(F::space())[0];
+    // Seed the reserved internal checkpoint protocol until P3.9 supplies its page handler.
+    F::row()->update(['consumer_key' => 'core.push.fanout']);
+    $record = $original->record;
+    $record = new DeliveryRecord($record->deliveryId, $record->source, $record->sourceEventId, $record->space,
+        'core.push.fanout', $record->destinationKey, $record->version, $record->attempt, $record->payload, $record->scope);
+    $claim = new DeliveryClaim($record, $original->token, $original->definition, $original->tenant, $original->renewalDeadline);
+    $progress = ['last_member_id' => F::cursor(100)];
+    $transactions = app(SpaceTransactions::class);
+    $transactions->run(F::space(), function () use ($id, $claim, $progress): void {
+        expect(app(DeliveryProgress::class)->store(F::space(), $id, $claim->token, $progress))->toBeTrue();
+    });
+    $connection = $transactions->connection(F::space());
+    $before = DeliveryClock::read($connection);
+    $requested = $before->modify(($delay > 0 ? '+' : '').$delay.' seconds')
+        ->setTimezone(new DateTimeZone('Asia/Kolkata'))->modify('+654321 microseconds');
+    Carbon::setTestNow('2099-01-01');
+
+    try {
+        expect($leases->settle($claim, DeliveryResult::continued($requested)))->toBeTrue()
+            ->and(F::row()->value('status'))->toBe('pending')->and(F::row()->value('attempts'))->toBe(0)
+            ->and(F::row()->value('lease_token'))->toBeNull()->and(F::row()->value('leased_until'))->toBeNull()
+            ->and(F::row()->value('last_error_code'))->toBeNull()
+            ->and(json_decode(F::row()->value('progress'), true))->toBe($progress);
+        $available = F::row()->value('available_at');
+
+        if ($delay > 0) {
+            expect($available)->toBe($before->modify('+300 seconds')->format('Y-m-d H:i:s'));
+        } else {
+            expect($available)->toBeGreaterThanOrEqual($before->format('Y-m-d H:i:s'))
+                ->toBeLessThanOrEqual(DeliveryClock::read($connection)->format('Y-m-d H:i:s'));
+        }
+        $settled = (array) F::row()->first();
+        expect($leases->settle($claim, DeliveryResult::continued($before)))->toBeFalse()
+            ->and((array) F::row()->first())->toBe($settled);
+        // Restore the registered fixture consumer so claim eligibility is real, not an unsupported-key exclusion.
+        F::row()->update(['consumer_key' => $original->record->key]);
+
+        if ($delay > 0) {
+            expect($leases->claim(F::space()))->toBe([])
+                ->and(F::row()->value('attempts'))->toBe(0)->and(F::row()->value('available_at'))->toBe($available);
+            F::due();
+        }
+        $next = $leases->claim(F::space());
+        expect($next)->toHaveCount(1)->and($next[0]->record->deliveryId)->toEqual($id)
+            ->and($next[0]->record->progress)->toBe($progress)->and($next[0]->record->attempt)->toBe(1)
+            ->and($next[0]->token)->not->toBe($claim->token)
+            ->and($leases->settle($claim, DeliveryResult::succeeded()))->toBeFalse();
+    } finally {
+        Carbon::setTestNow();
+    }
+})->with(['future (+300 seconds)' => [300], 'past (-300 seconds)' => [-300]]);
 
 it('continues more pages than maxAttempts only after strict atomic checkpoint advancement', function (): void {
     F::$maxAttempts = 12;

@@ -207,9 +207,18 @@ final readonly class DeliveryLeases
                 // Only the checkpoint protocol resets attempts; changed arbitrary JSON is insufficient.
                 $advanced = $claim->record->key === 'core.push.fanout' && Values::integer($row->attempts) === 0
                     && $row->progress !== null && self::json($row->progress) !== $claim->record->progress;
-                $changes = $advanced ? ['status' => 'pending', 'available_at' => DeliveryClock::now($connection), 'lease_token' => null,
-                    'leased_until' => null, 'last_error_code' => null, 'last_error_summary' => null, 'updated_at' => DeliveryClock::now($connection)]
-                    : $this->retry($connection, $claim, Values::integer($row->attempts), 'DELIVERY_CONTINUATION_WITHOUT_PROGRESS');
+
+                if ($advanced) {
+                    $available = DeliveryClock::read($connection);
+
+                    if ($result->availableAt !== null && $result->availableAt > $available) {
+                        $available = $result->availableAt;
+                    }
+                    $changes = ['status' => 'pending', 'available_at' => $available->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s'),
+                        'lease_token' => null, 'leased_until' => null, 'last_error_code' => null, 'last_error_summary' => null, 'updated_at' => DeliveryClock::now($connection)];
+                } else {
+                    $changes = $this->retry($connection, $claim, Values::integer($row->attempts), 'DELIVERY_CONTINUATION_WITHOUT_PROGRESS');
+                }
             } else {
                 $changes = match ($result->outcome) {
                     DeliveryOutcome::Succeeded => $this->terminal($connection, 'succeeded', null),
