@@ -8,6 +8,7 @@ use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
 use Chatom\Messages\Data\MessageId;
 
+/** @deprecated Host-only reply port; use DurableAgentReply for replay-safe semantic outcomes. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 interface AgentReply
 {

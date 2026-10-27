@@ -99,7 +99,9 @@
                 "2026_10_01_000301_chatom_default_poll_create_polls": "poll/2026_10_01_000301_create_polls",
                 "2026_10_01_000302_chatom_default_poll_create_poll_votes": "poll/2026_10_01_000302_create_poll_votes",
                 "2026_10_20_000001_chatom_default_registry_create_schema_registry": "registry/2026_10_20_000001_create_schema_registry",
-                "2026_10_24_000001_chatom_default_core_create_outbox_deliveries": "core/2026_10_24_000001_create_outbox_deliveries"
+                "2026_10_24_000001_chatom_default_core_create_outbox_deliveries": "core/2026_10_24_000001_create_outbox_deliveries",
+                "2026_10_24_000010_chatom_default_core_create_agent_reply_slots": "core/2026_10_24_000010_create_agent_reply_slots",
+                "2026_10_24_000011_chatom_default_core_create_agent_reply_changes": "core/2026_10_24_000011_create_agent_reply_changes"
             },
             "unfrozen": {}
         },
@@ -128,7 +130,9 @@
                         "2026_10_01_000007_create_mentions",
                         "2026_10_01_000008_create_receipts",
                         "2026_10_01_000009_create_outbox",
-                        "2026_10_24_000001_create_outbox_deliveries"
+                        "2026_10_24_000001_create_outbox_deliveries",
+                        "2026_10_24_000010_create_agent_reply_slots",
+                        "2026_10_24_000011_create_agent_reply_changes"
                     ],
                     "retired": [
                         "2026_10_07_000001_drop_reply_count"
@@ -150,7 +154,8 @@
                         "2026_10_01_000412_create_flags",
                         "2026_10_01_000413_create_moderation",
                         "2026_10_01_000414_create_member_trust",
-                        "2026_10_01_000415_create_search_document"
+                        "2026_10_01_000415_create_search_document",
+                        "2026_10_27_000416_create_search_projection_state"
                     ],
                     "retired": []
                 },

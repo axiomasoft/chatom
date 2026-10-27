@@ -53,11 +53,7 @@ final readonly class DeliveryLeases
             $this->tenants->verify($tenant);
             $query = $this->rows($space, $allOrigins)->where('status', 'pending')->whereNull('cancel_requested_at')
                 ->where('available_at', '<=', DeliveryClock::now($connection))
-                ->where(function (Builder $query) use ($definitions): void {
-                    foreach ($definitions as $definition) {
-                        $query->orWhere(fn (Builder $q) => $q->where('consumer_key', $definition->key)->whereIn('handler_version', $definition->supportedVersions));
-                    }
-                });
+                ->where($this->compatible(...));
 
             if ($allOrigins) {
                 $query->orderByRaw('CASE WHEN originating_space = ? THEN 0 ELSE 1 END', [$origins[0] ?? $space->value]);
@@ -145,14 +141,10 @@ final readonly class DeliveryLeases
     {
         $connection = $this->transactions->connection($space);
         $query = $this->rows($space, $allOrigins)->where('status', 'pending')->where('created_at', '<=', DeliveryClock::offset($connection, -max(1, $graceSeconds)))
-            ->where(function (Builder $query): void {
-                foreach ($this->plugins->graph()->deliveries as $definition) {
-                    $query->where(fn (Builder $q) => $q->where('consumer_key', '!=', $definition->key)->orWhereNotIn('handler_version', $definition->supportedVersions));
-                }
-            })->orderBy('id')->limit(max(0, $limit));
+            ->whereNot($this->compatible(...))->orderBy('id')->limit(max(0, $limit));
         $count = 0;
         foreach ($query->get() as $row) {
-            if ($this->heartbeat->supported(Values::string($row->originating_space), Values::string($row->consumer_key), Values::integer($row->handler_version))) {
+            if ($this->heartbeat->supported(Values::string($row->originating_space), Values::string($row->consumer_key), Values::integer($row->handler_version), Values::string($row->destination_key))) {
                 continue;
             }
             $code = isset($this->plugins->graph()->deliveries[Values::string($row->consumer_key)]) ? 'DELIVERY_PAYLOAD_VERSION_UNSUPPORTED' : 'DELIVERY_HANDLER_UNAVAILABLE';
@@ -252,6 +244,26 @@ final readonly class DeliveryLeases
         $query = $this->transactions->connection($space)->table(DeliveryStorage::table($this->spaces, $space));
 
         return $allOrigins ? $query : $query->where('originating_space', $space->value);
+    }
+
+    /** Agent payload contracts belong to each declared recipient type, not the union of other handlers' support. */
+    private function compatible(Builder $query): void
+    {
+        // An empty definition set must match nothing, including under whereNot().
+        $query->whereRaw('1 = 0');
+        foreach ($this->plugins->graph()->deliveries as $definition) {
+            if ($definition->key === 'core.agent') {
+                foreach ($this->plugins->graph()->agents as $type => $agent) {
+                    if ($agent->durable) {
+                        $prefix = str_replace(['!', '_', '%'], ['!!', '!_', '!%'], $type).':%';
+                        $query->orWhere(fn (Builder $q) => $q->where('consumer_key', 'core.agent')
+                            ->whereRaw("destination_key LIKE ? ESCAPE '!'", [$prefix])->whereIn('handler_version', $agent->supportedVersions));
+                    }
+                }
+            } else {
+                $query->orWhere(fn (Builder $q) => $q->where('consumer_key', $definition->key)->whereIn('handler_version', $definition->supportedVersions));
+            }
+        }
     }
 
     private function live(DeliveryClaim $claim): Builder

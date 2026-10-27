@@ -2,6 +2,174 @@
     "columns": [
         {
             "column_default": "",
+            "column_name": "change_key",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_agent_reply_changes"
+        },
+        {
+            "column_default": "",
+            "column_name": "content",
+            "data_type": "json",
+            "is_nullable": "NO",
+            "table_name": "chatom_agent_reply_changes"
+        },
+        {
+            "column_default": "",
+            "column_name": "content_hash",
+            "data_type": "character",
+            "is_nullable": "NO",
+            "table_name": "chatom_agent_reply_changes"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "NO",
+            "table_name": "chatom_agent_reply_changes"
+        },
+        {
+            "column_default": "",
+            "column_name": "expected_revision",
+            "data_type": "bigint",
+            "is_nullable": "NO",
+            "table_name": "chatom_agent_reply_changes"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_agent_reply_changes"
+        },
+        {
+            "column_default": "",
+            "column_name": "result_revision",
+            "data_type": "bigint",
+            "is_nullable": "YES",
+            "table_name": "chatom_agent_reply_changes"
+        },
+        {
+            "column_default": "",
+            "column_name": "slot_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_agent_reply_changes"
+        },
+        {
+            "column_default": "",
+            "column_name": "state",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_agent_reply_changes"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "NO",
+            "table_name": "chatom_agent_reply_changes"
+        },
+        {
+            "column_default": "",
+            "column_name": "authored_revision",
+            "data_type": "bigint",
+            "is_nullable": "YES",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "NO",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "column_default": "",
+            "column_name": "handler_version",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "column_default": "",
+            "column_name": "initial_content",
+            "data_type": "json",
+            "is_nullable": "NO",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "column_default": "",
+            "column_name": "initial_content_hash",
+            "data_type": "character",
+            "is_nullable": "NO",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "column_default": "",
+            "column_name": "invocation_key",
+            "data_type": "character",
+            "is_nullable": "NO",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "column_default": "",
+            "column_name": "kind",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "column_default": "",
+            "column_name": "message_id",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "column_default": "",
+            "column_name": "originating_space",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "column_default": "",
+            "column_name": "slot",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "column_default": "",
+            "column_name": "state",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "column_default": "",
+            "column_name": "tenant_fingerprint",
+            "data_type": "character",
+            "is_nullable": "NO",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "NO",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "column_default": "",
             "column_name": "actor_id",
             "data_type": "character varying",
             "is_nullable": "YES",
@@ -307,6 +475,174 @@
             "data_type": "timestamp without time zone",
             "is_nullable": "YES",
             "table_name": "chatom_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "change_key",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_agent_reply_changes"
+        },
+        {
+            "column_default": "",
+            "column_name": "content",
+            "data_type": "json",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_agent_reply_changes"
+        },
+        {
+            "column_default": "",
+            "column_name": "content_hash",
+            "data_type": "character",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_agent_reply_changes"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_agent_reply_changes"
+        },
+        {
+            "column_default": "",
+            "column_name": "expected_revision",
+            "data_type": "bigint",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_agent_reply_changes"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_agent_reply_changes"
+        },
+        {
+            "column_default": "",
+            "column_name": "result_revision",
+            "data_type": "bigint",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_agent_reply_changes"
+        },
+        {
+            "column_default": "",
+            "column_name": "slot_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_agent_reply_changes"
+        },
+        {
+            "column_default": "",
+            "column_name": "state",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_agent_reply_changes"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_agent_reply_changes"
+        },
+        {
+            "column_default": "",
+            "column_name": "authored_revision",
+            "data_type": "bigint",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "column_default": "",
+            "column_name": "handler_version",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "column_default": "",
+            "column_name": "initial_content",
+            "data_type": "json",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "column_default": "",
+            "column_name": "initial_content_hash",
+            "data_type": "character",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "column_default": "",
+            "column_name": "invocation_key",
+            "data_type": "character",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "column_default": "",
+            "column_name": "kind",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "column_default": "",
+            "column_name": "message_id",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "column_default": "",
+            "column_name": "originating_space",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "column_default": "",
+            "column_name": "slot",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "column_default": "",
+            "column_name": "state",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "column_default": "",
+            "column_name": "tenant_fingerprint",
+            "data_type": "character",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_agent_reply_slots"
         },
         {
             "column_default": "",
@@ -1917,6 +2253,62 @@
             "data_type": "tsvector",
             "is_nullable": "NO",
             "table_name": "chatom_forum_search_document"
+        },
+        {
+            "column_default": "",
+            "column_name": "channel_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_search_projection_state"
+        },
+        {
+            "column_default": "",
+            "column_name": "content_hash",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_search_projection_state"
+        },
+        {
+            "column_default": "",
+            "column_name": "destination_id",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_search_projection_state"
+        },
+        {
+            "column_default": "'1'::bigint",
+            "column_name": "generation",
+            "data_type": "bigint",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_search_projection_state"
+        },
+        {
+            "column_default": "'delete'::character varying",
+            "column_name": "kind",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_search_projection_state"
+        },
+        {
+            "column_default": "",
+            "column_name": "message_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_search_projection_state"
+        },
+        {
+            "column_default": "'0'::bigint",
+            "column_name": "revision",
+            "data_type": "bigint",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_search_projection_state"
+        },
+        {
+            "column_default": "",
+            "column_name": "source_id",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_search_projection_state"
         },
         {
             "column_default": "",
@@ -3786,6 +4178,186 @@
             "columns": null,
             "constraint_name": "<not-null>",
             "constraint_type": "CHECK",
+            "table_name": "chatom_agent_reply_changes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_agent_reply_changes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_agent_reply_changes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_agent_reply_changes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_agent_reply_changes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_agent_reply_changes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_agent_reply_changes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_agent_reply_changes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_agent_reply_changes"
+        },
+        {
+            "columns": "slot_id,change_key",
+            "constraint_name": "chatom_agent_reply_changes_identity_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "chatom_agent_reply_changes"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "chatom_agent_reply_changes_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_agent_reply_changes"
+        },
+        {
+            "columns": "slot_id",
+            "constraint_name": "chatom_agent_reply_changes_slot_id_fk",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_agent_reply_changes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "chatom_agent_reply_changes_state_check",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_agent_reply_changes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "columns": "invocation_key,handler_version,slot",
+            "constraint_name": "chatom_agent_reply_slots_identity_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "columns": null,
+            "constraint_name": "chatom_agent_reply_slots_kind_check",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "chatom_agent_reply_slots_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "columns": null,
+            "constraint_name": "chatom_agent_reply_slots_state_check",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "columns": null,
+            "constraint_name": "chatom_agent_reply_slots_version_check",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_agent_reply_slots"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
             "table_name": "chatom_attachments"
         },
         {
@@ -3937,6 +4509,186 @@
             "constraint_name": "chatom_channels_pkey",
             "constraint_type": "PRIMARY KEY",
             "table_name": "chatom_channels"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_agent_reply_changes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_agent_reply_changes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_agent_reply_changes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_agent_reply_changes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_agent_reply_changes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_agent_reply_changes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_agent_reply_changes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_agent_reply_changes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_agent_reply_changes"
+        },
+        {
+            "columns": "slot_id,change_key",
+            "constraint_name": "chatom_forum_agent_reply_changes_identity_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "chatom_forum_agent_reply_changes"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "chatom_forum_agent_reply_changes_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_forum_agent_reply_changes"
+        },
+        {
+            "columns": "slot_id",
+            "constraint_name": "chatom_forum_agent_reply_changes_slot_id_fk",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_forum_agent_reply_changes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "chatom_forum_agent_reply_changes_state_check",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_agent_reply_changes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "columns": "invocation_key,handler_version,slot",
+            "constraint_name": "chatom_forum_agent_reply_slots_identity_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "columns": null,
+            "constraint_name": "chatom_forum_agent_reply_slots_kind_check",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "chatom_forum_agent_reply_slots_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "columns": null,
+            "constraint_name": "chatom_forum_agent_reply_slots_state_check",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "columns": null,
+            "constraint_name": "chatom_forum_agent_reply_slots_version_check",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_agent_reply_slots"
         },
         {
             "columns": null,
@@ -5113,6 +5865,48 @@
             "constraint_name": "chatom_forum_search_document_pkey",
             "constraint_type": "PRIMARY KEY",
             "table_name": "chatom_forum_search_document"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_search_projection_state"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_search_projection_state"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_search_projection_state"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_search_projection_state"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_search_projection_state"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_search_projection_state"
+        },
+        {
+            "columns": "message_id,destination_id",
+            "constraint_name": "chatom_forum_search_projection_state_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_forum_search_projection_state"
         },
         {
             "columns": null,
@@ -6473,6 +7267,31 @@
     ],
     "indexes": [
         {
+            "indexdef": "CREATE UNIQUE INDEX chatom_agent_reply_changes_identity_unique ON public.chatom_agent_reply_changes USING btree (slot_id, change_key)",
+            "indexname": "chatom_agent_reply_changes_identity_unique",
+            "tablename": "chatom_agent_reply_changes"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_agent_reply_changes_pkey ON public.chatom_agent_reply_changes USING btree (id)",
+            "indexname": "chatom_agent_reply_changes_pkey",
+            "tablename": "chatom_agent_reply_changes"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_agent_reply_slots_identity_unique ON public.chatom_agent_reply_slots USING btree (invocation_key, handler_version, slot)",
+            "indexname": "chatom_agent_reply_slots_identity_unique",
+            "tablename": "chatom_agent_reply_slots"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_agent_reply_slots_pkey ON public.chatom_agent_reply_slots USING btree (id)",
+            "indexname": "chatom_agent_reply_slots_pkey",
+            "tablename": "chatom_agent_reply_slots"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_agent_reply_slots_retention_idx ON public.chatom_agent_reply_slots USING btree (created_at)",
+            "indexname": "chatom_agent_reply_slots_retention_idx",
+            "tablename": "chatom_agent_reply_slots"
+        },
+        {
             "indexdef": "CREATE INDEX chatom_attachments_channel_id_idx ON public.chatom_attachments USING btree (channel_id)",
             "indexname": "chatom_attachments_channel_id_idx",
             "tablename": "chatom_attachments"
@@ -6521,6 +7340,31 @@
             "indexdef": "CREATE INDEX chatom_channels_type_idx ON public.chatom_channels USING btree (type)",
             "indexname": "chatom_channels_type_idx",
             "tablename": "chatom_channels"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_agent_reply_changes_identity_unique ON public.chatom_forum_agent_reply_changes USING btree (slot_id, change_key)",
+            "indexname": "chatom_forum_agent_reply_changes_identity_unique",
+            "tablename": "chatom_forum_agent_reply_changes"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_agent_reply_changes_pkey ON public.chatom_forum_agent_reply_changes USING btree (id)",
+            "indexname": "chatom_forum_agent_reply_changes_pkey",
+            "tablename": "chatom_forum_agent_reply_changes"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_agent_reply_slots_identity_unique ON public.chatom_forum_agent_reply_slots USING btree (invocation_key, handler_version, slot)",
+            "indexname": "chatom_forum_agent_reply_slots_identity_unique",
+            "tablename": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_agent_reply_slots_pkey ON public.chatom_forum_agent_reply_slots USING btree (id)",
+            "indexname": "chatom_forum_agent_reply_slots_pkey",
+            "tablename": "chatom_forum_agent_reply_slots"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_agent_reply_slots_retention_idx ON public.chatom_forum_agent_reply_slots USING btree (created_at)",
+            "indexname": "chatom_forum_agent_reply_slots_retention_idx",
+            "tablename": "chatom_forum_agent_reply_slots"
         },
         {
             "indexdef": "CREATE INDEX chatom_forum_attachments_channel_id_idx ON public.chatom_forum_attachments USING btree (channel_id)",
@@ -6856,6 +7700,11 @@
             "indexdef": "CREATE INDEX chatom_forum_search_document_search_vector_idx ON public.chatom_forum_search_document USING gin (search_vector)",
             "indexname": "chatom_forum_search_document_search_vector_idx",
             "tablename": "chatom_forum_search_document"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_search_projection_state_pkey ON public.chatom_forum_search_projection_state USING btree (message_id, destination_id)",
+            "indexname": "chatom_forum_search_projection_state_pkey",
+            "tablename": "chatom_forum_search_projection_state"
         },
         {
             "indexdef": "CREATE UNIQUE INDEX chatom_forum_space_state_pkey ON public.chatom_forum_space_state USING btree (space)",

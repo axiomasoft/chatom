@@ -5,6 +5,95 @@ description: Upgrading to chatom 1.0 from 0.5, and the upgrade policy within 1.x
 
 # Upgrading
 
+## Durable agents
+
+Durability is an explicit opt-in. Existing `AgentHandler::key/handle` and
+`AgentReply` signatures stay callable for host compatibility; both are deprecated
+in 1.0. Their queued after-commit execution remains best effort. `ShouldBeUnique`
+and its cache TTL only reduce concurrent work. Under the existing SemVer policy,
+removal requires at least one released 1.x minor and cannot precede 2.0; this
+change sets no removal date. Legacy handlers are never silently treated as durable.
+
+Implement `DurableAgentHandler::handle(AgentInvocation $invocation, DurableAgentReply $reply): void`
+and opt in through the existing registrar:
+
+```php
+$registrar->agent(new \Chatom\Agents\Data\AgentDefinition(
+    actorType: 'assistant',
+    handler: App\Agents\AnswerHandler::class,
+    trigger: \Chatom\Agents\Triggers\MentionTrigger::class,
+    durable: true,
+    handlerKey: 'answer',
+    version: 1,
+    supportedVersions: [1],
+));
+```
+
+The agent actor's `handlerKey()` must match the descriptor. A legacy-only handler
+in durable mode fails compilation with `DURABLE_AGENT_HANDLER_REQUIRED`, before
+domain writes. The accepted message transaction captures only the selected
+recipient, stable handler key, invocation version, tenant/space/channel and a
+minimal message snapshot. No model, credentials or container is serialized.
+The existing tenant/space/message/agent/handler invocation hash is unchanged;
+the ledger destination prefixes it with the actor type for version-aware claims.
+Handler versions describe payload semantics, not class names or builds.
+
+After updating, run `chatom:schema:sync`, migrate and rebuild optimized definitions.
+Two append-only core steps follow delivery ledger `000001`:
+`2026_10_24_000010_create_agent_reply_slots` and
+`2026_10_24_000011_create_agent_reply_changes`. Reserved member watermark `000020`
+stays later. Deploy periodic tenant-aware `chatom:relay` polling as described
+below: recovery does not depend on a queue wake. Existing legacy queue jobs and
+historical messages are not automatically replayed as durable invocations.
+
+Reply with explicit semantic keys, using `MessageDocument` content:
+
+```php
+$draft = $reply->draft('draft', $initialDocument);
+$reply->revise('draft', 'checkpoint:1', $firstCheckpointDocument);
+$reply->revise('draft', 'checkpoint:2', $nextCheckpointDocument);
+$answer = $reply->send('answer', $finalDocument);
+$completed = $reply->completed('answer'); // ?MessageId; no body is returned
+```
+
+Keys are 1–128 ASCII bytes: an alphanumeric first character followed by
+alphanumerics, `.`, `_`, `:`, or `-`. Use semantic slots/checkpoints stable across
+retries, not call numbers or raw nondeterministic stream chunks. Each successful
+slot/change transaction stores its first chosen document and outcome with the
+message operation and receipt. Repeating a committed key with different LLM text
+returns its stored message ID and does not resend or overwrite it. The general
+message receipt fingerprint guard remains strict. A rolled-back attempt chooses
+again on retry. A new draft checkpoint compares the last agent-authored revision;
+a manual/third-party change fails `AGENT_REPLY_EDIT_CONFLICT`, leaving the invocation
+dead for operator review. Replayed committed checkpoints do not undo manual edits.
+
+For rolling upgrades, deploy workers supporting `[1, 2]` before producing v2.
+Compatible replacement classes resume v1 using its captured version and existing
+slot/change keys, even when their current producer version is 2. Unsupported rows
+remain unclaimed without consuming attempts, including when another actor type
+supports that version. The existing sweeper/doctor diagnose and park unsupported
+work after the compatibility grace. Restore compatible support and explicitly
+redrive the same row; changing versions does not rename old slots or outcomes.
+
+Execution and every new reply check current tenant, agent identity, membership
+and trigger visibility. Revocation cancels unsafe work with a durable reason.
+Completed reply IDs remain reusable internally after the reply is hidden/deleted
+or its send receipt is pruned; its content is never republished by replay.
+Keep both journals for at least the delivery redrive horizon (default 30 days)
+and while invocations remain pending, leased, dead or otherwise redrivable.
+They contain protected trigger/generated message content: apply message content
+retention/access controls to ledger/journals, with no content telemetry. Do not
+prune outcomes while an invocation can be redriven; the existing operator horizon
+rejects expired redrives. No automatic journal pruning is introduced.
+
+External invocation remains at-least-once. Use `$invocation->idempotencyKey`, plus
+a stable semantic subkey for distinct external effects, at a receiver that
+atomically deduplicates and retains outcomes through the redrive horizon. A lost
+response may repeat an LLM/API call. Core guarantees atomic local reply outcomes;
+arbitrary handler side effects require the receiver contract. Core agent delivery
+uses the existing 60-second execution timeout within a 120-second lease, with no
+unbounded renewal. Expired/stale workers cannot start or commit new journal work.
+
 ## Durable audit
 
 `chatom.audit.enabled` defaults to `true`, preserving first-party audit coverage. Set it to `false` to create no new audit obligations. `chatom.audit.destination` defaults to `core.database`: the configured `chatom.operations.audit_recorder` must also implement the new `IdempotentAuditSink`. Required legacy-only configurations fail with `IDEMPOTENT_AUDIT_SINK_REQUIRED` before domain writes. Register another explicit destination with `PluginRegistrar::auditSink(new AuditSinkDefinition('host.audit', HostSink::class, 1))` and select that ID. Adapters resolve at delivery, not compilation. Changing a destination never silently reroutes captured work; restore the captured destination and explicitly redrive parked rows.

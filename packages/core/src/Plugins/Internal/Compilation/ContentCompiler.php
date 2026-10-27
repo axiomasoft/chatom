@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Plugins\Internal\Compilation;
 
-use Chatom\Agents\Contracts\AgentHandler;
+use Chatom\Agents\Contracts\DurableAgentHandler;
 use Chatom\Agents\Contracts\TriggerPolicy;
 use Chatom\Agents\Data\AgentDefinition;
+use Chatom\Agents\Internal\Compatibility\LegacyHostAgentAdapter;
 use Chatom\Documents\Contracts\ExtensionHandlerV2;
 use Chatom\Documents\Contracts\NodeCodec;
 use Chatom\Documents\Contracts\NodeStateStore;
@@ -64,7 +65,18 @@ final readonly class ContentCompiler
                         $this->checks->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} agent origin allowlist";
                     }
                 }
-                $this->checks->checkClass($id, $node, 'agent handler', $definition->handler, AgentHandler::class);
+
+                if ($definition->durable) {
+                    if (! is_a($definition->handler, DurableAgentHandler::class, true)) {
+                        $this->checks->problems[] = "DURABLE_AGENT_HANDLER_REQUIRED {$id} {$definition->actorType}";
+                    }
+
+                    if ($definition->handlerKey === null || $definition->handlerKey === '' || strlen($definition->handlerKey) > 128 || preg_match('//u', $definition->handlerKey) !== 1
+                        || ! self::validAgentVersions($definition->supportedVersions, $definition->version)) {
+                        $this->checks->problems[] = "DURABLE_AGENT_DEFINITION_INVALID {$id} {$definition->actorType}";
+                    }
+                }
+                $this->checks->checkClass($id, $node, 'agent handler', $definition->handler, $definition->durable ? DurableAgentHandler::class : LegacyHostAgentAdapter::contract());
                 $this->checks->checkClass($id, $node, 'agent trigger', $definition->trigger, TriggerPolicy::class);
                 foreach ([$definition->handler, $definition->trigger] as $class) {
                     if (! class_exists($class) || ! new ReflectionClass($class)->isInstantiable()) {
@@ -356,5 +368,12 @@ final readonly class ContentCompiler
             return;
         }
         $keys[$key] = $id;
+    }
+
+    private static function validAgentVersions(mixed $versions, int $producer): bool
+    {
+        return $producer > 0 && is_array($versions) && array_is_list($versions)
+            && in_array($producer, $versions, true) && count(array_unique($versions, SORT_REGULAR)) === count($versions)
+            && ! array_any($versions, static fn ($v): bool => ! is_int($v) || $v < 1);
     }
 }

@@ -1,3 +1,35 @@
+== testing:chatom_agent_reply_changes
+  C id:varchar
+  C slot_id:varchar
+  C change_key:varchar
+  C content:text
+  C content_hash:varchar
+  C expected_revision:integer
+  C result_revision:integer?
+  C state:varchar
+  C created_at:datetime
+  C updated_at:datetime
+  I chatom_agent_reply_changes_identity_unique (slot_id,change_key) unique
+  I (primary) (id)
+  F (slot_id) -> chatom_agent_reply_slots(id) restrict
+== testing:chatom_agent_reply_slots
+  C id:varchar
+  C originating_space:varchar
+  C tenant_fingerprint:varchar
+  C invocation_key:varchar
+  C handler_version:integer
+  C slot:varchar
+  C kind:varchar
+  C initial_content:text
+  C initial_content_hash:varchar
+  C message_id:varchar?
+  C authored_revision:integer?
+  C state:varchar
+  C created_at:datetime
+  C updated_at:datetime
+  I chatom_agent_reply_slots_identity_unique (invocation_key,handler_version,slot) unique
+  I chatom_agent_reply_slots_retention_idx (created_at)
+  I (primary) (id)
 == testing:chatom_attachments
   C id:varchar
   C message_id:varchar?
@@ -56,6 +88,38 @@
   I chatom_channels_last_message_at_idx (last_message_at)
   I chatom_channels_last_message_id_idx (last_message_id)
   I chatom_channels_type_idx (type)
+  I (primary) (id)
+== testing:chatom_forum_agent_reply_changes
+  C id:varchar
+  C slot_id:varchar
+  C change_key:varchar
+  C content:text
+  C content_hash:varchar
+  C expected_revision:integer
+  C result_revision:integer?
+  C state:varchar
+  C created_at:datetime
+  C updated_at:datetime
+  I chatom_forum_agent_reply_changes_identity_unique (slot_id,change_key) unique
+  I (primary) (id)
+  F (slot_id) -> chatom_forum_agent_reply_slots(id) restrict
+== testing:chatom_forum_agent_reply_slots
+  C id:varchar
+  C originating_space:varchar
+  C tenant_fingerprint:varchar
+  C invocation_key:varchar
+  C handler_version:integer
+  C slot:varchar
+  C kind:varchar
+  C initial_content:text
+  C initial_content_hash:varchar
+  C message_id:varchar?
+  C authored_revision:integer?
+  C state:varchar
+  C created_at:datetime
+  C updated_at:datetime
+  I chatom_forum_agent_reply_slots_identity_unique (invocation_key,handler_version,slot) unique
+  I chatom_forum_agent_reply_slots_retention_idx (created_at)
   I (primary) (id)
 == testing:chatom_forum_attachments
   C id:varchar
@@ -390,6 +454,16 @@
   I chatom_forum_search_document_recent_idx (channel_id,created_at,message_id)
   I (primary) (message_id)
   F (message_id) -> chatom_forum_messages(id) cascade
+== testing:chatom_forum_search_projection_state
+  C message_id:varchar
+  C destination_id:varchar
+  C channel_id:varchar
+  C generation:integer='1'
+  C revision:integer='0'
+  C content_hash:varchar?
+  C kind:varchar='delete'
+  C source_id:varchar?
+  I (primary) (message_id,destination_id)
 == testing:chatom_forum_space_state
   C space:varchar
   C id_strategy:varchar
@@ -776,6 +850,38 @@
   C created_at:datetime?
   C updated_at:datetime?
   I (primary) (id)
+== testing:crm_chat_agent_reply_changes
+  C id:integer ai
+  C slot_id:integer
+  C change_key:varchar
+  C content:text
+  C content_hash:varchar
+  C expected_revision:integer
+  C result_revision:integer?
+  C state:varchar
+  C created_at:datetime
+  C updated_at:datetime
+  I crm_chat_agent_reply_changes_identity_unique (slot_id,change_key) unique
+  I (primary) (id)
+  F (slot_id) -> crm_chat_agent_reply_slots(id) restrict
+== testing:crm_chat_agent_reply_slots
+  C id:integer ai
+  C originating_space:varchar
+  C tenant_fingerprint:varchar
+  C invocation_key:varchar
+  C handler_version:integer
+  C slot:varchar
+  C kind:varchar
+  C initial_content:text
+  C initial_content_hash:varchar
+  C message_id:integer?
+  C authored_revision:integer?
+  C state:varchar
+  C created_at:datetime
+  C updated_at:datetime
+  I crm_chat_agent_reply_slots_identity_unique (invocation_key,handler_version,slot) unique
+  I crm_chat_agent_reply_slots_retention_idx (created_at)
+  I (primary) (id)
 == testing:crm_chat_channels
   C id:integer ai
   C type:varchar
@@ -1058,6 +1164,38 @@
   I (primary) (id)
   F (channel_id) -> crm_chat_channels(id) cascade
   F (message_id) -> crm_chat_messages(id) cascade
+== second:x_chatom_agent_reply_changes
+  C id:varchar
+  C slot_id:varchar
+  C change_key:varchar
+  C content:text
+  C content_hash:varchar
+  C expected_revision:integer
+  C result_revision:integer?
+  C state:varchar
+  C created_at:datetime
+  C updated_at:datetime
+  I (primary) (id)
+  I x_chatom_agent_reply_changes_identity_unique (slot_id,change_key) unique
+  F (slot_id) -> x_chatom_agent_reply_slots(id) restrict
+== second:x_chatom_agent_reply_slots
+  C id:varchar
+  C originating_space:varchar
+  C tenant_fingerprint:varchar
+  C invocation_key:varchar
+  C handler_version:integer
+  C slot:varchar
+  C kind:varchar
+  C initial_content:text
+  C initial_content_hash:varchar
+  C message_id:varchar?
+  C authored_revision:integer?
+  C state:varchar
+  C created_at:datetime
+  C updated_at:datetime
+  I (primary) (id)
+  I x_chatom_agent_reply_slots_identity_unique (invocation_key,handler_version,slot) unique
+  I x_chatom_agent_reply_slots_retention_idx (created_at)
 == second:x_chatom_attachments
   C id:varchar
   C message_id:varchar?

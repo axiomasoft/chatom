@@ -67,6 +67,8 @@
                 "chatom:relay": {
                     "arguments": [],
                     "options": [
+                        "--central",
+                        "--expect-tenant",
                         "--limit"
                     ]
                 },

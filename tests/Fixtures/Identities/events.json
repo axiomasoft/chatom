@@ -15,6 +15,46 @@
                     "type": "chatom.channel.updated",
                     "dataschema": "urn:chatom:event:chatom.channel.updated:1"
                 },
+                "chatom.forum.answer.accepted": {
+                    "type": "chatom.forum.answer.accepted",
+                    "dataschema": "urn:chatom:event:chatom.forum.answer.accepted:1"
+                },
+                "chatom.forum.flag.created": {
+                    "type": "chatom.forum.flag.created",
+                    "dataschema": "urn:chatom:event:chatom.forum.flag.created:1"
+                },
+                "chatom.forum.flag.resolved": {
+                    "type": "chatom.forum.flag.resolved",
+                    "dataschema": "urn:chatom:event:chatom.forum.flag.resolved:1"
+                },
+                "chatom.forum.post.hidden": {
+                    "type": "chatom.forum.post.hidden",
+                    "dataschema": "urn:chatom:event:chatom.forum.post.hidden:1"
+                },
+                "chatom.forum.post.restored": {
+                    "type": "chatom.forum.post.restored",
+                    "dataschema": "urn:chatom:event:chatom.forum.post.restored:1"
+                },
+                "chatom.forum.read.advanced": {
+                    "type": "chatom.forum.read.advanced",
+                    "dataschema": "urn:chatom:event:chatom.forum.read.advanced:1"
+                },
+                "chatom.forum.subscription.changed": {
+                    "type": "chatom.forum.subscription.changed",
+                    "dataschema": "urn:chatom:event:chatom.forum.subscription.changed:1"
+                },
+                "chatom.forum.subscription.deleted": {
+                    "type": "chatom.forum.subscription.deleted",
+                    "dataschema": "urn:chatom:event:chatom.forum.subscription.deleted:1"
+                },
+                "chatom.forum.topic.created": {
+                    "type": "chatom.forum.topic.created",
+                    "dataschema": "urn:chatom:event:chatom.forum.topic.created:1"
+                },
+                "chatom.forum.vote.changed": {
+                    "type": "chatom.forum.vote.changed",
+                    "dataschema": "urn:chatom:event:chatom.forum.vote.changed:1"
+                },
                 "extension.updated": {
                     "type": "chatom.extension.updated",
                     "dataschema": "urn:chatom:event:chatom.extension.updated:1"

@@ -1,6 +1,8 @@
 {
     "description": "Logical table (space-relative) => the one schema component that owns it (knowledge/persistence#inventory). A component id, never a package path: relocation keeps the owner.",
     "tables": {
+        "agent_reply_changes": "core",
+        "agent_reply_slots": "core",
         "attachments": "attachments",
         "audit_records": "audit",
         "categories": "forum",

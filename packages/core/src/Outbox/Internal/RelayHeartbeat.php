@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Outbox\Internal;
 
 use Chatom\Outbox\Data\DeliveryDefinition;
+use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Space;
 use Chatom\Support\Internal\Values;
@@ -13,7 +14,7 @@ use Illuminate\Contracts\Cache\Repository;
 /** Host cache persists round-robin position and tenant/space-specific polling coverage. */
 final readonly class RelayHeartbeat
 {
-    public function __construct(private Repository $cache, private RelayTenant $tenants, private SpaceDefinitions $spaces) {}
+    public function __construct(private Repository $cache, private RelayTenant $tenants, private SpaceDefinitions $spaces, private PluginContributions $plugins) {}
 
     /** @return list<string> Logical audience order for one physical ledger, rotated across claims. */
     public function origins(Space $owner, string $kind): array
@@ -73,6 +74,17 @@ final readonly class RelayHeartbeat
                 continue;
             }
             foreach ($definitions as $definition) {
+                if ($definition->key === 'core.agent') {
+                    foreach ($this->plugins->graph()->agents as $type => $agent) {
+                        if ($agent->durable) {
+                            foreach ($agent->supportedVersions as $version) {
+                                $this->cache->put($this->supportKey($space->getId(), 'core.agent.'.$type, $version), true, max(300, $definition->leaseSeconds + 60));
+                            }
+                        }
+                    }
+
+                    continue;
+                }
                 foreach ($definition->supportedVersions as $version) {
                     $this->cache->put($this->supportKey($space->getId(), $definition->key, $version), true, max(300, $definition->leaseSeconds + 60));
                 }
@@ -80,8 +92,12 @@ final readonly class RelayHeartbeat
         }
     }
 
-    public function supported(string $space, string $consumer, int $version): bool
+    public function supported(string $space, string $consumer, int $version, string $destination = ''): bool
     {
+        if ($consumer === 'core.agent') {
+            $consumer .= '.'.explode(':', $destination, 2)[0];
+        }
+
         return $this->cache->get($this->supportKey($space, $consumer, $version)) === true;
     }
 

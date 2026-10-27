@@ -54,7 +54,7 @@ final readonly class TriggerAgents implements Stage
                 $agent = ActorRef::of(Values::string($member->getAttribute('actor_type')), Values::string($member->getAttribute('actor_id')));
                 $definition = $definitions[$agent->type] ?? null;
 
-                if ($definition === null || ($context->origin() === ActorKind::Agent && ! in_array($message->sender->type, $definition->allowedAgentOrigins, true))) {
+                if ($definition === null || $definition->durable || ($context->origin() === ActorKind::Agent && ! in_array($message->sender->type, $definition->allowedAgentOrigins, true))) {
                     continue;
                 }
 

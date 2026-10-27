@@ -20,6 +20,8 @@ final class LegacyHostDeprecatedScope implements DeprecatedScopeResolver
         return in_array($class, [
             // Descriptor metadata accepts both host legacy handlers and V2 owners; it invokes neither.
             'Chatom\\Documents\\NodeDefinition',
+            'Chatom\\Agents\\Internal\\Compatibility\\LegacyHostAgentAdapter',
+            'Chatom\\Agents\\Internal\\Services\\MessageAgentReply',
             'Chatom\\Documents\\Internal\\Compatibility\\LegacyHostExtensionAdapter',
             'Chatom\\Messages\\Internal\\Compatibility\\LegacyHostMessageFacts',
             'Chatom\\Messages\\Internal\\Compatibility\\LegacyHostPurgeAdapter',

@@ -7,14 +7,12 @@ namespace Chatom\Agents\Internal\Jobs;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Enums\ActorKind;
 use Chatom\Agents\Contracts\Agent;
-use Chatom\Agents\Contracts\AgentHandler;
 use Chatom\Agents\Contracts\AgentTrigger;
-use Chatom\Agents\Internal\Services\MessageAgentReply;
+use Chatom\Agents\Internal\Compatibility\LegacyHostAgentAdapter;
 use Chatom\Agents\Testing\AgentJob;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Concerns\CapturesTenantContext;
-use Chatom\Support\Internal\Values;
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\SignalName;
 use Illuminate\Bus\Queueable;
@@ -47,7 +45,7 @@ final class RunAgentHandler implements AgentJob, ShouldBeUnique, ShouldQueue
         $this->verifyTenantContext();
         $definition = $plugins->graph()->agents[$this->trigger->agent->type] ?? null;
 
-        if ($definition === null || $actors->kindOf($this->trigger->agent) !== ActorKind::Agent) {
+        if ($definition === null || $definition->durable || $actors->kindOf($this->trigger->agent) !== ActorKind::Agent) {
             return;
         }
 
@@ -57,11 +55,10 @@ final class RunAgentHandler implements AgentJob, ShouldBeUnique, ShouldQueue
             return;
         }
         $actor = $actors->resolve($this->trigger->agent);
-        $handler = Values::makeAs($container, $definition->handler, AgentHandler::class);
 
-        if (! $actor instanceof Agent || $actor->handlerKey() !== $handler->key()) {
+        if (! $actor instanceof Agent) {
             return;
         }
-        $handler->handle($this->trigger, new MessageAgentReply($messages, $this->trigger));
+        new LegacyHostAgentAdapter($container, $messages)->handle($definition, $this->trigger, $actor->handlerKey());
     }
 }

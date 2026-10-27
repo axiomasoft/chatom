@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Plugins\Internal\Compilation;
 
+use Chatom\Agents\Internal\Services\AgentDelivery;
 use Chatom\Audit\Contracts\IdempotentAuditSink;
 use Chatom\Audit\Data\AuditSinkDefinition;
 use Chatom\Audit\Internal\AuditDelivery;
@@ -51,6 +52,21 @@ final readonly class DeliveryCompiler
         $auditSinks = ['core.database' => new AuditSinkDefinition('core.database', DatabaseAuditRecorder::class, 1)];
         $deliveries['core.audit'] = new DeliveryDefinition('core.audit', AuditDelivery::class, 1, [1]);
         $deliveryOwners['core.audit'] = 'core';
+        $agentVersions = $agentSupported = [];
+        foreach ($enabled as $node) {
+            foreach ($node['declarations']['agents'] ?? [] as $agent) {
+                if ($agent->durable) {
+                    $agentVersions[] = $agent->version;
+                    array_push($agentSupported, ...$agent->supportedVersions);
+                }
+            }
+        }
+
+        if ($agentVersions !== []) {
+            $supported = array_values(array_unique(array_filter([...$agentSupported, ...$agentVersions], self::positiveVersion(...))));
+            $deliveries['core.agent'] = new DeliveryDefinition('core.agent', AgentDelivery::class, max(1, ...$agentVersions), $supported === [] ? [1] : $supported);
+            $deliveryOwners['core.agent'] = 'core';
+        }
         foreach (self::CORE_KEYS as $key) {
             $this->checks->reserve('delivery', $key);
         }
@@ -231,5 +247,10 @@ final readonly class DeliveryCompiler
             'searchProjections' => $searchProjections,
             'auditSinks' => $auditSinks,
         ];
+    }
+
+    private static function positiveVersion(mixed $version): bool
+    {
+        return is_int($version) && $version > 0;
     }
 }

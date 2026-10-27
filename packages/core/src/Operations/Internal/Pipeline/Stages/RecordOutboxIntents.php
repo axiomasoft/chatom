@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Internal\Pipeline\Stages;
 
+use Chatom\Agents\Internal\Pipeline\CaptureAgentInvocations;
 use Chatom\Audit\Internal\RecordOperationAudit;
 use Chatom\Broadcasting\Internal\Services\RealtimePublisher;
 use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
@@ -20,7 +21,7 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
  */
 final readonly class RecordOutboxIntents implements Stage
 {
-    public function __construct(private SpaceDefinitions $spaces, private RecordOperationAudit $audit) {}
+    public function __construct(private SpaceDefinitions $spaces, private RecordOperationAudit $audit, private CaptureAgentInvocations $agents) {}
 
     public function handle(OperationContext $context): void
     {
@@ -51,5 +52,6 @@ final readonly class RecordOutboxIntents implements Stage
                 channelPosition: $intent['channelPosition'],
             );
         }
+        $this->agents->record($context);
     }
 }

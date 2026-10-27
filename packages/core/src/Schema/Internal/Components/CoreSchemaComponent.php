@@ -31,7 +31,7 @@ final class CoreSchemaComponent implements RetiresSteps, SchemaComponent
 
     public function tables(): array
     {
-        return ['space_state', 'channels', 'members', 'messages', 'reactions', 'pins', 'mentions', 'receipts', 'outbox', 'outbox_deliveries'];
+        return ['space_state', 'channels', 'members', 'messages', 'reactions', 'pins', 'mentions', 'receipts', 'outbox', 'outbox_deliveries', 'agent_reply_slots', 'agent_reply_changes'];
     }
 
     public function steps(): array
@@ -47,6 +47,8 @@ final class CoreSchemaComponent implements RetiresSteps, SchemaComponent
             '2026_10_01_000008_create_receipts' => V1\CreateReceipts::class,
             '2026_10_01_000009_create_outbox' => V1\CreateOutbox::class,
             '2026_10_24_000001_create_outbox_deliveries' => V1\CreateOutboxDeliveries::class,
+            '2026_10_24_000010_create_agent_reply_slots' => V1\CreateAgentReplySlots::class,
+            '2026_10_24_000011_create_agent_reply_changes' => V1\CreateAgentReplyChanges::class,
         ];
     }
 

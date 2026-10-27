@@ -163,6 +163,27 @@
                 "withInvocation": "withInvocation(string $handlerKey): \\self"
             }
         },
+        "Chatom\\Agents\\Contracts\\DurableAgentHandler": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "handle": "handle(\\Chatom\\Agents\\Data\\AgentInvocation $invocation, \\Chatom\\Agents\\Contracts\\DurableAgentReply $reply): void"
+            }
+        },
+        "Chatom\\Agents\\Contracts\\DurableAgentReply": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "methods": {
+                "completed": "completed(string $slot): ?\\Chatom\\Messages\\Data\\MessageId",
+                "draft": "draft(string $slot, \\Chatom\\Documents\\Data\\MessageDocument $content): \\Chatom\\Messages\\Data\\MessageId",
+                "revise": "revise(string $slot, string $changeKey, \\Chatom\\Documents\\Data\\MessageDocument $content): \\Chatom\\Messages\\Data\\MessageId",
+                "send": "send(string $slot, \\Chatom\\Documents\\Data\\MessageDocument $content): \\Chatom\\Messages\\Data\\MessageId"
+            }
+        },
         "Chatom\\Agents\\Contracts\\TriggerPolicy": {
             "kind": "interface",
             "layer": "spi",
@@ -184,12 +205,62 @@
             "properties": {
                 "actorType": "readonly string",
                 "allowedAgentOrigins": "readonly array",
+                "durable": "readonly bool",
                 "handler": "readonly string",
+                "handlerKey": "readonly ?string",
                 "maxDepth": "readonly int",
-                "trigger": "readonly string"
+                "supportedVersions": "readonly array",
+                "trigger": "readonly string",
+                "version": "readonly int"
             },
             "methods": {
-                "__construct": "__construct(string $actorType, string $handler, string $trigger, int $maxDepth = 3, array $allowedAgentOrigins = [])"
+                "__construct": "__construct(string $actorType, string $handler, string $trigger, int $maxDepth = 3, array $allowedAgentOrigins = [], bool $durable = false, ?string $handlerKey = null, int $version = 1, array $supportedVersions = [1])"
+            }
+        },
+        "Chatom\\Agents\\Data\\AgentInvocation": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "agent": "readonly \\Chatom\\Actors\\Data\\ActorRef",
+                "channel": "readonly \\Chatom\\Channels\\Data\\ChannelId",
+                "channelType": "readonly string",
+                "depth": "readonly int",
+                "handlerKey": "readonly string",
+                "handlerVersion": "readonly int",
+                "idempotencyKey": "readonly string",
+                "invocationKey": "readonly string",
+                "message": "readonly \\Chatom\\Agents\\Data\\AgentMessageSnapshot",
+                "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId",
+                "tenant": "readonly ?\\Chatom\\Spaces\\Data\\TenantKey"
+            },
+            "methods": {
+                "__construct": "__construct(?\\Chatom\\Spaces\\Data\\TenantKey $tenant, \\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Agents\\Data\\AgentMessageSnapshot $message, \\Chatom\\Actors\\Data\\ActorRef $agent, string $handlerKey, int $handlerVersion, string $invocationKey, string $channelType = 'messaging', int $depth = 0)"
+            }
+        },
+        "Chatom\\Agents\\Data\\AgentMessageSnapshot": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "content": "readonly \\Chatom\\Documents\\Data\\MessageDocument",
+                "id": "readonly \\Chatom\\Messages\\Data\\MessageId",
+                "position": "readonly int",
+                "revision": "readonly int",
+                "sender": "readonly \\Chatom\\Actors\\Data\\ActorRef"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Messages\\Data\\MessageId $id, \\Chatom\\Actors\\Data\\ActorRef $sender, \\Chatom\\Documents\\Data\\MessageDocument $content, int $position, int $revision)"
             }
         },
         "Chatom\\Agents\\Testing\\AgentJob": {

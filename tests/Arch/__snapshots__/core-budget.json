@@ -32,6 +32,8 @@
             "audit_records"
         ],
         "core": [
+            "agent_reply_changes",
+            "agent_reply_slots",
             "channels",
             "members",
             "mentions",

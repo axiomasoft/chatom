@@ -52,7 +52,22 @@ final readonly class DeliveryWriter
         }
         $definition = $this->contributions->graph()->deliveries[$consumerKey] ?? throw new InvalidArgumentException('DELIVERY_HANDLER_UNDECLARED');
 
-        if (($payload['version'] ?? null) !== $definition->version) {
+        $version = $definition->version;
+
+        // core.agent has separately declared producers per actor type; each pins its own invocation contract.
+        if ($consumerKey === 'core.agent') {
+            $agent = Values::record($payload['agent'] ?? null);
+            $producer = $this->contributions->graph()->agents[Values::string($agent['type'] ?? null)] ?? null;
+
+            if ($producer === null || ! $producer->durable || $producer->handlerKey !== ($payload['handler_key'] ?? null)
+                || $producer->version !== ($payload['handler_version'] ?? null)
+                || $destinationKey !== Values::string($agent['type'] ?? null).':'.Values::string($payload['invocation_key'] ?? null)) {
+                throw new InvalidArgumentException('AGENT_INVOCATION_PRODUCER_INVALID');
+            }
+            $version = $producer->version;
+        }
+
+        if (($payload['version'] ?? null) !== $version || ! in_array($version, $definition->supportedVersions, true)) {
             throw new InvalidArgumentException('DELIVERY_PAYLOAD_VERSION_INVALID');
         }
         foreach (['destination_revision', 'audience_policy'] as $field) {
@@ -73,7 +88,7 @@ final readonly class DeliveryWriter
             'destination_revision' => $payload['destination_revision'],
             'audience_policy' => $payload['audience_policy'],
             'compatibility_fingerprint' => hash('sha256', DeliveryJson::encode([
-                'consumer_key' => $consumerKey, 'version' => $definition->version,
+                'consumer_key' => $consumerKey, 'version' => $version,
                 'destination_key' => $destinationKey, 'destination_revision' => $payload['destination_revision'],
                 'tenant_fingerprint' => $tenantFingerprint, 'originating_space' => $space->value,
                 'audience_policy' => $payload['audience_policy'],
@@ -83,7 +98,7 @@ final readonly class DeliveryWriter
         $hash = hash('sha256', DeliveryJson::encode([
             'source_kind' => $source->kind->value, 'source_id' => $source->sourceId,
             'source_event_id' => $sourceEventId, 'consumer_key' => $consumerKey,
-            'destination_key' => $destinationKey, 'handler_version' => $definition->version,
+            'destination_key' => $destinationKey, 'handler_version' => $version,
             'payload' => json_decode($encoded, true, flags: JSON_THROW_ON_ERROR),
             'scope' => json_decode($scope, true, flags: JSON_THROW_ON_ERROR),
         ]));
@@ -101,7 +116,7 @@ final readonly class DeliveryWriter
             'source_kind' => $source->kind->value, 'source_id' => $source->sourceId,
             'source_event_id' => $sourceEventId, 'consumer_key' => $consumerKey,
             'destination_key' => $destinationKey, 'originating_space' => $space->value,
-            'handler_version' => $definition->version, 'payload' => $encoded, 'scope' => $scope,
+            'handler_version' => $version, 'payload' => $encoded, 'scope' => $scope,
             'content_hash' => $hash, 'progress' => null, 'status' => 'pending', 'attempts' => 0,
             'available_at' => $clock, 'created_at' => $clock, 'updated_at' => $clock,
         ]);

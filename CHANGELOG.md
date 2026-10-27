@@ -13,6 +13,8 @@ Release notes live with each package:
 
 ## [Unreleased]
 
+- **core:** Opt-in durable agents commit invocation input before the message transaction completes and recover through relay polling. Semantic reply slots and streaming change journals atomically retain the first chosen content and result across retries, receipt pruning and compatible handler upgrades. Legacy host handlers remain deprecated best effort. See [upgrade notes](docs/upgrade.md#durable-agents).
+
 - **core / forum / webhooks:** Required audit commits sanitized immutable local intent with domain mutations and retries default/cross-DB destinations by stable audit ID. Additive `AuditIntents`/`IdempotentAuditSink` preserve the synchronous legacy recorder ABI. Restricted Forum flags produce one audit intent without private notes or a moderator snapshot. See [upgrade notes](docs/upgrade.md#durable-audit).
 
 - **core / forum:** Forum database search now commits synchronously with posts and dirty ranking markers. Explicit external search destinations use durable `core.search` deliveries, a retained Forum projection sequence and additive CAS/tombstone sink contracts; the query-only SearchDriver is unchanged. See [upgrade notes](docs/upgrade.md#durable-forum-search).

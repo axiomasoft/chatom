@@ -43,10 +43,23 @@ final readonly class RelayDoctor
             $rows = $connection->table($table)->where('originating_space', $space->getId());
             $oldest = (clone $rows)->whereIn('status', ['pending', 'leased', 'dead'])->min('created_at');
             $due = (clone $rows)->where('status', 'pending')->where('available_at', '<=', DeliveryClock::now($connection))->count();
-            $query = (clone $rows)->whereIn('status', ['pending', 'dead']);
-            foreach ($this->plugins->graph()->deliveries as $definition) {
-                $query->where(fn (Builder $q) => $q->where('consumer_key', '!=', $definition->key)->orWhereNotIn('handler_version', $definition->supportedVersions));
-            }
+            $query = (clone $rows)->whereIn('status', ['pending', 'dead'])->whereNot(function (Builder $query): void {
+                $query->whereRaw('1 = 0');
+                foreach ($this->plugins->graph()->deliveries as $definition) {
+                    if ($definition->key === 'core.agent') {
+                        // Match claim eligibility; another recipient's version support cannot unblock this invocation.
+                        foreach ($this->plugins->graph()->agents as $type => $agent) {
+                            if ($agent->durable) {
+                                $prefix = str_replace(['!', '_', '%'], ['!!', '!_', '!%'], $type).':%';
+                                $query->orWhere(fn (Builder $q) => $q->where('consumer_key', 'core.agent')
+                                    ->whereRaw("destination_key LIKE ? ESCAPE '!'", [$prefix])->whereIn('handler_version', $agent->supportedVersions));
+                            }
+                        }
+                    } else {
+                        $query->orWhere(fn (Builder $q) => $q->where('consumer_key', $definition->key)->whereIn('handler_version', $definition->supportedVersions));
+                    }
+                }
+            });
             $unsupported = $query->min('created_at');
         }
 

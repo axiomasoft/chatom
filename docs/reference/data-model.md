@@ -73,6 +73,18 @@ An attachment's blob is identified by `(storage_driver, storage_key)`. `storage_
 
 ## JSON columns
 
+Durable agents store minimal accepted trigger input in `outbox_deliveries.payload`.
+The source-space `agent_reply_slots` and `agent_reply_changes` journals retain
+first-chosen documents and committed outcomes; `authored_revision` on a slot
+protects a draft from overwriting manual edits. Content is sensitive message data:
+restrict ledger/journal access to the tenant-scoped worker and authorized
+operators, apply message content retention policy, and never log documents.
+Keep outcomes through the default 30-day delivery redrive horizon and while an
+invocation is pending, leased, dead or otherwise redrivable. Message/receipt
+pruning must not cascade into committed slots; a purged reply ID remains an
+internal outcome, never a reason to publish old content again. No automatic
+journal pruner is added. See [durable agent upgrades](../upgrade.md#durable-agents).
+
 JSON columns hold opaque application data that is read as a whole. They are never an order, filter, unique, authorization or retention key. `tests/Arch/SchemaJsonColumnsTest.php` fails when a step adds a JSON column that is not in this list:
 
 | Column | Why it may be JSON |
@@ -84,6 +96,8 @@ JSON columns hold opaque application data that is read as a whole. They are neve
 | `outbox_deliveries.payload` | immutable versioned delivery input read as a whole |
 | `outbox_deliveries.scope` | captured semantic delivery scope read as a whole |
 | `outbox_deliveries.progress` | internal fanout checkpoint read as a whole under lease CAS |
+| `agent_reply_slots.initial_content` | first chosen reply document read as a whole |
+| `agent_reply_changes.content` | first chosen checkpoint document read as a whole |
 | `webhook_endpoints.events`, `data_allowlist`, `scope_allowlist` | filtered in PHP after the endpoints of a space are loaded, not in SQL |
 | `space_state.table_map` | drift diagnostics |
 | `schema_registry.depends_on`, `schema_registry.tables` | lifecycle metadata of a component, read as a whole |
@@ -582,6 +596,57 @@ Primary key: `id`.
 | `chatom_outbox_deliveries_available_idx` | `status`, `available_at`, `id` | no |
 | `chatom_outbox_deliveries_lease_idx` | `status`, `leased_until`, `id` | no |
 | `chatom_outbox_deliveries_source_idx` | `source_kind`, `source_id` | no |
+
+#### `chatom_agent_reply_slots` — component `core`
+
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `id` | uuid | no | — |
+| `originating_space` | string(64) | no | — |
+| `tenant_fingerprint` | char(64) | no | — |
+| `invocation_key` | char(64) | no | — |
+| `handler_version` | integer unsigned | no | — |
+| `slot` | string(128) | no | — |
+| `kind` | string(16) | no | — |
+| `initial_content` | json | no | — |
+| `initial_content_hash` | char(64) | no | — |
+| `message_id` | uuid | yes | — |
+| `authored_revision` | bigInteger unsigned | yes | — |
+| `state` | string(16) | no | — |
+| `created_at` | dateTime | no | — |
+| `updated_at` | dateTime | no | — |
+
+Primary key: `id`.
+
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_agent_reply_slots_identity_unique` | `invocation_key`, `handler_version`, `slot` | yes |
+| `chatom_agent_reply_slots_retention_idx` | `created_at` | no |
+
+#### `chatom_agent_reply_changes` — component `core`
+
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `id` | uuid | no | — |
+| `slot_id` | uuid | no | — |
+| `change_key` | string(128) | no | — |
+| `content` | json | no | — |
+| `content_hash` | char(64) | no | — |
+| `expected_revision` | bigInteger unsigned | no | — |
+| `result_revision` | bigInteger unsigned | yes | — |
+| `state` | string(16) | no | — |
+| `created_at` | dateTime | no | — |
+| `updated_at` | dateTime | no | — |
+
+Primary key: `id`.
+
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_agent_reply_changes_identity_unique` | `slot_id`, `change_key` | yes |
+
+| Foreign key | Columns | References | On delete |
+| --- | --- | --- | --- |
+| `chatom_agent_reply_changes_slot_id_fk` | `slot_id` | `chatom_agent_reply_slots`(`id`) | restrict |
 
 ### Forum space (`chatom_forum_` tables owned by the `forum` component; the core tables repeat the default space)
 

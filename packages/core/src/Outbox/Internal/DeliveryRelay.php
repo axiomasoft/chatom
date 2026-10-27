@@ -69,7 +69,7 @@ final readonly class DeliveryRelay
 
         try {
             // Construction can perform host work: verify lease and cancellation again afterwards.
-            $handler = $this->container->make($claim->definition->handler);
+            $handler = $this->container->make($claim->definition->handler, $claim->record->key === 'core.agent' ? ['claim' => $claim] : []);
 
             if (! $handler instanceof DeliveryHandler || ! $this->leases->beforeSend($claim)) {
                 return false;
