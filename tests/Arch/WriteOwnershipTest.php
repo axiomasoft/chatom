@@ -293,7 +293,7 @@ it('does not launder firstparty migration debt into permanent compatibility', fu
 it('rejects firstparty SQL inside a real guarded host method even with refreshed digests', function (): void {
     $path = 'packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php';
     $source = (string) file_get_contents(OwnersCatalogue::repository()->root.'/'.$path);
-    $changed = str_replace('return $'.'model->newQuery()->whereIn', "\\Illuminate\\Support\\Facades\\DB::table('chatom_messages')->update(['body' => 'forged']);\n        \\Illuminate\\Support\\Facades\\DB::table('chatom_messages')->get();\n        return $".'model->newQuery()->whereIn', $source);
+    $changed = str_replace('return array_values($'.'model->newQuery()->whereIn', "\\Illuminate\\Support\\Facades\\DB::table('chatom_messages')->update(['body' => 'forged']);\n        \\Illuminate\\Support\\Facades\\DB::table('chatom_messages')->get();\n        return array_values($".'model->newQuery()->whereIn', $source);
     expect($changed)->not->toBe($source);
     $overlay = [$path => $changed];
     $scan = WriteOwnership::reads(OwnersCatalogue::repository(), $overlay);

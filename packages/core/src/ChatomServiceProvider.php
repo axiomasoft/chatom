@@ -119,6 +119,7 @@ use Chatom\Messages\Internal\Reads\SqlMessageSnapshots;
 use Chatom\Messages\Internal\Reads\SqlStreamAggregates;
 use Chatom\Messages\Internal\Reads\SqlViewerMessages;
 use Chatom\Messages\Internal\Reads\TransactionEpochs;
+use Chatom\Messages\Internal\Reads\TransactionEventsServiceProvider;
 use Chatom\Messages\Internal\Reads\TransactionReadLocks;
 use Chatom\Messages\Internal\Services\MessagesApi;
 use Chatom\Messages\Internal\Services\OperationMessageTransitions;
@@ -143,6 +144,7 @@ use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptGate;
 use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Internal\Pipeline\SignalsOperationObserver;
 use Chatom\Operations\Internal\Pipeline\StoreReceiptGate;
+use Chatom\Operations\Internal\ReceiptChannelReads;
 use Chatom\Operations\Internal\Services\PipelineOperations;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Outbox\Contracts\OutboundEventSink;
@@ -372,6 +374,10 @@ final class ChatomServiceProvider extends ServiceProvider
                     $message = $app->make(MessageRepository::class)->findWithTrashed(
                         $context->get(PersistedMessage::class)->message->id->value, $context->space()->value,
                     );
+
+                    if ($message === null) {
+                        throw new LogicException('Persisted message is unavailable at completion.');
+                    }
                     $context->put(new CompletedMessage($app->make(MessageViewMapper::class)->map($message, $app->make(SpaceDefinitions::class)->get($context->space()))));
                 }
             },
@@ -411,7 +417,9 @@ final class ChatomServiceProvider extends ServiceProvider
         $this->app->bind(MessageViewerProjection::class, SnapshotViewerProjection::class);
         $this->app->bind(MessageReadLocks::class, TransactionReadLocks::class);
         $this->app->bind(MessageStreamAggregates::class, SqlStreamAggregates::class);
+        $this->app->register(TransactionEventsServiceProvider::class);
         $this->app->singleton(TransactionEpochs::class);
+        $this->app->scoped(ReceiptChannelReads::class);
         $this->app->scoped(OperationHandles::class);
         $this->app->bind(MessageTransitionsV2::class, OperationMessageTransitions::class);
         $this->app->bind(MessageTransitions::class, RepositoryMessageTransitions::class);

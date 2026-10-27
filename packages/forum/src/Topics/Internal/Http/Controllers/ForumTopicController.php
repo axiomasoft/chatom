@@ -14,6 +14,7 @@ use Chatom\Forum\Enums\ForumFeedOrder;
 use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
 use Chatom\Forum\Internal\Services\ForumOperations;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumPostReadRepository;
 use Chatom\Forum\ReadState\Internal\Http\Resources\ForumTopicViewerState;
 use Chatom\Forum\ReadState\Internal\Persistence\ForumReadStateReadRepository;
@@ -107,7 +108,7 @@ final class ForumTopicController extends HttpController
 
         $channelIds = array_map(
             static fn (ForumTopic $topic): string => (string) $topic->channel_id,
-            $topics->items(),
+            array_values($topics->items()),
         );
 
         $watermarks = $this->readState->watermarksFor(memberId: $memberId, channelIds: $channelIds);
@@ -270,7 +271,7 @@ final class ForumTopicController extends HttpController
             $views,
         );
 
-        $postsEnvelope = MessageResource::collection($postsResources)->response($request)->getData(assoc: true);
+        $postsEnvelope = StoredValue::map(MessageResource::collection($postsResources)->response($request)->getData(assoc: true));
         $postsEnvelope['links'] = ['first' => null, 'last' => null, 'prev' => null,
             'next' => $posts->nextCursor === null ? null : $request->fullUrlWithQuery(['cursor' => $posts->nextCursor])];
         $postsEnvelope['meta'] = ['path' => $request->url(), 'per_page' => $this->paginationLimit($request) ?? 50,

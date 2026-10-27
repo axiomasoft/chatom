@@ -7,6 +7,7 @@ namespace Chatom\Messages\Internal\Pipeline;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Events\MessageSent;
+use Chatom\Messages\Internal\Compatibility\LegacyHostMessageFacts;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Reads\SnapshotMapper;
@@ -14,7 +15,6 @@ use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\Pipeline\PersistedMessage;
-use Chatom\Messages\Pipeline\SentMessage;
 use Chatom\Operations\Exceptions\PipelineViolationException;
 use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
 use Chatom\Operations\Internal\Pipeline\Facts\PendingEvents;
@@ -49,7 +49,7 @@ final readonly class PersistMessage implements Stage
         if (($data->contributions['attachments'] ?? []) === []) {
             $this->views->markFileless($message);
         }
-        $context->put(new SentMessage($message));
+        LegacyHostMessageFacts::put($context, $message);
         $context->put(new PersistedMessage(SnapshotMapper::message($message->attributesToArray())));
         $eventId = 'message.created:'.Values::string($message->getKey());
 

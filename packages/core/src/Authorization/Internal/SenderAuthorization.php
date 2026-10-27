@@ -99,7 +99,12 @@ final class SenderAuthorization
         }
     }
 
-    /** Reuse the actor seat acquired immediately after the channel, before target rows. */
+    /** Reuse the actor seat acquired immediately after the channel, before target rows.
+     * @template T
+     *
+     * @param  Closure(): T  $work
+     * @return T
+     */
     public function withLockedSeat(string $space, string $channel, ActorRef $actor, ?ChannelMember $member, Closure $work): mixed
     {
         $this->frames[] = [$space.'|'.$channel.'|'.$actor->type.'|'.$actor->id => $member];

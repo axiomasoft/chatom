@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Tests\Fixtures\Composition;
 
 use Chatom\Messages\Contracts\MessagePurgeMember;
-use Chatom\Messages\Contracts\MessagePurgeParticipant;
+use Chatom\Messages\Contracts\MessagePurgeMemberV2;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Messages\Models\Message;
@@ -13,7 +13,7 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Illuminate\Support\Facades\DB;
 
-class PurgeParticipant implements MessagePurgeParticipant
+class PurgeMemberV2 implements MessagePurgeMemberV2
 {
     public static array $calls = [];
 
@@ -33,7 +33,7 @@ class PurgeParticipant implements MessagePurgeParticipant
     }
 }
 
-final class PurgeVeto extends PurgeParticipant
+final class PurgeVeto extends PurgeMemberV2
 {
     public function blocksPurge(SpaceId $space, MessageId $message): bool
     {
@@ -50,13 +50,13 @@ final class LegacyPurgeHost implements MessagePurgeMember
 {
     public function blocksPurge(Space $space, string $messageId): bool
     {
-        PurgeParticipant::$calls[] = ['legacy-veto', $space->getId(), $messageId];
+        PurgeMemberV2::$calls[] = ['legacy-veto', $space->getId(), $messageId];
 
         return false;
     }
 
     public function purge(Space $space, Message $message): void
     {
-        PurgeParticipant::$calls[] = ['legacy-purge', $space->getId(), (string) $message->getKey()];
+        PurgeMemberV2::$calls[] = ['legacy-purge', $space->getId(), (string) $message->getKey()];
     }
 }

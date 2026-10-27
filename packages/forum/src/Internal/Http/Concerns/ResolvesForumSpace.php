@@ -44,7 +44,7 @@ trait ResolvesForumSpace
     /**
      * The forum space name from config — never the request-carried selector.
      */
-    protected function space(Request $request): ?string
+    protected function space(Request $request): string
     {
         return resolve(ForumSettings::class)->space;
     }
@@ -62,7 +62,9 @@ trait ResolvesForumSpace
         return $channel;
     }
 
-    /** Full viewer/storage/filter scope; signed legacy cursors lacking it require a restart. */
+    /** Full viewer/storage/filter scope; signed legacy cursors lacking it require a restart.
+     * @param  array<string, bool|float|int|string|null>  $criteria
+     */
     protected function forumListingCursor(Request $request, string $feed, array $criteria, string $legacySubject): ?string
     {
         try {

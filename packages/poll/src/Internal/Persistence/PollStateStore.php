@@ -97,8 +97,9 @@ final readonly class PollStateStore implements NodeStateStore
         $current = $batch->consistency === MessageReadConsistency::CurrentLocked;
 
         if ($current) {
-            $channels = array_map(static fn ($channel) => $channel->id, $this->locks->channelSnapshots($batch->locks));
-            $this->locks->assertValid($batch->locks, $batch->space, $channels);
+            $locks = $batch->locks ?? throw new LogicException('Current owner state reads require a lock scope.');
+            $channels = array_map(static fn ($channel) => $channel->id, $this->locks->channelSnapshots($locks));
+            $this->locks->assertValid($locks, $batch->space, $channels);
         }
         $references = [];
         $first = $batch->references[0];
@@ -118,8 +119,8 @@ final readonly class PollStateStore implements NodeStateStore
         }
         $result = [];
         foreach ($query->get() as $row) {
-            $reference = $references[(string) $row->message_id."\0".$row->instance_id];
-            $result[] = new NodeStateSnapshot($reference, (int) $row->version, $row->data ?? []);
+            $reference = $references[$row->message_id."\0".$row->instance_id];
+            $result[] = new NodeStateSnapshot($reference, $row->version, $row->data ?? []);
         }
 
         return $result;

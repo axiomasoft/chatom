@@ -7,12 +7,12 @@ namespace Chatom\Plugins\Internal\Compilation;
 use Chatom\Agents\Contracts\AgentHandler;
 use Chatom\Agents\Contracts\TriggerPolicy;
 use Chatom\Agents\Data\AgentDefinition;
-use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\ExtensionHandlerV2;
 use Chatom\Documents\Contracts\NodeCodec;
 use Chatom\Documents\Contracts\NodeStateStore;
 use Chatom\Documents\Contracts\NodeUpgrader;
 use Chatom\Documents\Internal\Compatibility\FirstPartyOwners;
+use Chatom\Documents\Internal\Compatibility\LegacyHostExtensionAdapter;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Messages\Contracts\MessageContributor;
 use Chatom\Messages\Contracts\MessageViewContributor;
@@ -232,7 +232,7 @@ final readonly class ContentCompiler
                 $this->checks->problems[] = "NODE_HANDLER {$id} node {$slug} owner store requires ExtensionHandlerV2";
             }
             $this->checkNodeClass($id, $node, 'NODE_HANDLER', "node {$slug} handler", 'node handler', $definition->handler,
-                is_a($definition->handler, ExtensionHandlerV2::class, true) ? ExtensionHandlerV2::class : ExtensionHandler::class, instantiable: false);
+                is_a($definition->handler, ExtensionHandlerV2::class, true) ? ExtensionHandlerV2::class : LegacyHostExtensionAdapter::contract(), instantiable: false);
         }
     }
 

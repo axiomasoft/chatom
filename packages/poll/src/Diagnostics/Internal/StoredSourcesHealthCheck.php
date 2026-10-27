@@ -7,6 +7,7 @@ namespace Chatom\Poll\Diagnostics\Internal;
 use Chatom\Diagnostics\Contracts\HealthCheck;
 use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Diagnostics\Enums\Severity;
+use Chatom\Poll\Internal\Support\StoredValue;
 use Chatom\Schema\Contracts\SchemaSpaceResolver;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
@@ -39,7 +40,7 @@ final readonly class StoredSourcesHealthCheck implements HealthCheck
         $legacy = 0;
         foreach ($counts as $type => $count) {
             if (preg_match('/^[a-z][a-z0-9_.:-]{0,63}$/D', (string) $type) !== 1) {
-                $legacy += (int) $count;
+                $legacy += StoredValue::integer($count);
             }
         }
         $findings = $legacy === 0 ? [] : [new DoctorFinding(

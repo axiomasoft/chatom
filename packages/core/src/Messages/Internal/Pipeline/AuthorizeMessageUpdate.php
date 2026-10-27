@@ -29,7 +29,7 @@ final readonly class AuthorizeMessageUpdate implements Stage
     {
         $input = $context->command();
         assert($input instanceof EditMessageInput && $input->actor instanceof Actor);
-        $locked = $context->has(LockedMessage::class) ? $context->get(LockedMessage::class)->context : null;
+        $locked = $context->has(LockedMessageMutation::class) ? $context->get(LockedMessageMutation::class)->context : null;
         $message = $locked instanceof MessageTransitionContext
             ? $locked->message
             : $this->messages->findWithTrashed(id: $input->messageId, space: $context->space()->value);

@@ -1577,9 +1577,9 @@
             "zone": "general"
         },
         {
-            "path": "packages/core/src/Documents/Internal/Data/ExtensionActionResult.php",
+            "path": "packages/core/src/Documents/Internal/Data/ExtensionActionReceipt.php",
             "package": "core",
-            "zone": "general"
+            "zone": "consistency"
         },
         {
             "path": "packages/core/src/Documents/Internal/Data/NodeActionInput.php",
@@ -2212,10 +2212,10 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "a244416f68efc451c016fe187fb81de24f88253a2d0e1513ca31ccc32d47a692"
+            "sha256": "5ba710b4bb899605c78794259560dcff24c3a00e40d46845b28233759b62c8bc"
         },
         {
-            "path": "packages/core/src/Messages/Contracts/MessagePurgeParticipant.php",
+            "path": "packages/core/src/Messages/Contracts/MessagePurgeMemberV2.php",
             "package": "core",
             "zone": "general"
         },
@@ -2477,11 +2477,21 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Messages/Internal/Compatibility/LegacyHostMessageFacts.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Internal/Compatibility/LegacyHostPurgeAdapter.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Messages/Internal/Contracts/MessageRepository.php",
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "0d674c6750523121eac51e0a94671f7f84db7d388ace4af7956960ac4406b691"
+            "sha256": "22a8d5a6ae57556b9f08ce56084d84a5ce62730c7524b07adb5a76b1bc47bc1d"
         },
         {
             "path": "packages/core/src/Messages/Internal/Contracts/RecoveryReader.php",
@@ -2632,7 +2642,7 @@
             "zone": "general"
         },
         {
-            "path": "packages/core/src/Messages/Internal/Pipeline/LockedMessage.php",
+            "path": "packages/core/src/Messages/Internal/Pipeline/LockedMessageMutation.php",
             "package": "core",
             "zone": "general"
         },
@@ -2758,6 +2768,11 @@
         },
         {
             "path": "packages/core/src/Messages/Internal/Reads/TransactionEpochs.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Internal/Reads/TransactionEventsServiceProvider.php",
             "package": "core",
             "zone": "general"
         },
@@ -2972,17 +2987,17 @@
             "sha256": "0216d9917e3ad76a4a7ff827ad997c421189de0704db06f54b00c5350b81bb3e"
         },
         {
+            "path": "packages/core/src/Operations/Internal/Data/MessageMutationResult.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
             "path": "packages/core/src/Operations/Internal/Data/MessageSendResult.php",
             "package": "core",
             "zone": "consistency"
         },
         {
             "path": "packages/core/src/Operations/Internal/Data/MessageTransitionContext.php",
-            "package": "core",
-            "zone": "consistency"
-        },
-        {
-            "path": "packages/core/src/Operations/Internal/Data/MessageTransitionResult.php",
             "package": "core",
             "zone": "consistency"
         },
@@ -5784,6 +5799,11 @@
             "path": "packages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php",
             "package": "poll",
             "zone": "consistency"
+        },
+        {
+            "path": "packages/poll/src/Internal/Support/StoredValue.php",
+            "package": "poll",
+            "zone": "general"
         },
         {
             "path": "packages/poll/src/Models/Internal/PollExtension.php",

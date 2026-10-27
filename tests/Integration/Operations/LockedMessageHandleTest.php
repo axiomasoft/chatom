@@ -18,6 +18,7 @@ use Chatom\Messages\Data\TransitionMessageStatus;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Exceptions\MessageTransitionException;
 use Chatom\Messages\Internal\Data\SendMessageInput;
+use Chatom\Messages\Internal\Reads\TransactionEpochs;
 use Chatom\Messages\Pipeline\CompletedMessage;
 use Chatom\Messages\Pipeline\PersistedMessage;
 use Chatom\Messages\Pipeline\SentMessage;
@@ -25,6 +26,7 @@ use Chatom\Operations\Exceptions\PipelineViolationException;
 use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
 use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Internal\Pipeline\OperationStarts;
+use Chatom\Operations\Internal\ReceiptChannelReads;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
@@ -39,6 +41,22 @@ use Illuminate\Support\Str;
 use Symfony\Component\Process\Process;
 
 uses(DatabaseMigrations::class);
+
+it('keeps receipt frames local to their scope and unwinds them after failure', function (): void {
+    HandleOperation::run(['reauthorize' => function ($context): void {
+        $reads = app(ReceiptChannelReads::class);
+        $other = new ReceiptChannelReads(app(TransactionEpochs::class));
+
+        expect($reads->applies($context->space(), $context->actor()))->toBeFalse();
+        expect(fn () => $reads->run($context, function () use ($reads, $other, $context): void {
+            expect($reads->applies($context->space(), $context->actor()))->toBeTrue()
+                ->and($other->applies($context->space(), $context->actor()))->toBeFalse();
+
+            throw new LogicException('unwind receipt frame');
+        }))->toThrow(LogicException::class, 'unwind receipt frame');
+        expect($reads->applies($context->space(), $context->actor()))->toBeFalse();
+    }]);
+});
 
 it('rejects independent transaction scopes during Validate of an operation inside a host transaction', function (): void {
     $channel = PortRows::channel();

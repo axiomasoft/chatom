@@ -13,7 +13,7 @@ use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Messages\Internal\Data\SendMessageInput;
-use Chatom\Messages\Internal\Pipeline\LockedMessage;
+use Chatom\Messages\Internal\Pipeline\LockedMessageMutation;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\InvalidPipelineException;
@@ -189,10 +189,10 @@ it('refuses a stage that retargets a locked row nested in a fact after Reauthori
     PipelineTesting::stage(app(), StageDefinition::make('test.barrier-mutate')->for('message.delete')->in(Phase::Reauthorize)->after('core.reauthorize-delete')->handledBy(BarrierMutateStage::class));
     ChatomConfig::override([]);
     // The authorized message is A; the lock context's model is pointed at B of another channel.
-    BarrierMutateStage::$mutate = static fn (OperationContext $context) => $context->get(LockedMessage::class)->context->message?->setAttribute('id', $other->getKey());
+    BarrierMutateStage::$mutate = static fn (OperationContext $context) => $context->get(LockedMessageMutation::class)->context->message?->setAttribute('id', $other->getKey());
 
     expect(fn () => app(MessageService::class)->delete($mine, barrierAlice(), DeleteScope::Everyone, (int) $mine->fresh()->revision))
-        ->toThrow(PipelineViolationException::class, 'altered the fact ['.LockedMessage::class.'] in place [context.message]')
+        ->toThrow(PipelineViolationException::class, 'altered the fact ['.LockedMessageMutation::class.'] in place [context.message]')
         ->and(Message::query()->whereKey($other->getKey())->exists())->toBeTrue()
         ->and(Message::query()->whereKey($mine->getKey())->exists())->toBeTrue();
 });
@@ -203,10 +203,10 @@ it('refuses a stage that moves a locked row to another key column or table with 
     Message::query()->whereKey($mine->getKey())->update(['client_message_id' => (string) $mine->getKey()]);
     PipelineTesting::stage(app(), StageDefinition::make('test.barrier-mutate')->for('message.delete')->in(Phase::Reauthorize)->after('core.reauthorize-delete')->handledBy(BarrierMutateStage::class));
     ChatomConfig::override([]);
-    BarrierMutateStage::$mutate = static fn (OperationContext $context) => $retarget($context->get(LockedMessage::class)->context->message);
+    BarrierMutateStage::$mutate = static fn (OperationContext $context) => $retarget($context->get(LockedMessageMutation::class)->context->message);
 
     expect(fn () => app(MessageService::class)->delete($mine, barrierAlice(), DeleteScope::Everyone, (int) $mine->fresh()->revision))
-        ->toThrow(PipelineViolationException::class, 'altered the fact ['.LockedMessage::class.'] in place [context.message]')
+        ->toThrow(PipelineViolationException::class, 'altered the fact ['.LockedMessageMutation::class.'] in place [context.message]')
         ->and(Message::query()->whereKey($mine->getKey())->exists())->toBeTrue();
 })->with([
     // Equal values in another column: delete() would address WHERE client_message_id = <id>.

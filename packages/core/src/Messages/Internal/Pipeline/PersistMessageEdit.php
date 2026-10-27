@@ -37,7 +37,7 @@ final readonly class PersistMessageEdit implements Stage
             throw PipelineViolationException::because($context->operation(), 'core.persist-edit', 'changed the thread of the message; parent_id and thread_root_id are immutable');
         }
 
-        $result = $this->messages->transitionMessageUpdate(context: $context->get(LockedMessage::class)->context, attributes: $input->attributes, expectedRevision: $input->expectedRevision);
+        $result = $this->messages->transitionMessageUpdate(context: $context->get(LockedMessageMutation::class)->context, attributes: $input->attributes, expectedRevision: $input->expectedRevision);
         $context->put(new TransitionOutcome($result));
 
         if ($result->code !== MessageTransitionCode::Created || ! $result->message instanceof Message) {

@@ -6,7 +6,7 @@ namespace Chatom\Documents\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
-use Chatom\Documents\Internal\Data\ExtensionActionResult;
+use Chatom\Documents\Internal\Data\ExtensionActionReceipt;
 use Chatom\Documents\Internal\Data\NodeActionInput;
 use Chatom\Documents\Internal\Pipeline\NodeActionOutcome;
 use Chatom\Messages\Models\Message;
@@ -57,7 +57,7 @@ final readonly class ExtensionActionService
         Actor $actor,
         ?string $idempotencyKey = null,
         ?string $space = null,
-    ): ExtensionActionResult {
+    ): ExtensionActionReceipt {
         $target = $this->spaces->get($this->spaceOf(message: $message, space: $space));
         $input = new NodeActionInput(messageId: Values::string($message->getKey()), channelId: Values::string($message->getAttribute('channel_id')), space: $target->getId(), instanceId: $instanceId, actionId: $actionId, value: $value, actor: $actor, idempotencyKey: $idempotencyKey === '' ? null : $idempotencyKey);
 
@@ -76,7 +76,7 @@ final readonly class ExtensionActionService
         $receipt = $run->get(ReceiptVerdict::class)->code;
         $this->signals->sendOutcome(operation: 'extension.act', outcome: $receipt->value);
 
-        return new ExtensionActionResult(version: $outcome->version, data: $outcome->data, viewerState: $outcome->state, receipt: $receipt);
+        return new ExtensionActionReceipt(version: $outcome->version, data: $outcome->data, viewerState: $outcome->state, receipt: $receipt);
     }
 
     /**

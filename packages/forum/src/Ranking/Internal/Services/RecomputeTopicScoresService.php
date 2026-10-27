@@ -57,17 +57,17 @@ final readonly class RecomputeTopicScoresService
             ->map(static fn (ForumTopic $topic): string => StoredValue::string($topic->getKey()))
             ->all();
 
-        $signals = $this->reads->signalsFor(channelIds: $channelIds, scope: $scope);
+        $signals = $this->reads->signalsFor(channelIds: array_values($channelIds), scope: $scope);
 
         // An accepted answer that is deleted, pending or hidden earns no bonus (it stays accepted, so a restore
         // brings the bonus back on the next rerank).
         $visibleAccepted = $topics->isEmpty() ? [] : array_flip($this->reads->visibleMessageIds(
-            $topics
+            array_values($topics
                 ->map(static fn (ForumTopic $topic): ?MessageReferenceId => $topic->accepted_message_id !== null
                     ? new MessageReferenceId(ChannelId::from((string) $topic->channel_id), MessageId::from((string) $topic->accepted_message_id)) : null)
                 ->filter()
                 ->values()
-                ->all(),
+                ->all()),
             scope: $scope,
         ));
 

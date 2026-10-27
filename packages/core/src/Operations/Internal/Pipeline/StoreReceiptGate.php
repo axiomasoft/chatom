@@ -81,7 +81,7 @@ final readonly class StoreReceiptGate implements ReceiptGate
 
         // Replayed, or the unchanged outcome of an earlier run: the work did not run now. The replay admits the caller
         // against the seat as committed now, like Reauthorize.
-        ReceiptChannelReads::run($context, fn () => ($this->currentReads)(static fn () => $policy->replay($context, $result)));
+        resolve(ReceiptChannelReads::class)->run($context, fn () => ($this->currentReads)(static fn () => $policy->replay($context, $result)));
         $context->put(new ReceiptVerdict($result->code, ranNow: false));
 
         return ReceiptOutcome::replayed();

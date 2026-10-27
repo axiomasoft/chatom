@@ -40,16 +40,16 @@ final readonly class OperationNodeStates
         $message = $context->get(PersistedMessage::class)->message;
 
         if (! in_array($authorized->action, [ChannelAction::SendMessage, ChannelAction::EditOwnMessage], true)
-            || $authorized->intent !== ChannelAccessIntent::Write || $authorized->snapshot->id != $message->channel
-            || $channel->snapshot->id != $message->channel) {
+            || $authorized->intent !== ChannelAccessIntent::Write || $authorized->snapshot->id->value !== $message->channel->value
+            || $channel->snapshot->id->value !== $message->channel->value) {
             throw new LogicException('Owned state persistence requires current document write authority.');
         }
         $scope = $this->locks->fromOperation($context, [$channel]);
         $groups = [];
         foreach ($this->nodes->all() as $definition) {
             if ($definition->stateStore !== null) {
+                $groups[$definition->stateStore] ??= ['slugs' => [], 'retained' => []];
                 $groups[$definition->stateStore]['slugs'][] = $definition->slug;
-                $groups[$definition->stateStore]['retained'] ??= [];
             }
         }
         foreach ($message->content->extensionNodes() as $attrs) {
@@ -79,6 +79,7 @@ final readonly class OperationNodeStates
                 $definition->reference, is_string($type) && $type !== '' ? $type : null,
                 is_string($id) || is_int($id) ? (string) $id : null, $scope,
             ));
+            $groups[$definition->stateStore] ??= ['slugs' => [$slug], 'retained' => []];
             $groups[$definition->stateStore]['retained'][] = new NodeStateReference($message->id, $slug, $instance);
         }
         foreach ($groups as $store => $group) {

@@ -305,7 +305,7 @@ final readonly class ViewerProjection
                 continue;
             }
 
-            $groups[$handler::class]['handler'] = $handler;
+            $groups[$handler::class] ??= ['handler' => $handler, 'slugs' => [], 'pairs' => []];
             $groups[$handler::class]['slugs'][$slug] = true;
             foreach ($pairs as $pair) {
                 $groups[$handler::class]['pairs'][$pair['space']."\0".$pair['messageId']."\0".$pair['instanceId']] = [...$pair, 'actorType' => $viewerId->type];

@@ -9,6 +9,7 @@ use Chatom\Documents\Data\ExtensionActionResult;
 use Chatom\Documents\Data\NodeActionContext;
 use Chatom\Documents\Data\NodeActionProjection;
 use Chatom\Documents\Data\NodeActionReadContext;
+use Chatom\Testkit\Internal\Support\StoredValue;
 
 /** Holds an authorized counter mutation inside its receipt transaction for concurrency fixtures. */
 final readonly class ExtensionRaceHoldHandler implements ExtensionHandlerV2
@@ -18,12 +19,12 @@ final readonly class ExtensionRaceHoldHandler implements ExtensionHandlerV2
     public function handle(NodeActionContext $context): ExtensionActionResult
     {
         $result = $this->counter->handle($context);
-        $payload = resolve('extension-race-payload');
+        $payload = StoredValue::map(resolve('extension-race-payload'));
         $response = $result->responseState;
 
         if (($payload['inspect_document'] ?? false) === true) {
             $nodes = $context->message->content->extensionNodes();
-            $response['document_label'] = $nodes[0]['data']['label'] ?? null;
+            $response['document_label'] = StoredValue::map($nodes[0]['data'] ?? [])['label'] ?? null;
         }
 
         if (($payload['role'] ?? null) === 'A') {

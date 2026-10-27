@@ -8,7 +8,6 @@ use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Forum\Internal\Services\ForumActorGuard;
 use Chatom\Forum\Moderation\Internal\Data\FlagPostCommand;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumFlagStoreRepository;
-use Chatom\Forum\Moderation\Internal\Services\ForumModerationAuthorization;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Operations\Pipeline\OperationContext;
@@ -26,7 +25,6 @@ final readonly class PersistFlagPost implements Stage
         private ForumTopicReadRepository $topics,
         private ActorDirectory $actors,
         private ForumActorGuard $guard,
-        private ForumModerationAuthorization $authorization,
     ) {}
 
     public function handle(OperationContext $context): void

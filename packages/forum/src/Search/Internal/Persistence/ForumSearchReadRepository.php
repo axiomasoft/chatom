@@ -7,6 +7,7 @@ namespace Chatom\Forum\Search\Internal\Persistence;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Forum\Internal\Settings\ForumSettings;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Search\Internal\Data\ForumSearchQuery;
 use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTopicTag;
@@ -59,7 +60,7 @@ final readonly class ForumSearchReadRepository
             ->orderByDesc("{$document}.created_at")
             ->orderByDesc("{$document}.message_id")
             ->cursorPaginate(perPage: $limit, cursor: $cursor);
-        $this->projectCurrent($page->items(), $query);
+        $this->projectCurrent(array_values($page->items()), $query);
 
         return $page;
     }
@@ -88,7 +89,7 @@ final readonly class ForumSearchReadRepository
             ->limit(min(100, $limit))
             ->get();
 
-        $this->projectCurrent($results->all(), $query);
+        $this->projectCurrent(array_values($results->all()), $query);
 
         return $results;
     }
@@ -290,13 +291,13 @@ final readonly class ForumSearchReadRepository
             $pointers[] = new MessageReferenceId(ChannelId::from((string) $row->channel_id), MessageId::from((string) $row->message_id));
 
             if ($row->getAttribute('topic_accepted_message_id') !== null) {
-                $pointers[] = new MessageReferenceId(ChannelId::from((string) $row->channel_id), MessageId::from((string) $row->getAttribute('topic_accepted_message_id')));
+                $pointers[] = new MessageReferenceId(ChannelId::from((string) $row->channel_id), MessageId::from(StoredValue::string($row->getAttribute('topic_accepted_message_id'))));
             }
         }
         $visible = $this->viewers->visibilityOf($space, $query->viewer, $pointers);
         foreach ($rows as $row) {
             $snapshot = $byId[(string) $row->message_id] ?? null;
-            $row->setAttribute('body_text', ($visible[(string) $row->message_id] ?? null) === MessageReadVisibility::Visible ? ($snapshot?->body ?? '') : '');
+            $row->setAttribute('body_text', ($visible[(string) $row->message_id] ?? null) === MessageReadVisibility::Visible ? ($snapshot->body ?? '') : '');
 
             if ($snapshot !== null) {
                 $row->setAttribute('author_type', $snapshot->sender->type);
@@ -304,7 +305,7 @@ final readonly class ForumSearchReadRepository
             }
             $pointer = $row->getAttribute('topic_accepted_message_id');
 
-            if ($pointer !== null && ($visible[(string) $pointer] ?? null) !== MessageReadVisibility::Visible) {
+            if ($pointer !== null && ($visible[StoredValue::string($pointer)] ?? null) !== MessageReadVisibility::Visible) {
                 $row->setAttribute('topic_accepted_message_id', null);
             }
         }

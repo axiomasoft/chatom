@@ -86,7 +86,7 @@ final readonly class NotifyOfflineMembers implements Stage
 
         return new PushNotificationData(
             title: $data->sender->getChatomName(),
-            body: (string) $message->body,
+            body: $message->body,
             data: [
                 'channel_id' => $data->channelId,
                 'message_id' => $message->id->value,

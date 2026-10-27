@@ -37,6 +37,7 @@ use UnitEnum;
  * created by this package's migration through the immutable poll baseline step,
  * so the column shape never drifts from the shared stateful-extension schema.
  *
+ * @property string $message_id
  * @property string $instance_id
  * @property int $version
  * @property array<string, mixed>|null $data

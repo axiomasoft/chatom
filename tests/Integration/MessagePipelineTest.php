@@ -28,7 +28,7 @@ use Chatom\Messages\Internal\Pipeline\ParseMentions;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\Pipeline\MessageMutation;
-use Chatom\Operations\Internal\Data\MessageTransitionResult;
+use Chatom\Operations\Internal\Data\MessageMutationResult;
 use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
 use Chatom\Operations\Internal\Pipeline\OperationStarts;
 use Chatom\Operations\Internal\Pipeline\RunningOperation;
@@ -614,7 +614,7 @@ final class ProjectEditStage implements Stage
     {
         self::$sawEarlyProjection = $context->has(MessageMutation::class);
         $result = $context->get(TransitionOutcome::class)->result;
-        assert($result instanceof MessageTransitionResult && $result->message instanceof Message);
+        assert($result instanceof MessageMutationResult && $result->message instanceof Message);
         $result->message->extra_data = ['projected' => true];
         $result->message->save();
     }

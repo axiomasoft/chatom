@@ -44,14 +44,15 @@ final readonly class ExtensionChildWriter
         $groups = [];
         foreach ($this->nodes->all() as $definition) {
             if ($definition->stateModel !== null) {
-                $groups[$definition->stateModel]['definition'] = $definition;
-                $groups[$definition->stateModel]['retained'] ??= [];
+                $groups[$definition->stateModel] ??= ['definition' => $definition, 'retained' => []];
             }
         }
         foreach ($document->extensionNodes() as $attrs) {
-            $definition = $this->nodes->has($attrs['ext']) ? $this->nodes->get($attrs['ext']) : null;
+            $slug = $attrs['ext'] ?? null;
+            $definition = is_string($slug) && $this->nodes->has($slug) ? $this->nodes->get($slug) : null;
 
-            if ($definition?->stateModel !== null) {
+            if ($definition?->stateModel !== null && is_string($attrs['instanceId'] ?? null)) {
+                $groups[$definition->stateModel] ??= ['definition' => $definition, 'retained' => []];
                 $groups[$definition->stateModel]['retained'][] = $attrs['instanceId'];
             }
         }

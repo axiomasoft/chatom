@@ -11,7 +11,6 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Spaces\Data\SpaceId;
 use Closure;
-use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Database\Events\TransactionCommitted;
@@ -41,35 +40,37 @@ final class TransactionEpochs
     /** @var list<array{context: OperationContext, token: object, scope: MessageReadLockScope}> */
     private array $operations = [];
 
-    public function __construct(Dispatcher $events)
+    public function __construct()
     {
         $this->connections = new WeakMap;
         $this->scopes = new WeakMap;
-        $events->listen(TransactionBeginning::class, function (TransactionBeginning $event): void {
-            $connection = $event->connection;
-            $state = $this->state($connection);
-            $level = $connection->transactionLevel();
+    }
 
-            if ($level === 1) {
-                $state['generation'] = ++$this->sequence;
-                $state['frames'] = [];
-            }
-            $state['frames'][$level] = ++$this->sequence;
-            $this->connections[$connection] = $state;
-        });
-        foreach ([TransactionCommitted::class, TransactionRolledBack::class] as $eventClass) {
-            $events->listen($eventClass, function (TransactionCommitted|TransactionRolledBack $event): void {
-                $connection = $event->connection;
-                $state = $this->state($connection);
-                $level = $connection->transactionLevel();
-                $state['frames'] = array_filter($state['frames'], static fn (int $depth): bool => $depth <= $level, ARRAY_FILTER_USE_KEY);
+    public function began(TransactionBeginning $event): void
+    {
+        $connection = $event->connection;
+        $state = $this->state($connection);
+        $level = $connection->transactionLevel();
 
-                if ($level === 0) {
-                    $state['generation'] = ++$this->sequence;
-                }
-                $this->connections[$connection] = $state;
-            });
+        if ($level === 1) {
+            $state['generation'] = ++$this->sequence;
+            $state['frames'] = [];
         }
+        $state['frames'][$level] = ++$this->sequence;
+        $this->connections[$connection] = $state;
+    }
+
+    public function ended(TransactionCommitted|TransactionRolledBack $event): void
+    {
+        $connection = $event->connection;
+        $state = $this->state($connection);
+        $level = $connection->transactionLevel();
+        $state['frames'] = array_filter($state['frames'], static fn (int $depth): bool => $depth <= $level, ARRAY_FILTER_USE_KEY);
+
+        if ($level === 0) {
+            $state['generation'] = ++$this->sequence;
+        }
+        $this->connections[$connection] = $state;
     }
 
     /** @return Epoch */
@@ -130,7 +131,7 @@ final class TransactionEpochs
 
         $active = $this->operations === [] ? null : $this->operations[array_key_last($this->operations)];
 
-        if (($authority['operation'] ?? null) !== ($active['token'] ?? null)
+        if ($authority['operation'] !== ($active['token'] ?? null)
             || ($active === null && $this->dispatches > 0)) {
             throw new LogicException('Foreign operation read lock scope.');
         }
@@ -139,6 +140,11 @@ final class TransactionEpochs
     }
 
     /** Only the dispatcher opens this frame, inside its owning transaction. */
+    /** @template T
+     *
+     * @param  Closure(): T  $work
+     * @return T
+     */
     public function operation(OperationContext $context, Connection $connection, Closure $work): mixed
     {
         // Capture the transaction frame before publishing the operation token.
@@ -154,7 +160,7 @@ final class TransactionEpochs
         } finally {
             array_pop($this->operations);
             foreach ($this->scopes as $issued => $authority) {
-                if (($authority['operation'] ?? null) === $token) {
+                if ($authority['operation'] === $token) {
                     unset($this->scopes[$issued]);
                 }
             }
@@ -168,6 +174,11 @@ final class TransactionEpochs
     }
 
     /** Admission and AfterCommit also belong to the dispatcher, without transaction authority. */
+    /** @template T
+     *
+     * @param  Closure(): T  $work
+     * @return T
+     */
     public function dispatch(Closure $work): mixed
     {
         $this->dispatches++;

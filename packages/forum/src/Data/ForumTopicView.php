@@ -30,7 +30,12 @@ final readonly class ForumTopicView
         public DateTimeImmutable $updatedAt,
         public ForumTopicViewerState $viewerState,
     ) {
-        if (! array_is_list($tagIds) || array_any($tagIds, static fn (mixed $id): bool => ! is_string($id))) {
+        self::validateTags($tagIds);
+    }
+
+    private static function validateTags(mixed $tagIds): void
+    {
+        if (! is_array($tagIds) || ! array_is_list($tagIds) || array_any($tagIds, static fn (mixed $id): bool => ! is_string($id))) {
             throw new InvalidArgumentException('Forum topic tag IDs must be a list of strings.');
         }
     }

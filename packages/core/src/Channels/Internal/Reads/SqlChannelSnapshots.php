@@ -17,6 +17,13 @@ final readonly class SqlChannelSnapshots implements ChannelSnapshotReader
 {
     public function __construct(private ReadStorage $storage) {}
 
+    private static function validateIds(mixed $ids): void
+    {
+        if (! is_array($ids) || ! array_is_list($ids) || array_any($ids, static fn (mixed $id): bool => ! $id instanceof ChannelId)) {
+            throw new InvalidArgumentException('Channel snapshot batch requires a list of ChannelId values.');
+        }
+    }
+
     public function find(SpaceId $space, ChannelId $id): ?ChannelSnapshot
     {
         $row = $this->storage->query($space, 'channels')->where('id', $id->value)->whereNull('deleted_at')->first();
@@ -24,9 +31,13 @@ final readonly class SqlChannelSnapshots implements ChannelSnapshotReader
         return $row === null ? null : SnapshotMapper::channel($space, Values::record((array) $row));
     }
 
+    /**
+     * @return list<ChannelSnapshot> */
     public function findMany(SpaceId $space, array $ids): array
     {
-        if (! array_is_list($ids) || count($ids) > 100 || array_any($ids, static fn (mixed $id): bool => ! $id instanceof ChannelId)) {
+        self::validateIds($ids);
+
+        if (count($ids) > 100) {
             throw new InvalidArgumentException('Channel snapshot batch requires at most 100 ChannelId values.');
         }
 

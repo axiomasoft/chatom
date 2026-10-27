@@ -12,7 +12,13 @@ use Chatom\Authorization\Enums\ChannelAccessIntent;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\Internal\Support\StoredValue;
+use Chatom\Forum\Moderation\Internal\Data\FlagPostCommand;
+use Chatom\Forum\Moderation\Internal\Data\HidePostCommand;
+use Chatom\Forum\Moderation\Internal\Data\ResolveFlagCommand;
+use Chatom\Forum\Moderation\Internal\Data\RestorePostCommand;
 use Chatom\Forum\Topics\Enums\ForumAction;
+use Chatom\Forum\Topics\Internal\Data\AcceptAnswerCommand;
+use Chatom\Forum\Votes\Internal\Data\CastVoteCommand;
 use Chatom\Messages\Contracts\MessageTransitionsV2;
 use Chatom\Messages\Data\LockedMessage;
 use Chatom\Messages\Data\MessageId;
@@ -20,6 +26,7 @@ use Chatom\Messages\Enums\MessageVisibilityRequirement;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
+use LogicException;
 
 /** Lock through core ports only; all Forum row writes remain in the owner Persist. */
 final readonly class LockPostAuthority implements Stage
@@ -30,12 +37,18 @@ final readonly class LockPostAuthority implements Stage
     {
         $command = $context->command();
 
+        if (! $command instanceof AcceptAnswerCommand && ! $command instanceof ResolveFlagCommand
+            && ! $command instanceof HidePostCommand && ! $command instanceof RestorePostCommand
+            && ! $command instanceof FlagPostCommand && ! $command instanceof CastVoteCommand) {
+            throw new LogicException('Post authority requires a registered Forum command.');
+        }
+
         if ($context->phase() === Phase::Lock) {
             $channel = $this->channels->lock($context, $command->channel->id);
             $context->put($channel);
-            $id = match ($context->operation()) {
-                ForumPlugin::ACCEPT_ANSWER => $command->messageId,
-                ForumPlugin::RESOLVE_FLAG => StoredValue::string($command->flag->getAttribute('message_id')),
+            $id = match (true) {
+                $command instanceof AcceptAnswerCommand => $command->messageId,
+                $command instanceof ResolveFlagCommand => StoredValue::string($command->flag->getAttribute('message_id')),
                 default => $command->message->id->value,
             };
             $context->put($this->messages->lock($context, $channel, MessageId::from($id)));

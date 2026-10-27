@@ -8,12 +8,14 @@ use Chatom\Forum\Enums\ForumProjection;
 use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Internal\Models\ForumMessage;
+use Chatom\Forum\Internal\Pipeline\ProjectSearchDocument;
 use Chatom\Forum\Ranking\Internal\Services\ForumRankKey;
 use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
 use Chatom\Members\Enums\MemberRole;
+use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
@@ -148,6 +150,10 @@ it('rebuilds forum search documents from the post body', function (): void {
         'body_text' => 'stale',
         'created_at' => now(),
     ]);
+
+    // A singleton rebuilder must never retain an operation runner or its scoped handles.
+    app()->bind(Messages::class, static fn () => throw new LogicException('Repair must use snapshots.'));
+    app()->bind(ProjectSearchDocument::class, static fn () => throw new LogicException('Repair must not construct operation stages.'));
 
     $service = app(RepairService::class);
     $preview = $service->dryRun(companionRepair(ForumProjection::Search, 'forum', [$messageId]));

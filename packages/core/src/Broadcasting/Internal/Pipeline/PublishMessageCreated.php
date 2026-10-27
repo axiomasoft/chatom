@@ -32,9 +32,7 @@ final readonly class PublishMessageCreated implements Stage
         if ($this->manager->broadcastDriver($space->driverOverride('broadcast')) instanceof NullBroadcastDriver) {
             return;
         }
-        /** @var int|string $key Persisted message primary key. */
-        $key = $message->id->value;
-        $messageId = (string) $key;
+        $messageId = $message->id->value;
         $channelId = $message->channel->value;
         $context->actor();
         $position = $message->position;
@@ -59,7 +57,7 @@ final readonly class PublishMessageCreated implements Stage
                 actor: $context->actor(),
                 subject: 'channels/'.$channelId,
                 revision: $message->revision,
-                position: is_numeric($position) ? (int) $position : null,
+                position: $position,
             )->toArray()),
         );
     }

@@ -1,6 +1,7 @@
 includes:
     - phpstan.strict.neon
     - phpstan-baseline.neon
+    - phpstan.host.neon.php
 
 parameters:
     ignoreErrors: []

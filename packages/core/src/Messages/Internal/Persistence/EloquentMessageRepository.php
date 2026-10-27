@@ -15,8 +15,8 @@ use Chatom\Messages\Internal\Enums\MessageTransitionCode;
 use Chatom\Messages\Internal\Enums\PositionSource;
 use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
+use Chatom\Operations\Internal\Data\MessageMutationResult;
 use Chatom\Operations\Internal\Data\MessageTransitionContext;
-use Chatom\Operations\Internal\Data\MessageTransitionResult;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\SpaceRegistry;
@@ -233,19 +233,19 @@ final readonly class EloquentMessageRepository implements MessageRepository
         MessageTransitionContext $context,
         array $attributes,
         int $expectedRevision,
-    ): MessageTransitionResult {
+    ): MessageMutationResult {
         $message = $context->message;
 
         if (! $message instanceof Message || $message->trashed()) {
-            return MessageTransitionResult::rejected(MessageTransitionCode::InvalidIntent);
+            return MessageMutationResult::rejected(MessageTransitionCode::InvalidIntent);
         }
 
         if ($message->revision !== $expectedRevision) {
-            return MessageTransitionResult::rejected(MessageTransitionCode::StaleRevision);
+            return MessageMutationResult::rejected(MessageTransitionCode::StaleRevision);
         }
 
         if ($this->alreadyMatches(message: $message, attributes: $attributes)) {
-            return MessageTransitionResult::unchanged($message);
+            return MessageMutationResult::unchanged($message);
         }
         $shown = MessageVisibility::stream()->shows($message);
 
@@ -260,7 +260,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
             ->update($message->getAttributes());
 
         if ($updated !== 1) {
-            return MessageTransitionResult::rejected(MessageTransitionCode::StaleRevision);
+            return MessageMutationResult::rejected(MessageTransitionCode::StaleRevision);
         }
         $fresh = $message->fresh() ?? $message;
 
@@ -269,23 +269,23 @@ final readonly class EloquentMessageRepository implements MessageRepository
             $this->refreshActivity($context, $fresh);
         }
 
-        return MessageTransitionResult::created($fresh);
+        return MessageMutationResult::created($fresh);
     }
 
-    public function transitionMessageDelete(MessageTransitionContext $context, int $expectedRevision): MessageTransitionResult
+    public function transitionMessageDelete(MessageTransitionContext $context, int $expectedRevision): MessageMutationResult
     {
         $message = $context->message;
 
         if (! $message instanceof Message) {
-            return MessageTransitionResult::rejected(MessageTransitionCode::InvalidIntent);
+            return MessageMutationResult::rejected(MessageTransitionCode::InvalidIntent);
         }
 
         if ($message->trashed()) {
-            return MessageTransitionResult::unchanged($message);
+            return MessageMutationResult::unchanged($message);
         }
 
         if ($message->revision !== $expectedRevision) {
-            return MessageTransitionResult::rejected(MessageTransitionCode::StaleRevision);
+            return MessageMutationResult::rejected(MessageTransitionCode::StaleRevision);
         }
         $shown = MessageVisibility::stream()->shows($message);
 
@@ -302,7 +302,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
             ]);
 
         if ($updated !== 1) {
-            return MessageTransitionResult::rejected(MessageTransitionCode::StaleRevision);
+            return MessageMutationResult::rejected(MessageTransitionCode::StaleRevision);
         }
 
         $deleted = $message->newQuery()->withTrashed()->find(Values::string($message->getKey())) ?? $message;
@@ -312,7 +312,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
             $this->refreshActivity($context, $deleted);
         }
 
-        return MessageTransitionResult::created($deleted);
+        return MessageMutationResult::created($deleted);
     }
 
     /**

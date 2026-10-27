@@ -17,7 +17,82 @@
             "D34",
             "D35",
             "D33"
-        ]
+        ],
+        "amendments": {
+            "P2.6-F1": {
+                "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+                "new": [
+                    "Chatom\\Authorization\\Contracts\\ChannelAccess",
+                    "Chatom\\Authorization\\Contracts\\ChannelListingPolicy",
+                    "Chatom\\Authorization\\Contracts\\MessageAccess",
+                    "Chatom\\Authorization\\Contracts\\MessageListingPolicy",
+                    "Chatom\\Authorization\\Data\\AccessDecision",
+                    "Chatom\\Authorization\\Data\\AuthorizedChannel",
+                    "Chatom\\Authorization\\Data\\LockedChannel",
+                    "Chatom\\Authorization\\Enums\\ChannelAccessIntent",
+                    "Chatom\\Channels\\Contracts\\ChannelListingScope",
+                    "Chatom\\Channels\\Contracts\\ChannelSnapshotReader",
+                    "Chatom\\Channels\\Data\\ChannelReference",
+                    "Chatom\\Channels\\Data\\ChannelSnapshot",
+                    "Chatom\\Channels\\Data\\OwnedTimestampReference",
+                    "Chatom\\Documents\\Contracts\\ExtensionHandlerV2",
+                    "Chatom\\Documents\\Contracts\\NodeStateStore",
+                    "Chatom\\Documents\\Data\\ExtensionActionResult",
+                    "Chatom\\Documents\\Data\\NodeActionContext",
+                    "Chatom\\Documents\\Data\\NodeActionProjection",
+                    "Chatom\\Documents\\Data\\NodeActionReadContext",
+                    "Chatom\\Documents\\Data\\NodeStateKey",
+                    "Chatom\\Documents\\Data\\NodeStateReadBatch",
+                    "Chatom\\Documents\\Data\\NodeStateReconciliation",
+                    "Chatom\\Documents\\Data\\NodeStateReference",
+                    "Chatom\\Documents\\Data\\NodeStateSnapshot",
+                    "Chatom\\Documents\\Data\\NodeStateWrite",
+                    "Chatom\\Forum\\Contracts\\ForumFeedReader",
+                    "Chatom\\Forum\\Contracts\\ForumSearch",
+                    "Chatom\\Forum\\Contracts\\ForumTopicReader",
+                    "Chatom\\Forum\\Data\\ForumFeedQuery",
+                    "Chatom\\Forum\\Data\\ForumSearchHitView",
+                    "Chatom\\Forum\\Data\\ForumSearchQuery",
+                    "Chatom\\Forum\\Data\\ForumTopicQuery",
+                    "Chatom\\Forum\\Data\\ForumTopicView",
+                    "Chatom\\Forum\\Data\\ForumTopicViewerState",
+                    "Chatom\\Forum\\Enums\\ForumFeedOrder",
+                    "Chatom\\Forum\\Enums\\ForumSearchOrder",
+                    "Chatom\\Messages\\Contracts\\MessageListingScope",
+                    "Chatom\\Messages\\Contracts\\MessagePurgeMemberV2",
+                    "Chatom\\Messages\\Contracts\\MessageReadLocks",
+                    "Chatom\\Messages\\Contracts\\MessageSnapshotReader",
+                    "Chatom\\Messages\\Contracts\\MessageStreamAggregates",
+                    "Chatom\\Messages\\Contracts\\MessageTransitionsV2",
+                    "Chatom\\Messages\\Contracts\\MessageViewContributor",
+                    "Chatom\\Messages\\Contracts\\MessageViewerProjection",
+                    "Chatom\\Messages\\Contracts\\ViewerMessageReader",
+                    "Chatom\\Messages\\Data\\LockedMessage",
+                    "Chatom\\Messages\\Data\\MessageReadLockScope",
+                    "Chatom\\Messages\\Data\\MessageReference",
+                    "Chatom\\Messages\\Data\\MessageReferenceId",
+                    "Chatom\\Messages\\Data\\MessageSnapshot",
+                    "Chatom\\Messages\\Data\\MessageTransitionResult",
+                    "Chatom\\Messages\\Data\\OwnedMessageMetric",
+                    "Chatom\\Messages\\Data\\TransitionMessageStatus",
+                    "Chatom\\Messages\\Data\\ViewerMessageHistory",
+                    "Chatom\\Messages\\Data\\ViewerMessageState",
+                    "Chatom\\Messages\\Enums\\MessageHistoryOrder",
+                    "Chatom\\Messages\\Enums\\MessageMatch",
+                    "Chatom\\Messages\\Enums\\MessageReadConsistency",
+                    "Chatom\\Messages\\Enums\\MessageReadVisibility",
+                    "Chatom\\Messages\\Enums\\MessageVisibilityRequirement",
+                    "Chatom\\Messages\\Pipeline\\CompletedMessage",
+                    "Chatom\\Messages\\Pipeline\\PersistedMessage",
+                    "Chatom\\Support\\Contracts\\ScopedCursorCodec"
+                ],
+                "repinned": [
+                    "Chatom\\Documents\\Testing\\DocumentTesting",
+                    "Chatom\\Plugins\\PluginRegistrar",
+                    "Chatom\\Attachments\\Testing\\StagedAttachment"
+                ]
+            }
+        }
     },
     "types": [
         {
@@ -109,6 +184,17 @@
             "target_sha256": null
         },
         {
+            "baseline": "Chatom\\Testkit\\StagedAttachment",
+            "target": "Chatom\\Attachments\\Testing\\StagedAttachment",
+            "marker": "SpiC",
+            "target_marker": "SpiC",
+            "action": "move",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map; P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "7fa8e3d93ac2e6561407812becef41cc13a098c257678d82de1279a6848d861b"
+        },
+        {
             "baseline": "Chatom\\Attributes\\Spi",
             "target": "Chatom\\Attributes\\Spi",
             "marker": "SpiC",
@@ -131,15 +217,92 @@
             "target_sha256": "542dce9295c38172a5c01d8831ba33db6a8a51d1b83a100ef17c462a0cc7b135"
         },
         {
-            "baseline": "Chatom\\Broadcasting\\BroadcastingPlugin",
-            "target": "Chatom\\Broadcasting\\Internal\\BroadcastingPlugin",
-            "marker": "SpiC",
-            "target_marker": "internal",
-            "action": "close+move",
-            "phase": "P3",
+            "baseline": null,
+            "target": "Chatom\\Authorization\\Contracts\\ChannelAccess",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
             "surface": null,
-            "basis": "type-map",
-            "target_sha256": null
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "864ae6a65f03275b2463da457943a1c8a6d891fd82cfdd94ea8eee508495005c"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Authorization\\Contracts\\ChannelListingPolicy",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "601e5f15a499171562f3eeb892fc4617175446e14152e5095463a15ca5fbe649"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Authorization\\Contracts\\MessageAccess",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "743fec8535641e23d811134dc3f5b1065c116197d1a6314a8befe886da67fa37"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Authorization\\Contracts\\MessageListingPolicy",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "6f874a15c163919eff4d5b1e10c3db292a0a9f53b838d806f7831d2e150c8555"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Authorization\\Data\\AccessDecision",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "d197cdbc9eeedef5a16ccbea19efdc4202de1798e8c471804b699a7a557e9f61"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Authorization\\Data\\AuthorizedChannel",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "44f0f1c4e6128d4d0d037716a060c34727ecc5c6df78d8531b3ee554d473b656"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Authorization\\Data\\LockedChannel",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "215a31451ed719801c60e4650e4c7cb1703875317da92297ce6a6ef2f0fbc2f1"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Authorization\\Enums\\ChannelAccessIntent",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "81ae1cf37ec7e6f54e19812bcceb5cc761980bd37229b8aceed4c2e6f40f1996"
         },
         {
             "baseline": "Chatom\\Broadcasting\\BroadcastingServiceProvider",
@@ -147,6 +310,17 @@
             "marker": "SpiC",
             "target_marker": "internal",
             "action": "retire",
+            "phase": "P3",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": null
+        },
+        {
+            "baseline": "Chatom\\Broadcasting\\BroadcastingPlugin",
+            "target": "Chatom\\Broadcasting\\Internal\\BroadcastingPlugin",
+            "marker": "SpiC",
+            "target_marker": "internal",
+            "action": "close+move",
             "phase": "P3",
             "surface": null,
             "basis": "type-map",
@@ -164,6 +338,61 @@
             "target_sha256": "36b14d175e6c9bcd52a7621639371562e3c22760f98ee970dd8030a56cd839d7"
         },
         {
+            "baseline": null,
+            "target": "Chatom\\Channels\\Contracts\\ChannelListingScope",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "6ae281383adab099a398fdeeb2df42bfa0a69b5f674aed83e6292e4e144ad362"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Channels\\Contracts\\ChannelSnapshotReader",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "219491f9c903f38f87baa92df927bfbee0b48c350f9c7aa9d3588389f7a82063"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Channels\\Data\\ChannelReference",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "68316b0ea4ae9ccb437ebed837b24f9ce2fd2d81b09e84b5e4afd62281505b02"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Channels\\Data\\ChannelSnapshot",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "53133346920fa58fa6ff59e4ce6a543680eeaff033ee94f345106756142b4b67"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Channels\\Data\\OwnedTimestampReference",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "c508acfe5299fc4a9064f16c5d3aac17697bb9d6dbe3d9c9b29de942945a775d"
+        },
+        {
             "baseline": "Chatom\\Configuration\\Data\\CompileContext",
             "target": "Chatom\\Configuration\\Data\\CompileContext",
             "marker": "SpiC",
@@ -173,6 +402,39 @@
             "surface": "members",
             "basis": "type-map",
             "target_sha256": "8b1f61c7191cf64312e90eb50ece1e4e7fff9c78debee61212a33ea721094b28"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Documents\\Contracts\\ExtensionHandlerV2",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "dc11703e440b1587cbbb477503a51715d55ffff35b1334f29c728bf219f35d31"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Documents\\Contracts\\NodeStateStore",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "9b37b3ada0ae5a682aa57c56e5f7e6a0bff36f27ef2030b16c4dbb24930a2a31"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Documents\\Data\\ExtensionActionResult",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "ac850f3d879456996b5e100fceeeec611e9304f3a3152d6aeee64c6e843bcac3"
         },
         {
             "baseline": "Chatom\\Documents\\Data\\MessageDocument",
@@ -187,14 +449,113 @@
         },
         {
             "baseline": null,
+            "target": "Chatom\\Documents\\Data\\NodeActionContext",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "2bbc4ee6123de51a418ab83b8c7d79197d855b975c92ac9ba62f02476a30e2df"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Documents\\Data\\NodeActionProjection",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "a114eb6dd570e247f8d9efcb3568eb0c6bb94d811f4d2f08e566099e41626128"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Documents\\Data\\NodeActionReadContext",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "90485d01de6dcbf0958d15820705e40f9dd71cb443456437e6339d51241b23f7"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Documents\\Data\\NodeStateKey",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "7fed10f9e9a2e5659b3b0ab775ea9379cfe91954bac1752a09c316aa52e52f32"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Documents\\Data\\NodeStateReadBatch",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "3bf79fd53543f35b97fcebe9df0394127484b0d39dca948bee43e71268744dfe"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Documents\\Data\\NodeStateReconciliation",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "bb4875dca124c76501091ad57899a0acb39ed5e787ff27215d249abd44a790dc"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Documents\\Data\\NodeStateReference",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "f6e56473714caa6da3b3d7f219f630f862175a448c30d0478240b646503c950c"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Documents\\Data\\NodeStateSnapshot",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "5248542291370f6f889ec281d0fec5a0870704a0b640521e6845f9da6742e3b4"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Documents\\Data\\NodeStateWrite",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "5574295b3570e6d8e2314362f5b9d700a5c042e21f5a818f0e56db076c515f96"
+        },
+        {
+            "baseline": null,
             "target": "Chatom\\Documents\\Testing\\DocumentTesting",
             "marker": null,
             "target_marker": "SpiC",
             "action": "new",
             "phase": "P3",
             "surface": null,
-            "basis": "D33 revision2: bounded document testing port; nodes(array $definitions): NodeRegistryView uses the retained registry; shipped extensionsFixture name and signature remain as recorded in tests/Fixtures/Api/testing-boundary-signatures.json",
-            "target_sha256": "192f6d7640ec677ead8c3a60942df0311256cbb4cf48d0b5b3018259c3ed7448"
+            "basis": "D33 revision2: bounded document testing port; nodes(array $definitions): NodeRegistryView uses the retained registry; shipped extensionsFixture name and signature remain as recorded in tests/Fixtures/Api/testing-boundary-signatures.json; P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "a51145ec38be61decc9e3bcd15682bac109c24f3dc9fcd86b25d93f475da8cd4"
         },
         {
             "baseline": null,
@@ -239,6 +600,127 @@
             "surface": "members",
             "basis": "type-map",
             "target_sha256": "911b776ef742945ddb596dae32376d63bb38fc3f68b48fd959c91ad7295b601c"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Forum\\Contracts\\ForumFeedReader",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "4564d4152ce9a3366d350266198fe02a11f272472b28d97904b4f1e25db39ccc"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Forum\\Contracts\\ForumSearch",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "8ad91bd98a5bf49563860fc281d0788e6059c30b0d99b14329ec9574521328fb"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Forum\\Contracts\\ForumTopicReader",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "b0af6579d6c90955d973ba71801b1ee593539ef818089200712aa405b6728456"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Forum\\Data\\ForumFeedQuery",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "1824a2fa8721d18f1aeee0d66757a99cddb73a38355be9c656d57ee8865434ad"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Forum\\Data\\ForumSearchHitView",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "4ea7bcc2c16c155a8d04ab11b85a97e92cb3bd47d533323ce3da0b08593408b5"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Forum\\Data\\ForumSearchQuery",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "c53a6e5603de83dda81bf92fd83762d49b703ba8848827f17b36cb3b54c96037"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Forum\\Data\\ForumTopicQuery",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "df46baf642c1eef284acfdbb27025ff3c34b2d6d34370978abd40f363b715349"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Forum\\Data\\ForumTopicView",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "8db85035e9611fe8379d5203641915401bf6b74fe5454a977d131b3e9703ae97"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Forum\\Data\\ForumTopicViewerState",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "772ef5382f1bea6ee7adbc20becc8318ab855fca794172be10ea81e79272c73b"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Forum\\Enums\\ForumFeedOrder",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "e476692c59c5c742590d3cecd34c9c7b604ad49468d97fb68536af2ab710b4f2"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Forum\\Enums\\ForumSearchOrder",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "a1b7ca74fa4e9d5edb7236e57975b5b7a8bf6e6b077238d9cb252d0c95c149f9"
         },
         {
             "baseline": "Chatom\\Forum\\ForumPlugin",
@@ -297,6 +779,94 @@
         },
         {
             "baseline": null,
+            "target": "Chatom\\Messages\\Contracts\\MessageListingScope",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "7c49c9a45030cb8f79d403a1c17781ec82be9dfca5ea94bd2f754c7896fea761"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Contracts\\MessagePurgeMemberV2",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "d612064ad3e2707252190ca4113a853267b2fd3d575a7d8db1604c1ab247e4f8"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Contracts\\MessageReadLocks",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "645c3b5a981edbd663cabaa15a57a6a3d388c88cb69d7c14e981d4ba2494e913"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Contracts\\MessageSnapshotReader",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "764414664e041be30415e3d0370c8a00570057bf61aefcaa1d62ef81ee677d69"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Contracts\\MessageStreamAggregates",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "5864deb42169ffc42e6feb0cb71e62d5a6595374799f99b74b8567815a63d9b0"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Contracts\\MessageTransitionsV2",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "881f0151669ab95734eedcc1b2705331b49baab4b6df506411c1dc1c3cc48953"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Contracts\\MessageViewContributor",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "7477edff355cc106e94922c53f18d01f3c3fc1d1e1161c70d29d9c1bfd31fafa"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Contracts\\MessageViewerProjection",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "54ff40790deaa20e03df4fdafb766adbe97dd8cf44b0a5b721ccf474992ae10c"
+        },
+        {
+            "baseline": null,
             "target": "Chatom\\Messages\\Contracts\\RejectionReason",
             "marker": null,
             "target_marker": "Api",
@@ -319,6 +889,94 @@
         },
         {
             "baseline": null,
+            "target": "Chatom\\Messages\\Contracts\\ViewerMessageReader",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "9b2a2702e28151c149f5d6b536f206f0a7a8e3c67096b853cdd0dfffa27b88a7"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Data\\LockedMessage",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "7bd0187de44d5a9dc786d93f75271e4470fbf720aa24f3fe7106d2b7c26ca7e9"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Data\\MessageReadLockScope",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "83598606f347225c43763b48a94d1a4569d8cb6c2c75ad6cafa27ec01d764168"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Data\\MessageReference",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "bccb29b23fcbbc743b2d29eb9604c0db9d038c4d87c0ab105246eadf5e395fcf"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Data\\MessageReferenceId",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "3439be3bb4640937cbbbb7cae8271b89bf0d2ff3045dc725674d6a23aad9fdd1"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Data\\MessageSnapshot",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "51e9211aa827023d8a30d3c7303942cf62a668a1af670d8186597cd8ee062831"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Data\\MessageTransitionResult",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "f5f03481e58d1f3874fe4f2fa6be4d5119b2639008ea9584ad48c6b9c2dae1c2"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Data\\OwnedMessageMetric",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "8783e797e6202b3688570115eeb67c93894d2711a968a4cdd6c51cf84583fc2f"
+        },
+        {
+            "baseline": null,
             "target": "Chatom\\Messages\\Data\\SearchQuery",
             "marker": null,
             "target_marker": "SpiC",
@@ -338,6 +996,94 @@
             "surface": null,
             "basis": "type-map",
             "target_sha256": "d4cfdc5db48e6f80cdfe8bbb9e1cff4fcc5ebfb94ffca4a0f3110c72627783a4"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Data\\TransitionMessageStatus",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "6803e4ba68a9d8ff2a11e225daaef2658cf5067f803ed76154b27abcf49a3085"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Data\\ViewerMessageHistory",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "340af4315e268d02604b22183773439309e18dab2e1301cc5406133aea4c924b"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Data\\ViewerMessageState",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "ca729c2e5e79136dbd2498e5354e3baec7159992ba0af5debca38b7aa5d20141"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Enums\\MessageHistoryOrder",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "017610f7c6f91c16db0a674d41b0d1600f24b082fd649da4bab65dbd3aa4188e"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Enums\\MessageMatch",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "005c6042e01daf8c08cd30fe8c1d34fbf7bdf5e026ffab1c825e736b9e9180e6"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Enums\\MessageReadConsistency",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "2eff957d00c46f01b4c076bd1f4d15359e98222419721b88390cfc8d09b9ba4c"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Enums\\MessageReadVisibility",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "40072d45613c64fc711e76f20df88c8de7de291737cd2fc7019b3be7ca425cbc"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Enums\\MessageVisibilityRequirement",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "faf4398b22a86bba508077b6e9fd7b029f74607b0c032b99fe0865aae6bc7117"
         },
         {
             "baseline": null,
@@ -371,6 +1117,28 @@
             "surface": null,
             "basis": "type-map",
             "target_sha256": "62644663a498eb691a3848d43a1cf34a6c6f4c3302f955431505e4fad3b84400"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Pipeline\\CompletedMessage",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "bce0dadcbb375c5ef176d8ed44b088ad20a8b9c7f0f5c2cee2028dd86bb7b40f"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Pipeline\\PersistedMessage",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "3546c6ded45bab4e0c8d382c4da7b7304e9c91385d4024e3c6039ed90db470fe"
         },
         {
             "baseline": "Chatom\\Notifications\\Contracts\\PushDriver",
@@ -428,6 +1196,17 @@
             "target_sha256": null
         },
         {
+            "baseline": "Chatom\\Storage\\Contracts\\DriverFactory",
+            "target": "Chatom\\Plugins\\Contracts\\DriverFactory",
+            "marker": "SpiI",
+            "target_marker": "SpiI",
+            "action": "move+change",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": "40adaadbf0f907392b6507f4f8527d850ffd0661a00b780062a273c93ad36c0b"
+        },
+        {
             "baseline": null,
             "target": "Chatom\\Plugins\\Contracts\\GraphView",
             "marker": null,
@@ -468,8 +1247,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "members",
-            "basis": "type-map",
-            "target_sha256": "e0d067fabfd02c9844ee707d04210b9e191f3d13eed2ed64dedb585fa1236a28"
+            "basis": "type-map; P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "fb548b6e126c016c8061eebdac935ce4da57b2651187161cd645c724ca83f342"
         },
         {
             "baseline": null,
@@ -648,6 +1427,28 @@
             "target_sha256": "c02c7726c64da225206f478ef03c6eed0f5366c3472e9a16982e06c072b17695"
         },
         {
+            "baseline": "Chatom\\Support\\Models\\Concerns\\HasChatomKey",
+            "target": "Chatom\\Spaces\\Models\\Concerns\\HasChatomKey",
+            "marker": "SpiI",
+            "target_marker": "SpiI",
+            "action": "move",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": "213e45e339e712b1ba1d35bb7841c218367639fe2b2d8d6bf8994f819622a3d8"
+        },
+        {
+            "baseline": "Chatom\\Support\\Models\\Concerns\\ResolvesConfiguredModel",
+            "target": "Chatom\\Spaces\\Models\\Concerns\\ResolvesConfiguredModel",
+            "marker": "SpiI",
+            "target_marker": "SpiI",
+            "action": "move",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": "3e9956b51bd0a360984b1c58e24ce6a8db31dabfb9166984652885df413adc9b"
+        },
+        {
             "baseline": null,
             "target": "Chatom\\Spaces\\Testing\\SpaceRegistryView",
             "marker": null,
@@ -668,17 +1469,6 @@
             "surface": null,
             "basis": "D33 revision2: bounded core testing ports and compatible graph/registry views",
             "target_sha256": "2b203440046c9d40c4ca0a9deaf250cbcdd923f0a78a6c193d387bc8ede69816"
-        },
-        {
-            "baseline": "Chatom\\Storage\\Contracts\\DriverFactory",
-            "target": "Chatom\\Plugins\\Contracts\\DriverFactory",
-            "marker": "SpiI",
-            "target_marker": "SpiI",
-            "action": "move+change",
-            "phase": "P2",
-            "surface": null,
-            "basis": "type-map",
-            "target_sha256": "40adaadbf0f907392b6507f4f8527d850ffd0661a00b780062a273c93ad36c0b"
         },
         {
             "baseline": null,
@@ -736,37 +1526,15 @@
             "target_sha256": "b58eb03524000c3c8cd22b265dbde522767c7235ae1ffe17f9c9449fbc7542c1"
         },
         {
-            "baseline": "Chatom\\Support\\Models\\Concerns\\HasChatomKey",
-            "target": "Chatom\\Spaces\\Models\\Concerns\\HasChatomKey",
-            "marker": "SpiI",
-            "target_marker": "SpiI",
-            "action": "move",
-            "phase": "P2",
-            "surface": null,
-            "basis": "type-map",
-            "target_sha256": "213e45e339e712b1ba1d35bb7841c218367639fe2b2d8d6bf8994f819622a3d8"
-        },
-        {
-            "baseline": "Chatom\\Support\\Models\\Concerns\\ResolvesConfiguredModel",
-            "target": "Chatom\\Spaces\\Models\\Concerns\\ResolvesConfiguredModel",
-            "marker": "SpiI",
-            "target_marker": "SpiI",
-            "action": "move",
-            "phase": "P2",
-            "surface": null,
-            "basis": "type-map",
-            "target_sha256": "3e9956b51bd0a360984b1c58e24ce6a8db31dabfb9166984652885df413adc9b"
-        },
-        {
-            "baseline": "Chatom\\Testkit\\StagedAttachment",
-            "target": "Chatom\\Attachments\\Testing\\StagedAttachment",
-            "marker": "SpiC",
+            "baseline": null,
+            "target": "Chatom\\Support\\Contracts\\ScopedCursorCodec",
+            "marker": null,
             "target_marker": "SpiC",
-            "action": "move",
+            "action": "new",
             "phase": "P2",
             "surface": null,
-            "basis": "type-map",
-            "target_sha256": "54f05fe66434315a953e914fde6f9b540fc430fdbde7aafe4a97cb19adaa291b"
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "9511e571a8c20f52aa51bbabd427fdf1151aff1f5df1d74e4aa666741a889203"
         },
         {
             "baseline": "Chatom\\VoiceMessage\\Exceptions\\MediaProbeUnavailableException",
@@ -890,10 +1658,64 @@
             "basis": "P3.4 (D8): chatom.route.endpoints"
         },
         {
+            "type": "Chatom\\Configuration\\Testing\\ChatomConfig",
+            "member": "methods.actorProviders",
+            "change": "added",
+            "basis": "D33 revision2: bounded fixture codec, reset, section compilation and compiled actor providers"
+        },
+        {
+            "type": "Chatom\\Configuration\\Testing\\ChatomConfig",
+            "member": "methods.compileFixture",
+            "change": "added",
+            "basis": "D33 revision2: bounded fixture codec, reset, section compilation and compiled actor providers"
+        },
+        {
+            "type": "Chatom\\Configuration\\Testing\\ChatomConfig",
+            "member": "methods.decodeFixture",
+            "change": "added",
+            "basis": "D33 revision2: bounded fixture codec, reset, section compilation and compiled actor providers"
+        },
+        {
+            "type": "Chatom\\Configuration\\Testing\\ChatomConfig",
+            "member": "methods.encodeFixture",
+            "change": "added",
+            "basis": "D33 revision2: bounded fixture codec, reset, section compilation and compiled actor providers"
+        },
+        {
+            "type": "Chatom\\Configuration\\Testing\\ChatomConfig",
+            "member": "methods.resetFixtures",
+            "change": "added",
+            "basis": "D33 revision2: bounded fixture codec, reset, section compilation and compiled actor providers"
+        },
+        {
+            "type": "Chatom\\Documents\\NodeDefinition",
+            "member": "methods.__construct",
+            "change": "changed",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction."
+        },
+        {
+            "type": "Chatom\\Documents\\NodeDefinition",
+            "member": "methods.stateStore",
+            "change": "added",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction."
+        },
+        {
+            "type": "Chatom\\Documents\\NodeDefinition",
+            "member": "properties.stateStore",
+            "change": "added",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction."
+        },
+        {
             "type": "Chatom\\Errors\\Enums\\ErrorCode",
             "member": "cases.RepairScanUnsupported",
             "change": "added",
             "basis": "D28 (D7 bounded scan)"
+        },
+        {
+            "type": "Chatom\\Http\\Concerns\\ResolvesChatomHttp",
+            "member": "methods.listingCursor",
+            "change": "added",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction."
         },
         {
             "type": "Chatom\\Http\\Concerns\\ResolvesChatomHttp",
@@ -1010,6 +1832,12 @@
             "basis": "D28 (R7)"
         },
         {
+            "type": "Chatom\\Testkit\\Contracts\\PluginContractTestCase",
+            "member": "methods.graph",
+            "change": "changed",
+            "basis": "D33 revision2: compatible GraphView implemented by the retained concrete graph; tests/Fixtures/Api/testing-boundary-signatures.json"
+        },
+        {
             "type": "Chatom\\Testkit\\PackageTestCase",
             "member": "methods.tearDownInteractsWithMigrations",
             "change": "added",
@@ -1038,42 +1866,6 @@
             "member": "methods.mention",
             "change": "added",
             "basis": "D28 (D7 structured trigger)"
-        },
-        {
-            "type": "Chatom\\Configuration\\Testing\\ChatomConfig",
-            "member": "methods.actorProviders",
-            "change": "added",
-            "basis": "D33 revision2: bounded fixture codec, reset, section compilation and compiled actor providers"
-        },
-        {
-            "type": "Chatom\\Configuration\\Testing\\ChatomConfig",
-            "member": "methods.compileFixture",
-            "change": "added",
-            "basis": "D33 revision2: bounded fixture codec, reset, section compilation and compiled actor providers"
-        },
-        {
-            "type": "Chatom\\Configuration\\Testing\\ChatomConfig",
-            "member": "methods.decodeFixture",
-            "change": "added",
-            "basis": "D33 revision2: bounded fixture codec, reset, section compilation and compiled actor providers"
-        },
-        {
-            "type": "Chatom\\Configuration\\Testing\\ChatomConfig",
-            "member": "methods.encodeFixture",
-            "change": "added",
-            "basis": "D33 revision2: bounded fixture codec, reset, section compilation and compiled actor providers"
-        },
-        {
-            "type": "Chatom\\Configuration\\Testing\\ChatomConfig",
-            "member": "methods.resetFixtures",
-            "change": "added",
-            "basis": "D33 revision2: bounded fixture codec, reset, section compilation and compiled actor providers"
-        },
-        {
-            "type": "Chatom\\Testkit\\Contracts\\PluginContractTestCase",
-            "member": "methods.graph",
-            "change": "changed",
-            "basis": "D33 revision2: compatible GraphView implemented by the retained concrete graph; tests/Fixtures/Api/testing-boundary-signatures.json"
         }
     ],
     "platform": [

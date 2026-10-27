@@ -98,8 +98,9 @@ final readonly class CounterStateStore implements NodeStateStore
         $current = $batch->consistency === MessageReadConsistency::CurrentLocked;
 
         if ($current) {
-            $channels = array_map(static fn ($channel) => $channel->id, $this->locks->channelSnapshots($batch->locks));
-            $this->locks->assertValid($batch->locks, $batch->space, $channels);
+            $locks = $batch->locks ?? throw new LogicException('Current owner state reads require a lock scope.');
+            $channels = array_map(static fn ($channel) => $channel->id, $this->locks->channelSnapshots($locks));
+            $this->locks->assertValid($locks, $batch->space, $channels);
         }
         $first = $batch->references[0];
         $model = $this->model(new NodeStateKey($batch->space, $first->message, $first->nodeSlug, $first->instanceId));
@@ -118,6 +119,6 @@ final readonly class CounterStateStore implements NodeStateStore
 
         return array_map(static fn (CounterExtension $row) => new NodeStateSnapshot(
             new NodeStateReference(MessageId::from($row->message_id), $row->node_slug, $row->instance_id), $row->version, $row->data ?? [],
-        ), $query->get()->all());
+        ), array_values($query->get()->all()));
     }
 }

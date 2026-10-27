@@ -351,7 +351,7 @@ final readonly class MessageExtensionResolver
             throw new LogicException('LEGACY_HOST_NODE_REQUIRED: no compiled legacy descriptor.');
         }
         $loaded = resolve(LegacyHostNodeStateAdapter::class)
-            ->loadRows($definition, SpaceId::from($space ?? 'default'), $messageIds);
+            ->loadRows($definition, SpaceId::from($space ?? 'default'), array_values($messageIds));
 
         $rows = [];
 

@@ -6,8 +6,8 @@ namespace Chatom\Messages\Internal\Contracts;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Messages\Models\Message;
+use Chatom\Operations\Internal\Data\MessageMutationResult;
 use Chatom\Operations\Internal\Data\MessageTransitionContext;
-use Chatom\Operations\Internal\Data\MessageTransitionResult;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Model;
 
@@ -110,10 +110,10 @@ interface MessageRepository
         MessageTransitionContext $context,
         array $attributes,
         int $expectedRevision,
-    ): MessageTransitionResult;
+    ): MessageMutationResult;
 
     /** Soft-delete under the channel/message lock when the revision matches. */
-    public function transitionMessageDelete(MessageTransitionContext $context, int $expectedRevision): MessageTransitionResult;
+    public function transitionMessageDelete(MessageTransitionContext $context, int $expectedRevision): MessageMutationResult;
 
     /**
      * Cursor-paginated channel history, newest first (cursor-only).

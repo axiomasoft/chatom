@@ -29,6 +29,23 @@ final class StoredValue
         throw new TypeError('Expected an integer or string model key.');
     }
 
+    /** @return array<string, mixed> */
+    public static function map(mixed $value): array
+    {
+        if (! is_array($value)) {
+            throw new UnexpectedValueException('Expected a storage map.');
+        }
+        $map = [];
+        foreach ($value as $key => $item) {
+            if (! is_string($key)) {
+                throw new UnexpectedValueException('Expected string storage keys.');
+            }
+            $map[$key] = $item;
+        }
+
+        return $map;
+    }
+
     public static function integer(mixed $value): int
     {
         if ($value === null || is_scalar($value)) {

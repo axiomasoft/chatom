@@ -283,15 +283,77 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Agents\Testing\AgentJobs` |
 | `Chatom\Agents\Triggers\TextMentionTrigger` |
 | `Chatom\Attributes\SpiKind` |
+| `Chatom\Authorization\Contracts\ChannelAccess` |
+| `Chatom\Authorization\Contracts\ChannelListingPolicy` |
+| `Chatom\Authorization\Contracts\MessageAccess` |
+| `Chatom\Authorization\Contracts\MessageListingPolicy` |
+| `Chatom\Authorization\Data\AccessDecision` |
+| `Chatom\Authorization\Data\AuthorizedChannel` |
+| `Chatom\Authorization\Data\LockedChannel` |
+| `Chatom\Authorization\Enums\ChannelAccessIntent` |
+| `Chatom\Channels\Contracts\ChannelListingScope` |
+| `Chatom\Channels\Contracts\ChannelSnapshotReader` |
+| `Chatom\Channels\Data\ChannelReference` |
+| `Chatom\Channels\Data\ChannelSnapshot` |
+| `Chatom\Channels\Data\OwnedTimestampReference` |
+| `Chatom\Documents\Contracts\ExtensionHandlerV2` |
+| `Chatom\Documents\Contracts\NodeStateStore` |
+| `Chatom\Documents\Data\ExtensionActionResult` |
+| `Chatom\Documents\Data\NodeActionContext` |
+| `Chatom\Documents\Data\NodeActionProjection` |
+| `Chatom\Documents\Data\NodeActionReadContext` |
+| `Chatom\Documents\Data\NodeStateKey` |
+| `Chatom\Documents\Data\NodeStateReadBatch` |
+| `Chatom\Documents\Data\NodeStateReconciliation` |
+| `Chatom\Documents\Data\NodeStateReference` |
+| `Chatom\Documents\Data\NodeStateSnapshot` |
+| `Chatom\Documents\Data\NodeStateWrite` |
 | `Chatom\Documents\Testing\DocumentTesting` |
 | `Chatom\Documents\Testing\NodeRegistryView` |
 | `Chatom\Events\Contracts\EventEnvelopeFactory` |
+| `Chatom\Forum\Contracts\ForumFeedReader` |
+| `Chatom\Forum\Contracts\ForumSearch` |
+| `Chatom\Forum\Contracts\ForumTopicReader` |
+| `Chatom\Forum\Data\ForumFeedQuery` |
+| `Chatom\Forum\Data\ForumSearchHitView` |
+| `Chatom\Forum\Data\ForumSearchQuery` |
+| `Chatom\Forum\Data\ForumTopicQuery` |
+| `Chatom\Forum\Data\ForumTopicView` |
+| `Chatom\Forum\Data\ForumTopicViewerState` |
+| `Chatom\Forum\Enums\ForumFeedOrder` |
+| `Chatom\Forum\Enums\ForumSearchOrder` |
 | `Chatom\Http\Enums\EndpointGroup` |
+| `Chatom\Messages\Contracts\MessageListingScope` |
+| `Chatom\Messages\Contracts\MessagePurgeMemberV2` |
+| `Chatom\Messages\Contracts\MessageReadLocks` |
+| `Chatom\Messages\Contracts\MessageSnapshotReader` |
+| `Chatom\Messages\Contracts\MessageStreamAggregates` |
+| `Chatom\Messages\Contracts\MessageTransitionsV2` |
+| `Chatom\Messages\Contracts\MessageViewContributor` |
+| `Chatom\Messages\Contracts\MessageViewerProjection` |
 | `Chatom\Messages\Contracts\RejectionReason` |
+| `Chatom\Messages\Contracts\ViewerMessageReader` |
+| `Chatom\Messages\Data\LockedMessage` |
+| `Chatom\Messages\Data\MessageReadLockScope` |
+| `Chatom\Messages\Data\MessageReference` |
+| `Chatom\Messages\Data\MessageReferenceId` |
+| `Chatom\Messages\Data\MessageSnapshot` |
+| `Chatom\Messages\Data\MessageTransitionResult` |
+| `Chatom\Messages\Data\OwnedMessageMetric` |
 | `Chatom\Messages\Data\SearchQuery` |
 | `Chatom\Messages\Data\SearchResult` |
+| `Chatom\Messages\Data\TransitionMessageStatus` |
+| `Chatom\Messages\Data\ViewerMessageHistory` |
+| `Chatom\Messages\Data\ViewerMessageState` |
+| `Chatom\Messages\Enums\MessageHistoryOrder` |
+| `Chatom\Messages\Enums\MessageMatch` |
+| `Chatom\Messages\Enums\MessageReadConsistency` |
+| `Chatom\Messages\Enums\MessageReadVisibility` |
+| `Chatom\Messages\Enums\MessageVisibilityRequirement` |
 | `Chatom\Messages\Enums\RejectionCode` |
 | `Chatom\Messages\MessageVisibility` |
+| `Chatom\Messages\Pipeline\CompletedMessage` |
+| `Chatom\Messages\Pipeline\PersistedMessage` |
 | `Chatom\Operations\Pipeline\CoreStages` |
 | `Chatom\Plugins\Contracts\GraphView` |
 | `Chatom\Plugins\Enums\DriverKind` |
@@ -312,6 +374,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Storage\Data\FileReference` |
 | `Chatom\Storage\Data\MediaProbeResult` |
 | `Chatom\Storage\Enums\MediaKind` |
+| `Chatom\Support\Contracts\ScopedCursorCodec` |
 
 #### Changed types
 
@@ -386,7 +449,11 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Configuration\Testing\ChatomConfig` | `methods.decodeFixture` | added |
 | `Chatom\Configuration\Testing\ChatomConfig` | `methods.encodeFixture` | added |
 | `Chatom\Configuration\Testing\ChatomConfig` | `methods.resetFixtures` | added |
+| `Chatom\Documents\NodeDefinition` | `methods.__construct` | changed |
+| `Chatom\Documents\NodeDefinition` | `methods.stateStore` | added |
+| `Chatom\Documents\NodeDefinition` | `properties.stateStore` | added |
 | `Chatom\Errors\Enums\ErrorCode` | `cases.RepairScanUnsupported` | added |
+| `Chatom\Http\Concerns\ResolvesChatomHttp` | `methods.listingCursor` | added |
 | `Chatom\Http\Concerns\ResolvesChatomHttp` | `methods.mayView` | added |
 | `Chatom\Http\Concerns\ResolvesChatomHttp` | `methods.viewableChannelIds` | added |
 | `Chatom\Http\Concerns\ResolvesChatomHttp` | `methods.visibleChannelOrFail` | added |

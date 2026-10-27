@@ -29,7 +29,7 @@ final readonly class PersistMessageDelete implements Stage
     {
         $input = $context->command();
         assert($input instanceof DeleteMessageInput);
-        $locked = $context->get(LockedMessage::class)->context;
+        $locked = $context->get(LockedMessageMutation::class)->context;
         $result = $this->messages->transitionMessageDelete($locked, $input->expectedRevision);
         $context->put(new TransitionOutcome($result));
 

@@ -9,6 +9,7 @@ use Chatom\Channels\Data\ChannelId;
 use Chatom\Forum\Contracts\ForumSearch;
 use Chatom\Forum\Data\ForumSearchHitView;
 use Chatom\Forum\Data\ForumSearchQuery;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Search\Internal\Data\ForumSearchQuery as ResolvedQuery;
 use Chatom\Forum\Search\Internal\Data\ForumSearchResults;
 use Chatom\Forum\Search\Internal\Enums\ForumSearchSort;
@@ -17,6 +18,7 @@ use Chatom\Forum\Topics\Internal\Services\ForumReadContext;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Support\Data\Page;
 use DateTimeImmutable;
+use LogicException;
 
 final readonly class ForumSearchReads implements ForumSearch
 {
@@ -28,11 +30,11 @@ final readonly class ForumSearchReads implements ForumSearch
         $rows = $results->page?->items() ?? $results->topN?->all() ?? [];
         $items = array_map(static fn (ForumSearchDocument $row): ForumSearchHitView => new ForumSearchHitView(
             MessageId::from((string) $row->message_id), ChannelId::from((string) $row->channel_id),
-            (string) $row->getAttribute('topic_slug'), self::excerpt($row->body_text),
-            ActorRef::of($row->author_type, (string) $row->author_id), DateTimeImmutable::createFromInterface($row->created_at),
+            StoredValue::string($row->getAttribute('topic_slug')), self::excerpt($row->body_text),
+            ActorRef::of($row->author_type, $row->author_id), DateTimeImmutable::createFromInterface($row->created_at ?? throw new LogicException('Search document has no created timestamp.')),
         ), $rows);
 
-        return new Page($items, $this->context->next($results->page?->nextCursor()?->encode(), $scope));
+        return new Page(array_values($items), $this->context->next($results->page?->nextCursor()?->encode(), $scope));
     }
 
     /** @return array{results: ForumSearchResults, scope: string} */

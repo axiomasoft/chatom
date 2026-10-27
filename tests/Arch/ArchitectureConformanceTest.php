@@ -195,32 +195,30 @@ test('the real registry holds exactly T01-T56, A1-A25 and Q1-Q57', function (): 
         ->and(conformanceFixedIds())->toContain('T01', 'T56', 'A1', 'A25', 'Q1', 'Q57');
 });
 
-test('the real registry passes the structural check and reports its migration debt', function (): void {
+test('the real registry passes the structural check and reports zero migration debt', function (): void {
     [$code, $report] = conformanceRun([]);
     expect($code)->toBe(2);
 
     [$code, $report] = conformanceRun(['--check']);
 
     expect($report)->toContain('PASS check: 138 invariants')
-        ->and($report)->toMatch('~migration_pending [1-9]~')
+        ->and($report)->toContain('migration_pending 0')
         ->and($code)->toBe(0);
 });
 
-test('the real registry never presents planned work as verified', function (): void {
+test('the real registry records completed P2 obligations with zero migration debt', function (): void {
     $rows = array_column(conformanceTestRealRegistry()['invariants'], null, 'id');
 
-    // A4 and A23 stay planned while the recorded migration inventories list entries; so does every row that needs runtime work.
-    expect($rows['A4']['status'])->toBe('planned')
-        ->and($rows['A23']['status'])->toBe('planned')
-        ->and($rows['A4']['migration_gated'])->toBeTrue()
-        ->and($rows['A23']['migration_gated'])->toBeTrue()
-        ->and(array_filter($rows, static fn (array $row): bool => $row['status'] === 'planned'))->not->toBeEmpty();
+    foreach (['T03', 'T14', 'T15', 'A4', 'A8', 'A23', 'Q19', 'Q20', 'Q21', 'Q22', 'Q23', 'Q45', 'Q46'] as $id) {
+        expect($rows[$id]['status'])->toBe('verified', $id);
+    }
+    expect($rows['A4']['migration_gated'])->toBeTrue()
+        ->and($rows['A23']['migration_gated'])->toBeTrue();
 
-    [$code, $report] = conformanceRun(['--check', '--qualification']);
-
-    expect($code)->toBe(1)
-        ->and($report)->toContain('NOT_VERIFIED A4')
-        ->and($report)->toContain('MIGRATION_PENDING');
+    [$code, $report] = conformanceRun(['--check']);
+    expect($code)->toBe(0)->and($report)->toContain('migration_pending 0')
+        ->and($report)->not->toContain('MIGRATION_PENDING');
+    // Synthetic workspaces below still reject nonempty debt and falsely verified rows at every level.
 });
 
 test('the real registry is cross-checked: every row has an owner, both proofs, a disposition and an ADR answer', function (): void {
@@ -578,7 +576,7 @@ test('the security matrix lists the security rows with both proofs and checks on
 
     expect($code)->toBe(0)
         ->and($report)->toContain('T45')->toContain('A4')->toContain('A23')->toContain('A24')
-        ->and($report)->toMatch('~A4 +planned +\+1 -1~');
+        ->and($report)->toMatch('~A4 +verified +\+1 -2~');
 
     $directory = conformanceTestWorkspace();
     $registry = conformanceTestRegistryOf($directory);

@@ -336,32 +336,32 @@
         },
         {
             "package": "core",
-            "symbol": "Chatom\\Messages\\Contracts\\MessagePurgeParticipant",
+            "symbol": "Chatom\\Messages\\Contracts\\MessagePurgeMemberV2",
             "manifest": "packages/core/resources/contracts/php-api.json",
-            "manifest_symbol": "/types/Chatom\\Messages\\Contracts\\MessagePurgeParticipant",
+            "manifest_symbol": "/types/Chatom\\Messages\\Contracts\\MessagePurgeMemberV2",
             "members": [
                 "methods/blocksPurge",
                 "methods/purge"
             ],
             "introduced_source": {
-                "path": "packages/core/src/Messages/Contracts/MessagePurgeParticipant.php",
+                "path": "packages/core/src/Messages/Contracts/MessagePurgeMemberV2.php",
                 "start_line": 15,
                 "end_line": 20
             },
             "category": "spi.implement",
             "caller": "packages/attachments/src/Internal/Plugin/AttachmentPurgeMember.php",
             "owning_package": "core",
-            "why_existing_api_cannot_serve": "Legacy MessagePurgeMember receives a core Model and Space. The additive participant preserves the host Implement ABI while first-party cleanup receives only immutable identities.",
+            "why_existing_api_cannot_serve": "Legacy MessagePurgeMember receives a core Model and Space. The additive member preserves the host Implement ABI while first-party cleanup receives only immutable identities.",
             "why_internal_is_insufficient": "Independent package code needs a classified cross-package contract; internal access would reintroduce migration debt.",
             "evolution_strategy": "Additive API; legacy host model/Implement signatures and the established SemVer removal policy remain unchanged.",
-            "compatibility_test": "tests/Integration/Composition/PurgeParticipantContractTest.php::passes immutable identity to participants inside the core purge transaction after every veto",
+            "compatibility_test": "tests/Integration/Composition/PurgeMemberV2ContractTest.php::passes immutable identity to members inside the core purge transaction after every veto",
             "decision_reference": "runtime-design#ports; runtime-design#node-state; docs/upgrade.md#owner-state-and-purge-migration"
         },
         {
             "package": "core",
-            "symbol": "Chatom\\Plugins\\PluginRegistrar::purgeParticipant",
+            "symbol": "Chatom\\Plugins\\PluginRegistrar::purgeMemberV2",
             "manifest": "packages/core/resources/contracts/php-api.json",
-            "manifest_symbol": "/types/Chatom\\Plugins\\PluginRegistrar/methods/purgeParticipant",
+            "manifest_symbol": "/types/Chatom\\Plugins\\PluginRegistrar/methods/purgeMemberV2",
             "members": [],
             "introduced_source": {
                 "path": "packages/core/src/Plugins/PluginRegistrar.php",
@@ -371,10 +371,10 @@
             "category": "spi.call",
             "caller": "packages/webhooks/src/WebhooksPlugin.php",
             "owning_package": "core",
-            "why_existing_api_cannot_serve": "New participants need a declarative registrar slot without changing purgeMember's host-only model contract.",
+            "why_existing_api_cannot_serve": "New members need a declarative registrar slot without changing purgeMember's host-only model contract.",
             "why_internal_is_insufficient": "Independent package code needs a classified cross-package contract; internal access would reintroduce migration debt.",
             "evolution_strategy": "Additive API; legacy host model/Implement signatures and the established SemVer removal policy remain unchanged.",
-            "compatibility_test": "tests/Integration/Composition/PurgeParticipantContractTest.php::keeps message and owner rows when the final participant vetoes before cleanup",
+            "compatibility_test": "tests/Integration/Composition/PurgeMemberV2ContractTest.php::keeps message and owner rows when the final member vetoes before cleanup",
             "decision_reference": "runtime-design#ports; runtime-design#node-state; docs/upgrade.md#owner-state-and-purge-migration"
         },
         {

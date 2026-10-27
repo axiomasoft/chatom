@@ -330,8 +330,6 @@ final readonly class DoctorReportBuilder
      */
     private function storedSlice(Space $space): array
     {
-        $connection = $this->transactions->connection($space->spaceId());
-        $schema = $connection->getSchemaBuilder();
         $legacy = 0;
         $tables = [];
         $unavailable = false;

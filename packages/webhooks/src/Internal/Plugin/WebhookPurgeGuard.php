@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Internal\Plugin;
 
-use Chatom\Messages\Contracts\MessagePurgeParticipant;
+use Chatom\Messages\Contracts\MessagePurgeMemberV2;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Messages\Enums\RejectionCode;
@@ -14,7 +14,7 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 
 /** Contribution registered through the plugin registrar. */
-final class WebhookPurgeGuard implements MessagePurgeParticipant
+final class WebhookPurgeGuard implements MessagePurgeMemberV2
 {
     public function blocksPurge(SpaceId $space, MessageId $message): bool
     {

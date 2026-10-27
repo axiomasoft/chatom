@@ -50,7 +50,7 @@ final readonly class LegacyHostNodeStateAdapter
         }
         $class = $definition->stateModel;
         $model = Values::model(method_exists($class, 'forSpace') ? $class::forSpace($schemaSpace) : new $class);
-        $tables = array_map($schemaSpace->table(...), $this->schema->components[$definition->schemaComponent]['tables']);
+        $tables = array_map($schemaSpace->table(...), $this->schema->components[$definition->schemaComponent ?? throw new LogicException('Missing schema component.')]['tables']);
 
         if (! in_array($model->getTable(), $tables, true)
             || $model->getConnection() !== $this->transactions->connection($space)
@@ -74,14 +74,14 @@ final readonly class LegacyHostNodeStateAdapter
     {
         $model = $this->guard($definition, $space, 'LEGACY_HOST_NODE_REQUIRED');
 
-        return $model->newQuery()->whereIn('message_id', $messages)->get()->all();
+        return array_values($model->newQuery()->whereIn('message_id', $messages)->get()->all());
     }
 
     public function find(NodeDefinition $definition, SpaceId $space, string $message, string $instance, bool $current = false): ?Model
     {
         $model = $this->guard($definition, $space, 'LEGACY_HOST_NODE_REQUIRED');
 
-        $query = $model->newQuery()->where('message_id', $message)->where('instance_id', $instance);
+        $query = $model->newQuery()->whereIn('message_id', [$message])->whereIn('instance_id', [$instance]);
 
         if ($current) {
             $query->lockForUpdate();
@@ -95,7 +95,7 @@ final readonly class LegacyHostNodeStateAdapter
     {
         $model = $this->guard($definition, $space, 'LEGACY_HOST_NODE_REQUIRED');
         $key = ['message_id' => $message, 'instance_id' => $attrs['instanceId']];
-        $row = $model->newQuery()->where($key)->lockForUpdate()->first();
+        $row = $model->newQuery()->whereIn('message_id', [$message])->whereIn('instance_id', [$attrs['instanceId']])->lockForUpdate()->first();
         $source = is_array($attrs['source'] ?? null) ? $attrs['source'] : [];
         $type = $definition->reference === ReferencePolicy::Snapshot ? null : ($source['type'] ?? null);
         $id = $source['id'] ?? null;
@@ -113,15 +113,15 @@ final readonly class LegacyHostNodeStateAdapter
 
             return;
         }
-        $model->newQuery()->create([...$key, ...$metadata,
-            'data' => $definition->reference === ReferencePolicy::Reference ? [] : ($attrs['data'] ?? [])]);
+        $model->newInstance([...$key, ...$metadata,
+            'data' => $definition->reference === ReferencePolicy::Reference ? [] : ($attrs['data'] ?? [])])->save();
     }
 
     /** @param list<string> $retained */
     public function reconcile(NodeDefinition $definition, SpaceId $space, string $message, array $retained): void
     {
         $model = $this->guard($definition, $space, 'LEGACY_HOST_NODE_REQUIRED');
-        $query = $model->newQuery()->where('message_id', $message);
+        $query = $model->newQuery()->whereIn('message_id', [$message]);
 
         if ($retained !== []) {
             $query->whereNotIn('instance_id', $retained);
@@ -140,11 +140,11 @@ final readonly class LegacyHostNodeStateAdapter
             return ['status' => 'skipped_schema_unavailable'];
         }
         $counts = $model->newQuery()->whereNotNull('source_type')->selectRaw('source_type, count(*) as row_count')
-            ->groupBy('source_type')->pluck('row_count', 'source_type');
+            ->groupBy('source_type')->toBase()->pluck('row_count', 'source_type');
         $legacy = 0;
         foreach ($counts as $type => $count) {
             if (preg_match(self::MORPH_ALIAS, (string) $type) !== 1) {
-                $legacy += (int) $count;
+                $legacy += Values::integer($count);
             }
         }
 

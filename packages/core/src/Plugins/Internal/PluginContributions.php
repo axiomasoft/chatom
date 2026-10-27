@@ -8,9 +8,9 @@ use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Diagnostics\Contracts\HealthCheck;
 use Chatom\Documents\Internal\ImmutableJson;
 use Chatom\Messages\Contracts\MessageContributor;
-use Chatom\Messages\Contracts\MessagePurgeMember;
-use Chatom\Messages\Contracts\MessagePurgeParticipant;
+use Chatom\Messages\Contracts\MessagePurgeMemberV2;
 use Chatom\Messages\Contracts\MessageViewContributor;
+use Chatom\Messages\Internal\Compatibility\LegacyHostPurgeAdapter;
 use Chatom\Messages\Internal\Reads\SnapshotMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Outbox\Contracts\OutboxConsumer;
@@ -124,27 +124,26 @@ final readonly class PluginContributions
         return new MediaProbes($this->container, $this->graph()->mediaProbes);
     }
 
-    /** @return list<MessagePurgeMember> */
+    /** @return list<MessagePurgeMemberV2> External-host hooks, adapted to the owner protocol. */
     public function purgeMembers(): array
     {
-        return $this->make(array_values(array_filter($this->graph()->purgeMembers,
-            static fn (string $class): bool => ! is_a($class, MessagePurgeParticipant::class, true))), MessagePurgeMember::class);
+        return array_values(array_filter($this->purgeSequence(), static fn (MessagePurgeMemberV2 $member): bool => $member instanceof LegacyHostPurgeAdapter));
     }
 
-    /** @return list<MessagePurgeParticipant> */
-    public function purgeParticipants(): array
+    /** @return list<MessagePurgeMemberV2> */
+    public function purgeMembersV2(): array
     {
         return $this->make(array_values(array_filter($this->graph()->purgeMembers,
-            static fn (string $class): bool => is_a($class, MessagePurgeParticipant::class, true))), MessagePurgeParticipant::class);
+            static fn (string $class): bool => is_a($class, MessagePurgeMemberV2::class, true))), MessagePurgeMemberV2::class);
     }
 
-    /** @return list<MessagePurgeMember|MessagePurgeParticipant> Original compiled contribution order. */
+    /** @return list<MessagePurgeMemberV2> Original compiled contribution order, including adapted host hooks. */
     public function purgeSequence(): array
     {
         $members = [];
         foreach ($this->graph()->purgeMembers as $class) {
-            $members[] = $this->make([$class], is_a($class, MessagePurgeParticipant::class, true)
-                ? MessagePurgeParticipant::class : MessagePurgeMember::class)[0];
+            $member = Values::make($this->container, $class);
+            $members[] = $member instanceof MessagePurgeMemberV2 ? $member : LegacyHostPurgeAdapter::wrap($member);
         }
 
         return $members;

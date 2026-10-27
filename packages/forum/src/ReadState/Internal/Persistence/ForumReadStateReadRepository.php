@@ -48,7 +48,9 @@ final readonly class ForumReadStateReadRepository
         return $this->latestPostNumbersFor([$channelId])[$channelId] ?? 0;
     }
 
-    /** @param list<string> $channelIds @return array<string, int> */
+    /**
+     * @param list<string> $channelIds
+     * @return array<string, int> */
     public function latestPostNumbersFor(array $channelIds): array
     {
         $counts = [];

@@ -12,6 +12,10 @@ declare(strict_types=1);
  */
 return [
     'reads' => [
+        // P2.6 confirmed F1: owner decisions and their exact downstream gates.
+        'Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository::lockInChannel' => 'P2.2 owner lock: OperationHandles binds channel and message; MessageAccess decides visibility in Reauthorize.',
+        'Chatom\\Messages\\Internal\\Reads\\SqlStreamAggregates::sumOwnedMetric' => 'P2.3 owner aggregate: joins only live messages in SqlMessageListing::streamStatuses() under validated channel/scope authority.',
+        'Chatom\\Messages\\Internal\\Reads\\SqlViewerMessages::history' => 'P2.1 viewer port: ChannelAccess checks channel access and DeleteAnyMessage admits moderators; all other readers use streamStatuses before pagination.',
         // Model, relation and storage definitions: no row is read here.
         'Chatom\\Attachments\\Models\\Attachment::message' => 'model: relation definition',
         'Chatom\\Messages\\Models\\Message::configuredModelClass' => 'model: resolves the configured model class',
@@ -25,8 +29,6 @@ return [
 
         // Factories: resolve the space-bound message model or table for the narrowed reads of their class.
         'Chatom\\Channels\\Internal\\Persistence\\EloquentChannelRepository::message' => 'factory: totalUnreadForUser narrows',
-        'Chatom\\Forum\\Moderation\\Internal\\Persistence\\ForumFlagReadRepository::messagesTable' => 'factory: openQueue narrows',
-        'Chatom\\Forum\\Moderation\\Internal\\Persistence\\ForumPostReadRepository::messageModel' => 'factory: history and withheldAmong narrow',
         'Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository::query' => 'factory: getHistory, latestInChannel and countUnread narrow',
         'Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository::wellFormed' => 'factory: key format of the bound model',
         'Chatom\\Pins\\Internal\\Persistence\\EloquentPinRepository::message' => 'factory: lockPinTransition locks; the Authorize stage decides',
@@ -50,8 +52,6 @@ return [
         'Chatom\\Messages\\Internal\\Persistence\\MessageBatchReader::findMany' => 'system: Messages::findMany, the trusted PHP API by id; each view carries its status',
         'Chatom\\Documents\\Internal\\Console\\UpgradeNodesCommand::handle' => 'write: operator console upgrade of stored node documents',
         'Chatom\\Documents\\Internal\\Console\\UpgradeNodesCommand::scan' => 'write: operator console upgrade of stored node documents',
-        'Chatom\\Forum\\Internal\\Repair\\ForumSearchRebuilder::applyOne' => 'projection: search documents of every post; ForumSearchReadRepository narrows the read side',
-        'Chatom\\Forum\\Internal\\Repair\\ForumSearchRebuilder::inspect' => 'projection: search documents of every post; ForumSearchReadRepository narrows the read side',
         'Chatom\\Repair\\Internal\\Services\\ReactionRebuilder::applyOne' => 'repair: reaction_summary of every message row',
         'Chatom\\Repair\\Internal\\Services\\ReactionRebuilder::inspect' => 'repair: reaction_summary of every message row',
         'Chatom\\Repair\\Internal\\Services\\ThreadRootRebuilder::applyOne' => 'repair: thread_root_id of every reply row',
@@ -65,6 +65,15 @@ return [
         'Chatom\\Mentions\\Internal\\Views\\MentionViewMapper::mapMany' => 'mapper: renders the relation a narrowed listing loaded',
     ],
     'status' => [
+        // P2.6 confirmed F1: owner decisions and their exact downstream gates.
+        'Chatom\\Agents\\Internal\\Pipeline\\TriggerAgents::handle' => 'P2.1 AfterCommit: withheld sends trigger no agent; only the CompletedMessage value is inspected.',
+        'Chatom\\Authorization\\Internal\\Services\\LockedMessageAccess::requireVisible' => 'P2.2 canonical owner visibility decision on operation-bound locked handles and current moderator seat.',
+        'Chatom\\Broadcasting\\Internal\\Pipeline\\PublishMessageCreated::handle' => 'P2.1 AfterCommit fan-out: a withheld CompletedMessage emits no created payload.',
+        'Chatom\\Documents\\Internal\\Pipeline\\NodeActions::ownedContext' => 'P2.5 refuses an owner action unless the authorized locked message is in the stream.',
+        'Chatom\\Forum\\Internal\\Http\\Concerns\\ResolvesForumSpace::forumMessage' => 'P2.4: viewer visibilityOf has already admitted the post; non-moderation routes also require stream status.',
+        'Chatom\\Messages\\Internal\\Pipeline\\NotifyOfflineMembers::handle' => 'P2.1 AfterCommit: withheld CompletedMessage sends no notification.',
+        'Chatom\\Messages\\Internal\\Reads\\SqlMessageListing::streamStatuses' => 'P2.1 owner SQL predicate: the canonical status set used by viewer listings and stream aggregates.',
+        'Chatom\\Messages\\Internal\\Services\\OperationMessageTransitions::transition' => 'P2.2 owner transition rejects invalid withheld restore targets on authorized locked handles.',
         'Chatom\\Messages\\MessageVisibility::shows' => 'the predicate',
         'Chatom\\Messages\\MessageVisibility::streamStatuses' => 'the predicate',
         'Chatom\\Forum\\Moderation\\Internal\\Pipeline\\PersistHidePost::handle' => 'write: the hide transition sets Hidden',
@@ -72,9 +81,13 @@ return [
         'Chatom\\Forum\\Moderation\\Internal\\Pipeline\\PersistRestorePost::restoreTarget' => 'write: never restores into a withheld status',
     ],
     'lookups' => [
+        // P2.6 confirmed F1: owner decisions and their exact downstream gates.
+        'Chatom\\Forum\\Moderation\\Internal\\Http\\Controllers\\ForumModerationController::hide' => 'P2.4: forumMessage performs viewer visibility checks; the operation reauthorizes current locked authority.',
+        'Chatom\\Forum\\Moderation\\Internal\\Http\\Controllers\\ForumModerationController::restore' => 'P2.4: forumMessage performs viewer visibility checks; the operation reauthorizes current locked authority.',
+        'Chatom\\Forum\\Search\\Internal\\Persistence\\ForumSearchReadRepository::projectCurrent' => 'P2.4: current snapshots supply snippets only after visibilityOf masks each hit and accepted pointer.',
+        'Chatom\\Messages\\Internal\\Reads\\SnapshotViewerProjection::forPage' => 'P2.1 owner bridge: only per-viewer state is projected for the supplied bounded page; no model crosses the port.',
         'Chatom\\Documents\\Internal\\Services\\DocumentsApi::act' => 'trusted PHP API: node.act decides on the locked row (NodeActions::resolve)',
         'Chatom\\Forum\\Internal\\Pipeline\\ProjectSearchDocument::handle' => 'projection: the search document of a sent post; ForumSearchReadRepository narrows the read side',
-        'Chatom\\Forum\\Internal\\Repair\\ForumSearchRebuilder::applyOne' => 'projection: search documents of every post; ForumSearchReadRepository narrows the read side',
         'Chatom\\Forum\\Internal\\Services\\ForumActorGuard::flaggedPostIn' => 'lookup: the flag\'s post for its channel binding; PersistResolveFlag decides with lockShownPost',
         'Chatom\\Messages\\Internal\\Pipeline\\AuthorizeMessageDelete::handle' => 'delete stays possible on a withheld message; its fan-out carries the id only (WithheldEventSurfaceTest)',
         'Chatom\\Messages\\Internal\\Pipeline\\EnforceRateLimit::isIdempotentRetry' => 'lookup: the sender\'s own idempotent retry is not rate-limited; nothing of the row is returned',
@@ -93,7 +106,5 @@ return [
         'Chatom\\Search\\Internal\\Http\\Controllers\\SearchController::index' => 'views of the hits SearchService::search() already narrowed with MessageVisibility',
     ],
     'decided' => [
-        'Chatom\\Forum\\Moderation\\Internal\\Pipeline\\PersistFlagPost::handle' => 'ForumModerationAuthorization::canModerate(locked: true) on the Reauthorize-locked rows',
-        'Chatom\\Forum\\Moderation\\Internal\\Pipeline\\PersistResolveFlag::handle' => 'the resolver moderates: AuthorizeModeration decided it on the Reauthorize-locked rows',
     ],
 ];

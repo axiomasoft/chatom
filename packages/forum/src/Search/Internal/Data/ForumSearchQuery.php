@@ -21,6 +21,7 @@ use Chatom\Forum\Search\Internal\Enums\ForumSearchSort;
  */
 final readonly class ForumSearchQuery
 {
+    /** @param list<string>|null $channelIds */
     public function __construct(
         public string $term,
         public ?string $categoryId,

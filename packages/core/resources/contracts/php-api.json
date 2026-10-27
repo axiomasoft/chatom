@@ -3070,7 +3070,7 @@
                 "purge": "purge(\\Chatom\\Spaces\\Space $space, \\Chatom\\Messages\\Models\\Message $message): void"
             }
         },
-        "Chatom\\Messages\\Contracts\\MessagePurgeParticipant": {
+        "Chatom\\Messages\\Contracts\\MessagePurgeMemberV2": {
             "kind": "interface",
             "layer": "spi",
             "spiKind": "implement",
@@ -4933,7 +4933,7 @@
                 "outboxConsumer": "outboxConsumer(string $consumer): \\self",
                 "pruner": "pruner(string $pruner): \\self",
                 "purgeMember": "purgeMember(string $member): \\self",
-                "purgeParticipant": "purgeParticipant(string $participant): \\self",
+                "purgeMemberV2": "purgeMemberV2(string $member): \\self",
                 "rebuilder": "rebuilder(string $rebuilder): \\self",
                 "routes": "routes(string $file): \\self",
                 "schema": "schema(string $component): \\self",

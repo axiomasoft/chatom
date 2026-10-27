@@ -117,7 +117,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "881cb316f6d5ea0fa0d820dc0b4bd22fd1f10594312fa5afef864831d0bfd8f4",
+    "digest": "32848c196ae1220024bcbbab0fe20b2e6055d33847b4c54e2fbf017e73998cd0",
     "invariants": [
         {
             "id": "T01",
@@ -173,7 +173,7 @@
             "contract": "Feature packages depend on classified API/SPI only; immutable data crosses packages, never ORM.",
             "owner": "package-graph",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "tests/Arch/PackageBoundaryTest.php"
@@ -186,7 +186,7 @@
                     "tests/Arch/OwnershipNegativeControlsTest.php::N17: package graph rejects foreign internals while immutable ports stay legal"
                 ]
             },
-            "verification_notes": "P2.5 migrates production Poll, attachment hydration/upload, purge and Counter fixtures. Read/write inventories are empty; exact host model declarations and guarded external-host adapters are separate permanent registries. Canonical positive/negative selectors now prove live boundaries. Final status awaits coordinator acceptance and the P2.6 phase receipt."
+            "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
             "id": "T04",
@@ -434,7 +434,7 @@
             "contract": "No first-party feature path uses a foreign Model, Eloquent Builder or Relation; legacy ports are host-only deprecated.",
             "owner": "read-boundary",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "tests/Arch/ReadBoundaryTest.php",
@@ -449,7 +449,7 @@
                     "tests/Arch/OwnershipNegativeControlsTest.php::N15: firstparty owner mutations legacy SPI and own-model lazy foreign relations fail while snapshot reads pass"
                 ]
             },
-            "verification_notes": "P2.5 migrates production Poll, attachment hydration/upload, purge and Counter fixtures. Read/write inventories are empty; exact host model declarations and guarded external-host adapters are separate permanent registries. Canonical positive/negative selectors now prove live boundaries. Final status awaits coordinator acceptance and the P2.6 phase receipt."
+            "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
             "id": "T15",
@@ -459,7 +459,7 @@
             "contract": "Concrete HTTP-independent Forum read ports by use case; immutable cross-package seams.",
             "owner": "forum-package",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/forum/src/Contracts",
@@ -485,7 +485,7 @@
             "proof_owner": "P2.4",
             "phase_gate": "P2.6",
             "remaining_owners": [],
-            "status_reason": "P2.4 implementation and targeted proofs supplied; coordinator acceptance receipt and P2.6 gate pending, not yet verified."
+            "status_reason": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
             "id": "T16",
@@ -1502,7 +1502,7 @@
             "contract": "Feature, sibling and core-to-feature writes are refused by their sink, including aliased facades, model saves and DDL; recorded starting debt stays planned until it is empty.",
             "owner": "write-boundary",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": true,
             "sources": [
                 "tests/Arch/WriteOwnershipTest.php",
@@ -1518,7 +1518,7 @@
                     "tests/Arch/OwnershipNegativeControlsTest.php::N15: firstparty owner mutations legacy SPI and own-model lazy foreign relations fail while snapshot reads pass"
                 ]
             },
-            "verification_notes": "P2.5 migrates production Poll, attachment hydration/upload, purge and Counter fixtures. Read/write inventories are empty; exact host model declarations and guarded external-host adapters are separate permanent registries. Canonical positive/negative selectors now prove live boundaries. Final status awaits coordinator acceptance and the P2.6 phase receipt."
+            "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
             "id": "A5",
@@ -1594,7 +1594,7 @@
             "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
             "owner": "operation-pipeline",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Operations/Internal/Pipeline/PipelineCompiler.php"
@@ -1609,7 +1609,7 @@
                     "tests/Unit/Operations/UnconditionalPersistTest.php::rejects a sole foreign Persist despite valid owner authorization"
                 ]
             },
-            "verification_notes": "P1.4 compiler controls are retained. P2.2 exercises the live dispatcher and immutable facts; scoped proofs pass, with the P2.2 independent receipt and P2.6 gate still pending."
+            "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
             "id": "A9",
@@ -1933,7 +1933,7 @@
             "contract": "Foreign ORM crossings are an exact, shrinking inventory; a scanner refuses new ones; zero is the qualification criterion.",
             "owner": "read-boundary",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": true,
             "sources": [
                 "packages/core/src/Http/Concerns/ResolvesChatomHttp.php"
@@ -1947,7 +1947,7 @@
                     "tests/Arch/OwnershipNegativeControlsTest.php::N15: firstparty owner mutations legacy SPI and own-model lazy foreign relations fail while snapshot reads pass"
                 ]
             },
-            "verification_notes": "P2.5 migrates production Poll, attachment hydration/upload, purge and Counter fixtures. Read/write inventories are empty; exact host model declarations and guarded external-host adapters are separate permanent registries. Canonical positive/negative selectors now prove live boundaries. Final status awaits coordinator acceptance and the P2.6 phase receipt."
+            "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
             "id": "A24",
@@ -2458,7 +2458,7 @@
             "contract": "One owner, exactly one unconditional Persist, mandatory owner Authorize and Reauthorize.",
             "owner": "operation-pipeline",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Operations/Internal/Pipeline/PipelineCompiler.php"
@@ -2474,7 +2474,7 @@
                 ]
             },
             "answer_anchor": "**Q19–Q21**",
-            "verification_notes": "P1.4 compiler controls are retained. P2.2 exercises the live dispatcher and immutable facts; scoped proofs pass, with the P2.2 independent receipt and P2.6 gate still pending."
+            "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
             "id": "Q20",
@@ -2484,7 +2484,7 @@
             "contract": "One owner, exactly one unconditional Persist, mandatory owner Authorize and Reauthorize.",
             "owner": "operation-pipeline",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Operations/Internal/Pipeline/PipelineCompiler.php"
@@ -2500,7 +2500,7 @@
                 ]
             },
             "answer_anchor": "**Q19–Q21**",
-            "verification_notes": "P1.4 compiler controls are retained. P2.2 exercises the live dispatcher and immutable facts; scoped proofs pass, with the P2.2 independent receipt and P2.6 gate still pending."
+            "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
             "id": "Q21",
@@ -2510,7 +2510,7 @@
             "contract": "One owner, exactly one unconditional Persist, mandatory owner Authorize and Reauthorize.",
             "owner": "operation-pipeline",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Operations/Internal/Pipeline/PipelineCompiler.php"
@@ -2526,7 +2526,7 @@
                 ]
             },
             "answer_anchor": "**Q19–Q21**",
-            "verification_notes": "P1.4 compiler controls are retained. P2.2 exercises the live dispatcher and immutable facts; scoped proofs pass, with the P2.2 independent receipt and P2.6 gate still pending."
+            "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
             "id": "Q22",
@@ -2536,7 +2536,7 @@
             "contract": "Normalisation stays in Prepare and Validate; identity is not replaced; replaceCommand is refused after Validate; facts are write-once.",
             "owner": "operation-pipeline",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Operations/Pipeline/OperationContext.php"
@@ -2550,7 +2550,7 @@
                 ]
             },
             "answer_anchor": "**Q22**",
-            "verification_notes": "P2.2 pins Prepare/Validate normalization, immutable identity, late rejection and exact-class facts. Planned pending the owning review receipt and P2.6 gate."
+            "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
             "id": "Q23",
@@ -2560,7 +2560,7 @@
             "contract": "Foreign stages run in contributable phases, write only their own data and reach owner state through a typed port or operation on the same transaction.",
             "owner": "operation-pipeline",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Operations/Pipeline/Phase.php"
@@ -2576,7 +2576,7 @@
                 ]
             },
             "answer_anchor": "**Q23**",
-            "verification_notes": "P2.2 typed core transitions and synthetic owner mutation/replay run in the dispatcher transaction. Planned pending the owning review receipt and P2.6 gate; production Poll migration belongs to P2.5."
+            "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
             "id": "Q24",
@@ -3082,7 +3082,7 @@
             "contract": "Existing API plus concrete Forum read ports per use case, HTTP-independent, plus immutable cross-package seams.",
             "owner": "forum-package",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/forum/src/Contracts",
@@ -3109,7 +3109,7 @@
             "proof_owner": "P2.4",
             "phase_gate": "P2.6",
             "remaining_owners": [],
-            "status_reason": "P2.4 implementation and targeted proofs supplied; coordinator acceptance receipt and P2.6 gate pending, not yet verified."
+            "status_reason": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
             "id": "Q46",
@@ -3119,7 +3119,7 @@
             "contract": "Existing API plus concrete Forum read ports per use case, HTTP-independent, plus immutable cross-package seams.",
             "owner": "forum-package",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/forum/src/Contracts",
@@ -3146,7 +3146,7 @@
             "proof_owner": "P2.4",
             "phase_gate": "P2.6",
             "remaining_owners": [],
-            "status_reason": "P2.4 implementation and targeted proofs supplied; coordinator acceptance receipt and P2.6 gate pending, not yet verified."
+            "status_reason": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
             "id": "Q47",

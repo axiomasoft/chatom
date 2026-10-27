@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Chatom\Forum\Topics\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Actors\Contracts\ActorDirectory;
-use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelSnapshot;
 use Chatom\Forum\Internal\Services\ForumActorGuard;
@@ -45,8 +43,6 @@ final readonly class ForumTopicAuthorization
 
     public function __construct(
         private ChannelTypeRegistry $types,
-        private Authorizer $authorization,
-        private ActorDirectory $actors,
         private ForumSettings $forumSettings,
         private ForumActorGuard $guard,
     ) {}

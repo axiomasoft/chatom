@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Pipeline;
 
 use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Messages\Internal\Compatibility\LegacyHostMessageFacts;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Reads\SnapshotMapper;
@@ -12,7 +13,6 @@ use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\Pipeline\CompletedMessage;
 use Chatom\Messages\Pipeline\PersistedMessage;
-use Chatom\Messages\Pipeline\SentMessage;
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Exceptions\ReceiptIntentException;
 use Chatom\Operations\Internal\Data\ReceiptCompletion;
@@ -89,10 +89,10 @@ final readonly class SendMessageReceipts implements ReceiptStrategy
             message: $message,
             receipt: $receipt,
         );
-        $context->put(new SentMessage($restored));
+        LegacyHostMessageFacts::put($context, $restored);
         // replicate() strips timestamps from a content-free legacy replay frame.
         // Preserve resource metadata without restoring its withheld payload.
-        $snapshot = [...$restored->attributesToArray(), 'created_at' => $message->created_at, 'updated_at' => $message->updated_at];
+        $snapshot = [...$restored->attributesToArray(), 'created_at' => $message?->created_at, 'updated_at' => $message?->updated_at];
         $context->put(new PersistedMessage(SnapshotMapper::message($snapshot)));
         $context->put(new CompletedMessage(resolve(MessageViewMapper::class)->map($restored, $space)));
     }

@@ -60,7 +60,115 @@
             "Chatom\\Agents\\Testing\\AgentJobs",
             "Chatom\\Schema\\Testing\\SchemaTesting",
             "Chatom\\Testkit\\Internal\\Contracts\\ContractFiles"
-        ]
+        ],
+        "P2.6-F1": {
+            "basis": "Confirmed Sonnet F1 disposition: register the implemented owner ports and internal adapters; no P3 relocation is waived.",
+            "types": [
+                "Chatom\\Authorization\\Contracts\\ChannelAccess",
+                "Chatom\\Authorization\\Contracts\\ChannelListingPolicy",
+                "Chatom\\Authorization\\Contracts\\MessageAccess",
+                "Chatom\\Authorization\\Contracts\\MessageListingPolicy",
+                "Chatom\\Authorization\\Data\\AccessDecision",
+                "Chatom\\Authorization\\Data\\AuthorizedChannel",
+                "Chatom\\Authorization\\Data\\LockedChannel",
+                "Chatom\\Authorization\\Enums\\ChannelAccessIntent",
+                "Chatom\\Authorization\\Internal\\Services\\ListingPredicate",
+                "Chatom\\Authorization\\Internal\\Services\\LockedMessageAccess",
+                "Chatom\\Authorization\\Internal\\Services\\ReadChannelAccess",
+                "Chatom\\Channels\\Contracts\\ChannelListingScope",
+                "Chatom\\Channels\\Contracts\\ChannelSnapshotReader",
+                "Chatom\\Channels\\Data\\ChannelReference",
+                "Chatom\\Channels\\Data\\ChannelSnapshot",
+                "Chatom\\Channels\\Data\\OwnedTimestampReference",
+                "Chatom\\Channels\\Internal\\Reads\\SqlChannelListing",
+                "Chatom\\Channels\\Internal\\Reads\\SqlChannelSnapshots",
+                "Chatom\\Documents\\Contracts\\ExtensionHandlerV2",
+                "Chatom\\Documents\\Contracts\\NodeStateStore",
+                "Chatom\\Documents\\Data\\ExtensionActionResult",
+                "Chatom\\Documents\\Data\\NodeActionContext",
+                "Chatom\\Documents\\Data\\NodeActionProjection",
+                "Chatom\\Documents\\Data\\NodeActionReadContext",
+                "Chatom\\Documents\\Data\\NodeStateKey",
+                "Chatom\\Documents\\Data\\NodeStateReadBatch",
+                "Chatom\\Documents\\Data\\NodeStateReconciliation",
+                "Chatom\\Documents\\Data\\NodeStateReference",
+                "Chatom\\Documents\\Data\\NodeStateSnapshot",
+                "Chatom\\Documents\\Data\\NodeStateWrite",
+                "Chatom\\Documents\\Internal\\Compatibility\\FirstPartyOwners",
+                "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostExtensionAdapter",
+                "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter",
+                "Chatom\\Documents\\Internal\\ImmutableJson",
+                "Chatom\\Documents\\Internal\\Pipeline\\LockedNodeAction",
+                "Chatom\\Documents\\Internal\\Pipeline\\OwnedActionNode",
+                "Chatom\\Documents\\Internal\\Services\\OperationNodeStates",
+                "Chatom\\Forum\\Contracts\\ForumFeedReader",
+                "Chatom\\Forum\\Contracts\\ForumSearch",
+                "Chatom\\Forum\\Contracts\\ForumTopicReader",
+                "Chatom\\Forum\\Data\\ForumFeedQuery",
+                "Chatom\\Forum\\Data\\ForumSearchHitView",
+                "Chatom\\Forum\\Data\\ForumSearchQuery",
+                "Chatom\\Forum\\Data\\ForumTopicQuery",
+                "Chatom\\Forum\\Data\\ForumTopicView",
+                "Chatom\\Forum\\Data\\ForumTopicViewerState",
+                "Chatom\\Forum\\Enums\\ForumFeedOrder",
+                "Chatom\\Forum\\Enums\\ForumSearchOrder",
+                "Chatom\\Forum\\Internal\\Pipeline\\LockForumChannel",
+                "Chatom\\Forum\\Internal\\Pipeline\\LockPostAuthority",
+                "Chatom\\Forum\\Search\\Internal\\Services\\ForumSearchReads",
+                "Chatom\\Forum\\Topics\\Internal\\Services\\ForumReadContext",
+                "Chatom\\Forum\\Topics\\Internal\\Services\\ForumReadInput",
+                "Chatom\\Forum\\Topics\\Internal\\Services\\ForumTopicReads",
+                "Chatom\\Messages\\Contracts\\MessageListingScope",
+                "Chatom\\Messages\\Contracts\\MessagePurgeMemberV2",
+                "Chatom\\Messages\\Contracts\\MessageReadLocks",
+                "Chatom\\Messages\\Contracts\\MessageSnapshotReader",
+                "Chatom\\Messages\\Contracts\\MessageStreamAggregates",
+                "Chatom\\Messages\\Contracts\\MessageTransitionsV2",
+                "Chatom\\Messages\\Contracts\\MessageViewContributor",
+                "Chatom\\Messages\\Contracts\\MessageViewerProjection",
+                "Chatom\\Messages\\Contracts\\ViewerMessageReader",
+                "Chatom\\Messages\\Data\\LockedMessage",
+                "Chatom\\Messages\\Data\\MessageReadLockScope",
+                "Chatom\\Messages\\Data\\MessageReference",
+                "Chatom\\Messages\\Data\\MessageReferenceId",
+                "Chatom\\Messages\\Data\\MessageSnapshot",
+                "Chatom\\Messages\\Data\\MessageTransitionResult",
+                "Chatom\\Messages\\Data\\OwnedMessageMetric",
+                "Chatom\\Messages\\Data\\TransitionMessageStatus",
+                "Chatom\\Messages\\Data\\ViewerMessageHistory",
+                "Chatom\\Messages\\Data\\ViewerMessageState",
+                "Chatom\\Messages\\Enums\\MessageHistoryOrder",
+                "Chatom\\Messages\\Enums\\MessageMatch",
+                "Chatom\\Messages\\Enums\\MessageReadConsistency",
+                "Chatom\\Messages\\Enums\\MessageReadVisibility",
+                "Chatom\\Messages\\Enums\\MessageVisibilityRequirement",
+                "Chatom\\Messages\\Internal\\Compatibility\\LegacyHostMessageFacts",
+                "Chatom\\Messages\\Internal\\Compatibility\\LegacyHostPurgeAdapter",
+                "Chatom\\Messages\\Internal\\Reads\\ReadInputs",
+                "Chatom\\Messages\\Internal\\Reads\\ReadStorage",
+                "Chatom\\Messages\\Internal\\Reads\\SnapshotMapper",
+                "Chatom\\Messages\\Internal\\Reads\\SnapshotViewerProjection",
+                "Chatom\\Messages\\Internal\\Reads\\SqlMessageListing",
+                "Chatom\\Messages\\Internal\\Reads\\SqlMessageSnapshots",
+                "Chatom\\Messages\\Internal\\Reads\\SqlStreamAggregates",
+                "Chatom\\Messages\\Internal\\Reads\\SqlViewerMessages",
+                "Chatom\\Messages\\Internal\\Reads\\TransactionEpochs",
+                "Chatom\\Messages\\Internal\\Reads\\TransactionEventsServiceProvider",
+                "Chatom\\Messages\\Internal\\Reads\\TransactionReadLocks",
+                "Chatom\\Messages\\Internal\\Services\\OperationMessageTransitions",
+                "Chatom\\Messages\\Pipeline\\CompletedMessage",
+                "Chatom\\Messages\\Pipeline\\PersistedMessage",
+                "Chatom\\Operations\\Internal\\OperationHandles",
+                "Chatom\\Operations\\Internal\\ReceiptChannelReads",
+                "Chatom\\Poll\\Diagnostics\\Internal\\StoredSourcesHealthCheck",
+                "Chatom\\Poll\\Internal\\Persistence\\PollStateStore",
+                "Chatom\\Poll\\Internal\\Support\\StoredValue",
+                "Chatom\\Support\\Contracts\\ScopedCursorCodec",
+                "Chatom\\Support\\Internal\\HmacScopedCursorCodec",
+                "Chatom\\Testkit\\Internal\\Services\\CounterStateStore",
+                "Chatom\\Testkit\\Internal\\Services\\CounterStoredSourcesHealthCheck"
+            ]
+        }
     },
     "types": [
         {
@@ -824,6 +932,28 @@
             "phase": null
         },
         {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Authorization\\Contracts\\ChannelAccess",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Authorization/Contracts/ChannelAccess.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Authorization\\Contracts\\ChannelListingPolicy",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Authorization/Contracts/ChannelListingPolicy.php",
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
             "fqcn": "Chatom\\Authorization\\Contracts\\ChannelPolicies",
             "owner": "core",
             "target": "Chatom\\Authorization\\Contracts\\ChannelPolicies",
@@ -832,6 +962,72 @@
             "target_marker": "SpiC",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Authorization\\Contracts\\MessageAccess",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Authorization/Contracts/MessageAccess.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Authorization\\Contracts\\MessageListingPolicy",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Authorization/Contracts/MessageListingPolicy.php",
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Authorization\\Data\\AccessDecision",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Authorization/Data/AccessDecision.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Authorization\\Data\\AuthorizedChannel",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Authorization/Data/AuthorizedChannel.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Authorization\\Data\\LockedChannel",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Authorization/Data/LockedChannel.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Authorization\\Enums\\ChannelAccessIntent",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Authorization/Enums/ChannelAccessIntent.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": "Chatom\\Authorization\\Exceptions\\ActionNotAllowedException",
@@ -884,6 +1080,28 @@
             "phase": null
         },
         {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Authorization\\Internal\\Services\\ListingPredicate",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Authorization/Internal/Services/ListingPredicate.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Authorization\\Internal\\Services\\LockedMessageAccess",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Authorization/Internal/Services/LockedMessageAccess.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
             "fqcn": "Chatom\\Authorization\\Internal\\Services\\MemberAuthorizer",
             "owner": "core",
             "target": "Chatom\\Authorization\\Internal\\Services\\MemberAuthorizer",
@@ -892,6 +1110,17 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Authorization\\Internal\\Services\\ReadChannelAccess",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Authorization/Internal/Services/ReadChannelAccess.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": "Chatom\\Authorization\\Internal\\Services\\ResolvingChannelPolicies",
@@ -1154,6 +1383,17 @@
             "phase": null
         },
         {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Channels\\Contracts\\ChannelListingScope",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Channels/Contracts/ChannelListingScope.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
             "fqcn": "Chatom\\Channels\\Contracts\\ChannelLookup",
             "owner": "core",
             "target": "Chatom\\Channels\\Contracts\\ChannelLookup",
@@ -1162,6 +1402,17 @@
             "target_marker": "SpiC",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Channels\\Contracts\\ChannelSnapshotReader",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Channels/Contracts/ChannelSnapshotReader.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": "Chatom\\Channels\\Contracts\\Channels",
@@ -1202,6 +1453,28 @@
             "target_marker": "Api",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Channels\\Data\\ChannelReference",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Channels/Data/ChannelReference.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Channels\\Data\\ChannelSnapshot",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Channels/Data/ChannelSnapshot.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": "Chatom\\Channels\\Data\\ChannelTypeDefinition",
@@ -1262,6 +1535,17 @@
             "target_marker": "Api",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Channels\\Data\\OwnedTimestampReference",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Channels/Data/OwnedTimestampReference.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": "Chatom\\Channels\\Data\\QueryChannels",
@@ -1682,6 +1966,28 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Channels\\Internal\\Reads\\SqlChannelListing",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Channels/Internal/Reads/SqlChannelListing.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Channels\\Internal\\Reads\\SqlChannelSnapshots",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Channels/Internal/Reads/SqlChannelSnapshots.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": "Chatom\\Channels\\Internal\\Services\\ChannelService",
@@ -2464,6 +2770,17 @@
             "phase": null
         },
         {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Documents\\Contracts\\ExtensionHandlerV2",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Documents/Contracts/ExtensionHandlerV2.php",
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
             "fqcn": "Chatom\\Documents\\Contracts\\MessageNodePayload",
             "owner": "core",
             "target": "Chatom\\Documents\\Contracts\\MessageNodePayload",
@@ -2482,6 +2799,17 @@
             "target_marker": "SpiI",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Documents\\Contracts\\NodeStateStore",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Documents/Contracts/NodeStateStore.php",
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": "Chatom\\Documents\\Contracts\\NodeUpgrader",
@@ -2524,6 +2852,17 @@
             "phase": null
         },
         {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Documents\\Data\\ExtensionActionResult",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Documents/Data/ExtensionActionResult.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
             "fqcn": "Chatom\\Documents\\Data\\LinkCardData",
             "owner": "core",
             "target": "Chatom\\Documents\\Data\\LinkCardData",
@@ -2544,6 +2883,39 @@
             "phase": "P2"
         },
         {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Documents\\Data\\NodeActionContext",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Documents/Data/NodeActionContext.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Documents\\Data\\NodeActionProjection",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Documents/Data/NodeActionProjection.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Documents\\Data\\NodeActionReadContext",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Documents/Data/NodeActionReadContext.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
             "fqcn": "Chatom\\Documents\\Data\\NodeActionResult",
             "owner": "core",
             "target": "Chatom\\Documents\\Data\\NodeActionResult",
@@ -2552,6 +2924,72 @@
             "target_marker": "Api",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Documents\\Data\\NodeStateKey",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Documents/Data/NodeStateKey.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Documents\\Data\\NodeStateReadBatch",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Documents/Data/NodeStateReadBatch.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Documents\\Data\\NodeStateReconciliation",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Documents/Data/NodeStateReconciliation.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Documents\\Data\\NodeStateReference",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Documents/Data/NodeStateReference.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Documents\\Data\\NodeStateSnapshot",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Documents/Data/NodeStateSnapshot.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Documents\\Data\\NodeStateWrite",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Documents/Data/NodeStateWrite.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": "Chatom\\Documents\\Data\\ResolvedExtension",
@@ -2664,6 +3102,39 @@
             "phase": null
         },
         {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Documents\\Internal\\Compatibility\\FirstPartyOwners",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Documents/Internal/Compatibility/FirstPartyOwners.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostExtensionAdapter",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Documents/Internal/Compatibility/LegacyHostExtensionAdapter.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
             "fqcn": "Chatom\\Documents\\Internal\\Console\\UpgradeNodesCommand",
             "owner": "core",
             "target": "Chatom\\Documents\\Internal\\Console\\UpgradeNodesCommand",
@@ -2674,11 +3145,11 @@
             "phase": null
         },
         {
-            "fqcn": "Chatom\\Documents\\Internal\\Data\\ExtensionActionResult",
+            "fqcn": "Chatom\\Documents\\Internal\\Data\\ExtensionActionReceipt",
             "owner": "core",
-            "target": "Chatom\\Documents\\Internal\\Data\\ExtensionActionResult",
+            "target": "Chatom\\Documents\\Internal\\Data\\ExtensionActionReceipt",
             "target_owner": "core",
-            "target_path": "packages/core/src/Documents/Internal/Data/ExtensionActionResult.php",
+            "target_path": "packages/core/src/Documents/Internal/Data/ExtensionActionReceipt.php",
             "target_marker": "internal",
             "action": "keep",
             "phase": null
@@ -2732,6 +3203,17 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Documents\\Internal\\ImmutableJson",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Documents/Internal/ImmutableJson.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": "Chatom\\Documents\\Internal\\LinkCardCodec",
@@ -2794,6 +3276,17 @@
             "phase": null
         },
         {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Documents\\Internal\\Pipeline\\LockedNodeAction",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Documents/Internal/Pipeline/LockedNodeAction.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
             "fqcn": "Chatom\\Documents\\Internal\\Pipeline\\NodeActionOutcome",
             "owner": "core",
             "target": "Chatom\\Documents\\Internal\\Pipeline\\NodeActionOutcome",
@@ -2822,6 +3315,17 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Documents\\Internal\\Pipeline\\OwnedActionNode",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Documents/Internal/Pipeline/OwnedActionNode.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": "Chatom\\Documents\\Internal\\Pipeline\\ResolveNode",
@@ -2912,6 +3416,17 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Documents\\Internal\\Services\\OperationNodeStates",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Documents/Internal/Services/OperationNodeStates.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": "Chatom\\Documents\\Internal\\Services\\PlainTextRenderer",
@@ -3114,6 +3629,105 @@
             "phase": null
         },
         {
+            "fqcn": null,
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Contracts\\ForumFeedReader",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Contracts/ForumFeedReader.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Contracts\\ForumSearch",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Contracts/ForumSearch.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Contracts\\ForumTopicReader",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Contracts/ForumTopicReader.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Data\\ForumFeedQuery",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Data/ForumFeedQuery.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Data\\ForumSearchHitView",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Data/ForumSearchHitView.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Data\\ForumSearchQuery",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Data/ForumSearchQuery.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Data\\ForumTopicQuery",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Data/ForumTopicQuery.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Data\\ForumTopicView",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Data/ForumTopicView.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Data\\ForumTopicViewerState",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Data/ForumTopicViewerState.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
             "fqcn": "Chatom\\Forum\\Enums\\ForumErrorCode",
             "owner": "forum",
             "target": "Chatom\\Forum\\Enums\\ForumErrorCode",
@@ -3124,6 +3738,17 @@
             "phase": "P3"
         },
         {
+            "fqcn": null,
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Enums\\ForumFeedOrder",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Enums/ForumFeedOrder.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
             "fqcn": "Chatom\\Forum\\Enums\\ForumProjection",
             "owner": "forum",
             "target": "Chatom\\Forum\\Enums\\ForumProjection",
@@ -3132,6 +3757,17 @@
             "target_marker": "SpiC",
             "action": "relocate",
             "phase": "P3"
+        },
+        {
+            "fqcn": null,
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Enums\\ForumSearchOrder",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Enums/ForumSearchOrder.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": "Chatom\\Forum\\Exceptions\\ForumSpaceMisconfiguredException",
@@ -3322,6 +3958,28 @@
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
+        },
+        {
+            "fqcn": null,
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Internal\\Pipeline\\LockForumChannel",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Internal/Pipeline/LockForumChannel.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Internal\\Pipeline\\LockPostAuthority",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Internal/Pipeline/LockPostAuthority.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": "Chatom\\Forum\\Internal\\Pipeline\\MarkTopicNeedsRerank",
@@ -4214,6 +4872,17 @@
             "phase": "P3"
         },
         {
+            "fqcn": null,
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Search\\Internal\\Services\\ForumSearchReads",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Search/Internal/Services/ForumSearchReads.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
             "fqcn": "Chatom\\Forum\\Search\\Internal\\Services\\ForumSearchService",
             "owner": "forum",
             "target": "Chatom\\Forum\\Search\\Internal\\Services\\ForumSearchService",
@@ -4704,6 +5373,28 @@
             "phase": "P3"
         },
         {
+            "fqcn": null,
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Topics\\Internal\\Services\\ForumReadContext",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Topics/Internal/Services/ForumReadContext.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Topics\\Internal\\Services\\ForumReadInput",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Topics/Internal/Services/ForumReadInput.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
             "fqcn": "Chatom\\Forum\\Topics\\Internal\\Services\\ForumTopicAuthorization",
             "owner": "forum",
             "target": "Chatom\\Forum\\Topics\\Internal\\Services\\ForumTopicAuthorization",
@@ -4712,6 +5403,17 @@
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
+        },
+        {
+            "fqcn": null,
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Topics\\Internal\\Services\\ForumTopicReads",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Topics/Internal/Services/ForumTopicReads.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": null,
@@ -5564,6 +6266,17 @@
             "phase": "P2"
         },
         {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Contracts\\MessageListingScope",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Contracts/MessageListingScope.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
             "fqcn": "Chatom\\Messages\\Contracts\\MessageLookup",
             "owner": "core",
             "target": "Chatom\\Messages\\Contracts\\MessageLookup",
@@ -5594,6 +6307,50 @@
             "phase": null
         },
         {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Contracts\\MessagePurgeMemberV2",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Contracts/MessagePurgeMemberV2.php",
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Contracts\\MessageReadLocks",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Contracts/MessageReadLocks.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Contracts\\MessageSnapshotReader",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Contracts/MessageSnapshotReader.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Contracts\\MessageStreamAggregates",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Contracts/MessageStreamAggregates.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
             "fqcn": "Chatom\\Messages\\Contracts\\MessageTransitions",
             "owner": "core",
             "target": "Chatom\\Messages\\Contracts\\MessageTransitions",
@@ -5602,6 +6359,39 @@
             "target_marker": "SpiC",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Contracts\\MessageTransitionsV2",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Contracts/MessageTransitionsV2.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Contracts\\MessageViewContributor",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Contracts/MessageViewContributor.php",
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Contracts\\MessageViewerProjection",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Contracts/MessageViewerProjection.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": "Chatom\\Messages\\Contracts\\Messages",
@@ -5632,6 +6422,17 @@
             "target_marker": "SpiI",
             "action": "change",
             "phase": "P2"
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Contracts\\ViewerMessageReader",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Contracts/ViewerMessageReader.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": "Chatom\\Messages\\Data\\DeleteMessage",
@@ -5674,6 +6475,17 @@
             "phase": null
         },
         {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Data\\LockedMessage",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Data/LockedMessage.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
             "fqcn": "Chatom\\Messages\\Data\\MessageHistory",
             "owner": "core",
             "target": "Chatom\\Messages\\Data\\MessageHistory",
@@ -5694,6 +6506,61 @@
             "phase": null
         },
         {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Data\\MessageReadLockScope",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Data/MessageReadLockScope.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Data\\MessageReference",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Data/MessageReference.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Data\\MessageReferenceId",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Data/MessageReferenceId.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Data\\MessageSnapshot",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Data/MessageSnapshot.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Data\\MessageTransitionResult",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Data/MessageTransitionResult.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
             "fqcn": "Chatom\\Messages\\Data\\MessageView",
             "owner": "core",
             "target": "Chatom\\Messages\\Data\\MessageView",
@@ -5702,6 +6569,17 @@
             "target_marker": "Api",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Data\\OwnedMessageMetric",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Data/OwnedMessageMetric.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": null,
@@ -5744,6 +6622,39 @@
             "phase": null
         },
         {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Data\\TransitionMessageStatus",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Data/TransitionMessageStatus.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Data\\ViewerMessageHistory",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Data/ViewerMessageHistory.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Data\\ViewerMessageState",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Data/ViewerMessageState.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
             "fqcn": "Chatom\\Messages\\Enums\\DeleteScope",
             "owner": "core",
             "target": "Chatom\\Messages\\Enums\\DeleteScope",
@@ -5752,6 +6663,50 @@
             "target_marker": "Api",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Enums\\MessageHistoryOrder",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Enums/MessageHistoryOrder.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Enums\\MessageMatch",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Enums/MessageMatch.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Enums\\MessageReadConsistency",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Enums/MessageReadConsistency.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Enums\\MessageReadVisibility",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Enums/MessageReadVisibility.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": "Chatom\\Messages\\Enums\\MessageStatus",
@@ -5772,6 +6727,17 @@
             "target_marker": "Api",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Enums\\MessageVisibilityRequirement",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Enums/MessageVisibilityRequirement.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": null,
@@ -5862,6 +6828,28 @@
             "target_marker": "SpiC",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Internal\\Compatibility\\LegacyHostMessageFacts",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Compatibility/LegacyHostMessageFacts.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Internal\\Compatibility\\LegacyHostPurgeAdapter",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Compatibility/LegacyHostPurgeAdapter.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": "Chatom\\Messages\\Internal\\Contracts\\MessageRepository",
@@ -6154,11 +7142,11 @@
             "phase": null
         },
         {
-            "fqcn": "Chatom\\Messages\\Internal\\Pipeline\\LockedMessage",
+            "fqcn": "Chatom\\Messages\\Internal\\Pipeline\\LockedMessageMutation",
             "owner": "core",
-            "target": "Chatom\\Messages\\Internal\\Pipeline\\LockedMessage",
+            "target": "Chatom\\Messages\\Internal\\Pipeline\\LockedMessageMutation",
             "target_owner": "core",
-            "target_path": "packages/core/src/Messages/Internal/Pipeline/LockedMessage.php",
+            "target_path": "packages/core/src/Messages/Internal/Pipeline/LockedMessageMutation.php",
             "target_marker": "internal",
             "action": "keep",
             "phase": null
@@ -6324,6 +7312,127 @@
             "phase": null
         },
         {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Internal\\Reads\\ReadInputs",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Reads/ReadInputs.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Internal\\Reads\\ReadStorage",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Reads/ReadStorage.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Internal\\Reads\\SnapshotMapper",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Reads/SnapshotMapper.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Internal\\Reads\\SnapshotViewerProjection",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Reads/SnapshotViewerProjection.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Internal\\Reads\\SqlMessageListing",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Reads/SqlMessageListing.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Internal\\Reads\\SqlMessageSnapshots",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Reads/SqlMessageSnapshots.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Internal\\Reads\\SqlStreamAggregates",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Reads/SqlStreamAggregates.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Internal\\Reads\\SqlViewerMessages",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Reads/SqlViewerMessages.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Internal\\Reads\\TransactionEpochs",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Reads/TransactionEpochs.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Internal\\Reads\\TransactionEventsServiceProvider",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Reads/TransactionEventsServiceProvider.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Internal\\Reads\\TransactionReadLocks",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Reads/TransactionReadLocks.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
             "fqcn": "Chatom\\Messages\\Internal\\Services\\MessageService",
             "owner": "core",
             "target": "Chatom\\Messages\\Internal\\Services\\MessageService",
@@ -6342,6 +7451,17 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Internal\\Services\\OperationMessageTransitions",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Services/OperationMessageTransitions.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": "Chatom\\Messages\\Internal\\Services\\RecoveryConvergence",
@@ -6434,6 +7554,17 @@
             "phase": null
         },
         {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Pipeline\\CompletedMessage",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Pipeline/CompletedMessage.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
             "fqcn": "Chatom\\Messages\\Pipeline\\MessageMutation",
             "owner": "core",
             "target": "Chatom\\Messages\\Pipeline\\MessageMutation",
@@ -6442,6 +7573,17 @@
             "target_marker": "SpiC",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Messages\\Pipeline\\PersistedMessage",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Pipeline/PersistedMessage.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": "Chatom\\Messages\\Pipeline\\SentMessage",
@@ -6684,6 +7826,16 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Operations\\Internal\\Data\\MessageMutationResult",
+            "owner": "core",
+            "target": "Chatom\\Operations\\Internal\\Data\\MessageMutationResult",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Operations/Internal/Data/MessageMutationResult.php",
+            "target_marker": "internal",
+            "action": "keep",
+            "phase": null
+        },
+        {
             "fqcn": "Chatom\\Operations\\Internal\\Data\\MessageSendResult",
             "owner": "core",
             "target": "Chatom\\Operations\\Internal\\Data\\MessageSendResult",
@@ -6699,16 +7851,6 @@
             "target": "Chatom\\Operations\\Internal\\Data\\MessageTransitionContext",
             "target_owner": "core",
             "target_path": "packages/core/src/Operations/Internal/Data/MessageTransitionContext.php",
-            "target_marker": "internal",
-            "action": "keep",
-            "phase": null
-        },
-        {
-            "fqcn": "Chatom\\Operations\\Internal\\Data\\MessageTransitionResult",
-            "owner": "core",
-            "target": "Chatom\\Operations\\Internal\\Data\\MessageTransitionResult",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Operations/Internal/Data/MessageTransitionResult.php",
             "target_marker": "internal",
             "action": "keep",
             "phase": null
@@ -6752,6 +7894,17 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Operations\\Internal\\OperationHandles",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Operations/Internal/OperationHandles.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": "Chatom\\Operations\\Internal\\Persistence\\ConnectionIdempotencyReceiptStore",
@@ -7042,6 +8195,17 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Operations\\Internal\\ReceiptChannelReads",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Operations/Internal/ReceiptChannelReads.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": "Chatom\\Operations\\Internal\\Services\\FingerprintVersions",
@@ -7784,6 +8948,17 @@
             "phase": "P3"
         },
         {
+            "fqcn": null,
+            "owner": "poll",
+            "target": "Chatom\\Poll\\Diagnostics\\Internal\\StoredSourcesHealthCheck",
+            "target_owner": "poll",
+            "target_path": "packages/poll/src/Diagnostics/Internal/StoredSourcesHealthCheck.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
             "fqcn": "Chatom\\Poll\\Enums\\PollProjection",
             "owner": "poll",
             "target": "Chatom\\Poll\\Enums\\PollProjection",
@@ -7812,6 +8987,17 @@
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
+        },
+        {
+            "fqcn": null,
+            "owner": "poll",
+            "target": "Chatom\\Poll\\Internal\\Persistence\\PollStateStore",
+            "target_owner": "poll",
+            "target_path": "packages/poll/src/Internal/Persistence/PollStateStore.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": "Chatom\\Poll\\Internal\\PollCodec",
@@ -7872,6 +9058,17 @@
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
+        },
+        {
+            "fqcn": null,
+            "owner": "poll",
+            "target": "Chatom\\Poll\\Internal\\Support\\StoredValue",
+            "target_owner": "poll",
+            "target_path": "packages/poll/src/Internal/Support/StoredValue.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": "Chatom\\Poll\\Models\\Internal\\PollExtension",
@@ -10024,6 +11221,17 @@
             "phase": "P2"
         },
         {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Support\\Contracts\\ScopedCursorCodec",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Support/Contracts/ScopedCursorCodec.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
             "fqcn": "Chatom\\Support\\Data\\Page",
             "owner": "core",
             "target": "Chatom\\Support\\Data\\Page",
@@ -10042,6 +11250,17 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Support\\Internal\\HmacScopedCursorCodec",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Support/Internal/HmacScopedCursorCodec.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": "Chatom\\Support\\Internal\\KeyShape",
@@ -10482,6 +11701,28 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": "testkit",
+            "target": "Chatom\\Testkit\\Internal\\Services\\CounterStateStore",
+            "target_owner": "testkit",
+            "target_path": "packages/testkit/src/Internal/Services/CounterStateStore.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": "testkit",
+            "target": "Chatom\\Testkit\\Internal\\Services\\CounterStoredSourcesHealthCheck",
+            "target_owner": "testkit",
+            "target_path": "packages/testkit/src/Internal/Services/CounterStoredSourcesHealthCheck.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": "Chatom\\Testkit\\Internal\\Services\\ExtensionRaceHoldHandler",

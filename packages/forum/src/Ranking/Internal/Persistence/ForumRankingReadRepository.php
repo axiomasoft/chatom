@@ -9,6 +9,7 @@ use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Data\ChannelReference;
 use Chatom\Channels\Data\OwnedTimestampReference;
 use Chatom\Forum\Internal\Settings\ForumSettings;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Ranking\Internal\Data\TopicSignal;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
@@ -31,7 +32,11 @@ final readonly class ForumRankingReadRepository
         private MessageStreamAggregates $messages,
     ) {}
 
-    /** Nonlocking hint only; duplicate candidates are safe. @return list<ChannelId> */
+    /**
+     * Nonlocking hint only; duplicate candidates are safe.
+     *
+     * @return list<ChannelId>
+     */
     public function candidateChannels(int $limit, ?string $after = null): array
     {
         $table = (new ForumTopic)->getTable();
@@ -49,7 +54,7 @@ final readonly class ForumRankingReadRepository
             });
         });
 
-        return $query->pluck('channel_id')->map(static fn ($id): ChannelId => ChannelId::from((string) $id))->all();
+        return array_values($query->pluck('channel_id')->map(static fn ($id): ChannelId => ChannelId::from(StoredValue::string($id)))->all());
     }
 
     /**
@@ -98,7 +103,9 @@ final readonly class ForumRankingReadRepository
         return array_map(static fn (ChannelId $id): string => $id->value, $this->locks->deletedChannels($scope, $this->space()));
     }
 
-    /** @param list<string> $channelIds @return array<string, TopicSignal> */
+    /**
+     * @param list<string> $channelIds
+     * @return array<string, TopicSignal> */
     public function signalsFor(array $channelIds, ?MessageReadLockScope $scope = null): array
     {
         $ids = array_map(ChannelId::from(...), array_values(array_unique($channelIds)));
@@ -119,7 +126,9 @@ final readonly class ForumRankingReadRepository
         return $signals;
     }
 
-    /** @param list<MessageReferenceId> $references @return list<string> */
+    /**
+     * @param list<MessageReferenceId> $references
+     * @return list<string> */
     public function visibleMessageIds(array $references, ?MessageReadLockScope $scope = null): array
     {
         if ($references === []) {

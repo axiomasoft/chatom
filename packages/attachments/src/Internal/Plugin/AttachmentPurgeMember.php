@@ -7,7 +7,7 @@ namespace Chatom\Attachments\Internal\Plugin;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\ChatManager;
-use Chatom\Messages\Contracts\MessagePurgeParticipant;
+use Chatom\Messages\Contracts\MessagePurgeMemberV2;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Messages\Enums\RejectionCode;
@@ -19,7 +19,7 @@ use Chatom\Spaces\Space;
 use Illuminate\Database\Eloquent\Collection;
 
 /** @internal */
-final class AttachmentPurgeMember implements MessagePurgeParticipant
+final class AttachmentPurgeMember implements MessagePurgeMemberV2
 {
     public function blocksPurge(SpaceId $space, MessageId $message): bool
     {

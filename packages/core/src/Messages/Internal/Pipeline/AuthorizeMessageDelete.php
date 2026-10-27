@@ -20,8 +20,8 @@ final readonly class AuthorizeMessageDelete implements Stage
     {
         $input = $context->command();
         assert($input instanceof DeleteMessageInput);
-        $message = $context->has(LockedMessage::class)
-            ? $context->get(LockedMessage::class)->context->message
+        $message = $context->has(LockedMessageMutation::class)
+            ? $context->get(LockedMessageMutation::class)->context->message
             : $this->messages->findWithTrashed(id: $input->messageId, space: $context->space()->value);
 
         if (! $message instanceof Message || ! $this->policies->forMessage($message)->delete($input->actor, $message)) {

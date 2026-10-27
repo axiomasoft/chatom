@@ -17,7 +17,6 @@ use Chatom\Forum\Votes\Internal\Persistence\ForumVoteStoreRepository;
 use Chatom\Forum\Votes\Internal\Services\WilsonScore;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
-use Chatom\Spaces\Contracts\SpaceTransactions;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -43,7 +42,6 @@ final readonly class PersistCastVote implements Stage
         private WilsonScore $wilson,
         private ForumRankingStoreRepository $ranking,
         private ActorDirectory $actors,
-        private SpaceTransactions $transactions,
         private ForumActorGuard $guard,
     ) {}
 

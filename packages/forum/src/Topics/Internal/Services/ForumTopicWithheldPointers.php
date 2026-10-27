@@ -20,13 +20,17 @@ final readonly class ForumTopicWithheldPointers
 {
     public function __construct(private ViewerMessageReader $messages, private ActorDirectory $actors) {}
 
-    /** @param iterable<ForumTopic> $topics @return array<string, list<string>> */
+    /**
+     * @param iterable<ForumTopic> $topics
+     * @return array<string, list<string>> */
     public function forViewer(iterable $topics, Actor $viewer, ?string $space): array
     {
         return $this->forReference($topics, $this->actors->refOf($viewer), SpaceId::from($space ?? 'default'));
     }
 
-    /** @param iterable<ForumTopic> $topics @return array<string, list<string>> */
+    /**
+     * @param iterable<ForumTopic> $topics
+     * @return array<string, list<string>> */
     public function forReference(iterable $topics, ActorRef $viewer, SpaceId $space): array
     {
         $references = [];

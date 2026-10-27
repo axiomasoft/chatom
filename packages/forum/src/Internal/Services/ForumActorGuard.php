@@ -64,7 +64,7 @@ final readonly class ForumActorGuard
 
         if ($row instanceof ForumTopic) {
             $this->assertInSpace($context, $row);
-            $id = (string) ForumTopic::query()->whereKey($row->getKey())->value($column);
+            $id = StoredValue::string(ForumTopic::query()->whereKey($row->getKey())->value($column));
         } else {
             $id = $row->channel->value;
         }

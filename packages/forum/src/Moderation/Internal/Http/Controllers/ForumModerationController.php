@@ -112,7 +112,7 @@ final class ForumModerationController extends HttpController
             note: $request->note(),
         ))->message;
 
-        return MessageResource::make($this->messageViews->find(new FindMessage(message: $hidden->id, space: SpaceId::from($this->space($request) ?? 'default'), includeContributions: false)))->response();
+        return MessageResource::make($this->messageViews->find(new FindMessage(message: $hidden->id, space: SpaceId::from($this->space($request)), includeContributions: false)))->response();
     }
 
     /**
@@ -133,7 +133,7 @@ final class ForumModerationController extends HttpController
             expectedRevision: $request->expectedRevision(),
         ))->message;
 
-        return MessageResource::make($this->messageViews->find(new FindMessage(message: $restored->id, space: SpaceId::from($this->space($request) ?? 'default'), includeContributions: false)))->response();
+        return MessageResource::make($this->messageViews->find(new FindMessage(message: $restored->id, space: SpaceId::from($this->space($request)), includeContributions: false)))->response();
     }
 
     /**

@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace Chatom\Forum\Internal\Repair;
 
 use Chatom\Forum\Enums\ForumProjection;
-use Chatom\Forum\Internal\Pipeline\ProjectSearchDocument;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
 use Chatom\Forum\Search\Internal\Persistence\ForumSearchStoreRepository;
-use Chatom\Messages\Contracts\Messages;
+use Chatom\Forum\Topics\Internal\Models\ForumTopic;
+use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Messages\Contracts\MessageSnapshotReader;
-use Chatom\Messages\Data\FindMessage;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Repair\Contracts\Projection;
@@ -29,11 +28,10 @@ use Chatom\Spaces\Space;
 final readonly class ForumSearchRebuilder implements ProjectionRebuilder
 {
     public function __construct(
-        private ProjectSearchDocument $projector,
         private ForumSearchStoreRepository $store,
-        private Messages $messages,
         private MessageSnapshotReader $snapshots,
         private ForumSettings $forumSettings,
+        private ForumTopicReadRepository $topics,
     ) {}
 
     public function projection(): Projection
@@ -115,6 +113,11 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
             return;
         }
 
-        $this->projector->projectMessage($this->messages->find(new FindMessage(message: $message->id, space: SpaceId::from($space->getId()))));
+        $topic = $this->topics->findByChannelId($message->channel->value);
+
+        if ($topic instanceof ForumTopic) {
+            $this->store->upsert(messageId: $message->id->value, channelId: $message->channel->value,
+                categoryId: $topic->category_id === null ? null : (string) $topic->category_id, authorId: $message->sender, bodyText: $message->body, createdAt: $message->createdAt);
+        }
     }
 }

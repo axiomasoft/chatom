@@ -6,7 +6,6 @@ namespace Chatom\Documents\Internal\Pipeline;
 
 use Chatom\Authorization\Contracts\ChannelAccess;
 use Chatom\Channels\Data\ChannelId;
-use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Documents\Internal\Data\NodeActionInput;
 use Chatom\Messages\Contracts\MessageTransitionsV2;
 use Chatom\Messages\Data\MessageId;
@@ -17,7 +16,7 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 
 final readonly class LockMessageChannel implements Stage
 {
-    public function __construct(private ChannelRepository $channels, private NodeActions $nodes, private SpaceTransactions $transactions) {}
+    public function __construct(private NodeActions $nodes, private SpaceTransactions $transactions) {}
 
     public function handle(OperationContext $context): void
     {

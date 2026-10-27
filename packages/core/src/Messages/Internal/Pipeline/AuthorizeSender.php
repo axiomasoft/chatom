@@ -17,6 +17,7 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Data\SendMessageInput;
+use Chatom\Operations\Internal\OperationHandles;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
@@ -32,10 +33,24 @@ final readonly class AuthorizeSender implements Stage
     {
         $data = $context->command();
         assert($data instanceof SendMessageInput);
+
+        if ($context->phase() === Phase::Reauthorize) {
+            $entry = resolve(OperationHandles::class)->channel($context, $context->get(LockedChannel::class));
+            $this->authorization->withLockedSeat($context->space()->value, $data->channelId, $context->actor(), $entry['member'],
+                fn () => $this->authorize($context, $data));
+
+            return;
+        }
+
+        $this->authorize($context, $data);
+    }
+
+    private function authorize(OperationContext $context, SendMessageInput $data): void
+    {
         // Reauthorize decides on the seat as committed now, locked after the channel row LockChannel holds.
         $sender = resolve(ActorDirectory::class)->refOf($data->sender);
         $member = $context->phase() === Phase::Reauthorize
-            ? $this->authorization->lockedMemberOf(channelId: $data->channelId, userId: $sender, space: $data->space)
+            ? $this->authorization->lockedMemberOf(channelId: $data->channelId, userId: $sender, space: $context->space()->value)
             : $this->authorization->memberOf(channelId: $data->channelId, userId: $sender, space: $data->space);
 
         if (! $member instanceof ChannelMember) {

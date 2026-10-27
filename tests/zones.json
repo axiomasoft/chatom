@@ -203,6 +203,7 @@
                 "artifacts",
                 ".github",
                 "phpstan.neon",
+                "phpstan.host.neon.php",
                 "phpstan-baseline.neon",
                 "phpstan-baseline-renames.json",
                 "phpstan.public.neon.php",
@@ -283,7 +284,8 @@
                 "attachments",
                 "poll",
                 "voice-message",
-                "webhooks"
+                "webhooks",
+                "forum"
             ],
             "tail": true
         },

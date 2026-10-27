@@ -8,11 +8,11 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\PaginationLimits;
-use Chatom\Messages\Contracts\MessagePurgeParticipant;
 use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Exceptions\MessageTransitionException;
+use Chatom\Messages\Internal\Compatibility\LegacyHostMessageFacts;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\DeleteMessageInput;
 use Chatom\Messages\Internal\Data\EditMessageInput;
@@ -20,10 +20,9 @@ use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Enums\MessageTransitionCode;
 use Chatom\Messages\Internal\Reads\SnapshotMapper;
 use Chatom\Messages\Models\Message;
-use Chatom\Messages\Pipeline\SentMessage;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
+use Chatom\Operations\Internal\Data\MessageMutationResult;
 use Chatom\Operations\Internal\Data\MessageSendResult;
-use Chatom\Operations\Internal\Data\MessageTransitionResult;
 use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
 use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Internal\Pipeline\OperationStarts;
@@ -84,7 +83,7 @@ final readonly class MessageService
         assert($normalized instanceof SendMessageInput);
 
         return new MessageSendResult(
-            message: $operation->get(SentMessage::class)->message,
+            message: LegacyHostMessageFacts::message($operation),
             code: $verdict->code,
             data: $normalized,
         );
@@ -120,7 +119,7 @@ final readonly class MessageService
             channelType: $this->channels->find(id: Values::string($message->channel_id), space: $space->getId())?->type,
         ));
         $result = $operation->get(TransitionOutcome::class)->result;
-        assert($result instanceof MessageTransitionResult);
+        assert($result instanceof MessageMutationResult);
 
         return $this->finishMessageMutation(message: $message, result: $result);
     }
@@ -138,7 +137,7 @@ final readonly class MessageService
             channelType: $this->channels->find(id: Values::string($message->channel_id), space: $space->getId())?->type,
         ));
         $result = $operation->get(TransitionOutcome::class)->result;
-        assert($result instanceof MessageTransitionResult);
+        assert($result instanceof MessageMutationResult);
         $deleted = $this->finishMessageMutation($message, $result);
         $message->setRawAttributes($deleted->getAttributes(), true);
     }
@@ -159,19 +158,13 @@ final readonly class MessageService
 
             // Every member vetoes before any member removes irreversible data (stored blobs).
             foreach ($members as $member) {
-                if ($member instanceof MessagePurgeParticipant
-                    ? $member->blocksPurge($space->spaceId(), $snapshot->id)
-                    : $member->blocksPurge($space, $messageId)) {
+                if ($member->blocksPurge($space->spaceId(), $snapshot->id)) {
                     throw new MessageRejectedException(reason: RejectionCode::PurgeBlocked);
                 }
             }
 
             foreach ($members as $member) {
-                if ($member instanceof MessagePurgeParticipant) {
-                    $member->purge($space->spaceId(), $snapshot);
-                } else {
-                    $member->purge($space, $message);
-                }
+                $member->purge($space->spaceId(), $snapshot);
             }
             $this->retention->mark(
                 space: $space,
@@ -209,7 +202,7 @@ final readonly class MessageService
         return $message->chatomSpaceId();
     }
 
-    private function finishMessageMutation(Message $message, MessageTransitionResult $result): Message
+    private function finishMessageMutation(Message $message, MessageMutationResult $result): Message
     {
         if ($result->code === MessageTransitionCode::StaleRevision
             || $result->code === MessageTransitionCode::InvalidIntent) {

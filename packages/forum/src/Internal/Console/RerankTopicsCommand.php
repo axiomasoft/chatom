@@ -34,7 +34,6 @@ final class RerankTopicsCommand extends Command
         MessageReadLocks $locks,
     ): int {
         $chunk = $this->chunkSize();
-        $scoredAt = Date::now();
         $total = 0;
         $after = null;
 

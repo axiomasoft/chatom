@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Chatom\Forum\Subscriptions\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Actors\Contracts\ActorDirectory;
-use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Authorization\Data\LockedChannel;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Channels\Contracts\ChannelSnapshotReader;
@@ -43,8 +41,6 @@ final readonly class ForumSubscriptionTargetValidator
         private ForumTopicReadRepository $topics,
         private ForumCategoryReadRepository $categories,
         private ForumTagReadRepository $tags,
-        private Authorizer $authorization,
-        private ActorDirectory $actors,
         private ForumActorGuard $guard,
         private ChannelSnapshotReader $channels,
     ) {}

@@ -11,7 +11,9 @@
         },
         "writers": {
             "frozen": {
-                "packages/core/src/Documents/Internal/Services/ExtensionChildWriter.php": true
+                "packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php": true,
+                "packages/poll/src/Internal/Persistence/PollStateStore.php": true,
+                "packages/testkit/src/Internal/Services/CounterStateStore.php": true
             }
         },
         "eloquent_morph_api": {
@@ -23,7 +25,7 @@
     },
     "notes": {
         "columns": "Schema steps that create a source_type/source_id pointer: only the poll extension table (polls). Both are nullable string(64).",
-        "writers": "ExtensionChildWriter copies the node attrs `source.{type,id}` verbatim for ReferencePolicy::Reference/Both; Snapshot writes null. Since P2.18 (D17) it accepts only a morph alias (^[a-z][a-z0-9_.:-]{0,63}$) and refuses a class name with validation_failed; rows stored earlier keep their value, are listed by chatom:doctor (DOC-STORED-001) and are never rewritten.",
+        "writers": "P2.5/P2.6 F1: each owner store writes its own source pointer; the exact LegacyHostNodeStateAdapter bridge writes external-host child rows. ExtensionChildWriter delegates and writes no column. Snapshot clears both pointer columns; Reference/Both preserve the submitted alias and ID, reject new class names, and leave previously stored legacy values unchanged on reads and doctor checks.",
         "eloquent_morph_api": "No morphTo/morphs/morphMap/enforceMorphMap in package code: no first-party Eloquent relation writes a class name as a type.",
         "reference_nodes": "Every shipped node is Snapshot, so first-party nodes never write source_type.",
         "actor_types": "Actor pointers (*_actor_type columns) hold ActorProvider::type() aliases (ActorRef), not class names; they are covered by persisted ActorRef rules, not by this file."

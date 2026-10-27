@@ -11,9 +11,10 @@
             "guard_method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter::guard",
             "host_owner": "compiled-external-owner",
             "test": "tests/Integration/Documents/LegacyHostNodeCompatibilityTest.php",
-            "structural_digest": "979a6d51cd4630785cc385d9f5ec390e1c5bdc79",
-            "guard_method_ast_digest": "ec291ea7ea57b4c729fa842918eeb52af27785f1",
-            "file": "packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php"
+            "structural_digest": "b43853dc14268cd39b8297f981ebb35a606e405f",
+            "guard_method_ast_digest": "c1402f335aff6ba73acfd894138f0bb65e68ddc7",
+            "file": "packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php",
+            "reconciliation_note": "P2.6 F2: typed scalar/map validation and equivalent owner-scoped query predicates; compiled external-owner, component, connection, table and entity guards retained. Exact methods and operation families unchanged; negative controls and LegacyHostNodeCompatibilityTest required."
         },
         {
             "method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter::find",
@@ -24,9 +25,10 @@
             "guard_method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter::guard",
             "host_owner": "compiled-external-owner",
             "test": "tests/Integration/Documents/LegacyHostNodeCompatibilityTest.php",
-            "structural_digest": "0c155f73c1ceb76256a631b895a13d6549ddcf24",
-            "guard_method_ast_digest": "ec291ea7ea57b4c729fa842918eeb52af27785f1",
-            "file": "packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php"
+            "structural_digest": "b6ef79e77aa5529bfbc57db35b66dd7f838d7248",
+            "guard_method_ast_digest": "c1402f335aff6ba73acfd894138f0bb65e68ddc7",
+            "file": "packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php",
+            "reconciliation_note": "P2.6 F2: typed scalar/map validation and equivalent owner-scoped query predicates; compiled external-owner, component, connection, table and entity guards retained. Exact methods and operation families unchanged; negative controls and LegacyHostNodeCompatibilityTest required."
         },
         {
             "method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter::persist",
@@ -39,9 +41,10 @@
             "guard_method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter::guard",
             "host_owner": "compiled-external-owner",
             "test": "tests/Integration/Documents/LegacyHostNodeCompatibilityTest.php",
-            "structural_digest": "a57d81d48ef12d960190f1c260c92ecb364093c0",
-            "guard_method_ast_digest": "ec291ea7ea57b4c729fa842918eeb52af27785f1",
-            "file": "packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php"
+            "structural_digest": "9eec7532b06480436618c508109ccfaa4df42c4d",
+            "guard_method_ast_digest": "c1402f335aff6ba73acfd894138f0bb65e68ddc7",
+            "file": "packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php",
+            "reconciliation_note": "P2.6 F2: typed scalar/map validation and equivalent owner-scoped query predicates; compiled external-owner, component, connection, table and entity guards retained. Exact methods and operation families unchanged; negative controls and LegacyHostNodeCompatibilityTest required."
         },
         {
             "method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter::reconcile",
@@ -52,9 +55,10 @@
             "guard_method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter::guard",
             "host_owner": "compiled-external-owner",
             "test": "tests/Integration/Documents/LegacyHostNodeCompatibilityTest.php",
-            "structural_digest": "92410928019bdced36b9fa80a1ceeedaf661cf13",
-            "guard_method_ast_digest": "ec291ea7ea57b4c729fa842918eeb52af27785f1",
-            "file": "packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php"
+            "structural_digest": "c7863593cacb7738a7deb0fe0b41db78c9da7a9a",
+            "guard_method_ast_digest": "c1402f335aff6ba73acfd894138f0bb65e68ddc7",
+            "file": "packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php",
+            "reconciliation_note": "P2.6 F2: typed scalar/map validation and equivalent owner-scoped query predicates; compiled external-owner, component, connection, table and entity guards retained. Exact methods and operation families unchanged; negative controls and LegacyHostNodeCompatibilityTest required."
         },
         {
             "method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter::inspectStored",
@@ -65,9 +69,10 @@
             "guard_method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter::guard",
             "host_owner": "compiled-external-owner",
             "test": "tests/Integration/Documents/LegacyHostNodeCompatibilityTest.php",
-            "structural_digest": "8293c4a8f0c700bc37a1dc9dead7db5d5b70fc41",
-            "guard_method_ast_digest": "ec291ea7ea57b4c729fa842918eeb52af27785f1",
-            "file": "packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php"
+            "structural_digest": "38281f98c0285d329e94cb06c51c26444271b345",
+            "guard_method_ast_digest": "c1402f335aff6ba73acfd894138f0bb65e68ddc7",
+            "file": "packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php",
+            "reconciliation_note": "P2.6 F2: typed scalar/map validation and equivalent owner-scoped query predicates; compiled external-owner, component, connection, table and entity guards retained. Exact methods and operation families unchanged; negative controls and LegacyHostNodeCompatibilityTest required."
         },
         {
             "method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostExtensionAdapter::handle",
@@ -78,9 +83,10 @@
             "guard_method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter::guard",
             "host_owner": "compiled-external-owner",
             "test": "tests/Integration/Documents/LegacyHostNodeCompatibilityTest.php",
-            "structural_digest": "75740ac1ec4785be35825572d6a9f2b0c6c8af3a",
-            "guard_method_ast_digest": "ec291ea7ea57b4c729fa842918eeb52af27785f1",
-            "file": "packages/core/src/Documents/Internal/Compatibility/LegacyHostExtensionAdapter.php"
+            "structural_digest": "4b3f3c94d44969647c10feeda4c92d304aff6a56",
+            "guard_method_ast_digest": "c1402f335aff6ba73acfd894138f0bb65e68ddc7",
+            "file": "packages/core/src/Documents/Internal/Compatibility/LegacyHostExtensionAdapter.php",
+            "reconciliation_note": "P2.6 F2: typed scalar/map validation and equivalent owner-scoped query predicates; compiled external-owner, component, connection, table and entity guards retained. Exact methods and operation families unchanged; negative controls and LegacyHostNodeCompatibilityTest required."
         },
         {
             "method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostExtensionAdapter::replayProjection",
@@ -91,9 +97,10 @@
             "guard_method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter::guard",
             "host_owner": "compiled-external-owner",
             "test": "tests/Integration/Documents/LegacyHostNodeCompatibilityTest.php",
-            "structural_digest": "0e0c60d0c7bb2e5cc53f21b27846676b0b3bd0e0",
-            "guard_method_ast_digest": "ec291ea7ea57b4c729fa842918eeb52af27785f1",
-            "file": "packages/core/src/Documents/Internal/Compatibility/LegacyHostExtensionAdapter.php"
+            "structural_digest": "60ca6e2b143b6a14b8fd70ba13f76ced414fc84f",
+            "guard_method_ast_digest": "c1402f335aff6ba73acfd894138f0bb65e68ddc7",
+            "file": "packages/core/src/Documents/Internal/Compatibility/LegacyHostExtensionAdapter.php",
+            "reconciliation_note": "P2.6 F2: typed scalar/map validation and equivalent owner-scoped query predicates; compiled external-owner, component, connection, table and entity guards retained. Exact methods and operation families unchanged; negative controls and LegacyHostNodeCompatibilityTest required."
         }
     ]
 }

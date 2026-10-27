@@ -16,29 +16,35 @@ use LogicException;
 final class ReceiptChannelReads
 {
     /** @var list<OperationContext> */
-    private static array $contexts = [];
+    private array $contexts = [];
 
-    public static function run(OperationContext $context, Closure $work): mixed
+    public function __construct(private readonly TransactionEpochs $epochs) {}
+
+    /** @template T
+     * @param  Closure(): T  $work
+     * @return T
+     */
+    public function run(OperationContext $context, Closure $work): mixed
     {
-        self::$contexts[] = $context;
+        $this->contexts[] = $context;
 
         try {
             return $work();
         } finally {
-            array_pop(self::$contexts);
+            array_pop($this->contexts);
         }
     }
 
-    public static function applies(SpaceId $space, ActorRef $actor): bool
+    public function applies(SpaceId $space, ActorRef $actor): bool
     {
-        $context = self::$contexts === [] ? null : self::$contexts[array_key_last(self::$contexts)];
+        $context = $this->contexts === [] ? null : $this->contexts[array_key_last($this->contexts)];
 
         if ($context === null || $context->space()->value !== $space->value || ! $context->actor()->equals($actor)) {
             return false;
         }
 
         try {
-            resolve(TransactionEpochs::class)->assertOperation($context, [Phase::Reauthorize]);
+            $this->epochs->assertOperation($context, [Phase::Reauthorize]);
 
             return true;
         } catch (LogicException) {

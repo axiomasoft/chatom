@@ -9,6 +9,8 @@ use Chatom\Authorization\Data\LockedChannel;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
+use Chatom\Channels\Models\Channel;
+use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Data\LockedMessage;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageReadLockScope;
@@ -17,16 +19,21 @@ use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Reads\ReadStorage;
 use Chatom\Messages\Internal\Reads\SnapshotMapper;
 use Chatom\Messages\Internal\Reads\TransactionEpochs;
+use Chatom\Messages\Models\Message;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Closure;
 use LogicException;
 use WeakMap;
 
-/** The dispatcher owns registry lifetime; public handles hold values only. */
+/** The dispatcher owns registry lifetime; public handles hold values only.
+ * @phpstan-type HandleEntry array{context: OperationContext, scope: MessageReadLockScope, row: Channel|Message, member: ?ChannelMember, locked?: LockedChannel}
+ * @phpstan-type ChannelEntry array{context: OperationContext, scope: MessageReadLockScope, row: Channel, member: ?ChannelMember, locked?: LockedChannel}
+ * @phpstan-type MessageEntry array{context: OperationContext, scope: MessageReadLockScope, row: Message, member: ?ChannelMember, locked: LockedChannel}
+ */
 final class OperationHandles
 {
-    /** @var WeakMap<object, array> */
+    /** @var WeakMap<object, HandleEntry> */
     private WeakMap $handles;
 
     public function __construct(private ReadStorage $storage, private TransactionEpochs $epochs, private ChannelRepository $channels, private MessageRepository $messages)
@@ -34,11 +41,21 @@ final class OperationHandles
         $this->handles = new WeakMap;
     }
 
+    /** @template T
+     *
+     * @param  Closure(): T  $work
+     * @return T
+     */
     public function dispatch(Closure $work): mixed
     {
         return $this->epochs->dispatch($work);
     }
 
+    /** @template T
+     *
+     * @param  Closure(): T  $work
+     * @return T
+     */
     public function run(OperationContext $context, Closure $work): mixed
     {
         $connection = $this->storage->transactions->connection($context->space());
@@ -102,9 +119,17 @@ final class OperationHandles
         return $handle;
     }
 
+    /**
+     * @return ChannelEntry */
     public function channel(OperationContext $context, LockedChannel $channel): array
     {
-        return $this->entry($context, $channel);
+        $entry = $this->entry($context, $channel);
+
+        if (! $entry['row'] instanceof Channel) {
+            throw new LogicException('Expected a channel handle.');
+        }
+
+        return $entry;
     }
 
     public function authorize(OperationContext $context, LockedChannel $locked, AuthorizedChannel $authorized): void
@@ -115,11 +140,17 @@ final class OperationHandles
         $this->handles[$authorized] = [...$entry, 'scope' => $scope, 'locked' => $locked];
     }
 
+    /**
+     * @return ChannelEntry */
     public function authorized(OperationContext $context, AuthorizedChannel $authorized, ?LockedMessage $message = null): array
     {
         $entry = $this->entry($context, $authorized);
 
-        if ($message !== null && $this->entry($context, $message)['locked'] !== $entry['locked']) {
+        if (! $entry['row'] instanceof Channel) {
+            throw new LogicException('Expected a channel handle.');
+        }
+
+        if ($message !== null && ($this->message($context, $message)['locked']) !== ($entry['locked'] ?? throw new LogicException('Authorization has no channel lock.'))) {
             throw new LogicException('Message and authorization belong to different channel locks.');
         }
 
@@ -145,9 +176,17 @@ final class OperationHandles
         return $handle;
     }
 
+    /**
+     * @return MessageEntry */
     public function message(OperationContext $context, LockedMessage $message): array
     {
-        return $this->entry($context, $message);
+        $entry = $this->entry($context, $message);
+
+        if (! $entry['row'] instanceof Message || ! isset($entry['locked'])) {
+            throw new LogicException('Expected a message handle.');
+        }
+
+        return $entry;
     }
 
     /** @param list<LockedChannel> $channels */
@@ -160,9 +199,7 @@ final class OperationHandles
         }
         $snapshots = [];
         foreach ($channels as $channel) {
-            if (! $channel instanceof LockedChannel) {
-                throw new LogicException('Expected a server-issued channel handle.');
-            }
+            self::requireChannel($channel);
             $this->channel($context, $channel);
             $snapshots[$channel->snapshot->id->value] = $channel->snapshot;
         }
@@ -171,6 +208,15 @@ final class OperationHandles
         return $this->epochs->issue($this->storage->transactions->connection($context->space()), $context->space(), array_values($snapshots));
     }
 
+    private static function requireChannel(mixed $channel): void
+    {
+        if (! $channel instanceof LockedChannel) {
+            throw new LogicException('Expected a server-issued channel handle.');
+        }
+    }
+
+    /**
+     * @return HandleEntry */
     private function entry(OperationContext $context, object $handle): array
     {
         $this->assertLive($context);

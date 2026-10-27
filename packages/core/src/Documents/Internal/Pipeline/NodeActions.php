@@ -10,7 +10,6 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Authorization\Data\AuthorizedChannel;
 use Chatom\Authorization\Enums\ChannelAccessIntent;
 use Chatom\Channels\Enums\ChannelAction;
-use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\ExtensionHandlerV2;
 use Chatom\Documents\Contracts\NodeStateStore;
 use Chatom\Documents\Contracts\ProvidesViewerProjection;
@@ -22,7 +21,6 @@ use Chatom\Documents\Data\NodeActionReadContext;
 use Chatom\Documents\Data\NodeStateKey;
 use Chatom\Documents\Data\NodeStateReadBatch;
 use Chatom\Documents\Data\NodeStateReference;
-use Chatom\Documents\Data\NodeStateSnapshot;
 use Chatom\Documents\Exceptions\ExtensionInstanceNotFoundException;
 use Chatom\Documents\Exceptions\ExtensionNotInteractiveException;
 use Chatom\Documents\Internal\Compatibility\LegacyHostExtensionAdapter;
@@ -85,14 +83,14 @@ final readonly class NodeActions
     /**
      * @return array<string, mixed>
      */
-    public function replayProjection(ExtensionHandler $handler, Message $message, Model $instance, Actor $actor): array
+    public function replayProjection(object $handler, Message $message, Model $instance, Actor $actor): array
     {
         return $this->replayResult($handler, $message, $instance, $actor)->responseState;
     }
 
-    public function replayResult(ExtensionHandler $handler, Message $message, Model $instance, Actor $actor): NodeActionProjection
+    public function replayResult(object $handler, Message $message, Model $instance, Actor $actor): NodeActionProjection
     {
-        $definition = $this->interactiveDefinition($this->node($message, (string) $instance->getAttribute('instance_id')));
+        $definition = $this->interactiveDefinition($this->node($message, Values::string($instance->getAttribute('instance_id'))));
 
         return $this->container->make(LegacyHostExtensionAdapter::class)
             ->replayProjection($definition, SpaceId::from($message->chatomSpaceId()), $handler, $message, $instance, $actor);
@@ -176,12 +174,9 @@ final readonly class NodeActions
      * collaborators (e.g. SenderAuthorization for the membership + grant check) via
      * constructor injection — its authz is defense-in-depth behind the service gate.
      */
-    public function handler(NodeDefinition $definition): ExtensionHandler
+    public function handler(NodeDefinition $definition): object
     {
-        /** @var class-string<ExtensionHandler> $class */
-        $class = $definition->handler;
-
-        return Values::makeAs($this->container, $class, ExtensionHandler::class);
+        return $this->container->make(LegacyHostExtensionAdapter::class)->handler($definition);
     }
 
     /**
@@ -200,7 +195,7 @@ final readonly class NodeActions
      *
      * @return array<string, mixed>|null the read-path per-viewer overlay for (message, instance)
      */
-    public function viewerState(ExtensionHandler $handler, string $messageId, string $instanceId, ActorRef $actorId, string $space): ?array
+    public function viewerState(object $handler, string $messageId, string $instanceId, ActorRef $actorId, string $space): ?array
     {
         if (! $handler instanceof ProvidesViewerProjection) {
             return null;
@@ -265,8 +260,8 @@ final readonly class NodeActions
         $store = Values::makeAs($this->container, $definition->stateStore, NodeStateStore::class);
         $rows = $store->readMany(new NodeStateReadBatch($context->space(), [$reference], MessageReadConsistency::CurrentLocked, $locks));
 
-        if (count($rows) !== 1 || ! $rows[0] instanceof NodeStateSnapshot
-            || $rows[0]->reference != $reference) {
+        if (count($rows) !== 1 || $rows[0]->reference->message->value !== $reference->message->value
+            || $rows[0]->reference->nodeSlug !== $reference->nodeSlug || $rows[0]->reference->instanceId !== $reference->instanceId) {
             throw ExtensionInstanceNotFoundException::forMessage('Extension instance has no current owned state.');
         }
         $key = new NodeStateKey($context->space(), $message->id, $definition->slug, $input->instanceId);
@@ -279,16 +274,24 @@ final readonly class NodeActions
     public function applyOwned(OperationContext $context): ExtensionActionResult
     {
         $input = $this->ownedContext($context);
+
+        if (! $input instanceof NodeActionContext) {
+            throw new LogicException('A write action requires a mutable action context.');
+        }
         $definition = $this->nodes->get($input->key->nodeSlug);
 
-        return Values::makeAs($this->container, $definition->handler, ExtensionHandlerV2::class)->handle($input);
+        return Values::makeAs($this->container, $definition->handler ?? throw new LogicException('Missing node handler.'), ExtensionHandlerV2::class)->handle($input);
     }
 
     public function replayOwned(OperationContext $context): NodeActionProjection
     {
         $input = $this->ownedContext($context, replay: true);
+
+        if (! $input instanceof NodeActionReadContext) {
+            throw new LogicException('Replay requires a read action context.');
+        }
         $definition = $this->nodes->get($input->key->nodeSlug);
 
-        return Values::makeAs($this->container, $definition->handler, ExtensionHandlerV2::class)->projectAction($input);
+        return Values::makeAs($this->container, $definition->handler ?? throw new LogicException('Missing node handler.'), ExtensionHandlerV2::class)->projectAction($input);
     }
 }

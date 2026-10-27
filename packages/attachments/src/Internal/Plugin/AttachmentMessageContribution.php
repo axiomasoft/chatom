@@ -64,7 +64,11 @@ final readonly class AttachmentMessageContribution implements MessageContributor
         return $items;
     }
 
-    /** The files of a message come from the core hydration through AttachmentFileSource, so there is nothing to add. */
+    /** The files of a message come from the core hydration through AttachmentFileSource, so there is nothing to add.
+     * The no-op accepts both host and value objects; first-party hydration selects MessageViewContributor.
+     *
+     * @param  list<object>  $messages
+     */
     public function hydrate(Space|SpaceId $space, array $messages): array
     {
         return [];

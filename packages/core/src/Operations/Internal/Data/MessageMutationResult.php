@@ -10,7 +10,7 @@ use Chatom\Messages\Models\Message;
 /**
  * Typed outcome of one message command after locks are held.
  */
-final readonly class MessageTransitionResult
+final readonly class MessageMutationResult
 {
     public function __construct(
         public MessageTransitionCode $code,

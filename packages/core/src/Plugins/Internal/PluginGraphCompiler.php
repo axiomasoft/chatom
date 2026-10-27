@@ -106,7 +106,7 @@ final class PluginGraphCompiler
             resourceRoots: $resourceRoots,
             databases: $databases,
             disabled: $disabled,
-            pluginClasses: array_map(static fn (array $node): string => $node['class'], $enabled),
+            pluginClasses: array_map(static fn (array $node) => $node['class'], $enabled),
         );
 
         if ($this->problems !== []) {
@@ -184,7 +184,7 @@ final class PluginGraphCompiler
 
     /**
      * @param  list<class-string>  $plugins
-     * @return array<string, array{class: string, manifest: PluginManifest, declarations: Declarations}>
+     * @return array<string, array{class: class-string, manifest: PluginManifest, declarations: Declarations}>
      */
     private function nodes(array $plugins): array
     {

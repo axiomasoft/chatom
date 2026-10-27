@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Plugins\Internal\Compilation;
 
 use Chatom\Diagnostics\Contracts\HealthCheck;
-use Chatom\Messages\Contracts\MessagePurgeMember;
-use Chatom\Messages\Contracts\MessagePurgeParticipant;
+use Chatom\Messages\Contracts\MessagePurgeMemberV2;
+use Chatom\Messages\Internal\Compatibility\LegacyHostPurgeAdapter;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
@@ -40,7 +40,7 @@ final readonly class DiagnosticsCompiler
 
             foreach ($declarations['purgeMembers'] ?? [] as $class) {
                 $this->checks->checkClass($id, $node, 'purgeMembers', $class,
-                    is_a($class, MessagePurgeParticipant::class, true) ? MessagePurgeParticipant::class : MessagePurgeMember::class);
+                    is_a($class, MessagePurgeMemberV2::class, true) ? MessagePurgeMemberV2::class : LegacyHostPurgeAdapter::contract());
             }
         }
 

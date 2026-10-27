@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Core\Tests\TestCase;
+use Chatom\Messages\Internal\Reads\TransactionEventsServiceProvider;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Artisan;
 
@@ -54,6 +55,8 @@ test('core budget is measured with only core providers and schema components', f
     $budget = currentCoreBudget($this->app);
     $providers = array_values(array_filter(array_keys($this->app->getLoadedProviders()), static fn (string $provider): bool => str_starts_with($provider, 'Chatom\\')));
 
-    expect($providers)->toEqualCanonicalizing($budget['providers'])
+    // The private transaction hook provider is loaded by core, not Composer discovery.
+    // Keep the exact set: optional package providers must still fail this core-only guard.
+    expect($providers)->toEqualCanonicalizing([...$budget['providers'], TransactionEventsServiceProvider::class])
         ->and(array_keys($budget['logical_tables']))->toBe(['audit', 'core', 'registry']);
 });

@@ -40,11 +40,12 @@ final readonly class ReadChannelAccess implements ChannelAccess
         private TransactionEpochs $epochs,
         private SenderAuthorization $seats,
         private MemberViewMapper $members,
+        private ReceiptChannelReads $receiptReads,
     ) {}
 
     public function view(SpaceId $space, ChannelId $channel, ActorRef $actor): bool
     {
-        if (ReceiptChannelReads::applies($space, $actor)) {
+        if ($this->receiptReads->applies($space, $actor)) {
             try {
                 $row = $this->channels->lockChannelTransition($channel->value, $space->value);
             } catch (ChannelNotFoundException) {

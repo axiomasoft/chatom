@@ -13,7 +13,6 @@ use Chatom\Agents\Contracts\TriggerPolicy;
 use Chatom\Agents\Internal\Data\AgentDepth;
 use Chatom\Agents\Internal\Jobs\RunAgentHandler;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
-use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Pipeline\CompletedMessage;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
@@ -30,7 +29,6 @@ final readonly class TriggerAgents implements Stage
         private PluginContributions $plugins,
         private ChannelRepository $channels,
         private SpaceDefinitions $spaces,
-        private MessageViewMapper $views,
         private Container $container,
         private SignalRecorder $signals,
         private ActorDirectory $actors,

@@ -6,7 +6,7 @@ namespace Chatom\Documents\Internal\Data;
 
 use Chatom\Operations\Enums\ReceiptCode;
 
-final readonly class ExtensionActionResult
+final readonly class ExtensionActionReceipt
 {
     /**
      * @param  array<string, mixed>  $data

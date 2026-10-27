@@ -16,7 +16,7 @@ use Chatom\Documents\NodeDefinition;
 use Chatom\Events\EventFamily;
 use Chatom\Messages\Contracts\MessageContributor;
 use Chatom\Messages\Contracts\MessagePurgeMember;
-use Chatom\Messages\Contracts\MessagePurgeParticipant;
+use Chatom\Messages\Contracts\MessagePurgeMemberV2;
 use Chatom\Messages\Contracts\MessageViewContributor;
 use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Operations\Pipeline\StageDefinition;
@@ -44,7 +44,7 @@ use Illuminate\Database\Eloquent\Model;
  * capabilities?: list<CapabilityDefinition>, drivers?: list<array{string, string, class-string<DriverFactory>, bool}>,
  * routes?: list<string>, commands?: list<class-string<Command>>, rebuilders?: list<class-string<ProjectionRebuilder>>,
  * healthChecks?: list<class-string<HealthCheck>>, pruners?: list<class-string<RetentionPruner>>,
- * purgeMembers?: list<class-string<MessagePurgeMember>|class-string<MessagePurgeParticipant>>, outboxConsumers?: list<class-string<OutboxConsumer>>,
+ * purgeMembers?: list<class-string>, outboxConsumers?: list<class-string<OutboxConsumer>>,
  * messageContributors?: list<class-string<MessageContributor>|class-string<MessageViewContributor>>, messageFiles?: list<class-string<MessageFileSource>>, mediaProbes?: list<array{string, class-string<MediaProbe>}>, spaceEntities?: list<array{string, string, class-string<Model>}>,
  * models?: list<array{string, class-string<Model>}>, agents?: list<AgentDefinition>, nodes?: list<NodeDefinition>,
  * eventFamilies?: list<EventFamily>, telemetryLabels?: list<array{string, list<string>}>
@@ -182,7 +182,9 @@ final class PluginRegistrar
         return $this;
     }
 
-    /** @param class-string<MessagePurgeMember> $member */
+    /** @deprecated Host-only model hook. Owners use purgeMemberV2().
+     * @param  class-string<MessagePurgeMember>  $member
+     */
     public function purgeMember(string $member): self
     {
         $this->declarations['purgeMembers'][] = $member;
@@ -190,10 +192,11 @@ final class PluginRegistrar
         return $this;
     }
 
-    /** @param class-string<MessagePurgeParticipant> $participant */
-    public function purgeParticipant(string $participant): self
+    /**
+     * @param class-string<MessagePurgeMemberV2> $member */
+    public function purgeMemberV2(string $member): self
     {
-        $this->declarations['purgeMembers'][] = $participant;
+        $this->declarations['purgeMembers'][] = $member;
 
         return $this;
     }

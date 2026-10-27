@@ -23,6 +23,7 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Data\Page;
 use DateTimeImmutable;
 use Illuminate\Pagination\CursorPaginator;
+use LogicException;
 
 /** One read path for HTTP adapters and independently resolved public ports. ORM stays inside Forum. */
 final readonly class ForumTopicReads implements ForumFeedReader, ForumTopicReader
@@ -48,7 +49,7 @@ final readonly class ForumTopicReads implements ForumFeedReader, ForumTopicReade
     {
         ['page' => $page, 'scope' => $scope] = $this->feedRows($query);
 
-        return new Page($this->views($page->items(), $query->space, $query->viewer),
+        return new Page($this->views(array_values($page->items()), $query->space, $query->viewer),
             $this->context->next($page->nextCursor()?->encode(), $scope));
     }
 
@@ -80,7 +81,9 @@ final readonly class ForumTopicReads implements ForumFeedReader, ForumTopicReade
             $cursor, $query->limit, $query->viewer), 'scope' => $scope];
     }
 
-    /** @param list<ForumTopic> $topics @return list<ForumTopicView> */
+    /**
+     * @param list<ForumTopic> $topics
+     * @return list<ForumTopicView> */
     private function views(array $topics, SpaceId $space, ActorRef $viewer): array
     {
         if ($topics === []) {
@@ -105,15 +108,15 @@ final readonly class ForumTopicReads implements ForumFeedReader, ForumTopicReade
             }
             $count = max(0, ($latest[$id] ?? 0) - ($watermarks[$id] ?? 0));
             $isMuted = $muted[$id] ?? false;
-            $pointer = static fn ($value): ?MessageId => $value === null || in_array((string) $value, $masked[$id] ?? [], true)
+            $pointer = static fn (int|string|null $value): ?MessageId => $value === null || in_array((string) $value, $masked[$id] ?? [], true)
                 ? null : MessageId::from((string) $value);
             $views[] = new ForumTopicView(
                 $channel->id, $topic->slug, $channel->title ?? '', $topic->forum_mode,
                 $topic->category_id === null ? null : (string) $topic->category_id,
-                $topic->tags->map(static fn ($tag): string => (string) $tag->id)->all(),
+                array_values($topic->tags->map(static fn ($tag): string => (string) $tag->id)->all()),
                 $pointer($topic->first_message_id), $pointer($topic->accepted_message_id), $topic->view_count,
                 $topic->pinned_at?->toDateTimeImmutable(), $topic->closed_at?->toDateTimeImmutable(),
-                DateTimeImmutable::createFromInterface($topic->created_at), DateTimeImmutable::createFromInterface($topic->updated_at),
+                DateTimeImmutable::createFromInterface($topic->created_at ?? throw new LogicException('Stored topic has no created timestamp.')), DateTimeImmutable::createFromInterface($topic->updated_at ?? throw new LogicException('Stored topic has no updated timestamp.')),
                 new ForumTopicViewerState(! $isMuted && $count > 0, $isMuted ? 0 : $count, $isMuted),
             );
         }

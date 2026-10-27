@@ -11,6 +11,7 @@ use Chatom\Documents\Data\NodeActionProjection;
 use Chatom\Documents\Data\NodeActionReadContext;
 use Chatom\Messages\Contracts\MessageReadLocks;
 use Chatom\Schema\Contracts\SchemaSpaceResolver;
+use Chatom\Testkit\Internal\Support\StoredValue;
 
 /** Synthetic owner; core's operation dispatcher authorizes before the first owner query. */
 final readonly class CounterHandler implements ExtensionHandlerV2
@@ -19,7 +20,7 @@ final readonly class CounterHandler implements ExtensionHandlerV2
     {
         resolve(MessageReadLocks::class)->assertValid($context->locks, $context->key->space, [$context->message->channel]);
         $data = $context->state->data;
-        $voters = $data['voters'] ?? [];
+        $voters = StoredValue::strings($data['voters'] ?? []);
         $changed = $context->actionId === 'increment' && ! in_array($context->actor->id, $voters, true);
 
         if ($changed) {
@@ -39,7 +40,7 @@ final readonly class CounterHandler implements ExtensionHandlerV2
     public function projectAction(NodeActionReadContext $context): NodeActionProjection
     {
         resolve(MessageReadLocks::class)->assertValid($context->locks, $context->key->space, [$context->message->channel]);
-        $voters = $context->state->data['voters'] ?? [];
+        $voters = StoredValue::strings($context->state->data['voters'] ?? []);
 
         return new NodeActionProjection(['instanceId' => $context->key->instanceId, 'count' => count($voters),
             'voted' => in_array($context->actor->id, $voters, true)], $context->state->data, null);

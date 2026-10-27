@@ -15,6 +15,7 @@ use Chatom\Messages\Contracts\MessageReadLocks;
 use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Poll\Data\PollData;
 use Chatom\Poll\Internal\Models\PollVote;
+use Chatom\Poll\Internal\Support\StoredValue;
 use Chatom\Poll\Models\Internal\PollExtension;
 use Chatom\Schema\Contracts\SchemaSpaceResolver;
 use Illuminate\Support\Collection;
@@ -58,7 +59,7 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
     public const string ACTION_CLOSE = 'close';
 
     /**
-     * @return array<string, mixed> the actor's projected state after the action
+     * The result carries the actor projection and shared state after the action.
      */
     public function handle(NodeActionContext $context): ExtensionActionResult
     {
@@ -222,7 +223,6 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
 
     private function votes(PollExtension $instance): PollVote
     {
-        assert($instance instanceof PollExtension);
 
         return PollVote::forSpace($instance->schemaSpace());
     }
@@ -365,13 +365,13 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
         $counts = $this->votes($instance)->newQuery()->toBase()
             ->where('poll_instance_id', $this->instanceKey($instance))
             ->select(['id', 'option_id'])->sharedLock()->lazyById(500)
-            ->countBy(static fn (object $row): string => (string) $row->option_id)->all();
+            ->countBy(static fn (object $row): string => StoredValue::string($row->option_id))->all();
 
         $tallies = [];
         $totalVotes = 0;
 
         foreach ($config->optionIds() as $optionId) {
-            $count = (int) ($counts[$optionId] ?? 0);
+            $count = StoredValue::integer($counts[$optionId] ?? 0);
             $tallies[$optionId] = $count;
             $totalVotes += $count;
         }
@@ -388,7 +388,8 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
      * (multiselect) or null when the actor has not voted — the per-viewer projection
      * that never lives in a stored column or the broadcast.
      *
-     * @return array<string, mixed>
+     *
+     * @return array{response: array<string, mixed>, viewer: array<string, mixed>|null}
      */
     private function projection(PollExtension $instance, ActorRef $actor, PollData $config): array
     {
@@ -524,13 +525,13 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
     }
 
     /**
-     * @return array<array-key, mixed>
+     * @return array<string, mixed>
      */
     private function data(PollExtension $instance): array
     {
         $data = $instance->getAttribute('data');
 
-        return is_array($data) ? $data : [];
+        return is_array($data) ? StoredValue::map($data) : [];
     }
 
     /**

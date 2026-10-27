@@ -36,6 +36,16 @@ final class StoredValue
         return $map;
     }
 
+    /** @return list<string> */
+    public static function strings(mixed $value): array
+    {
+        if (! is_array($value)) {
+            throw new UnexpectedValueException('Expected a list of stored strings.');
+        }
+
+        return array_map(self::string(...), array_values($value));
+    }
+
     public static function integer(mixed $value): int
     {
         if ($value === null || is_scalar($value)) {
