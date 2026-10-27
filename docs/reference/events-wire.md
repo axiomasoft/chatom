@@ -80,7 +80,7 @@ Shared domain facts go to the channel audience and eligible webhook destinations
 
 The generated [AsyncAPI contract](./contracts/asyncapi.json) describes the current families and their audience/recovery metadata. Delivery receipts are not published by the current registry.
 
-Persisted mutation broadcasts run after the space transaction commits. Realtime is best-effort; installed webhooks provide at-least-once delivery through the transactional outbox. Presence and typing are ephemeral transitions rather than persisted mutation facts. See [Broadcasting](/packages/core/broadcasting) and [Webhooks](/packages/webhooks/outbox-and-relay) for transport details.
+Persisted mutation broadcasts record a `core.broadcast` delivery before the space transaction commits when a destination is configured. Transport is at least once; clients deduplicate by event id and reconcile revision. The `null` driver creates no obligation. Installed webhooks provide at-least-once delivery on their own ledger. Presence and typing are ephemeral transitions rather than persisted mutation facts. See [Broadcasting](/packages/core/broadcasting) and [Webhooks](/packages/webhooks/outbox-and-relay) for transport details.
 
 ## Consumer behavior
 

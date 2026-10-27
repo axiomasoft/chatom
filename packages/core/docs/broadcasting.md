@@ -4,7 +4,7 @@ title: Realtime broadcasting
 
 # Realtime broadcasting
 
-chatom keeps connected clients in sync through a swappable [`BroadcastDriver`](/reference/drivers). The core broadcasting adapter contributes `AfterCommit` stages to core operation pipelines. They run only after the space transaction commits and resolve the driver per [space](/concepts/spaces).
+chatom keeps connected clients in sync through a swappable [`BroadcastDriver`](/reference/drivers). When a destination is configured, Record stores a `core.broadcast` delivery before commit. The `AfterCommit` stages only wake the relay and resolve the driver per [space](/concepts/spaces).
 
 [[toc]]
 
@@ -17,9 +17,9 @@ chatom never owns a socket layer. It only *publishes* small JSON payloads to log
 
 Both producers share three guarantees:
 
-- **After-commit.** The operation runner schedules these stages on the space connection after the outermost transaction commits. A rolled-back mutation is never broadcast.
+- **Durable intent.** Record stores the immutable envelope and one delivery row per configured destination before commit. The after-commit stage is only a wake. A rolled-back mutation stores no delivery.
 - **Space-aware.** The driver is resolved from the originating model's `space` discriminator (`space-override ?? configured driver`), so different spaces can broadcast over different transports.
-- **Best-effort.** With the `null` driver (the default) every call is silently swallowed — the domain runs without any WebSocket gateway, which is exactly what tests and CI use.
+- **At-least-once transport.** A lost wake or a broker failure retries the stored row. With the `null` driver (the default) there is no destination and every transport call is a no-op, which is exactly what tests and CI use. Clients still deduplicate by event id and reconcile revision.
 
 ::: tip Inspect the graph
 Run `php artisan chatom:pipelines message.send` or another operation name to see the installed stages. Core alone has no broadcasting stages.
@@ -76,7 +76,7 @@ Resolving an unregistered driver name throws — config flags mean what they say
 ::: code-group
 
 ```php [NullBroadcastDriver]
-// Swallows every fan-out. Broadcasting is best-effort, so silence is correct.
+// Swallows every fan-out. No configured destination means no durable obligation, so silence is correct.
 final class NullBroadcastDriver implements BroadcastDriver
 {
     public function toChannel(SpaceId $space, string $channelId, string $event, array $payload): void {}
@@ -376,7 +376,7 @@ See the [drivers reference](/reference/drivers) for the full `DriverFactory` con
 - [Drivers reference](/reference/drivers) — `ChatManager`, `BroadcastDriver` and the other swappable transports
 - [Spaces](/concepts/spaces) — per-space driver overrides
 - [Operation pipelines](/advanced/pipelines) — phase ordering and installed stage graph
-- [Webhooks & outbox](/packages/webhooks/outbox-and-relay) — the reliable, at-least-once side-channel (distinct from best-effort realtime)
+- [Webhooks & outbox](/packages/webhooks/outbox-and-relay) — at-least-once delivery on the webhooks ledger, which core does not copy
 
 ## Query to index
 

@@ -17,12 +17,12 @@ chatom tells the outside world about a committed write in two ways. They solve d
 | Authentication | You authorize the private and presence channels in `routes/channels.php`. | A Standard Webhooks signature over the raw body, with a rotating secret. |
 | Payload | A hybrid: identifying fields, plus the viewer-independent document `content` when it fits `max_payload_bytes`; `partial: true` when it does not. | Thin: the envelope and the event's identifying fields. Never the viewer state. |
 | Viewer state | Separate viewer-scoped events go to the private user channel. | Never included. |
-| Delivery | Best effort, after commit. | At least once, backed by the outbox. |
-| Retry | None. The client refetches. | Automatic retries; dead attempts wait for an operator redrive. |
+| Delivery | At least once when a destination is configured: the delivery row commits with the mutation, and transport runs after. No destination means no obligation. | At least once, on the webhooks ledger only. |
+| Retry | The relay retries the stored row. The client still refetches on a gap and deduplicates by event id. | Automatic retries; dead attempts wait for an operator redrive. |
 | Ordering | Per channel, with a position the client uses to detect gaps. | Not guaranteed across events. |
 | Failure of the consumer | The client misses the event and recovers by reading. | The attempt is retried; the endpoint must be idempotent. |
 
-Both are produced from the same committed operation, after the transaction commits. Neither can announce a write that rolled back. The guarantees behind the table are explained in [Delivery guarantees](/concepts/delivery-guarantees).
+Both are staged from the same operation, before commit, and neither can announce a write that rolled back. Transport runs after commit. Webhooks do not share the core delivery ledger. The guarantees behind the table are explained in [Delivery guarantees](/concepts/delivery-guarantees).
 
 ## Payloads and hydration
 

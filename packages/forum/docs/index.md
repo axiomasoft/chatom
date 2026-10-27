@@ -492,7 +492,7 @@ Every forum write is a **plugin operation** run by `Chatom\Operations\Contracts\
 | `forum.delete-subscription` | `DELETE forum/subscriptions` | `forum.authorize-subscription` — own row only | `forum.persist-delete-subscription` | — |
 | `forum.mark-read` | `POST forum/topics/{slug}/read` | `forum.authorize-read` — membership | `forum.persist-mark-read` | — |
 
-Every Authorize stage first checks that the actor named in the command is the actor the operation runs as, so `Operations::run()` cannot be used to act as someone else. Hide and restore re-check the `DeleteAnyMessage` grant on the locked post inside the transaction. The audit rows of accept, hide and restore are written after commit by `forum.record-audit`, as a best-effort copy; the [audit matrix](/packages/forum/audit) lists, for each operation, the durable record, the copy, the event and the telemetry.
+Every Authorize stage first checks that the actor named in the command is the actor the operation runs as, so `Operations::run()` cannot be used to act as someone else. Hide and restore re-check the `DeleteAnyMessage` grant on the locked post inside the transaction. Accept, hide and restore commit a local audit intent in Record through `forum.record-audit` when audit is enabled. Cross-database destination delivery stays eventual and retryable. The [audit matrix](/packages/forum/audit) lists the durable record, the intent, the event and the telemetry.
 
 See the compiled stages with:
 

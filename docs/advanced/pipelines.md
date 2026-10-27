@@ -265,7 +265,7 @@ Companion stages consume public facts such as `Messages\\Pipeline\\SentMessage` 
 | AfterCommit fails | Committed | Committed | Committed | Failure reported; later stages continue |
 | Same client key replays | No second write | Replayed | No second row | No second effect |
 
-AfterCommit effects are best-effort and at-most-once per accepted run; they are not a durable retry queue. Use the transactional outbox for durable webhook delivery. The runner waits for the outermost commit and discards callbacks on rollback.
+AfterCommit effects are best-effort and at-most-once per accepted run; they are not a durable retry queue. Configured broadcast, push, agent, search and audit intents are written before commit; this phase only wakes them. Webhooks keep their own ledger. The runner waits for the outermost commit and discards callbacks on rollback.
 
 An operation may run inside a transaction the host opened on the space connection: its writes join that transaction (a savepoint), and its after-commit stages wait for the host's commit. Reauthorize and an idempotent replay decide on rows as committed now, never on an older snapshot of the host's transaction (MySQL `REPEATABLE READ` fixes the snapshot at the host's first plain read): the Lock stages lock the target rows, and the runner runs Reauthorize — the receipt gate a replay — in a decision frame where every seat read, also through `Authorizer` or a space policy, is a locking read of the seat as committed now, held for the rest of the frame. A contributed Reauthorize stage decides on rows it locked itself or reads through `Authorizer`, never on a plain read of its own after the lock.
 

@@ -117,7 +117,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "fbc1f7300087be1185d6567fbcdb8f00345078135d3427a36c045c91e78be449",
+    "digest": "240bf0da2cc054347701a4212aadf9a513a66ed720348e2ee5c5776fd5ef4657",
     "invariants": [
         {
             "id": "T01",
@@ -678,11 +678,14 @@
             "status": "planned",
             "security": false,
             "sources": [
-                "tests/Arch/after-commit-allowlist.php"
+                "tests/Arch/after-commit-allowlist.php",
+                "tests/Arch/RequiredEffectsCatalogueTest.php",
+                "tests/Fixtures/Architecture/effects.json"
             ],
             "proof": {
                 "positive": [
                     "tests/Integration/Outbox/RequiredEffectsContractTest.php::atomically stages every required destination before commit and rolls back partial fanout",
+                    "tests/Arch/RequiredEffectsCatalogueTest.php::binds every first-party stage consumer handler observer and hook to a truthful effect contract",
                     "tests/Integration/Outbox/DurableBroadcastTest.php::records the exact wire snapshot before commit and recovers a lost wake with stable event identity",
                     "tests/Integration/Outbox/DurableBroadcastTest.php::stages every persistent core mutation family with one delivery per fact before the outer commit",
                     "tests/Integration/Outbox/DurableSearchProjectionTest.php::records external intent atomically and delivers only after commit with stable document identity",
@@ -701,10 +704,11 @@
         "tests/Integration/Outbox/DurableAgentInvocationTest.php::rolls back the message event and invocation when local agent staging fails",
         "tests/Integration/Outbox/DurableAgentReplySlotsTest.php::does not overwrite a manual edit with a new streaming checkpoint",
         "tests/Integration/Outbox/DurableAgentReplySlotsTest.php::fences a stale worker from starting another reply after lease expiry and reclamation",
-                    "tests/Integration/Outbox/RequiredEffectsContractTest.php::rolls back the accepted message when its configured required push intent cannot persist"
+                    "tests/Integration/Outbox/RequiredEffectsContractTest.php::rolls back the accepted message when its configured required push intent cannot persist",
+                    "tests/Arch/RequiredEffectsCatalogueTest.php::rejects a required effect whose producer does not write durable storage and an unlisted after-commit callback"
                 ]
             },
-    "notes": "P3.4 broadcast, P3.5 external search, P3.6 audit and P3.7 agents have real producer staging/rollback/retry proofs. P3.7 adds opt-in handler/version capture, lost-wake polling, atomic first-write-wins reply slots, streaming change checkpoints, manual-edit and stale-worker negatives, receipt-pruned replay and compatible v1 deployment proofs. Legacy host handlers stay deprecated best effort. RequiredEffectsContractTest remains the canonical shared proof. P3.9 adds configured push atomic-parent/rollback canonical proofs plus bounded fanout, membership cutoff, activation, strict doctor and current delivery checks. Keep planned: final proof owner P3.8, other-owner receipts and P3.10 gate remain outstanding; this item does not mark their guarantees verified."
+    "notes": "P3.4 broadcast, P3.5 external search, P3.6 audit and P3.7 agents have real producer staging/rollback/retry proofs. P3.7 adds opt-in handler/version capture, lost-wake polling, atomic first-write-wins reply slots, streaming change checkpoints, manual-edit and stale-worker negatives, receipt-pruned replay and compatible v1 deployment proofs. Legacy host handlers stay deprecated best effort. RequiredEffectsContractTest remains the canonical shared proof. P3.9 adds configured push atomic-parent/rollback canonical proofs plus bounded fanout, membership cutoff, activation, strict doctor and current delivery checks. P3.8 adds the checked effect catalogue and binds these selectors. Keep planned: other-owner receipts and the P3.10 gate remain outstanding; this item does not mark their guarantees verified."
         },
         {
             "id": "T23",
@@ -1731,16 +1735,21 @@
             "status": "planned",
             "security": true,
             "sources": [
-                "tests/Arch/after-commit-allowlist.php"
+                "tests/Arch/after-commit-allowlist.php",
+                "tests/Arch/RequiredEffectsCatalogueTest.php",
+                "tests/Fixtures/Architecture/effects.json"
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                    "tests/Integration/Outbox/RequiredEffectsContractTest.php::atomically stages every required destination before commit and rolls back partial fanout",
+                    "tests/Arch/RequiredEffectsCatalogueTest.php::binds every first-party stage consumer handler observer and hook to a truthful effect contract"
                 ],
                 "negative": [
-                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                    "tests/Integration/Outbox/RequiredEffectsContractTest.php::rolls back the accepted message when its configured required push intent cannot persist",
+                    "tests/Arch/RequiredEffectsCatalogueTest.php::rejects a required effect whose producer does not write durable storage and an unlisted after-commit callback"
                 ]
-            }
+            },
+            "notes": "P3.8 is the sole implementation and proof owner. The catalogue proves required producers write durable storage and classifies presence, typing, telemetry and host listeners as explicit best effort. Status stays planned until the P3.8 receipt and the P3.10 gate; this item does not mark the row verified."
         },
         {
             "id": "A12",
@@ -2921,7 +2930,7 @@
                 ]
             },
             "answer_anchor": "**Q31–Q32**",
-            "notes": "Storage and relay staging proofs include atomic Webhooks coexistence and rollback with no generic shadow delivery. Final producer-integration owner remains pending; retain planned until all required owner implementations and receipts are accepted."
+            "notes": "Storage and relay staging proofs include atomic Webhooks coexistence and rollback with no generic shadow delivery. P3.8 confirms these selectors and the effect catalogue. Status stays planned until owner receipts and the P3.10 gate are accepted."
         },
         {
             "id": "Q32",
@@ -2947,7 +2956,7 @@
                 ]
             },
             "answer_anchor": "**Q31–Q32**",
-            "notes": "Storage and relay staging proofs include atomic Webhooks coexistence and rollback with no generic shadow delivery. Final producer-integration owner remains pending; retain planned until all required owner implementations and receipts are accepted."
+            "notes": "Storage and relay staging proofs include atomic Webhooks coexistence and rollback with no generic shadow delivery. P3.8 confirms these selectors and the effect catalogue. Status stays planned until owner receipts and the P3.10 gate are accepted."
         },
         {
             "id": "Q33",
@@ -2973,7 +2982,7 @@
                 ]
             },
             "answer_anchor": "**Q33–Q37**",
-            "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. Final producer-integration owner and its accepted receipts remain pending; Webhooks retains its own ledger and worker."
+            "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. P3.8 confirms these selectors. Webhooks retains its own ledger and worker. Status stays planned until owner receipts and the P3.10 gate are accepted."
         },
         {
             "id": "Q34",
@@ -2999,7 +3008,7 @@
                 ]
             },
             "answer_anchor": "**Q33–Q37**",
-            "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. Final producer-integration owner and its accepted receipts remain pending; Webhooks retains its own ledger and worker."
+            "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. P3.8 confirms these selectors. Webhooks retains its own ledger and worker. Status stays planned until owner receipts and the P3.10 gate are accepted."
         },
         {
             "id": "Q35",
@@ -3025,7 +3034,7 @@
                 ]
             },
             "answer_anchor": "**Q33–Q37**",
-            "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. Final producer-integration owner and its accepted receipts remain pending; Webhooks retains its own ledger and worker."
+            "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. P3.8 confirms these selectors. Webhooks retains its own ledger and worker. Status stays planned until owner receipts and the P3.10 gate are accepted."
         },
         {
             "id": "Q36",
@@ -3051,7 +3060,7 @@
                 ]
             },
             "answer_anchor": "**Q33–Q37**",
-            "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. Final producer-integration owner and its accepted receipts remain pending; Webhooks retains its own ledger and worker."
+            "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. P3.8 confirms these selectors. Webhooks retains its own ledger and worker. Status stays planned until owner receipts and the P3.10 gate are accepted."
         },
         {
             "id": "Q37",
@@ -3077,7 +3086,7 @@
                 ]
             },
             "answer_anchor": "**Q33–Q37**",
-            "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. Final producer-integration owner and its accepted receipts remain pending; Webhooks retains its own ledger and worker."
+            "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. P3.8 confirms these selectors. Webhooks retains its own ledger and worker. Status stays planned until owner receipts and the P3.10 gate are accepted."
         },
         {
             "id": "Q38",
@@ -3090,16 +3099,21 @@
             "status": "planned",
             "security": false,
             "sources": [
-                "tests/Arch/after-commit-allowlist.php"
+                "tests/Arch/after-commit-allowlist.php",
+                "tests/Arch/RequiredEffectsCatalogueTest.php",
+                "tests/Fixtures/Architecture/effects.json"
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                    "tests/Integration/Outbox/RequiredEffectsContractTest.php::records configured published push before commit and recovers its bounded recipients without a wake",
+                    "tests/Arch/RequiredEffectsCatalogueTest.php::binds every first-party stage consumer handler observer and hook to a truthful effect contract"
                 ],
                 "negative": [
-                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                    "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php::recovers a committed lost wake and repeats an unacknowledged send with the same stable key",
+                    "tests/Arch/RequiredEffectsCatalogueTest.php::rejects a required effect whose producer does not write durable storage and an unlisted after-commit callback"
                 ]
             },
+            "notes": "P3.8 is the sole owner. Lost-wake recovery is the positive durability proof; the lease test shows the same stable key survives a missing acknowledgement, and the catalogue states which hints may be lost. Status stays planned until the P3.8 receipt and the P3.10 gate.",
             "answer_anchor": "**Q38**"
         },
         {

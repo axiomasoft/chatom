@@ -1,0 +1,476 @@
+{
+    "schema": "chatom-effects/v1",
+    "matrix": "Configured broadcast, new-message push, durable agents, external search and enabled audit have a local durable intent before commit. AfterCommit and afterCommit callbacks only wake stored work. Webhooks keep their own ledger. Presence, typing, telemetry and host listeners are best effort.",
+    "entries": [
+        {
+            "id": "broadcast.delivery",
+            "kind": "consumer",
+            "owner": "broadcasting",
+            "family": "broadcast",
+            "class": "Chatom\\Broadcasting\\Internal\\Services\\RealtimeOutboxFanout",
+            "classes": [
+                "Chatom\\Broadcasting\\Internal\\Services\\BroadcastDelivery"
+            ],
+            "effect": "configured persistent broadcast delivery",
+            "guarantee": "at_least_once",
+            "required": true,
+            "ledger": "core",
+            "intent": {
+                "producer": "Chatom\\Broadcasting\\Internal\\Services\\RealtimeOutboxFanout",
+                "storage": "outbox_deliveries",
+                "write": "->stage(",
+                "evidence": [
+                    "Chatom\\Outbox\\Internal\\DeliveryStorage"
+                ]
+            },
+            "recovery": "tenant-aware chatom:relay retries core.broadcast; clients deduplicate the stable event id and reconcile revision",
+            "dedup": "UNIQUE(source_kind, source_id, consumer_key, destination_key) on core.broadcast plus the captured destination",
+            "privacy": "audience and visibility are captured at Record and checked again before transport; public payloads omit viewer fields",
+            "stages": [],
+            "wakeup_files": []
+        },
+        {
+            "id": "broadcast.wakeup",
+            "kind": "stage",
+            "owner": "broadcasting",
+            "family": "broadcast",
+            "class": "Chatom\\Broadcasting\\Internal\\Pipeline\\PublishMutation",
+            "classes": [
+                "Chatom\\Broadcasting\\Internal\\Pipeline\\PublishMessageCreated"
+            ],
+            "effect": "optional relay wake for broadcast rows already stored in Record",
+            "guarantee": "best_effort",
+            "required": false,
+            "ledger": "none",
+            "intent": {
+                "producer": "Chatom\\Broadcasting\\Internal\\Services\\RealtimeOutboxFanout",
+                "storage": "outbox_deliveries",
+                "write": "->stage(",
+                "evidence": [
+                    "Chatom\\Outbox\\Internal\\DeliveryStorage"
+                ]
+            },
+            "recovery": "a lost wake leaves the core.broadcast rows claimable by the periodic relay",
+            "dedup": "the wake creates no second delivery; identity stays on the stored row",
+            "privacy": "the wake carries no payload body",
+            "stages": [
+                "broadcasting.publish-extension-updated",
+                "broadcasting.publish-member-added",
+                "broadcasting.publish-member-removed",
+                "broadcasting.publish-message-created",
+                "broadcasting.publish-message-deleted",
+                "broadcasting.publish-message-updated",
+                "broadcasting.publish-messages-read",
+                "broadcasting.publish-reaction-added",
+                "broadcasting.publish-reaction-removed"
+            ],
+            "wakeup_files": []
+        },
+        {
+            "id": "push.intent",
+            "kind": "producer",
+            "owner": "notifications",
+            "family": "push",
+            "class": "Chatom\\Messages\\Internal\\Pipeline\\RecordOfflinePush",
+            "classes": [
+                "Chatom\\Notifications\\Internal\\PushFanout",
+                "Chatom\\Notifications\\Internal\\PushDelivery"
+            ],
+            "effect": "configured offline push for a new published non-silent message",
+            "guarantee": "at_least_once",
+            "required": true,
+            "ledger": "core",
+            "intent": {
+                "producer": "Chatom\\Messages\\Internal\\Pipeline\\RecordOfflinePush",
+                "storage": "outbox_deliveries",
+                "write": "->stage(",
+                "evidence": [
+                    "Chatom\\Outbox\\Internal\\DeliveryStorage"
+                ]
+            },
+            "recovery": "chatom:relay resumes the parent, bounded child pages and per-recipient delivery after a lost wake",
+            "dedup": "parent identity is chatom.push.fanout plus channel and driver; a child is chatom.push.recipient plus actor and canonical join position",
+            "privacy": "notifications=true is checked at expansion and again at dispatch; posting mute is not a notification preference; offline and visibility are delivery-time checks, not a commit-time presence snapshot",
+            "preference_timing": "notifications=true participates; posting mute does not; a later opt-in does not recreate a skipped page; offline is evaluated at dispatch",
+            "continuation": "one parent intent, raw pages of at most 100 members, children and cursor commit together, and a successful page resets that parent's failure budget",
+            "rollout": "docs/upgrade.md#durable-offline-push",
+            "schema": "2026_10_24_000001_create_outbox_deliveries and 2026_10_24_000020_add_notification_join_position",
+            "stages": [],
+            "wakeup_files": []
+        },
+        {
+            "id": "push.legacy-wakeup",
+            "kind": "stage",
+            "owner": "notifications",
+            "family": "push",
+            "class": "Chatom\\Messages\\Internal\\Pipeline\\NotifyOfflineMembers",
+            "classes": [],
+            "effect": "durable mode wakes the relay; legacy_after_commit is the named migration-only sendBulk exception",
+            "guarantee": "best_effort",
+            "required": false,
+            "ledger": "none",
+            "intent": {
+                "producer": "Chatom\\Messages\\Internal\\Pipeline\\RecordOfflinePush",
+                "storage": "outbox_deliveries",
+                "write": "->stage(",
+                "evidence": [
+                    "Chatom\\Outbox\\Internal\\DeliveryStorage"
+                ]
+            },
+            "recovery": "durable rows survive a lost wake; legacy_after_commit has no recovery and conformance_ready=false",
+            "dedup": "the durable wake does not stage another parent; legacy sendBulk has no stable push intent",
+            "privacy": "silent, withheld and null-driver sends create no obligation; legacy bulk still skips the sender",
+            "stages": [
+                "core.notify-offline"
+            ],
+            "wakeup_files": []
+        },
+        {
+            "id": "agent.invocation",
+            "kind": "producer",
+            "owner": "agents",
+            "family": "agent",
+            "class": "Chatom\\Agents\\Internal\\Pipeline\\CaptureAgentInvocations",
+            "classes": [
+                "Chatom\\Agents\\Internal\\Services\\AgentDelivery"
+            ],
+            "effect": "configured durable agent invocation and first-write-wins reply slots",
+            "guarantee": "at_least_once",
+            "required": true,
+            "ledger": "core",
+            "intent": {
+                "producer": "Chatom\\Agents\\Internal\\Pipeline\\CaptureAgentInvocations",
+                "storage": "outbox_deliveries",
+                "write": "->stage(",
+                "evidence": [
+                    "Chatom\\Outbox\\Internal\\DeliveryStorage"
+                ]
+            },
+            "recovery": "relay polling resumes the captured invocation version; committed reply slots return the stored message id",
+            "dedup": "existing tenant/space/message/agent/handler invocation key, prefixed by actor type for the ledger destination; reply slots are unique per invocation, version and slot",
+            "privacy": "membership, handler identity and current visibility are rechecked before execution; journal content follows message retention",
+            "stages": [],
+            "wakeup_files": []
+        },
+        {
+            "id": "agents.legacy",
+            "kind": "stage",
+            "owner": "agents",
+            "family": "agent",
+            "class": "Chatom\\Agents\\Internal\\Pipeline\\TriggerAgents",
+            "classes": [
+                "Chatom\\Agents\\Internal\\Jobs\\RunAgentHandler"
+            ],
+            "effect": "legacy host agent enqueue",
+            "guarantee": "best_effort",
+            "required": false,
+            "ledger": "none",
+            "forbids_durable_write": false,
+            "recovery": "none for the enqueue: a crash before queue acceptance can drop it; ShouldBeUnique is not delivery dedup. Configured durable handlers are captured before commit and skip this stage",
+            "dedup": "queue unique id is the invocation key for one hour only",
+            "privacy": "withheld messages enqueue nobody; the legacy job rechecks the handler before running",
+            "stages": [
+                "agents.trigger"
+            ],
+            "wakeup_files": [
+                "packages/core/src/Agents/Internal/Jobs/RunAgentHandler.php"
+            ]
+        },
+        {
+            "id": "audit.intent",
+            "kind": "producer",
+            "owner": "audit",
+            "family": "audit",
+            "class": "Chatom\\Audit\\AuditIntents",
+            "classes": [
+                "Chatom\\Audit\\Internal\\AuditDelivery",
+                "Chatom\\Audit\\Internal\\RecordOperationAudit",
+                "Chatom\\Forum\\Internal\\Pipeline\\RecordForumAudit",
+                "Chatom\\Forum\\Audit\\Internal\\ForumFlagAuditConsumer"
+            ],
+            "effect": "enabled audit intent for first-party producers",
+            "guarantee": "at_least_once",
+            "required": true,
+            "ledger": "core",
+            "intent": {
+                "producer": "Chatom\\Audit\\AuditIntents",
+                "storage": "outbox_deliveries",
+                "write": "->stage(",
+                "evidence": [
+                    "Chatom\\Outbox\\Internal\\DeliveryStorage"
+                ]
+            },
+            "recovery": "same-connection sink insert follows the local commit; cross-database destinations retry the stable audit id",
+            "dedup": "deterministic audit id plus UNIQUE(source_kind, source_id, consumer_key, destination_key); the same content is AlreadyPresent and different content conflicts",
+            "privacy": "canonical sanitize-once payload, no secrets; a destination change does not retarget an existing row",
+            "stages": [],
+            "wakeup_files": []
+        },
+        {
+            "id": "search.external",
+            "kind": "producer",
+            "owner": "search",
+            "family": "search",
+            "class": "Chatom\\Search\\SearchProjectionWriter",
+            "classes": [
+                "Chatom\\Search\\Internal\\SearchProjectionDelivery"
+            ],
+            "effect": "configured external search projection",
+            "guarantee": "at_least_once",
+            "required": true,
+            "ledger": "core",
+            "intent": {
+                "producer": "Chatom\\Search\\SearchProjectionWriter",
+                "storage": "outbox_deliveries",
+                "write": "->stage(",
+                "evidence": [
+                    "Chatom\\Outbox\\Internal\\DeliveryStorage"
+                ]
+            },
+            "recovery": "relay retries the pinned destination; a stale revision cannot overwrite a newer document, and the rebuilder repairs drift",
+            "dedup": "document identity plus generation and monotonic projection revision; content hash conflicts are explicit",
+            "privacy": "upsert documents use the explicit allowed fields; a private channel stages a body-free tombstone",
+            "stages": [],
+            "wakeup_files": []
+        },
+        {
+            "id": "search.local",
+            "kind": "producer",
+            "owner": "forum",
+            "family": "search",
+            "class": "Chatom\\Forum\\Search\\Internal\\Persistence\\ForumSearchStoreRepository",
+            "classes": [
+                "Chatom\\Forum\\Internal\\Pipeline\\ProjectSearchDocument"
+            ],
+            "effect": "same-connection forum search document",
+            "guarantee": "atomic",
+            "required": true,
+            "ledger": "local",
+            "intent": {
+                "producer": "Chatom\\Forum\\Search\\Internal\\Persistence\\ForumSearchStoreRepository",
+                "storage": "chatom_forum_search_document",
+                "write": "->upsert(",
+                "evidence": [
+                    "Chatom\\Forum\\Search\\Internal\\Models\\ForumSearchDocument"
+                ]
+            },
+            "recovery": "ForumSearchRebuilder repairs from authoritative rows; a failed local write rolls back the post",
+            "dedup": "one document per message id; a repeated upsert replaces that row",
+            "privacy": "the local index is not a visibility decision; reads still apply current viewer policy",
+            "stages": [],
+            "wakeup_files": []
+        },
+        {
+            "id": "forum.dirty",
+            "kind": "producer",
+            "owner": "forum",
+            "family": "forum",
+            "class": "Chatom\\Forum\\Ranking\\Internal\\Persistence\\ForumRankingStoreRepository",
+            "classes": [
+                "Chatom\\Forum\\Internal\\Pipeline\\MarkTopicNeedsRerank"
+            ],
+            "effect": "same-connection topic rerank dirty mark",
+            "guarantee": "atomic",
+            "required": true,
+            "ledger": "local",
+            "intent": {
+                "producer": "Chatom\\Forum\\Ranking\\Internal\\Persistence\\ForumRankingStoreRepository",
+                "storage": "chatom_forum_topics",
+                "write": "needs_rerank",
+                "evidence": [
+                    "Chatom\\Forum\\Internal\\Schema\\ForumSchemaComponent"
+                ]
+            },
+            "recovery": "chatom:forum:rerank reads the committed dirty mark",
+            "dedup": "flagging an already dirty topic is a no-op update",
+            "privacy": "the mark stores no post body",
+            "stages": [],
+            "wakeup_files": []
+        },
+        {
+            "id": "forum.rescore",
+            "kind": "stage",
+            "owner": "forum",
+            "family": "forum",
+            "class": "Chatom\\Forum\\Internal\\Pipeline\\MarkTopicNeedsRerank",
+            "classes": [],
+            "effect": "retained after-commit stage id; the stage no longer performs required rescoring",
+            "guarantee": "best_effort",
+            "required": false,
+            "ledger": "none",
+            "recovery": "the Project dirty mark is the recoverable work; this stage is a no-op compatibility id",
+            "dedup": "the stage writes no second mark",
+            "privacy": "no payload is published",
+            "stages": [
+                "forum.rescore-deleted"
+            ],
+            "wakeup_files": []
+        },
+        {
+            "id": "integration.subscription",
+            "kind": "consumer",
+            "owner": "events",
+            "family": "integration",
+            "class": "Chatom\\Events\\Internal\\IntegrationEventFanout",
+            "classes": [
+                "Chatom\\Events\\Internal\\IntegrationSubscriptionDelivery"
+            ],
+            "effect": "configured integration-event subscription delivery",
+            "guarantee": "at_least_once",
+            "required": true,
+            "ledger": "core",
+            "intent": {
+                "producer": "Chatom\\Events\\Internal\\IntegrationEventFanout",
+                "storage": "outbox_deliveries",
+                "write": "->stage(",
+                "evidence": [
+                    "Chatom\\Outbox\\Internal\\DeliveryStorage"
+                ]
+            },
+            "recovery": "relay retries the subscription row; a missing handler parks it instead of dropping it",
+            "dedup": "subscription key as consumer and destination, stable source event id",
+            "privacy": "recipient policy is stored on the row and rechecked before send; restricted families do not use the generic webhook path",
+            "stages": [],
+            "wakeup_files": []
+        },
+        {
+            "id": "webhooks.delivery",
+            "kind": "consumer",
+            "owner": "webhooks",
+            "family": "webhooks",
+            "class": "Chatom\\Webhooks\\Internal\\Services\\WebhookFanout",
+            "classes": [],
+            "effect": "webhook endpoint delivery on the package ledger",
+            "guarantee": "at_least_once",
+            "required": true,
+            "ledger": "webhooks",
+            "intent": {
+                "producer": "Chatom\\Webhooks\\Internal\\Services\\WebhookFanout",
+                "storage": "webhook_deliveries",
+                "write": "webhook_deliveries",
+                "evidence": []
+            },
+            "recovery": "the package worker and chatom:webhooks:retry resume webhook_deliveries; the core relay does not transport them",
+            "dedup": "event id plus destination revision on webhook_deliveries; a repeat consume returns the existing row",
+            "privacy": "only shared families are eligible; payload audience checks stay in the package",
+            "stages": [],
+            "wakeup_files": [
+                "packages/webhooks/src/Internal/Services/WebhookFanout.php"
+            ]
+        },
+        {
+            "id": "host.listeners",
+            "kind": "stage",
+            "owner": "operations",
+            "family": "listeners",
+            "class": "Chatom\\Operations\\Internal\\Pipeline\\Stages\\DispatchDomainEvents",
+            "classes": [],
+            "effect": "host domain-event listener notification",
+            "guarantee": "best_effort",
+            "required": false,
+            "ledger": "none",
+            "recovery": "none for the listener: a failure is reported and not replayed. A required host effect must be a durable handler. Integration facts already stored in Record remain",
+            "dedup": "the stage does not record a listener identity",
+            "privacy": "listeners observe the in-memory event; they are not given a durable private copy",
+            "stages": [
+                "core.dispatch-events"
+            ],
+            "wakeup_files": []
+        },
+        {
+            "id": "telemetry.observer",
+            "kind": "observer",
+            "owner": "telemetry",
+            "family": "telemetry",
+            "class": "Chatom\\Operations\\Internal\\Pipeline\\SignalsOperationObserver",
+            "classes": [],
+            "effect": "operation correlation and after-commit failure metrics",
+            "guarantee": "best_effort",
+            "required": false,
+            "ledger": "none",
+            "forbids_durable_write": true,
+            "recovery": "none: telemetry does not change the operation result and is not replayed",
+            "dedup": "signals are counters, not business identities",
+            "privacy": "labels are the operation id and stage id, not message bodies",
+            "stages": [],
+            "wakeup_files": []
+        },
+        {
+            "id": "presence.typing",
+            "kind": "hook",
+            "owner": "presence",
+            "family": "presence",
+            "class": "Chatom\\Realtime\\Internal\\Services\\TypingService",
+            "classes": [
+                "Chatom\\Presence\\Internal\\Drivers\\CachePresenceStore",
+                "Chatom\\Presence\\Internal\\Drivers\\RedisPresenceStore"
+            ],
+            "effect": "presence and typing hints",
+            "guarantee": "best_effort",
+            "required": false,
+            "ledger": "none",
+            "forbids_durable_write": true,
+            "recovery": "TTL expiry and a current read; these hints are not durable business state",
+            "dedup": "store keys are ephemeral and are not delivery ids",
+            "privacy": "presence channels are separate from persisted mutation payloads",
+            "stages": [],
+            "wakeup_files": []
+        },
+        {
+            "id": "reads.transaction-epochs",
+            "kind": "hook",
+            "owner": "messages",
+            "family": "reads",
+            "class": "Chatom\\Messages\\Internal\\Reads\\TransactionEventsServiceProvider",
+            "classes": [],
+            "effect": "framework transaction begin/commit/rollback hooks for read epochs",
+            "guarantee": "best_effort",
+            "required": false,
+            "ledger": "none",
+            "forbids_durable_write": true,
+            "recovery": "the next transaction opens a new epoch; these hooks are not a business outbox",
+            "dedup": "not a delivery",
+            "privacy": "no domain payload is stored",
+            "stages": [],
+            "wakeup_files": []
+        },
+        {
+            "id": "operations.after-commit",
+            "kind": "hook",
+            "owner": "operations",
+            "family": "operations",
+            "class": "Chatom\\Operations\\Internal\\Pipeline\\OperationRunner",
+            "classes": [],
+            "effect": "AfterCommit phase dispatcher",
+            "guarantee": "best_effort",
+            "required": false,
+            "ledger": "none",
+            "recovery": "callbacks are discarded on rollback; a stage failure is reported and does not undo the commit",
+            "dedup": "the dispatcher stores no effect identity",
+            "privacy": "it runs stages already compiled for the operation",
+            "stages": [],
+            "wakeup_files": [
+                "packages/core/src/Operations/Internal/Pipeline/OperationRunner.php"
+            ]
+        },
+        {
+            "id": "spaces.after-commit",
+            "kind": "hook",
+            "owner": "spaces",
+            "family": "operations",
+            "class": "Chatom\\Spaces\\Internal\\Services\\ConnectionSpaceTransactions",
+            "classes": [],
+            "effect": "space-connection afterCommit primitive",
+            "guarantee": "best_effort",
+            "required": false,
+            "ledger": "none",
+            "recovery": "the callback is not durable intent; required work must already be a row on the space connection",
+            "dedup": "not a delivery",
+            "privacy": "the primitive carries only the callback the caller closed over",
+            "stages": [],
+            "wakeup_files": [
+                "packages/core/src/Spaces/Internal/Services/ConnectionSpaceTransactions.php"
+            ]
+        }
+    ]
+}

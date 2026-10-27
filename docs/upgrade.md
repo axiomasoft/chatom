@@ -5,6 +5,12 @@ description: Upgrading to chatom 1.0 from 0.5, and the upgrade policy within 1.x
 
 # Upgrading
 
+## Required effects
+
+Configured broadcast, new-message push, durable agents, external search and enabled audit record a local durable intent before commit. `AfterCommit` and `SpaceTransactions::afterCommit()` only wake work that is already stored. A reason string on an after-commit stage is not recovery. The checked catalogue is `tests/Fixtures/Architecture/effects.json`.
+
+Webhooks keep `webhook_deliveries` as their only ledger. Core handlers do not stage a second webhook row. Presence, typing, telemetry and host domain listeners are best effort and may be lost; their catalogue rows say so. Push membership cutoff, parent/child continuation, the rollout fence and notification-preference timing are in [Durable offline push](#durable-offline-push). Per-family SQL bounds are in `tests/Fixtures/Architecture/effect-budgets.json`: a send with the optional integrations disabled adds no delivery SQL; one configured channel broadcast adds at most one bulk delivery write and one identity-conflict read, however many subscribers it has.
+
 ## Durable offline push
 
 `chatom.push.delivery_mode` defaults to `durable` (`CHATOM_PUSH_DELIVERY_MODE`).

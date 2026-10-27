@@ -87,7 +87,7 @@ interface BroadcastDriver
 }
 ```
 
-Broadcasting is **best-effort by design** — dropping an event must never break a domain flow, which is why the `null` driver is a valid choice. See [Realtime broadcasting](/packages/core/broadcasting) for channel naming and authorization.
+A configured broadcast destination records a durable `core.broadcast` row before commit and the relay delivers it at least once. Dropping that transport must never break a domain flow: the `null` driver is a valid choice and creates no delivery obligation. Presence and typing publications remain best effort. See [Realtime broadcasting](/packages/core/broadcasting) for channel naming and authorization.
 
 ### StorageDriver
 
@@ -107,7 +107,7 @@ interface StorageDriver
 ```
 
 ::: warning Storage is not best-effort
-Unlike broadcast/search/push, faking a storage locator would persist a reference to bytes that were never written. The `null` storage driver therefore **throws** on `store()` (see below) rather than returning a phantom URL.
+A null broadcast or push driver creates no transport obligation. Faking a storage locator would persist a reference to bytes that were never written. The `null` storage driver therefore **throws** on `store()` (see below) rather than returning a phantom URL.
 :::
 
 ### SearchDriver
@@ -143,7 +143,7 @@ interface PushDriver
 }
 ```
 
-Push is an optional best-effort channel; dropping it must never break a flow, so `null` is the default.
+Push is optional. The `null` driver is the default and creates no obligation. A configured non-null driver in the default `durable` mode records one `core.push.fanout` intent before commit; a staging failure rolls the operation back, and a transport failure retries that intent. `legacy_after_commit` is the migration-only best-effort bulk path and is not the target guarantee.
 
 ### PresenceStore
 

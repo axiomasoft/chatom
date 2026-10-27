@@ -7,7 +7,8 @@ declare(strict_types=1);
  * in the transaction of the operation (Project, Record) or by an outbox consumer; a stage listed here runs after the
  * commit, so a failure is reported and the committed write stays. Each row says why the stage cannot be part of the
  * transaction (`reason`) and how the state is restored when it fails (`recovery`). A new AfterCommit stage needs a row;
- * a row whose stage no longer exists fails as stale.
+ * a row whose stage no longer exists fails as stale. The checked owner, guarantee, intent and recovery contract is
+ * tests/Fixtures/Architecture/effects.json (RequiredEffectsCatalogueTest); a reason string is not that contract.
  */
 return (static function (): array {
     $realtime = [
@@ -17,8 +18,8 @@ return (static function (): array {
 
     return [
         'agents.trigger' => [
-            'reason' => 'enqueues an agent job on the queue, a system other than the space connection',
-            'recovery' => 'none: the enqueue is best effort; once queued, the job runs at least once',
+            'reason' => 'legacy non-durable handlers only: enqueues a job after commit. Configured durable agents are captured by CaptureAgentInvocations before commit and skip this stage',
+            'recovery' => 'none for the legacy enqueue. Durable invocations resume from the delivery row and reply slots',
         ],
         'broadcasting.publish-extension-updated' => $realtime,
         'broadcasting.publish-member-added' => $realtime,

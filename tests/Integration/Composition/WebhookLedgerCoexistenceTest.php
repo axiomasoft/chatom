@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+use Chatom\Events\Enums\EventAudience;
+use Chatom\Events\Enums\EventKind;
+use Chatom\Events\EventFamily;
+use Chatom\Events\EventFamilyRegistry;
 use Chatom\Outbox\OutboxWriter;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
@@ -14,6 +18,20 @@ pest()->group('committed-baseline');
 beforeEach(function (): void {
     F::boot();
     Queue::fake();
+    // Fanout stages only a catalogued shared family. This fixture wire key is not a core family.
+    $catalog = app(EventFamilyRegistry::class);
+    app()->instance(EventFamilyRegistry::class, new EventFamilyRegistry([
+        ...$catalog->all(),
+        new EventFamily(
+            family: 'test.relay.accepted',
+            wireKey: 'test.relay.accepted',
+            kind: EventKind::DomainFact,
+            audience: EventAudience::Shared,
+            schema: 'test.relay.accepted',
+            revisionScope: 'message',
+            recovery: 'snapshot',
+        ),
+    ]));
     WebhookEndpoint::query()->create(['space' => 'default', 'url' => 'https://hooks.test/receive',
         'events' => ['test.relay.accepted'], 'signing_secret' => 'whsec_dGVzdA==', 'is_active' => true, 'failure_count' => 0]);
 });

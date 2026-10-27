@@ -34,5 +34,37 @@
             "conformance_ready": false
         },
         "latency": "Measured per claimed page independently; no latency SLA. Send reuses the existing locked sender seat for member-column readiness, with no extra schema or roster queries."
+    },
+    "families": {
+        "baseline_send": {
+            "added_delivery_sql": 0,
+            "when": "null broadcast, null push, no external search, no durable agent, audit disabled"
+        },
+        "broadcast": {
+            "bulk_delivery_commands_max": 1,
+            "identity_conflict_reads_max": 1,
+            "independent_of_subscriber_count": true
+        },
+        "push": {
+            "parent_intent_writes": 1,
+            "transaction_roster_reads": 0,
+            "transaction_presence_reads": 0,
+            "detail": "push"
+        },
+        "agent": {
+            "staging": "bounded by selected durable recipients",
+            "roster_page_max": 100
+        },
+        "audit": {
+            "staging": "bounded by selected destinations"
+        },
+        "search": {
+            "external_intents_per_destination": 1,
+            "local_index": "same-connection upsert or delete"
+        },
+        "webhooks": {
+            "core_delivery_rows": 0,
+            "ledger": "webhook_deliveries"
+        }
     }
 }

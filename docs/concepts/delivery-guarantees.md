@@ -11,9 +11,12 @@ chatom gives different guarantees to different consumers of a write. Knowing whi
 
 | Consumer | Guarantee | Recovery |
 | --- | --- | --- |
-| The database | A write and its outbox intent commit atomically, or not at all. | A failed run leaves nothing; retry with the same client key. |
-| Webhook receivers | At least once. | Deduplicate by event id; redrive dead attempts. |
-| Realtime clients | Best effort, after commit. | Read the authoritative state again. |
+| The database, local projections and dirty marks | A write and its local rows commit atomically, or not at all. | A failed run leaves nothing; retry with the same client key. The rerank worker reads the saved dirty mark. |
+| Configured broadcast | At least once. The immutable envelope and delivery row commit with the mutation. | `chatom:relay` retries. Deduplicate by event id and reconcile revision. No configured destination means no delivery. |
+| Configured new-message push | At least once for one `core.push.fanout` parent. | Relay expands bounded pages and rechecks membership, notifications, visibility and offline state at delivery. `legacy_after_commit` is migration-only and has no recovery. |
+| Configured durable agents, external search and enabled audit | At least once local intent. | Relay retries the stable id. A cross-database audit or search row is eventual, not an atomic write into the other database. |
+| Webhook receivers | At least once, on the webhooks ledger only. | Deduplicate by event id; redrive dead attempts. Core does not copy these rows. |
+| Presence, typing, host listeners, telemetry | Best effort. | TTL or a current read. A lost hint is not replayed. A required host effect must be registered as a durable handler. |
 
 ## Writes are atomic
 
@@ -21,15 +24,15 @@ Inside the operation transaction, the message, the rows contributed by plugins a
 
 ## Webhooks: at least once
 
-When `axiomasoft/chatom-webhooks` is installed, the committed outbox intent is fanned out into delivery rows for the matching endpoints, and queue jobs deliver them. A process that stops between commit and fan-out leaves the intent open; `chatom:relay` finishes it on a later run, and `chatom:webhooks:retry` re-dispatches retries that are due, including expired leases.
+When `axiomasoft/chatom-webhooks` is installed, `WebhookFanout` inserts `webhook_deliveries` inside the same space transaction as the outbox event. The after-commit callback only queues those stored ids. A later consumer failure rolls the webhook rows back with the event. `chatom:webhooks:retry` re-dispatches due rows, including expired leases. Core delivery handlers do not write a second row for a webhook destination, and the core relay does not transport that ledger.
 
 The result is **at-least-once** delivery. A receiver can see the same event more than once and must deduplicate on the envelope id. Ordering across events is not promised. Without the webhooks package, core records no delivery work and stages the events as settled outbox rows. Operate the relay as described in [Run workers](/guides/run-workers) and [Webhooks and the outbox](/packages/webhooks/outbox-and-relay).
 
-## Realtime: best effort
+## Realtime: durable intent, at-least-once transport
 
-The broadcasting adapter in `axiomasoft/chatom` publishes in the after-commit phase. The write is already durable at that point, so a publish that fails — a broker outage, a worker that stops before the job runs — does not undo it and is not replayed by chatom. A client can therefore miss an event. This is a design choice: the database is the source of truth and the broadcast is a hint.
+When a broadcast destination is configured, Record stores the immutable envelope and a `core.broadcast` delivery row in the same transaction as the mutation. The after-commit publish stages only wake `chatom:relay`. A broker outage or a lost wake does not undo the write and does not drop the row: the relay retries it. Clients deduplicate by event id and reconcile revision. The `null` driver configures no destination, so it creates no obligation and never fails the domain write. Historical outbox hints are not reconstructed as deliveries. Presence and typing stay outside this path.
 
-To make a miss harmless, clients keep a position per channel and treat a gap as a signal to refetch. The SDK marks a channel as gapped when it receives a position that skips ahead, and `GET /channels/{channel}/recovery` returns a bounded authoritative snapshot to replace the local state with. See [Retry and reconnect](/guides/retry-and-reconnect).
+To make a gap harmless, clients keep a position per channel and treat a skip as a signal to refetch. The SDK marks a channel as gapped when it receives a position that skips ahead, and `GET /channels/{channel}/recovery` returns a bounded authoritative snapshot to replace the local state with. See [Retry and reconnect](/guides/retry-and-reconnect).
 
 ### Partial payloads
 
@@ -46,7 +49,7 @@ An outbox consumer (`Chatom\Outbox\Contracts\OutboxConsumer`) records durable wo
 
 ## After-commit stages
 
-Work that must not be lost is done in the transaction of the operation (the Project and Record phases, `Effects::Db`) or by an outbox consumer. A first-party stage in the AfterCommit phase is best effort: a failure there is reported and the committed write stays. Every such stage is listed in `tests/Arch/after-commit-allowlist.php` with the reason it runs after commit and the way the state is restored when it fails; a new one needs a row there.
+Work that must not be lost is done in the transaction of the operation (the Project and Record phases, `Effects::Db`) or by an outbox consumer that returns true only after a durable row exists. A first-party stage in the AfterCommit phase is a wake or an explicit best-effort exception: a failure there is reported and the committed write stays. Every such stage is listed in `tests/Arch/after-commit-allowlist.php`. The owner, guarantee, durable producer, recovery, dedup and privacy of each effect, including consumers, handlers, observers and hooks, are checked in `tests/Fixtures/Architecture/effects.json`. A reason string alone is not recovery. Push continuation, the schema and rollout fence, and notification-preference timing are part of the push row there and in [Upgrading](/upgrade#durable-offline-push).
 
 ## Silent messages
 

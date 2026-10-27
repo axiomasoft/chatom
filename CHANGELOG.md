@@ -13,6 +13,8 @@ Release notes live with each package:
 
 ## [Unreleased]
 
+- **core:** The required-effect catalogue records owner, guarantee, durable intent, recovery, dedup and privacy for stages, consumers, handlers, observers and hooks. Configured broadcast, push, agents, external search and audit stay durable before commit; presence, typing, telemetry and host listeners stay explicit best effort. Webhooks keep their own ledger. See [delivery guarantees](docs/concepts/delivery-guarantees.md) and [upgrade notes](docs/upgrade.md#required-effects).
+
 - **core:** Configured offline push defaults to durable intent, bounded membership-position fanout and current per-recipient authorization/offline checks. Add an optional idempotent driver interface without changing PushDriver or notification ABI. Explicit migration-only legacy mode and strict doctor guard the documented deployment cutover. See [upgrade notes](docs/upgrade.md#durable-offline-push).
 
 - **core:** Opt-in durable agents commit invocation input before the message transaction completes and recover through relay polling. Semantic reply slots and streaming change journals atomically retain the first chosen content and result across retries, receipt pruning and compatible handler upgrades. Legacy host handlers remain deprecated best effort. See [upgrade notes](docs/upgrade.md#durable-agents).

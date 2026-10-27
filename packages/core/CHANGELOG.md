@@ -4,6 +4,8 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ## [1.0.0] - Unreleased
 
+- Record the required-effect guarantee matrix in the checked catalogue: configured broadcast, push, durable agents, external search and audit have local intent before commit. After-commit stages only wake that work, except the named migration-only legacy push path. Presence, typing, telemetry and host listeners are explicit best effort. No public Implement signature changes.
+
 - Configured new published non-silent messages now commit one `core.push.fanout` intent before commit. The existing ledger expands raw pages of at most 100 members and retains strict cursor/failure-budget progress even when a page stages no children. Recipient deliveries recheck current membership, notification preference, message visibility and presence outside transactions; stable event/delivery IDs live in the existing notification data array.
 - Append member watermark step `2026_10_24_000020_add_notification_join_position`. Every fresh seat and actual rejoin captures the locked channel counter, independently of timestamps. Existing rows backfill zero; old events are never replayed. Keep the original `PushDriver::send/sendBulk` and `PushNotificationData` signatures; optional `IdempotentPushDriver::sendIdempotent` supports stable provider deduplication. Legacy providers remain at-least-once and may duplicate after lost acknowledgement.
 - Isolated schema fixtures use the existing Laravel migration journal on their own connection, so appended ALTER steps resume without running twice. Production schema history remains append-only.
