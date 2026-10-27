@@ -42,6 +42,7 @@ use Chatom\Messages\Internal\Pipeline\PersistMessage;
 use Chatom\Messages\Internal\Pipeline\PersistMessageDelete;
 use Chatom\Messages\Internal\Pipeline\PersistMessageEdit;
 use Chatom\Messages\Internal\Pipeline\ReconcileNodes;
+use Chatom\Messages\Internal\Pipeline\RecordOfflinePush;
 use Chatom\Messages\Internal\Pipeline\ResolveDocument;
 use Chatom\Messages\Internal\Pipeline\ResolveEditDocument;
 use Chatom\Messages\Internal\Pipeline\SendMessageReceipts;
@@ -49,6 +50,7 @@ use Chatom\Messages\Internal\Pipeline\ValidateContent;
 use Chatom\Messages\Internal\Pipeline\ValidateEdit;
 use Chatom\Messages\Internal\Pipeline\ValidateLength;
 use Chatom\Messages\Internal\Pipeline\ValidateReferences;
+use Chatom\Notifications\Internal\CapturePushDispatchPolicy;
 use Chatom\Operations\Internal\Pipeline\Stages\DispatchDomainEvents;
 use Chatom\Operations\Internal\Pipeline\Stages\RecordOutboxIntents;
 use Chatom\Operations\Pipeline\Effects;
@@ -70,7 +72,7 @@ final class CoreOperations
     /** @return list<OperationChain> */
     public static function definitions(): array
     {
-        return [
+        $operations = [
             new OperationChain(
                 id: 'message.send',
                 stages: [
@@ -91,15 +93,17 @@ final class CoreOperations
                     StageDefinition::make('core.rate-limit')->in(Phase::Validate)->effects(Effects::Admission)->handledBy(EnforceRateLimit::class),
                     StageDefinition::make('core.lock-channel')->in(Phase::Lock)->effects(Effects::Db)->handledBy(LockChannel::class),
                     StageDefinition::make('core.reauthorize-sender')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeSender::class),
+                    StageDefinition::make('core.capture-push-policy')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(CapturePushDispatchPolicy::class),
                     StageDefinition::make('core.persist-message')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistMessage::class),
                     StageDefinition::make('core.persist-mentions')->in(Phase::Project)->effects(Effects::Db)->handledBy(PersistMentions::class),
                     StageDefinition::make('core.attach-nodes')->in(Phase::Project)->effects(Effects::Db)->handledBy(AttachNodes::class),
                     StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
+                    StageDefinition::make('core.record-offline-push')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOfflinePush::class),
                     StageDefinition::make('core.notify-offline')->in(Phase::AfterCommit)->effects(Effects::Dispatch)->handledBy(NotifyOfflineMembers::class),
                     StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::Dispatch)->handledBy(DispatchDomainEvents::class),
                 ],
                 receipts: SendMessageReceipts::class,
-                terminal: ['core.validate-final-content', 'core.validate-final-length', 'core.validate-final-references', 'core.validate-final-mentions', 'core.rate-limit'],
+                terminal: ['core.validate-final-content', 'core.validate-final-length', 'core.validate-final-references', 'core.validate-final-mentions', 'core.rate-limit', 'core.record-outbox', 'core.record-offline-push'],
             ),
             new OperationChain(id: 'message.edit', stages: [
                 StageDefinition::make('core.resolve-document')->in(Phase::Prepare)->effects(Effects::None)->handledBy(ResolveEditDocument::class),
@@ -254,5 +258,10 @@ final class CoreOperations
                 StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::Dispatch)->handledBy(DispatchDomainEvents::class),
             ], receipts: NodeActionReceipts::class),
         ];
+
+        return array_map(static fn (OperationChain $operation): OperationChain => new OperationChain(
+            $operation->id, $operation->stages, $operation->receipts,
+            array_values(array_unique([...$operation->terminal, 'core.record-outbox'])), $operation->owner,
+        ), $operations);
     }
 }

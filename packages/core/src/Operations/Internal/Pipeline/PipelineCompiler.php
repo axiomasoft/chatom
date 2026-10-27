@@ -164,6 +164,15 @@ final class PipelineCompiler
                 }
             }
 
+            if (array_any($chain, static fn (StageDefinition $stage): bool => $stage->id === 'core.record-offline-push')) {
+                $record = array_values(array_map(static fn (StageDefinition $s): string => $s->id, array_filter($chain, static fn (StageDefinition $s): bool => $s->phase === Phase::Record)));
+
+                if ($operation->id !== 'message.send' || array_slice($record, -2) !== ['core.record-outbox', 'core.record-offline-push']
+                    || ! in_array('core.record-outbox', $operation->terminal, true) || ! in_array('core.record-offline-push', $operation->terminal, true)) {
+                    $this->problems[] = "{$operation->id}: Record must close with terminal pair [core.record-outbox, core.record-offline-push]";
+                }
+            }
+
             $chains[$operation->id] = $chain;
         }
 

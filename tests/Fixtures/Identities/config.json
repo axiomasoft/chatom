@@ -53,7 +53,8 @@
                 "chatom-forum.models": "new P2: host models of the forum space (D10)",
                 "chatom.broadcasting": "new P3: broadcasting settings of the core adapter, max_payload_bytes (D9)",
                 "chatom.http": "new P2: SpaceSelector class of HTTP requests (D15)",
-                "chatom.tenancy": "new P2: TenantContext class of the host tenancy library (D15)"
+                "chatom.tenancy": "new P2: TenantContext class of the host tenancy library (D15)",
+                "chatom.push": "new P3.9: default durable delivery mode and semantic destination revisions"
             }
         },
         "nested_keys": {
@@ -88,7 +89,8 @@
                 "CHATOM_WIRE_APP_ID"
             ],
             "unfrozen": {
-                "CHATOM_ROUTES": "new P2: internal env switch of chatom.route.enabled, not a frozen identity (D27)"
+                "CHATOM_ROUTES": "new P2: internal env switch of chatom.route.enabled, not a frozen identity (D27)",
+                "CHATOM_PUSH_DELIVERY_MODE": "new P3.9: durable default or explicit migration-only legacy_after_commit"
             }
         }
     }

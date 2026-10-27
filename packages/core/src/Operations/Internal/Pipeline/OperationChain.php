@@ -46,6 +46,7 @@ final readonly class OperationChain
                 StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::Dispatch)->handledBy(DispatchDomainEvents::class),
             ],
             receipts: $receipts,
+            terminal: ['core.record-outbox'],
             owner: $owner,
         );
     }

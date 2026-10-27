@@ -89,6 +89,43 @@ Enum cases:
 - `Call = 'call'`
 - `Implement = 'implement'`
 
+### `Chatom\Authorization\Data\AccessDecision` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly bool $allowed`
+- `readonly ?string $denialCode`
+
+Methods:
+
+- `__construct(bool $allowed, ?string $denialCode)`
+
+### `Chatom\Authorization\Data\LockedChannel` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $operationId`
+- `readonly \Chatom\Channels\Data\ChannelSnapshot $snapshot`
+- `readonly \Chatom\Spaces\Data\SpaceId $space`
+
+Methods:
+
+- `__serialize(): array`
+- `__unserialize(array $data): void`
+
+### `Chatom\Authorization\Enums\ChannelAccessIntent` <Badge text="since 1.0" />
+
+enum
+
+Enum cases:
+
+- `Read = 'read'`
+- `Write = 'write'`
+
 ### `Chatom\Authorization\Exceptions\ActionNotAllowedException` <Badge text="since 1.0" />
 
 final class
@@ -191,6 +228,43 @@ Methods:
 - `equals(\self $other): bool`
 - `static from(int|string $value): \self`
 
+### `Chatom\Channels\Data\ChannelReference` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $column`
+- `readonly string $tableAlias`
+
+Methods:
+
+- `__construct(string $tableAlias, string $column = 'channel_id')`
+
+### `Chatom\Channels\Data\ChannelSnapshot` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly ?\DateTimeImmutable $archivedAt`
+- `readonly \DateTimeImmutable $createdAt`
+- `readonly bool $frozen`
+- `readonly \Chatom\Channels\Data\ChannelId $id`
+- `readonly ?\DateTimeImmutable $lastMessageAt`
+- `readonly ?\DateTimeImmutable $lockedAt`
+- `readonly int $memberCount`
+- `readonly ?string $name`
+- `readonly int $revision`
+- `readonly \Chatom\Spaces\Data\SpaceId $space`
+- `readonly ?string $title`
+- `readonly string $type`
+- `readonly \DateTimeImmutable $updatedAt`
+
+Methods:
+
+- `__construct(\Chatom\Channels\Data\ChannelId $id, \Chatom\Spaces\Data\SpaceId $space, string $type, ?string $name, ?string $title, bool $frozen, int $revision, int $memberCount, ?\DateTimeImmutable $lastMessageAt, ?\DateTimeImmutable $archivedAt, ?\DateTimeImmutable $lockedAt, \DateTimeImmutable $createdAt, \DateTimeImmutable $updatedAt)`
+
 ### `Chatom\Channels\Data\ChannelView` <Badge text="since 1.0" />
 
 final readonly class
@@ -277,6 +351,19 @@ Properties:
 Methods:
 
 - `__construct(\Chatom\Actors\Data\ActorRef $first, \Chatom\Actors\Data\ActorRef $second, ?\Chatom\Spaces\Data\SpaceId $space = null)`
+
+### `Chatom\Channels\Data\OwnedTimestampReference` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $column`
+- `readonly string $tableAlias`
+
+Methods:
+
+- `__construct(string $tableAlias, string $column)`
 
 ### `Chatom\Channels\Data\QueryChannels` <Badge text="since 1.0" />
 
@@ -513,6 +600,21 @@ Methods:
 
 - `__construct(\Chatom\Messages\Data\MessageId $message, string $instanceId, string $actionId, mixed $value, \Chatom\Actors\Data\ActorRef $actor, ?string $idempotencyKey = null, ?\Chatom\Spaces\Data\SpaceId $space = null)`
 
+### `Chatom\Documents\Data\ExtensionActionResult` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly bool $changed`
+- `readonly array $responseState`
+- `readonly array $sharedData`
+- `readonly ?array $viewerState`
+
+Methods:
+
+- `__construct(bool $changed, array $responseState, array $sharedData, ?array $viewerState)`
+
 ### `Chatom\Documents\Data\MessageDocument` <Badge text="since 1.0" />
 
 final readonly class
@@ -536,6 +638,55 @@ Methods:
 - `mentions(): array`
 - `toArray(): array`
 
+### `Chatom\Documents\Data\NodeActionContext` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $actionId`
+- `readonly \Chatom\Actors\Data\ActorRef $actor`
+- `readonly \Chatom\Documents\Data\NodeStateKey $key`
+- `readonly \Chatom\Messages\Data\MessageReadLockScope $locks`
+- `readonly \Chatom\Messages\Data\MessageSnapshot $message`
+- `readonly \Chatom\Documents\Data\NodeStateSnapshot $state`
+- `readonly mixed $value`
+
+Methods:
+
+- `__construct(\Chatom\Documents\Data\NodeStateKey $key, \Chatom\Actors\Data\ActorRef $actor, \Chatom\Messages\Data\MessageSnapshot $message, \Chatom\Documents\Data\NodeStateSnapshot $state, string $actionId, mixed $value, \Chatom\Messages\Data\MessageReadLockScope $locks)`
+
+### `Chatom\Documents\Data\NodeActionProjection` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly array $responseState`
+- `readonly array $sharedData`
+- `readonly ?array $viewerState`
+
+Methods:
+
+- `__construct(array $responseState, array $sharedData, ?array $viewerState)`
+
+### `Chatom\Documents\Data\NodeActionReadContext` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $actionId`
+- `readonly \Chatom\Actors\Data\ActorRef $actor`
+- `readonly \Chatom\Documents\Data\NodeStateKey $key`
+- `readonly \Chatom\Messages\Data\MessageReadLockScope $locks`
+- `readonly \Chatom\Messages\Data\MessageSnapshot $message`
+- `readonly \Chatom\Documents\Data\NodeStateSnapshot $state`
+
+Methods:
+
+- `__construct(\Chatom\Documents\Data\NodeStateKey $key, \Chatom\Actors\Data\ActorRef $actor, \Chatom\Messages\Data\MessageSnapshot $message, \Chatom\Documents\Data\NodeStateSnapshot $state, string $actionId, \Chatom\Messages\Data\MessageReadLockScope $locks)`
+
 ### `Chatom\Documents\Data\NodeActionResult` <Badge text="since 1.0" />
 
 final readonly class
@@ -551,6 +702,81 @@ Properties:
 Methods:
 
 - `__construct(string $instanceId, int $version, array $data, ?array $viewerState, \Chatom\Operations\Enums\ReceiptCode $receipt)`
+
+### `Chatom\Documents\Data\NodeStateKey` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $instanceId`
+- `readonly \Chatom\Messages\Data\MessageId $message`
+- `readonly string $nodeSlug`
+- `readonly \Chatom\Spaces\Data\SpaceId $space`
+
+Methods:
+
+- `__construct(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Messages\Data\MessageId $message, string $nodeSlug, string $instanceId)`
+
+### `Chatom\Documents\Data\NodeStateReadBatch` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly \Chatom\Messages\Enums\MessageReadConsistency $consistency`
+- `readonly ?\Chatom\Messages\Data\MessageReadLockScope $locks`
+- `readonly array $references`
+- `readonly \Chatom\Spaces\Data\SpaceId $space`
+
+Methods:
+
+- `__construct(\Chatom\Spaces\Data\SpaceId $space, array $references, \Chatom\Messages\Enums\MessageReadConsistency $consistency = Chatom\Messages\Enums\MessageReadConsistency::Snapshot, ?\Chatom\Messages\Data\MessageReadLockScope $locks = null)`
+
+### `Chatom\Documents\Data\NodeStateReconciliation` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly \Chatom\Channels\Data\ChannelId $channel`
+- `readonly \Chatom\Messages\Data\MessageReadLockScope $locks`
+- `readonly \Chatom\Messages\Data\MessageId $message`
+- `readonly array $nodeSlugs`
+- `readonly array $retained`
+- `readonly \Chatom\Spaces\Data\SpaceId $space`
+
+Methods:
+
+- `__construct(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Messages\Data\MessageId $message, \Chatom\Channels\Data\ChannelId $channel, array $nodeSlugs, array $retained, \Chatom\Messages\Data\MessageReadLockScope $locks)`
+
+### `Chatom\Documents\Data\NodeStateReference` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $instanceId`
+- `readonly \Chatom\Messages\Data\MessageId $message`
+- `readonly string $nodeSlug`
+
+Methods:
+
+- `__construct(\Chatom\Messages\Data\MessageId $message, string $nodeSlug, string $instanceId)`
+
+### `Chatom\Documents\Data\NodeStateSnapshot` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly array $data`
+- `readonly \Chatom\Documents\Data\NodeStateReference $reference`
+- `readonly int $version`
+
+Methods:
+
+- `__construct(\Chatom\Documents\Data\NodeStateReference $reference, int $version, array $data)`
 
 ### `Chatom\Documents\Data\ResolvedExtension` <Badge text="since 1.0" />
 
@@ -1140,6 +1366,19 @@ Methods:
 
 - `__construct(array $messages, ?\Chatom\Spaces\Data\SpaceId $space = null, bool $includeContributions = true)`
 
+### `Chatom\Messages\Data\LockedMessage` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly \Chatom\Messages\Data\MessageSnapshot $snapshot`
+
+Methods:
+
+- `__serialize(): array`
+- `__unserialize(array $data): void`
+
 ### `Chatom\Messages\Data\MessageHistory` <Badge text="since 1.0" />
 
 final readonly class
@@ -1170,6 +1409,86 @@ Methods:
 - `__toString(): string`
 - `equals(\self $other): bool`
 - `static from(int|string $value): \self`
+
+### `Chatom\Messages\Data\MessageReadLockScope` <Badge text="since 1.0" />
+
+final readonly class
+
+Methods:
+
+- `__serialize(): array`
+- `__unserialize(array $data): void`
+
+### `Chatom\Messages\Data\MessageReference` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $channelIdColumn`
+- `readonly string $messageIdColumn`
+- `readonly string $ownerAlias`
+
+Methods:
+
+- `__construct(string $ownerAlias, string $messageIdColumn, string $channelIdColumn)`
+
+### `Chatom\Messages\Data\MessageReferenceId` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly \Chatom\Channels\Data\ChannelId $channel`
+- `readonly \Chatom\Messages\Data\MessageId $message`
+
+Methods:
+
+- `__construct(\Chatom\Channels\Data\ChannelId $channel, \Chatom\Messages\Data\MessageId $message)`
+
+### `Chatom\Messages\Data\MessageSnapshot` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $body`
+- `readonly \Chatom\Channels\Data\ChannelId $channel`
+- `readonly \Chatom\Documents\Data\MessageDocument $content`
+- `readonly \DateTimeImmutable $createdAt`
+- `readonly ?\DateTimeImmutable $editedAt`
+- `readonly \Chatom\Messages\Data\MessageId $id`
+- `readonly ?\Chatom\Messages\Data\MessageId $parent`
+- `readonly int $position`
+- `readonly ?\Chatom\Messages\Data\MessageId $replyTo`
+- `readonly int $revision`
+- `readonly \Chatom\Actors\Data\ActorRef $sender`
+- `readonly bool $silent`
+- `readonly \Chatom\Messages\Enums\MessageStatus $status`
+- `readonly ?\Chatom\Messages\Data\MessageId $threadRoot`
+- `readonly \Chatom\Messages\Enums\MessageType $type`
+- `readonly \DateTimeImmutable $updatedAt`
+
+Methods:
+
+- `__construct(\Chatom\Messages\Data\MessageId $id, \Chatom\Channels\Data\ChannelId $channel, \Chatom\Actors\Data\ActorRef $sender, \Chatom\Messages\Enums\MessageType $type, \Chatom\Messages\Enums\MessageStatus $status, \Chatom\Documents\Data\MessageDocument $content, string $body, bool $silent, ?\Chatom\Messages\Data\MessageId $parent, ?\Chatom\Messages\Data\MessageId $threadRoot, ?\Chatom\Messages\Data\MessageId $replyTo, int $position, int $revision, \DateTimeImmutable $createdAt, \DateTimeImmutable $updatedAt, ?\DateTimeImmutable $editedAt)`
+
+### `Chatom\Messages\Data\MessageTransitionResult` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly bool $changed`
+- `readonly \Chatom\Messages\Enums\MessageStatus $currentStatus`
+- `readonly \Chatom\Messages\Data\MessageSnapshot $message`
+- `readonly int $position`
+- `readonly \Chatom\Messages\Enums\MessageStatus $previousStatus`
+- `readonly int $revision`
+
+Methods:
+
+- `__construct(bool $changed, \Chatom\Messages\Enums\MessageStatus $previousStatus, \Chatom\Messages\Enums\MessageStatus $currentStatus, \Chatom\Messages\Data\MessageSnapshot $message, int $revision, int $position)`
 
 ### `Chatom\Messages\Data\MessageView` <Badge text="since 1.0" />
 
@@ -1206,6 +1525,20 @@ Properties:
 Methods:
 
 - `__construct(\Chatom\Messages\Data\MessageId $id, \Chatom\Channels\Data\ChannelId $channel, \Chatom\Actors\Data\ActorRef $sender, \Chatom\Messages\Enums\MessageType $type, \Chatom\Messages\Enums\MessageStatus $status, \Chatom\Documents\Data\MessageDocument $content, string $body, bool $silent, ?\Chatom\Messages\Data\MessageId $replyTo, ?\Chatom\Messages\Data\MessageId $parent, array $reactions, ?string $clientMessageId, int $position, int $revision, ?array $extraData, array $nodes, array $contributions, array $extra, ?\DateTimeImmutable $editedAt, \DateTimeImmutable $createdAt, \DateTimeImmutable $updatedAt, ?array $reactionSummary = null, ?\Chatom\Actors\Enums\ActorKind $senderKind = null, ?array $attachments = null, ?\Chatom\Messages\Data\MessageId $threadRoot = null)`
+
+### `Chatom\Messages\Data\OwnedMessageMetric` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $integerValueColumn`
+- `readonly string $messageIdColumn`
+- `readonly string $ownerAlias`
+
+Methods:
+
+- `__construct(string $ownerAlias, string $messageIdColumn, string $integerValueColumn)`
 
 ### `Chatom\Messages\Data\SendMessage` <Badge text="since 1.0" />
 
@@ -1244,6 +1577,50 @@ Methods:
 
 - `__construct(\Chatom\Messages\Data\MessageView $message, \Chatom\Operations\Enums\ReceiptCode $receipt)`
 
+### `Chatom\Messages\Data\TransitionMessageStatus` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly int $expectedRevision`
+- `readonly \Chatom\Messages\Data\MessageId $messageId`
+- `readonly ?string $reasonCode`
+- `readonly \Chatom\Messages\Enums\MessageStatus $targetStatus`
+
+Methods:
+
+- `__construct(\Chatom\Messages\Data\MessageId $messageId, int $expectedRevision, \Chatom\Messages\Enums\MessageStatus $targetStatus, ?string $reasonCode = null)`
+
+### `Chatom\Messages\Data\ViewerMessageHistory` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly \Chatom\Channels\Data\ChannelId $channel`
+- `readonly ?string $cursor`
+- `readonly int $limit`
+- `readonly \Chatom\Messages\Enums\MessageHistoryOrder $order`
+- `readonly \Chatom\Spaces\Data\SpaceId $space`
+- `readonly \Chatom\Actors\Data\ActorRef $viewer`
+
+Methods:
+
+- `__construct(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Channels\Data\ChannelId $channel, \Chatom\Actors\Data\ActorRef $viewer, \Chatom\Messages\Enums\MessageHistoryOrder $order = Chatom\Messages\Enums\MessageHistoryOrder::CreatedAtDescending, ?string $cursor = null, int $limit = 50)`
+
+### `Chatom\Messages\Data\ViewerMessageState` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly array $data`
+
+Methods:
+
+- `__construct(array $data)`
+
 ### `Chatom\Messages\Enums\DeleteScope` <Badge text="since 1.0" />
 
 enum
@@ -1252,6 +1629,44 @@ Enum cases:
 
 - `SelfOnly = 'self'`
 - `Everyone = 'everyone'`
+
+### `Chatom\Messages\Enums\MessageHistoryOrder` <Badge text="since 1.0" />
+
+enum
+
+Enum cases:
+
+- `CreatedAtDescending = 'created_at_desc'`
+- `PositionDescending = 'position_desc'`
+
+### `Chatom\Messages\Enums\MessageMatch` <Badge text="since 1.0" />
+
+enum
+
+Enum cases:
+
+- `Visible = 'visible'`
+- `NotVisible = 'not_visible'`
+
+### `Chatom\Messages\Enums\MessageReadConsistency` <Badge text="since 1.0" />
+
+enum
+
+Enum cases:
+
+- `Snapshot = 'snapshot'`
+- `CurrentLocked = 'current_locked'`
+
+### `Chatom\Messages\Enums\MessageReadVisibility` <Badge text="since 1.0" />
+
+enum
+
+Enum cases:
+
+- `Visible = 'visible'`
+- `Withheld = 'withheld'`
+- `Deleted = 'deleted'`
+- `Missing = 'missing'`
 
 ### `Chatom\Messages\Enums\MessageStatus` <Badge text="since 1.0" />
 
@@ -1281,6 +1696,15 @@ Enum cases:
 - `Ephemeral = 'ephemeral'`
 - `Error = 'error'`
 - `Deleted = 'deleted'`
+
+### `Chatom\Messages\Enums\MessageVisibilityRequirement` <Badge text="since 1.0" />
+
+enum
+
+Enum cases:
+
+- `Stream = 'stream'`
+- `Viewer = 'viewer'`
 
 ### `Chatom\Messages\Enums\RejectionCode` <Badge text="since 1.0" />
 
@@ -2343,6 +2767,14 @@ Methods:
 - `handle(\Chatom\Agents\Contracts\AgentTrigger $trigger, \Chatom\Agents\Contracts\AgentReply $reply): void`
 - `key(): string`
 
+### `Chatom\Agents\Contracts\DurableAgentHandler` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `handle(\Chatom\Agents\Data\AgentInvocation $invocation, \Chatom\Agents\Contracts\DurableAgentReply $reply): void`
+
 ### `Chatom\Agents\Contracts\TriggerPolicy` <Badge text="since 1.0" />
 
 interface
@@ -2359,6 +2791,30 @@ Methods:
 
 - `record(\Chatom\Audit\Data\AuditRecord $record): void`
 - `recorded(): array`
+
+### `Chatom\Audit\Contracts\IdempotentAuditSink` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `append(\Chatom\Audit\Data\AuditRecord $record, string $contentHash): \Chatom\Audit\Enums\AuditAppendResult`
+
+### `Chatom\Authorization\Contracts\ChannelListingPolicy` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `constrain(\Illuminate\Database\Query\Builder $coreChannelIds, \Chatom\Spaces\Data\SpaceId $space, \Chatom\Actors\Data\ActorRef $viewer): void`
+
+### `Chatom\Authorization\Contracts\MessageListingPolicy` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `constrain(\Illuminate\Database\Query\Builder $coreVisibleMessages, \Chatom\Spaces\Data\SpaceId $space, \Chatom\Actors\Data\ActorRef $viewer): void`
 
 ### `Chatom\Authorization\Policies\ChannelPolicy` <Badge text="since 1.0" />
 
@@ -2471,6 +2927,15 @@ Methods:
 
 - `handle(string $actionId, mixed $value, \Illuminate\Database\Eloquent\Model $instance, \Chatom\Actors\Contracts\Actor $actor): array`
 
+### `Chatom\Documents\Contracts\ExtensionHandlerV2` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `handle(\Chatom\Documents\Data\NodeActionContext $context): \Chatom\Documents\Data\ExtensionActionResult`
+- `projectAction(\Chatom\Documents\Data\NodeActionReadContext $context): \Chatom\Documents\Data\NodeActionProjection`
+
 ### `Chatom\Documents\Contracts\MessageNodePayload` <Badge text="since 1.0" />
 
 interface
@@ -2489,6 +2954,17 @@ Methods:
 
 - `decode(array $data): \Chatom\Documents\Contracts\MessageNodePayload`
 - `encode(\Chatom\Documents\Contracts\MessageNodePayload $payload): array`
+
+### `Chatom\Documents\Contracts\NodeStateStore` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `exists(\Chatom\Documents\Data\NodeStateKey $key): bool`
+- `persist(\Chatom\Documents\Data\NodeStateWrite $write): void`
+- `readMany(\Chatom\Documents\Data\NodeStateReadBatch $batch): array`
+- `reconcile(\Chatom\Documents\Data\NodeStateReconciliation $reconciliation): void`
 
 ### `Chatom\Documents\Contracts\NodeUpgrader` <Badge text="since 1.0" />
 
@@ -2515,6 +2991,14 @@ Methods:
 
 - `projectForViewer(string $viewerId, array $instances): array`
 
+### `Chatom\Events\Contracts\IntegrationEventHandler` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `deliver(\Chatom\Events\EventDelivery $event): \Chatom\Outbox\Data\DeliveryResult`
+
 ### `Chatom\Http\Concerns\ResolvesChatomHttp` <Badge text="since 1.0" />
 
 trait
@@ -2525,6 +3009,7 @@ Methods:
 - `protected authorizeOrFail(bool $allowed, string $message = 'This action is unauthorized.', string $exception = 'Chatom\Members\Exceptions\NotAMemberException'): void`
 - `protected cursor(\Illuminate\Http\Request $request, string $scope): ?string`
 - `protected listScope(\Illuminate\Http\Request $request, string $feed, string $subject): string`
+- `protected listingCursor(\Illuminate\Http\Request $request, string $feed, array $criteria = []): ?string`
 - `protected mayView(\Illuminate\Http\Request $request, \Chatom\Channels\Models\Channel $channel): bool`
 - `protected paginationLimit(\Illuminate\Http\Request $request): ?int`
 - `protected space(\Illuminate\Http\Request $request): ?string`
@@ -2664,6 +3149,24 @@ Methods:
 - `blocksPurge(\Chatom\Spaces\Space $space, string $messageId): bool`
 - `purge(\Chatom\Spaces\Space $space, \Chatom\Messages\Models\Message $message): void`
 
+### `Chatom\Messages\Contracts\MessagePurgeMemberV2` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `blocksPurge(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Messages\Data\MessageId $message): bool`
+- `purge(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Messages\Data\MessageSnapshot $message): void`
+
+### `Chatom\Messages\Contracts\MessageViewContributor` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `hydrate(\Chatom\Spaces\Data\SpaceId $space, array $messages): array`
+- `key(): string`
+
 ### `Chatom\Messages\Contracts\SearchDriver` <Badge text="since 1.0" />
 
 interface
@@ -2730,6 +3233,16 @@ Methods:
 - `trashed()`
 - `protected usesGeneratedStringKey(): bool`
 
+### `Chatom\Notifications\Contracts\IdempotentPushDriver` <Badge text="since 1.0" />
+
+interface
+
+Implements `Chatom\Notifications\Contracts\PushDriver`.
+
+Methods:
+
+- `sendIdempotent(\Chatom\Actors\Data\ActorRef $recipient, \Chatom\Notifications\Data\PushNotificationData $notification, string $idempotencyKey): void`
+
 ### `Chatom\Notifications\Contracts\PushDriver` <Badge text="since 1.0" />
 
 interface
@@ -2757,6 +3270,14 @@ Methods:
 
 - `handle(\Chatom\Operations\Pipeline\OperationContext $context): void`
 
+### `Chatom\Outbox\Contracts\DeliveryHandler` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `deliver(\Chatom\Outbox\Data\DeliveryRecord $delivery): \Chatom\Outbox\Data\DeliveryResult`
+
 ### `Chatom\Outbox\Contracts\OutboundEventSink` <Badge text="since 1.0" />
 
 interface
@@ -2773,6 +3294,16 @@ Methods:
 
 - `consume(\Chatom\Spaces\Space $space, \Chatom\Outbox\Data\OutboxRecord $record): bool`
 - `key(): string`
+
+### `Chatom\Outbox\Contracts\RestrictedOutboxConsumer` <Badge text="since 1.0" />
+
+interface
+
+Implements `Chatom\Outbox\Contracts\OutboxConsumer`.
+
+Methods:
+
+- `families(): array`
 
 ### `Chatom\Pins\Models\Pin` <Badge text="since 1.0" />
 
@@ -2983,6 +3514,14 @@ Methods:
 - `getConnection(): ?string`
 - `up(): void`
 
+### `Chatom\Search\Contracts\SearchProjectionSink` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `apply(\Chatom\Search\Data\SearchProjectionMutation $mutation): \Chatom\Search\Enums\ProjectionWriteResult`
+
 ### `Chatom\Spaces\ChatSpaceProvider` <Badge text="since 1.0" />
 
 abstract class
@@ -3157,6 +3696,17 @@ Methods:
 - `invocationKey(): string`
 - `withInvocation(string $handlerKey): \self`
 
+### `Chatom\Agents\Contracts\DurableAgentReply` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `completed(string $slot): ?\Chatom\Messages\Data\MessageId`
+- `draft(string $slot, \Chatom\Documents\Data\MessageDocument $content): \Chatom\Messages\Data\MessageId`
+- `revise(string $slot, string $changeKey, \Chatom\Documents\Data\MessageDocument $content): \Chatom\Messages\Data\MessageId`
+- `send(string $slot, \Chatom\Documents\Data\MessageDocument $content): \Chatom\Messages\Data\MessageId`
+
 ### `Chatom\Agents\Data\AgentDefinition` <Badge text="since 1.0" />
 
 final readonly class
@@ -3165,13 +3715,55 @@ Properties:
 
 - `readonly string $actorType`
 - `readonly array $allowedAgentOrigins`
+- `readonly bool $durable`
 - `readonly string $handler`
+- `readonly ?string $handlerKey`
 - `readonly int $maxDepth`
+- `readonly array $supportedVersions`
 - `readonly string $trigger`
+- `readonly int $version`
 
 Methods:
 
-- `__construct(string $actorType, string $handler, string $trigger, int $maxDepth = 3, array $allowedAgentOrigins = [])`
+- `__construct(string $actorType, string $handler, string $trigger, int $maxDepth = 3, array $allowedAgentOrigins = [], bool $durable = false, ?string $handlerKey = null, int $version = 1, array $supportedVersions = [1])`
+
+### `Chatom\Agents\Data\AgentInvocation` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly \Chatom\Actors\Data\ActorRef $agent`
+- `readonly \Chatom\Channels\Data\ChannelId $channel`
+- `readonly string $channelType`
+- `readonly int $depth`
+- `readonly string $handlerKey`
+- `readonly int $handlerVersion`
+- `readonly string $idempotencyKey`
+- `readonly string $invocationKey`
+- `readonly \Chatom\Agents\Data\AgentMessageSnapshot $message`
+- `readonly \Chatom\Spaces\Data\SpaceId $space`
+- `readonly ?\Chatom\Spaces\Data\TenantKey $tenant`
+
+Methods:
+
+- `__construct(?\Chatom\Spaces\Data\TenantKey $tenant, \Chatom\Spaces\Data\SpaceId $space, \Chatom\Channels\Data\ChannelId $channel, \Chatom\Agents\Data\AgentMessageSnapshot $message, \Chatom\Actors\Data\ActorRef $agent, string $handlerKey, int $handlerVersion, string $invocationKey, string $channelType = 'messaging', int $depth = 0)`
+
+### `Chatom\Agents\Data\AgentMessageSnapshot` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly \Chatom\Documents\Data\MessageDocument $content`
+- `readonly \Chatom\Messages\Data\MessageId $id`
+- `readonly int $position`
+- `readonly int $revision`
+- `readonly \Chatom\Actors\Data\ActorRef $sender`
+
+Methods:
+
+- `__construct(\Chatom\Messages\Data\MessageId $id, \Chatom\Actors\Data\ActorRef $sender, \Chatom\Documents\Data\MessageDocument $content, int $position, int $revision)`
 
 ### `Chatom\Agents\Testing\AgentJob` <Badge text="since 1.0" />
 
@@ -3258,6 +3850,16 @@ Methods:
 
 - `__construct(\Chatom\Attributes\SpiKind $kind, string $since)`
 
+### `Chatom\Audit\AuditIntents` <Badge text="since 1.0" />
+
+final readonly class
+
+Methods:
+
+- `__construct(\Chatom\Audit\Internal\AuditSettings $settings, \Chatom\Spaces\Contracts\SpaceTransactions $transactions, \Chatom\Outbox\DeliveryWriter $deliveries, \Chatom\Plugins\Internal\PluginContributions $plugins, \Chatom\Spaces\Contracts\TenantContext $tenants)`
+- `enabled(): bool`
+- `record(\Chatom\Audit\Data\AuditIntent $intent): \Chatom\Audit\Data\AuditId`
+
 ### `Chatom\Audit\Audits` <Badge text="since 1.0" />
 
 final readonly class
@@ -3266,6 +3868,47 @@ Methods:
 
 - `__construct(\Chatom\Audit\Contracts\AuditRecorder $recorder)`
 - `record(\Chatom\Audit\Enums\AuditAction $action, \Chatom\Actors\Data\ActorRef $actor, array $target, string $outcome, ?string $correlationId = null): void`
+
+### `Chatom\Audit\Data\AuditId` <Badge text="since 1.0" />
+
+final readonly class
+
+Implements `Stringable`.
+
+Constants:
+
+- `const NAMESPACE = '4f24e6e8-fb38-5d40-bbd7-4d35ada6340c'`
+
+Properties:
+
+- `readonly string $value`
+
+Methods:
+
+- `__construct(string $value)`
+- `__toString(): string`
+- `static derive(?\Chatom\Spaces\Data\TenantKey $tenant, \Chatom\Spaces\Data\SpaceId $space, string $sourceId, string $consumerKey): \self`
+- `static generate(): \self`
+
+### `Chatom\Audit\Data\AuditIntent` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly \Chatom\Audit\Enums\AuditAction $action`
+- `readonly \Chatom\Actors\Data\ActorRef $actor`
+- `readonly ?string $correlationId`
+- `readonly ?\Chatom\Events\EventId $eventId`
+- `readonly \Chatom\Audit\Data\AuditId $id`
+- `readonly \DateTimeImmutable $occurredAt`
+- `readonly string $outcome`
+- `readonly \Chatom\Spaces\Data\SpaceId $space`
+- `readonly array $target`
+
+Methods:
+
+- `__construct(\Chatom\Audit\Data\AuditId $id, \Chatom\Spaces\Data\SpaceId $space, \Chatom\Audit\Enums\AuditAction $action, \Chatom\Actors\Data\ActorRef $actor, array $target, string $outcome, \DateTimeImmutable $occurredAt, ?string $correlationId = null, ?\Chatom\Events\EventId $eventId = null)`
 
 ### `Chatom\Audit\Data\AuditRecord` <Badge text="since 1.0" />
 
@@ -3287,6 +3930,20 @@ Methods:
 - `static forActor(\Chatom\Audit\Enums\AuditAction $action, \Chatom\Actors\Contracts\Actor $actor, array $target, string $outcome, ?string $correlationId = null): \self`
 - `toArray(): array`
 
+### `Chatom\Audit\Data\AuditSinkDefinition` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $destinationId`
+- `readonly string $handler`
+- `readonly int $schemaVersion`
+
+Methods:
+
+- `__construct(string $destinationId, string $handler, int $schemaVersion)`
+
 ### `Chatom\Audit\Enums\AuditAction` <Badge text="since 1.0" />
 
 enum
@@ -3300,6 +3957,27 @@ Enum cases:
 - `Repair = 'AUD-REPAIR'`
 - `Redrive = 'AUD-REDRIVE'`
 
+### `Chatom\Audit\Enums\AuditAppendResult` <Badge text="since 1.0" />
+
+enum
+
+Enum cases:
+
+- `Appended = 'appended'`
+- `AlreadyPresent = 'already_present'`
+
+### `Chatom\Audit\Exceptions\AuditContentConflict` <Badge text="since 1.0" />
+
+final class
+
+Extends `RuntimeException`.
+
+Implements `Stringable`, `Throwable`.
+
+Methods:
+
+- `__construct()`
+
 ### `Chatom\Authorization\Contracts\Authorizer` <Badge text="since 1.0" />
 
 interface
@@ -3310,6 +3988,17 @@ Methods:
 - `can(\Chatom\Actors\Data\ActorRef $actor, \Chatom\Channels\Contracts\GrantableAction $action, \Chatom\Channels\Data\ChannelId $channel, ?\Chatom\Spaces\Data\SpaceId $space = null): bool`
 - `memberOf(\Chatom\Channels\Data\ChannelId $channel, \Chatom\Actors\Data\ActorRef $actor, ?\Chatom\Spaces\Data\SpaceId $space = null): ?\Chatom\Members\Data\MemberView`
 
+### `Chatom\Authorization\Contracts\ChannelAccess` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `decide(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Channels\Data\ChannelId $channel, \Chatom\Actors\Data\ActorRef $actor, \Chatom\Channels\Contracts\GrantableAction $action): \Chatom\Authorization\Data\AccessDecision`
+- `lock(\Chatom\Operations\Pipeline\OperationContext $context, \Chatom\Channels\Data\ChannelId $channel): \Chatom\Authorization\Data\LockedChannel`
+- `reauthorize(\Chatom\Operations\Pipeline\OperationContext $context, \Chatom\Authorization\Data\LockedChannel $channel, ?\Chatom\Channels\Contracts\GrantableAction $action, \Chatom\Authorization\Enums\ChannelAccessIntent $intent = Chatom\Authorization\Enums\ChannelAccessIntent::Read): \Chatom\Authorization\Data\AuthorizedChannel`
+- `view(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Channels\Data\ChannelId $channel, \Chatom\Actors\Data\ActorRef $actor): bool`
+
 ### `Chatom\Authorization\Contracts\ChannelPolicies` <Badge text="since 1.0" />
 
 interface
@@ -3317,6 +4006,30 @@ interface
 Methods:
 
 - `forChannel(\Chatom\Channels\Models\Channel $channel): \Chatom\Authorization\Policies\ChannelPolicy`
+
+### `Chatom\Authorization\Contracts\MessageAccess` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `requireVisible(\Chatom\Operations\Pipeline\OperationContext $context, \Chatom\Authorization\Data\AuthorizedChannel $channel, \Chatom\Messages\Data\LockedMessage $message, \Chatom\Messages\Enums\MessageVisibilityRequirement $requirement): \Chatom\Messages\Data\MessageSnapshot`
+
+### `Chatom\Authorization\Data\AuthorizedChannel` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly ?\Chatom\Channels\Contracts\GrantableAction $action`
+- `readonly \Chatom\Authorization\Enums\ChannelAccessIntent $intent`
+- `readonly \Chatom\Members\Data\MemberView $member`
+- `readonly \Chatom\Channels\Data\ChannelSnapshot $snapshot`
+
+Methods:
+
+- `__serialize(): array`
+- `__unserialize(array $data): void`
 
 ### `Chatom\Capabilities\Contracts\Capabilities` <Badge text="since 1.0" />
 
@@ -3355,6 +4068,15 @@ Methods:
 - `has(string $type): bool`
 - `static withPresets(array $types): \self`
 
+### `Chatom\Channels\Contracts\ChannelListingScope` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `constrain(\Illuminate\Database\Query\Builder $ownedQuery, \Chatom\Spaces\Data\SpaceId $space, \Chatom\Actors\Data\ActorRef $viewer, \Chatom\Channels\Data\ChannelReference $reference): void`
+- `whereActivityAfter(\Illuminate\Database\Query\Builder $ownedQuery, \Chatom\Spaces\Data\SpaceId $space, \Chatom\Channels\Data\ChannelReference $channel, \Chatom\Channels\Data\OwnedTimestampReference $lastScored): void`
+
 ### `Chatom\Channels\Contracts\ChannelLookup` <Badge text="since 1.0" />
 
 interface
@@ -3362,6 +4084,15 @@ interface
 Methods:
 
 - `find(string $id, ?string $space = null): ?\Chatom\Channels\Models\Channel`
+
+### `Chatom\Channels\Contracts\ChannelSnapshotReader` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `find(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Channels\Data\ChannelId $id): ?\Chatom\Channels\Data\ChannelSnapshot`
+- `findMany(\Chatom\Spaces\Data\SpaceId $space, array $ids): array`
 
 ### `Chatom\Channels\Data\ChannelTypeDefinition` <Badge text="since 1.0" />
 
@@ -3425,7 +4156,7 @@ Extends `Illuminate\Support\ServiceProvider`.
 
 Constants:
 
-- `const CONFIG_SECTIONS = ['Chatom\Configuration\Internal\Sections\UnsafeSection', 'Chatom\Configuration\Internal\Sections\RouteSection', 'Chatom\Configuration\Internal\Sections\ActorsSection', 'Chatom\Configuration\Internal\Sections\StorageSection', 'Chatom\Configuration\Internal\Sections\IdsSection', 'Chatom\Configuration\Internal\Sections\DriversSection', 'Chatom\Configuration\Internal\Sections\PresenceSection', 'Chatom\Broadcasting\Internal\Sections\BroadcastingSection', 'Chatom\Configuration\Internal\Sections\WireSection', 'Chatom\Configuration\Internal\Sections\PaginationSection', 'Chatom\Configuration\Internal\Sections\ExtraDataSection', 'Chatom\Configuration\Internal\Sections\MigrationsSection', 'Chatom\Configuration\Internal\Sections\SpacesSection', 'Chatom\Configuration\Internal\Sections\MessagesSection', 'Chatom\Configuration\Internal\Sections\ContentFiltersSection', 'Chatom\Configuration\Internal\Sections\ChannelTypesSection', 'Chatom\Configuration\Internal\Sections\OperationsSection', 'Chatom\Configuration\Internal\Sections\PluginsSection', 'Chatom\Configuration\Internal\Sections\TenancySection', 'Chatom\Configuration\Internal\Sections\HttpSection']`
+- `const CONFIG_SECTIONS = ['Chatom\Configuration\Internal\Sections\UnsafeSection', 'Chatom\Configuration\Internal\Sections\RouteSection', 'Chatom\Configuration\Internal\Sections\ActorsSection', 'Chatom\Configuration\Internal\Sections\StorageSection', 'Chatom\Configuration\Internal\Sections\IdsSection', 'Chatom\Configuration\Internal\Sections\DriversSection', 'Chatom\Configuration\Internal\Sections\PushSection', 'Chatom\Search\Internal\SearchProjectionSection', 'Chatom\Audit\Internal\AuditSection', 'Chatom\Configuration\Internal\Sections\PresenceSection', 'Chatom\Broadcasting\Internal\Sections\BroadcastingSection', 'Chatom\Configuration\Internal\Sections\WireSection', 'Chatom\Configuration\Internal\Sections\PaginationSection', 'Chatom\Configuration\Internal\Sections\ExtraDataSection', 'Chatom\Configuration\Internal\Sections\MigrationsSection', 'Chatom\Configuration\Internal\Sections\SpacesSection', 'Chatom\Configuration\Internal\Sections\MessagesSection', 'Chatom\Configuration\Internal\Sections\ContentFiltersSection', 'Chatom\Configuration\Internal\Sections\ChannelTypesSection', 'Chatom\Configuration\Internal\Sections\OperationsSection', 'Chatom\Configuration\Internal\Sections\PluginsSection', 'Chatom\Configuration\Internal\Sections\TenancySection', 'Chatom\Configuration\Internal\Sections\HttpSection']`
 
 Methods:
 
@@ -3533,6 +4264,20 @@ Methods:
 
 - `__construct(int $defaultLimit, int $maxLimit)`
 - `clamp(?int $requested): int`
+
+### `Chatom\Configuration\Data\PushSettings` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly \Chatom\Notifications\Enums\PushDeliveryMode $deliveryMode`
+- `readonly array $destinationRevisions`
+
+Methods:
+
+- `__construct(\Chatom\Notifications\Enums\PushDeliveryMode $deliveryMode = Chatom\Notifications\Enums\PushDeliveryMode::Durable, array $destinationRevisions = [])`
+- `revision(string $driver): string`
 
 ### `Chatom\Configuration\Data\RouteSettings` <Badge text="since 1.0" />
 
@@ -3646,6 +4391,25 @@ Methods:
 - `rules(): array`
 - `toArray(): array`
 
+### `Chatom\Documents\Data\NodeStateWrite` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly \Chatom\Channels\Data\ChannelId $channel`
+- `readonly array $data`
+- `readonly \Chatom\Documents\Data\NodeStateKey $key`
+- `readonly \Chatom\Messages\Data\MessageReadLockScope $locks`
+- `readonly \Chatom\Documents\Enums\ReferencePolicy $reference`
+- `readonly ?string $sourceId`
+- `readonly ?string $sourceType`
+- `readonly int $version`
+
+Methods:
+
+- `__construct(\Chatom\Documents\Data\NodeStateKey $key, \Chatom\Channels\Data\ChannelId $channel, int $version, array $data, \Chatom\Documents\Enums\ReferencePolicy $reference, ?string $sourceType, ?string $sourceId, \Chatom\Messages\Data\MessageReadLockScope $locks)`
+
 ### `Chatom\Documents\Enums\NodeKind` <Badge text="since 1.0" />
 
 enum
@@ -3705,13 +4469,14 @@ Properties:
 - `readonly ?string $schemaComponent`
 - `readonly string $slug`
 - `readonly ?string $stateModel`
+- `readonly ?string $stateStore`
 - `readonly \Chatom\Documents\Enums\NodeStorage $storage`
 - `readonly array $upgraders`
 - `readonly int $version`
 
 Methods:
 
-- `__construct(string $slug, int $version = 1, ?string $codec = null, array $upgraders = [], \Chatom\Documents\Enums\NodeKind $kind = Chatom\Documents\Enums\NodeKind::Block, \Chatom\Documents\Enums\NodeStorage $storage = Chatom\Documents\Enums\NodeStorage::Inline, \Chatom\Documents\Enums\ReferencePolicy $reference = Chatom\Documents\Enums\ReferencePolicy::Snapshot, ?string $handler = null, ?string $stateModel = null, ?string $schemaComponent = null)`
+- `__construct(string $slug, int $version = 1, ?string $codec = null, array $upgraders = [], \Chatom\Documents\Enums\NodeKind $kind = Chatom\Documents\Enums\NodeKind::Block, \Chatom\Documents\Enums\NodeStorage $storage = Chatom\Documents\Enums\NodeStorage::Inline, \Chatom\Documents\Enums\ReferencePolicy $reference = Chatom\Documents\Enums\ReferencePolicy::Snapshot, ?string $handler = null, ?string $stateModel = null, ?string $schemaComponent = null, ?string $stateStore = null)`
 - `codec(string $codec): \self`
 - `hasCodec(): bool`
 - `interactive(string $handler): \self`
@@ -3719,6 +4484,7 @@ Methods:
 - `kind(\Chatom\Documents\Enums\NodeKind $kind): \self`
 - `static make(string $slug): \self`
 - `reference(\Chatom\Documents\Enums\ReferencePolicy $policy): \self`
+- `stateStore(string $store, string $schemaComponent): \self`
 - `storage(\Chatom\Documents\Enums\NodeStorage $storage, ?string $stateModel = null, ?string $schemaComponent = null): \self`
 - `upgraders(string ...$upgraders): \self`
 - `usesChildState(): bool`
@@ -3752,6 +4518,7 @@ Methods:
 
 - `static nodes(array $definitions): \Chatom\Documents\Testing\NodeRegistryView`
 - `static register(\Chatom\Documents\NodeDefinition $definition): void`
+- `static registered(): \Chatom\Documents\Testing\NodeRegistryView`
 - `static standing(array $attrs, array $definitions): array`
 - `static upgrade(\Chatom\Documents\NodeDefinition $definition, int $from, array $data): array`
 - `static validate(\Chatom\Documents\Data\MessageDocument $document, array $definitions): void`
@@ -3780,6 +4547,14 @@ Methods:
 
 - `wrap(\Chatom\Events\EventFamily|string $wireKey, string $id, array $data, string $space, ?\Chatom\Actors\Data\ActorRef $actor, ?string $subject = null, ?string $time = null, ?int $revision = null, ?int $position = null, bool $shared = true): \Chatom\Events\EventEnvelope`
 
+### `Chatom\Events\Contracts\IntegrationEvents` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `record(\Chatom\Operations\Pipeline\OperationContext $context, \Chatom\Events\IntegrationEvent $event): \Chatom\Events\EventId`
+
 ### `Chatom\Events\Enums\EventAudience` <Badge text="since 1.0" />
 
 enum
@@ -3801,6 +4576,32 @@ Enum cases:
 - `ViewerProjection = 'viewer_projection'`
 - `Ephemeral = 'ephemeral'`
 - `InProcess = 'in_process'`
+
+### `Chatom\Events\Enums\EventRecipientPolicy` <Badge text="since 1.0" />
+
+enum
+
+Enum cases:
+
+- `Channel = 'channel-v1'`
+- `Actor = 'actor-private-v1'`
+- `Moderators = 'channel-moderators-v1'`
+
+### `Chatom\Events\EventDelivery` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly array $envelope`
+- `readonly \Chatom\Events\EventId $eventId`
+- `readonly string $idempotencyKey`
+- `readonly \Chatom\Actors\Data\ActorRef $recipient`
+- `readonly \Chatom\Spaces\Data\SpaceId $space`
+
+Methods:
+
+- `__construct(\Chatom\Events\EventId $eventId, \Chatom\Spaces\Data\SpaceId $space, \Chatom\Actors\Data\ActorRef $recipient, string $idempotencyKey, array $envelope)`
 
 ### `Chatom\Events\EventEnvelope` <Badge text="since 1.0" />
 
@@ -3842,17 +4643,20 @@ Properties:
 - `readonly \Chatom\Events\Enums\EventAudience $audience`
 - `readonly string $family`
 - `readonly \Chatom\Events\Enums\EventKind $kind`
+- `readonly bool $metadataTombstone`
 - `readonly string $owner`
+- `readonly ?\Chatom\Events\Enums\EventRecipientPolicy $recipientPolicy`
 - `readonly string $recovery`
 - `readonly string $revisionScope`
 - `readonly string $schema`
 - `readonly int $schemaVersion`
 - `readonly array $viewerFields`
 - `readonly string $wireKey`
+- `readonly ?string $wireType`
 
 Methods:
 
-- `__construct(string $family, string $wireKey, \Chatom\Events\Enums\EventKind $kind, \Chatom\Events\Enums\EventAudience $audience, string $schema, string $revisionScope, string $recovery, int $schemaVersion = 1, string $owner = 'core', array $viewerFields = [])`
+- `__construct(string $family, string $wireKey, \Chatom\Events\Enums\EventKind $kind, \Chatom\Events\Enums\EventAudience $audience, string $schema, string $revisionScope, string $recovery, int $schemaVersion = 1, string $owner = 'core', array $viewerFields = [], ?string $wireType = null, ?\Chatom\Events\Enums\EventRecipientPolicy $recipientPolicy = null, bool $metadataTombstone = false)`
 - `dataschema(): string`
 - `shared(): bool`
 - `toArray(): array`
@@ -3871,6 +4675,52 @@ Methods:
 - `requireWire(string $wireKey): \Chatom\Events\EventFamily`
 - `unknownDisposition(string $wireKey): string`
 - `static withDefaults(): \self`
+
+### `Chatom\Events\EventId` <Badge text="since 1.0" />
+
+final readonly class
+
+Implements `Stringable`.
+
+Properties:
+
+- `readonly string $value`
+
+Methods:
+
+- `__construct(string $value)`
+- `__toString(): string`
+
+### `Chatom\Events\EventSubscription` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly array $families`
+- `readonly string $handler`
+- `readonly string $key`
+- `readonly \Chatom\Events\Enums\EventRecipientPolicy $recipientPolicy`
+
+Methods:
+
+- `__construct(string $key, array $families, string $handler, \Chatom\Events\Enums\EventRecipientPolicy $recipientPolicy)`
+
+### `Chatom\Events\IntegrationEvent` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly array $data`
+- `readonly string $familyKey`
+- `readonly string $occurrenceKey`
+- `readonly ?int $resourceRevision`
+- `readonly string $subject`
+
+Methods:
+
+- `__construct(string $familyKey, string $occurrenceKey, string $subject, array $data, ?int $resourceRevision = null)`
 
 ### `Chatom\Http\Resources\CursorResourceCollection` <Badge text="since 1.0" />
 
@@ -3914,6 +4764,15 @@ Methods:
 
 - `__construct(string $channelId, string $memberId, ?\Chatom\Members\Enums\MemberRole $role = null, string $memberType = 'user', ?string $eventId = null)`
 
+### `Chatom\Messages\Contracts\MessageListingScope` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `constrain(\Illuminate\Database\Query\Builder $ownedQuery, \Chatom\Spaces\Data\SpaceId $space, \Chatom\Actors\Data\ActorRef $viewer, \Chatom\Messages\Data\MessageReference $reference, \Chatom\Messages\Enums\MessageMatch $match = Chatom\Messages\Enums\MessageMatch::Visible): void`
+- `constrainStream(\Illuminate\Database\Query\Builder $ownedQuery, \Chatom\Spaces\Data\SpaceId $space, \Chatom\Messages\Data\MessageReference $reference, \Chatom\Messages\Enums\MessageMatch $match = Chatom\Messages\Enums\MessageMatch::Visible): void`
+
 ### `Chatom\Messages\Contracts\MessageLookup` <Badge text="since 1.0" />
 
 interface
@@ -3937,6 +4796,39 @@ Methods:
 - `space(): ?string`
 - `type(): \Chatom\Messages\Enums\MessageType`
 
+### `Chatom\Messages\Contracts\MessageReadLocks` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `assertValid(\Chatom\Messages\Data\MessageReadLockScope $scope, \Chatom\Spaces\Data\SpaceId $space, array $channels): void`
+- `channelSnapshots(\Chatom\Messages\Data\MessageReadLockScope $scope): array`
+- `deletedChannels(\Chatom\Messages\Data\MessageReadLockScope $scope, \Chatom\Spaces\Data\SpaceId $space): array`
+- `forMaintenanceTransaction(\Chatom\Spaces\Data\SpaceId $space, array $channels): \Chatom\Messages\Data\MessageReadLockScope`
+- `forTransaction(\Chatom\Spaces\Data\SpaceId $space, array $channels): \Chatom\Messages\Data\MessageReadLockScope`
+- `fromOperation(\Chatom\Operations\Pipeline\OperationContext $context, array $lockedChannels): \Chatom\Messages\Data\MessageReadLockScope`
+
+### `Chatom\Messages\Contracts\MessageSnapshotReader` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `find(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Messages\Data\MessageId $id): ?\Chatom\Messages\Data\MessageSnapshot`
+- `findMany(\Chatom\Spaces\Data\SpaceId $space, array $ids): array`
+
+### `Chatom\Messages\Contracts\MessageStreamAggregates` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `counts(\Chatom\Spaces\Data\SpaceId $space, array $channels, \Chatom\Messages\Enums\MessageReadConsistency $consistency = Chatom\Messages\Enums\MessageReadConsistency::Snapshot, ?\Chatom\Messages\Data\MessageReadLockScope $locks = null): array`
+- `ordinal(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Channels\Data\ChannelId $channel, \Chatom\Messages\Data\MessageId $message): ?int`
+- `sumOwnedMetric(\Illuminate\Database\Query\Builder $ownedRows, \Chatom\Spaces\Data\SpaceId $space, array $channels, \Chatom\Messages\Data\OwnedMessageMetric $metric, \Chatom\Messages\Enums\MessageReadConsistency $consistency = Chatom\Messages\Enums\MessageReadConsistency::Snapshot, ?\Chatom\Messages\Data\MessageReadLockScope $locks = null): array`
+- `visibleIds(\Chatom\Spaces\Data\SpaceId $space, array $references, \Chatom\Messages\Enums\MessageReadConsistency $consistency = Chatom\Messages\Enums\MessageReadConsistency::Snapshot, ?\Chatom\Messages\Data\MessageReadLockScope $locks = null): array`
+
 ### `Chatom\Messages\Contracts\MessageTransitions` <Badge text="since 1.0" />
 
 interface
@@ -3945,6 +4837,32 @@ Methods:
 
 - `lock(string $channelId, string $messageId, ?string $space = null): \Chatom\Operations\Data\MessageTransition`
 - `update(\Chatom\Operations\Data\MessageTransition $context, array $attributes, int $expectedRevision): \Chatom\Operations\Data\MessageTransitionOutcome`
+
+### `Chatom\Messages\Contracts\MessageTransitionsV2` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `lock(\Chatom\Operations\Pipeline\OperationContext $context, \Chatom\Authorization\Data\LockedChannel $channel, \Chatom\Messages\Data\MessageId $message): \Chatom\Messages\Data\LockedMessage`
+- `transition(\Chatom\Operations\Pipeline\OperationContext $context, \Chatom\Authorization\Data\AuthorizedChannel $channel, \Chatom\Messages\Data\LockedMessage $locked, \Chatom\Messages\Data\TransitionMessageStatus $command): \Chatom\Messages\Data\MessageTransitionResult`
+
+### `Chatom\Messages\Contracts\MessageViewerProjection` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `forPage(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Actors\Data\ActorRef $viewer, array $messages, ?\Chatom\Channels\Data\ChannelId $singleChannel = null): array`
+
+### `Chatom\Messages\Contracts\ViewerMessageReader` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `history(\Chatom\Messages\Data\ViewerMessageHistory $query): \Chatom\Support\Data\Page`
+- `visibilityOf(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Actors\Data\ActorRef $viewer, array $references): array`
 
 ### `Chatom\Messages\Data\SearchQuery` <Badge text="since 1.0" />
 
@@ -4009,6 +4927,18 @@ Methods:
 - `shows(\Chatom\Messages\Models\Message $message): bool`
 - `static stream(): \self`
 
+### `Chatom\Messages\Pipeline\CompletedMessage` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly \Chatom\Messages\Data\MessageView $message`
+
+Methods:
+
+- `__construct(\Chatom\Messages\Data\MessageView $message)`
+
 ### `Chatom\Messages\Pipeline\MessageMutation` <Badge text="since 1.0" />
 
 final readonly class
@@ -4021,6 +4951,18 @@ Properties:
 Methods:
 
 - `__construct(\Chatom\Messages\Data\MessageView $message, ?\Chatom\Messages\Enums\DeleteScope $deleteScope = null)`
+
+### `Chatom\Messages\Pipeline\PersistedMessage` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly \Chatom\Messages\Data\MessageSnapshot $message`
+
+Methods:
+
+- `__construct(\Chatom\Messages\Data\MessageSnapshot $message)`
 
 ### `Chatom\Messages\Pipeline\SentMessage` <Badge text="since 1.0" />
 
@@ -4057,6 +4999,15 @@ Methods:
 
 - `__construct(string $title, string $body, array $data = [])`
 - `static from(array $attributes): \self`
+
+### `Chatom\Notifications\Enums\PushDeliveryMode` <Badge text="since 1.0" />
+
+enum
+
+Enum cases:
+
+- `Durable = 'durable'`
+- `LegacyAfterCommit = 'legacy_after_commit'`
 
 ### `Chatom\Operations\Contracts\Operations` <Badge text="since 1.0" />
 
@@ -4302,6 +5253,96 @@ Methods:
 - `onlyFor(?string $channelType = null, ?string $space = null): \self`
 - `requires(string $capability): \self`
 
+### `Chatom\Outbox\Data\DeliveryDefinition` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $handler`
+- `readonly string $key`
+- `readonly int $leaseSeconds`
+- `readonly int $maxAttempts`
+- `readonly array $supportedVersions`
+- `readonly int $timeoutSeconds`
+- `readonly int $version`
+
+Methods:
+
+- `__construct(string $key, string $handler, int $version, array $supportedVersions, int $maxAttempts = 12, int $leaseSeconds = 120, int $timeoutSeconds = 60)`
+
+### `Chatom\Outbox\Data\DeliveryId` <Badge text="since 1.0" />
+
+final readonly class
+
+Implements `Stringable`.
+
+Properties:
+
+- `readonly string $value`
+
+Methods:
+
+- `__toString(): string`
+- `static from(string $value): \self`
+
+### `Chatom\Outbox\Data\DeliveryRecord` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly int $attempt`
+- `readonly \Chatom\Outbox\Data\DeliveryId $deliveryId`
+- `readonly string $destinationKey`
+- `readonly string $idempotencyKey`
+- `readonly string $key`
+- `readonly array $payload`
+- `readonly ?array $progress`
+- `readonly array $scope`
+- `readonly \Chatom\Outbox\Data\DeliverySource $source`
+- `readonly ?string $sourceEventId`
+- `readonly \Chatom\Spaces\Data\SpaceId $space`
+- `readonly int $version`
+
+Methods:
+
+- `__construct(\Chatom\Outbox\Data\DeliveryId $deliveryId, \Chatom\Outbox\Data\DeliverySource $source, ?string $sourceEventId, \Chatom\Spaces\Data\SpaceId $space, string $key, string $destinationKey, int $version, int $attempt, array $payload, array $scope, ?array $progress = null)`
+
+### `Chatom\Outbox\Data\DeliveryResult` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly ?\DateTimeImmutable $availableAt`
+- `readonly ?string $errorCode`
+- `readonly \Chatom\Outbox\Enums\DeliveryOutcome $outcome`
+- `readonly ?string $reason`
+
+Methods:
+
+- `static cancelled(string $reason): \self`
+- `static continued(\DateTimeImmutable $availableAt): \self`
+- `static permanentFailure(string $errorCode): \self`
+- `static retry(\DateTimeImmutable $availableAt, string $errorCode): \self`
+- `static succeeded(): \self`
+
+### `Chatom\Outbox\Data\DeliverySource` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly \Chatom\Outbox\Enums\DeliverySourceKind $kind`
+- `readonly string $sourceId`
+
+Methods:
+
+- `__construct(\Chatom\Outbox\Enums\DeliverySourceKind $kind, string $sourceId)`
+- `static audit(string $auditId): \self`
+- `static event(string $eventId): \self`
+
 ### `Chatom\Outbox\Data\OutboxRecord` <Badge text="since 1.0" />
 
 final readonly class
@@ -4332,6 +5373,36 @@ Methods:
 
 - `__construct(string $eventId, string $status, bool $replayed, array $consumers)`
 
+### `Chatom\Outbox\DeliveryWriter` <Badge text="since 1.0" />
+
+final readonly class
+
+Methods:
+
+- `__construct(\Chatom\Spaces\Contracts\SpaceTransactions $transactions, \Chatom\Spaces\Contracts\SpaceDefinitions $spaces, \Chatom\Plugins\Internal\PluginContributions $contributions, \Chatom\Spaces\Contracts\TenantContext $tenants)`
+- `stage(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Outbox\Data\DeliverySource $source, string $consumerKey, string $destinationKey, array $payload): \Chatom\Outbox\Data\DeliveryId`
+
+### `Chatom\Outbox\Enums\DeliveryOutcome` <Badge text="since 1.0" />
+
+enum
+
+Enum cases:
+
+- `Succeeded = 'succeeded'`
+- `Retry = 'retry'`
+- `PermanentFailure = 'permanent_failure'`
+- `Cancelled = 'cancelled'`
+- `Continued = 'continued'`
+
+### `Chatom\Outbox\Enums\DeliverySourceKind` <Badge text="since 1.0" />
+
+enum
+
+Enum cases:
+
+- `Event = 'event'`
+- `Audit = 'audit'`
+
 ### `Chatom\Outbox\Enums\OutboxEvent` <Badge text="since 1.0" />
 
 enum
@@ -4355,6 +5426,18 @@ Enum cases:
 - `ExtensionUpdated = 'extension.updated'`
 - `MessageHidden = 'message.hidden'`
 - `MessageRestored = 'message.restored'`
+
+### `Chatom\Outbox\Exceptions\DeliveryIntentConflict` <Badge text="since 1.0" />
+
+final class
+
+Extends `RuntimeException`.
+
+Implements `Stringable`, `Throwable`.
+
+Methods:
+
+- `__construct()`
 
 ### `Chatom\Outbox\OutboxWriter` <Badge text="since 1.0" />
 
@@ -4415,14 +5498,17 @@ Methods:
 
 - `__construct(string $plugin)`
 - `agent(\Chatom\Agents\Data\AgentDefinition $agent): \self`
+- `auditSink(\Chatom\Audit\Data\AuditSinkDefinition $definition): \self`
 - `capability(\Chatom\Capabilities\Data\CapabilityDefinition $capability): \self`
 - `channelActions(string $actions): \self`
 - `channelType(string $key, \Chatom\Channels\Data\ChannelTypeDefinition $type): \self`
 - `commands(string ...$commands): \self`
 - `config(string ...$sections): \self`
 - `declarations(): array`
+- `delivery(\Chatom\Outbox\Data\DeliveryDefinition $definition): \self`
 - `driver(\Chatom\Plugins\Enums\DriverKind $kind, string $name, string $factory, bool $default = false): \self`
 - `eventFamily(\Chatom\Events\EventFamily $family): \self`
+- `eventSubscription(\Chatom\Events\EventSubscription $subscription): \self`
 - `healthCheck(string $check): \self`
 - `mediaProbe(\Chatom\Storage\Enums\MediaKind $kind, string $probe): \self`
 - `messageContributor(string $contributor): \self`
@@ -4433,9 +5519,11 @@ Methods:
 - `outboxConsumer(string $consumer): \self`
 - `pruner(string $pruner): \self`
 - `purgeMember(string $member): \self`
+- `purgeMemberV2(string $member): \self`
 - `rebuilder(string $rebuilder): \self`
 - `routes(string $file): \self`
 - `schema(string $component): \self`
+- `searchProjection(\Chatom\Search\Data\SearchProjectionDefinition $definition): \self`
 - `space(string $provider): \self`
 - `spaceEntity(string $key, string $tableSuffix, string $model): \self`
 - `stage(\Chatom\Operations\Pipeline\StageDefinition $stage): \self`
@@ -4643,6 +5731,89 @@ Methods:
 - `static syncMigrationFiles(string $directory): void`
 - `static table(\Chatom\Schema\Data\SchemaSpace $target, array $configuration, array $excluded, string $entity): void`
 
+### `Chatom\Search\Data\SearchProjectionDefinition` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $destinationId`
+- `readonly string $handler`
+- `readonly int $schemaVersion`
+
+Methods:
+
+- `__construct(string $destinationId, string $handler, int $schemaVersion)`
+
+### `Chatom\Search\Data\SearchProjectionMutation` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $destinationId`
+- `readonly array $document`
+- `readonly string $documentId`
+- `readonly int $generation`
+- `readonly string $idempotencyKey`
+- `readonly \Chatom\Search\Enums\ProjectionMutationKind $kind`
+- `readonly int $revision`
+- `readonly \Chatom\Spaces\Data\SpaceId $space`
+- `readonly ?\Chatom\Spaces\Data\TenantKey $tenant`
+
+Methods:
+
+- `__construct(string $destinationId, string $documentId, \Chatom\Spaces\Data\SpaceId $space, ?\Chatom\Spaces\Data\TenantKey $tenant, int $generation, int $revision, \Chatom\Search\Enums\ProjectionMutationKind $kind, array $document, string $idempotencyKey)`
+- `contentHash(): string`
+
+### `Chatom\Search\Enums\ProjectionMutationKind` <Badge text="since 1.0" />
+
+enum
+
+Enum cases:
+
+- `Upsert = 'upsert'`
+- `Delete = 'delete'`
+
+### `Chatom\Search\Enums\ProjectionWriteResult` <Badge text="since 1.0" />
+
+enum
+
+Enum cases:
+
+- `Applied = 'applied'`
+- `AlreadyApplied = 'already_applied'`
+- `Superseded = 'superseded'`
+
+### `Chatom\Search\Exceptions\ProjectionContentConflict` <Badge text="since 1.0" />
+
+final class
+
+Extends `RuntimeException`.
+
+Implements `Stringable`, `Throwable`.
+
+### `Chatom\Search\SearchProjectionSource` <Badge text="since 1.0" />
+
+final readonly class
+
+Methods:
+
+- `__construct(\Chatom\Messages\Internal\Reads\ReadStorage $storage, \Chatom\Spaces\Contracts\SpaceTransactions $transactions)`
+- `find(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Messages\Data\MessageId $id): ?\Chatom\Messages\Data\MessageSnapshot`
+
+### `Chatom\Search\SearchProjectionWriter` <Badge text="since 1.0" />
+
+final readonly class
+
+Methods:
+
+- `__construct(\Chatom\Search\Internal\SearchProjectionSettings $settings, \Chatom\Plugins\Internal\PluginContributions $plugins, \Chatom\Outbox\DeliveryWriter $deliveries, \Chatom\Outbox\OutboxWriter $outbox, \Chatom\Spaces\Contracts\SpaceDefinitions $spaces, \Chatom\Search\Internal\SearchProjectionPrivacy $privacy)`
+- `channelPolicy(\Chatom\Spaces\Data\SpaceId $space, string $channel): ?string`
+- `definition(): ?\Chatom\Search\Data\SearchProjectionDefinition`
+- `generation(): int`
+- `stage(\Chatom\Spaces\Data\SpaceId $space, string $sourceId, array $payload): void`
+
 ### `Chatom\Spaces\Contracts\SpaceDefinitions` <Badge text="since 1.0" />
 
 interface
@@ -4749,6 +5920,15 @@ Methods:
 
 - `__construct(array $facts = [])`
 - `with(string $key, bool|float|int|string|null $value): \self`
+
+### `Chatom\Support\Contracts\ScopedCursorCodec` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `decode(?string $input, string $scope): ?string`
+- `encode(string $scope, string $seek): string`
 
 ### `Chatom\Telemetry\Enums\MetricOperation` <Badge text="since 1.0" />
 
@@ -5009,9 +6189,119 @@ final class
 
 Methods:
 
+- `static forChannel(\Chatom\Attachments\Data\AttachmentData $data, \Chatom\Actors\Contracts\Actor $sender, \Chatom\Channels\Data\ChannelId $channel, ?string $space = null): \Chatom\Attachments\Data\AttachmentData`
 - `static forSend(\Chatom\Attachments\Data\AttachmentData $data, \Chatom\Actors\Contracts\Actor $sender, \Chatom\Channels\Models\Channel $channel, ?string $space = null): \Chatom\Attachments\Data\AttachmentData`
 
 ## axiomasoft/chatom-forum — Application API
+
+### `Chatom\Forum\Data\ForumFeedQuery` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly ?string $categorySlug`
+- `readonly ?string $cursor`
+- `readonly int $limit`
+- `readonly \Chatom\Forum\Enums\ForumFeedOrder $sort`
+- `readonly \Chatom\Spaces\Data\SpaceId $space`
+- `readonly ?string $tagSlug`
+- `readonly \Chatom\Actors\Data\ActorRef $viewer`
+
+Methods:
+
+- `__construct(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Actors\Data\ActorRef $viewer, ?string $categorySlug = null, ?string $tagSlug = null, \Chatom\Forum\Enums\ForumFeedOrder $sort = Chatom\Forum\Enums\ForumFeedOrder::New, ?string $cursor = null, int $limit = 20)`
+
+### `Chatom\Forum\Data\ForumSearchHitView` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly \Chatom\Actors\Data\ActorRef $author`
+- `readonly \DateTimeImmutable $createdAt`
+- `readonly string $excerpt`
+- `readonly \Chatom\Messages\Data\MessageId $messageId`
+- `readonly \Chatom\Channels\Data\ChannelId $topicId`
+- `readonly string $topicSlug`
+
+Methods:
+
+- `__construct(\Chatom\Messages\Data\MessageId $messageId, \Chatom\Channels\Data\ChannelId $topicId, string $topicSlug, string $excerpt, \Chatom\Actors\Data\ActorRef $author, \DateTimeImmutable $createdAt)`
+
+### `Chatom\Forum\Data\ForumSearchQuery` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly ?\Chatom\Actors\Data\ActorRef $author`
+- `readonly ?string $categorySlug`
+- `readonly ?string $cursor`
+- `readonly int $limit`
+- `readonly ?bool $solved`
+- `readonly \Chatom\Forum\Enums\ForumSearchOrder $sort`
+- `readonly \Chatom\Spaces\Data\SpaceId $space`
+- `readonly ?string $tagSlug`
+- `readonly string $term`
+- `readonly \Chatom\Actors\Data\ActorRef $viewer`
+
+Methods:
+
+- `__construct(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Actors\Data\ActorRef $viewer, string $term = '', ?string $categorySlug = null, ?string $tagSlug = null, ?\Chatom\Actors\Data\ActorRef $author = null, ?bool $solved = null, \Chatom\Forum\Enums\ForumSearchOrder $sort = Chatom\Forum\Enums\ForumSearchOrder::Recent, ?string $cursor = null, int $limit = 20)`
+
+### `Chatom\Forum\Data\ForumTopicQuery` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $slug`
+- `readonly \Chatom\Spaces\Data\SpaceId $space`
+- `readonly \Chatom\Actors\Data\ActorRef $viewer`
+
+Methods:
+
+- `__construct(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Actors\Data\ActorRef $viewer, string $slug)`
+
+### `Chatom\Forum\Data\ForumTopicView` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly ?\Chatom\Messages\Data\MessageId $acceptedMessageId`
+- `readonly ?string $categoryId`
+- `readonly ?\DateTimeImmutable $closedAt`
+- `readonly \DateTimeImmutable $createdAt`
+- `readonly ?\Chatom\Messages\Data\MessageId $firstMessageId`
+- `readonly string $forumMode`
+- `readonly \Chatom\Channels\Data\ChannelId $id`
+- `readonly ?\DateTimeImmutable $pinnedAt`
+- `readonly string $slug`
+- `readonly array $tagIds`
+- `readonly string $title`
+- `readonly \DateTimeImmutable $updatedAt`
+- `readonly int $viewCount`
+- `readonly \Chatom\Forum\Data\ForumTopicViewerState $viewerState`
+
+Methods:
+
+- `__construct(\Chatom\Channels\Data\ChannelId $id, string $slug, string $title, string $forumMode, ?string $categoryId, array $tagIds, ?\Chatom\Messages\Data\MessageId $firstMessageId, ?\Chatom\Messages\Data\MessageId $acceptedMessageId, int $viewCount, ?\DateTimeImmutable $pinnedAt, ?\DateTimeImmutable $closedAt, \DateTimeImmutable $createdAt, \DateTimeImmutable $updatedAt, \Chatom\Forum\Data\ForumTopicViewerState $viewerState)`
+
+### `Chatom\Forum\Data\ForumTopicViewerState` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly bool $muted`
+- `readonly bool $unread`
+- `readonly int $unreadCount`
+
+Methods:
+
+- `__construct(bool $unread, int $unreadCount, bool $muted)`
 
 ### `Chatom\Forum\Enums\ForumErrorCode` <Badge text="since 1.0" />
 
@@ -5024,6 +6314,26 @@ Methods:
 Enum cases:
 
 - `SpaceMisconfigured = 'forum.space_misconfigured'`
+
+### `Chatom\Forum\Enums\ForumFeedOrder` <Badge text="since 1.0" />
+
+enum
+
+Enum cases:
+
+- `Hot = 'hot'`
+- `Top = 'top'`
+- `Latest = 'latest'`
+- `New = 'new'`
+
+### `Chatom\Forum\Enums\ForumSearchOrder` <Badge text="since 1.0" />
+
+enum
+
+Enum cases:
+
+- `Recent = 'recent'`
+- `Relevance = 'relevance'`
 
 ### `Chatom\Forum\Exceptions\ForumSpaceMisconfiguredException` <Badge text="since 1.0" />
 
@@ -5051,6 +6361,30 @@ Methods:
 - `validate(array $spaces): void`
 
 ## axiomasoft/chatom-forum — Extension SPI (call)
+
+### `Chatom\Forum\Contracts\ForumFeedReader` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `paginate(\Chatom\Forum\Data\ForumFeedQuery $query): \Chatom\Support\Data\Page`
+
+### `Chatom\Forum\Contracts\ForumSearch` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `search(\Chatom\Forum\Data\ForumSearchQuery $query): \Chatom\Support\Data\Page`
+
+### `Chatom\Forum\Contracts\ForumTopicReader` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `bySlug(\Chatom\Forum\Data\ForumTopicQuery $query): ?\Chatom\Forum\Data\ForumTopicView`
 
 ### `Chatom\Forum\Enums\ForumProjection` <Badge text="since 1.0" />
 

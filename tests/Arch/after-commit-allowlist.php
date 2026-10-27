@@ -34,8 +34,8 @@ return (static function (): array {
             'recovery' => 'none for the write: the same facts are in the outbox row recorded in the transaction; a failing listener is reported and not replayed',
         ],
         'core.notify-offline' => [
-            'reason' => 'sends a push notification through the push driver, a network call that cannot join the transaction',
-            'recovery' => 'none: a best-effort hint; the message is stored and the member sees it on the next read',
+            'reason' => 'durable mode only wakes the relay for the core.push.fanout intent recorded before commit; explicit legacy_after_commit is the named migration-only best-effort sendBulk exception',
+            'recovery' => 'durable: tenant-aware chatom:relay resumes bounded fanout and per-recipient delivery; legacy_after_commit: no recovery or conformance claim',
         ],
         'forum.rescore-deleted' => [
             'reason' => 'retained compatibility stage ID is a no-op; the rerank mark is already stored in the transaction',

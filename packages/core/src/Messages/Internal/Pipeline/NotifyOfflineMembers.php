@@ -11,12 +11,14 @@ use Chatom\ChatManager;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Pipeline\CompletedMessage;
 use Chatom\Notifications\Data\PushNotificationData;
+use Chatom\Notifications\Enums\PushDeliveryMode;
 use Chatom\Notifications\Internal\Drivers\NullPushDriver;
+use Chatom\Notifications\Internal\PushDispatchPolicy;
+use Chatom\Notifications\Internal\WakePushRelay;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Realtime\Contracts\PresenceStore;
 use Chatom\Spaces\Internal\ScopeResolver;
-use Chatom\Spaces\Internal\SpaceRegistry;
 
 final readonly class NotifyOfflineMembers implements Stage
 {
@@ -24,7 +26,6 @@ final readonly class NotifyOfflineMembers implements Stage
         private ChatManager $manager,
         private PresenceStore $presence,
         private ChannelRepository $channels,
-        private SpaceRegistry $spaces,
         private ScopeResolver $scopes,
     ) {}
 
@@ -38,7 +39,18 @@ final readonly class NotifyOfflineMembers implements Stage
             return;
         }
 
-        $driver = $this->manager->pushDriver($this->spaces->get($data->space ?? 'default')->driverOverride('push'));
+        $policy = $context->get(PushDispatchPolicy::class);
+
+        if (! $policy->enabled) {
+            return;
+        }
+
+        if ($policy->mode === PushDeliveryMode::Durable) {
+            dispatch(new WakePushRelay($context->space()->value));
+
+            return;
+        }
+        $driver = $this->manager->pushDriver($policy->driverKey);
 
         // The default transport drops everything: reading the roster and probing presence per member for it would cost
         // a query plus one presence lookup per member on every send.

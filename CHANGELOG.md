@@ -13,6 +13,8 @@ Release notes live with each package:
 
 ## [Unreleased]
 
+- **core:** Configured offline push defaults to durable intent, bounded membership-position fanout and current per-recipient authorization/offline checks. Add an optional idempotent driver interface without changing PushDriver or notification ABI. Explicit migration-only legacy mode and strict doctor guard the documented deployment cutover. See [upgrade notes](docs/upgrade.md#durable-offline-push).
+
 - **core:** Opt-in durable agents commit invocation input before the message transaction completes and recover through relay polling. Semantic reply slots and streaming change journals atomically retain the first chosen content and result across retries, receipt pruning and compatible handler upgrades. Legacy host handlers remain deprecated best effort. See [upgrade notes](docs/upgrade.md#durable-agents).
 
 - **core / forum / webhooks:** Required audit commits sanitized immutable local intent with domain mutations and retries default/cross-DB destinations by stable audit ID. Additive `AuditIntents`/`IdempotentAuditSink` preserve the synchronous legacy recorder ABI. Restricted Forum flags produce one audit intent without private notes or a moderator snapshot. See [upgrade notes](docs/upgrade.md#durable-audit).

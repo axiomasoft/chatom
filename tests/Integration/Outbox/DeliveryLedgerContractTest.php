@@ -165,7 +165,7 @@ it('adds the delivery ledger without replacing historical schema identities', fu
             '2026_10_24_000011_create_agent_reply_changes',
             '2026_10_24_000020_add_notification_join_position',
         ])
-        ->and(array_intersect(array_keys($component->steps()), array_keys($component::DELIVERY_STEP_RESERVATIONS)))->toHaveCount(1);
+        ->and(array_intersect(array_keys($component->steps()), array_keys($component::DELIVERY_STEP_RESERVATIONS)))->toHaveCount(4);
 });
 
 it('creates nullable progress and cancellation fields with independent immutable payload and exact identity indexes', function (): void {
@@ -190,7 +190,16 @@ it('upgrades a historical schema prefix and resumes without changing old tables 
     $space = ledgerIsolatedSpace();
     $connection = app(SpaceTransactions::class)->connection($space->spaceId());
     $runner = new SchemaStepRunner(app(CompiledSchema::class), app('db'));
-    $runner->down($space->getId(), 'core', '2026_10_24_000001_create_outbox_deliveries');
+    foreach ([
+        '2026_10_24_000020_add_notification_join_position',
+        '2026_10_24_000011_create_agent_reply_changes',
+        '2026_10_24_000010_create_agent_reply_slots',
+        '2026_10_24_000001_create_outbox_deliveries',
+    ] as $step) {
+        $runner->down($space->getId(), 'core', $step);
+        $planned = app(CompiledSchema::class)->find($space->getId(), 'core', $step);
+        $connection->table('migrations')->where('migration', $planned->migration)->delete();
+    }
     app(OutboxWriter::class)->stage($space, 'test.historical', 'old-event', ['immutable' => 'old-body']);
     $oldRow = (array) $connection->table($space->table('outbox'))->first();
     $oldColumns = $connection->getSchemaBuilder()->getColumns($space->table('outbox'));
@@ -200,7 +209,8 @@ it('upgrades a historical schema prefix and resumes without changing old tables 
         ->and((array) $connection->table($space->table('outbox'))->first())->toBe($oldRow)
         ->and($connection->getSchemaBuilder()->getColumns($space->table('outbox')))->toBe($oldColumns);
     (new SchemaFixtures)->migrate($space);
-    expect($connection->table($space->table('outbox'))->count())->toBe(1);
+    expect($connection->table($space->table('outbox'))->count())->toBe(1)
+        ->and($connection->table($space->table('outbox_deliveries'))->where('consumer_key', 'like', 'core.push%')->count())->toBe(0);
 });
 
 it('retains event provenance and stages nonoperation audit without fabricating an event', function (): void {

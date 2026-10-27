@@ -63,9 +63,9 @@ it('compiles owned typed declarations and caches them without constructing handl
     $cached = $codec->decode($codec->encode($graph));
 
     expect($cached)->toEqual($graph)
-        ->and($cached->deliveryOwners)->toBe(['acme.delivery.send' => 'acme.delivery'])
+        ->and($cached->deliveryOwners)->toBe(['acme.delivery.send' => 'acme.delivery', 'core.audit' => 'core', 'core.push' => 'core', 'core.push.fanout' => 'core'])
         ->and($cached->deliveries['acme.delivery.send']->supportedVersions)->toBe([1, 2])
-        ->and((new PluginGraphCompiler)->compile([DefinitionsPlugin::class], ['acme.delivery'])->deliveries)->toBe([]);
+        ->and(array_keys((new PluginGraphCompiler)->compile([DefinitionsPlugin::class], ['acme.delivery'])->deliveries))->toBe(['core.audit', 'core.push', 'core.push.fanout']);
 });
 
 it('rejects invalid payload-version declarations and unsafe timeout policies', function (int $version, array $support, int $lease, int $timeout): void {
@@ -89,6 +89,7 @@ it('rejects duplicate keys reserved core keys foreign ownership and nonhandlers'
 })->with([
     'duplicate within owner' => ['acme.delivery.send', RuntimeOnlyHandler::class, true],
     'reserved core key' => ['core.push.fanout', RuntimeOnlyHandler::class, false],
+    'reserved recipient push key' => ['core.push', RuntimeOnlyHandler::class, false],
     'foreign owner prefix' => ['another.plugin.send', RuntimeOnlyHandler::class, false],
     'wrong interface' => ['acme.delivery.send', stdClass::class, false],
     'abstract handler' => ['acme.delivery.send', AbstractHandler::class, false],

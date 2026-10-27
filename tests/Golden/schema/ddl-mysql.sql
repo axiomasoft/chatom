@@ -334,4 +334,7 @@ create table `chatom_forum_agent_reply_changes` (`id` char(36) not null, `slot_i
 alter table `chatom_forum_agent_reply_changes` add unique `chatom_forum_agent_reply_changes_identity_unique`(`slot_id`, `change_key`);
 alter table `chatom_forum_agent_reply_changes` add constraint `chatom_forum_agent_reply_changes_slot_id_fk` foreign key (`slot_id`) references `chatom_forum_agent_reply_slots` (`id`) on delete restrict;
 alter table `chatom_forum_agent_reply_changes` add constraint `chatom_forum_agent_reply_changes_state_check` check (state IN ('pending', 'committed'));
+alter table `crm_chat_members` add `notification_join_position` bigint unsigned not null default '0';
+alter table `chatom_members` add `notification_join_position` bigint unsigned not null default '0';
+alter table `chatom_forum_members` add `notification_join_position` bigint unsigned not null default '0';
 create table `chatom_forum_search_projection_state` (`message_id` char(36) not null, `destination_id` varchar(128) not null, `channel_id` char(36) not null, `generation` bigint unsigned not null default '1', `revision` bigint unsigned not null default '0', `content_hash` varchar(64) null, `kind` varchar(16) not null default 'delete', `source_id` char(36) null, primary key (`message_id`, `destination_id`)) default character set utf8mb4 collate 'utf8mb4_unicode_ci';

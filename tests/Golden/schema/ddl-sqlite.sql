@@ -221,4 +221,7 @@ create table "chatom_agent_reply_changes" ("id" varchar not null, "slot_id" varc
 create unique index "chatom_agent_reply_changes_identity_unique" on "chatom_agent_reply_changes" ("slot_id", "change_key");
 create table "chatom_forum_agent_reply_changes" ("id" varchar not null, "slot_id" varchar not null, "change_key" varchar not null, "content" text not null, "content_hash" varchar not null, "expected_revision" integer not null, "result_revision" integer, "state" varchar not null, "created_at" datetime not null, "updated_at" datetime not null, foreign key("slot_id") references "chatom_forum_agent_reply_slots"("id") on delete restrict, primary key ("id"));
 create unique index "chatom_forum_agent_reply_changes_identity_unique" on "chatom_forum_agent_reply_changes" ("slot_id", "change_key");
+alter table "crm_chat_members" add column "notification_join_position" integer not null default '0';
+alter table "chatom_members" add column "notification_join_position" integer not null default '0';
+alter table "chatom_forum_members" add column "notification_join_position" integer not null default '0';
 create table "chatom_forum_search_projection_state" ("message_id" varchar not null, "destination_id" varchar not null, "channel_id" varchar not null, "generation" integer not null default '1', "revision" integer not null default '0', "content_hash" varchar, "kind" varchar not null default 'delete', "source_id" varchar, primary key ("message_id", "destination_id"));

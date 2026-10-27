@@ -25,6 +25,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $joined_at
  * @property MemberRole $channel_role
  * @property int $revision
+ * @property int $notification_join_position
  * @property Carbon $joined_at
  * @property Carbon|null $left_at
  * @property Carbon|null $muted_until
@@ -83,6 +84,7 @@ abstract class ChannelMember extends Model
         return [
             'channel_role' => MemberRole::class,
             'revision' => 'integer',
+            'notification_join_position' => 'integer',
             'joined_at' => 'datetime',
             'left_at' => 'datetime',
             'muted_until' => 'datetime',

@@ -32,6 +32,7 @@ use Illuminate\Pagination\Cursor;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Date;
+use stdClass;
 
 /**
  * Eloquent-backed channel store/read plus the membership lookups the send
@@ -418,11 +419,10 @@ final readonly class EloquentChannelRepository implements ChannelRepository
 
     public function seatNewRoster(Channel $channel, ActorRef $owner, array $members, ?string $space = null): array
     {
-        $channelId = Values::string($channel->getKey());
-        $seated = [$this->seat(channelId: $channelId, userId: $owner, role: MemberRole::Owner, space: $space)];
+        $seated = [$this->seat(channel: $channel, userId: $owner, role: MemberRole::Owner, space: $space)];
 
         foreach ($members as $member) {
-            $seated[] = $this->seat(channelId: $channelId, userId: $member, role: MemberRole::Member, space: $space);
+            $seated[] = $this->seat(channel: $channel, userId: $member, role: MemberRole::Member, space: $space);
         }
 
         // The channel had no seats before this batch, so the active count is the batch size.
@@ -441,10 +441,9 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         }
 
         $member = $context->member;
-        $channelId = Values::string($context->channel->getKey());
 
         if (! $member instanceof ChannelMember) {
-            $member = $this->seat(channelId: $channelId, userId: $context->userId, role: $role, space: $context->space);
+            $member = $this->seat(channel: $context->channel, userId: $context->userId, role: $role, space: $context->space);
             $this->shiftMemberCount(context: $context, delta: 1);
 
             return MembershipTransitionResult::created($member);
@@ -462,6 +461,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             'channel_role' => $role,
             'left_at' => null,
             'joined_at' => now(),
+            'notification_join_position' => Values::integer($context->channel->getAttribute('next_message_position')),
         ])->save();
         $this->shiftMemberCount(context: $context, delta: 1);
 
@@ -565,15 +565,16 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     }
 
     /** Insert a fresh active seat. */
-    private function seat(string $channelId, ActorRef $userId, MemberRole $role, ?string $space): ChannelMember
+    private function seat(Channel $channel, ActorRef $userId, MemberRole $role, ?string $space): ChannelMember
     {
         return $this->member(space: $space)->newQuery()->create([
-            'channel_id' => $channelId,
+            'channel_id' => $channel->getKey(),
             'actor_type' => $userId->type, 'actor_id' => $userId->id,
             'channel_role' => $role,
             'revision' => 1,
             'joined_at' => now(),
             'notifications' => true,
+            'notification_join_position' => Values::integer($channel->getAttribute('next_message_position') ?? 0),
         ]);
     }
 
@@ -620,6 +621,28 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             ->get(['actor_type', 'actor_id'])
             ->map(static fn (object $row): ActorRef => ActorRef::of(Values::string($row->actor_type), Values::string($row->actor_id)))
             ->values();
+    }
+
+    public function notificationPage(string $channelId, int $messagePosition, string|int|null $cursor, ?string $space = null): Collection
+    {
+        $resolved = $this->spaces->get($space ?? 'default');
+        $query = $this->transactions->connection($resolved->spaceId())->table($resolved->table('members'))
+            ->where('channel_id', $channelId)->where('notification_join_position', '<', $messagePosition);
+
+        if ($cursor !== null) {
+            $query->where('id', '>', $cursor);
+        }
+
+        return $query->orderBy('id')->limit(101)->get(['id', 'actor_type', 'actor_id', 'left_at', 'notifications', 'notification_join_position']);
+    }
+
+    public function notificationSeat(string $memberId, string $channelId, ActorRef $actor, ?string $space = null): ?stdClass
+    {
+        $resolved = $this->spaces->get($space ?? 'default');
+
+        return $this->transactions->connection($resolved->spaceId())->table($resolved->table('members'))
+            ->where('id', $memberId)->where('channel_id', $channelId)->where('actor_type', $actor->type)->where('actor_id', $actor->id)
+            ->first(['left_at', 'notifications', 'notification_join_position']);
     }
 
     /**

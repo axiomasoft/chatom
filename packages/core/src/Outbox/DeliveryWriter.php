@@ -8,21 +8,15 @@ use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
 use Chatom\Outbox\Data\DeliveryId;
 use Chatom\Outbox\Data\DeliverySource;
-use Chatom\Outbox\Enums\DeliverySourceKind;
 use Chatom\Outbox\Exceptions\DeliveryIntentConflict;
-use Chatom\Outbox\Internal\DeliveryClock;
-use Chatom\Outbox\Internal\DeliveryJson;
+use Chatom\Outbox\Internal\DeliveryRows;
 use Chatom\Outbox\Internal\DeliveryStorage;
 use Chatom\Plugins\Internal\PluginContributions;
-use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
-use Illuminate\Support\Str;
-use InvalidArgumentException;
-use LogicException;
 
 /** Durable staging only: no handler resolution, transport, queue or filesystem work. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
@@ -44,91 +38,16 @@ final readonly class DeliveryWriter
      */
     public function stage(SpaceId $space, DeliverySource $source, string $consumerKey, string $destinationKey, array $payload): DeliveryId
     {
-        $owner = $this->spaces->get($space);
-        $connection = $this->transactions->connection($space);
+        $row = (new DeliveryRows($this->transactions, $this->spaces, $this->contributions, $this->tenants))->prepare($space, $source, $consumerKey, $destinationKey, $payload);
+        $table = $this->transactions->connection($space)->table(DeliveryStorage::table($this->spaces, $space));
 
-        if ($connection->transactionLevel() < 1 || ! $connection->getPdo()->inTransaction()) {
-            throw new LogicException('DELIVERY_TRANSACTION_REQUIRED: an active matching space connection is required.');
-        }
-        $definition = $this->contributions->graph()->deliveries[$consumerKey] ?? throw new InvalidArgumentException('DELIVERY_HANDLER_UNDECLARED');
-
-        $version = $definition->version;
-
-        // core.agent has separately declared producers per actor type; each pins its own invocation contract.
-        if ($consumerKey === 'core.agent') {
-            $agent = Values::record($payload['agent'] ?? null);
-            $producer = $this->contributions->graph()->agents[Values::string($agent['type'] ?? null)] ?? null;
-
-            if ($producer === null || ! $producer->durable || $producer->handlerKey !== ($payload['handler_key'] ?? null)
-                || $producer->version !== ($payload['handler_version'] ?? null)
-                || $destinationKey !== Values::string($agent['type'] ?? null).':'.Values::string($payload['invocation_key'] ?? null)) {
-                throw new InvalidArgumentException('AGENT_INVOCATION_PRODUCER_INVALID');
-            }
-            $version = $producer->version;
-        }
-
-        if (($payload['version'] ?? null) !== $version || ! in_array($version, $definition->supportedVersions, true)) {
-            throw new InvalidArgumentException('DELIVERY_PAYLOAD_VERSION_INVALID');
-        }
-        foreach (['destination_revision', 'audience_policy'] as $field) {
-            if (! is_string($payload[$field] ?? null) || $payload[$field] === '' || strlen($payload[$field]) > 191) {
-                throw new InvalidArgumentException('DELIVERY_DESTINATION_METADATA_INVALID');
-            }
-        }
-
-        if ($destinationKey === '' || strlen($destinationKey) > 191 || preg_match('//u', $destinationKey) !== 1) {
-            throw new InvalidArgumentException('DELIVERY_DESTINATION_INVALID');
-        }
-        $encoded = DeliveryJson::encode($payload);
-        $tenant = $this->tenants->current();
-        $tenantFingerprint = hash('sha256', DeliveryJson::encode($tenant === null ? ['kind' => 'central'] : ['kind' => 'tenant', 'id' => $tenant->value]));
-        $scope = DeliveryJson::encode([
-            'tenant_fingerprint' => $tenantFingerprint,
-            'originating_space' => $space->value,
-            'destination_revision' => $payload['destination_revision'],
-            'audience_policy' => $payload['audience_policy'],
-            'compatibility_fingerprint' => hash('sha256', DeliveryJson::encode([
-                'consumer_key' => $consumerKey, 'version' => $version,
-                'destination_key' => $destinationKey, 'destination_revision' => $payload['destination_revision'],
-                'tenant_fingerprint' => $tenantFingerprint, 'originating_space' => $space->value,
-                'audience_policy' => $payload['audience_policy'],
-            ])),
-        ]);
-        $sourceEventId = $source->kind === DeliverySourceKind::Event ? $source->sourceId : null;
-        $hash = hash('sha256', DeliveryJson::encode([
-            'source_kind' => $source->kind->value, 'source_id' => $source->sourceId,
-            'source_event_id' => $sourceEventId, 'consumer_key' => $consumerKey,
-            'destination_key' => $destinationKey, 'handler_version' => $version,
-            'payload' => json_decode($encoded, true, flags: JSON_THROW_ON_ERROR),
-            'scope' => json_decode($scope, true, flags: JSON_THROW_ON_ERROR),
-        ]));
-        $deliveryId = DeliveryId::from((string) Str::uuid7());
-        $key = match (IdStrategy::from($owner->idStrategyKey())) {
-            IdStrategy::Bigint => [],
-            IdStrategy::Ulid => ['id' => (string) Str::ulid()],
-            IdStrategy::Uuid7 => ['id' => (string) Str::uuid7()],
-        };
-        $table = $connection->table(DeliveryStorage::table($this->spaces, $space));
-        $clock = DeliveryClock::now($connection);
-        // ON CONFLICT DO NOTHING also keeps PostgreSQL's caller transaction usable on duplicates.
-        $inserted = $table->insertOrIgnore([
-            ...$key, 'delivery_id' => $deliveryId->value,
-            'source_kind' => $source->kind->value, 'source_id' => $source->sourceId,
-            'source_event_id' => $sourceEventId, 'consumer_key' => $consumerKey,
-            'destination_key' => $destinationKey, 'originating_space' => $space->value,
-            'handler_version' => $version, 'payload' => $encoded, 'scope' => $scope,
-            'content_hash' => $hash, 'progress' => null, 'status' => 'pending', 'attempts' => 0,
-            'available_at' => $clock, 'created_at' => $clock, 'updated_at' => $clock,
-        ]);
-
-        if ($inserted === 1) {
-            return $deliveryId;
+        if ($table->insertOrIgnore($row) === 1) {
+            return DeliveryId::from(Values::string($row['delivery_id']));
         }
         $existing = $table->where('source_kind', $source->kind->value)->where('source_id', $source->sourceId)
-            ->where('consumer_key', $consumerKey)->where('destination_key', $destinationKey)
-            ->lockForUpdate()->first();
+            ->where('consumer_key', $consumerKey)->where('destination_key', $destinationKey)->lockForUpdate()->first();
 
-        if ($existing === null || ! hash_equals(Values::string($existing->content_hash), $hash)) {
+        if ($existing === null || ! hash_equals(Values::string($existing->content_hash), Values::string($row['content_hash']))) {
             throw new DeliveryIntentConflict;
         }
 

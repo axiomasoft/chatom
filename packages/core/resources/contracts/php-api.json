@@ -1450,7 +1450,7 @@
             ],
             "extends": "Illuminate\\Support\\ServiceProvider",
             "constants": {
-                "CONFIG_SECTIONS": "['Chatom\\Configuration\\Internal\\Sections\\UnsafeSection', 'Chatom\\Configuration\\Internal\\Sections\\RouteSection', 'Chatom\\Configuration\\Internal\\Sections\\ActorsSection', 'Chatom\\Configuration\\Internal\\Sections\\StorageSection', 'Chatom\\Configuration\\Internal\\Sections\\IdsSection', 'Chatom\\Configuration\\Internal\\Sections\\DriversSection', 'Chatom\\Search\\Internal\\SearchProjectionSection', 'Chatom\\Audit\\Internal\\AuditSection', 'Chatom\\Configuration\\Internal\\Sections\\PresenceSection', 'Chatom\\Broadcasting\\Internal\\Sections\\BroadcastingSection', 'Chatom\\Configuration\\Internal\\Sections\\WireSection', 'Chatom\\Configuration\\Internal\\Sections\\PaginationSection', 'Chatom\\Configuration\\Internal\\Sections\\ExtraDataSection', 'Chatom\\Configuration\\Internal\\Sections\\MigrationsSection', 'Chatom\\Configuration\\Internal\\Sections\\SpacesSection', 'Chatom\\Configuration\\Internal\\Sections\\MessagesSection', 'Chatom\\Configuration\\Internal\\Sections\\ContentFiltersSection', 'Chatom\\Configuration\\Internal\\Sections\\ChannelTypesSection', 'Chatom\\Configuration\\Internal\\Sections\\OperationsSection', 'Chatom\\Configuration\\Internal\\Sections\\PluginsSection', 'Chatom\\Configuration\\Internal\\Sections\\TenancySection', 'Chatom\\Configuration\\Internal\\Sections\\HttpSection']"
+                "CONFIG_SECTIONS": "['Chatom\\Configuration\\Internal\\Sections\\UnsafeSection', 'Chatom\\Configuration\\Internal\\Sections\\RouteSection', 'Chatom\\Configuration\\Internal\\Sections\\ActorsSection', 'Chatom\\Configuration\\Internal\\Sections\\StorageSection', 'Chatom\\Configuration\\Internal\\Sections\\IdsSection', 'Chatom\\Configuration\\Internal\\Sections\\DriversSection', 'Chatom\\Configuration\\Internal\\Sections\\PushSection', 'Chatom\\Search\\Internal\\SearchProjectionSection', 'Chatom\\Audit\\Internal\\AuditSection', 'Chatom\\Configuration\\Internal\\Sections\\PresenceSection', 'Chatom\\Broadcasting\\Internal\\Sections\\BroadcastingSection', 'Chatom\\Configuration\\Internal\\Sections\\WireSection', 'Chatom\\Configuration\\Internal\\Sections\\PaginationSection', 'Chatom\\Configuration\\Internal\\Sections\\ExtraDataSection', 'Chatom\\Configuration\\Internal\\Sections\\MigrationsSection', 'Chatom\\Configuration\\Internal\\Sections\\SpacesSection', 'Chatom\\Configuration\\Internal\\Sections\\MessagesSection', 'Chatom\\Configuration\\Internal\\Sections\\ContentFiltersSection', 'Chatom\\Configuration\\Internal\\Sections\\ChannelTypesSection', 'Chatom\\Configuration\\Internal\\Sections\\OperationsSection', 'Chatom\\Configuration\\Internal\\Sections\\PluginsSection', 'Chatom\\Configuration\\Internal\\Sections\\TenancySection', 'Chatom\\Configuration\\Internal\\Sections\\HttpSection']"
             },
             "methods": {
                 "boot": "boot(): void",
@@ -1586,6 +1586,24 @@
             "methods": {
                 "__construct": "__construct(int $defaultLimit, int $maxLimit)",
                 "clamp": "clamp(?int $requested): int"
+            }
+        },
+        "Chatom\\Configuration\\Data\\PushSettings": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "deliveryMode": "readonly \\Chatom\\Notifications\\Enums\\PushDeliveryMode",
+                "destinationRevisions": "readonly array"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Notifications\\Enums\\PushDeliveryMode $deliveryMode = Chatom\\Notifications\\Enums\\PushDeliveryMode::Durable, array $destinationRevisions = [])",
+                "revision": "revision(string $driver): string"
             }
         },
         "Chatom\\Configuration\\Data\\RouteSettings": {
@@ -4339,6 +4357,18 @@
                 "forPage": "forPage(iterable $messages, \\Chatom\\Actors\\Contracts\\Actor $viewer, ?string $space = null, ?string $channelId = null): array"
             }
         },
+        "Chatom\\Notifications\\Contracts\\IdempotentPushDriver": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "implements": [
+                "Chatom\\Notifications\\Contracts\\PushDriver"
+            ],
+            "methods": {
+                "sendIdempotent": "sendIdempotent(\\Chatom\\Actors\\Data\\ActorRef $recipient, \\Chatom\\Notifications\\Data\\PushNotificationData $notification, string $idempotencyKey): void"
+            }
+        },
         "Chatom\\Notifications\\Contracts\\PushDriver": {
             "kind": "interface",
             "layer": "spi",
@@ -4366,6 +4396,16 @@
             "methods": {
                 "__construct": "__construct(string $title, string $body, array $data = [])",
                 "from": "static from(array $attributes): \\self"
+            }
+        },
+        "Chatom\\Notifications\\Enums\\PushDeliveryMode": {
+            "kind": "enum",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "cases": {
+                "Durable": "durable",
+                "LegacyAfterCommit": "legacy_after_commit"
             }
         },
         "Chatom\\Operations\\Contracts\\Operations": {
@@ -7143,6 +7183,8 @@
             "chatom.plugins.disabled": [],
             "chatom.presence.heartbeat_ttl": 30,
             "chatom.presence.typing_ttl": 5,
+            "chatom.push.delivery_mode": "durable",
+            "chatom.push.destination_revisions": [],
             "chatom.route.enabled": true,
             "chatom.route.endpoints": [],
             "chatom.route.middleware": [

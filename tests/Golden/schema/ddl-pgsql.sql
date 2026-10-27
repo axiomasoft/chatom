@@ -432,5 +432,8 @@ alter table "chatom_forum_agent_reply_changes" add primary key ("id");
 alter table "chatom_forum_agent_reply_changes" add constraint "chatom_forum_agent_reply_changes_identity_unique" unique ("slot_id", "change_key");
 alter table "chatom_forum_agent_reply_changes" add constraint "chatom_forum_agent_reply_changes_slot_id_fk" foreign key ("slot_id") references "chatom_forum_agent_reply_slots" ("id") on delete restrict;
 alter table "chatom_forum_agent_reply_changes" add constraint "chatom_forum_agent_reply_changes_state_check" check (state IN ('pending', 'committed'));
+alter table "crm_chat_members" add column "notification_join_position" bigint not null default '0';
+alter table "chatom_members" add column "notification_join_position" bigint not null default '0';
+alter table "chatom_forum_members" add column "notification_join_position" bigint not null default '0';
 create table "chatom_forum_search_projection_state" ("message_id" uuid not null, "destination_id" varchar(128) not null, "channel_id" uuid not null, "generation" bigint not null default '1', "revision" bigint not null default '0', "content_hash" varchar(64) null, "kind" varchar(16) not null default 'delete', "source_id" uuid null);
 alter table "chatom_forum_search_projection_state" add primary key ("message_id", "destination_id");

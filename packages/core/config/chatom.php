@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    'push' => [
+        'delivery_mode' => env('CHATOM_PUSH_DELIVERY_MODE', 'durable'),
+        'destination_revisions' => [],
+    ],
     'wire' => ['app_id' => env('CHATOM_WIRE_APP_ID')],
 
     // Explicit acceptance of unsafe settings in production.

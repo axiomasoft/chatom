@@ -16,6 +16,7 @@ use DateTimeInterface;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use stdClass;
 
 /**
  * Read/store access to channels and the membership lookups the send pipeline
@@ -271,4 +272,14 @@ interface ChannelRepository
      * @return Collection<int, ActorRef>
      */
     public function notifiableMembers(string $channelId, ActorRef $except, ?string $space = null): Collection;
+
+    /**
+     * Raw event-cutoff cohort in native key order, including ineligible seats.
+     *
+     * @return Collection<int, stdClass>
+     */
+    public function notificationPage(string $channelId, int $messagePosition, string|int|null $cursor, ?string $space = null): Collection;
+
+    /** Current exact seat identity; no model hydration. */
+    public function notificationSeat(string $memberId, string $channelId, ActorRef $actor, ?string $space = null): ?stdClass;
 }

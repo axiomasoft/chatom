@@ -20,6 +20,8 @@ use Chatom\Events\EventFamilyRegistry;
 use Chatom\Events\EventSubscription;
 use Chatom\Events\Internal\EventSchema;
 use Chatom\Events\Internal\IntegrationSubscriptionDelivery;
+use Chatom\Notifications\Internal\PushDelivery;
+use Chatom\Notifications\Internal\PushFanout;
 use Chatom\Outbox\Contracts\DeliveryHandler;
 use Chatom\Outbox\Contracts\OutboxConsumer;
 use Chatom\Outbox\Data\DeliveryDefinition;
@@ -52,6 +54,9 @@ final readonly class DeliveryCompiler
         $auditSinks = ['core.database' => new AuditSinkDefinition('core.database', DatabaseAuditRecorder::class, 1)];
         $deliveries['core.audit'] = new DeliveryDefinition('core.audit', AuditDelivery::class, 1, [1]);
         $deliveryOwners['core.audit'] = 'core';
+        $deliveries['core.push'] = new DeliveryDefinition('core.push', PushDelivery::class, 1, [1]);
+        $deliveries['core.push.fanout'] = new DeliveryDefinition('core.push.fanout', PushFanout::class, 1, [1]);
+        $deliveryOwners['core.push'] = $deliveryOwners['core.push.fanout'] = 'core';
         $agentVersions = $agentSupported = [];
         foreach ($enabled as $node) {
             foreach ($node['declarations']['agents'] ?? [] as $agent) {

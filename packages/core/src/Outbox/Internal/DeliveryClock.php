@@ -17,11 +17,17 @@ final class DeliveryClock
 {
     public static function now(Connection $connection): Expression
     {
-        return $connection->raw(match ($connection->getDriverName()) {
+        return $connection->raw(self::sql($connection));
+    }
+
+    /** @return literal-string */
+    private static function sql(Connection $connection): string
+    {
+        return match ($connection->getDriverName()) {
             'pgsql' => "date_trunc('second', clock_timestamp() AT TIME ZONE 'UTC')",
             'mysql' => 'UTC_TIMESTAMP()',
             default => "strftime('%Y-%m-%d %H:%M:%S', 'now')",
-        });
+        };
     }
 
     public static function offset(Connection $connection, int $seconds): string

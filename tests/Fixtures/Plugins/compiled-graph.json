@@ -2731,6 +2731,38 @@
                         "timeoutSeconds": 60
                     }
                 },
+                "core.push": {
+                    "@c": "Chatom\\Outbox\\Data\\DeliveryDefinition",
+                    "a": {
+                        "key": "core.push",
+                        "handler": "Chatom\\Notifications\\Internal\\PushDelivery",
+                        "version": 1,
+                        "supportedVersions": {
+                            "@a": [
+                                1
+                            ]
+                        },
+                        "maxAttempts": 12,
+                        "leaseSeconds": 120,
+                        "timeoutSeconds": 60
+                    }
+                },
+                "core.push.fanout": {
+                    "@c": "Chatom\\Outbox\\Data\\DeliveryDefinition",
+                    "a": {
+                        "key": "core.push.fanout",
+                        "handler": "Chatom\\Notifications\\Internal\\PushFanout",
+                        "version": 1,
+                        "supportedVersions": {
+                            "@a": [
+                                1
+                            ]
+                        },
+                        "maxAttempts": 12,
+                        "leaseSeconds": 120,
+                        "timeoutSeconds": 60
+                    }
+                },
                 "core.search": {
                     "@c": "Chatom\\Outbox\\Data\\DeliveryDefinition",
                     "a": {
@@ -2753,6 +2785,8 @@
             "@a": {
                 "core.audit": "core",
                 "core.broadcast": "chatom.broadcasting",
+                "core.push": "core",
+                "core.push.fanout": "core",
                 "core.search": "chatom.search"
             }
         },

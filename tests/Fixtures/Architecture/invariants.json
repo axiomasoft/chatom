@@ -117,7 +117,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "d7b52d0c2e6403952721ff1aa30c9060d94547449d12e5f891b13b419b47a4cd",
+    "digest": "fbc1f7300087be1185d6567fbcdb8f00345078135d3427a36c045c91e78be449",
     "invariants": [
         {
             "id": "T01",
@@ -689,7 +689,8 @@
         "tests/Integration/Outbox/DurableAuditTest.php::captures sanitized moderation audit in Record before commit and survives a lost wake",
         "tests/Integration/Outbox/DurableAgentInvocationTest.php::records selected invocation before commit and recovers a lost wake with the existing identity",
         "tests/Integration/Outbox/DurableAgentReplySlotsTest.php::replays the first reply after a crash between two replies despite changed LLM text",
-        "tests/Integration/Outbox/DurableAgentReplySlotsTest.php::resumes stable streaming checkpoints and ignores changed replayed chunks"
+        "tests/Integration/Outbox/DurableAgentReplySlotsTest.php::resumes stable streaming checkpoints and ignores changed replayed chunks",
+                    "tests/Integration/Outbox/RequiredEffectsContractTest.php::records configured published push before commit and recovers its bounded recipients without a wake"
                 ],
                 "negative": [
                     "tests/Integration/Outbox/RequiredEffectsContractTest.php::rejects changed canonical facts under an existing event identity without creating replacement work",
@@ -699,10 +700,11 @@
         "tests/Integration/Outbox/DurableAuditTest.php::rolls back the mutation event and audit intent together when Record fails",
         "tests/Integration/Outbox/DurableAgentInvocationTest.php::rolls back the message event and invocation when local agent staging fails",
         "tests/Integration/Outbox/DurableAgentReplySlotsTest.php::does not overwrite a manual edit with a new streaming checkpoint",
-        "tests/Integration/Outbox/DurableAgentReplySlotsTest.php::fences a stale worker from starting another reply after lease expiry and reclamation"
+        "tests/Integration/Outbox/DurableAgentReplySlotsTest.php::fences a stale worker from starting another reply after lease expiry and reclamation",
+                    "tests/Integration/Outbox/RequiredEffectsContractTest.php::rolls back the accepted message when its configured required push intent cannot persist"
                 ]
             },
-    "notes": "P3.4 broadcast, P3.5 external search, P3.6 audit and P3.7 agents have real producer staging/rollback/retry proofs. P3.7 adds opt-in handler/version capture, lost-wake polling, atomic first-write-wins reply slots, streaming change checkpoints, manual-edit and stale-worker negatives, receipt-pruned replay and compatible v1 deployment proofs. Legacy host handlers stay deprecated best effort. RequiredEffectsContractTest remains the canonical shared proof. Keep planned: P3.9 push, final proof owner P3.8 and P3.10 gate/receipts remain outstanding; this item does not mark their guarantees verified."
+    "notes": "P3.4 broadcast, P3.5 external search, P3.6 audit and P3.7 agents have real producer staging/rollback/retry proofs. P3.7 adds opt-in handler/version capture, lost-wake polling, atomic first-write-wins reply slots, streaming change checkpoints, manual-edit and stale-worker negatives, receipt-pruned replay and compatible v1 deployment proofs. Legacy host handlers stay deprecated best effort. RequiredEffectsContractTest remains the canonical shared proof. P3.9 adds configured push atomic-parent/rollback canonical proofs plus bounded fanout, membership cutoff, activation, strict doctor and current delivery checks. Keep planned: final proof owner P3.8, other-owner receipts and P3.10 gate remain outstanding; this item does not mark their guarantees verified."
         },
         {
             "id": "T23",

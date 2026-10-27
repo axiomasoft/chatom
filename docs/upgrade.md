@@ -5,6 +5,133 @@ description: Upgrading to chatom 1.0 from 0.5, and the upgrade policy within 1.x
 
 # Upgrading
 
+## Durable offline push
+
+`chatom.push.delivery_mode` defaults to `durable` (`CHATOM_PUSH_DELIVERY_MODE`).
+The only other value, `legacy_after_commit`, is migration-only best effort and
+cannot qualify configured push. The transport still comes from `chatom.drivers.push`
+or the space override; `null` stays disabled. An invalid mode or required driver
+fails explicitly. Durable mode never detects missing schema and falls back to legacy.
+
+For a NEW accepted, published, non-silent `message.send`, Record commits one
+body-free `core.push.fanout` row after `core.record-outbox`, in the same transaction
+as the message/event. Both stages are terminal; contributed Record work precedes
+the pair.
+Other operations close Record with `core.record-outbox` alone. Move host Record
+contributions anchored after that closer to `before(CoreStages::RECORD_OUTBOX)`;
+compilation rejects contributions between or after the send pair.
+The optional wake is recovered by the already required tenant-aware
+periodic `chatom:relay` poll. Replay/no-op, withheld messages, silent sends,
+edits/deletes/restores and presence/typing do not create push obligations. There is
+no historical private-message replay. Already committed durable work remains owed
+if NEW operations temporarily use migration mode.
+
+The append-only core step `2026_10_24_000020_add_notification_join_position`
+adds a non-null unsigned bigint member watermark defaulting to zero. Initial
+seats and actual rejoins capture the current `channels.next_message_position`
+under the same channel lock used by sends. A message at position p qualifies only
+a seat with watermark < p. Timestamp precision, role revision and host clock do
+not establish this order. Active no-op adds, role/preference changes and posting
+mute preserve the watermark. Counter repair must never decrease the channel
+position counter; deleting messages does not reset it. Inactive migrated rows
+receive a new watermark when rejoined.
+Two incarnations may share a watermark when no message occurred between them;
+there is no intervening event with different eligibility. This boundary does not
+reconstruct complete membership history.
+
+Fanout selects up to 101 raw cutoff rows by native primary key, processes at most
+100, and commits children and cursor atomically. It advances even when all rows
+are inactive, preference-off or the sender; only raw cohort exhaustion finishes
+it. Successful pages reset that parent's failure budget, so more than twelve
+pages do not exhaust maxAttempts=12. Failures since the last committed page remain
+bounded; audited redrive resumes the same parent/cursor. No second delivery ledger,
+recipient roster snapshot or membership history is introduced.
+Future joins/rejoins record a watermark >= p and cannot enter the old cohort,
+including UUID keys inserted below its cursor. The cutoff cohort is finite and
+can only shrink; preference/presence fluctuations do not change raw traversal.
+
+Active membership and `notifications=true` are checked during expansion and again
+at dispatch. Turning notifications on after a skipped page does not create a
+retroactive notification. Each dispatch checks the captured seat incarnation,
+current message visibility/authorization and current offline presence. A failed
+presence lookup retries. Posting mute is not a notification opt-out. Visibility
+and presence are conditions at authorization for dispatch; an in-flight external
+call cannot be retracted by a later revocation. Preview comes from the current
+authorized message, never from a stored body snapshot.
+
+`PushDriver::send(ActorRef, PushNotificationData)` and `sendBulk(array,
+PushNotificationData)` retain their exact signatures. Durable delivery calls
+`send` for one recipient, or optional
+`IdempotentPushDriver::sendIdempotent(ActorRef, PushNotificationData, string)`.
+`PushNotificationData(title, body, data=[])` is unchanged: `channel_id`,
+`message_id`, `event_id` and `delivery_id` are keys inside `data`. A legacy provider
+may repeat an external push after acceptance but before acknowledgement; durable
+means at-least-once, not exactly-once. An idempotent provider must retain keys for
+at least the delivery redrive horizon (currently thirty days).
+
+The selected driver key and `chatom.push.destination_revisions[driverKey]`
+(default revision `1`) are captured with the mode once per operation. Change the
+revision whenever semantic destination configuration changes; keep credentials
+out of it. Rotate credentials through the driver's authorized secret store without
+changing destination identity. A changed/disabled destination parks the existing
+row as dead with `PUSH_DESTINATION_CHANGED`; restore the pinned destination and
+explicitly redrive. Operational config and delivery mode are not compatibility
+fingerprints. Neither configuration reloads nor a host-owned outer transaction
+can make one operation both stage durable work and execute the legacy bulk path.
+
+The rollout fence is an operator protocol, with these ordered steps:
+
+1. Before rolling any new binary, set shared `CHATOM_PUSH_DELIVERY_MODE=legacy_after_commit`
+   and rebuild config caches. Old binaries ignore the new key; new binaries use
+   the existing bulk path. Record this interval as nonconformant legacy behavior.
+2. Apply the delivery-ledger step `2026_10_24_000001_create_outbox_deliveries`
+   (including progress/cancellation fields) and member-watermark step `000020`
+   before starting new membership writers. Deploy watermark-aware code in legacy mode.
+3. Drain/stop every pre-upgrade web, queue, scheduled, CLI and long-running writer
+   and its open transactions. Verify inventory contains only the new artifact SHA.
+4. Set durable, rebuild config/definitions caches, restart long-running processes
+   and drain remaining NEW-code requests that captured legacy mode. The guarantee
+   begins per operation that captured durable; no wall-clock boundary includes a
+   still-running legacy request.
+5. Once all serving processes report the new SHA and durable mode, run
+   `chatom:doctor --require-durable-push --json` and an acceptance probe with a
+   configured non-null test transport. Record the cutover receipt: artifact SHA,
+   modes, schema IDs, strict doctor JSON, probe event/delivery IDs, inventory and
+   old-writer graceful-drain receipt. Null-driver and legacy-only passes do not qualify.
+
+Doctor reports `DOC-PUSH-LEGACY` as an ordinary warning and as an Error/exit 1
+with the strict option. Missing durable prerequisites are `DOC-PUSH-NOT-READY`,
+Error/exit 1. Ready configured push reports `configured_durable_ready=true`;
+null reports `push_disabled` without a transport obligation. These are checks of
+the current process. `writer_fleet_verified=false` explicitly requires external
+inventory/drain evidence; database inspection does not discover old workers.
+Core collects no fleet inventory and starts no coordination service.
+
+New installations use durable after the normal schema install. Rolling back to a
+binary without watermark writes requires stopping new durable sends, draining
+new operations, and retaining compatible durable relay code for committed rows;
+it is not a transparent mixed-binary rollback.
+Membership writers must remain watermark-aware while those rows are owed. If the
+old artifact cannot do that, freeze membership writes until the debts drain or are
+explicitly cancelled; stopping only new durable sends does not protect old intents
+from new default-zero seats.
+
+The repository's `PushActivationModeTest` controls actual PHP writer processes
+through a host RPC fixture (the host owns SQLite :memory: or the disposable server
+connection). It proves graceful drain and rejects premature activation in that
+fixture, and writes `var/quality/p3-9/qualification-<engine>.json`. This is controlled
+qualification evidence, not a production fleet receipt. Real server send/join
+transactions and locks are checked separately with competing connections;
+SQLite verifies serial-writer lock-error recovery without claiming row locks.
+
+Destination identities use byte-length framing, then lowercase SHA256: pack a
+network-order uint32 field count, followed by each uint32 byte length and exact
+field bytes. Parent fields are `[chatom.push.fanout, 1, channelId, driverKey]`;
+recipient fields are `[chatom.push.recipient, 1, driverKey, actor.type, actor.id,
+canonicalDecimalJoinPosition]`. No trimming, Unicode normalization, implicit
+delimiters or actor-ID numeric coercion occurs. Domain/version framing prevents
+preimage reuse; cryptographic collision resistance is the remaining hash assumption.
+
 ## Durable agents
 
 Durability is an explicit opt-in. Existing `AgentHandler::key/handle` and

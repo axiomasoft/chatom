@@ -15,12 +15,14 @@ use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Configuration\Data\CompileContext;
 use Chatom\Configuration\Data\DriverSettings;
 use Chatom\Configuration\Data\IdStrategySettings;
+use Chatom\Configuration\Data\PushSettings;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Internal\Settings\ActorSettings;
 use Chatom\Configuration\Internal\Settings\OperationRecorders;
 use Chatom\Configuration\Internal\Settings\SpaceProviders;
 use Chatom\Documents\Internal\NodeRegistry;
+use Chatom\Notifications\Enums\PushDeliveryMode;
 use Chatom\Operations\Internal\Pipeline\CoreOperations;
 use Chatom\Operations\Internal\Pipeline\OperationChain;
 use Chatom\Operations\Internal\Pipeline\PipelineCompiler;
@@ -94,6 +96,18 @@ final class ConfigurationCompiler
             schemaActive: $components !== [],
             plugins: $plugins,
         );
+        foreach ($spaces->all() as $space) {
+            $pushKey = $space->driverOverride('push') ?? $sections->get(DriverSettings::class)->push;
+
+            if ($pushKey !== 'null' && $plugins->driver('push', $pushKey) === null) {
+                throw InvalidConfigurationException::fromProblems(['chatom.drivers.push: PUSH_DRIVER_REQUIRED']);
+            }
+
+            if ($pushKey !== 'null' && $sections->get(PushSettings::class)->deliveryMode === PushDeliveryMode::Durable
+                && (! isset($plugins->deliveries['core.push']) || ! isset($plugins->deliveries['core.push.fanout']))) {
+                throw InvalidConfigurationException::fromProblems(['chatom.push: PUSH_DELIVERY_HANDLER_REQUIRED']);
+            }
+        }
         PluginGraphCompiler::assertDatabases($plugins, self::spaceDrivers($spaces, $context));
         CapabilityCompiler::assertMessageFiles($spaces, $plugins);
         $capabilities = CapabilityCompiler::compile(

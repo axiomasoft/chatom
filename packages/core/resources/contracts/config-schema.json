@@ -230,6 +230,22 @@
             "max": 600
         },
         {
+            "path": "chatom.push.delivery_mode",
+            "type": "enum",
+            "default": "durable",
+            "doc": "Durable is required for qualification; legacy_after_commit is migration-only best effort.",
+            "allowed": [
+                "durable",
+                "legacy_after_commit"
+            ]
+        },
+        {
+            "path": "chatom.push.destination_revisions",
+            "type": "map<string,string>",
+            "default": [],
+            "doc": "Driver key to semantic destination revision. Bump when the destination changes; exclude credentials and operational settings. Default revision is 1."
+        },
+        {
             "path": "chatom.route.enabled",
             "type": "bool",
             "default": true,

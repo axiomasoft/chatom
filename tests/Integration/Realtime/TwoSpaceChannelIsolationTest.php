@@ -213,6 +213,7 @@ it('publishes typing of channel 1 of two spaces on two different presence channe
 });
 
 it('hands push the offline members as actor refs that keep their type', function (): void {
+    ChatomConfig::set('chatom.push.delivery_mode', 'legacy_after_commit');
     $spy = new stdClass;
     $spy->bulk = [];
     DriverTesting::register(app(), 'push', 'tsci-push', static fn (): PushDriver => new class($spy) implements PushDriver

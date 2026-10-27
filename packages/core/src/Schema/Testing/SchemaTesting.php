@@ -23,6 +23,7 @@ use Chatom\Schema\Internal\Services\SchemaInspector;
 use Chatom\Schema\Internal\Services\SchemaMigrationFiles;
 use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Illuminate\Database\DatabaseManager;
+use Illuminate\Database\Migrations\DatabaseMigrationRepository;
 use Illuminate\Filesystem\Filesystem;
 use LogicException;
 
@@ -39,13 +40,26 @@ final class SchemaTesting
         $compiled = self::compile($target, $configuration, $excluded);
         $runner = new SchemaStepRunner($compiled, resolve('db'));
         $connection = resolve('db')->connection($target->connection);
+
+        if ($connection->getSchemaBuilder()->hasTable($target->table('space_state'))) {
+            $runner->assertNoDrift($target, $connection);
+        }
+        $journal = self::journal($target);
+        $ran = array_flip($journal->getRan());
+        $batch = $journal->getNextBatchNumber();
         foreach ($compiled->plan($target->id) as $step) {
+            if (isset($ran[$step->migration])) {
+                continue;
+            }
             $tables = $runner->createdBy($target, $step, $connection);
 
             if ($tables !== [] && $connection->getSchemaBuilder()->hasTable($tables[0])) {
+                $journal->log($step->migration, $batch);
+
                 continue;
             }
             $runner->up($step->space, $step->component, $step->step);
+            $journal->log($step->migration, $batch);
         }
     }
 
@@ -82,9 +96,24 @@ final class SchemaTesting
     {
         $compiled = self::compile($target, $configuration, $excluded);
         $runner = new SchemaStepRunner($compiled, resolve('db'));
+        $journal = self::journal($target);
         foreach (array_reverse($compiled->plan($target->id)) as $step) {
             $runner->down($step->space, $step->component, $step->step);
+            $journal->delete((object) ['migration' => $step->migration]);
         }
+    }
+
+    /** Fixture migrations use Laravel's journal on their own isolated connection, including ALTER steps. */
+    private static function journal(SchemaSpace $target): DatabaseMigrationRepository
+    {
+        $journal = new DatabaseMigrationRepository(resolve('db'), 'migrations');
+        $journal->setSource($target->connection);
+
+        if (! $journal->repositoryExists()) {
+            $journal->createRepository();
+        }
+
+        return $journal;
     }
 
     /**

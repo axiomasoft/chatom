@@ -1,0 +1,38 @@
+{
+    "version": 1,
+    "push": {
+        "default_mode": "durable",
+        "source": "accepted new published non-silent message.send with non-null driver",
+        "send": {
+            "parent_rows": 1,
+            "parent_insert_commands": 1,
+            "identity_conflict_reads_max": 1,
+            "transaction_roster_reads": 0,
+            "transaction_presence_reads": 0,
+            "null_driver_delivery_sql": 0,
+            "roster_sizes": [1, 100, 10000]
+        },
+        "fanout_after_claim": {
+            "raw_select_limit": 101,
+            "staged_children_max": 100,
+            "progress_row_locks_max": 1,
+            "page_selects": 1,
+            "bulk_insert_commands_max": 1,
+            "identity_conflict_reads_max": 1,
+            "checkpoint_updates_max": 1,
+            "settlement_cas_max": 1,
+            "normal_sql_max": 5,
+            "duplicate_sql_max": 6,
+            "network_calls": 0
+        },
+        "migration_exception": {
+            "mode": "legacy_after_commit",
+            "stage": "core.notify-offline",
+            "effect": "best_effort_transport_sendBulk",
+            "required_durable_effect": false,
+            "push_intents": 0,
+            "conformance_ready": false
+        },
+        "latency": "Measured per claimed page independently; no latency SLA. Send reuses the existing locked sender seat for member-column readiness, with no extra schema or roster queries."
+    }
+}

@@ -240,6 +240,7 @@
   C notifications:tinyint(1)='1'
   C created_at:datetime?
   C updated_at:datetime?
+  C notification_join_position:integer='0'
   I chatom_forum_members_actor_left_at_idx (actor_type,actor_id,left_at)
   I chatom_forum_members_channel_actor_unique (channel_id,actor_type,actor_id) unique
   I chatom_forum_members_last_read_message_id_idx (last_read_message_id)
@@ -632,6 +633,7 @@
   C notifications:tinyint(1)='1'
   C created_at:datetime?
   C updated_at:datetime?
+  C notification_join_position:integer='0'
   I chatom_members_actor_left_at_idx (actor_type,actor_id,left_at)
   I chatom_members_channel_actor_unique (channel_id,actor_type,actor_id) unique
   I chatom_members_last_read_message_id_idx (last_read_message_id)
@@ -924,6 +926,7 @@
   C notifications:tinyint(1)='1'
   C created_at:datetime?
   C updated_at:datetime?
+  C notification_join_position:integer='0'
   I crm_chat_members_actor_left_at_idx (actor_type,actor_id,left_at)
   I crm_chat_members_channel_actor_unique (channel_id,actor_type,actor_id) unique
   I crm_chat_members_last_read_message_id_idx (last_read_message_id)
@@ -1260,6 +1263,7 @@
   C notifications:tinyint(1)='1'
   C created_at:datetime?
   C updated_at:datetime?
+  C notification_join_position:integer='0'
   I (primary) (id)
   I x_chatom_members_actor_left_at_idx (actor_type,actor_id,left_at)
   I x_chatom_members_channel_actor_unique (channel_id,actor_type,actor_id) unique

@@ -185,6 +185,18 @@ final readonly class DeliveryLeases
         $space = $claim->record->space;
         $connection = $this->transactions->connection($space);
 
+        if ($claim->record->key === 'core.push.fanout') {
+            $clock = DeliveryClock::now($connection);
+            $jitter = random_int(0, 5);
+            $changes = ['lease_token' => null, 'leased_until' => null, 'last_error_summary' => null, 'updated_at' => $clock];
+            foreach (['status', 'last_error_code', 'completed_at', 'available_at'] as $column) {
+                $changes[$column] = new FanoutSettlement($claim->record, $result, $claim->definition->maxAttempts,
+                    $jitter, $connection->getDriverName(), $column, $clock);
+            }
+
+            return $this->live($claim)->update($changes) === 1;
+        }
+
         return $connection->transaction(function () use ($claim, $result, $dispatched, $connection): bool {
             $query = $this->live($claim);
             $row = $query->lockForUpdate()->first();
@@ -196,21 +208,7 @@ final readonly class DeliveryLeases
             if ($row->cancel_requested_at !== null) {
                 $changes = $this->terminal($connection, 'cancelled', $dispatched ? 'cancel_requested_after_dispatch_possible' : 'DELIVERY_CANCELLED_BEFORE_SEND');
             } elseif ($result->outcome === DeliveryOutcome::Continued) {
-                // Only the checkpoint protocol resets attempts; changed arbitrary JSON is insufficient.
-                $advanced = $claim->record->key === 'core.push.fanout' && Values::integer($row->attempts) === 0
-                    && $row->progress !== null && self::json($row->progress) !== $claim->record->progress;
-
-                if ($advanced) {
-                    $available = DeliveryClock::read($connection);
-
-                    if ($result->availableAt !== null && $result->availableAt > $available) {
-                        $available = $result->availableAt;
-                    }
-                    $changes = ['status' => 'pending', 'available_at' => $available->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s'),
-                        'lease_token' => null, 'leased_until' => null, 'last_error_code' => null, 'last_error_summary' => null, 'updated_at' => DeliveryClock::now($connection)];
-                } else {
-                    $changes = $this->retry($connection, $claim, Values::integer($row->attempts), 'DELIVERY_CONTINUATION_WITHOUT_PROGRESS');
-                }
+                $changes = $this->retry($connection, $claim, Values::integer($row->attempts), 'DELIVERY_CONTINUATION_WITHOUT_PROGRESS');
             } else {
                 $changes = match ($result->outcome) {
                     DeliveryOutcome::Succeeded => $this->terminal($connection, 'succeeded', null),

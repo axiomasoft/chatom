@@ -33,12 +33,13 @@ php artisan chatom:clear
 Check the chatom configuration, schema, indexes, drift and workers of a space
 
 ```sh
-php artisan chatom:doctor [--space [SPACE]] [--json]
+php artisan chatom:doctor [--space [SPACE]] [--require-durable-push] [--json]
 ```
 
 | Option | Description | Default |
 | --- | --- | --- |
 | `--space=` | Space id | `default` |
+| `--require-durable-push` | Require configured push to use durable delivery in this process | — |
 | `--json` | Print the report as JSON | — |
 
 ### `chatom:install` {#chatom-install}
@@ -126,12 +127,14 @@ php artisan chatom:prune [--days [DAYS]]
 Drain pending outbox rows and complete open intents
 
 ```sh
-php artisan chatom:relay [--limit [LIMIT]]
+php artisan chatom:relay [--limit [LIMIT]] [--expect-tenant [EXPECT-TENANT]] [--central]
 ```
 
 | Option | Description | Default |
 | --- | --- | --- |
 | `--limit=` | Max outbox rows to drain this tick | — |
+| `--expect-tenant=` | Verify the tenant already initialized by the host | — |
+| `--central` | Require a central context without an initialized tenant | — |
 
 ### `chatom:repair` {#chatom-repair}
 

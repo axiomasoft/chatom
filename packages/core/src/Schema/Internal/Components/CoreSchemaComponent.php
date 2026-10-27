@@ -49,6 +49,7 @@ final class CoreSchemaComponent implements RetiresSteps, SchemaComponent
             '2026_10_24_000001_create_outbox_deliveries' => V1\CreateOutboxDeliveries::class,
             '2026_10_24_000010_create_agent_reply_slots' => V1\CreateAgentReplySlots::class,
             '2026_10_24_000011_create_agent_reply_changes' => V1\CreateAgentReplyChanges::class,
+            '2026_10_24_000020_add_notification_join_position' => V1\AddNotificationJoinPosition::class,
         ];
     }
 

@@ -1240,6 +1240,13 @@
             "table_name": "chatom_forum_members"
         },
         {
+            "column_default": "'0'::bigint",
+            "column_name": "notification_join_position",
+            "data_type": "bigint",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_members"
+        },
+        {
             "column_default": "true",
             "column_name": "notifications",
             "data_type": "boolean",
@@ -3085,6 +3092,13 @@
             "column_name": "muted_until",
             "data_type": "timestamp without time zone",
             "is_nullable": "YES",
+            "table_name": "chatom_members"
+        },
+        {
+            "column_default": "'0'::bigint",
+            "column_name": "notification_join_position",
+            "data_type": "bigint",
+            "is_nullable": "NO",
             "table_name": "chatom_members"
         },
         {
@@ -5045,6 +5059,12 @@
             "table_name": "chatom_forum_members"
         },
         {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_members"
+        },
+        {
             "columns": "channel_id,actor_type,actor_id",
             "constraint_name": "chatom_forum_members_channel_actor_unique",
             "constraint_type": "UNIQUE",
@@ -6411,6 +6431,12 @@
             "constraint_name": "chatom_forum_webhook_endpoints_pkey",
             "constraint_type": "PRIMARY KEY",
             "table_name": "chatom_forum_webhook_endpoints"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_members"
         },
         {
             "columns": null,

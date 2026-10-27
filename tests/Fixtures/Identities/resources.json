@@ -101,7 +101,8 @@
                 "2026_10_20_000001_chatom_default_registry_create_schema_registry": "registry/2026_10_20_000001_create_schema_registry",
                 "2026_10_24_000001_chatom_default_core_create_outbox_deliveries": "core/2026_10_24_000001_create_outbox_deliveries",
                 "2026_10_24_000010_chatom_default_core_create_agent_reply_slots": "core/2026_10_24_000010_create_agent_reply_slots",
-                "2026_10_24_000011_chatom_default_core_create_agent_reply_changes": "core/2026_10_24_000011_create_agent_reply_changes"
+                "2026_10_24_000011_chatom_default_core_create_agent_reply_changes": "core/2026_10_24_000011_create_agent_reply_changes",
+                "2026_10_24_000020_chatom_default_core_add_notification_join_position": "core/2026_10_24_000020_add_notification_join_position"
             },
             "unfrozen": {}
         },
@@ -132,7 +133,8 @@
                         "2026_10_01_000009_create_outbox",
                         "2026_10_24_000001_create_outbox_deliveries",
                         "2026_10_24_000010_create_agent_reply_slots",
-                        "2026_10_24_000011_create_agent_reply_changes"
+                        "2026_10_24_000011_create_agent_reply_changes",
+                        "2026_10_24_000020_add_notification_join_position"
                     ],
                     "retired": [
                         "2026_10_07_000001_drop_reply_count"

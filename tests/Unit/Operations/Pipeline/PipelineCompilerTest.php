@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Operations\Exceptions\InvalidPipelineException;
+use Chatom\Operations\Internal\Pipeline\CoreOperations;
 use Chatom\Operations\Internal\Pipeline\OperationChain;
 use Chatom\Operations\Internal\Pipeline\PipelineCompiler;
 use Chatom\Operations\Internal\Pipeline\UnsafePipelineOverrides;
@@ -18,6 +19,34 @@ use function Chatom\Tests\Unit\Operations\Pipeline\Support\plugins;
 use function Chatom\Tests\Unit\Operations\Pipeline\Support\stageClass;
 
 require_once __DIR__.'/Support/fixtures.php';
+
+it('keeps contributed Record stages before the contiguous durable push terminal pair', function (bool $anchored): void {
+    $stage = StageDefinition::make('test.record')->for('message.send')->in(Phase::Record)->effects(Effects::Db)->handledBy(stageClass('x.y'));
+
+    if ($anchored) {
+        $stage = $stage->before('core.record-outbox');
+    }
+    $pipelines = (new PipelineCompiler)->compile(CoreOperations::definitions(), [$stage], []);
+    expect(array_map(static fn ($s): string => $s->id, $pipelines->get('message.send')->phase(Phase::Record)))
+        ->toBe(['test.record', 'core.record-outbox', 'core.record-offline-push']);
+    foreach ($pipelines->pipelines as $pipeline) {
+        if ($pipeline->operation !== 'message.send') {
+            expect(array_map(static fn ($s): string => $s->id, $pipeline->phase(Phase::Record)))->toBe(['core.record-outbox']);
+        }
+    }
+})->with([false, true]);
+
+it('rejects contributions after either Record closer', function (string $anchor): void {
+    $stage = StageDefinition::make('test.record')->for('message.send')->in(Phase::Record)->after($anchor)->handledBy(stageClass('x.y'));
+    expect(fn () => (new PipelineCompiler)->compile(CoreOperations::definitions(), [$stage], []))
+        ->toThrow(InvalidPipelineException::class, 'cannot run after');
+})->with(['core.record-outbox', 'core.record-offline-push']);
+
+it('rejects a malformed terminal list omitting the push closer', function (): void {
+    $operation = CoreOperations::definitions()[0];
+    $broken = new OperationChain($operation->id, $operation->stages, $operation->receipts, array_values(array_diff($operation->terminal, ['core.record-offline-push'])));
+    expect(fn () => (new PipelineCompiler)->compile([$broken], [], []))->toThrow(InvalidPipelineException::class, 'Record must close with terminal pair');
+});
 
 it('compiles the accepted core chain and anchored contributions', function (): void {
     $lines = array_map(static fn (string $line): string => str_replace('Chatom\\Tests\\Unit\\Operations\\Pipeline\\Support\\Stages\\', '', $line), compile(plugins())->describe());

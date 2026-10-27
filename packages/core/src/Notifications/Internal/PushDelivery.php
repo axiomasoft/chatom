@@ -1,0 +1,127 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Notifications\Internal;
+
+use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Actors\Exceptions\ActorNotFoundException;
+use Chatom\Actors\Exceptions\UnknownActorTypeException;
+use Chatom\Authorization\Contracts\ChannelAccess;
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
+use Chatom\Messages\Contracts\MessageSnapshotReader;
+use Chatom\Messages\Contracts\ViewerMessageReader;
+use Chatom\Messages\Data\MessageId;
+use Chatom\Messages\Data\MessageReferenceId;
+use Chatom\Messages\Enums\MessageReadVisibility;
+use Chatom\Notifications\Contracts\IdempotentPushDriver;
+use Chatom\Notifications\Data\PushNotificationData;
+use Chatom\Outbox\Contracts\DeliveryHandler;
+use Chatom\Outbox\Data\DeliveryRecord;
+use Chatom\Outbox\Data\DeliveryResult;
+use Chatom\Outbox\Internal\DeliveryClaim;
+use Chatom\Outbox\Internal\DeliveryLeases;
+use Chatom\Realtime\Contracts\PresenceStore;
+use Chatom\Spaces\Contracts\TenantContext;
+use Chatom\Spaces\Internal\ScopeResolver;
+use Chatom\Support\Internal\Values;
+
+final readonly class PushDelivery implements DeliveryHandler
+{
+    public function __construct(private DeliveryClaim $claim, private DeliveryLeases $leases, private PushDestination $destination,
+        private ChannelRepository $channels, private TenantContext $tenants,
+        private MessageSnapshotReader $snapshots, private ViewerMessageReader $messages, private ActorDirectory $actors, private ChannelAccess $access,
+        private PresenceStore $presence, private ScopeResolver $scopes) {}
+
+    public function deliver(DeliveryRecord $delivery): DeliveryResult
+    {
+        PushPayload::verify($delivery, $this->tenants);
+
+        if (! $this->destination->compatible($delivery)) {
+            return DeliveryResult::permanentFailure('PUSH_DESTINATION_CHANGED');
+        }
+        $p = $delivery->payload;
+        $actor = PushPayload::actor($p['recipient'] ?? null);
+        $sender = PushPayload::actor($p['sender'] ?? null);
+        $position = self::joinPosition($p['notification_join_position'] ?? null);
+
+        if ($position === null || $delivery->destinationKey !== PushIdentity::recipient(Values::string($p['driver']), $actor, $position)) {
+            return DeliveryResult::permanentFailure('PUSH_RECIPIENT_IDENTITY_INVALID');
+        }
+        $seat = $this->channels->notificationSeat(Values::string($p['member_id']), Values::string($p['channel_id']), $actor, $delivery->space->value);
+
+        if ($actor->type === $sender->type && $actor->id === $sender->id) {
+            return DeliveryResult::cancelled('PUSH_SENDER_EXCLUDED');
+        }
+
+        if ($seat === null || $seat->left_at !== null || ! $seat->notifications || Values::integer($seat->notification_join_position) !== $position || $position >= $p['message_position']) {
+            return DeliveryResult::cancelled('PUSH_MEMBERSHIP_OR_PREFERENCE_CHANGED');
+        }
+        $channel = ChannelId::from(Values::string($p['channel_id']));
+        $id = MessageId::from(Values::string($p['message_id']));
+
+        // visibilityOf is classification, not a display grant. The owner policy must authorize this actor.
+        try {
+            $canView = $this->access->view($delivery->space, $channel, $actor);
+        } catch (ActorNotFoundException|UnknownActorTypeException) {
+            return DeliveryResult::cancelled('PUSH_RECIPIENT_UNAVAILABLE');
+        }
+
+        if (! $canView) {
+            return DeliveryResult::cancelled('PUSH_MESSAGE_NOT_VISIBLE');
+        }
+        $message = $this->snapshots->find($delivery->space, $id);
+
+        if ($message === null || $message->channel->value !== $channel->value || $message->status->isHiddenFromStream()
+            || ($this->messages->visibilityOf($delivery->space, $actor, [new MessageReferenceId($channel, $id)])[$id->value] ?? null) !== MessageReadVisibility::Visible) {
+            return DeliveryResult::cancelled('PUSH_MESSAGE_NOT_VISIBLE');
+        }
+
+        // Store failures throw and retry. A failed presence lookup is never evidence of offline.
+        if ($this->presence->exists($this->scopes->actorKey('online', $actor))) {
+            return DeliveryResult::cancelled('PUSH_RECIPIENT_ONLINE');
+        }
+
+        try {
+            $title = $this->actors->resolve($sender)->getChatomName();
+        } catch (ActorNotFoundException|UnknownActorTypeException) {
+            $title = 'New message';
+        }
+        $driver = $this->destination->driver(Values::string($p['driver']));
+
+        if ($driver === null) {
+            return DeliveryResult::permanentFailure('PUSH_DRIVER_UNAVAILABLE');
+        }
+
+        if (! $this->leases->beforeSend($this->claim)) {
+            return DeliveryResult::cancelled('PUSH_LEASE_OR_CANCELLATION_CHANGED');
+        }
+        $notification = new PushNotificationData($title, $message->body, [
+            'channel_id' => $channel->value, 'message_id' => $id->value, 'event_id' => $delivery->sourceEventId, 'delivery_id' => $delivery->deliveryId->value,
+        ]);
+
+        if ($driver instanceof IdempotentPushDriver) {
+            $driver->sendIdempotent($actor, $notification, $delivery->idempotencyKey);
+        } else {
+            $driver->send($actor, $notification);
+        }
+
+        return DeliveryResult::succeeded();
+    }
+
+    private static function joinPosition(mixed $value): ?int
+    {
+        // Retain compatibility with existing integer payloads; new rows use exact decimal strings.
+        if (is_int($value)) {
+            return $value >= 0 ? $value : null;
+        }
+
+        if (! is_string($value) || preg_match('/^(?:0|[1-9][0-9]*)$/D', $value) !== 1) {
+            return null;
+        }
+        $position = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+
+        return is_int($position) ? $position : null;
+    }
+}

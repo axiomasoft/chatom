@@ -13,6 +13,7 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
 use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Container\Container;
+use LogicException;
 use Throwable;
 
 /** At-least-once transport. A lost acknowledgement can repeat the same idempotency key. */
@@ -62,28 +63,40 @@ final readonly class DeliveryRelay
 
     public function dispatch(DeliveryClaim $claim): bool
     {
-        if (! $this->leases->beforeSend($claim)) {
+        $fanout = $claim->record->key === 'core.push.fanout';
+
+        if ($fanout) {
+            $this->tenants->verify($claim->tenant);
+            $connection = $this->transactions->connection($claim->record->space);
+
+            if ($connection->transactionLevel() !== 0 || $connection->getPdo()->inTransaction()) {
+                throw new LogicException('DELIVERY_SEND_INSIDE_TRANSACTION');
+            }
+        }
+
+        if (! $fanout && ! $this->leases->beforeSend($claim)) {
             return false;
         }
         DeliveryTimeout::assertAvailable();
 
         try {
             // Construction can perform host work: verify lease and cancellation again afterwards.
-            $handler = $this->container->make($claim->definition->handler, $claim->record->key === 'core.agent' ? ['claim' => $claim] : []);
+            $handler = $this->container->make($claim->definition->handler, in_array($claim->record->key, ['core.agent', 'core.push', 'core.push.fanout'], true) ? ['claim' => $claim] : []);
 
-            if (! $handler instanceof DeliveryHandler || ! $this->leases->beforeSend($claim)) {
+            if (! $handler instanceof DeliveryHandler || (! $fanout && ! $this->leases->beforeSend($claim))) {
                 return false;
             }
             $result = DeliveryTimeout::run($claim->definition->timeoutSeconds, fn () => $handler->deliver($claim->record));
         } catch (Throwable) {
             $this->tenants->verify($claim->tenant);
             // Never persist exception messages, private bodies, credentials or stack arguments.
-            $clock = DeliveryClock::read($this->transactions->connection($claim->record->space));
+            $clock = $fanout ? $claim->renewalDeadline->modify('-'.($claim->definition->leaseSeconds * 2).' seconds')
+                : DeliveryClock::read($this->transactions->connection($claim->record->space));
             $result = DeliveryResult::retry($clock, 'DELIVERY_HANDLER_EXCEPTION');
         }
         $settled = $this->leases->settle($claim, $result);
 
-        if ($settled) {
+        if ($settled && ! $fanout) {
             $status = $this->leases->rows($claim->record->space)->where('delivery_id', $claim->record->deliveryId->value)->value('status');
             $this->signals->delivery(Values::string($status));
         }

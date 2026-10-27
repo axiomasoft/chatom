@@ -51,7 +51,7 @@ final readonly class DoctorReportBuilder
         private NodeRegistry $nodes,
     ) {}
 
-    public function build(?string $spaceId = null): DoctorReport
+    public function build(?string $spaceId = null, bool $requireDurablePush = false): DoctorReport
     {
         $space = $this->spaces->get($spaceId ?? 'default');
         $findings = [];
@@ -83,6 +83,7 @@ final readonly class DoctorReportBuilder
             'DOC-STORED' => $this->storedSlice(...),
             'DOC-WORKER' => $this->workerSlice(...),
             'DOC-RELAY' => resolve(RelayDoctor::class)->slice(...),
+            'DOC-PUSH' => static fn (Space $space): array => resolve(PushReadiness::class)->slice($space, $requireDurablePush),
         ] as $code => $slice) {
             if ($connectionFailed && $code !== 'DOC-WORKER') {
                 $slices[$code] = ['status' => 'skipped_connection_failed'];

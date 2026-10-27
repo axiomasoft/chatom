@@ -13,13 +13,14 @@ use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Notifications\Contracts\PushDriver;
 use Chatom\Notifications\Data\PushNotificationData;
+use Chatom\Outbox\Internal\DeliveryRelay;
 use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\DefaultSpaceProvider;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\DriverTesting;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 
 /**
  * Proves the per-space driver override (Pc) is really consumed by the send
@@ -35,12 +36,14 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
  * transaction, so afterCommit flushes synchronously here (the spy fires before
  * send() returns) — exactly as the existing broadcast-pipe atomicity tests rely on.
  */
-uses(RefreshDatabase::class);
+uses(DatabaseMigrations::class);
 
 beforeEach(function (): void {
     // The configured default broadcast driver is the shipped Null driver, so a
     // default-space send stays silent and the parity assertion is unambiguous.
     ChatomConfig::set('chatom.drivers.broadcast', 'null');
+    // This fixture freezes the migration-only legacy sendBulk ABI. Durable routing has its own ledger proofs.
+    ChatomConfig::set('chatom.push.delivery_mode', 'legacy_after_commit');
 });
 
 // ---------------------------------------------------------------------------
@@ -220,6 +223,7 @@ it('routes the broadcast into the spy on the override space', function (): void 
         body: 'broadcast me',
         space: 'realtime',
     ));
+    app(DeliveryRelay::class)->processSpace(SpaceId::from('realtime'), 100);
 
     expect(array_column($spy->channelCalls, 'event'))->toBe(['chatom.message.created']);
 });

@@ -61,6 +61,7 @@ use Chatom\Configuration\Internal\Sections\OperationsSection;
 use Chatom\Configuration\Internal\Sections\PaginationSection;
 use Chatom\Configuration\Internal\Sections\PluginsSection;
 use Chatom\Configuration\Internal\Sections\PresenceSection;
+use Chatom\Configuration\Internal\Sections\PushSection;
 use Chatom\Configuration\Internal\Sections\RouteSection;
 use Chatom\Configuration\Internal\Sections\SpacesSection;
 use Chatom\Configuration\Internal\Sections\StorageSection;
@@ -259,6 +260,7 @@ final class ChatomServiceProvider extends ServiceProvider
         StorageSection::class,
         IdsSection::class,
         DriversSection::class,
+        PushSection::class,
         SearchProjectionSection::class,
         AuditSection::class,
         PresenceSection::class,

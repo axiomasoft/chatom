@@ -18,6 +18,7 @@ final class DoctorCommand extends Command
 {
     protected $signature = 'chatom:doctor
         {--space=default : Space id}
+        {--require-durable-push : Require configured push to use durable delivery in this process}
         {--json : Print the report as JSON}';
 
     protected $description = 'Check the chatom configuration, schema, indexes, drift and workers of a space';
@@ -25,7 +26,7 @@ final class DoctorCommand extends Command
     public function handle(DoctorReportBuilder $builder): int
     {
         $space = $this->option('space');
-        $report = $builder->build(is_string($space) && $space !== '' ? $space : null);
+        $report = $builder->build(is_string($space) && $space !== '' ? $space : null, $this->option('require-durable-push') === true);
 
         if ($this->option('json') === true) {
             $this->line(json_encode($report->toArray(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));

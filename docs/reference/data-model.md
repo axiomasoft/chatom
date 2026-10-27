@@ -202,6 +202,7 @@ Primary key: `id`.
 | `notifications` | boolean | no | `true` |
 | `created_at` | dateTime | yes | — |
 | `updated_at` | dateTime | yes | — |
+| `notification_join_position` | bigInteger unsigned | no | `0` |
 
 Primary key: `id`.
 

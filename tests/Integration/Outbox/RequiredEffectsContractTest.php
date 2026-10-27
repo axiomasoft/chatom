@@ -2,15 +2,49 @@
 
 declare(strict_types=1);
 
+use Chatom\Messages\Models\Message;
 use Chatom\Outbox\Data\DeliveryResult;
 use Chatom\Outbox\Internal\DeliveryLeases;
 use Chatom\Outbox\OutboxWriter;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Tests\Fixtures\Api\PushFixture;
 use Chatom\Tests\Support\Outbox\RelayFixture as F;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
 
 pest()->group('committed-baseline');
 beforeEach(fn () => F::boot());
+
+it('records configured published push before commit and recovers its bounded recipients without a wake', function (): void {
+    PushFixture::boot();
+    $fixture = PushFixture::class;
+    $channel = $fixture::channel();
+    $fixture::db()->beginTransaction();
+    $result = $fixture::send($channel);
+    expect($fixture::rows()->count())->toBe(1)->and($fixture::rows()->value('source_id'))->toBe('message.created:'.$result->message->id->value)
+        ->and($fixture::$sent)->toBe([])->and($fixture::$bulk)->toBe([]);
+    $fixture::db()->commit();
+    $fixture::drain();
+    expect($fixture::$sent)->toHaveCount(1)->and($fixture::rows()->value('status'))->toBe('succeeded');
+});
+
+it('rolls back the accepted message when its configured required push intent cannot persist', function (): void {
+    PushFixture::boot();
+    $fixture = PushFixture::class;
+    $channel = $fixture::channel();
+    $fail = true;
+    DB::listen(static function (QueryExecuted $query) use (&$fail): void {
+        if ($fail && str_starts_with(strtolower($query->sql), 'insert') && str_contains($query->sql, 'outbox_deliveries')) {
+            $fail = false;
+
+            throw new RuntimeException('required push intent failure');
+        }
+    });
+    expect(fn () => $fixture::send($channel))->toThrow(RuntimeException::class, 'required push intent failure');
+    expect(Message::query()->count())->toBe(0)->and($fixture::rows()->count())->toBe(0)
+        ->and($fixture::db()->table('chatom_outbox')->where('event_id', 'like', 'message.created:%')->count())->toBe(0);
+});
 
 it('atomically stages every required destination before commit and rolls back partial fanout', function (): void {
     $space = app(SpaceDefinitions::class)->default();
