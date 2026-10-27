@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Audit\Internal;
 
-use Chatom\Audit\Contracts\AuditRecorder;
 use Chatom\Audit\Contracts\IdempotentAuditSink;
 use Chatom\Audit\Exceptions\AuditContentConflict;
 use Chatom\Outbox\Contracts\DeliveryHandler;
@@ -13,6 +12,7 @@ use Chatom\Outbox\Data\DeliveryResult;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Support\Internal\Values;
+use Illuminate\Contracts\Container\Container;
 
 /** No continuing-moderator check: the configured system sink owns historical audit access. */
 final readonly class AuditDelivery implements DeliveryHandler
@@ -31,7 +31,7 @@ final readonly class AuditDelivery implements DeliveryHandler
         if (($delivery->payload['tenant'] ?? null) !== $this->tenants->current()?->value) {
             return DeliveryResult::permanentFailure('AUDIT_TENANT_MISMATCH');
         }
-        $sink = $delivery->destinationKey === 'core.database' ? resolve(AuditRecorder::class) : resolve($definition->handler);
+        $sink = $delivery->destinationKey === 'core.database' ? LegacyHostAuditAdapter::sink(resolve(Container::class)) : resolve($definition->handler);
 
         if (! $sink instanceof IdempotentAuditSink) {
             return DeliveryResult::permanentFailure('IDEMPOTENT_AUDIT_SINK_REQUIRED');

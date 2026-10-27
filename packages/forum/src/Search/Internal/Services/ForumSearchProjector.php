@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Search\Internal\Services;
 
 use Chatom\Forum\Internal\Settings\ForumSettings;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Search\Internal\Persistence\ForumSearchStoreRepository;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
@@ -16,8 +17,6 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Data\SpaceId;
-use Chatom\Support\Internal\CanonicalJson;
-use Chatom\Support\Internal\Values;
 use Illuminate\Support\Str;
 use LogicException;
 
@@ -82,7 +81,7 @@ final readonly class ForumSearchProjector
             ->lazyById(100, 'message_id');
 
         foreach ($rows as $row) {
-            $this->stage(Values::string($row->message_id), $channelId, [], 0, null);
+            $this->stage(StoredValue::string($row->message_id), $channelId, [], 0, null);
         }
     }
 
@@ -100,7 +99,7 @@ final readonly class ForumSearchProjector
             ->where('message_id', $messageId)->where('destination_id', $definition->destinationId)->first();
 
         if ($state !== null) {
-            $this->stage($messageId, Values::string($state->channel_id), [], 0, null);
+            $this->stage($messageId, StoredValue::string($state->channel_id), [], 0, null);
         }
     }
 
@@ -119,20 +118,20 @@ final readonly class ForumSearchProjector
             'destination_id' => $definition->destinationId, 'generation' => $this->writer->generation(), 'revision' => 0]);
         $row = $rows->where('message_id', $messageId)->where('destination_id', $definition->destinationId)->lockForUpdate()->first();
 
-        if ($row === null || Values::integer($row->generation) > $this->writer->generation()) {
+        if ($row === null || StoredValue::integer($row->generation) > $this->writer->generation()) {
             throw new LogicException('SEARCH_PROJECTION_GENERATION_REGRESSED');
         }
         $kind = $document === [] ? 'delete' : 'upsert';
-        $hash = hash('sha256', json_encode(CanonicalJson::of([
+        $hash = hash('sha256', json_encode(self::canonical([
             'document' => $document, 'kind' => $kind, 'schema_version' => $definition->schemaVersion,
             'message_revision' => $document === [] ? 0 : $messageRevision,
             'channel_policy' => $document === [] ? null : $policy,
         ]), JSON_THROW_ON_ERROR));
 
-        if ($row->content_hash === $hash && Values::integer($row->generation) === $this->writer->generation()) {
+        if ($row->content_hash === $hash && StoredValue::integer($row->generation) === $this->writer->generation()) {
             return;
         }
-        $revision = Values::integer($row->revision) + 1;
+        $revision = StoredValue::integer($row->revision) + 1;
         $sourceId = (string) Str::uuid7();
         $rows->update(['revision' => $revision, 'generation' => $this->writer->generation(),
             'kind' => $kind, 'content_hash' => $hash, 'source_id' => $sourceId]);
@@ -144,5 +143,26 @@ final readonly class ForumSearchProjector
             'document' => $document, 'message_revision' => $document === [] ? 0 : $messageRevision,
             'channel_policy' => $document === [] ? null : $policy,
         ]);
+    }
+
+    /**
+     * Object key order is not stable across database JSON implementations; list order remains meaningful.
+     *
+     * @param  array<array-key, mixed>  $value
+     * @return array<array-key, mixed>
+     */
+    private static function canonical(array $value): array
+    {
+        foreach ($value as $key => $item) {
+            if (is_array($item)) {
+                $value[$key] = self::canonical($item);
+            }
+        }
+
+        if (! array_is_list($value)) {
+            ksort($value);
+        }
+
+        return $value;
     }
 }

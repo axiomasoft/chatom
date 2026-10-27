@@ -6,8 +6,6 @@ namespace Chatom\Testkit\Scenarios;
 
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Agents\Contracts\AgentHandler;
-use Chatom\Agents\Contracts\AgentReply;
 use Chatom\Agents\Contracts\AgentTrigger;
 use Chatom\Agents\Testing\AgentJob;
 use Chatom\Agents\Testing\AgentJobs;
@@ -32,6 +30,7 @@ use Chatom\Plugins\Contracts\GraphView;
 use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\SignalName;
+use Chatom\Testkit\Internal\Compatibility\LegacyAgentHandler;
 use Chatom\Testkit\Internal\Support\StoredValue;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Support\Facades\DB;
@@ -234,20 +233,7 @@ abstract class AgentScenario extends PackageTestCase
         $job = ($this->pushedAgentJobs()[0] ?? null);
         self::assertInstanceOf(AgentJob::class, $job);
         $handlerClass = $this->agentHandlerClass($bot->type);
-        $this->application()->bind($handlerClass, static fn (): AgentHandler => new class implements AgentHandler
-        {
-            public function key(): string
-            {
-                return 'echo';
-            }
-
-            public function handle(AgentTrigger $trigger, AgentReply $reply): void
-            {
-                $id = $reply->draft('thinking');
-                $reply->revise($id, 'finished');
-                $reply->send('second');
-            }
-        });
+        $this->application()->bind($handlerClass, static fn (): LegacyAgentHandler => new LegacyAgentHandler);
         $this->runAgentJob($job);
         $draft = Message::query()->where('body', 'finished')->firstOrFail();
         self::assertSame(2, $draft->revision);
@@ -343,25 +329,8 @@ abstract class AgentScenario extends PackageTestCase
         self::assertTrue(get_object_vars($restored)['afterCommit']);
         $handlerClass = $this->agentHandlerClass($bot->type);
         $inner = $this->application()->make($handlerClass);
-        self::assertInstanceOf(AgentHandler::class, $inner);
-        $handler = new class($inner) implements AgentHandler
-        {
-            /** @var list<string> */
-            public array $keys = [];
-
-            public function __construct(private readonly AgentHandler $inner) {}
-
-            public function key(): string
-            {
-                return $this->inner->key();
-            }
-
-            public function handle(AgentTrigger $trigger, AgentReply $reply): void
-            {
-                $this->keys[] = $trigger->invocationKey();
-                $this->inner->handle($trigger, $reply);
-            }
-        };
+        self::assertInstanceOf(LegacyAgentHandler::contract(), $inner);
+        $handler = new LegacyAgentHandler($inner);
         $this->application()->instance($handlerClass, $handler);
         $this->runAgentJob($restored);
         $this->runAgentJob($restored);
@@ -401,9 +370,9 @@ abstract class AgentScenario extends PackageTestCase
         return $jobs;
     }
 
-    /** @return class-string<AgentHandler> */
+    /** @return class-string */
     private function agentHandlerClass(string $actorType): string
     {
-        return $this->application()->make(GraphView::class)->agents[$actorType]->handler;
+        return LegacyAgentHandler::forType($this->application()->make(GraphView::class), $actorType);
     }
 }

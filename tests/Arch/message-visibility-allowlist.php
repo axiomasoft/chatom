@@ -12,6 +12,9 @@ declare(strict_types=1);
  */
 return [
     'reads' => [
+        'Chatom\\Agents\\Internal\\Services\\AgentReplyGuard::authorize' => 'P3.7 publication fence locks the trigger; AgentEligibility then checks the current owner-issued viewer visibility before any reply mutation (DurableAgentInvocationTest).',
+        'Chatom\\Agents\\Internal\\Services\\TransactionalAgentReply::messages' => 'P3.7 factory for the reply revision fence; revise locks only its journaled message and rejects hidden, pending or manually edited content (DurableAgentReplySlotsTest).',
+        'Chatom\\Agents\\Internal\\Services\\TransactionalAgentReply::revise' => 'P3.7 locks the journaled draft to compare authored revision and reject withheld or manually edited content; Messages::edit reauthorizes the write and no row is exposed to a reader (DurableAgentReplySlotsTest).',
         // P2.6 confirmed F1: owner decisions and their exact downstream gates.
         'Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository::lockInChannel' => 'P2.2 owner lock: OperationHandles binds channel and message; MessageAccess decides visibility in Reauthorize.',
         'Chatom\\Messages\\Internal\\Reads\\SqlStreamAggregates::sumOwnedMetric' => 'P2.3 owner aggregate: joins only live messages in SqlMessageListing::streamStatuses() under validated channel/scope authority.',
@@ -65,6 +68,12 @@ return [
         'Chatom\\Mentions\\Internal\\Views\\MentionViewMapper::mapMany' => 'mapper: renders the relation a narrowed listing loaded',
     ],
     'status' => [
+        'Chatom\\Agents\\Internal\\Pipeline\\CaptureAgentInvocations::record' => 'P3.7 Record snapshot: withheld CompletedMessage values create no invocation; AgentEligibility checks owner visibility again before delivery.',
+        'Chatom\\Agents\\Internal\\Services\\AgentEligibility::refusal' => 'P3.7 delivery rejects withheld triggers even for a moderator; ViewerMessageReader::visibilityOf also classifies current access (DurableAgentInvocationTest).',
+        'Chatom\\Forum\\Internal\\Repair\\ForumSearchRebuilder::visibilityDrifted' => 'P3.5 repair inspects retained upserts for retraction; no document is returned to a reader (DurableSearchProjectionTest).',
+        'Chatom\\Forum\\Search\\Internal\\Services\\ForumSearchProjector::project' => 'P3.5 shared index excludes withheld snapshots; the delivery sink rechecks current source and channel policy (DurableSearchProjectionTest).',
+        'Chatom\\Messages\\Internal\\Pipeline\\RecordOfflinePush::handle' => 'P3.9 Record snapshot: withheld CompletedMessage values create no push fanout; PushDelivery reauthorizes each recipient (DurablePushContractTest).',
+        'Chatom\\Notifications\\Internal\\PushDelivery::deliver' => 'P3.9 delivery rejects withheld snapshots even for moderators and requires owner channel access and ViewerMessageReader visibility (DurablePushContractTest).',
         // P2.6 confirmed F1: owner decisions and their exact downstream gates.
         'Chatom\\Agents\\Internal\\Pipeline\\TriggerAgents::handle' => 'P2.1 AfterCommit: withheld sends trigger no agent; only the CompletedMessage value is inspected.',
         'Chatom\\Authorization\\Internal\\Services\\LockedMessageAccess::requireVisible' => 'P2.2 canonical owner visibility decision on operation-bound locked handles and current moderator seat.',
@@ -87,7 +96,6 @@ return [
         'Chatom\\Forum\\Search\\Internal\\Persistence\\ForumSearchReadRepository::projectCurrent' => 'P2.4: current snapshots supply snippets only after visibilityOf masks each hit and accepted pointer.',
         'Chatom\\Messages\\Internal\\Reads\\SnapshotViewerProjection::forPage' => 'P2.1 owner bridge: only per-viewer state is projected for the supplied bounded page; no model crosses the port.',
         'Chatom\\Documents\\Internal\\Services\\DocumentsApi::act' => 'trusted PHP API: node.act decides on the locked row (NodeActions::resolve)',
-        'Chatom\\Forum\\Internal\\Pipeline\\ProjectSearchDocument::handle' => 'projection: the search document of a sent post; ForumSearchReadRepository narrows the read side',
         'Chatom\\Forum\\Internal\\Services\\ForumActorGuard::flaggedPostIn' => 'lookup: the flag\'s post for its channel binding; PersistResolveFlag decides with lockShownPost',
         'Chatom\\Messages\\Internal\\Pipeline\\AuthorizeMessageDelete::handle' => 'delete stays possible on a withheld message; its fan-out carries the id only (WithheldEventSurfaceTest)',
         'Chatom\\Messages\\Internal\\Pipeline\\EnforceRateLimit::isIdempotentRetry' => 'lookup: the sender\'s own idempotent retry is not rate-limited; nothing of the row is returned',

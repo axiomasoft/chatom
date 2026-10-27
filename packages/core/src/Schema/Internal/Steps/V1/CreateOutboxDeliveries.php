@@ -8,7 +8,7 @@ use Chatom\Schema\Contracts\SchemaStep;
 use Chatom\Schema\SpaceSchema;
 use Illuminate\Database\Schema\Blueprint;
 
-/** The delivery ledger is independent of the existing event and webhook ledgers. */
+/** The delivery ledger is independent of the existing event ledger and destination-owned ledgers. */
 final class CreateOutboxDeliveries implements SchemaStep
 {
     public function up(SpaceSchema $schema): void

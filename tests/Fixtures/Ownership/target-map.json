@@ -168,7 +168,116 @@
                 "Chatom\\Testkit\\Internal\\Services\\CounterStateStore",
                 "Chatom\\Testkit\\Internal\\Services\\CounterStoredSourcesHealthCheck"
             ]
-        }
+        },
+        "P3.10": [
+            "Chatom\\Agents\\Contracts\\DurableAgentHandler",
+            "Chatom\\Agents\\Contracts\\DurableAgentReply",
+            "Chatom\\Agents\\Data\\AgentInvocation",
+            "Chatom\\Agents\\Data\\AgentMessageSnapshot",
+            "Chatom\\Agents\\Internal\\Compatibility\\LegacyHostAgentAdapter",
+            "Chatom\\Agents\\Internal\\Pipeline\\CaptureAgentInvocations",
+            "Chatom\\Agents\\Internal\\Services\\AgentDelivery",
+            "Chatom\\Agents\\Internal\\Services\\AgentEligibility",
+            "Chatom\\Agents\\Internal\\Services\\AgentReplyException",
+            "Chatom\\Agents\\Internal\\Services\\AgentReplyGuard",
+            "Chatom\\Agents\\Internal\\Services\\InvocationPayload",
+            "Chatom\\Agents\\Internal\\Services\\TransactionalAgentReply",
+            "Chatom\\Audit\\AuditIntents",
+            "Chatom\\Audit\\Contracts\\IdempotentAuditSink",
+            "Chatom\\Audit\\Data\\AuditId",
+            "Chatom\\Audit\\Data\\AuditIntent",
+            "Chatom\\Audit\\Data\\AuditSinkDefinition",
+            "Chatom\\Audit\\Enums\\AuditAppendResult",
+            "Chatom\\Audit\\Exceptions\\AuditContentConflict",
+            "Chatom\\Audit\\Internal\\AuditContent",
+            "Chatom\\Audit\\Internal\\AuditDelivery",
+            "Chatom\\Audit\\Internal\\AuditSection",
+            "Chatom\\Audit\\Internal\\AuditSettings",
+            "Chatom\\Audit\\Internal\\LegacyHostAuditAdapter",
+            "Chatom\\Audit\\Internal\\RecordOperationAudit",
+            "Chatom\\Broadcasting\\Internal\\Services\\BroadcastDelivery",
+            "Chatom\\Broadcasting\\Internal\\Services\\BroadcastPrivacy",
+            "Chatom\\Broadcasting\\Internal\\Services\\BroadcastWakeup",
+            "Chatom\\Configuration\\Data\\PushSettings",
+            "Chatom\\Configuration\\Internal\\Sections\\PushSection",
+            "Chatom\\Diagnostics\\Internal\\Services\\PushReadiness",
+            "Chatom\\Events\\Contracts\\IntegrationEventHandler",
+            "Chatom\\Events\\Contracts\\IntegrationEvents",
+            "Chatom\\Events\\Enums\\EventRecipientPolicy",
+            "Chatom\\Events\\EventDelivery",
+            "Chatom\\Events\\EventId",
+            "Chatom\\Events\\EventSubscription",
+            "Chatom\\Events\\IntegrationEvent",
+            "Chatom\\Events\\Internal\\EventAuthorization",
+            "Chatom\\Events\\Internal\\EventSchema",
+            "Chatom\\Events\\Internal\\IntegrationEventFanout",
+            "Chatom\\Events\\Internal\\IntegrationEventRecorder",
+            "Chatom\\Events\\Internal\\IntegrationSubscriptionDelivery",
+            "Chatom\\Forum\\Audit\\Internal\\ForumFlagAuditConsumer",
+            "Chatom\\Forum\\Internal\\Events\\ForumEventCatalogue",
+            "Chatom\\Forum\\Internal\\Events\\ForumEventFacts",
+            "Chatom\\Forum\\Internal\\Events\\ForumFact",
+            "Chatom\\Forum\\Internal\\Events\\RecordForumEvents",
+            "Chatom\\Forum\\Search\\Internal\\Schema\\V1\\CreateSearchProjectionState",
+            "Chatom\\Forum\\Search\\Internal\\Services\\ForumSearchProjector",
+            "Chatom\\Forum\\Search\\Internal\\Services\\ProjectForumSearchChanges",
+            "Chatom\\Forum\\Search\\Internal\\Services\\RetractPrivateChannelSearch",
+            "Chatom\\Messages\\Internal\\Pipeline\\RecordOfflinePush",
+            "Chatom\\Notifications\\Contracts\\IdempotentPushDriver",
+            "Chatom\\Notifications\\Enums\\PushDeliveryMode",
+            "Chatom\\Notifications\\Internal\\CapturePushDispatchPolicy",
+            "Chatom\\Notifications\\Internal\\PushDelivery",
+            "Chatom\\Notifications\\Internal\\PushDestination",
+            "Chatom\\Notifications\\Internal\\PushDispatchPolicy",
+            "Chatom\\Notifications\\Internal\\PushFanout",
+            "Chatom\\Notifications\\Internal\\PushIdentity",
+            "Chatom\\Notifications\\Internal\\PushPayload",
+            "Chatom\\Notifications\\Internal\\WakePushRelay",
+            "Chatom\\Outbox\\Contracts\\DeliveryHandler",
+            "Chatom\\Outbox\\Contracts\\RestrictedOutboxConsumer",
+            "Chatom\\Outbox\\Data\\DeliveryDefinition",
+            "Chatom\\Outbox\\Data\\DeliveryId",
+            "Chatom\\Outbox\\Data\\DeliveryRecord",
+            "Chatom\\Outbox\\Data\\DeliveryResult",
+            "Chatom\\Outbox\\Data\\DeliverySource",
+            "Chatom\\Outbox\\DeliveryWriter",
+            "Chatom\\Outbox\\Enums\\DeliveryOutcome",
+            "Chatom\\Outbox\\Enums\\DeliverySourceKind",
+            "Chatom\\Outbox\\Exceptions\\DeliveryIntentConflict",
+            "Chatom\\Outbox\\Internal\\DeliveryClaim",
+            "Chatom\\Outbox\\Internal\\DeliveryClock",
+            "Chatom\\Outbox\\Internal\\DeliveryJson",
+            "Chatom\\Outbox\\Internal\\DeliveryLeases",
+            "Chatom\\Outbox\\Internal\\DeliveryOperator",
+            "Chatom\\Outbox\\Internal\\DeliveryProgress",
+            "Chatom\\Outbox\\Internal\\DeliveryRelay",
+            "Chatom\\Outbox\\Internal\\DeliveryRows",
+            "Chatom\\Outbox\\Internal\\DeliveryStorage",
+            "Chatom\\Outbox\\Internal\\DeliveryTimeout",
+            "Chatom\\Outbox\\Internal\\FanoutSettlement",
+            "Chatom\\Outbox\\Internal\\RelayDoctor",
+            "Chatom\\Outbox\\Internal\\RelayHeartbeat",
+            "Chatom\\Outbox\\Internal\\RelayTenant",
+            "Chatom\\Schema\\Internal\\Steps\\V1\\AddNotificationJoinPosition",
+            "Chatom\\Schema\\Internal\\Steps\\V1\\CreateAgentReplyChanges",
+            "Chatom\\Schema\\Internal\\Steps\\V1\\CreateAgentReplySlots",
+            "Chatom\\Schema\\Internal\\Steps\\V1\\CreateOutboxDeliveries",
+            "Chatom\\Search\\Contracts\\SearchProjectionSink",
+            "Chatom\\Search\\Data\\SearchProjectionDefinition",
+            "Chatom\\Search\\Data\\SearchProjectionMutation",
+            "Chatom\\Search\\Enums\\ProjectionMutationKind",
+            "Chatom\\Search\\Enums\\ProjectionWriteResult",
+            "Chatom\\Search\\Exceptions\\ProjectionContentConflict",
+            "Chatom\\Search\\Internal\\SearchProjectionDelivery",
+            "Chatom\\Search\\Internal\\SearchProjectionPrivacy",
+            "Chatom\\Search\\Internal\\SearchProjectionSection",
+            "Chatom\\Search\\Internal\\SearchProjectionSettings",
+            "Chatom\\Search\\SearchProjectionSource",
+            "Chatom\\Search\\SearchProjectionWriter",
+            "Chatom\\Spaces\\Internal\\Services\\ConnectionWork",
+            "Chatom\\Testkit\\Internal\\Compatibility\\LegacyAgentHandler",
+            "Chatom\\Webhooks\\Internal\\Services\\SharedIntegrationPayload"
+        ]
     },
     "types": [
         {
@@ -312,6 +421,26 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Agents\\Contracts\\DurableAgentHandler",
+            "owner": "core",
+            "target": "Chatom\\Agents\\Contracts\\DurableAgentHandler",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Agents/Contracts/DurableAgentHandler.php",
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Agents\\Contracts\\DurableAgentReply",
+            "owner": "core",
+            "target": "Chatom\\Agents\\Contracts\\DurableAgentReply",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Agents/Contracts/DurableAgentReply.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
             "fqcn": "Chatom\\Agents\\Contracts\\TriggerPolicy",
             "owner": "core",
             "target": "Chatom\\Agents\\Contracts\\TriggerPolicy",
@@ -330,6 +459,36 @@
             "target_marker": "SpiC",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Agents\\Data\\AgentInvocation",
+            "owner": "core",
+            "target": "Chatom\\Agents\\Data\\AgentInvocation",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Agents/Data/AgentInvocation.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Agents\\Data\\AgentMessageSnapshot",
+            "owner": "core",
+            "target": "Chatom\\Agents\\Data\\AgentMessageSnapshot",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Agents/Data/AgentMessageSnapshot.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Agents\\Internal\\Compatibility\\LegacyHostAgentAdapter",
+            "owner": "core",
+            "target": "Chatom\\Agents\\Internal\\Compatibility\\LegacyHostAgentAdapter",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Agents/Internal/Compatibility/LegacyHostAgentAdapter.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
         },
         {
             "fqcn": "Chatom\\Agents\\Internal\\Data\\AgentDepth",
@@ -352,6 +511,16 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Agents\\Internal\\Pipeline\\CaptureAgentInvocations",
+            "owner": "core",
+            "target": "Chatom\\Agents\\Internal\\Pipeline\\CaptureAgentInvocations",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Agents/Internal/Pipeline/CaptureAgentInvocations.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
             "fqcn": "Chatom\\Agents\\Internal\\Pipeline\\TriggerAgents",
             "owner": "core",
             "target": "Chatom\\Agents\\Internal\\Pipeline\\TriggerAgents",
@@ -362,6 +531,56 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Agents\\Internal\\Services\\AgentDelivery",
+            "owner": "core",
+            "target": "Chatom\\Agents\\Internal\\Services\\AgentDelivery",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Agents/Internal/Services/AgentDelivery.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Agents\\Internal\\Services\\AgentEligibility",
+            "owner": "core",
+            "target": "Chatom\\Agents\\Internal\\Services\\AgentEligibility",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Agents/Internal/Services/AgentEligibility.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Agents\\Internal\\Services\\AgentReplyException",
+            "owner": "core",
+            "target": "Chatom\\Agents\\Internal\\Services\\AgentReplyException",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Agents/Internal/Services/AgentReplyException.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Agents\\Internal\\Services\\AgentReplyGuard",
+            "owner": "core",
+            "target": "Chatom\\Agents\\Internal\\Services\\AgentReplyGuard",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Agents/Internal/Services/AgentReplyGuard.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Agents\\Internal\\Services\\InvocationPayload",
+            "owner": "core",
+            "target": "Chatom\\Agents\\Internal\\Services\\InvocationPayload",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Agents/Internal/Services/InvocationPayload.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
             "fqcn": "Chatom\\Agents\\Internal\\Services\\MessageAgentReply",
             "owner": "core",
             "target": "Chatom\\Agents\\Internal\\Services\\MessageAgentReply",
@@ -370,6 +589,16 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Agents\\Internal\\Services\\TransactionalAgentReply",
+            "owner": "core",
+            "target": "Chatom\\Agents\\Internal\\Services\\TransactionalAgentReply",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Agents/Internal/Services/TransactionalAgentReply.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
         },
         {
             "fqcn": null,
@@ -862,6 +1091,16 @@
             "phase": "P2"
         },
         {
+            "fqcn": "Chatom\\Audit\\AuditIntents",
+            "owner": "core",
+            "target": "Chatom\\Audit\\AuditIntents",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Audit/AuditIntents.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
             "fqcn": "Chatom\\Audit\\Audits",
             "owner": "core",
             "target": "Chatom\\Audit\\Audits",
@@ -882,6 +1121,36 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Audit\\Contracts\\IdempotentAuditSink",
+            "owner": "core",
+            "target": "Chatom\\Audit\\Contracts\\IdempotentAuditSink",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Audit/Contracts/IdempotentAuditSink.php",
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Audit\\Data\\AuditId",
+            "owner": "core",
+            "target": "Chatom\\Audit\\Data\\AuditId",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Audit/Data/AuditId.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Audit\\Data\\AuditIntent",
+            "owner": "core",
+            "target": "Chatom\\Audit\\Data\\AuditIntent",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Audit/Data/AuditIntent.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
             "fqcn": "Chatom\\Audit\\Data\\AuditRecord",
             "owner": "core",
             "target": "Chatom\\Audit\\Data\\AuditRecord",
@@ -890,6 +1159,16 @@
             "target_marker": "SpiC",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Audit\\Data\\AuditSinkDefinition",
+            "owner": "core",
+            "target": "Chatom\\Audit\\Data\\AuditSinkDefinition",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Audit/Data/AuditSinkDefinition.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
         },
         {
             "fqcn": "Chatom\\Audit\\Enums\\AuditAction",
@@ -902,6 +1181,66 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Audit\\Enums\\AuditAppendResult",
+            "owner": "core",
+            "target": "Chatom\\Audit\\Enums\\AuditAppendResult",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Audit/Enums/AuditAppendResult.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Audit\\Exceptions\\AuditContentConflict",
+            "owner": "core",
+            "target": "Chatom\\Audit\\Exceptions\\AuditContentConflict",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Audit/Exceptions/AuditContentConflict.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Audit\\Internal\\AuditContent",
+            "owner": "core",
+            "target": "Chatom\\Audit\\Internal\\AuditContent",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Audit/Internal/AuditContent.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Audit\\Internal\\AuditDelivery",
+            "owner": "core",
+            "target": "Chatom\\Audit\\Internal\\AuditDelivery",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Audit/Internal/AuditDelivery.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Audit\\Internal\\AuditSection",
+            "owner": "core",
+            "target": "Chatom\\Audit\\Internal\\AuditSection",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Audit/Internal/AuditSection.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Audit\\Internal\\AuditSettings",
+            "owner": "core",
+            "target": "Chatom\\Audit\\Internal\\AuditSettings",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Audit/Internal/AuditSettings.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
             "fqcn": "Chatom\\Audit\\Internal\\DatabaseAuditRecorder",
             "owner": "core",
             "target": "Chatom\\Audit\\Internal\\DatabaseAuditRecorder",
@@ -910,6 +1249,26 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Audit\\Internal\\LegacyHostAuditAdapter",
+            "owner": "core",
+            "target": "Chatom\\Audit\\Internal\\LegacyHostAuditAdapter",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Audit/Internal/LegacyHostAuditAdapter.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Audit\\Internal\\RecordOperationAudit",
+            "owner": "core",
+            "target": "Chatom\\Audit\\Internal\\RecordOperationAudit",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Audit/Internal/RecordOperationAudit.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
         },
         {
             "fqcn": "Chatom\\Audit\\Internal\\Services\\RecordingAuditRecorder",
@@ -1230,6 +1589,36 @@
             "target_path": "packages/core/src/Broadcasting/Internal/Sections/BroadcastingSection.php",
             "target_marker": "internal",
             "action": "relocate",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Broadcasting\\Internal\\Services\\BroadcastDelivery",
+            "owner": "core",
+            "target": "Chatom\\Broadcasting\\Internal\\Services\\BroadcastDelivery",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Broadcasting/Internal/Services/BroadcastDelivery.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Broadcasting\\Internal\\Services\\BroadcastPrivacy",
+            "owner": "core",
+            "target": "Chatom\\Broadcasting\\Internal\\Services\\BroadcastPrivacy",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Broadcasting/Internal/Services/BroadcastPrivacy.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Broadcasting\\Internal\\Services\\BroadcastWakeup",
+            "owner": "core",
+            "target": "Chatom\\Broadcasting\\Internal\\Services\\BroadcastWakeup",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Broadcasting/Internal/Services/BroadcastWakeup.php",
+            "target_marker": "internal",
+            "action": "new",
             "phase": "P3"
         },
         {
@@ -2140,6 +2529,16 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Configuration\\Data\\PushSettings",
+            "owner": "core",
+            "target": "Chatom\\Configuration\\Data\\PushSettings",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Configuration/Data/PushSettings.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
             "fqcn": "Chatom\\Configuration\\Data\\RouteSettings",
             "owner": "core",
             "target": "Chatom\\Configuration\\Data\\RouteSettings",
@@ -2328,6 +2727,16 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Configuration\\Internal\\Sections\\PushSection",
+            "owner": "core",
+            "target": "Chatom\\Configuration\\Internal\\Sections\\PushSection",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Configuration/Internal/Sections/PushSection.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
         },
         {
             "fqcn": "Chatom\\Configuration\\Internal\\Sections\\RouteSection",
@@ -2738,6 +3147,16 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Diagnostics\\Internal\\Services\\PushReadiness",
+            "owner": "core",
+            "target": "Chatom\\Diagnostics\\Internal\\Services\\PushReadiness",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Diagnostics/Internal/Services/PushReadiness.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
         },
         {
             "fqcn": "Chatom\\Diagnostics\\Internal\\Services\\ReceiptDiagnostics",
@@ -3549,6 +3968,26 @@
             "phase": "P2"
         },
         {
+            "fqcn": "Chatom\\Events\\Contracts\\IntegrationEventHandler",
+            "owner": "core",
+            "target": "Chatom\\Events\\Contracts\\IntegrationEventHandler",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Events/Contracts/IntegrationEventHandler.php",
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Events\\Contracts\\IntegrationEvents",
+            "owner": "core",
+            "target": "Chatom\\Events\\Contracts\\IntegrationEvents",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Events/Contracts/IntegrationEvents.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
             "fqcn": "Chatom\\Events\\Enums\\EventAudience",
             "owner": "core",
             "target": "Chatom\\Events\\Enums\\EventAudience",
@@ -3567,6 +4006,26 @@
             "target_marker": "SpiC",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Events\\Enums\\EventRecipientPolicy",
+            "owner": "core",
+            "target": "Chatom\\Events\\Enums\\EventRecipientPolicy",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Events/Enums/EventRecipientPolicy.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Events\\EventDelivery",
+            "owner": "core",
+            "target": "Chatom\\Events\\EventDelivery",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Events/EventDelivery.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
         },
         {
             "fqcn": "Chatom\\Events\\EventEnvelope",
@@ -3599,6 +4058,26 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Events\\EventId",
+            "owner": "core",
+            "target": "Chatom\\Events\\EventId",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Events/EventId.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Events\\EventSubscription",
+            "owner": "core",
+            "target": "Chatom\\Events\\EventSubscription",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Events/EventSubscription.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
             "fqcn": "Chatom\\Events\\Exceptions\\UnknownEventException",
             "owner": "core",
             "target": "Chatom\\Events\\Exceptions\\UnknownEventException",
@@ -3607,6 +4086,16 @@
             "target_marker": "Api",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Events\\IntegrationEvent",
+            "owner": "core",
+            "target": "Chatom\\Events\\IntegrationEvent",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Events/IntegrationEvent.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
         },
         {
             "fqcn": "Chatom\\Events\\Internal\\ContainerEventEnvelopeFactory",
@@ -3619,6 +4108,56 @@
             "phase": "P2"
         },
         {
+            "fqcn": "Chatom\\Events\\Internal\\EventAuthorization",
+            "owner": "core",
+            "target": "Chatom\\Events\\Internal\\EventAuthorization",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Events/Internal/EventAuthorization.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Events\\Internal\\EventSchema",
+            "owner": "core",
+            "target": "Chatom\\Events\\Internal\\EventSchema",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Events/Internal/EventSchema.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Events\\Internal\\IntegrationEventFanout",
+            "owner": "core",
+            "target": "Chatom\\Events\\Internal\\IntegrationEventFanout",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Events/Internal/IntegrationEventFanout.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Events\\Internal\\IntegrationEventRecorder",
+            "owner": "core",
+            "target": "Chatom\\Events\\Internal\\IntegrationEventRecorder",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Events/Internal/IntegrationEventRecorder.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Events\\Internal\\IntegrationSubscriptionDelivery",
+            "owner": "core",
+            "target": "Chatom\\Events\\Internal\\IntegrationSubscriptionDelivery",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Events/Internal/IntegrationSubscriptionDelivery.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
             "fqcn": "Chatom\\Facades\\Chatom",
             "owner": "core",
             "target": "Chatom\\Facades\\Chatom",
@@ -3627,6 +4166,16 @@
             "target_marker": "Api",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Forum\\Audit\\Internal\\ForumFlagAuditConsumer",
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Audit\\Internal\\ForumFlagAuditConsumer",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Audit/Internal/ForumFlagAuditConsumer.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
         },
         {
             "fqcn": null,
@@ -3817,6 +4366,46 @@
             "target_path": "packages/forum/src/Internal/Console/RerankTopicsCommand.php",
             "target_marker": "internal",
             "action": "relocate",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Forum\\Internal\\Events\\ForumEventCatalogue",
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Internal\\Events\\ForumEventCatalogue",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Internal/Events/ForumEventCatalogue.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Forum\\Internal\\Events\\ForumEventFacts",
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Internal\\Events\\ForumEventFacts",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Internal/Events/ForumEventFacts.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Forum\\Internal\\Events\\ForumFact",
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Internal\\Events\\ForumFact",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Internal/Events/ForumFact.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Forum\\Internal\\Events\\RecordForumEvents",
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Internal\\Events\\RecordForumEvents",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Internal/Events/RecordForumEvents.php",
+            "target_marker": "internal",
+            "action": "new",
             "phase": "P3"
         },
         {
@@ -4872,6 +5461,26 @@
             "phase": "P3"
         },
         {
+            "fqcn": "Chatom\\Forum\\Search\\Internal\\Schema\\V1\\CreateSearchProjectionState",
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Search\\Internal\\Schema\\V1\\CreateSearchProjectionState",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Search/Internal/Schema/V1/CreateSearchProjectionState.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Forum\\Search\\Internal\\Services\\ForumSearchProjector",
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Search\\Internal\\Services\\ForumSearchProjector",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Search/Internal/Services/ForumSearchProjector.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
             "fqcn": null,
             "owner": "forum",
             "target": "Chatom\\Forum\\Search\\Internal\\Services\\ForumSearchReads",
@@ -4890,6 +5499,26 @@
             "target_path": "packages/forum/src/Search/Internal/Services/ForumSearchService.php",
             "target_marker": "internal",
             "action": "relocate",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Forum\\Search\\Internal\\Services\\ProjectForumSearchChanges",
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Search\\Internal\\Services\\ProjectForumSearchChanges",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Search/Internal/Services/ProjectForumSearchChanges.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Forum\\Search\\Internal\\Services\\RetractPrivateChannelSearch",
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Search\\Internal\\Services\\RetractPrivateChannelSearch",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Search/Internal/Services/RetractPrivateChannelSearch.php",
+            "target_marker": "internal",
+            "action": "new",
             "phase": "P3"
         },
         {
@@ -7242,6 +7871,16 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Messages\\Internal\\Pipeline\\RecordOfflinePush",
+            "owner": "core",
+            "target": "Chatom\\Messages\\Internal\\Pipeline\\RecordOfflinePush",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Pipeline/RecordOfflinePush.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
             "fqcn": "Chatom\\Messages\\Internal\\Pipeline\\ResolveDocument",
             "owner": "core",
             "target": "Chatom\\Messages\\Internal\\Pipeline\\ResolveDocument",
@@ -7606,6 +8245,16 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Notifications\\Contracts\\IdempotentPushDriver",
+            "owner": "core",
+            "target": "Chatom\\Notifications\\Contracts\\IdempotentPushDriver",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Notifications/Contracts/IdempotentPushDriver.php",
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
             "fqcn": "Chatom\\Notifications\\Contracts\\PushDriver",
             "owner": "core",
             "target": "Chatom\\Notifications\\Contracts\\PushDriver",
@@ -7626,6 +8275,26 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Notifications\\Enums\\PushDeliveryMode",
+            "owner": "core",
+            "target": "Chatom\\Notifications\\Enums\\PushDeliveryMode",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Notifications/Enums/PushDeliveryMode.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Notifications\\Internal\\CapturePushDispatchPolicy",
+            "owner": "core",
+            "target": "Chatom\\Notifications\\Internal\\CapturePushDispatchPolicy",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Notifications/Internal/CapturePushDispatchPolicy.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
             "fqcn": "Chatom\\Notifications\\Internal\\Drivers\\NullPushDriver",
             "owner": "core",
             "target": "Chatom\\Notifications\\Internal\\Drivers\\NullPushDriver",
@@ -7634,6 +8303,76 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Notifications\\Internal\\PushDelivery",
+            "owner": "core",
+            "target": "Chatom\\Notifications\\Internal\\PushDelivery",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Notifications/Internal/PushDelivery.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Notifications\\Internal\\PushDestination",
+            "owner": "core",
+            "target": "Chatom\\Notifications\\Internal\\PushDestination",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Notifications/Internal/PushDestination.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Notifications\\Internal\\PushDispatchPolicy",
+            "owner": "core",
+            "target": "Chatom\\Notifications\\Internal\\PushDispatchPolicy",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Notifications/Internal/PushDispatchPolicy.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Notifications\\Internal\\PushFanout",
+            "owner": "core",
+            "target": "Chatom\\Notifications\\Internal\\PushFanout",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Notifications/Internal/PushFanout.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Notifications\\Internal\\PushIdentity",
+            "owner": "core",
+            "target": "Chatom\\Notifications\\Internal\\PushIdentity",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Notifications/Internal/PushIdentity.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Notifications\\Internal\\PushPayload",
+            "owner": "core",
+            "target": "Chatom\\Notifications\\Internal\\PushPayload",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Notifications/Internal/PushPayload.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Notifications\\Internal\\WakePushRelay",
+            "owner": "core",
+            "target": "Chatom\\Notifications\\Internal\\WakePushRelay",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Notifications/Internal/WakePushRelay.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
         },
         {
             "fqcn": "Chatom\\Operations\\Contracts\\Operations",
@@ -8348,6 +9087,16 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Outbox\\Contracts\\DeliveryHandler",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Contracts\\DeliveryHandler",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Contracts/DeliveryHandler.php",
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
             "fqcn": "Chatom\\Outbox\\Contracts\\OutboundEventSink",
             "owner": "core",
             "target": "Chatom\\Outbox\\Contracts\\OutboundEventSink",
@@ -8366,6 +9115,66 @@
             "target_marker": "SpiI",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Outbox\\Contracts\\RestrictedOutboxConsumer",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Contracts\\RestrictedOutboxConsumer",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Contracts/RestrictedOutboxConsumer.php",
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Outbox\\Data\\DeliveryDefinition",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Data\\DeliveryDefinition",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Data/DeliveryDefinition.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Outbox\\Data\\DeliveryId",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Data\\DeliveryId",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Data/DeliveryId.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Outbox\\Data\\DeliveryRecord",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Data\\DeliveryRecord",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Data/DeliveryRecord.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Outbox\\Data\\DeliveryResult",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Data\\DeliveryResult",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Data/DeliveryResult.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Outbox\\Data\\DeliverySource",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Data\\DeliverySource",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Data/DeliverySource.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
         },
         {
             "fqcn": "Chatom\\Outbox\\Data\\OutboxRecord",
@@ -8388,6 +9197,36 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Outbox\\DeliveryWriter",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\DeliveryWriter",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/DeliveryWriter.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Outbox\\Enums\\DeliveryOutcome",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Enums\\DeliveryOutcome",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Enums/DeliveryOutcome.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Outbox\\Enums\\DeliverySourceKind",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Enums\\DeliverySourceKind",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Enums/DeliverySourceKind.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
             "fqcn": "Chatom\\Outbox\\Enums\\OutboxEvent",
             "owner": "core",
             "target": "Chatom\\Outbox\\Enums\\OutboxEvent",
@@ -8396,6 +9235,16 @@
             "target_marker": "SpiC",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Outbox\\Exceptions\\DeliveryIntentConflict",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Exceptions\\DeliveryIntentConflict",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Exceptions/DeliveryIntentConflict.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
         },
         {
             "fqcn": null,
@@ -8418,6 +9267,116 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Outbox\\Internal\\DeliveryClaim",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Internal\\DeliveryClaim",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Internal/DeliveryClaim.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Outbox\\Internal\\DeliveryClock",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Internal\\DeliveryClock",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Internal/DeliveryClock.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Outbox\\Internal\\DeliveryJson",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Internal\\DeliveryJson",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Internal/DeliveryJson.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Outbox\\Internal\\DeliveryLeases",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Internal\\DeliveryLeases",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Internal/DeliveryLeases.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Outbox\\Internal\\DeliveryOperator",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Internal\\DeliveryOperator",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Internal/DeliveryOperator.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Outbox\\Internal\\DeliveryProgress",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Internal\\DeliveryProgress",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Internal/DeliveryProgress.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Outbox\\Internal\\DeliveryRelay",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Internal\\DeliveryRelay",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Internal/DeliveryRelay.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Outbox\\Internal\\DeliveryRows",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Internal\\DeliveryRows",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Internal/DeliveryRows.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Outbox\\Internal\\DeliveryStorage",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Internal\\DeliveryStorage",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Internal/DeliveryStorage.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Outbox\\Internal\\DeliveryTimeout",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Internal\\DeliveryTimeout",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Internal/DeliveryTimeout.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Outbox\\Internal\\FanoutSettlement",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Internal\\FanoutSettlement",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Internal/FanoutSettlement.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
             "fqcn": "Chatom\\Outbox\\Internal\\Models\\OutboxMessage",
             "owner": "core",
             "target": "Chatom\\Outbox\\Internal\\Models\\OutboxMessage",
@@ -8436,6 +9395,36 @@
             "target_marker": "internal",
             "action": "close+move",
             "phase": "P2"
+        },
+        {
+            "fqcn": "Chatom\\Outbox\\Internal\\RelayDoctor",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Internal\\RelayDoctor",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Internal/RelayDoctor.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Outbox\\Internal\\RelayHeartbeat",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Internal\\RelayHeartbeat",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Internal/RelayHeartbeat.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Outbox\\Internal\\RelayTenant",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Internal\\RelayTenant",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Internal/RelayTenant.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
         },
         {
             "fqcn": "Chatom\\Outbox\\OutboxWriter",
@@ -10541,6 +11530,36 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Schema\\Internal\\Steps\\V1\\AddNotificationJoinPosition",
+            "owner": "core",
+            "target": "Chatom\\Schema\\Internal\\Steps\\V1\\AddNotificationJoinPosition",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Schema/Internal/Steps/V1/AddNotificationJoinPosition.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Schema\\Internal\\Steps\\V1\\CreateAgentReplyChanges",
+            "owner": "core",
+            "target": "Chatom\\Schema\\Internal\\Steps\\V1\\CreateAgentReplyChanges",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Schema/Internal/Steps/V1/CreateAgentReplyChanges.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Schema\\Internal\\Steps\\V1\\CreateAgentReplySlots",
+            "owner": "core",
+            "target": "Chatom\\Schema\\Internal\\Steps\\V1\\CreateAgentReplySlots",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Schema/Internal/Steps/V1/CreateAgentReplySlots.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
             "fqcn": "Chatom\\Schema\\Internal\\Steps\\V1\\CreateAuditRecords",
             "owner": "core",
             "target": "Chatom\\Schema\\Internal\\Steps\\V1\\CreateAuditRecords",
@@ -10599,6 +11618,16 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Schema\\Internal\\Steps\\V1\\CreateOutboxDeliveries",
+            "owner": "core",
+            "target": "Chatom\\Schema\\Internal\\Steps\\V1\\CreateOutboxDeliveries",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Schema/Internal/Steps/V1/CreateOutboxDeliveries.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
         },
         {
             "fqcn": "Chatom\\Schema\\Internal\\Steps\\V1\\CreatePins",
@@ -10681,6 +11710,66 @@
             "phase": "P3"
         },
         {
+            "fqcn": "Chatom\\Search\\Contracts\\SearchProjectionSink",
+            "owner": "core",
+            "target": "Chatom\\Search\\Contracts\\SearchProjectionSink",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Search/Contracts/SearchProjectionSink.php",
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Search\\Data\\SearchProjectionDefinition",
+            "owner": "core",
+            "target": "Chatom\\Search\\Data\\SearchProjectionDefinition",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Search/Data/SearchProjectionDefinition.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Search\\Data\\SearchProjectionMutation",
+            "owner": "core",
+            "target": "Chatom\\Search\\Data\\SearchProjectionMutation",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Search/Data/SearchProjectionMutation.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Search\\Enums\\ProjectionMutationKind",
+            "owner": "core",
+            "target": "Chatom\\Search\\Enums\\ProjectionMutationKind",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Search/Enums/ProjectionMutationKind.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Search\\Enums\\ProjectionWriteResult",
+            "owner": "core",
+            "target": "Chatom\\Search\\Enums\\ProjectionWriteResult",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Search/Enums/ProjectionWriteResult.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Search\\Exceptions\\ProjectionContentConflict",
+            "owner": "core",
+            "target": "Chatom\\Search\\Exceptions\\ProjectionContentConflict",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Search/Exceptions/ProjectionContentConflict.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
             "fqcn": "Chatom\\Search\\Internal\\Drivers\\DatabaseDriverFactory",
             "owner": "search",
             "target": "Chatom\\Search\\Internal\\Drivers\\DatabaseDriverFactory",
@@ -10721,6 +11810,46 @@
             "phase": "P3"
         },
         {
+            "fqcn": "Chatom\\Search\\Internal\\SearchProjectionDelivery",
+            "owner": "core",
+            "target": "Chatom\\Search\\Internal\\SearchProjectionDelivery",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Search/Internal/SearchProjectionDelivery.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Search\\Internal\\SearchProjectionPrivacy",
+            "owner": "core",
+            "target": "Chatom\\Search\\Internal\\SearchProjectionPrivacy",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Search/Internal/SearchProjectionPrivacy.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Search\\Internal\\SearchProjectionSection",
+            "owner": "core",
+            "target": "Chatom\\Search\\Internal\\SearchProjectionSection",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Search/Internal/SearchProjectionSection.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Search\\Internal\\SearchProjectionSettings",
+            "owner": "core",
+            "target": "Chatom\\Search\\Internal\\SearchProjectionSettings",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Search/Internal/SearchProjectionSettings.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
             "fqcn": "Chatom\\Search\\Internal\\Services\\SearchService",
             "owner": "search",
             "target": "Chatom\\Search\\Internal\\Services\\SearchService",
@@ -10728,6 +11857,26 @@
             "target_path": "packages/core/src/Search/Internal/Services/SearchService.php",
             "target_marker": "internal",
             "action": "relocate",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Search\\SearchProjectionSource",
+            "owner": "core",
+            "target": "Chatom\\Search\\SearchProjectionSource",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Search/SearchProjectionSource.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Search\\SearchProjectionWriter",
+            "owner": "core",
+            "target": "Chatom\\Search\\SearchProjectionWriter",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Search/SearchProjectionWriter.php",
+            "target_marker": "SpiC",
+            "action": "new",
             "phase": "P3"
         },
         {
@@ -10989,6 +12138,16 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Spaces\\Internal\\Services\\ConnectionWork",
+            "owner": "core",
+            "target": "Chatom\\Spaces\\Internal\\Services\\ConnectionWork",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Spaces/Internal/Services/ConnectionWork.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
         },
         {
             "fqcn": "Chatom\\Spaces\\Internal\\Services\\RegistrySpaceDefinitions",
@@ -11521,6 +12680,16 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Testkit\\Internal\\Compatibility\\LegacyAgentHandler",
+            "owner": "testkit",
+            "target": "Chatom\\Testkit\\Internal\\Compatibility\\LegacyAgentHandler",
+            "target_owner": "testkit",
+            "target_path": "packages/testkit/src/Internal/Compatibility/LegacyAgentHandler.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
         },
         {
             "fqcn": "Chatom\\Testkit\\Internal\\Concerns\\ProvidesTestActorType",
@@ -12452,6 +13621,16 @@
             "target_path": "packages/webhooks/src/Internal/Services/PayloadAudience.php",
             "target_marker": "internal",
             "action": "relocate",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Webhooks\\Internal\\Services\\SharedIntegrationPayload",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Internal\\Services\\SharedIntegrationPayload",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/Internal/Services/SharedIntegrationPayload.php",
+            "target_marker": "internal",
+            "action": "new",
             "phase": "P3"
         },
         {

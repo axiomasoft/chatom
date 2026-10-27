@@ -23,6 +23,7 @@ function rawTransactionViolations(string $path): array
     $violations = [];
     $store = str_ends_with($path, '/Operations/Internal/Persistence/ConnectionIdempotencyReceiptStore.php');
     $transactionPort = str_ends_with($path, '/Spaces/Internal/Services/ConnectionSpaceTransactions.php')
+        || str_ends_with($path, '/Spaces/Internal/Services/ConnectionWork.php')
         || str_ends_with($path, '/Operations/Internal/Pipeline/OperationRunner.php')
         || str_ends_with($path, '/Schema/Internal/Services/SchemaStepRunner.php');
 
@@ -65,6 +66,12 @@ it('keeps raw savepoints and connection transactions inside their owning adapter
 
 it('reports the exact line of a raw-savepoint fixture', function (): void {
     $path = __DIR__.'/fixtures/savepoint/RawSavepoint.php';
+
+    expect(rawTransactionViolations($path))->toBe([$path.':9']);
+});
+
+it('rejects connection transactions outside the owner adapter', function (): void {
+    $path = __DIR__.'/fixtures/savepoint/RawTransaction.php';
 
     expect(rawTransactionViolations($path))->toBe([$path.':9']);
 });

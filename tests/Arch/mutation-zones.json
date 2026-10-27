@@ -300,17 +300,27 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "79e5bbbb59b26e16c81bde0eaaa55a5a4d4f82e4ffb93beb191cfd93b8524d1d"
+            "sha256": "2d2f2ebeb05f94fe30f1c608ae397ae585135ff63f29aef127dec795bace768e"
         },
         {
             "path": "packages/core/src/Agents/Contracts/AgentReply.php",
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "542b0411835689b4ddc2d9f1e66d5ee509b65165e2f2c4f1f1f78b45693d0c4b"
+            "sha256": "f5fcac0a98c66ca114b6693e9cf215f0adf0952e9d3604e5d22a352c4ec82c3e"
         },
         {
             "path": "packages/core/src/Agents/Contracts/AgentTrigger.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Agents/Contracts/DurableAgentHandler.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Agents/Contracts/DurableAgentReply.php",
             "package": "core",
             "zone": "general"
         },
@@ -327,6 +337,21 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Agents/Data/AgentInvocation.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Agents/Data/AgentMessageSnapshot.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Agents/Internal/Compatibility/LegacyHostAgentAdapter.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Agents/Internal/Data/AgentDepth.php",
             "package": "core",
             "zone": "general"
@@ -337,12 +362,47 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Agents/Internal/Pipeline/CaptureAgentInvocations.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Agents/Internal/Pipeline/TriggerAgents.php",
             "package": "core",
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Agents/Internal/Services/AgentDelivery.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Agents/Internal/Services/AgentEligibility.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Agents/Internal/Services/AgentReplyException.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Agents/Internal/Services/AgentReplyGuard.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Agents/Internal/Services/InvocationPayload.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Agents/Internal/Services/MessageAgentReply.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Agents/Internal/Services/TransactionalAgentReply.php",
             "package": "core",
             "zone": "general"
         },
@@ -399,6 +459,11 @@
             "sha256": "655110dacaed2be36e2180b935e95971b77e04d4fa6dcc5d38073734c0e70730"
         },
         {
+            "path": "packages/core/src/Audit/AuditIntents.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Audit/Audits.php",
             "package": "core",
             "zone": "general"
@@ -408,10 +473,30 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "c3bb76a893005fab228b49e360cc6801938e348d624ac219871423a7ca38b0ed"
+            "sha256": "56074e0953112fb72cff644a3d16c6d85f87fe540974ebfef019d581e91892cc"
+        },
+        {
+            "path": "packages/core/src/Audit/Contracts/IdempotentAuditSink.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Audit/Data/AuditId.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Audit/Data/AuditIntent.php",
+            "package": "core",
+            "zone": "general"
         },
         {
             "path": "packages/core/src/Audit/Data/AuditRecord.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Audit/Data/AuditSinkDefinition.php",
             "package": "core",
             "zone": "general"
         },
@@ -423,7 +508,47 @@
             "sha256": "d3a9e88f153928aec46bd8f6a63d8e0121c8b52b9e4904ed7658de51e3ece103"
         },
         {
+            "path": "packages/core/src/Audit/Enums/AuditAppendResult.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Audit/Exceptions/AuditContentConflict.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Audit/Internal/AuditContent.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Audit/Internal/AuditDelivery.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Audit/Internal/AuditSection.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Audit/Internal/AuditSettings.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Audit/Internal/DatabaseAuditRecorder.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Audit/Internal/LegacyHostAuditAdapter.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Audit/Internal/RecordOperationAudit.php",
             "package": "core",
             "zone": "general"
         },
@@ -578,6 +703,21 @@
         },
         {
             "path": "packages/core/src/Broadcasting/Internal/Sections/BroadcastingSection.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Broadcasting/Internal/Services/BroadcastDelivery.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Broadcasting/Internal/Services/BroadcastPrivacy.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Broadcasting/Internal/Services/BroadcastWakeup.php",
             "package": "core",
             "zone": "general"
         },
@@ -820,7 +960,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "3cc53e63e209d409606e44e89b6fc331e865606ce9714608a541769b2f9c200a"
+            "sha256": "315ba8c37eac26e54ea857e6ead0d2b506f7cac63e490be603f44f64b14b84b0"
         },
         {
             "path": "packages/core/src/Channels/Internal/Data/ChannelTransitionInput.php",
@@ -1058,6 +1198,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Configuration/Data/PushSettings.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Configuration/Data/RouteSettings.php",
             "package": "core",
             "zone": "general"
@@ -1149,6 +1294,11 @@
         },
         {
             "path": "packages/core/src/Configuration/Internal/Sections/PresenceSection.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Configuration/Internal/Sections/PushSection.php",
             "package": "core",
             "zone": "general"
         },
@@ -1358,6 +1508,11 @@
         },
         {
             "path": "packages/core/src/Diagnostics/Internal/Services/DoctorReportBuilder.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Diagnostics/Internal/Services/PushReadiness.php",
             "package": "core",
             "zone": "general"
         },
@@ -1781,6 +1936,16 @@
             "sha256": "c0b7fdf9bd4408363f15c43a3bb92f870b43c9e7d502874d99232d801bde9156"
         },
         {
+            "path": "packages/core/src/Events/Contracts/IntegrationEventHandler.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Events/Contracts/IntegrationEvents.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Events/Enums/EventAudience.php",
             "package": "core",
             "zone": "general",
@@ -1793,6 +1958,16 @@
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "74305b66992dfabf5794205dad0486e3698915a73c9991196bfc8cc5c8600af0"
+        },
+        {
+            "path": "packages/core/src/Events/Enums/EventRecipientPolicy.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Events/EventDelivery.php",
+            "package": "core",
+            "zone": "general"
         },
         {
             "path": "packages/core/src/Events/EventEnvelope.php",
@@ -1810,12 +1985,52 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Events/EventId.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Events/EventSubscription.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Events/Exceptions/UnknownEventException.php",
             "package": "core",
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Events/IntegrationEvent.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Events/Internal/ContainerEventEnvelopeFactory.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Events/Internal/EventAuthorization.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Events/Internal/EventSchema.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Events/Internal/IntegrationEventFanout.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Events/Internal/IntegrationEventRecorder.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Events/Internal/IntegrationSubscriptionDelivery.php",
             "package": "core",
             "zone": "general"
         },
@@ -2692,6 +2907,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Messages/Internal/Pipeline/RecordOfflinePush.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Messages/Internal/Pipeline/ResolveDocument.php",
             "package": "core",
             "zone": "general"
@@ -2867,6 +3087,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Notifications/Contracts/IdempotentPushDriver.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Notifications/Contracts/PushDriver.php",
             "package": "core",
             "zone": "general",
@@ -2879,7 +3104,52 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Notifications/Enums/PushDeliveryMode.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Notifications/Internal/CapturePushDispatchPolicy.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Notifications/Internal/Drivers/NullPushDriver.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Notifications/Internal/PushDelivery.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Notifications/Internal/PushDestination.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Notifications/Internal/PushDispatchPolicy.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Notifications/Internal/PushFanout.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Notifications/Internal/PushIdentity.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Notifications/Internal/PushPayload.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Notifications/Internal/WakePushRelay.php",
             "package": "core",
             "zone": "general"
         },
@@ -3263,6 +3533,11 @@
             "zone": "consistency"
         },
         {
+            "path": "packages/core/src/Outbox/Contracts/DeliveryHandler.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
             "path": "packages/core/src/Outbox/Contracts/OutboundEventSink.php",
             "package": "core",
             "zone": "consistency",
@@ -3274,7 +3549,37 @@
             "package": "core",
             "zone": "consistency",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "2b4b052ed540b47e00aed8672ae9857cf5f8bb077513b6b01ebbccb425ae555b"
+            "sha256": "09eede8d41faca8d89ef399549976ba5de102ba4b0ee66739d37927fcd273436"
+        },
+        {
+            "path": "packages/core/src/Outbox/Contracts/RestrictedOutboxConsumer.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Outbox/Data/DeliveryDefinition.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Outbox/Data/DeliveryId.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Outbox/Data/DeliveryRecord.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Outbox/Data/DeliveryResult.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Outbox/Data/DeliverySource.php",
+            "package": "core",
+            "zone": "consistency"
         },
         {
             "path": "packages/core/src/Outbox/Data/OutboxRecord.php",
@@ -3287,11 +3592,31 @@
             "zone": "consistency"
         },
         {
+            "path": "packages/core/src/Outbox/DeliveryWriter.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Outbox/Enums/DeliveryOutcome.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Outbox/Enums/DeliverySourceKind.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
             "path": "packages/core/src/Outbox/Enums/OutboxEvent.php",
             "package": "core",
             "zone": "consistency",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "473357ab6a57063c43672bf164a1adb1962df17a1944c9533c84b924984172a7"
+        },
+        {
+            "path": "packages/core/src/Outbox/Exceptions/DeliveryIntentConflict.php",
+            "package": "core",
+            "zone": "consistency"
         },
         {
             "path": "packages/core/src/Outbox/Internal/Console/RelayCommand.php",
@@ -3304,12 +3629,82 @@
             "zone": "consistency"
         },
         {
+            "path": "packages/core/src/Outbox/Internal/DeliveryClaim.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Outbox/Internal/DeliveryClock.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Outbox/Internal/DeliveryJson.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Outbox/Internal/DeliveryLeases.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Outbox/Internal/DeliveryOperator.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Outbox/Internal/DeliveryProgress.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Outbox/Internal/DeliveryRelay.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Outbox/Internal/DeliveryRows.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Outbox/Internal/DeliveryStorage.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Outbox/Internal/DeliveryTimeout.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Outbox/Internal/FanoutSettlement.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
             "path": "packages/core/src/Outbox/Internal/Models/OutboxMessage.php",
             "package": "core",
             "zone": "consistency"
         },
         {
             "path": "packages/core/src/Outbox/Internal/OutboxRelay.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Outbox/Internal/RelayDoctor.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Outbox/Internal/RelayHeartbeat.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Outbox/Internal/RelayTenant.php",
             "package": "core",
             "zone": "consistency"
         },
@@ -4324,6 +4719,21 @@
             "zone": "consistency"
         },
         {
+            "path": "packages/core/src/Schema/Internal/Steps/V1/AddNotificationJoinPosition.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Schema/Internal/Steps/V1/CreateAgentReplyChanges.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Schema/Internal/Steps/V1/CreateAgentReplySlots.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
             "path": "packages/core/src/Schema/Internal/Steps/V1/CreateAuditRecords.php",
             "package": "core",
             "zone": "consistency"
@@ -4350,6 +4760,11 @@
         },
         {
             "path": "packages/core/src/Schema/Internal/Steps/V1/CreateOutbox.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Schema/Internal/Steps/V1/CreateOutboxDeliveries.php",
             "package": "core",
             "zone": "consistency"
         },
@@ -4394,6 +4809,36 @@
             "zone": "consistency"
         },
         {
+            "path": "packages/core/src/Search/Contracts/SearchProjectionSink.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Search/Data/SearchProjectionDefinition.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Search/Data/SearchProjectionMutation.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Search/Enums/ProjectionMutationKind.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Search/Enums/ProjectionWriteResult.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Search/Exceptions/ProjectionContentConflict.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Search/Internal/Drivers/DatabaseDriverFactory.php",
             "package": "core",
             "zone": "general"
@@ -4414,7 +4859,37 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Search/Internal/SearchProjectionDelivery.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Search/Internal/SearchProjectionPrivacy.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Search/Internal/SearchProjectionSection.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Search/Internal/SearchProjectionSettings.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Search/Internal/Services/SearchService.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Search/SearchProjectionSource.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Search/SearchProjectionWriter.php",
             "package": "core",
             "zone": "general"
         },
@@ -4550,6 +5025,11 @@
         },
         {
             "path": "packages/core/src/Spaces/Internal/Services/ConnectionSpaceTransactions.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Spaces/Internal/Services/ConnectionWork.php",
             "package": "core",
             "zone": "general"
         },
@@ -4773,6 +5253,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/forum/src/Audit/Internal/ForumFlagAuditConsumer.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
             "path": "packages/forum/src/Contracts/ForumFeedReader.php",
             "package": "forum",
             "zone": "general"
@@ -4861,6 +5346,26 @@
         },
         {
             "path": "packages/forum/src/Internal/Console/RerankTopicsCommand.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Internal/Events/ForumEventCatalogue.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Internal/Events/ForumEventFacts.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Internal/Events/ForumFact.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Internal/Events/RecordForumEvents.php",
             "package": "forum",
             "zone": "general"
         },
@@ -5385,12 +5890,32 @@
             "zone": "general"
         },
         {
+            "path": "packages/forum/src/Search/Internal/Schema/V1/CreateSearchProjectionState.php",
+            "package": "forum",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/forum/src/Search/Internal/Services/ForumSearchProjector.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
             "path": "packages/forum/src/Search/Internal/Services/ForumSearchReads.php",
             "package": "forum",
             "zone": "general"
         },
         {
             "path": "packages/forum/src/Search/Internal/Services/ForumSearchService.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Search/Internal/Services/ProjectForumSearchChanges.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Search/Internal/Services/RetractPrivateChannelSearch.php",
             "package": "forum",
             "zone": "general"
         },
@@ -5881,6 +6406,11 @@
         },
         {
             "path": "packages/testkit/src/Internal/Actors/TestActor.php",
+            "package": "testkit",
+            "zone": "general"
+        },
+        {
+            "path": "packages/testkit/src/Internal/Compatibility/LegacyAgentHandler.php",
             "package": "testkit",
             "zone": "general"
         },
@@ -6379,6 +6909,11 @@
         },
         {
             "path": "packages/webhooks/src/Internal/Services/PayloadAudience.php",
+            "package": "webhooks",
+            "zone": "general"
+        },
+        {
+            "path": "packages/webhooks/src/Internal/Services/SharedIntegrationPayload.php",
             "package": "webhooks",
             "zone": "general"
         },

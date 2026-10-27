@@ -87,3 +87,29 @@ test('parity evidence preserves only reviewed text at its reviewed path', functi
         }
     }
 });
+
+test('custom-prefix agent reply schema names preserve only their exact golden identifiers', function (): void {
+    $data = glossaryGateData();
+    $entries = array_values(array_filter($data['preserve'], static fn (array $entry): bool => $entry['rule'] === 'A02'
+        && str_starts_with($entry['path'], 'tests/Golden/schema/')
+        && str_starts_with($entry['term'], 'crm_chat_'.'agent_reply_')));
+    expect($entries)->not->toBeEmpty();
+
+    foreach ($entries as $entry) {
+        $root = sys_get_temp_dir().'/chatom-schema-glossary-'.bin2hex(random_bytes(6));
+        $file = $root.'/'.$entry['path'];
+        mkdir(dirname($file), 0700, true);
+
+        try {
+            file_put_contents($file, $entry['contains']);
+            expect(GlossaryScanner::scan($root, $data))->toBe([]);
+            file_put_contents($file, $entry['contains'].' chat'.'_agent');
+            expect(GlossaryScanner::scan($root, $data))->toHaveCount(1);
+            file_put_contents($file, $entry['contains']);
+            rename($file, $file.'.unreviewed');
+            expect(GlossaryScanner::scan($root, $data))->toHaveCount(1);
+        } finally {
+            new Filesystem()->deleteDirectory($root);
+        }
+    }
+});

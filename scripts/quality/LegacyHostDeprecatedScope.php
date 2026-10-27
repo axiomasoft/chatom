@@ -12,6 +12,21 @@ final class LegacyHostDeprecatedScope implements DeprecatedScopeResolver
 {
     public function isScopeDeprecated(Scope $scope): bool
     {
+        // PHPStan checks implements clauses in the enclosing file scope, before entering the class.
+        // Only these concrete dual-ABI implementations may declare the retained legacy contracts there.
+        if ($scope->getClassReflection() === null && $scope->getFunction() === null) {
+            foreach ([
+                '/packages/core/src/Agents/Internal/Services/MessageAgentReply.php',
+                '/packages/core/src/Audit/Internal/DatabaseAuditRecorder.php',
+                '/packages/core/src/Audit/Internal/Services/RecordingAuditRecorder.php',
+                '/packages/testkit/src/Internal/Compatibility/LegacyAgentHandler.php',
+            ] as $implementation) {
+                if (str_ends_with(str_replace('\\', '/', $scope->getFile()), $implementation)) {
+                    return true;
+                }
+            }
+        }
+
         return self::allows($scope->getClassReflection()?->getName());
     }
 
@@ -22,6 +37,8 @@ final class LegacyHostDeprecatedScope implements DeprecatedScopeResolver
             'Chatom\\Documents\\NodeDefinition',
             'Chatom\\Agents\\Internal\\Compatibility\\LegacyHostAgentAdapter',
             'Chatom\\Agents\\Internal\\Services\\MessageAgentReply',
+            'Chatom\\Audit\\Internal\\LegacyHostAuditAdapter',
+            'Chatom\\Testkit\\Internal\\Compatibility\\LegacyAgentHandler',
             'Chatom\\Documents\\Internal\\Compatibility\\LegacyHostExtensionAdapter',
             'Chatom\\Messages\\Internal\\Compatibility\\LegacyHostMessageFacts',
             'Chatom\\Messages\\Internal\\Compatibility\\LegacyHostPurgeAdapter',

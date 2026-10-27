@@ -12,6 +12,7 @@ use Chatom\Audit\Enums\AuditAction;
 use Chatom\Audit\Enums\AuditAppendResult;
 use Chatom\Audit\Exceptions\AuditContentConflict;
 use Chatom\Outbox\Internal\DeliveryJson;
+use Chatom\Spaces\Internal\Services\ConnectionWork;
 use Chatom\Support\Internal\Values;
 use Chatom\Telemetry\Internal\Services\Redactor;
 use DateTimeImmutable;
@@ -72,7 +73,7 @@ final readonly class DatabaseAuditRecorder implements AuditRecorder, IdempotentA
             throw new InvalidArgumentException('AUDIT_CANONICAL_RECORD_REQUIRED');
         }
 
-        return $this->connection->transaction(function () use ($record, $contentHash): AuditAppendResult {
+        return ConnectionWork::run($this->connection, function () use ($record, $contentHash): AuditAppendResult {
             // ON CONFLICT DO NOTHING is essential on PostgreSQL: catching a duplicate INSERT would
             // leave the caller's transaction aborted. Never classify an arbitrary SQL exception as a replay.
             $inserted = $this->connection->table($this->table)->insertOrIgnore([

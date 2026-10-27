@@ -821,6 +821,186 @@
             "path": "tests/Fixtures/Quality/old-parity/capabilities/voice-message.json",
             "contains": "{\"ids\": [\"baseline:core/modules/voice-message:docs/index.md:137\", \"old:voice-message:docs/index.md:137\"], \"text\": \"row **Duration** | **Required** | If `ffprobe` is absent or fails (or yields no numeric duration), the probe throws `MediaProbeUnavailableException` and the **upload aborts**. A duration is never guessed.\", \"tests\": [{\"file\": \"packages/voice-message/tests/Unit/FfprobeMediaProbeTest.php\", \"name\": \"throws MediaProbeUnavailableException when the ffprobe binary is not on PATH\"}, {\"file\": \"packages/voice-message/tests/Unit/FfprobeMediaProbeTest.php\", \"name\": \"throws MediaProbeUnavailableException when ffprobe fails on an unparsable Voice file\"}, {\"file\": \"tests/Integration/Composition/Packages/attachments/Feature/AttachmentUploadTest.php\", \"name\": \"keeps a failed voice probe off the public response\"}], \"assertion\": \"absent or failing ffprobe throws MediaProbeUnavailableException and the failed probe aborts the upload without leaking its reason\"},",
             "term": "voice"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/baseline-sqlite.txt",
+            "contains": "crm_chat_agent_reply_changes",
+            "term": "crm_chat_agent_reply_changes"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/baseline-sqlite.txt",
+            "contains": "crm_chat_agent_reply_changes_identity_unique",
+            "term": "crm_chat_agent_reply_changes_identity_unique"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/baseline-sqlite.txt",
+            "contains": "crm_chat_agent_reply_slots",
+            "term": "crm_chat_agent_reply_slots"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/baseline-sqlite.txt",
+            "contains": "crm_chat_agent_reply_slots_identity_unique",
+            "term": "crm_chat_agent_reply_slots_identity_unique"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/baseline-sqlite.txt",
+            "contains": "crm_chat_agent_reply_slots_retention_idx",
+            "term": "crm_chat_agent_reply_slots_retention_idx"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/ddl-sqlite.sql",
+            "contains": "crm_chat_agent_reply_changes",
+            "term": "crm_chat_agent_reply_changes"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/ddl-sqlite.sql",
+            "contains": "crm_chat_agent_reply_changes_identity_unique",
+            "term": "crm_chat_agent_reply_changes_identity_unique"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/ddl-sqlite.sql",
+            "contains": "crm_chat_agent_reply_slots",
+            "term": "crm_chat_agent_reply_slots"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/ddl-sqlite.sql",
+            "contains": "crm_chat_agent_reply_slots_identity_unique",
+            "term": "crm_chat_agent_reply_slots_identity_unique"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/ddl-sqlite.sql",
+            "contains": "crm_chat_agent_reply_slots_retention_idx",
+            "term": "crm_chat_agent_reply_slots_retention_idx"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/ddl-pgsql.sql",
+            "contains": "crm_chat_agent_reply_changes",
+            "term": "crm_chat_agent_reply_changes"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/ddl-pgsql.sql",
+            "contains": "crm_chat_agent_reply_changes_identity_unique",
+            "term": "crm_chat_agent_reply_changes_identity_unique"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/ddl-pgsql.sql",
+            "contains": "crm_chat_agent_reply_changes_slot_id_fk",
+            "term": "crm_chat_agent_reply_changes_slot_id_fk"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/ddl-pgsql.sql",
+            "contains": "crm_chat_agent_reply_changes_state_check",
+            "term": "crm_chat_agent_reply_changes_state_check"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/ddl-pgsql.sql",
+            "contains": "crm_chat_agent_reply_slots",
+            "term": "crm_chat_agent_reply_slots"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/ddl-pgsql.sql",
+            "contains": "crm_chat_agent_reply_slots_identity_unique",
+            "term": "crm_chat_agent_reply_slots_identity_unique"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/ddl-pgsql.sql",
+            "contains": "crm_chat_agent_reply_slots_kind_check",
+            "term": "crm_chat_agent_reply_slots_kind_check"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/ddl-pgsql.sql",
+            "contains": "crm_chat_agent_reply_slots_retention_idx",
+            "term": "crm_chat_agent_reply_slots_retention_idx"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/ddl-pgsql.sql",
+            "contains": "crm_chat_agent_reply_slots_state_check",
+            "term": "crm_chat_agent_reply_slots_state_check"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/ddl-pgsql.sql",
+            "contains": "crm_chat_agent_reply_slots_version_check",
+            "term": "crm_chat_agent_reply_slots_version_check"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/ddl-mysql.sql",
+            "contains": "crm_chat_agent_reply_changes",
+            "term": "crm_chat_agent_reply_changes"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/ddl-mysql.sql",
+            "contains": "crm_chat_agent_reply_changes_identity_unique",
+            "term": "crm_chat_agent_reply_changes_identity_unique"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/ddl-mysql.sql",
+            "contains": "crm_chat_agent_reply_changes_slot_id_fk",
+            "term": "crm_chat_agent_reply_changes_slot_id_fk"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/ddl-mysql.sql",
+            "contains": "crm_chat_agent_reply_changes_state_check",
+            "term": "crm_chat_agent_reply_changes_state_check"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/ddl-mysql.sql",
+            "contains": "crm_chat_agent_reply_slots",
+            "term": "crm_chat_agent_reply_slots"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/ddl-mysql.sql",
+            "contains": "crm_chat_agent_reply_slots_identity_unique",
+            "term": "crm_chat_agent_reply_slots_identity_unique"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/ddl-mysql.sql",
+            "contains": "crm_chat_agent_reply_slots_kind_check",
+            "term": "crm_chat_agent_reply_slots_kind_check"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/ddl-mysql.sql",
+            "contains": "crm_chat_agent_reply_slots_retention_idx",
+            "term": "crm_chat_agent_reply_slots_retention_idx"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/ddl-mysql.sql",
+            "contains": "crm_chat_agent_reply_slots_state_check",
+            "term": "crm_chat_agent_reply_slots_state_check"
+        },
+        {
+            "rule": "A02",
+            "path": "tests/Golden/schema/ddl-mysql.sql",
+            "contains": "crm_chat_agent_reply_slots_version_check",
+            "term": "crm_chat_agent_reply_slots_version_check"
         }
     ],
     "schema": "chatom-glossary-gate/v1",

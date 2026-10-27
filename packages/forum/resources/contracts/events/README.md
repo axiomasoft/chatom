@@ -94,7 +94,7 @@ resource revision, privacy, originating tenant/space and visibility are checked
 before persistence. Payload arrays are defensively copied without PHP references,
 models, mutable objects or nonfinite JSON values. A producer supplies no audience
 or recipient argument. Reusing an occurrence key in one operation is a conflict.
-Operation receipt replay skips Record; ordinary unchanged transitions and refused
+IdempotencyReceipt replay skips Record; ordinary unchanged transitions and refused
 repeat hide/restore/resolve writes produce no additional fact. Rollback removes
 domain writes, outbox facts and staged delivery rows together.
 

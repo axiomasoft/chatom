@@ -355,7 +355,8 @@
         "packages/forum/tests",
         "packages/poll/tests",
         "packages/voice-message/tests",
-        "packages/webhooks/tests"
+        "packages/webhooks/tests",
+        "tests/Arch/RequiredEffectsCatalogueTest.php"
     ],
     "global": [
         "tests/Pest.php",

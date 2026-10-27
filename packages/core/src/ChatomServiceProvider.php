@@ -12,10 +12,9 @@ use Chatom\Actors\Internal\Services\ActorRegistry;
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
 use Chatom\Audit\AuditIntents;
-use Chatom\Audit\Audits;
-use Chatom\Audit\Contracts\AuditRecorder;
 use Chatom\Audit\Internal\AuditSection;
 use Chatom\Audit\Internal\DatabaseAuditRecorder;
+use Chatom\Audit\Internal\LegacyHostAuditAdapter;
 use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Authorization\Contracts\ChannelAccess;
 use Chatom\Authorization\Contracts\ChannelPolicies;
@@ -484,20 +483,13 @@ final class ChatomServiceProvider extends ServiceProvider
                 return Values::makeAs($app, $class, SignalRecorder::class);
             },
         );
-        $this->app->singleton(
-            static function (Application $app): AuditRecorder {
-                $class = $app->make(OperationRecorders::class)->auditRecorder;
-
-                return Values::makeAs($app, $class, AuditRecorder::class);
-            },
-        );
+        LegacyHostAuditAdapter::register($this->app);
         $this->app->when(DatabaseAuditRecorder::class)
             ->needs(ConnectionInterface::class)
             ->give(static fn (Application $app) => $app->make('db')->connection(($app->make(CompiledSchema::class)->space('default') ?? throw new LogicException('Missing default schema space.'))->connection));
         $this->app->when(DatabaseAuditRecorder::class)->needs('$table')
             ->give(static fn (Application $app): string => ($app->make(CompiledSchema::class)->space('default') ?? throw new LogicException('Missing default schema space.'))->table('audit_records'));
         $this->app->singleton(Signals::class);
-        $this->app->singleton(Audits::class);
         $this->app->singleton(AuditIntents::class);
 
         // Server-authoritative metadata enrichment for uploads (never trust the

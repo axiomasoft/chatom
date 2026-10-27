@@ -6,12 +6,18 @@ namespace Chatom\Outbox\Internal;
 
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Spaces\Space;
 use LogicException;
 
 /** Physical ledger belongs to the storage owner; the row keeps the original alias space. */
 final class DeliveryStorage
 {
     public static function table(SpaceDefinitions $spaces, SpaceId $space, string $logical = 'outbox_deliveries'): string
+    {
+        return self::owner($spaces, $space)->table($logical);
+    }
+
+    public static function owner(SpaceDefinitions $spaces, SpaceId $space): Space
     {
         $visited = [];
         $owner = $spaces->get($space);
@@ -28,6 +34,6 @@ final class DeliveryStorage
             throw new LogicException('DELIVERY_STORAGE_CONNECTION_MISMATCH');
         }
 
-        return $owner->table($logical);
+        return $owner;
     }
 }

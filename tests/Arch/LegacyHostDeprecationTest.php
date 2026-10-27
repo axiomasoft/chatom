@@ -9,14 +9,25 @@ it('allows exact host adapters and refuses legacy interfaces in ordinary first-p
     $process = new Process([
         PHP_BINARY, 'vendor/bin/phpstan', 'analyse', '--no-progress', '--error-format=json', '--memory-limit=1G',
         'packages/core/src/Documents/Internal/Compatibility/LegacyHostExtensionAdapter.php',
+        'packages/core/src/Agents/Internal/Services/MessageAgentReply.php',
+        'packages/core/src/Audit/Internal/DatabaseAuditRecorder.php',
+        'packages/core/src/Audit/Internal/Services/RecordingAuditRecorder.php',
+        'packages/core/src/Audit/Internal/LegacyHostAuditAdapter.php',
+        'packages/testkit/src/Internal/Compatibility/LegacyAgentHandler.php',
         'tests/Arch/fixtures/deprecations/ForbiddenLegacyCall.php',
+        'tests/Arch/fixtures/deprecations/ForbiddenLegacyAudit.php',
+        'tests/Arch/fixtures/deprecations/ForbiddenLegacyAgent.php',
     ], $root, ['DB_CONNECTION' => 'sqlite', 'DB_DATABASE' => ':memory:']);
     $process->setTimeout(120);
     $process->run();
     $report = json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR);
 
     expect($process->getExitCode())->toBe(1)
-        ->and($report['totals']['file_errors'])->toBe(1)
-        ->and(array_keys($report['files']))->toBe([$root.'/tests/Arch/fixtures/deprecations/ForbiddenLegacyCall.php'])
+        ->and($report['totals']['file_errors'])->toBe(3)
+        ->and(array_keys($report['files']))->toEqualCanonicalizing([
+            $root.'/tests/Arch/fixtures/deprecations/ForbiddenLegacyCall.php',
+            $root.'/tests/Arch/fixtures/deprecations/ForbiddenLegacyAudit.php',
+            $root.'/tests/Arch/fixtures/deprecations/ForbiddenLegacyAgent.php',
+        ])
         ->and($report['files'][$root.'/tests/Arch/fixtures/deprecations/ForbiddenLegacyCall.php']['messages'][0]['identifier'])->toBe('parameter.deprecatedInterface');
 });

@@ -788,10 +788,21 @@ This section is generated from the API transition map. It lists every supported 
 
 | Type |
 | --- |
+| `Chatom\Agents\Contracts\DurableAgentHandler` |
+| `Chatom\Agents\Contracts\DurableAgentReply` |
+| `Chatom\Agents\Data\AgentInvocation` |
+| `Chatom\Agents\Data\AgentMessageSnapshot` |
 | `Chatom\Agents\Testing\AgentJob` |
 | `Chatom\Agents\Testing\AgentJobs` |
 | `Chatom\Agents\Triggers\TextMentionTrigger` |
 | `Chatom\Attributes\SpiKind` |
+| `Chatom\Audit\AuditIntents` |
+| `Chatom\Audit\Contracts\IdempotentAuditSink` |
+| `Chatom\Audit\Data\AuditId` |
+| `Chatom\Audit\Data\AuditIntent` |
+| `Chatom\Audit\Data\AuditSinkDefinition` |
+| `Chatom\Audit\Enums\AuditAppendResult` |
+| `Chatom\Audit\Exceptions\AuditContentConflict` |
 | `Chatom\Authorization\Contracts\ChannelAccess` |
 | `Chatom\Authorization\Contracts\ChannelListingPolicy` |
 | `Chatom\Authorization\Contracts\MessageAccess` |
@@ -805,6 +816,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Channels\Data\ChannelReference` |
 | `Chatom\Channels\Data\ChannelSnapshot` |
 | `Chatom\Channels\Data\OwnedTimestampReference` |
+| `Chatom\Configuration\Data\PushSettings` |
 | `Chatom\Documents\Contracts\ExtensionHandlerV2` |
 | `Chatom\Documents\Contracts\NodeStateStore` |
 | `Chatom\Documents\Data\ExtensionActionResult` |
@@ -820,6 +832,13 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Documents\Testing\DocumentTesting` |
 | `Chatom\Documents\Testing\NodeRegistryView` |
 | `Chatom\Events\Contracts\EventEnvelopeFactory` |
+| `Chatom\Events\Contracts\IntegrationEventHandler` |
+| `Chatom\Events\Contracts\IntegrationEvents` |
+| `Chatom\Events\Enums\EventRecipientPolicy` |
+| `Chatom\Events\EventDelivery` |
+| `Chatom\Events\EventId` |
+| `Chatom\Events\EventSubscription` |
+| `Chatom\Events\IntegrationEvent` |
 | `Chatom\Forum\Contracts\ForumFeedReader` |
 | `Chatom\Forum\Contracts\ForumSearch` |
 | `Chatom\Forum\Contracts\ForumTopicReader` |
@@ -863,7 +882,20 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Messages\MessageVisibility` |
 | `Chatom\Messages\Pipeline\CompletedMessage` |
 | `Chatom\Messages\Pipeline\PersistedMessage` |
+| `Chatom\Notifications\Contracts\IdempotentPushDriver` |
+| `Chatom\Notifications\Enums\PushDeliveryMode` |
 | `Chatom\Operations\Pipeline\CoreStages` |
+| `Chatom\Outbox\Contracts\DeliveryHandler` |
+| `Chatom\Outbox\Contracts\RestrictedOutboxConsumer` |
+| `Chatom\Outbox\Data\DeliveryDefinition` |
+| `Chatom\Outbox\Data\DeliveryId` |
+| `Chatom\Outbox\Data\DeliveryRecord` |
+| `Chatom\Outbox\Data\DeliveryResult` |
+| `Chatom\Outbox\Data\DeliverySource` |
+| `Chatom\Outbox\DeliveryWriter` |
+| `Chatom\Outbox\Enums\DeliveryOutcome` |
+| `Chatom\Outbox\Enums\DeliverySourceKind` |
+| `Chatom\Outbox\Exceptions\DeliveryIntentConflict` |
 | `Chatom\Plugins\Contracts\GraphView` |
 | `Chatom\Plugins\Enums\DriverKind` |
 | `Chatom\Plugins\Testing\PluginTesting` |
@@ -871,6 +903,14 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Repair\Contracts\EnumeratesProjectionTargets` |
 | `Chatom\Repair\Data\ScanPage` |
 | `Chatom\Schema\Testing\SchemaTesting` |
+| `Chatom\Search\Contracts\SearchProjectionSink` |
+| `Chatom\Search\Data\SearchProjectionDefinition` |
+| `Chatom\Search\Data\SearchProjectionMutation` |
+| `Chatom\Search\Enums\ProjectionMutationKind` |
+| `Chatom\Search\Enums\ProjectionWriteResult` |
+| `Chatom\Search\Exceptions\ProjectionContentConflict` |
+| `Chatom\Search\SearchProjectionSource` |
+| `Chatom\Search\SearchProjectionWriter` |
 | `Chatom\Spaces\Concerns\CapturesTenantContext` |
 | `Chatom\Spaces\Contracts\SpaceSelector` |
 | `Chatom\Spaces\Contracts\TenantContext` |
@@ -949,6 +989,11 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Actors\Data\ActorRef` | `constants.TYPE_PATTERN` | added |
 | `Chatom\Agents\Contracts\AgentTrigger` | `methods.invocationKey` | added |
 | `Chatom\Agents\Contracts\AgentTrigger` | `methods.withInvocation` | added |
+| `Chatom\Agents\Data\AgentDefinition` | `methods.__construct` | changed |
+| `Chatom\Agents\Data\AgentDefinition` | `properties.durable` | added |
+| `Chatom\Agents\Data\AgentDefinition` | `properties.handlerKey` | added |
+| `Chatom\Agents\Data\AgentDefinition` | `properties.supportedVersions` | added |
+| `Chatom\Agents\Data\AgentDefinition` | `properties.version` | added |
 | `Chatom\ChatomServiceProvider` | `constants.CONFIG_SECTIONS` | changed |
 | `Chatom\Configuration\Data\RouteSettings` | `methods.__construct` | changed |
 | `Chatom\Configuration\Data\RouteSettings` | `properties.enabled` | added |
@@ -1018,6 +1063,8 @@ This section is generated from the API transition map. It lists every supported 
 | `broadcasting` | `chatom-broadcasting.max_payload_bytes` | removed |  |
 | `core` | `chatom.broadcasting.max_payload_bytes` | added | `8192` |
 | `core` | `chatom.http.space_selector` | added | `null` |
+| `core` | `chatom.push.delivery_mode` | added | `durable` |
+| `core` | `chatom.push.destination_revisions` | added |  |
 | `core` | `chatom.route.enabled` | added | `1` |
 | `core` | `chatom.route.endpoints` | added |  |
 | `core` | `chatom.tenancy.context` | added | `null` |

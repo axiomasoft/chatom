@@ -8,6 +8,7 @@ use Chatom\Outbox\OutboxWriter;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Spaces\Internal\Services\ConnectionWork;
 use Chatom\Spaces\Space;
 use Chatom\Support\Internal\Values;
 
@@ -83,7 +84,7 @@ final readonly class OutboxRelay
         }
 
         $origins = $this->heartbeat->origins($space, 'events');
-        $claimed = $connection->transaction(function () use ($connection, $table, $limit, $origins): array {
+        $claimed = ConnectionWork::run($connection, function () use ($connection, $table, $limit, $origins): array {
             $query = $connection->table($table)
                 ->whereIn('status', ['pending', 'open'])
                 ->where('available_at', '<=', DeliveryClock::now($connection))

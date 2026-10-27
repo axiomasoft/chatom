@@ -14,6 +14,7 @@ use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Spaces\Internal\Services\ConnectionWork;
 use Chatom\Support\Internal\Values;
 use DateTimeZone;
 use Illuminate\Database\Connection;
@@ -49,7 +50,7 @@ final readonly class DeliveryLeases
         }
         $origins = $allOrigins ? $this->heartbeat->origins($this->spaces->get($space), 'deliveries') : [];
 
-        return $connection->transaction(function () use ($space, $limit, $tenant, $connection, $definitions, $allOrigins, $origins): array {
+        return ConnectionWork::run($connection, function () use ($space, $limit, $tenant, $connection, $definitions, $allOrigins, $origins): array {
             $this->tenants->verify($tenant);
             $query = $this->rows($space, $allOrigins)->where('status', 'pending')->whereNull('cancel_requested_at')
                 ->where('available_at', '<=', DeliveryClock::now($connection))
@@ -114,7 +115,7 @@ final readonly class DeliveryLeases
         $tenant = $this->tenants->current();
         $connection = $this->transactions->connection($space);
 
-        return $connection->transaction(function () use ($space, $limit, $tenant, $connection, $allOrigins): int {
+        return ConnectionWork::run($connection, function () use ($space, $limit, $tenant, $connection, $allOrigins): int {
             $this->tenants->verify($tenant);
             $query = $this->rows($space, $allOrigins)->where('status', 'leased')->where('leased_until', '<=', DeliveryClock::now($connection))
                 ->orderBy('leased_until')->orderBy('id')->limit(max(0, $limit));
@@ -197,7 +198,7 @@ final readonly class DeliveryLeases
             return $this->live($claim)->update($changes) === 1;
         }
 
-        return $connection->transaction(function () use ($claim, $result, $dispatched, $connection): bool {
+        return ConnectionWork::run($connection, function () use ($claim, $result, $dispatched, $connection): bool {
             $query = $this->live($claim);
             $row = $query->lockForUpdate()->first();
 
@@ -239,9 +240,15 @@ final readonly class DeliveryLeases
 
     public function rows(SpaceId $space, bool $allOrigins = false): Builder
     {
-        $query = $this->transactions->connection($space)->table(DeliveryStorage::table($this->spaces, $space));
+        $query = $this->connection($space)
+            ->table(DeliveryStorage::owner($this->spaces, $space)->table('outbox_deliveries'));
 
         return $allOrigins ? $query : $query->where('originating_space', $space->value);
+    }
+
+    private function connection(SpaceId $space): Connection
+    {
+        return $this->transactions->connection($space);
     }
 
     /** Agent payload contracts belong to each declared recipient type, not the union of other handlers' support. */

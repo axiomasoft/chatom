@@ -10,6 +10,7 @@ use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Spaces\Internal\Services\ConnectionWork;
 use Chatom\Support\Internal\Values;
 use Illuminate\Support\Str;
 use LogicException;
@@ -42,7 +43,7 @@ final readonly class DeliveryOperator
         $tenant = $this->tenants->current();
         $connection = $this->transactions->connection($space);
 
-        return $connection->transaction(function () use ($space, $id, $status, $version, $actor, $reason, $redrive, $tenant, $connection): bool {
+        return ConnectionWork::run($connection, function () use ($space, $id, $status, $version, $actor, $reason, $redrive, $tenant, $connection): bool {
             $this->tenants->verify($tenant);
             $query = $this->leases->rows($space)->where('delivery_id', $id->value)->where('status', $status)->where('handler_version', $version);
 

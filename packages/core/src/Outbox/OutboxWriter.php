@@ -23,7 +23,6 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Chatom\Support\Internal\CanonicalJson;
 use Chatom\Support\Internal\Values;
-use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -96,7 +95,7 @@ final readonly class OutboxWriter implements OutboundEventSink
         // retry) is read under lock for its stored state.
         $record = $inserted === 1
             ? $this->record(eventId: $eventId, event: $event, payload: $encoded, topic: $topic)
-            : $this->lockExisting(connection: $connection, table: $table, eventId: $eventId,
+            : $this->lockExisting(owner: $space, eventId: $eventId,
                 space: $space->getId(), event: $event, payload: $encoded, topic: $topic);
 
         if (! $record instanceof OutboxRecord) {
@@ -143,9 +142,11 @@ final readonly class OutboxWriter implements OutboundEventSink
     }
 
     /** The stored record of an event still to expand, or the terminal status it already reached. */
-    private function lockExisting(ConnectionInterface $connection, string $table, string $eventId, string $space, string $event, string $payload, ?string $topic): OutboxRecord|string
+    private function lockExisting(Space $owner, string $eventId, string $space, string $event, string $payload, ?string $topic): OutboxRecord|string
     {
-        $row = $connection->table($table)->where('event_id', $eventId)->lockForUpdate()->first();
+        $row = $this->transactions->connection($owner->spaceId())
+            ->table(DeliveryStorage::owner($this->spaces, $owner->spaceId())->table('outbox'))
+            ->where('event_id', $eventId)->lockForUpdate()->first();
 
         if ($row === null) {
             throw new RuntimeException('Outbox intent was not recorded.');

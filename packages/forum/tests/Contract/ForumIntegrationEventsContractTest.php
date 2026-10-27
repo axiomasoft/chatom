@@ -6,7 +6,6 @@ namespace Chatom\Forum\Tests\Contract;
 
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Events\EventFamilyRegistry;
-use Chatom\Events\Internal\EventSchema;
 use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\Internal\Models\ForumMessage;
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
@@ -23,8 +22,8 @@ use Chatom\Plugins\PluginRegistrar;
 use Chatom\Plugins\Plugins;
 use Chatom\Testkit\ContractSchema;
 use Illuminate\Validation\ValidationException;
-use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use RuntimeException;
 
 final class WithholdFirstPost implements Stage
 {
@@ -69,12 +68,12 @@ final class ForumIntegrationEventsContractTest extends ForumEventTestCase
             ->and($event['id'])->toMatch('/^[0-9a-f-]{14}7[0-9a-f-]{21}$/')
             ->and($event['time'])->toMatch('/Z$/');
         ContractSchema::assertFile(dirname(__DIR__, 2).'/resources/contracts/events/'.$family->schema.'.json', $event['data']);
-        $schema = file_get_contents(dirname(__DIR__, 2).'/resources/contracts/events/'.$family->schema.'.json');
-        expect(fn () => EventSchema::validate($schema, [...$event['data'], 'viewer' => ['my_vote' => 1]]))
-            ->toThrow(InvalidArgumentException::class);
+        $schema = dirname(__DIR__, 2).'/resources/contracts/events/'.$family->schema.'.json';
+        expect(fn () => ContractSchema::assertFile($schema, [...$event['data'], 'viewer' => ['my_vote' => 1]]))
+            ->toThrow(RuntimeException::class);
         $missing = $event['data'];
         unset($missing[array_key_first($missing)]);
-        expect(fn () => EventSchema::validate($schema, $missing))->toThrow(InvalidArgumentException::class);
+        expect(fn () => ContractSchema::assertFile($schema, $missing))->toThrow(RuntimeException::class);
         foreach (['body', 'html', 'note', 'reason', 'viewer', 'voter', 'my_vote'] as $key) {
             expect($event['data'])->not->toHaveKey($key);
         }

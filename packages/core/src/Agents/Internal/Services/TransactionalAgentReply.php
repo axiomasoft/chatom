@@ -20,6 +20,7 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Database\Query\Expression;
+use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -65,14 +66,14 @@ final readonly class TransactionalAgentReply implements DurableAgentReply
                 throw new AgentReplyException('AGENT_REPLY_DRAFT_REQUIRED');
             }
             $messageId = MessageId::from(Values::string($row->message_id));
-            $change = $this->rows('agent_reply_changes')->where('slot_id', $row->id)->where('change_key', $changeKey)->lockForUpdate()->first();
+            $change = $this->changes()->where('slot_id', $row->id)->where('change_key', $changeKey)->lockForUpdate()->first();
 
             if ($change !== null && $change->state === 'committed') {
                 return $messageId;
             }
             $this->guard->authorize();
             // Lock the message before comparing authored revision, including against host/manual edits.
-            $current = $this->rows('messages')->where('id', $messageId->value)->whereNull('deleted_at')->lockForUpdate()->first(['revision', 'status']);
+            $current = $this->messages()->where('id', $messageId->value)->whereNull('deleted_at')->lockForUpdate()->first(['revision', 'status']);
 
             if ($current === null || Values::integer($current->revision) !== Values::integer($row->authored_revision)
                 || in_array($current->status, ['pending', 'hidden'], true)) {
@@ -82,13 +83,13 @@ final readonly class TransactionalAgentReply implements DurableAgentReply
 
             if ($change === null) {
                 $encoded = DeliveryJson::encode($content->toArray());
-                $this->rows('agent_reply_changes')->insertOrIgnore([
+                $this->changes()->insertOrIgnore([
                     ...$this->key(), 'slot_id' => $row->id, 'change_key' => $changeKey,
                     'content' => $encoded, 'content_hash' => hash('sha256', $encoded),
                     'expected_revision' => $row->authored_revision, 'result_revision' => null,
                     'state' => 'pending', 'created_at' => $clock, 'updated_at' => $clock,
                 ]);
-                $change = $this->rows('agent_reply_changes')->where('slot_id', $row->id)->where('change_key', $changeKey)->lockForUpdate()->sole();
+                $change = $this->changes()->where('slot_id', $row->id)->where('change_key', $changeKey)->lockForUpdate()->sole();
             }
 
             if (Values::integer($change->expected_revision) !== Values::integer($row->authored_revision)) {
@@ -97,7 +98,7 @@ final readonly class TransactionalAgentReply implements DurableAgentReply
             $chosen = MessageDocument::fromArray(Values::record(json_decode(Values::string($change->content), true, flags: JSON_THROW_ON_ERROR)));
             $edited = $this->messages->edit(new EditMessage($messageId, $this->invocation->agent, $chosen,
                 Values::integer($change->expected_revision), $this->invocation->space));
-            $this->rows('agent_reply_changes')->where('id', $change->id)->update([
+            $this->changes()->where('id', $change->id)->update([
                 'state' => 'committed', 'result_revision' => $edited->revision, 'updated_at' => $this->clock(),
             ]);
             $this->slot($slot)->update(['authored_revision' => $edited->revision, 'updated_at' => $this->clock()]);
@@ -123,7 +124,7 @@ final readonly class TransactionalAgentReply implements DurableAgentReply
             if ($row === null) {
                 $encoded = DeliveryJson::encode($content->toArray());
                 $clock = $this->clock();
-                $this->rows('agent_reply_slots')->insertOrIgnore([
+                $this->slots()->insertOrIgnore([
                     ...$this->key(), 'originating_space' => $this->invocation->space->value,
                     'tenant_fingerprint' => RelayTenant::fingerprint($this->invocation->tenant?->value),
                     'invocation_key' => $this->invocation->invocationKey, 'handler_version' => $this->invocation->handlerVersion,
@@ -156,14 +157,32 @@ final readonly class TransactionalAgentReply implements DurableAgentReply
 
     private function slot(string $slot): Builder
     {
-        return $this->rows('agent_reply_slots')->where('originating_space', $this->invocation->space->value)
+        return $this->slots()->where('originating_space', $this->invocation->space->value)
             ->where('tenant_fingerprint', RelayTenant::fingerprint($this->invocation->tenant?->value))
             ->where('invocation_key', $this->invocation->invocationKey)->where('handler_version', $this->invocation->handlerVersion)->where('slot', $slot);
     }
 
-    private function rows(string $logical): Builder
+    private function slots(): Builder
     {
-        return $this->transactions->connection($this->invocation->space)->table(DeliveryStorage::table($this->spaces, $this->invocation->space, $logical));
+        return $this->connection()
+            ->table(DeliveryStorage::owner($this->spaces, $this->invocation->space)->table('agent_reply_slots'));
+    }
+
+    private function changes(): Builder
+    {
+        return $this->connection()
+            ->table(DeliveryStorage::owner($this->spaces, $this->invocation->space)->table('agent_reply_changes'));
+    }
+
+    private function messages(): Builder
+    {
+        return $this->connection()
+            ->table(DeliveryStorage::owner($this->spaces, $this->invocation->space)->table('messages'));
+    }
+
+    private function connection(): Connection
+    {
+        return $this->transactions->connection($this->invocation->space);
     }
 
     /** @return array<string, string> */

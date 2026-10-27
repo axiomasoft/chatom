@@ -62,8 +62,15 @@ test('ownership gate: live surfaces have strict ownership', function (): void {
         expect($name)->toBeString('Package routes must be named: '.$controller);
         $runtime[] = ['kind' => 'routes', 'object' => $name, 'found_in' => $owner];
     }
+    $pluginOwners = ['core' => 'core'];
+    foreach ($catalogue->declarations() as $package => $categories) {
+        foreach ($categories['plugin-ids'] as $plugin) {
+            $pluginOwners[$plugin] = $package;
+        }
+    }
     foreach (app(EventFamilyRegistry::class)->all() as $event) {
-        $runtime[] = ['kind' => 'event-types', 'object' => $event->wireKey, 'found_in' => 'core'];
+        expect($pluginOwners)->toHaveKey($event->owner);
+        $runtime[] = ['kind' => 'event-types', 'object' => $event->wireKey, 'found_in' => $pluginOwners[$event->owner]];
     }
     $registry->addRuntimeFacts($runtime);
     $factsPath = getenv('CHATOM_OWNERSHIP_FACTS_PATH');
@@ -83,6 +90,17 @@ test('negative control: npm names are owned by their actual package directory', 
         ['kind' => 'npm', 'object' => '@axiomasoft/chatom', 'found_in' => 'poll', 'declared_by' => 'core'],
     ]);
     expect($registry->facts())->toContain(['kind' => 'npm', 'object' => 'playground', 'found_in' => '-']);
+});
+
+test('runtime event ownership cannot relabel a companion family as core', function (): void {
+    $registry = OwnershipRegistry::fromRoot(dirname(__DIR__, 2));
+    $family = app(EventFamilyRegistry::class)->requireWire('chatom.forum.topic.created');
+    expect($family->owner)->toBe('chatom.forum')
+        ->and($registry->catalogue()->category('forum', 'plugin-ids'))->toContain($family->owner);
+    $registry->addRuntimeFacts([['kind' => 'event-types', 'object' => $family->wireKey, 'found_in' => 'core']]);
+    expect($registry->violations())->toContain([
+        'kind' => 'event-types', 'object' => $family->wireKey, 'found_in' => 'core', 'declared_by' => 'forum',
+    ]);
 });
 
 test('negative control: foreign-namespace', function (): void {

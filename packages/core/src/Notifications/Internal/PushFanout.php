@@ -18,6 +18,7 @@ use Chatom\Outbox\Internal\RelayTenant;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Contracts\TenantContext;
+use Chatom\Spaces\Internal\Services\ConnectionWork;
 use Chatom\Support\Internal\Values;
 use LogicException;
 
@@ -46,7 +47,7 @@ final readonly class PushFanout implements DeliveryHandler
             throw new LogicException('PUSH_FANOUT_OUTER_TRANSACTION');
         }
 
-        return $db->transaction(function () use ($delivery, $db): DeliveryResult {
+        return ConnectionWork::run($db, function () use ($delivery, $db): DeliveryResult {
             $row = $db->table(DeliveryStorage::table($this->spaces, $delivery->space))
                 ->where('delivery_id', $delivery->deliveryId->value)->where('originating_space', $delivery->space->value)
                 ->where('consumer_key', 'core.push.fanout')->where('status', 'leased')->where('lease_token', $this->claim->token)

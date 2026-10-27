@@ -109,6 +109,52 @@
                 "repinned": [
                     "Chatom\\Plugins\\PluginRegistrar"
                 ]
+            },
+            "P3.10": {
+                "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+                "new": [
+                    "Chatom\\Agents\\Contracts\\DurableAgentHandler",
+                    "Chatom\\Agents\\Contracts\\DurableAgentReply",
+                    "Chatom\\Agents\\Data\\AgentInvocation",
+                    "Chatom\\Agents\\Data\\AgentMessageSnapshot",
+                    "Chatom\\Audit\\AuditIntents",
+                    "Chatom\\Audit\\Contracts\\IdempotentAuditSink",
+                    "Chatom\\Audit\\Data\\AuditId",
+                    "Chatom\\Audit\\Data\\AuditIntent",
+                    "Chatom\\Audit\\Data\\AuditSinkDefinition",
+                    "Chatom\\Audit\\Enums\\AuditAppendResult",
+                    "Chatom\\Audit\\Exceptions\\AuditContentConflict",
+                    "Chatom\\Configuration\\Data\\PushSettings",
+                    "Chatom\\Events\\Contracts\\IntegrationEventHandler",
+                    "Chatom\\Events\\Contracts\\IntegrationEvents",
+                    "Chatom\\Events\\Enums\\EventRecipientPolicy",
+                    "Chatom\\Events\\EventDelivery",
+                    "Chatom\\Events\\EventId",
+                    "Chatom\\Events\\EventSubscription",
+                    "Chatom\\Events\\IntegrationEvent",
+                    "Chatom\\Notifications\\Contracts\\IdempotentPushDriver",
+                    "Chatom\\Notifications\\Enums\\PushDeliveryMode",
+                    "Chatom\\Outbox\\Contracts\\RestrictedOutboxConsumer",
+                    "Chatom\\Search\\Contracts\\SearchProjectionSink",
+                    "Chatom\\Search\\Data\\SearchProjectionDefinition",
+                    "Chatom\\Search\\Data\\SearchProjectionMutation",
+                    "Chatom\\Search\\Enums\\ProjectionMutationKind",
+                    "Chatom\\Search\\Enums\\ProjectionWriteResult",
+                    "Chatom\\Search\\Exceptions\\ProjectionContentConflict",
+                    "Chatom\\Search\\SearchProjectionSource",
+                    "Chatom\\Search\\SearchProjectionWriter"
+                ],
+                "repinned": [
+                    "Chatom\\Events\\EventFamily",
+                    "Chatom\\Plugins\\PluginRegistrar"
+                ],
+                "members": [
+                    "Chatom\\Agents\\Data\\AgentDefinition"
+                ],
+                "config": [
+                    "chatom.push.delivery_mode",
+                    "chatom.push.destination_revisions"
+                ]
             }
         }
     },
@@ -616,8 +662,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "members",
-            "basis": "type-map",
-            "target_sha256": "911b776ef742945ddb596dae32376d63bb38fc3f68b48fd959c91ad7295b601c"
+            "basis": "type-map; P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "9ba1dee8fb19ebeed28129bf4c6de9519df9b11ae4041d412da8206e857b2276"
         },
         {
             "baseline": null,
@@ -1265,8 +1311,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "members",
-            "basis": "type-map; P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.; P3.1 additive delivery(DeliveryDefinition), retaining all existing methods.",
-            "target_sha256": "bffd780a69695b4ae4da3edb79a4f67e8ef8a3b2336c32ab6d0de723d9710037"
+            "basis": "type-map; P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.; P3.1 additive delivery(DeliveryDefinition), retaining all existing methods.; P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "bcb2519f0814ca1e18602723707a5e21d79974ac7563d44eade440b919aa3ca3"
         },
         {
             "baseline": null,
@@ -1740,6 +1786,336 @@
             "surface": null,
             "basis": "P3.1 additive durable delivery storage and typed handler SPI; docs/upgrade.md#durable-delivery-storage. Existing Implement signatures and source/schema identities retained.",
             "target_sha256": "1d0ff81596845b33720498cc94e9df7337edd7b180fb514e09c59d73a60ea673"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Agents\\Contracts\\DurableAgentHandler",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "2333a1c6a6080ed6eee4d882e8daba37d528d8ce8d8c5d6c11f490acb42e6a20"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Agents\\Contracts\\DurableAgentReply",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "277fd473fef2ab24e6165588c0f1fa43a2c55fefc8ba2026bd229ff3086aa48c"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Agents\\Data\\AgentInvocation",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "2bf7fafe5c3bc6bf25dc3f92494e9d408cfde4fd5e978c32090ca71cc04bbf9c"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Agents\\Data\\AgentMessageSnapshot",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "965ccbd80a0357aadf3263c6298f6120ee57ab9b823e4fc0e032ce9130879158"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Audit\\AuditIntents",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "3c30250539a8e021f70fed09d3c14a3399cf037f88496a55380dc9aff0ccc407"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Audit\\Contracts\\IdempotentAuditSink",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "316c6fccb9532a3f7bad44320e5a6eaa598cc7f4f7afb0e93e6e8100f23209a3"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Audit\\Data\\AuditId",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "c776601d56e4d02e39535e49f90e6c713c6a9db35c60a8c91d924a30180c67ce"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Audit\\Data\\AuditIntent",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "31b4aa88ae3571c7569194d480f1b7bf164216e29046af3387c73a387f093f25"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Audit\\Data\\AuditSinkDefinition",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "d0e0e8cd561f37b0b7f672eafd8f42542a796abb42e7c8634908c5972d7c1192"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Audit\\Enums\\AuditAppendResult",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "79b2ed064b46a43edfd74c8812f3f104cc5245ffc3563361b92f02608d0f31e4"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Audit\\Exceptions\\AuditContentConflict",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "1d0ff81596845b33720498cc94e9df7337edd7b180fb514e09c59d73a60ea673"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Configuration\\Data\\PushSettings",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "2731eab5851d9280eac63f6093712f22f85af368c5bfbb1d4aac6070df7beb4f"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Events\\Contracts\\IntegrationEventHandler",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "d21622794c515d78c279513f3aa4c0969342e2a0d5fd0ae25d35271929c71b6a"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Events\\Contracts\\IntegrationEvents",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "5e8fac43488e1bf3e6ea9e45d5faed839afeb777447c0d3ce832ce1414853d59"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Events\\Enums\\EventRecipientPolicy",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "7844b62b11b5d1b07c9f50c2bf9cd57f5501978b4d3a7f77cc46078219548c26"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Events\\EventDelivery",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "19ebe35d0f4367264b3a4966d1e0f4ccff18db2c285d5e70869c47c99f72e9b3"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Events\\EventId",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "4b587ce9ab5ab120a9336c017ee30c03daeb4c51edb8e1c9f17832401318d577"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Events\\EventSubscription",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "781342ac2edb5d8bcf6e36ba65fc4237997b9fb56e4b4cea74922320b6fd701c"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Events\\IntegrationEvent",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "4ed3226ae97f9aff40f4d4c14b9d710b85978347e11517629fa1d21c85afc239"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Notifications\\Contracts\\IdempotentPushDriver",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "a341c4848eda74d07c3fb2af3c1fb62538b286cbf2a630d73037961e54b7d9b8"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Notifications\\Enums\\PushDeliveryMode",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "a1fdce971faa9d742ca5910b33d306260dba8f8fbf60e01e3f2b8048d02520b0"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Outbox\\Contracts\\RestrictedOutboxConsumer",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "bf24a80169690044b7617b95f18e320c33615a254ced1cff117b2a72b2d0c96a"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Search\\Contracts\\SearchProjectionSink",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "a9748eec681b0c83941ed8e48599a15364b50c7fd5e5cc59f14fdaa26680f5c6"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Search\\Data\\SearchProjectionDefinition",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "d0e0e8cd561f37b0b7f672eafd8f42542a796abb42e7c8634908c5972d7c1192"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Search\\Data\\SearchProjectionMutation",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "5a35697fbe6e7896692c399d30a9430edf95d464e6a593bba3fe5182cfa61df9"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Search\\Enums\\ProjectionMutationKind",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "5b9c8f938ad9227e7fc36b99114dd0943da11c6387b584e9043821502ae6b7e8"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Search\\Enums\\ProjectionWriteResult",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "2a4fe1198dbe2deb808eb7fc88197a6d492e29cd64213763d4e20e47ecd830a9"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Search\\Exceptions\\ProjectionContentConflict",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "3654ddc6cf5c33481226bc3ffb05fd8c7d9148dd01c3d6113d04bf24c75190ee"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Search\\SearchProjectionSource",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "1c8c7d5770bdb5f1881edc8cfe5dc590745972eedb10ff10107107af4aadb990"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Search\\SearchProjectionWriter",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "ad265543539e92fd9ccab6b38676622be38d06a7236403a3eaf627c54e8665d7"
         }
     ],
     "members": [
@@ -1994,6 +2370,36 @@
             "member": "methods.mention",
             "change": "added",
             "basis": "D28 (D7 structured trigger)"
+        },
+        {
+            "type": "Chatom\\Agents\\Data\\AgentDefinition",
+            "member": "properties.durable",
+            "change": "added",
+            "basis": "P3.7 opt-in durable handlers; P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs."
+        },
+        {
+            "type": "Chatom\\Agents\\Data\\AgentDefinition",
+            "member": "properties.handlerKey",
+            "change": "added",
+            "basis": "P3.7 opt-in durable handlers; P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs."
+        },
+        {
+            "type": "Chatom\\Agents\\Data\\AgentDefinition",
+            "member": "properties.supportedVersions",
+            "change": "added",
+            "basis": "P3.7 opt-in durable handlers; P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs."
+        },
+        {
+            "type": "Chatom\\Agents\\Data\\AgentDefinition",
+            "member": "properties.version",
+            "change": "added",
+            "basis": "P3.7 opt-in durable handlers; P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs."
+        },
+        {
+            "type": "Chatom\\Agents\\Data\\AgentDefinition",
+            "member": "methods.__construct",
+            "change": "changed",
+            "basis": "P3.7 appends optional durable handler metadata; existing host arguments/defaults retained. P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs."
         }
     ],
     "platform": [
@@ -2255,6 +2661,20 @@
             "change": "changed",
             "to": "0",
             "basis": "upgrade-map#rest-events: redirects off by default (P1)"
+        },
+        {
+            "package": "core",
+            "key": "config:chatom.push.delivery_mode",
+            "change": "added",
+            "to": "\"durable\"",
+            "basis": "P3.9 durable push opt-in; P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs."
+        },
+        {
+            "package": "core",
+            "key": "config:chatom.push.destination_revisions",
+            "change": "added",
+            "to": "[]",
+            "basis": "P3.9 durable push opt-in; P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs."
         }
     ],
     "surfaces": [
