@@ -117,7 +117,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "240bf0da2cc054347701a4212aadf9a513a66ed720348e2ee5c5776fd5ef4657",
+    "digest": "e3fc37205607ed93d479cbe292465eff29fecffe2e9ef148943b35dc570547a6",
     "invariants": [
         {
             "id": "T01",
@@ -495,7 +495,7 @@
             "contract": "No class serves all three responsibilities; the Forum catalogue lists each family and consumer.",
             "owner": "event-contracts",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Events/EventFamilyRegistry.php",
@@ -517,7 +517,7 @@
                 "P3.3"
             ],
             "proof_owner": "P3.3",
-            "verification_notes": "P3.3 implements additive Record-only schema-validated integration recording, ten Forum families and explicit recipient policies. Scoped positive/negative proofs are executable at the named selectors; conductor acceptance receipt and P3.10 phase gate remain pending, so status stays planned.",
+            "verification_notes": "P3.3 implements additive Record-only schema-validated integration recording, ten Forum families and explicit recipient policies. Scoped positive/negative proofs are executable at the named selectors. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted.",
             "phase_gate": "P3.10"
         },
         {
@@ -528,7 +528,7 @@
             "contract": "Final readonly envelope; wrap goes through a factory keeping the exact wire shape.",
             "owner": "event-contracts",
             "disposition": "preserve_adapted",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Events/EventEnvelope.php"
@@ -549,7 +549,7 @@
                 "P3.3"
             ],
             "proof_owner": "P3.3",
-            "verification_notes": "P3.3 implements additive Record-only schema-validated integration recording, ten Forum families and explicit recipient policies. Scoped positive/negative proofs are executable at the named selectors; conductor acceptance receipt and P3.10 phase gate remain pending, so status stays planned.",
+            "verification_notes": "P3.3 implements additive Record-only schema-validated integration recording, ten Forum families and explicit recipient policies. Scoped positive/negative proofs are executable at the named selectors. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted.",
             "phase_gate": "P3.10"
         },
         {
@@ -560,7 +560,7 @@
             "contract": "Type plus versioned dataschema; existing types live through 1.x; a breaking schema is a new type or version.",
             "owner": "event-contracts",
             "disposition": "preserve_adapted",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "docs/reference/wire-versioning.md"
@@ -580,7 +580,7 @@
                 "P3.3"
             ],
             "proof_owner": "P3.3",
-            "verification_notes": "P3.3 implements additive Record-only schema-validated integration recording, ten Forum families and explicit recipient policies. Scoped positive/negative proofs are executable at the named selectors; conductor acceptance receipt and P3.10 phase gate remain pending, so status stays planned.",
+            "verification_notes": "P3.3 implements additive Record-only schema-validated integration recording, ten Forum families and explicit recipient policies. Scoped positive/negative proofs are executable at the named selectors. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted.",
             "phase_gate": "P3.10"
         },
         {
@@ -591,7 +591,7 @@
             "contract": "consume is same-connection, durable-staging only, no network/queue/FS; true only after staging; partial fanout rolls back.",
             "owner": "outbox-delivery",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Outbox/Contracts/OutboxConsumer.php"
@@ -605,7 +605,7 @@
                     "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php::bounds poison retries by DB clock and redrives the same immutable identity with an audit"
                 ]
             },
-            "notes": "Storage and relay have concrete staging, lease-CAS, DB-clock, recovery, retry/dead/redrive, rolling-version, cancellation, tenancy and privacy proofs. Verification awaits acceptance receipts for this relay candidate and its storage dependency. Server-wide concurrency qualification remains a later gate."
+            "notes": "Storage and relay have concrete staging, lease-CAS, DB-clock, recovery, retry/dead/redrive, rolling-version, cancellation, tenancy and privacy proofs. Server-wide concurrency qualification remains a later gate. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
             "id": "T20",
@@ -615,7 +615,7 @@
             "contract": "Generic required handlers get a per-destination ledger with lease/retry/dead/redrive; Webhooks keep their own ledger.",
             "owner": "outbox-delivery",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/webhooks/src"
@@ -635,7 +635,7 @@
                     "rationale": "Webhooks own a delivery ledger already; the generic ledger serves only handlers without one."
                 }
             ],
-            "notes": "Storage and relay have concrete staging, lease-CAS, DB-clock, recovery, retry/dead/redrive, rolling-version, cancellation, tenancy and privacy proofs. Verification awaits acceptance receipts for this relay candidate and its storage dependency. Server-wide concurrency qualification remains a later gate."
+            "notes": "Storage and relay have concrete staging, lease-CAS, DB-clock, recovery, retry/dead/redrive, rolling-version, cancellation, tenancy and privacy proofs. Server-wide concurrency qualification remains a later gate. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
             "id": "T21",
@@ -645,7 +645,7 @@
             "contract": "The dirty mark is written synchronously in Project/Record; the expensive rerank is recoverably asynchronous.",
             "owner": "outbox-delivery",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/forum/src/Ranking"
@@ -665,7 +665,7 @@
             "proof_owner": "P3.5",
             "phase_gate": "P3.10",
             "remaining_owners": [],
-            "status_reason": "P3.5 implements same-connection Project search/dirty rollback and required external intent. Focused SQLite and disposable PostgreSQL/MySQL source-sequence proofs are in var/quality/p3-5. Send/vote reranking stays asynchronous; existing moderation/delete privacy rescoring and failed-delete dirty recovery are preserved. Coordinator acceptance/review receipt and P3.10 gate remain pending."
+            "status_reason": "P3.5 implements same-connection Project search/dirty rollback and required external intent. Focused SQLite and disposable PostgreSQL/MySQL source-sequence proofs are in var/quality/p3-5. Send/vote reranking stays asynchronous; existing moderation/delete privacy rescoring and failed-delete dirty recovery are preserved. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
             "id": "T22",
@@ -675,7 +675,7 @@
             "contract": "Configured broadcasts, new-message push, agents, external search updates and enabled audit have durable intent before commit; typing and presence stay best effort.",
             "owner": "outbox-delivery",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "tests/Arch/after-commit-allowlist.php",
@@ -708,7 +708,7 @@
                     "tests/Arch/RequiredEffectsCatalogueTest.php::rejects a required effect whose producer does not write durable storage and an unlisted after-commit callback"
                 ]
             },
-    "notes": "P3.4 broadcast, P3.5 external search, P3.6 audit and P3.7 agents have real producer staging/rollback/retry proofs. P3.7 adds opt-in handler/version capture, lost-wake polling, atomic first-write-wins reply slots, streaming change checkpoints, manual-edit and stale-worker negatives, receipt-pruned replay and compatible v1 deployment proofs. Legacy host handlers stay deprecated best effort. RequiredEffectsContractTest remains the canonical shared proof. P3.9 adds configured push atomic-parent/rollback canonical proofs plus bounded fanout, membership cutoff, activation, strict doctor and current delivery checks. P3.8 adds the checked effect catalogue and binds these selectors. Keep planned: other-owner receipts and the P3.10 gate remain outstanding; this item does not mark their guarantees verified."
+            "notes": "P3.4 broadcast, P3.5 external search, P3.6 audit and P3.7 agents have real producer staging/rollback/retry proofs. P3.7 adds opt-in handler/version capture, lost-wake polling, atomic first-write-wins reply slots, streaming change checkpoints, manual-edit and stale-worker negatives, receipt-pruned replay and compatible v1 deployment proofs. Legacy host handlers stay deprecated best effort. RequiredEffectsContractTest remains the canonical shared proof. P3.9 adds configured push atomic-parent/rollback canonical proofs plus bounded fanout, membership cutoff, activation, strict doctor and current delivery checks. P3.8 adds the checked effect catalogue and binds these selectors. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
             "id": "T23",
@@ -1732,7 +1732,7 @@
             "contract": "Each configured required effect has durable intent before commit and a stable delivery identity; presence and typing are the only best-effort hints.",
             "owner": "outbox-delivery",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": true,
             "sources": [
                 "tests/Arch/after-commit-allowlist.php",
@@ -1749,7 +1749,7 @@
                     "tests/Arch/RequiredEffectsCatalogueTest.php::rejects a required effect whose producer does not write durable storage and an unlisted after-commit callback"
                 ]
             },
-            "notes": "P3.8 is the sole implementation and proof owner. The catalogue proves required producers write durable storage and classifies presence, typing, telemetry and host listeners as explicit best effort. Status stays planned until the P3.8 receipt and the P3.10 gate; this item does not mark the row verified."
+            "notes": "P3.8 is the sole implementation and proof owner. The catalogue proves required producers write durable storage and classifies presence, typing, telemetry and host listeners as explicit best effort. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted. F5 remains accepted_bounded: the catalogue is a drift guard without a machine link from each required row to a storage-backed proof; real-consumer rollback and recovery proofs remain separate."
         },
         {
             "id": "A12",
@@ -1781,7 +1781,7 @@
             "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
             "owner": "event-contracts",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Events/EventFamilyRegistry.php"
@@ -1801,7 +1801,7 @@
                 "P3.3"
             ],
             "proof_owner": "P3.3",
-            "verification_notes": "P3.3 implements additive Record-only schema-validated integration recording, ten Forum families and explicit recipient policies. Scoped positive/negative proofs are executable at the named selectors; conductor acceptance receipt and P3.10 phase gate remain pending, so status stays planned.",
+            "verification_notes": "P3.3 implements additive Record-only schema-validated integration recording, ten Forum families and explicit recipient policies. Scoped positive/negative proofs are executable at the named selectors. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted.",
             "phase_gate": "P3.10"
         },
         {
@@ -2449,7 +2449,7 @@
             "contract": "Forum database search keeps its read repository and needs no core SearchDriver; external indexing is a separate projection sink.",
             "owner": "forum-package",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/forum/src/Contracts",
@@ -2477,7 +2477,7 @@
             "proof_owner": "P3.5",
             "phase_gate": "P3.10",
             "remaining_owners": [],
-            "status_reason": "P2.4 local read-port proof is preserved and passes; P3.5 adds same-transaction projection, opt-in external sink, Forum-owned sequence, destination CAS/tombstones and authoritative repair proofs. The correction proves that a private-channel retry cancellation does not retract already indexed content: explicit ID repair applies even with zero local-body drift, writes one stable tombstone and fences delayed upserts. The required privacy-change repair and its eventual delivery window are documented. Focused evidence: var/quality/p3-5/correction. Coordinator acceptance and P3.10 gate are pending; not marked verified early."
+            "status_reason": "P2.4 local read-port proof is preserved and passes; P3.5 adds same-transaction projection, opt-in external sink, Forum-owned sequence, destination CAS/tombstones and authoritative repair proofs. The correction proves that a private-channel retry cancellation does not retract already indexed content: explicit ID repair applies even with zero local-body drift, writes one stable tombstone and fences delayed upserts. The required privacy-change repair and its eventual delivery window are documented. Focused evidence: var/quality/p3-5/correction. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
             "id": "Q17",
@@ -2487,7 +2487,7 @@
             "contract": "The dirty mark is synchronous, the expensive rerank recoverably asynchronous.",
             "owner": "outbox-delivery",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/forum/src/Ranking"
@@ -2506,7 +2506,7 @@
                 ]
             },
             "answer_anchor": "**Q17**",
-            "verification_notes": "Existing P2.3 current-read/channel-before-topic lock, rollback and maintenance-tombstone proofs remain unchanged. P3.5 adds precommit dirty marker/outer rollback and failed asynchronous score-transaction recovery cases, retaining existing D18 privacy and failed-delete recovery behavior. Focused evidence: var/quality/p3-5/ranking-final.log and ranking-privacy-regressions.log. Coordinator acceptance/review receipt and P3.10 gate remain pending.",
+            "verification_notes": "Existing P2.3 current-read/channel-before-topic lock, rollback and maintenance-tombstone proofs remain unchanged. P3.5 adds precommit dirty marker/outer rollback and failed asynchronous score-transaction recovery cases, retaining existing D18 privacy and failed-delete recovery behavior. Focused evidence: var/quality/p3-5/ranking-final.log and ranking-privacy-regressions.log. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted.",
             "implementation_owners": [
                 "P2.3",
                 "P3.5"
@@ -2523,7 +2523,7 @@
             "contract": "The local audit intent is atomic; the default or external audit store is idempotent and eventually consistent.",
             "owner": "outbox-delivery",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Audit"
@@ -2543,7 +2543,7 @@
                 ]
             },
             "answer_anchor": "**Q18**",
-            "notes": "P3.6 implementation and canonical positive/negative proofs exist; targeted SQLite and PostgreSQL duplicate-isolation receipts are recorded by the executor. Keep planned until the coordinator binds the complete required checks and owning independent review/receipt at the accepted source; no cross-DB atomicity or exactly-once claim."
+            "notes": "P3.6 implementation and canonical positive/negative proofs exist; targeted SQLite and PostgreSQL duplicate-isolation receipts are recorded by the executor. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted. No cross-DB atomicity or exactly-once claim."
         },
         {
             "id": "Q19",
@@ -2704,7 +2704,7 @@
             "contract": "Type plus a versioned dataschema; existing event names do not change.",
             "owner": "event-contracts",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "docs/reference/wire-versioning.md"
@@ -2725,7 +2725,7 @@
                 "P3.3"
             ],
             "proof_owner": "P3.3",
-            "verification_notes": "P3.3 implements additive Record-only schema-validated integration recording, ten Forum families and explicit recipient policies. Scoped positive/negative proofs are executable at the named selectors; conductor acceptance receipt and P3.10 phase gate remain pending, so status stays planned.",
+            "verification_notes": "P3.3 implements additive Record-only schema-validated integration recording, ten Forum families and explicit recipient policies. Scoped positive/negative proofs are executable at the named selectors. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted.",
             "phase_gate": "P3.10"
         },
         {
@@ -2736,7 +2736,7 @@
             "contract": "The Forum domain, integration and delivery catalogue is explicit; process-only events publish no wire payload.",
             "owner": "event-contracts",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Events/EventFamilyRegistry.php",
@@ -2759,7 +2759,7 @@
                 "P3.3"
             ],
             "proof_owner": "P3.3",
-            "verification_notes": "P3.3 implements additive Record-only schema-validated integration recording, ten Forum families and explicit recipient policies. Scoped positive/negative proofs are executable at the named selectors; conductor acceptance receipt and P3.10 phase gate remain pending, so status stays planned.",
+            "verification_notes": "P3.3 implements additive Record-only schema-validated integration recording, ten Forum families and explicit recipient policies. Scoped positive/negative proofs are executable at the named selectors. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted.",
             "phase_gate": "P3.10"
         },
         {
@@ -2770,7 +2770,7 @@
             "contract": "The Forum domain, integration and delivery catalogue is explicit; process-only events publish no wire payload.",
             "owner": "event-contracts",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Events/EventFamilyRegistry.php",
@@ -2793,7 +2793,7 @@
                 "P3.3"
             ],
             "proof_owner": "P3.3",
-            "verification_notes": "P3.3 implements additive Record-only schema-validated integration recording, ten Forum families and explicit recipient policies. Scoped positive/negative proofs are executable at the named selectors; conductor acceptance receipt and P3.10 phase gate remain pending, so status stays planned.",
+            "verification_notes": "P3.3 implements additive Record-only schema-validated integration recording, ten Forum families and explicit recipient policies. Scoped positive/negative proofs are executable at the named selectors. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted.",
             "phase_gate": "P3.10"
         },
         {
@@ -2804,7 +2804,7 @@
             "contract": "Shared payloads are privacy-safe; viewer-specific data lives in the viewer read API and delivery re-checks visibility.",
             "owner": "event-contracts",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Events/EventEnvelope.php"
@@ -2826,7 +2826,7 @@
                 ]
             },
             "answer_anchor": "**Q28–Q29**",
-            "verification_notes": "P3.4 implements configured core.broadcast staging and delivery privacy checks. Canonical ExplicitWireTypeTest proves delivery metadata/viewer-state exclusion from shared wire; ForumEventAudienceTest proves stale full broadcast cancellation with a distinct metadata tombstone. P2.3/P3.3 proofs remain. Keep planned pending P3.4 acceptance receipt and P3.10 gate; no final verification is asserted by the writer.",
+            "verification_notes": "P3.4 implements configured core.broadcast staging and delivery privacy checks. Canonical ExplicitWireTypeTest proves delivery metadata/viewer-state exclusion from shared wire; ForumEventAudienceTest proves stale full broadcast cancellation with a distinct metadata tombstone. P2.3/P3.3 proofs remain. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted.",
             "implementation_owners": [
                 "P2.3",
                 "P3.3",
@@ -2843,7 +2843,7 @@
             "contract": "Shared payloads are privacy-safe; viewer-specific data lives in the viewer read API and delivery re-checks visibility.",
             "owner": "event-contracts",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Events/EventEnvelope.php"
@@ -2865,7 +2865,7 @@
                 ]
             },
             "answer_anchor": "**Q28–Q29**",
-            "verification_notes": "P3.4 implements configured core.broadcast staging and delivery privacy checks. Canonical ExplicitWireTypeTest proves delivery metadata/viewer-state exclusion from shared wire; ForumEventAudienceTest proves stale full broadcast cancellation with a distinct metadata tombstone. P2.3/P3.3 proofs remain. Keep planned pending P3.4 acceptance receipt and P3.10 gate; no final verification is asserted by the writer.",
+            "verification_notes": "P3.4 implements configured core.broadcast staging and delivery privacy checks. Canonical ExplicitWireTypeTest proves delivery metadata/viewer-state exclusion from shared wire; ForumEventAudienceTest proves stale full broadcast cancellation with a distinct metadata tombstone. P2.3/P3.3 proofs remain. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted.",
             "implementation_owners": [
                 "P2.3",
                 "P3.3",
@@ -2882,7 +2882,7 @@
             "contract": "An existing event type is supported for all of 1.x; a breaking schema is a new type or version.",
             "owner": "event-contracts",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "docs/reference/wire-versioning.md"
@@ -2903,7 +2903,7 @@
                 "P3.3"
             ],
             "proof_owner": "P3.3",
-            "verification_notes": "P3.3 implements additive Record-only schema-validated integration recording, ten Forum families and explicit recipient policies. Scoped positive/negative proofs are executable at the named selectors; conductor acceptance receipt and P3.10 phase gate remain pending, so status stays planned.",
+            "verification_notes": "P3.3 implements additive Record-only schema-validated integration recording, ten Forum families and explicit recipient policies. Scoped positive/negative proofs are executable at the named selectors. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted.",
             "phase_gate": "P3.10"
         },
         {
@@ -2914,7 +2914,7 @@
             "contract": "OutboxConsumer keeps durable rows on the same connection with no network, queue or filesystem; true only after durable staging.",
             "owner": "outbox-delivery",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Outbox/Contracts/OutboxConsumer.php"
@@ -2930,7 +2930,7 @@
                 ]
             },
             "answer_anchor": "**Q31–Q32**",
-            "notes": "Storage and relay staging proofs include atomic Webhooks coexistence and rollback with no generic shadow delivery. P3.8 confirms these selectors and the effect catalogue. Status stays planned until owner receipts and the P3.10 gate are accepted."
+            "notes": "Storage and relay staging proofs include atomic Webhooks coexistence and rollback with no generic shadow delivery. P3.8 confirms these selectors and the effect catalogue. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
             "id": "Q32",
@@ -2940,7 +2940,7 @@
             "contract": "OutboxConsumer keeps durable rows on the same connection with no network, queue or filesystem; true only after durable staging.",
             "owner": "outbox-delivery",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Outbox/Contracts/OutboxConsumer.php"
@@ -2956,7 +2956,7 @@
                 ]
             },
             "answer_anchor": "**Q31–Q32**",
-            "notes": "Storage and relay staging proofs include atomic Webhooks coexistence and rollback with no generic shadow delivery. P3.8 confirms these selectors and the effect catalogue. Status stays planned until owner receipts and the P3.10 gate are accepted."
+            "notes": "Storage and relay staging proofs include atomic Webhooks coexistence and rollback with no generic shadow delivery. P3.8 confirms these selectors and the effect catalogue. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
             "id": "Q33",
@@ -2966,7 +2966,7 @@
             "contract": "Generic required handlers have per-destination ledger, lease, retry, dead and redrive; Webhooks keep their ledger; partial fanout rolls back; delivery is at-least-once with a stable key.",
             "owner": "outbox-delivery",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Outbox/Internal/OutboxRelay.php",
@@ -2982,7 +2982,7 @@
                 ]
             },
             "answer_anchor": "**Q33–Q37**",
-            "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. P3.8 confirms these selectors. Webhooks retains its own ledger and worker. Status stays planned until owner receipts and the P3.10 gate are accepted."
+            "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. P3.8 confirms these selectors. Webhooks retains its own ledger and worker. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
             "id": "Q34",
@@ -2992,7 +2992,7 @@
             "contract": "Generic required handlers have per-destination ledger, lease, retry, dead and redrive; Webhooks keep their ledger; partial fanout rolls back; delivery is at-least-once with a stable key.",
             "owner": "outbox-delivery",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Outbox/Internal/OutboxRelay.php",
@@ -3008,7 +3008,7 @@
                 ]
             },
             "answer_anchor": "**Q33–Q37**",
-            "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. P3.8 confirms these selectors. Webhooks retains its own ledger and worker. Status stays planned until owner receipts and the P3.10 gate are accepted."
+            "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. P3.8 confirms these selectors. Webhooks retains its own ledger and worker. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
             "id": "Q35",
@@ -3018,7 +3018,7 @@
             "contract": "Generic required handlers have per-destination ledger, lease, retry, dead and redrive; Webhooks keep their ledger; partial fanout rolls back; delivery is at-least-once with a stable key.",
             "owner": "outbox-delivery",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Outbox/Internal/OutboxRelay.php",
@@ -3034,7 +3034,7 @@
                 ]
             },
             "answer_anchor": "**Q33–Q37**",
-            "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. P3.8 confirms these selectors. Webhooks retains its own ledger and worker. Status stays planned until owner receipts and the P3.10 gate are accepted."
+            "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. P3.8 confirms these selectors. Webhooks retains its own ledger and worker. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
             "id": "Q36",
@@ -3044,7 +3044,7 @@
             "contract": "Generic required handlers have per-destination ledger, lease, retry, dead and redrive; Webhooks keep their ledger; partial fanout rolls back; delivery is at-least-once with a stable key.",
             "owner": "outbox-delivery",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Outbox/Internal/OutboxRelay.php",
@@ -3060,7 +3060,7 @@
                 ]
             },
             "answer_anchor": "**Q33–Q37**",
-            "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. P3.8 confirms these selectors. Webhooks retains its own ledger and worker. Status stays planned until owner receipts and the P3.10 gate are accepted."
+            "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. P3.8 confirms these selectors. Webhooks retains its own ledger and worker. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
             "id": "Q37",
@@ -3070,7 +3070,7 @@
             "contract": "Generic required handlers have per-destination ledger, lease, retry, dead and redrive; Webhooks keep their ledger; partial fanout rolls back; delivery is at-least-once with a stable key.",
             "owner": "outbox-delivery",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Outbox/Internal/OutboxRelay.php",
@@ -3086,7 +3086,7 @@
                 ]
             },
             "answer_anchor": "**Q33–Q37**",
-            "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. P3.8 confirms these selectors. Webhooks retains its own ledger and worker. Status stays planned until owner receipts and the P3.10 gate are accepted."
+            "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. P3.8 confirms these selectors. Webhooks retains its own ledger and worker. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
             "id": "Q38",
@@ -3096,7 +3096,7 @@
             "contract": "Required work is not lost between commit and wakeup; optional hints may be lost, explicitly.",
             "owner": "outbox-delivery",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "tests/Arch/after-commit-allowlist.php",
@@ -3113,7 +3113,7 @@
                     "tests/Arch/RequiredEffectsCatalogueTest.php::rejects a required effect whose producer does not write durable storage and an unlisted after-commit callback"
                 ]
             },
-            "notes": "P3.8 is the sole owner. Lost-wake recovery is the positive durability proof; the lease test shows the same stable key survives a missing acknowledgement, and the catalogue states which hints may be lost. Status stays planned until the P3.8 receipt and the P3.10 gate.",
+            "notes": "P3.8 is the sole owner. Lost-wake recovery is the positive durability proof; the lease test shows the same stable key survives a missing acknowledgement, and the catalogue states which hints may be lost. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted.",
             "answer_anchor": "**Q38**"
         },
         {

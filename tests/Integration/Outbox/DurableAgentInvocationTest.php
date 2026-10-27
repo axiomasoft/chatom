@@ -156,9 +156,11 @@ it('bounds agent execution timeout below its lease and preserves append-only sch
     $steps = array_keys(new CoreSchemaComponent()->steps());
     $slots = '2026_10_24_000010_create_agent_reply_slots';
     $changes = '2026_10_24_000011_create_agent_reply_changes';
-    expect(array_search('2026_10_24_000001_create_outbox_deliveries', $steps))->toBeLessThan(array_search($slots, $steps))
+    $joinPosition = '2026_10_24_000020_add_notification_join_position';
+    expect($steps)->toContain('2026_10_24_000001_create_outbox_deliveries', $slots, $changes, $joinPosition)
+        ->and(array_search('2026_10_24_000001_create_outbox_deliveries', $steps))->toBeLessThan(array_search($slots, $steps))
         ->and(array_search($slots, $steps))->toBeLessThan(array_search($changes, $steps))
-        ->and($steps)->not->toContain('2026_10_24_000020_add_notification_join_position');
+        ->and(array_search($changes, $steps))->toBeLessThan(array_search($joinPosition, $steps));
     $runner = app(SchemaStepRunner::class);
     $schema = app(SpaceTransactions::class)->schema(F::space());
     $runner->down('default', 'core', $changes);

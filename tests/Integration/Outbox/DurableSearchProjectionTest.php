@@ -25,6 +25,7 @@ use Chatom\Messages\Data\DeleteMessage;
 use Chatom\Messages\Data\EditMessage;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Enums\DeleteScope;
+use Chatom\Outbox\Internal\DeliveryClaim;
 use Chatom\Outbox\Internal\DeliveryClock;
 use Chatom\Outbox\Internal\DeliveryLeases;
 use Chatom\Outbox\Internal\DeliveryRelay;
@@ -359,7 +360,8 @@ it('orders Forum-owned votes and accepted answers with its own sequence when mes
     expect($payloads->pluck('revision')->all())->toBe([1, 2, 3])
         ->and($payloads->pluck('message_revision')->unique()->all())->toBe([1])
         ->and($payloads[1]['document']['score'])->toBe(1)->and($payloads[2]['document']['accepted'])->toBeTrue();
-    $claims = app(DeliveryLeases::class)->claim(SpaceId::from('forum'), 10);
+    $claims = array_values(array_filter(app(DeliveryLeases::class)->claim(SpaceId::from('forum'), 10),
+        static fn (DeliveryClaim $claim): bool => $claim->record->key === 'core.search'));
     expect($claims)->toHaveCount(3);
     foreach ([$claims[2], $claims[0], $claims[1]] as $claim) {
         app(SearchProjectionDelivery::class)->deliver($claim->record);

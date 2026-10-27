@@ -174,7 +174,13 @@ final class ForumEventAudienceTest extends ForumEventTestCase
         foreach (['flag.created', 'flag.resolved', 'subscription.changed', 'subscription.deleted', 'read.advanced'] as $family) {
             expect($this->facts($family))->toHaveCount(1);
         }
-        expect($this->rows('outbox_deliveries')->count())->toBe(0);
+        expect($this->rows('outbox_deliveries')->where('consumer_key', '!=', 'core.audit')->count())->toBe(0);
+        $audits = $this->rows('outbox_deliveries')->where('consumer_key', 'core.audit')->get();
+        expect($audits)->toHaveCount(2)->and($audits->pluck('status')->unique()->all())->toBe(['pending']);
+        $payloads = $audits->map(static fn ($row): array => json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR));
+        expect($payloads->pluck('event_id')->all())->toEqualCanonicalizing([
+            $this->facts('flag.created')[0]['id'], $this->facts('flag.resolved')[0]['id'],
+        ])->and($payloads->pluck('record.target.status')->all())->toEqualCanonicalizing(['open', 'resolved']);
     }
 
     public function test_explicit_actor_subscriber_selects_only_the_originating_canonical_actor(): void
