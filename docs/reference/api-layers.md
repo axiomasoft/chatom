@@ -83,7 +83,28 @@ when the installable inventory changes, preserving the approved PHP members and 
 `tests/Arch/ApiClassificationTest.php` requires zero violations. It rejects an unclassified production type, a
 type with two layers, a non-final Application API class, a public signature that leaks an internal or
 unclassified type, and a reference to another package's `Internal` namespace. Negative fixtures prove each rule;
-there is no baseline.
+there is no general violation baseline.
+
+### Retained SPI constructors
+
+P3.10 preserves four public constructors already recorded in core's `php-api.json`. Making them private would
+break the published PHP contract; promoting their dependencies to API/SPI would expose implementation details.
+Their visibility, parameter names, order, native types and defaults remain unchanged, as do the manifest and
+container lifetimes. Extensions should resolve these SPI Call services from the container and call their methods.
+
+| Service | Retained internal constructor dependencies |
+| --- | --- |
+| `Chatom\Audit\AuditIntents` | `Chatom\Audit\Internal\AuditSettings`, `Chatom\Plugins\Internal\PluginContributions` |
+| `Chatom\Outbox\DeliveryWriter` | `Chatom\Plugins\Internal\PluginContributions` |
+| `Chatom\Search\SearchProjectionSource` | `Chatom\Messages\Internal\Reads\ReadStorage` |
+| `Chatom\Search\SearchProjectionWriter` | `Chatom\Search\Internal\SearchProjectionSettings`, `Chatom\Plugins\Internal\PluginContributions`, `Chatom\Search\Internal\SearchProjectionPrivacy` |
+
+`tests/Fixtures/Api/retained-spi-constructors.json` records these exact signatures, seven dependency edges and
+their compatibility reasons. R5 permits only those constructor edges while the declaring type remains a final,
+readonly SPI Call class since 1.0. A missing constructor or a change to its signature, classification or complete
+internal dependency set invalidates its record (R7), leaving its R5 violations visible. Public methods,
+properties, PHPDoc dependencies outside that set, other constructors and cross-package imports retain the
+normal rules. This record does not make any dependency public or permit feature packages to import it.
 
 ## What the manifest does not catch
 

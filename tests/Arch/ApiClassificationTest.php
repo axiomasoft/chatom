@@ -7,43 +7,165 @@ use Chatom\Channels\Contracts\GrantableAction;
 use Chatom\Documents\Data\NodeStateWrite;
 use Chatom\Documents\Enums\ReferencePolicy;
 use Chatom\Tests\Arch\Support\ApiSurface;
+use PHPUnit\Framework\Assert;
+
+/** @param array<string, array{signature: string, internal_types: list<string>, compatibility: string}> $retainedConstructors */
+function apiFixtureSurface(array $retainedConstructors = []): ApiSurface
+{
+    $root = __DIR__.'/fixtures/api';
+    $prefix = 'Chatom\\Tests\\Fixtures\\Api\\';
+    static $registered = false;
+
+    if (! $registered) {
+        spl_autoload_register(static function (string $class) use ($root, $prefix): void {
+            foreach ([$prefix.'Forum\\' => $root.'/packages/forum/src/', $prefix => $root.'/packages/core/src/'] as $ns => $dir) {
+                if (str_starts_with($class, $ns)) {
+                    $file = $dir.str_replace('\\', '/', substr($class, strlen($ns))).'.php';
+
+                    if (is_file($file)) {
+                        require_once $file;
+                    }
+
+                    return;
+                }
+            }
+        });
+        $registered = true;
+    }
+
+    return new ApiSurface($root, ['core' => $root.'/packages/core/src', 'forum' => $root.'/packages/forum/src'], $prefix, $retainedConstructors);
+}
+
+/** @return array{signature: string, internal_types: list<string>, compatibility: string} */
+function apiRetainedFixtureEntry(): array
+{
+    return [
+        'signature' => '__construct(\\Chatom\\Tests\\Fixtures\\Api\\Messages\\Internal\\Services\\MessageService $service, string $mode = \'default\')',
+        'internal_types' => ['Chatom\\Tests\\Fixtures\\Api\\Messages\\Internal\\Services\\MessageService'],
+        'compatibility' => 'Synthetic retained constructor: keep its exact published parameter contract.',
+    ];
+}
 
 it('classifies operation authority and node owner writes as call SPI without changing host action contracts', function (): void {
     $surface = ApiSurface::fromRoot(dirname(__DIR__, 2));
 
     foreach ([AuthorizedChannel::class, NodeStateWrite::class] as $type) {
-        expect($surface->classify($type))->toBe([
+        Assert::assertSame([
             'layer' => 'spi', 'kind' => 'call', 'since' => '1.0', 'error' => null,
-        ]);
+        ], $surface->classify($type));
     }
 
-    expect($surface->classify(GrantableAction::class)['kind'])->toBe('implement')
-        ->and($surface->classify(ReferencePolicy::class)['kind'])->toBe('call');
+    Assert::assertSame('implement', $surface->classify(GrantableAction::class)['kind']);
+    Assert::assertSame('call', $surface->classify(ReferencePolicy::class)['kind']);
 });
 
 it('classifies every public type and leaks nothing across layers or packages', function (): void {
-    expect(ApiSurface::fromRoot(dirname(__DIR__, 2))->violations())->toBe([]);
+    Assert::assertSame([], ApiSurface::fromRoot(dirname(__DIR__, 2))->violations());
 });
 
 it('reports every rule on the negative fixtures', function (): void {
     $root = __DIR__.'/fixtures/api';
-    $prefix = 'Chatom\\Tests\\Fixtures\\Api\\';
-    spl_autoload_register(static function (string $class) use ($root, $prefix): void {
-        foreach ([$prefix.'Forum\\' => $root.'/packages/forum/src/', $prefix => $root.'/packages/core/src/'] as $ns => $dir) {
-            if (str_starts_with($class, $ns)) {
-                $file = $dir.str_replace('\\', '/', substr($class, strlen($ns))).'.php';
 
-                if (is_file($file)) {
-                    require_once $file;
-                }
+    Assert::assertSame(file($root.'/expected-violations.txt', FILE_IGNORE_NEW_LINES), apiFixtureSurface()->violations());
+});
 
-                return;
-            }
-        }
+it('retains only an exact constructor edge while methods properties and unlisted constructors still fail', function (): void {
+    $type = 'Chatom\\Tests\\Fixtures\\Api\\Messages\\Data\\ConstructorLeak';
+    $target = 'Chatom\\Tests\\Fixtures\\Api\\Messages\\Internal\\Services\\MessageService';
+    $ordinary = apiFixtureSurface()->violations();
+    $retained = apiFixtureSurface([$type => apiRetainedFixtureEntry()])->violations();
+
+    Assert::assertSame(["R5 {$type} __construct() -> {$target} (internal)"], array_values(array_diff($ordinary, $retained)));
+    Assert::assertSame([], array_diff($retained, $ordinary));
+    foreach ([
+        "R5 {$type} \$published -> {$target} (internal)",
+        "R5 {$type} service() -> {$target} (internal)",
+        "R5 Chatom\\Tests\\Fixtures\\Api\\Messages\\Data\\LeakyView __construct() -> {$target} (internal)",
+    ] as $violation) {
+        Assert::assertContains($violation, $retained);
+    }
+});
+
+foreach ([
+    'parameter renamed' => ['signature' => str_replace('$service', '$renamed', apiRetainedFixtureEntry()['signature'])],
+    'parameter reordered' => ['signature' => '__construct(string $mode, \\Chatom\\Tests\\Fixtures\\Api\\Messages\\Internal\\Services\\MessageService $service)'],
+    'parameter type changed' => ['signature' => str_replace('string $mode', '?string $mode', apiRetainedFixtureEntry()['signature'])],
+    'parameter default changed' => ['signature' => str_replace("'default'", "'changed'", apiRetainedFixtureEntry()['signature'])],
+    'extra dependency' => ['internal_types' => [...apiRetainedFixtureEntry()['internal_types'], 'Chatom\\Tests\\Fixtures\\Api\\Messages\\Internal\\Leaky']],
+    'missing dependency' => ['internal_types' => []],
+    'duplicate dependency' => ['internal_types' => [...apiRetainedFixtureEntry()['internal_types'], ...apiRetainedFixtureEntry()['internal_types']]],
+    'no compatibility basis' => ['compatibility' => ' '],
+] as $case => $override) {
+    it('rejects a stale constructor record ('.$case.') and keeps its R5 violation', function () use ($override): void {
+        $type = 'Chatom\\Tests\\Fixtures\\Api\\Messages\\Data\\ConstructorLeak';
+        $entry = array_replace(apiRetainedFixtureEntry(), $override);
+        $violations = apiFixtureSurface([$type => $entry])->violations();
+
+        Assert::assertContains("R7 {$type} retained constructor no longer matches its compatibility record", $violations);
+        Assert::assertContains("R5 {$type} __construct() -> Chatom\\Tests\\Fixtures\\Api\\Messages\\Internal\\Services\\MessageService (internal)", $violations);
     });
-    $surface = new ApiSurface($root, ['core' => $root.'/packages/core/src', 'forum' => $root.'/packages/forum/src'], $prefix);
+}
 
-    expect($surface->violations())->toBe(file($root.'/expected-violations.txt', FILE_IGNORE_NEW_LINES));
+it('rejects records for a missing type a missing constructor and an API constructor', function (): void {
+    $missing = 'Chatom\\Tests\\Fixtures\\Api\\Messages\\Data\\Removed';
+    $internal = 'Chatom\\Tests\\Fixtures\\Api\\Messages\\Internal\\Services\\MessageService';
+    $api = 'Chatom\\Tests\\Fixtures\\Api\\Messages\\Data\\LeakyView';
+    $apiEntry = apiRetainedFixtureEntry();
+    $apiEntry['signature'] = '__construct(\\'.$internal.' $service)';
+
+    $violations = apiFixtureSurface([
+        $missing => apiRetainedFixtureEntry(),
+        $internal => apiRetainedFixtureEntry(),
+        $api => $apiEntry,
+    ])->violations();
+    foreach ([
+        "R7 {$missing} retained constructor is missing",
+        "R7 {$internal} retained constructor no longer matches its compatibility record",
+        "R7 {$api} retained constructor no longer matches its compatibility record",
+        "R5 {$api} __construct() -> {$internal} (internal)",
+    ] as $violation) {
+        Assert::assertContains($violation, $violations);
+    }
+});
+
+it('pins the four retained constructor records and seven edges to the unchanged published ABI', function (): void {
+    $root = dirname(__DIR__, 2);
+    $ledger = json_decode((string) file_get_contents($root.'/tests/Fixtures/Api/retained-spi-constructors.json'), true, flags: JSON_THROW_ON_ERROR);
+    $manifest = json_decode((string) file_get_contents($root.'/packages/core/resources/contracts/php-api.json'), true, flags: JSON_THROW_ON_ERROR);
+    $surface = ApiSurface::fromRoot($root);
+
+    Assert::assertIsArray($ledger);
+    Assert::assertSame('chatom.retained-spi-constructors/1', $ledger['schema']);
+    Assert::assertNotSame('', $ledger['basis']);
+    Assert::assertIsArray($ledger['constructors']);
+    Assert::assertSame([
+        'Chatom\\Audit\\AuditIntents', 'Chatom\\Outbox\\DeliveryWriter',
+        'Chatom\\Search\\SearchProjectionSource', 'Chatom\\Search\\SearchProjectionWriter',
+    ], array_keys($ledger['constructors']));
+    Assert::assertIsArray($manifest);
+    Assert::assertIsArray($manifest['types']);
+
+    $edges = 0;
+    foreach ($ledger['constructors'] as $type => $entry) {
+        Assert::assertIsString($type);
+        Assert::assertIsArray($entry);
+        Assert::assertIsArray($entry['internal_types']);
+        Assert::assertIsArray($manifest['types'][$type]);
+        Assert::assertIsArray($manifest['types'][$type]['methods']);
+        $constructor = new ReflectionMethod($type, '__construct');
+        Assert::assertTrue($constructor->isPublic());
+        Assert::assertSame($manifest['types'][$type]['methods']['__construct'], $entry['signature']);
+        Assert::assertNotSame('', $entry['compatibility']);
+        $edges += count($entry['internal_types']);
+        foreach ($entry['internal_types'] as $target) {
+            Assert::assertIsString($target);
+            Assert::assertContains(['__construct()', $target], $surface->referencedTypes($type));
+            Assert::assertTrue(ApiSurface::isInternal($target));
+            Assert::assertSame('none', $surface->classify($target)['layer']);
+            Assert::assertArrayNotHasKey($target, $manifest['types']);
+        }
+    }
+    Assert::assertSame(7, $edges);
 });
 
 it('covers the testkit surface with marked types and a published manifest', function (): void {
@@ -54,6 +176,6 @@ it('covers the testkit surface with marked types and a published manifest', func
         ARRAY_FILTER_USE_BOTH,
     );
 
-    expect($types)->not->toBe([])
-        ->and(is_file($root.'/packages/testkit/resources/contracts/php-api.json'))->toBeTrue();
+    Assert::assertNotSame([], $types);
+    Assert::assertFileExists($root.'/packages/testkit/resources/contracts/php-api.json');
 });

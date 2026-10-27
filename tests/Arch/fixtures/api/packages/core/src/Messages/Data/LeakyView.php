@@ -10,9 +10,11 @@ use Chatom\Tests\Fixtures\Api\Messages\Internal\Services\MessageService;
 #[Api(since: '1.0')]
 final class LeakyView
 {
+    public function __construct(private MessageService $service) {}
+
     public function service(): MessageService
     {
-        return new MessageService;
+        return $this->hidden();
     }
 
     /** @return array{count?: list<MessageService>} */
@@ -23,6 +25,6 @@ final class LeakyView
 
     private function hidden(): MessageService
     {
-        return new MessageService;
+        return $this->service;
     }
 }

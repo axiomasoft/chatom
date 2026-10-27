@@ -14,8 +14,6 @@ use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\ParserFactory;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocNode;
 use PHPStan\PhpDocParser\Ast\Type\ArrayShapeItemNode;
-use PHPStan\PhpDocParser\Ast\Type\CallableTypeNode;
-use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\TypeNode;
 use PHPStan\PhpDocParser\Lexer\Lexer;
@@ -25,10 +23,13 @@ use PHPStan\PhpDocParser\Parser\TokenIterator;
 use PHPStan\PhpDocParser\Parser\TypeParser;
 use PHPStan\PhpDocParser\ParserConfig;
 use ReflectionClass;
+use ReflectionException;
+use ReflectionIntersectionType;
 use ReflectionMethod;
 use ReflectionNamedType;
 use ReflectionProperty;
 use ReflectionType;
+use ReflectionUnionType;
 use Throwable;
 
 /**
@@ -72,11 +73,13 @@ final class ApiSurface
     /**
      * @param  array<string, string>  $packageSrc  package => absolute src directory
      * @param  string  $namespaceRoot  product namespace; fixtures pass their own root
+     * @param  array<string, array{signature: string, internal_types: list<string>, compatibility: string}>  $retainedConstructors
      */
     public function __construct(
         private readonly string $root,
         private readonly array $packageSrc,
         private readonly string $namespaceRoot = 'Chatom\\',
+        private readonly array $retainedConstructors = [],
     ) {
         $config = new ParserConfig(usedAttributes: []);
         $this->lexer = new Lexer($config);
@@ -87,7 +90,10 @@ final class ApiSurface
     /** The src roots the ownership catalogue declares, by unit (the per-unit php-api.json keeps that name). */
     public static function fromRoot(string $root): self
     {
-        return new self($root, OwnersCatalogue::fromRoot($root)->sourceRoots());
+        /** @var array{constructors: array<string, array{signature: string, internal_types: list<string>, compatibility: string}>} $ledger */
+        $ledger = json_decode((string) file_get_contents(__DIR__.'/../../Fixtures/Api/retained-spi-constructors.json'), true, flags: JSON_THROW_ON_ERROR);
+
+        return new self($root, OwnersCatalogue::fromRoot($root)->sourceRoots(), retainedConstructors: $ledger['constructors']);
     }
 
     /** @return array<string, array{package: string, file: string}> FQCN => owner, sorted */
@@ -118,7 +124,7 @@ final class ApiSurface
      */
     public function classify(string $fqcn): array
     {
-        $ref = new ReflectionClass($fqcn);
+        $ref = $this->reflect($fqcn);
         $api = $ref->getAttributes(Api::class);
         $spi = $ref->getAttributes(Spi::class);
 
@@ -156,6 +162,7 @@ final class ApiSurface
     public function violations(): array
     {
         $out = [];
+        $retained = $this->retainedConstructorReferences($out);
         foreach ($this->types() as $fqcn => $owner) {
             $c = $this->classify($fqcn);
 
@@ -184,7 +191,8 @@ final class ApiSurface
             foreach ($this->referencedTypes($fqcn) as [$where, $name]) {
                 $problem = $this->leak($fqcn, $c['layer'], $name, $owner['package'] === self::TESTKIT_PACKAGE);
 
-                if ($problem !== null) {
+                if ($problem !== null && ! ($problem === 'internal' && $where === '__construct()'
+                    && in_array($name, $retained[$fqcn] ?? [], true))) {
                     $out[] = "R5 {$fqcn} {$where} -> {$name} ({$problem})";
                 }
             }
@@ -204,12 +212,58 @@ final class ApiSurface
     }
 
     /**
-     * @param  array{layer: string, kind: ?string}  $c
+     * Preserve only the recorded ABI edges, never a whole class, method category or internal type.
+     * A changed signature or dependency set invalidates the entire entry and leaves its R5 leaks visible.
+     *
+     * @param  list<string>  $violations
+     * @return array<string, list<string>>
+     */
+    private function retainedConstructorReferences(array &$violations): array
+    {
+        $retained = [];
+        foreach ($this->retainedConstructors as $fqcn => $entry) {
+            if (! isset($this->types()[$fqcn])) {
+                $violations[] = "R7 {$fqcn} retained constructor is missing";
+
+                continue;
+            }
+            $ref = $this->reflect($fqcn);
+            $constructor = $ref->getConstructor();
+            $classification = $this->classify($fqcn);
+            $internal = [];
+            foreach ($this->referencedTypes($fqcn) as [$where, $name]) {
+                if ($where === '__construct()' && self::isInternal($name)) {
+                    $internal[] = $name;
+                }
+            }
+            $internal = array_values(array_unique($internal));
+            sort($internal);
+            $expected = $entry['internal_types'];
+            sort($expected);
+
+            if ($classification['layer'] !== 'spi' || $classification['kind'] !== SpiKind::Call->value
+                || $classification['since'] !== '1.0' || $classification['error'] !== null
+                || ! $ref->isFinal() || ! $ref->isReadOnly() || $constructor === null
+                || ! $constructor->isPublic() || $constructor->getDeclaringClass()->getName() !== $fqcn
+                || ApiManifest::signature($constructor) !== $entry['signature']
+                || $internal === [] || $internal !== $expected || trim($entry['compatibility']) === '') {
+                $violations[] = "R7 {$fqcn} retained constructor no longer matches its compatibility record";
+
+                continue;
+            }
+            $retained[$fqcn] = $internal;
+        }
+
+        return $retained;
+    }
+
+    /**
+     * @param  array{layer: string, kind: ?string, since: ?string, error: ?string}  $c
      * @return list<string>
      */
     private function shapeViolations(string $fqcn, array $c): array
     {
-        $ref = new ReflectionClass($fqcn);
+        $ref = $this->reflect($fqcn);
         $isClass = ! $ref->isInterface() && ! $ref->isTrait() && ! $ref->isEnum();
         $out = [];
 
@@ -241,7 +295,7 @@ final class ApiSurface
      */
     public function referencedTypes(string $fqcn): array
     {
-        $ref = new ReflectionClass($fqcn);
+        $ref = $this->reflect($fqcn);
         $extensible = ! $ref->isFinal() && ! $ref->isEnum();
         $refs = [];
 
@@ -264,11 +318,11 @@ final class ApiSurface
             }
             $where = $m->getName().'()';
             foreach ($m->getParameters() as $p) {
-                foreach ($this->nativeNames($p->getType(), $ref) as $n) {
+                foreach ($this->nativeNames($p->getType()) as $n) {
                     $refs[] = [$where, $n];
                 }
             }
-            foreach ($this->nativeNames($m->getReturnType(), $ref) as $n) {
+            foreach ($this->nativeNames($m->getReturnType()) as $n) {
                 $refs[] = [$where, $n];
             }
             $doc = $this->doc($m->getDocComment());
@@ -284,7 +338,7 @@ final class ApiSurface
                 continue;
             }
             $where = '$'.$p->getName();
-            foreach ($this->nativeNames($p->getType(), $ref) as $n) {
+            foreach ($this->nativeNames($p->getType()) as $n) {
                 $refs[] = [$where, $n];
             }
             foreach ($this->docTypes($this->doc($p->getDocComment()), ['@var']) as $t) {
@@ -297,6 +351,17 @@ final class ApiSurface
         return $refs;
     }
 
+    /** @return ReflectionClass<object> */
+    private function reflect(string $fqcn): ReflectionClass
+    {
+        if (! class_exists($fqcn) && ! interface_exists($fqcn) && ! trait_exists($fqcn)) {
+            throw new ReflectionException("Class {$fqcn} does not exist");
+        }
+
+        return new ReflectionClass($fqcn);
+    }
+
+    /** @param ReflectionClass<object> $ref */
     private function ownsMember(ReflectionMethod|ReflectionProperty $member, ReflectionClass $ref): bool
     {
         // Declared in this type, or by one of our own traits; framework traits/parents are the framework's API.
@@ -423,7 +488,7 @@ final class ApiSurface
         foreach ($doc->getTags() as $tag) {
             // @template, @template-covariant, @template-contravariant (+ @phpstan-/@psalm- prefixed)
             if (preg_match('/^@(?:phpstan-|psalm-)?template(?:-covariant|-contravariant)?$/', $tag->name) === 1
-                && property_exists($tag->value, 'name')) {
+                && property_exists($tag->value, 'name') && is_string($tag->value->name)) {
                 $names[] = $tag->value->name;
             }
         }
@@ -461,7 +526,7 @@ final class ApiSurface
 
             if (property_exists($v, 'parameters') && is_array($v->parameters)) {
                 foreach ($v->parameters as $p) {
-                    if (property_exists($p, 'type') && $p->type instanceof TypeNode) {
+                    if (is_object($p) && property_exists($p, 'type') && $p->type instanceof TypeNode) {
                         $types[] = $p->type;
                     }
                 }
@@ -499,12 +564,16 @@ final class ApiSurface
                 return;
             }
 
-            if ($node instanceof GenericTypeNode || $node instanceof CallableTypeNode || $node instanceof TypeNode
-                || is_array($node) || (is_object($node) && str_starts_with($node::class, 'PHPStan\\PhpDocParser\\Ast\\'))) {
-                foreach (is_array($node) ? $node : get_object_vars($node) as $child) {
-                    if (is_array($child) || is_object($child)) {
-                        $walk($child);
-                    }
+            if (is_array($node)) {
+                $children = $node;
+            } elseif ($node instanceof TypeNode || str_starts_with($node::class, 'PHPStan\\PhpDocParser\\Ast\\')) {
+                $children = get_object_vars($node);
+            } else {
+                return;
+            }
+            foreach ($children as $child) {
+                if (is_array($child) || is_object($child)) {
+                    $walk($child);
                 }
             }
         };
@@ -554,7 +623,7 @@ final class ApiSurface
     }
 
     /** @return list<string> */
-    private function nativeNames(?ReflectionType $type, ReflectionClass $scope): array
+    private function nativeNames(?ReflectionType $type): array
     {
         if ($type === null) {
             return [];
@@ -568,9 +637,13 @@ final class ApiSurface
 
             return in_array(strtolower($n), ['self', 'static', 'parent'], true) ? [] : [$n];
         }
+
+        if (! $type instanceof ReflectionUnionType && ! $type instanceof ReflectionIntersectionType) {
+            throw new ReflectionException('Unsupported reflection type: '.$type::class);
+        }
         $out = [];
         foreach ($type->getTypes() as $t) {
-            array_push($out, ...$this->nativeNames($t, $scope));
+            array_push($out, ...$this->nativeNames($t));
         }
 
         return $out;

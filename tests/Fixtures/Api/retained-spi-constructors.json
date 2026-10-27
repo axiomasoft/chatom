@@ -1,0 +1,37 @@
+{
+    "schema": "chatom.retained-spi-constructors/1",
+    "basis": "P3.10: retain the published 1.0 SPI Call constructor ABI; docs/reference/api-layers.md#retained-spi-constructors",
+    "constructors": {
+        "Chatom\\Audit\\AuditIntents": {
+            "signature": "__construct(\\Chatom\\Audit\\Internal\\AuditSettings $settings, \\Chatom\\Spaces\\Contracts\\SpaceTransactions $transactions, \\Chatom\\Outbox\\DeliveryWriter $deliveries, \\Chatom\\Plugins\\Internal\\PluginContributions $plugins, \\Chatom\\Spaces\\Contracts\\TenantContext $tenants)",
+            "internal_types": [
+                "Chatom\\Audit\\Internal\\AuditSettings",
+                "Chatom\\Plugins\\Internal\\PluginContributions"
+            ],
+            "compatibility": "Keep the public constructor, parameter names, order and native types already recorded in core's php-api.json. Privatizing construction breaks existing callers; publishing AuditSettings or PluginContributions would expand the extension contract. Plugins resolve AuditIntents from the container and call enabled/record."
+        },
+        "Chatom\\Outbox\\DeliveryWriter": {
+            "signature": "__construct(\\Chatom\\Spaces\\Contracts\\SpaceTransactions $transactions, \\Chatom\\Spaces\\Contracts\\SpaceDefinitions $spaces, \\Chatom\\Plugins\\Internal\\PluginContributions $contributions, \\Chatom\\Spaces\\Contracts\\TenantContext $tenants)",
+            "internal_types": [
+                "Chatom\\Plugins\\Internal\\PluginContributions"
+            ],
+            "compatibility": "Keep the public constructor and its exact published parameter contract. PluginContributions remains internal; plugins resolve DeliveryWriter from the container and call stage. No runtime or lifetime change is needed."
+        },
+        "Chatom\\Search\\SearchProjectionSource": {
+            "signature": "__construct(\\Chatom\\Messages\\Internal\\Reads\\ReadStorage $storage, \\Chatom\\Spaces\\Contracts\\SpaceTransactions $transactions)",
+            "internal_types": [
+                "Chatom\\Messages\\Internal\\Reads\\ReadStorage"
+            ],
+            "compatibility": "Keep the public constructor and exact published ReadStorage parameter without exporting persistence infrastructure. Plugins resolve SearchProjectionSource from the container and call find; its result remains an immutable MessageSnapshot."
+        },
+        "Chatom\\Search\\SearchProjectionWriter": {
+            "signature": "__construct(\\Chatom\\Search\\Internal\\SearchProjectionSettings $settings, \\Chatom\\Plugins\\Internal\\PluginContributions $plugins, \\Chatom\\Outbox\\DeliveryWriter $deliveries, \\Chatom\\Outbox\\OutboxWriter $outbox, \\Chatom\\Spaces\\Contracts\\SpaceDefinitions $spaces, \\Chatom\\Search\\Internal\\SearchProjectionPrivacy $privacy)",
+            "internal_types": [
+                "Chatom\\Plugins\\Internal\\PluginContributions",
+                "Chatom\\Search\\Internal\\SearchProjectionPrivacy",
+                "Chatom\\Search\\Internal\\SearchProjectionSettings"
+            ],
+            "compatibility": "Keep the public constructor and every published parameter, including privacy, while settings, compiled contributions and privacy implementation stay internal. Plugins resolve SearchProjectionWriter from the container and call its classified methods. Removing or hiding the constructor would change the retained ABI."
+        }
+    }
+}
