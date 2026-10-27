@@ -20,6 +20,8 @@ The default space alone also owns `schema_registry`, the table of the `registry`
 
 ## Keys
 
+Audit storage has a separate [sanitized input schema](../../packages/core/resources/contracts/audit-intent.json) defining protected fields, access and retention. Required audit input is immutable in the owning space's `outbox_deliveries.payload`; default-space `audit_records` can share the domain transaction only on the exact same connection. Otherwise delivery is eventual. Audit IDs are stable UUIDs independent of the source row strategy (UUID, ULID or bigint); the built-in adapter enforces equality of canonical content under the unique ID. Actor/target/provenance/tenant data is restricted to configured system sinks, tenant-scoped workers and authorized operators. Retain destination deduplication through the redrive horizon and while redrivable intent exists; host policy governs historical audit retention. No body, note, credentials or moderator snapshot is stored.
+
 The primary key of a space follows its id strategy: `uuid7` (a `uuid` column), `ulid` (`char(26)`) or `bigint` (an auto-increment `bigint`). Columns that point at a row of the same space use the same type.
 
 ## Extending data

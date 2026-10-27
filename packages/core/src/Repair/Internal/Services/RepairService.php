@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Repair\Internal\Services;
 
-use Chatom\Audit\Audits;
+use Chatom\Audit\AuditIntents;
+use Chatom\Audit\Data\AuditId;
+use Chatom\Audit\Data\AuditIntent;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Repair\Contracts\EnumeratesProjectionTargets;
@@ -15,13 +17,16 @@ use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
 use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Telemetry\Signals;
-use Illuminate\Support\Str;
+use DateTimeImmutable;
+use Throwable;
 
 /**
- * REC-DRY-RUN / REC-PROJ-REBUILD. Dry-run is write-free. Apply needs the manifest digest. Both refuse an empty id
+ * REC-DRY-RUN / REC-PROJ-REBUILD. Dry-run leaves projections unchanged and records a separate local audit intent.
+ * Scan is write-free. Apply needs the manifest digest. Both dry-run and apply refuse an empty id
  * range (`empty_range`): a repair covers an explicit, finite set of ids.
  */
 final readonly class RepairService
@@ -33,7 +38,7 @@ final readonly class RepairService
         private SpaceTransactions $transactions,
         private SpaceRegistry $spaces,
         private ProjectionRepairRegistry $rebuilders,
-        private Audits $audits,
+        private AuditIntents $audits,
         private Signals $signals,
     ) {}
 
@@ -137,13 +142,18 @@ final readonly class RepairService
 
         try {
             foreach ($preview->ids as $id) {
-                $this->transactions->run($space->spaceId(), function () use ($space, $rebuilder, $id): void {
+                $auditId = AuditId::generate();
+                $occurredAt = new DateTimeImmutable;
+                $this->transactions->run($space->spaceId(), function () use ($space, $rebuilder, $id, $scope, $preview, $auditId, $occurredAt): void {
                     $rebuilder->applyOne($space, $id);
+                    $this->audit($scope, new RepairManifest($preview->projection, $preview->spaceId, [$id], 1,
+                        $preview->drifted, $preview->digest, RepairOutcome::Applied, checkpoint: $id),
+                        RepairOutcome::Applied, $auditId, $occurredAt);
                 });
                 $checkpoint = $id;
                 $applied++;
             }
-        } catch (RepairRefusedException $exception) {
+        } catch (Throwable $exception) {
             $manifest = new RepairManifest(
                 projection: $scope->projection,
                 spaceId: $space->getId(),
@@ -153,10 +163,14 @@ final readonly class RepairService
                 digest: $preview->digest,
                 outcome: RepairOutcome::Refused,
                 checkpoint: $checkpoint,
-                reason: $exception->getMessage(),
+                reason: $exception instanceof RepairRefusedException ? $exception->getMessage() : 'apply_failed',
                 extra: ['applied' => $applied],
             );
             $this->audit($scope, $manifest, RepairOutcome::Refused);
+
+            if (! $exception instanceof RepairRefusedException) {
+                throw $exception;
+            }
 
             return $manifest;
         }
@@ -172,7 +186,6 @@ final readonly class RepairService
             checkpoint: $checkpoint,
             extra: ['applied' => $applied],
         );
-        $this->audit($scope, $manifest, RepairOutcome::Applied);
 
         return $manifest;
     }
@@ -215,10 +228,13 @@ final readonly class RepairService
         return $manifest;
     }
 
-    private function audit(RepairScope $scope, RepairManifest $manifest, RepairOutcome $outcome): void
+    private function audit(RepairScope $scope, RepairManifest $manifest, RepairOutcome $outcome, ?AuditId $auditId = null, ?DateTimeImmutable $occurredAt = null): void
     {
-        $correlation = (string) Str::uuid();
-        $this->audits->record(
+        $auditId ??= AuditId::generate();
+        $correlation = $auditId->value;
+        $intent = new AuditIntent(
+            id: $auditId,
+            space: SpaceId::from($scope->spaceId),
             action: AuditAction::Repair,
             actor: $scope->actor,
             target: [
@@ -231,7 +247,14 @@ final readonly class RepairService
             ],
             outcome: $outcome->value,
             correlationId: $correlation,
+            occurredAt: $occurredAt ?? new DateTimeImmutable,
         );
+
+        if ($this->transactions->connection($intent->space)->transactionLevel() > 0) {
+            $this->audits->record($intent);
+        } else {
+            $this->transactions->run($intent->space, fn () => $this->audits->record($intent));
+        }
         $this->signals->corr($correlation, 'repair.'.$outcome->value);
     }
 }

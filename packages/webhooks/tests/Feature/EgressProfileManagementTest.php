@@ -22,7 +22,9 @@ use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use Chatom\Webhooks\Tests\Fixtures\ProfileLedgerSpaceProvider;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
 
@@ -95,16 +97,9 @@ it('checks the ability on the locked endpoint and records one profile transition
 
 it('rolls the profile revision back if audit recording fails', function (): void {
     $endpoint = profileEndpoint();
-    app()->instance(AuditRecorder::class, new class implements AuditRecorder
-    {
-        public function record(AuditRecord $record): void
-        {
+    DB::listen(static function (QueryExecuted $query): void {
+        if (str_contains($query->sql, 'outbox_deliveries') && in_array('core.audit', $query->bindings, true)) {
             throw new RuntimeException('audit_unavailable');
-        }
-
-        public function recorded(): array
-        {
-            return [];
         }
     });
 
@@ -144,16 +139,9 @@ it('checks a stale rescope against the currently assigned private profile', func
 
 it('rolls an ordinary endpoint update back if audit recording fails', function (): void {
     $endpoint = profileEndpoint();
-    app()->instance(AuditRecorder::class, new class implements AuditRecorder
-    {
-        public function record(AuditRecord $record): void
-        {
+    DB::listen(static function (QueryExecuted $query): void {
+        if (str_contains($query->sql, 'outbox_deliveries') && in_array('core.audit', $query->bindings, true)) {
             throw new RuntimeException('audit_unavailable');
-        }
-
-        public function recorded(): array
-        {
-            return [];
         }
     });
 

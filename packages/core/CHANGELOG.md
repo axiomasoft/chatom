@@ -4,6 +4,9 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ## [1.0.0] - Unreleased
 
+- Add `AuditIntents`, immutable `AuditIntent`/`AuditId`, typed `AuditSinkDefinition` registration and `IdempotentAuditSink::append`. Required audit captures sanitized input in the owning transaction, including repair and core channel/member operations; default/cross-DB stores deliver eventually through `core.audit`. The database adapter verifies canonical duplicate content without poisoning PostgreSQL transactions. Configured legacy-only required recorders fail before writes. `Audits::record` and `AuditRecorder` stay synchronous with unchanged signatures and custom/fake behavior.
+- Add exact-family transactional `RestrictedOutboxConsumer` opt-in through the existing class-only registrar; runtime rejects duplicate consumer keys. This grants local staging participation and no transport audience. The audit payload schema declares protected fields, access and retention.
+
 - Add opt-in `SearchProjectionSink`, `SearchProjectionDefinition`, immutable mutations and closed write results, plus `PluginRegistrar::searchProjection`. Configure a separate `chatom.search_projection.destination` and monotonic index `generation`; missing or reader-only descriptors fail before writes. The `core.search` v1 relay rechecks current visibility/tenant and pinned destination schema, retries lost acknowledgements with stable identity and reports content conflicts as dead deliveries. Destinations must atomically fence retired generations and document revisions and retain tombstones through the redrive horizon. SearchDriver retains its single read method. `SearchProjectionSource` supplies current channel-before-message locked repair snapshots, and `SearchProjectionWriter` stages local intent without constructing adapters. No existing Implement method or wire event is changed.
 
 - Capture configured persistent broadcasts in the owning transaction and deliver through `core.broadcast` with stable wire IDs, bounded retries and current visibility/capability checks. Existing broadcast stage IDs now only wake the relay. Preserve message, member, reaction and extension payloads; read watermarks go only to the reader's `viewer.read` channel. Echo's persistent sends run synchronously inside the relay instead of handing success to another queue. Historical outbox hints are excluded by a captured snapshot cutover marker; presence/typing stay best effort. No Implement signatures, routes or schema steps change. See the durable broadcast upgrade notes.
@@ -46,6 +49,10 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 - Voice messages now ship as `axiomasoft/chatom-voice-message`, which requires its own process execution and MIME detection dependencies.
 - Attachment upload and storage now ship as `axiomasoft/chatom-attachments`; core can be installed without the attachments package.
 - The forum now ships as `axiomasoft/chatom-forum`; core can be installed without the forum package.
+
+### Deprecated
+
+- Host-only `Audits`/`AuditRecorder` required-effect usage is deprecated in 1.0 in favor of `AuditIntents`/`IdempotentAuditSink`. Synchronous host calls and fake implementations keep their ABI and behavior. Removal is release-owned, no earlier than 2.0 and after at least one released 1.x minor; no removal is scheduled here.
 
 ### Added
 

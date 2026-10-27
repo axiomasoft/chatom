@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Plugins\Internal;
 
 use Chatom\Agents\Data\AgentDefinition;
+use Chatom\Audit\Data\AuditSinkDefinition;
 use Chatom\Capabilities\Data\CapabilityDefinition;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Configuration\Contracts\ConfigSection;
@@ -114,6 +115,8 @@ final readonly class CompiledPluginGraph implements GraphView
         public array $eventSubscriptions = [],
         /** @var array<string, SearchProjectionDefinition> */
         public array $searchProjections = [],
+        /** @var array<string, AuditSinkDefinition> */
+        public array $auditSinks = [],
     ) {}
 
     /** @return list<string> capability ids contributed by the enabled plugins */

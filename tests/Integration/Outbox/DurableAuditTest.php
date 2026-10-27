@@ -1,0 +1,153 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Audit\AuditIntents;
+use Chatom\Audit\Data\AuditId;
+use Chatom\Audit\Data\AuditIntent;
+use Chatom\Audit\Enums\AuditAction;
+use Chatom\Channels\Contracts\ChannelSnapshotReader;
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Forum\ForumPlugin;
+use Chatom\Forum\Internal\Models\ForumMessage;
+use Chatom\Forum\Internal\Services\ForumOperations;
+use Chatom\Forum\Moderation\Internal\Data\HidePostCommand;
+use Chatom\Messages\Contracts\MessageSnapshotReader;
+use Chatom\Messages\Data\MessageId;
+use Chatom\Outbox\Internal\DeliveryClock;
+use Chatom\Outbox\Internal\DeliveryLeases;
+use Chatom\Outbox\Internal\DeliveryRelay;
+use Chatom\Plugins\Plugins;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
+use Chatom\Testkit\Internal\Actors\TestActor;
+use Chatom\Testkit\SchemaFixtures;
+use Chatom\Tests\Fixtures\Audit\AuditSinkPlugin;
+use Chatom\Tests\Fixtures\Audit\FaultAuditSink;
+use Chatom\Tests\Support\Composition\ForumPortFixture;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
+use Opis\JsonSchema\Validator;
+
+pest()->group('committed-baseline');
+
+beforeEach(function (): void {
+    ForumPortFixture::configure();
+});
+
+function durableAuditHide(object $topic): void
+{
+    $space = SpaceId::from('forum');
+    $channel = app(ChannelSnapshotReader::class)->find($space, ChannelId::from((string) $topic->channel_id));
+    $message = app(MessageSnapshotReader::class)->find($space, MessageId::from((string) $topic->first_message_id));
+    $actor = new TestActor(ForumPortFixture::OWNER);
+    app(ForumOperations::class)->run(ForumPlugin::HIDE_POST, $actor,
+        new HidePostCommand($message, $channel, $actor, $message->revision, 'private reason', 'private moderator note'));
+}
+
+it('captures sanitized moderation audit in Record before commit and survives a lost wake', function (): void {
+    app()->instance('chatom.plugins', [...Plugins::registered(app()), AuditSinkPlugin::class]);
+    ChatomConfig::set('chatom.audit.destination', 'test.audit');
+    $sink = new FaultAuditSink;
+    app()->instance(FaultAuditSink::class, $sink);
+    $topic = ForumPortFixture::topic();
+    $space = SpaceId::from('forum');
+    $connection = app(SpaceTransactions::class)->connection($space);
+    $connection->beginTransaction();
+    durableAuditHide($topic);
+    $row = app(DeliveryLeases::class)->rows($space)->where('consumer_key', 'core.audit')->sole();
+    $payload = json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR);
+    $schema = json_decode(file_get_contents(dirname(__DIR__, 3).'/packages/core/resources/contracts/audit-intent.json'), flags: JSON_THROW_ON_ERROR);
+    $validator = new Validator;
+    $data = json_decode($row->payload, flags: JSON_THROW_ON_ERROR);
+    expect($validator->validate($data, $schema)->isValid())->toBeTrue();
+    $data->record->target->note = 'private note';
+    expect($validator->validate($data, $schema)->isValid())->toBeFalse();
+    expect($row->source_kind)->toBe('audit')->and($row->status)->toBe('pending')
+        ->and($payload['record']['actor_id'])->toBe(ForumPortFixture::OWNER)
+        ->and($payload['record']['id'])->toBe($row->source_id)
+        ->and($row->originating_space)->toBe('forum')
+        ->and($row->payload)->not->toContain('private moderator note', 'private reason', '__integration', 'private body')
+        ->and($sink->ids)->toBe([]);
+    $connection->commit();
+    // No queue/wake is run. Polling alone recovers the committed required work.
+    app(DeliveryRelay::class)->processSpace($space, 10);
+    expect($sink->database->table('audit')->count())->toBe(1)
+        ->and(app(DeliveryLeases::class)->rows($space)->where('consumer_key', 'core.audit')->value('status'))->toBe('succeeded');
+});
+
+it('rolls back the mutation event and audit intent together when Record fails', function (): void {
+    $topic = ForumPortFixture::topic();
+    $space = SpaceId::from('forum');
+    $connection = app(SpaceTransactions::class)->connection($space);
+    $events = $connection->table('chatom_forum_outbox')->count();
+    $fail = true;
+    DB::listen(static function (QueryExecuted $query) use (&$fail): void {
+        if ($fail && str_contains($query->sql, 'outbox_deliveries') && str_starts_with(strtolower($query->sql), 'insert')) {
+            $fail = false;
+
+            throw new RuntimeException('local audit intent unavailable');
+        }
+    });
+    expect(fn () => durableAuditHide($topic))->toThrow(RuntimeException::class, 'local audit intent unavailable');
+    expect(ForumMessage::query()->findOrFail($topic->first_message_id)->status->value)->toBe('sent')
+        ->and(app(DeliveryLeases::class)->rows($space)->where('consumer_key', 'core.audit')->count())->toBe(0)
+        ->and($connection->table('chatom_forum_outbox')->count())->toBe($events)
+        ->and(DB::table('chatom_audit_records')->count())->toBe(0);
+});
+
+it('writes the built-in same-connection audit synchronously and rolls it back with the outer transaction', function (): void {
+    $topic = ForumPortFixture::topic();
+    $connection = app(SpaceTransactions::class)->connection(SpaceId::from('forum'));
+    $connection->beginTransaction();
+    durableAuditHide($topic);
+    expect(DB::table('chatom_audit_records')->count())->toBe(1);
+    $connection->rollBack();
+    expect(DB::table('chatom_audit_records')->count())->toBe(0)
+        ->and(app(DeliveryLeases::class)->rows(SpaceId::from('forum'))->where('consumer_key', 'core.audit')->count())->toBe(0);
+    durableAuditHide($topic);
+    expect(DB::table('chatom_audit_records')->count())->toBe(1);
+});
+
+it('keeps a real Forum mutation and its local intent when the default audit database is a different connection', function (): void {
+    config()->set('database.connections.audit_source', ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '', 'foreign_key_constraints' => true]);
+    ChatomConfig::set('chatom-forum.connection', 'audit_source');
+    $space = SpaceId::from('forum');
+    app(SchemaFixtures::class)->migrate(app(SpaceDefinitions::class)->get($space));
+    $topic = ForumPortFixture::topic();
+    $source = app(SpaceTransactions::class)->connection($space);
+    $source->beginTransaction();
+    durableAuditHide($topic);
+    expect(DB::table('chatom_audit_records')->count())->toBe(0)
+        ->and(app(DeliveryLeases::class)->rows($space)->where('consumer_key', 'core.audit')->count())->toBe(1);
+    $source->commit();
+    $unavailable = true;
+    DB::listen(static function (QueryExecuted $query) use (&$unavailable): void {
+        if ($unavailable && str_contains($query->sql, 'chatom_audit_records') && str_starts_with(strtolower($query->sql), 'insert')) {
+            throw new RuntimeException('default store response unavailable');
+        }
+    });
+    app(DeliveryRelay::class)->processSpace($space, 1);
+    expect(ForumMessage::query()->findOrFail($topic->first_message_id)->status->value)->toBe('hidden')
+        ->and(app(DeliveryLeases::class)->rows($space)->where('consumer_key', 'core.audit')->value('status'))->toBe('pending');
+    $unavailable = false;
+    app(DeliveryLeases::class)->rows($space)->where('consumer_key', 'core.audit')
+        ->update(['available_at' => DeliveryClock::now($source)]);
+    app(DeliveryRelay::class)->processSpace($space, 1);
+    expect(DB::table('chatom_audit_records')->count())->toBe(1)
+        ->and(app(DeliveryLeases::class)->rows($space)->where('consumer_key', 'core.audit')->value('status'))->toBe('succeeded');
+});
+
+it('creates no required rows with disabled audit and requires an active owning transaction', function (): void {
+    ChatomConfig::set('chatom.audit.enabled', false);
+    $topic = ForumPortFixture::topic();
+    durableAuditHide($topic);
+    expect(DB::table('chatom_audit_records')->count())->toBe(0)
+        ->and(app(DeliveryLeases::class)->rows(SpaceId::from('forum'))->where('consumer_key', 'core.audit')->count())->toBe(0);
+    ChatomConfig::set('chatom.audit.enabled', true);
+    $intent = new AuditIntent(AuditId::generate(), SpaceId::from('forum'), AuditAction::Repair, ActorRef::of('operator', 'ops'), [], 'dry_run', new DateTimeImmutable);
+    expect(fn () => app(AuditIntents::class)->record($intent))->toThrow(LogicException::class, 'DELIVERY_TRANSACTION_REQUIRED');
+});

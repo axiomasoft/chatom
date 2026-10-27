@@ -117,7 +117,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "12db5c037745509d2b74799746dd33a01d80d7cecddaa635d8b2228519deb0d2",
+    "digest": "5f939bbd08d6a0718493f391123d9c9f94207c8028007542a8019a9e77034883",
     "invariants": [
         {
             "id": "T01",
@@ -685,16 +685,18 @@
                     "tests/Integration/Outbox/RequiredEffectsContractTest.php::atomically stages every required destination before commit and rolls back partial fanout",
                     "tests/Integration/Outbox/DurableBroadcastTest.php::records the exact wire snapshot before commit and recovers a lost wake with stable event identity",
                     "tests/Integration/Outbox/DurableBroadcastTest.php::stages every persistent core mutation family with one delivery per fact before the outer commit",
-                    "tests/Integration/Outbox/DurableSearchProjectionTest.php::records external intent atomically and delivers only after commit with stable document identity"
+                    "tests/Integration/Outbox/DurableSearchProjectionTest.php::records external intent atomically and delivers only after commit with stable document identity",
+                    "tests/Integration/Outbox/DurableAuditTest.php::captures sanitized moderation audit in Record before commit and survives a lost wake"
                 ],
                 "negative": [
                     "tests/Integration/Outbox/RequiredEffectsContractTest.php::rejects changed canonical facts under an existing event identity without creating replacement work",
                     "tests/Integration/Outbox/DurableBroadcastTest.php::rolls back message event and broadcast intent together and creates no silent obligation",
                     "tests/Integration/Outbox/DurableBroadcastTest.php::never upgrades historical settled fanned or open hints into a new broadcast obligation",
-                    "tests/Integration/Outbox/DurableSearchProjectionTest.php::rolls back external intents source sequence search and dirty markers together"
+                    "tests/Integration/Outbox/DurableSearchProjectionTest.php::rolls back external intents source sequence search and dirty markers together",
+                    "tests/Integration/Outbox/DurableAuditTest.php::rolls back the mutation event and audit intent together when Record fails"
                 ]
             },
-            "notes": "P3.4 broadcast and P3.5 external-search producers have actual staging/rollback/lost-ack/current-privacy proofs. P3.5 uses opt-in SearchProjectionSink and retained source sequence; destination contract tests prove delayed upsert rejection, content conflict, generation fencing and independent-worker CAS. Generic RequiredEffectsContractTest remains the canonical shared proof; P3.9 push, P3.6/P3.8 audit, P3.7 agents, final proof owner P3.8 and P3.10 gate remain outstanding. Keep planned; generic fixtures do not prove all real producers."
+            "notes": "P3.4 broadcast, P3.5 external search and P3.6 audit have actual producer staging/rollback/retry proofs. P3.6 covers core channel/member, Forum moderation/flag, repair, DLQ and endpoint producers; enabled audit uses the local immutable ledger and an explicit idempotent destination. RequiredEffectsContractTest remains the canonical shared proof. Keep planned: P3.9 push, P3.7 agents, final proof owner P3.8 and P3.10 gate/receipts remain outstanding; generic fixtures do not prove those producers."
         },
         {
             "id": "T23",
@@ -2511,13 +2513,20 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                    "tests/Integration/Outbox/DurableAuditTest.php::captures sanitized moderation audit in Record before commit and survives a lost wake",
+                    "tests/Integration/Outbox/DurableAuditTest.php::keeps a real Forum mutation and its local intent when the default audit database is a different connection",
+                    "tests/Integration/Outbox/NonOperationAuditIntentsTest.php::retains the endpoint audit ID time and canonical payload when its owning transaction retries",
+                    "tests/Integration/Outbox/ForumFlagAuditIntentTest.php::test_fresh_refresh_reopen_resolution_and_noops_have_exact_sanitized_audit_identities"
                 ],
                 "negative": [
-                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                    "tests/Integration/Outbox/IdempotentAuditSinkContractTest.php::isolates duplicate inserts in PostgreSQL and rejects changed stored content under the same ID",
+                    "tests/Integration/Outbox/IdempotentAuditSinkContractTest.php::retries a destination commit with a lost response and parks a conflicting record",
+                    "tests/Integration/Outbox/IdempotentAuditSinkContractTest.php::keeps legacy custom recorder synchronous with nullable IDs and rejects it as a required sink",
+                    "tests/Integration/Outbox/DurableAuditTest.php::rolls back the mutation event and audit intent together when Record fails"
                 ]
             },
-            "answer_anchor": "**Q18**"
+            "answer_anchor": "**Q18**",
+            "notes": "P3.6 implementation and canonical positive/negative proofs exist; targeted SQLite and PostgreSQL duplicate-isolation receipts are recorded by the executor. Keep planned until the coordinator binds the complete required checks and owning independent review/receipt at the accepted source; no cross-DB atomicity or exactly-once claim."
         },
         {
             "id": "Q19",

@@ -86,6 +86,10 @@ it('dry-runs member_count without writing projections and audits A24', function 
             return;
         }
 
+        if (str_contains(strtolower($query->sql), 'chatom_outbox_deliveries') && in_array('core.audit', $query->bindings, true)) {
+            return;
+        }
+
         $writes[] = $query->sql;
     });
 

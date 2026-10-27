@@ -37,10 +37,6 @@ return (static function (): array {
             'reason' => 'sends a push notification through the push driver, a network call that cannot join the transaction',
             'recovery' => 'none: a best-effort hint; the message is stored and the member sees it on the next read',
         ],
-        'forum.record-audit' => [
-            'reason' => 'the copy goes to audit_records of the default space on another connection, so it cannot join the transaction of the forum space; the durable record (forum_moderation, or the topic row for accept-answer) is written in Persist',
-            'recovery' => 'none: a best-effort copy, the durable record exists',
-        ],
         'forum.rescore-deleted' => [
             'reason' => 'retained compatibility stage ID is a no-op; the rerank mark is already stored in the transaction',
             'recovery' => 'the needs_rerank mark set in Project is picked up by chatom:forum:rerank',

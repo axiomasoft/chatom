@@ -1726,7 +1726,7 @@
                         },
                         "phase": {
                             "@e": "Chatom\\Operations\\Pipeline\\Phase",
-                            "v": "after_commit"
+                            "v": "record"
                         },
                         "handler": "Chatom\\Forum\\Internal\\Pipeline\\RecordForumAudit",
                         "after": {
@@ -1738,7 +1738,7 @@
                         "requires": null,
                         "effects": {
                             "@e": "Chatom\\Operations\\Pipeline\\Effects",
-                            "v": "dispatch"
+                            "v": "db"
                         },
                         "channelTypes": {
                             "@a": []
@@ -2092,6 +2092,7 @@
         "outboxConsumers": {
             "@a": [
                 "Chatom\\Broadcasting\\Internal\\Services\\RealtimeOutboxFanout",
+                "Chatom\\Forum\\Audit\\Internal\\ForumFlagAuditConsumer",
                 "Chatom\\Webhooks\\Internal\\Services\\WebhookFanout"
             ]
         },
@@ -2698,6 +2699,22 @@
         },
         "deliveries": {
             "@a": {
+                "core.audit": {
+                    "@c": "Chatom\\Outbox\\Data\\DeliveryDefinition",
+                    "a": {
+                        "key": "core.audit",
+                        "handler": "Chatom\\Audit\\Internal\\AuditDelivery",
+                        "version": 1,
+                        "supportedVersions": {
+                            "@a": [
+                                1
+                            ]
+                        },
+                        "maxAttempts": 12,
+                        "leaseSeconds": 120,
+                        "timeoutSeconds": 60
+                    }
+                },
                 "core.broadcast": {
                     "@c": "Chatom\\Outbox\\Data\\DeliveryDefinition",
                     "a": {
@@ -2734,6 +2751,7 @@
         },
         "deliveryOwners": {
             "@a": {
+                "core.audit": "core",
                 "core.broadcast": "chatom.broadcasting",
                 "core.search": "chatom.search"
             }
@@ -2757,6 +2775,18 @@
         },
         "searchProjections": {
             "@a": []
+        },
+        "auditSinks": {
+            "@a": {
+                "core.database": {
+                    "@c": "Chatom\\Audit\\Data\\AuditSinkDefinition",
+                    "a": {
+                        "destinationId": "core.database",
+                        "handler": "Chatom\\Audit\\Internal\\DatabaseAuditRecorder",
+                        "schemaVersion": 1
+                    }
+                }
+            }
         }
     }
 }

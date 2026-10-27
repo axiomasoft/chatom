@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Internal\Pipeline\Stages;
 
+use Chatom\Audit\Internal\RecordOperationAudit;
 use Chatom\Broadcasting\Internal\Services\RealtimePublisher;
 use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
 use Chatom\Operations\Internal\Pipeline\Facts\PendingProjections;
@@ -19,10 +20,12 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
  */
 final readonly class RecordOutboxIntents implements Stage
 {
-    public function __construct(private SpaceDefinitions $spaces) {}
+    public function __construct(private SpaceDefinitions $spaces, private RecordOperationAudit $audit) {}
 
     public function handle(OperationContext $context): void
     {
+        $this->audit->record($context);
+
         if ($context->has(PendingProjections::class)) {
             $context->get(PendingProjections::class)->publish($context);
         }

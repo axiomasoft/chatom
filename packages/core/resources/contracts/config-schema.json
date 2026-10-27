@@ -20,6 +20,18 @@
             "parent": "Illuminate\\Database\\Eloquent\\Model"
         },
         {
+            "path": "chatom.audit.destination",
+            "type": "string",
+            "default": "core.database",
+            "doc": "Pinned AuditSinkDefinition ID; core.database uses the explicitly idempotent configured audit recorder."
+        },
+        {
+            "path": "chatom.audit.enabled",
+            "type": "bool",
+            "default": true,
+            "doc": "Required first-party audit intents. Disabled creates no audit obligation; legacy Audits::record remains synchronous."
+        },
+        {
             "path": "chatom.broadcasting.max_payload_bytes",
             "type": "int",
             "default": 8192,

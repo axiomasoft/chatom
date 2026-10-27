@@ -154,8 +154,19 @@ final readonly class PluginContributions
     /** @return list<OutboxConsumer> */
     public function outboxConsumers(): array
     {
-        return [new IntegrationEventFanout($this, $this->container->make(DeliveryWriter::class)),
+        $consumers = [new IntegrationEventFanout($this, $this->container->make(DeliveryWriter::class)),
             ...$this->make($this->graph()->outboxConsumers, OutboxConsumer::class)];
+        $keys = [];
+        foreach ($consumers as $consumer) {
+            $key = $consumer->key();
+
+            if ($key === '' || isset($keys[$key])) {
+                throw new LogicException('OUTBOX_CONSUMER_KEY_DUPLICATE: '.$key);
+            }
+            $keys[$key] = true;
+        }
+
+        return $consumers;
     }
 
     /** @return list<RetentionPruner> */

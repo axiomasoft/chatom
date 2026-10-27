@@ -5,13 +5,17 @@ declare(strict_types=1);
 namespace Chatom\Webhooks\Internal\Services;
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Audit\Audits;
+use Chatom\Audit\AuditIntents;
+use Chatom\Audit\Data\AuditId;
+use Chatom\Audit\Data\AuditIntent;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Repair\Enums\RepairOutcome;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Telemetry\Signals;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
-use Illuminate\Support\Str;
+use DateTimeImmutable;
 
 /**
  * REC-DLQ-REDRIVE: replay named dead attempts. Same identity. No leased/suppressed bypass.
@@ -20,8 +24,9 @@ final class DlqRedrive
 {
     public function __construct(
         private readonly DeliveryGate $gate,
-        private readonly Audits $audits,
+        private readonly AuditIntents $audits,
         private readonly Signals $signals,
+        private readonly SpaceTransactions $transactions,
     ) {}
 
     /**
@@ -76,28 +81,39 @@ final class DlqRedrive
      */
     private function applyOne(string $identity, ActorRef $actor): array
     {
+        $auditId = AuditId::generate();
+        $occurredAt = new DateTimeImmutable;
+
+        // This legacy operator entry point addresses the default webhook ledger, never remote endpoint storage.
+        return $this->transactions->run(SpaceId::from('default'),
+            fn (): array => $this->applyLocal($identity, $actor, $auditId, $occurredAt));
+    }
+
+    /** @return array{identity: string, outcome: string, reason?: string} */
+    private function applyLocal(string $identity, ActorRef $actor, AuditId $auditId, DateTimeImmutable $occurredAt): array
+    {
         $delivery = $this->find($identity);
 
         if (! $delivery instanceof WebhookDelivery) {
-            $this->audit($actor, [$identity], RepairOutcome::Refused, 'not_found');
+            $this->audit($actor, [$identity], RepairOutcome::Refused, 'not_found', $auditId, $occurredAt);
 
             return ['identity' => $identity, 'outcome' => RepairOutcome::Refused->value, 'reason' => 'not_found'];
         }
 
         if ($delivery->status === 'leased') {
-            $this->audit($actor, [$identity], RepairOutcome::Refused, 'leased');
+            $this->audit($actor, [$identity], RepairOutcome::Refused, 'leased', $auditId, $occurredAt);
 
             return ['identity' => $identity, 'outcome' => RepairOutcome::Refused->value, 'reason' => 'leased'];
         }
 
         if ($delivery->status === 'suppressed') {
-            $this->audit($actor, [$identity], RepairOutcome::Refused, 'suppressed');
+            $this->audit($actor, [$identity], RepairOutcome::Refused, 'suppressed', $auditId, $occurredAt);
 
             return ['identity' => $identity, 'outcome' => RepairOutcome::Refused->value, 'reason' => 'suppressed'];
         }
 
         if ($delivery->status !== 'dead') {
-            $this->audit($actor, [$identity], RepairOutcome::Refused, 'not_dead');
+            $this->audit($actor, [$identity], RepairOutcome::Refused, 'not_dead', $auditId, $occurredAt);
 
             return ['identity' => $identity, 'outcome' => RepairOutcome::Refused->value, 'reason' => 'not_dead'];
         }
@@ -105,7 +121,7 @@ final class DlqRedrive
         $endpoint = WebhookEndpoint::query()->find($delivery->endpoint_id);
 
         if (! $endpoint instanceof WebhookEndpoint) {
-            $this->audit($actor, [$identity], RepairOutcome::Refused, 'endpoint_missing');
+            $this->audit($actor, [$identity], RepairOutcome::Refused, 'endpoint_missing', $auditId, $occurredAt);
 
             return ['identity' => $identity, 'outcome' => RepairOutcome::Refused->value, 'reason' => 'endpoint_missing'];
         }
@@ -121,7 +137,7 @@ final class DlqRedrive
                 'lease_expires_at' => null,
             ]);
             $outcome = $updated ? RepairOutcome::Suppressed : RepairOutcome::Refused;
-            $this->audit($actor, [$identity], $outcome, $denial);
+            $this->audit($actor, [$identity], $outcome, $denial, $auditId, $occurredAt);
 
             return ['identity' => $identity, 'outcome' => $outcome->value, 'reason' => $denial];
         }
@@ -137,12 +153,12 @@ final class DlqRedrive
         ]);
 
         if (! $updated) {
-            $this->audit($actor, [$identity], RepairOutcome::Refused, 'cas_lost');
+            $this->audit($actor, [$identity], RepairOutcome::Refused, 'cas_lost', $auditId, $occurredAt);
 
             return ['identity' => $identity, 'outcome' => RepairOutcome::Refused->value, 'reason' => 'cas_lost'];
         }
 
-        $this->audit($actor, [$identity], RepairOutcome::Applied);
+        $this->audit($actor, [$identity], RepairOutcome::Applied, null, $auditId, $occurredAt);
 
         return ['identity' => $identity, 'outcome' => RepairOutcome::Applied->value];
     }
@@ -194,11 +210,16 @@ final class DlqRedrive
         array $identities,
         RepairOutcome $outcome,
         ?string $reason = null,
+        ?AuditId $auditId = null,
+        ?DateTimeImmutable $occurredAt = null,
     ): void {
         $identity = $identities[0] ?? '';
         [$eventId, $revision] = array_pad(explode('|', $identity, 2), 2, '');
-        $correlation = (string) Str::uuid();
-        $this->audits->record(
+        $auditId ??= AuditId::generate();
+        $correlation = $auditId->value;
+        $intent = new AuditIntent(
+            id: $auditId,
+            space: SpaceId::from('default'),
             action: AuditAction::Redrive,
             actor: $actor,
             target: [
@@ -209,7 +230,14 @@ final class DlqRedrive
             ],
             outcome: $outcome->value,
             correlationId: $correlation,
+            occurredAt: $occurredAt ?? new DateTimeImmutable,
         );
+
+        if ($this->transactions->connection($intent->space)->transactionLevel() > 0) {
+            $this->audits->record($intent);
+        } else {
+            $this->transactions->run($intent->space, fn () => $this->audits->record($intent));
+        }
         $this->signals->corr($correlation, 'redrive.'.$outcome->value);
     }
 }

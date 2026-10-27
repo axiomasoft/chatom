@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Tests\TestCase;
 
@@ -97,13 +98,18 @@ it('lists every first-party after-commit stage in the allowlist with a reason an
 it('finds the stages of core, broadcasting and the forum module among the first-party ones', function (): void {
     $stages = firstPartyAfterCommitStages(app(RuntimeDefinitions::class));
 
-    expect(array_keys($stages))->toContain('core.dispatch-events', 'core.notify-offline', 'agents.trigger', 'broadcasting.publish-message-created', 'forum.record-audit', 'forum.rescore-deleted')
+    expect(array_keys($stages))->toContain('core.dispatch-events', 'core.notify-offline', 'agents.trigger', 'broadcasting.publish-message-created', 'forum.rescore-deleted')
         // Local search and rerank markers must share the domain transaction.
-        ->and(array_keys($stages))->not->toContain('forum.project-search', 'forum.mark-rerank', 'forum.mark-rerank-deleted');
+        ->and(array_keys($stages))->not->toContain('forum.record-audit', 'forum.project-search', 'forum.mark-rerank', 'forum.mark-rerank-deleted');
     foreach (app(RuntimeDefinitions::class)->pipelines->pipelines as $pipeline) {
         if (in_array($pipeline->operation, ['message.send', 'message.edit', 'message.delete'], true)) {
             $project = array_filter($pipeline->phase(Phase::Project), static fn ($stage): bool => $stage->id === 'forum.project-search');
             expect($project)->toHaveCount(1);
+        }
+
+        if (in_array($pipeline->operation, ['forum.accept-answer', 'forum.hide-post', 'forum.restore-post'], true)) {
+            $audit = array_values(array_filter($pipeline->phase(Phase::Record), static fn ($stage): bool => $stage->id === 'forum.record-audit'));
+            expect($audit)->toHaveCount(1)->and($audit[0]->effects)->toBe(Effects::Db);
         }
     }
 });

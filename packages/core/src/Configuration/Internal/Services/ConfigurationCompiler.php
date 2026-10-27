@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Configuration\Internal\Services;
 
 use Chatom\Agents\Internal\Pipeline\TriggerAgents;
+use Chatom\Audit\Contracts\IdempotentAuditSink;
+use Chatom\Audit\Internal\AuditSettings;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Capabilities\Internal\Services\CapabilityCompiler;
@@ -16,6 +18,7 @@ use Chatom\Configuration\Data\IdStrategySettings;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Internal\Settings\ActorSettings;
+use Chatom\Configuration\Internal\Settings\OperationRecorders;
 use Chatom\Configuration\Internal\Settings\SpaceProviders;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Operations\Internal\Pipeline\CoreOperations;
@@ -61,6 +64,15 @@ final class ConfigurationCompiler
         FingerprintVersions::assertSupported(FingerprintVersions::CURRENT);
         $sections = self::withPluginContributions($sections, $plugins);
         $search = $sections->settings[SearchProjectionSettings::class] ?? null;
+        $audit = $sections->settings[AuditSettings::class] ?? null;
+        $recorders = $sections->settings[OperationRecorders::class] ?? null;
+
+        if ($audit instanceof AuditSettings && $audit->enabled
+            && (! isset($plugins->auditSinks[$audit->destination])
+                || ($audit->destination === 'core.database' && $recorders instanceof OperationRecorders
+                    && ! is_a($recorders->auditRecorder, IdempotentAuditSink::class, true)))) {
+            throw InvalidConfigurationException::fromProblems(['chatom.audit.destination: IDEMPOTENT_AUDIT_SINK_REQUIRED']);
+        }
 
         if ($search instanceof SearchProjectionSettings && $search->destination !== null
             && (! isset($plugins->searchProjections[$search->destination]) || ! isset($plugins->deliveries['core.search']))) {

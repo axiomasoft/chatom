@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Plugins\Internal\Compilation;
 
+use Chatom\Audit\Contracts\IdempotentAuditSink;
+use Chatom\Audit\Data\AuditSinkDefinition;
+use Chatom\Audit\Internal\AuditDelivery;
+use Chatom\Audit\Internal\DatabaseAuditRecorder;
 use Chatom\Broadcasting\Internal\BroadcastingPlugin;
 use Chatom\Broadcasting\Internal\Services\BroadcastDelivery;
 use Chatom\Events\Contracts\IntegrationEventHandler;
@@ -38,12 +42,15 @@ final readonly class DeliveryCompiler
 
     /**
      * @param  array<string, array{class: string, manifest: PluginManifest, declarations: Declarations}>  $enabled
-     * @return array{outboxConsumers: list<class-string>, eventFamilies: list<EventFamily>, telemetryLabels: array<string, list<string>>, deliveries: array<string, DeliveryDefinition>, deliveryOwners: array<string, string>, eventSchemas: array<string, string>, eventSubscriptions: array<string, EventSubscription>, searchProjections: array<string, SearchProjectionDefinition>}
+     * @return array{outboxConsumers: list<class-string>, eventFamilies: list<EventFamily>, telemetryLabels: array<string, list<string>>, deliveries: array<string, DeliveryDefinition>, deliveryOwners: array<string, string>, eventSchemas: array<string, string>, eventSubscriptions: array<string, EventSubscription>, searchProjections: array<string, SearchProjectionDefinition>, auditSinks: array<string, AuditSinkDefinition>}
      */
     public function compile(array $enabled): array
     {
         $deliveries = $deliveryOwners = $eventSchemas = $subscriptions = [];
         $searchProjections = [];
+        $auditSinks = ['core.database' => new AuditSinkDefinition('core.database', DatabaseAuditRecorder::class, 1)];
+        $deliveries['core.audit'] = new DeliveryDefinition('core.audit', AuditDelivery::class, 1, [1]);
+        $deliveryOwners['core.audit'] = 'core';
         foreach (self::CORE_KEYS as $key) {
             $this->checks->reserve('delivery', $key);
         }
@@ -60,6 +67,16 @@ final readonly class DeliveryCompiler
         }
         foreach ($enabled as $id => $node) {
             $declarations = $node['declarations'];
+
+            foreach ($declarations['auditSinks'] ?? [] as $definition) {
+                $this->checks->checkClass($id, $node, 'auditSinks', $definition->handler, IdempotentAuditSink::class);
+
+                if (isset($auditSinks[$definition->destinationId])) {
+                    $this->checks->problems[] = "PLUGIN_DUPLICATE_CONTRIBUTION audit sink {$definition->destinationId}";
+                } else {
+                    $auditSinks[$definition->destinationId] = $definition;
+                }
+            }
 
             foreach ($declarations['searchProjections'] ?? [] as $definition) {
                 $this->checks->checkClass($id, $node, 'searchProjections', $definition->handler, SearchProjectionSink::class);
@@ -212,6 +229,7 @@ final readonly class DeliveryCompiler
             'eventSchemas' => $eventSchemas,
             'eventSubscriptions' => $subscriptions,
             'searchProjections' => $searchProjections,
+            'auditSinks' => $auditSinks,
         ];
     }
 }

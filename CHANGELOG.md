@@ -13,6 +13,8 @@ Release notes live with each package:
 
 ## [Unreleased]
 
+- **core / forum / webhooks:** Required audit commits sanitized immutable local intent with domain mutations and retries default/cross-DB destinations by stable audit ID. Additive `AuditIntents`/`IdempotentAuditSink` preserve the synchronous legacy recorder ABI. Restricted Forum flags produce one audit intent without private notes or a moderator snapshot. See [upgrade notes](docs/upgrade.md#durable-audit).
+
 - **core / forum:** Forum database search now commits synchronously with posts and dirty ranking markers. Explicit external search destinations use durable `core.search` deliveries, a retained Forum projection sequence and additive CAS/tombstone sink contracts; the query-only SearchDriver is unchanged. See [upgrade notes](docs/upgrade.md#durable-forum-search).
 
 - **core / webhooks:** Persistent broadcasts capture durable intent before commit, retry through `core.broadcast` and recheck current visibility. Existing wire IDs and payload fields remain; read watermarks are actor-private. Historical hints are not replayed. See [cutover and transport requirements](docs/upgrade.md#durable-persistent-broadcasts).

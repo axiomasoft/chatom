@@ -2,6 +2,8 @@
 
 ## [1.0.0] - Unreleased
 
+- Endpoint lifecycle changes, secret rotation and operator DLQ redrive now record `AuditIntents` in their owning local transaction. Audit IDs/time survive transaction retries, payloads exclude endpoint credentials, and remote sink failures do not undo committed mutations. The existing default-ledger DLQ CLI and webhook delivery identities remain unchanged.
+
 - Exclude core's internal durable broadcast snapshots from shared webhook data, including embedded viewer projections. Webhook event identities, payload fields and the package delivery ledger remain unchanged.
 
 - Refuse nonshared event families during fanout and payload projection, including new Forum Process facts. Shared integration events forward only their captured public envelope, preserve the exact family key/event ID, apply endpoint data allowlists and recheck originating scope/current stream visibility. Existing Webhooks delivery storage remains the sole webhook ledger.

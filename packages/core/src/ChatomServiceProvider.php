@@ -11,8 +11,10 @@ use Chatom\Actors\Internal\Providers\EloquentUserProvider;
 use Chatom\Actors\Internal\Services\ActorRegistry;
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
+use Chatom\Audit\AuditIntents;
 use Chatom\Audit\Audits;
 use Chatom\Audit\Contracts\AuditRecorder;
+use Chatom\Audit\Internal\AuditSection;
 use Chatom\Audit\Internal\DatabaseAuditRecorder;
 use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Authorization\Contracts\ChannelAccess;
@@ -258,6 +260,7 @@ final class ChatomServiceProvider extends ServiceProvider
         IdsSection::class,
         DriversSection::class,
         SearchProjectionSection::class,
+        AuditSection::class,
         PresenceSection::class,
         BroadcastingSection::class,
         WireSection::class,
@@ -493,6 +496,7 @@ final class ChatomServiceProvider extends ServiceProvider
             ->give(static fn (Application $app): string => ($app->make(CompiledSchema::class)->space('default') ?? throw new LogicException('Missing default schema space.'))->table('audit_records'));
         $this->app->singleton(Signals::class);
         $this->app->singleton(Audits::class);
+        $this->app->singleton(AuditIntents::class);
 
         // Server-authoritative metadata enrichment for uploads (never trust the
         // client for facts like a voice message's duration). The default is an

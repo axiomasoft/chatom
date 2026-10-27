@@ -2,6 +2,8 @@
 
 ## [1.0.0] - Unreleased
 
+- Move existing moderation audit to Record. Register `ForumFlagAuditConsumer` through the current class-only outbox SPI (`chatom.forum.flag-audit`): fresh/reopened/resolved flag facts capture authenticated actor and sanitized identifiers in the original transaction. Replay deduplicates; missing actor/scope or changed-content replay fails. Disabled audit creates no obligation; historical system audit survives later moderator revocation. No private reason/note/body, recipient snapshot or outbound transport is added.
+
 - Move the existing `forum.project-search` stage into Project on the owning connection: a local search failure now rolls back its post. Send/edit/delete, local search and dirty ranking markers commit together. Send/vote leave expensive reranking to the scheduled command; hide/restore/delete retain their existing privacy rescoring, with a durable dirty marker if delete rescoring fails. The old delete after-commit stage ID remains a no-op.
 - Opt-in external search stages `core.search` before commit. Append schema step `2026_10_27_000416_create_search_projection_state` retains per-destination source sequence/tombstones without a message FK. Votes and accepted-answer switches advance that sequence even when message revision does not change. Repair uses authoritative locked owner snapshots, suppresses hidden/private bodies and reuses an unchanged projection version instead of generating new delivery debt. Database reads still use ForumSearch independently of the core SearchDriver.
 

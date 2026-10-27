@@ -339,6 +339,21 @@
                 "Implement": "implement"
             }
         },
+        "Chatom\\Audit\\AuditIntents": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Audit\\Internal\\AuditSettings $settings, \\Chatom\\Spaces\\Contracts\\SpaceTransactions $transactions, \\Chatom\\Outbox\\DeliveryWriter $deliveries, \\Chatom\\Plugins\\Internal\\PluginContributions $plugins, \\Chatom\\Spaces\\Contracts\\TenantContext $tenants)",
+                "enabled": "enabled(): bool",
+                "record": "record(\\Chatom\\Audit\\Data\\AuditIntent $intent): \\Chatom\\Audit\\Data\\AuditId"
+            }
+        },
         "Chatom\\Audit\\Audits": {
             "kind": "class",
             "layer": "spi",
@@ -361,6 +376,64 @@
             "methods": {
                 "record": "record(\\Chatom\\Audit\\Data\\AuditRecord $record): void",
                 "recorded": "recorded(): array"
+            }
+        },
+        "Chatom\\Audit\\Contracts\\IdempotentAuditSink": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "append": "append(\\Chatom\\Audit\\Data\\AuditRecord $record, string $contentHash): \\Chatom\\Audit\\Enums\\AuditAppendResult"
+            }
+        },
+        "Chatom\\Audit\\Data\\AuditId": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "Stringable"
+            ],
+            "constants": {
+                "NAMESPACE": "'4f24e6e8-fb38-5d40-bbd7-4d35ada6340c'"
+            },
+            "properties": {
+                "value": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $value)",
+                "__toString": "__toString(): string",
+                "derive": "static derive(?\\Chatom\\Spaces\\Data\\TenantKey $tenant, \\Chatom\\Spaces\\Data\\SpaceId $space, string $sourceId, string $consumerKey): \\self",
+                "generate": "static generate(): \\self"
+            }
+        },
+        "Chatom\\Audit\\Data\\AuditIntent": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "action": "readonly \\Chatom\\Audit\\Enums\\AuditAction",
+                "actor": "readonly \\Chatom\\Actors\\Data\\ActorRef",
+                "correlationId": "readonly ?string",
+                "eventId": "readonly ?\\Chatom\\Events\\EventId",
+                "id": "readonly \\Chatom\\Audit\\Data\\AuditId",
+                "occurredAt": "readonly \\DateTimeImmutable",
+                "outcome": "readonly string",
+                "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId",
+                "target": "readonly array"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Audit\\Data\\AuditId $id, \\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Audit\\Enums\\AuditAction $action, \\Chatom\\Actors\\Data\\ActorRef $actor, array $target, string $outcome, \\DateTimeImmutable $occurredAt, ?string $correlationId = null, ?\\Chatom\\Events\\EventId $eventId = null)"
             }
         },
         "Chatom\\Audit\\Data\\AuditRecord": {
@@ -387,6 +460,24 @@
                 "toArray": "toArray(): array"
             }
         },
+        "Chatom\\Audit\\Data\\AuditSinkDefinition": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "destinationId": "readonly string",
+                "handler": "readonly string",
+                "schemaVersion": "readonly int"
+            },
+            "methods": {
+                "__construct": "__construct(string $destinationId, string $handler, int $schemaVersion)"
+            }
+        },
         "Chatom\\Audit\\Enums\\AuditAction": {
             "kind": "enum",
             "layer": "spi",
@@ -399,6 +490,33 @@
                 "Endpoint": "AUD-ENDPOINT",
                 "Repair": "AUD-REPAIR",
                 "Redrive": "AUD-REDRIVE"
+            }
+        },
+        "Chatom\\Audit\\Enums\\AuditAppendResult": {
+            "kind": "enum",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "cases": {
+                "Appended": "appended",
+                "AlreadyPresent": "already_present"
+            }
+        },
+        "Chatom\\Audit\\Exceptions\\AuditContentConflict": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "RuntimeException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "methods": {
+                "__construct": "__construct()"
             }
         },
         "Chatom\\Authorization\\Contracts\\Authorizer": {
@@ -1261,7 +1379,7 @@
             ],
             "extends": "Illuminate\\Support\\ServiceProvider",
             "constants": {
-                "CONFIG_SECTIONS": "['Chatom\\Configuration\\Internal\\Sections\\UnsafeSection', 'Chatom\\Configuration\\Internal\\Sections\\RouteSection', 'Chatom\\Configuration\\Internal\\Sections\\ActorsSection', 'Chatom\\Configuration\\Internal\\Sections\\StorageSection', 'Chatom\\Configuration\\Internal\\Sections\\IdsSection', 'Chatom\\Configuration\\Internal\\Sections\\DriversSection', 'Chatom\\Search\\Internal\\SearchProjectionSection', 'Chatom\\Configuration\\Internal\\Sections\\PresenceSection', 'Chatom\\Broadcasting\\Internal\\Sections\\BroadcastingSection', 'Chatom\\Configuration\\Internal\\Sections\\WireSection', 'Chatom\\Configuration\\Internal\\Sections\\PaginationSection', 'Chatom\\Configuration\\Internal\\Sections\\ExtraDataSection', 'Chatom\\Configuration\\Internal\\Sections\\MigrationsSection', 'Chatom\\Configuration\\Internal\\Sections\\SpacesSection', 'Chatom\\Configuration\\Internal\\Sections\\MessagesSection', 'Chatom\\Configuration\\Internal\\Sections\\ContentFiltersSection', 'Chatom\\Configuration\\Internal\\Sections\\ChannelTypesSection', 'Chatom\\Configuration\\Internal\\Sections\\OperationsSection', 'Chatom\\Configuration\\Internal\\Sections\\PluginsSection', 'Chatom\\Configuration\\Internal\\Sections\\TenancySection', 'Chatom\\Configuration\\Internal\\Sections\\HttpSection']"
+                "CONFIG_SECTIONS": "['Chatom\\Configuration\\Internal\\Sections\\UnsafeSection', 'Chatom\\Configuration\\Internal\\Sections\\RouteSection', 'Chatom\\Configuration\\Internal\\Sections\\ActorsSection', 'Chatom\\Configuration\\Internal\\Sections\\StorageSection', 'Chatom\\Configuration\\Internal\\Sections\\IdsSection', 'Chatom\\Configuration\\Internal\\Sections\\DriversSection', 'Chatom\\Search\\Internal\\SearchProjectionSection', 'Chatom\\Audit\\Internal\\AuditSection', 'Chatom\\Configuration\\Internal\\Sections\\PresenceSection', 'Chatom\\Broadcasting\\Internal\\Sections\\BroadcastingSection', 'Chatom\\Configuration\\Internal\\Sections\\WireSection', 'Chatom\\Configuration\\Internal\\Sections\\PaginationSection', 'Chatom\\Configuration\\Internal\\Sections\\ExtraDataSection', 'Chatom\\Configuration\\Internal\\Sections\\MigrationsSection', 'Chatom\\Configuration\\Internal\\Sections\\SpacesSection', 'Chatom\\Configuration\\Internal\\Sections\\MessagesSection', 'Chatom\\Configuration\\Internal\\Sections\\ContentFiltersSection', 'Chatom\\Configuration\\Internal\\Sections\\ChannelTypesSection', 'Chatom\\Configuration\\Internal\\Sections\\OperationsSection', 'Chatom\\Configuration\\Internal\\Sections\\PluginsSection', 'Chatom\\Configuration\\Internal\\Sections\\TenancySection', 'Chatom\\Configuration\\Internal\\Sections\\HttpSection']"
             },
             "methods": {
                 "boot": "boot(): void",
@@ -4651,6 +4769,18 @@
                 "key": "key(): string"
             }
         },
+        "Chatom\\Outbox\\Contracts\\RestrictedOutboxConsumer": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "implements": [
+                "Chatom\\Outbox\\Contracts\\OutboxConsumer"
+            ],
+            "methods": {
+                "families": "families(): array"
+            }
+        },
         "Chatom\\Outbox\\Data\\DeliveryDefinition": {
             "kind": "class",
             "layer": "spi",
@@ -5200,6 +5330,7 @@
             "methods": {
                 "__construct": "__construct(string $plugin)",
                 "agent": "agent(\\Chatom\\Agents\\Data\\AgentDefinition $agent): \\self",
+                "auditSink": "auditSink(\\Chatom\\Audit\\Data\\AuditSinkDefinition $definition): \\self",
                 "capability": "capability(\\Chatom\\Capabilities\\Data\\CapabilityDefinition $capability): \\self",
                 "channelActions": "channelActions(string $actions): \\self",
                 "channelType": "channelType(string $key, \\Chatom\\Channels\\Data\\ChannelTypeDefinition $type): \\self",

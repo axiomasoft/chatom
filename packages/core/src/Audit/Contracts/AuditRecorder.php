@@ -9,8 +9,10 @@ use Chatom\Attributes\SpiKind;
 use Chatom\Audit\Data\AuditRecord;
 
 /**
- * Durable A24 trail (E-AUDIT). Records who/what/when/correlation, never
- * bodies, secrets, or private viewer projections.
+ * Legacy synchronous host recorder: unchanged record/recorded ABI, including custom fakes and nullable IDs.
+ * Required first-party delivery separately requires IdempotentAuditSink. No methods are added here.
+ *
+ * @deprecated 1.0 Host-only synchronous recorder; required destinations implement IdempotentAuditSink.
  */
 #[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface AuditRecorder

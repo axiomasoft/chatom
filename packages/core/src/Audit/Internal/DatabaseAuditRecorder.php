@@ -6,19 +6,25 @@ namespace Chatom\Audit\Internal;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Audit\Contracts\AuditRecorder;
+use Chatom\Audit\Contracts\IdempotentAuditSink;
 use Chatom\Audit\Data\AuditRecord;
 use Chatom\Audit\Enums\AuditAction;
+use Chatom\Audit\Enums\AuditAppendResult;
+use Chatom\Audit\Exceptions\AuditContentConflict;
+use Chatom\Outbox\Internal\DeliveryJson;
 use Chatom\Support\Internal\Values;
 use Chatom\Telemetry\Internal\Services\Redactor;
 use DateTimeImmutable;
+use DateTimeZone;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 
 /**
  * Durable A24 trail on the application connection. Target keys are allow-listed;
  * bodies, secrets, and viewer projections never persist.
  */
-final readonly class DatabaseAuditRecorder implements AuditRecorder
+final readonly class DatabaseAuditRecorder implements AuditRecorder, IdempotentAuditSink
 {
     /**
      * @var list<string>
@@ -30,6 +36,9 @@ final readonly class DatabaseAuditRecorder implements AuditRecorder
         'endpoint_id',
         'topic_id',
         'post_id',
+        'flag_id',
+        'status',
+        'reopened',
         'role',
         'previous_role',
         'action',
@@ -50,6 +59,51 @@ final readonly class DatabaseAuditRecorder implements AuditRecorder
         private ConnectionInterface $connection,
         private string $table = 'chatom_audit_records',
     ) {}
+
+    public function usesConnection(ConnectionInterface $connection): bool
+    {
+        return $this->connection === $connection;
+    }
+
+    public function append(AuditRecord $record, string $contentHash): AuditAppendResult
+    {
+        if ($record->id === null || ! hash_equals(AuditContent::hash($record), $contentHash)
+            || DeliveryJson::encode($record->target) !== DeliveryJson::encode(self::target($record->target))) {
+            throw new InvalidArgumentException('AUDIT_CANONICAL_RECORD_REQUIRED');
+        }
+
+        return $this->connection->transaction(function () use ($record, $contentHash): AuditAppendResult {
+            // ON CONFLICT DO NOTHING is essential on PostgreSQL: catching a duplicate INSERT would
+            // leave the caller's transaction aborted. Never classify an arbitrary SQL exception as a replay.
+            $inserted = $this->connection->table($this->table)->insertOrIgnore([
+                'id' => $record->id, 'action' => $record->action->value,
+                'actor_type' => $record->actor->type, 'actor_id' => $record->actor->id,
+                'target' => json_encode($record->target, JSON_THROW_ON_ERROR), 'outcome' => $record->outcome,
+                'correlation_id' => $record->correlationId, 'occurred_at' => $record->occurredAt->format('Y-m-d H:i:s'),
+            ]);
+
+            if ($inserted === 1) {
+                return AuditAppendResult::Appended;
+            }
+            $row = $this->connection->table($this->table)->where('id', $record->id)->lockForUpdate()->first();
+
+            if ($row === null) {
+                throw new AuditContentConflict;
+            }
+            $stored = AuditContent::decode([
+                'id' => $row->id, 'action' => $row->action, 'actor_type' => $row->actor_type, 'actor_id' => $row->actor_id,
+                'target' => is_string($row->target) ? json_decode($row->target, true, flags: JSON_THROW_ON_ERROR) : (array) $row->target,
+                'outcome' => $row->outcome, 'correlation_id' => $row->correlation_id,
+                'occurred_at' => (new DateTimeImmutable(Values::string($row->occurred_at), new DateTimeZone('UTC')))->format('c'),
+            ]);
+
+            if (! hash_equals(AuditContent::hash($stored), $contentHash)) {
+                throw new AuditContentConflict;
+            }
+
+            return AuditAppendResult::AlreadyPresent;
+        });
+    }
 
     public function record(AuditRecord $record): void
     {
@@ -86,7 +140,7 @@ final readonly class DatabaseAuditRecorder implements AuditRecorder
 
     /**
      * @param  array<string, mixed>  $target
-     * @return array<string, string|null>
+     * @return array<string, string|bool|null>
      */
     public static function target(array $target): array
     {
@@ -94,6 +148,12 @@ final readonly class DatabaseAuditRecorder implements AuditRecorder
 
         foreach ($target as $key => $value) {
             if (! in_array($key, self::TARGET_KEYS, true)) {
+                continue;
+            }
+
+            if ($key === 'reopened' && is_bool($value)) {
+                $clean[$key] = $value;
+
                 continue;
             }
 
@@ -124,7 +184,7 @@ final readonly class DatabaseAuditRecorder implements AuditRecorder
         $out = [];
 
         foreach ($redacted as $key => $value) {
-            if ((is_string($value) && $value !== '[redacted]') || ($value === null && in_array($key, ['from', 'to'], true))) {
+            if ((is_string($value) && $value !== '[redacted]') || ($key === 'reopened' && is_bool($value)) || ($value === null && in_array($key, ['from', 'to'], true))) {
                 $out[$key] = $value;
             }
         }

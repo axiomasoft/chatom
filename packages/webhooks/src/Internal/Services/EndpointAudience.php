@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Webhooks\Internal\Services;
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Audit\Contracts\AuditRecorder;
-use Chatom\Audit\Data\AuditRecord;
+use Chatom\Audit\AuditIntents;
+use Chatom\Audit\Data\AuditId;
+use Chatom\Audit\Data\AuditIntent;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
@@ -36,7 +37,7 @@ final class EndpointAudience
     public function __construct(
         private readonly DeliveryGate $gate,
         private readonly WebhookEgress $egress,
-        private readonly AuditRecorder $audits,
+        private readonly AuditIntents $audits,
         private readonly WebhookDeliveryPolicy $policy,
         private readonly EgressProfiles $profiles,
         private readonly SpaceTransactions $transactions,
@@ -67,8 +68,10 @@ final class EndpointAudience
         $this->assertUrl(url: $url, profile: EgressProfile::public());
 
         $storageSpace = resolve(SpaceDefinitions::class)->get(SpaceId::from($space ?? 'default'));
+        $auditId = AuditId::generate();
+        $occurredAt = new DateTimeImmutable;
 
-        return $this->transactions->run($storageSpace->spaceId(), function () use ($storageSpace, $url, $events, $secret, $scope, $space, $storageConnection, $dataAllowlist, $allowlist): WebhookEndpoint {
+        return $this->transactions->run($storageSpace->spaceId(), function () use ($storageSpace, $url, $events, $secret, $scope, $space, $storageConnection, $dataAllowlist, $allowlist, $auditId, $occurredAt): WebhookEndpoint {
             $endpoint = WebhookStorage::endpoint($storageSpace)->newQuery()->make([
                 'url' => $url,
                 'events' => $events,
@@ -85,7 +88,7 @@ final class EndpointAudience
             ]);
             resolve(EncryptedColumnSecretStore::class)->initialize($endpoint, $secret);
             $endpoint->save();
-            $this->auditEndpoint($endpoint, 'created');
+            $this->auditEndpoint($endpoint, 'created', $auditId, $occurredAt);
 
             return $endpoint;
         });
@@ -96,7 +99,11 @@ final class EndpointAudience
      */
     public function update(WebhookEndpoint $endpoint, array $changes): WebhookEndpoint
     {
-        return $this->transactions->run($this->storageSpace($endpoint), function () use ($endpoint, $changes): WebhookEndpoint {
+        $auditId = AuditId::generate();
+        $occurredAt = new DateTimeImmutable;
+        $storageSpace = $this->storageSpace($endpoint);
+
+        return $this->transactions->run($storageSpace, function () use ($endpoint, $changes, $auditId, $occurredAt, $storageSpace): WebhookEndpoint {
             /** @var WebhookEndpoint $current */
             $current = $endpoint->newQuery()->tap(static fn (Builder $query) => $query->getQuery()->lockForUpdate())->findOrFail($endpoint->getKey());
 
@@ -152,7 +159,7 @@ final class EndpointAudience
                 'revision' => ($current->revision) + 1,
             ])->save();
 
-            $this->auditEndpoint($current, 'rescope');
+            $this->auditEndpoint($current, 'rescope', $auditId, $occurredAt, $storageSpace);
 
             return $endpoint->refresh();
         });
@@ -161,8 +168,10 @@ final class EndpointAudience
     public function assignEgressProfile(WebhookEndpoint $endpoint, ?string $profile, ActorRef $by, bool $operator = false): WebhookEndpoint
     {
         $space = $this->storageSpace($endpoint);
+        $auditId = AuditId::generate();
+        $occurredAt = new DateTimeImmutable;
 
-        return $this->transactions->run($space, function () use ($endpoint, $profile, $by, $operator): WebhookEndpoint {
+        return $this->transactions->run($space, function () use ($endpoint, $profile, $by, $operator, $space, $auditId, $occurredAt): WebhookEndpoint {
             /** @var WebhookEndpoint $current */
             $current = $endpoint->newQuery()->tap(static fn (Builder $query) => $query->getQuery()->lockForUpdate())->findOrFail($endpoint->getKey());
 
@@ -179,12 +188,14 @@ final class EndpointAudience
 
             $from = $current->egress_profile;
             $current->forceFill(['egress_profile' => $profile, 'revision' => ($current->revision) + 1])->save();
-            $this->audits->record(new AuditRecord(
+            $this->audits->record(new AuditIntent(
+                id: $auditId,
+                space: $space,
                 action: AuditAction::Endpoint,
                 actor: $by,
                 target: ['endpoint_id' => StoredValue::string($current->getKey()), 'from' => $from, 'to' => $profile],
                 outcome: 'egress_profile_changed',
-                occurredAt: new DateTimeImmutable,
+                occurredAt: $occurredAt,
             ));
 
             return $endpoint->refresh();
@@ -226,11 +237,14 @@ final class EndpointAudience
      */
     private function deactivate(WebhookEndpoint $endpoint, string $outcome, array $state): WebhookEndpoint
     {
-        return $this->transactions->run($this->storageSpace($endpoint), function () use ($endpoint, $outcome, $state): WebhookEndpoint {
+        $auditId = AuditId::generate();
+        $occurredAt = new DateTimeImmutable;
+
+        return $this->transactions->run($this->storageSpace($endpoint), function () use ($endpoint, $outcome, $state, $auditId, $occurredAt): WebhookEndpoint {
             /** @var WebhookEndpoint $current */
             $current = $endpoint->newQuery()->tap(static fn (Builder $query) => $query->getQuery()->lockForUpdate())->findOrFail($endpoint->getKey());
             $current->forceFill([...$state, 'revision' => ($current->revision) + 1])->save();
-            $this->auditEndpoint($current, $outcome);
+            $this->auditEndpoint($current, $outcome, $auditId, $occurredAt);
 
             return $endpoint->refresh();
         });
@@ -242,29 +256,35 @@ final class EndpointAudience
         Secret::fromString($secret, 1);
 
         $space = $this->storageSpace($endpoint);
+        $auditId = AuditId::generate();
+        $occurredAt = new DateTimeImmutable;
 
-        return $this->transactions->run($space, function () use ($endpoint, $secret, $space): WebhookEndpoint {
+        return $this->transactions->run($space, function () use ($endpoint, $secret, $space, $auditId, $occurredAt): WebhookEndpoint {
             $version = resolve(WebhookSecretStore::class)->rotate(
                 $space,
                 WebhookEndpointId::from(StoredValue::string($endpoint->getKey())),
                 Secret::fromString($secret, $endpoint->secret_version + 1),
                 now()->addSeconds($this->policy->rotationWindowSeconds)->toDateTimeImmutable(),
             );
-            $this->audits->record(new AuditRecord(
+            $this->audits->record(new AuditIntent(
+                id: $auditId,
+                space: $space,
                 action: AuditAction::Endpoint,
                 actor: ActorRef::of('system', 'endpoint'),
                 target: ['endpoint_id' => StoredValue::string($endpoint->getKey()), 'version' => (string) $version],
                 outcome: 'secret_rotated',
-                occurredAt: new DateTimeImmutable,
+                occurredAt: $occurredAt,
             ));
 
             return $endpoint->refresh();
         });
     }
 
-    private function auditEndpoint(WebhookEndpoint $endpoint, string $outcome): void
+    private function auditEndpoint(WebhookEndpoint $endpoint, string $outcome, AuditId $auditId, DateTimeImmutable $occurredAt, ?SpaceId $space = null): void
     {
-        $this->audits->record(new AuditRecord(
+        $this->audits->record(new AuditIntent(
+            id: $auditId,
+            space: $space ?? $this->storageSpace($endpoint),
             action: AuditAction::Endpoint,
             actor: ActorRef::of('system', 'endpoint'),
             target: [
@@ -272,7 +292,7 @@ final class EndpointAudience
                 'action' => $outcome,
             ],
             outcome: $outcome,
-            occurredAt: new DateTimeImmutable,
+            occurredAt: $occurredAt,
         ));
     }
 

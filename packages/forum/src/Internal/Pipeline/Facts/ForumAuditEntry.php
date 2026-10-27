@@ -7,7 +7,7 @@ namespace Chatom\Forum\Internal\Pipeline\Facts;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Audit\Enums\AuditAction;
 
-/** Blackboard fact: the audit record a committed moderation operation owes; RecordForumAudit writes it after commit. */
+/** Blackboard fact: the audit record a moderation operation owes in Record before commit. */
 final readonly class ForumAuditEntry
 {
     /** @param  array<string, string>  $target */

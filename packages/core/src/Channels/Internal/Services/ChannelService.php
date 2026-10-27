@@ -6,7 +6,9 @@ namespace Chatom\Channels\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
-use Chatom\Audit\Audits;
+use Chatom\Audit\AuditIntents;
+use Chatom\Audit\Data\AuditId;
+use Chatom\Audit\Data\AuditIntent;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Channels\Exceptions\ChannelTransitionException;
@@ -32,10 +34,12 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
 use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Internal\Pipeline\OperationStarts;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Support\Internal\Values;
 use Closure;
+use DateTimeImmutable;
 use DateTimeInterface;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -61,7 +65,6 @@ final readonly class ChannelService
         private DirectChannels $directChannels,
         private ChannelRepository $channels,
         private SpaceRegistry $spaces,
-        private Audits $audits,
         private ActorDirectory $actors,
     ) {}
 
@@ -198,21 +201,12 @@ final readonly class ChannelService
     public function removeMember(Channel $channel, Actor $actor, ?Actor $caller = null): void
     {
         $caller ??= $actor;
-        $channelId = Values::string($channel->getKey());
-        $userId = $actor->getChatomId();
-
         $result = $this->runMembershipMutation($channel, 'member.remove', $actor, $caller);
 
-        $this->audits->record(
-            action: AuditAction::Remove,
-            actor: $this->actors->refOf($caller),
-            target: [
-                'channel_id' => $channelId,
-                'member_id' => $userId,
-                'action' => 'remove',
-            ],
-            outcome: $result->code->value,
-        );
+        if ($result->code !== MembershipTransitionCode::Created) {
+            $this->auditAttempt($channel, $caller, AuditAction::Remove,
+                ['channel_id' => Values::string($channel->getKey()), 'member_id' => $actor->getChatomId(), 'action' => 'remove'], $result->code->value);
+        }
 
         $this->finishMembershipMutation(
             channel: $channel,
@@ -233,24 +227,13 @@ final readonly class ChannelService
         ?Actor $caller = null,
     ): ChannelMember {
         $caller ??= $actor;
-        $channelId = Values::string($channel->getKey());
-        $userId = $actor->getChatomId();
-
         $result = $this->runMembershipMutation($channel, 'member.change-role', $actor, $caller, role: $role, expectedRevision: $expectedRevision);
 
-        $this->audits->record(
-            action: AuditAction::Role,
-            actor: $this->actors->refOf($caller),
-            target: [
-                'channel_id' => $channelId,
-                'member_id' => $userId,
-                'role' => $role->value,
-                'previous_role' => $result->previousRole instanceof MemberRole
-                    ? $result->previousRole->value
-                    : '',
-            ],
-            outcome: $result->code->value,
-        );
+        if ($result->code !== MembershipTransitionCode::Created) {
+            $this->auditAttempt($channel, $caller, AuditAction::Role,
+                ['channel_id' => Values::string($channel->getKey()), 'member_id' => $actor->getChatomId(), 'role' => $role->value,
+                    'previous_role' => $result->previousRole?->value], $result->code->value);
+        }
 
         return $this->finishMembershipMutation(
             channel: $channel,
@@ -315,15 +298,11 @@ final readonly class ChannelService
     public function delete(Channel $channel, Actor $actor, int $expectedRevision): void
     {
         $result = $this->channelMutation($channel, $actor, $expectedRevision, 'delete');
-        $this->audits->record(
-            action: AuditAction::Remove,
-            actor: $this->actors->refOf($actor),
-            target: [
-                'channel_id' => Values::string($channel->getKey()),
-                'action' => 'delete',
-            ],
-            outcome: $result->code->value,
-        );
+
+        if ($result->code !== ChannelTransitionCode::Created) {
+            $this->auditAttempt($channel, $actor, AuditAction::Remove,
+                ['channel_id' => Values::string($channel->getKey()), 'action' => 'delete'], $result->code->value);
+        }
         $deleted = $this->finishChannelMutation($channel, $result);
         $channel->setRawAttributes($deleted->getAttributes(), true);
     }
@@ -337,6 +316,19 @@ final readonly class ChannelService
         assert($result instanceof ChannelTransitionResult);
 
         return $result;
+    }
+
+    /** Refusal/no-op attempts are separate local audit actions after the domain transaction, never a remote call.
+     * @param  array<string, scalar|null>  $target
+     */
+    private function auditAttempt(Channel $channel, Actor $actor, AuditAction $action, array $target, string $outcome): void
+    {
+        $space = $this->space($this->spaceOf($channel))->spaceId();
+        $intent = new AuditIntent(AuditId::generate(), $space, $action,
+            $this->actors->refOf($actor), $target, $outcome, new DateTimeImmutable);
+        $transactions = resolve(SpaceTransactions::class);
+        $work = fn () => resolve(AuditIntents::class)->record($intent);
+        $transactions->connection($space)->transactionLevel() > 0 ? $work() : $transactions->run($space, $work);
     }
 
     private function runMembershipMutation(Channel $channel, string $operation, Actor $member, Actor $caller, ?MemberRole $role = null, ?DateTimeInterface $until = null, ?int $expectedRevision = null): MembershipTransitionResult

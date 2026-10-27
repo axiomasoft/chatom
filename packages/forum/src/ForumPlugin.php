@@ -8,6 +8,7 @@ use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Enums\ChannelAction;
+use Chatom\Forum\Audit\Internal\ForumFlagAuditConsumer;
 use Chatom\Forum\Internal\Console\RerankTopicsCommand;
 use Chatom\Forum\Internal\Events\ForumEventCatalogue;
 use Chatom\Forum\Internal\Events\RecordForumEvents;
@@ -113,6 +114,7 @@ final class ForumPlugin implements Plugin
             $registrar->eventFamily($family);
         }
         $registrar
+            ->outboxConsumer(ForumFlagAuditConsumer::class)
             ->config(...self::CONFIG_SECTIONS)
             ->schema(ForumSchemaComponent::class)
             ->channelType(self::TYPE, self::channelType())
@@ -228,8 +230,8 @@ final class ForumPlugin implements Plugin
             ->stage(self::authorize('forum.authorize-read', AuthorizeRead::class, self::MARK_READ))
             ->stage(self::reauthorize('forum.reauthorize-read', AuthorizeRead::class, self::MARK_READ))
             ->stage(self::persist('forum.persist-mark-read', PersistMarkRead::class, self::MARK_READ))
-            ->stage(StageDefinition::make('forum.record-audit')->for(self::ACCEPT_ANSWER, self::HIDE_POST, self::RESTORE_POST)->in(Phase::AfterCommit)
-                ->effects(Effects::Dispatch)->handledBy(RecordForumAudit::class));
+            ->stage(StageDefinition::make('forum.record-audit')->for(self::ACCEPT_ANSWER, self::HIDE_POST, self::RESTORE_POST)->in(Phase::Record)
+                ->effects(Effects::Db)->handledBy(RecordForumAudit::class));
     }
 
     /** @param class-string<Stage> $handler */

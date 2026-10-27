@@ -14,7 +14,10 @@ use Chatom\Audit\Internal\DatabaseAuditRecorder;
 use DateTimeImmutable;
 
 /**
- * Convenience factory for A24 rows. Audit is recorded after the domain commit.
+ * Legacy host convenience API. Calls the configured recorder synchronously once per call.
+ * Required first-party producers use AuditIntents; this method makes no retry or cross-DB atomicity promise.
+ *
+ * @deprecated 1.0 Host-only synchronous convenience; required producers use AuditIntents.
  */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class Audits

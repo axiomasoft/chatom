@@ -9,6 +9,7 @@ use Chatom\Attributes\SpiKind;
 use Chatom\Events\EventFamilyRegistry;
 use Chatom\Events\Internal\IntegrationEventFanout;
 use Chatom\Outbox\Contracts\OutboundEventSink;
+use Chatom\Outbox\Contracts\RestrictedOutboxConsumer;
 use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Outbox\Data\OutboxStageResult;
 use Chatom\Outbox\Enums\OutboxEvent;
@@ -108,7 +109,9 @@ final readonly class OutboxWriter implements OutboundEventSink
             // Historical enum events retain their existing consumer path.
             if (isset($record->payload['__integration'])
                 && ! (resolve(EventFamilyRegistry::class)->findWire($record->event)?->shared() ?? false)
-                && ! $consumer instanceof IntegrationEventFanout) {
+                && ! $consumer instanceof IntegrationEventFanout
+                && ! ($consumer instanceof RestrictedOutboxConsumer
+                    && in_array($record->event, $consumer->families(), true))) {
                 continue;
             }
 
