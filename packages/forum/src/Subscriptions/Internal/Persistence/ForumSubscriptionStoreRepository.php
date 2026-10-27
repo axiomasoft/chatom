@@ -21,6 +21,11 @@ use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
  */
 final readonly class ForumSubscriptionStoreRepository
 {
+    public function lockForTarget(ActorRef $memberId, ForumSubscriptionTarget $targetType, string $targetId): ?ForumSubscription
+    {
+        return ForumSubscription::query()->forTarget($memberId, $targetType, $targetId)->lockForUpdate()->first();
+    }
+
     /**
      * Create or update the member's subscription on a target to $level. An UPSERT keyed
      * on the unique (member_id, target_type, target_id) triple: create sets the level,

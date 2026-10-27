@@ -6,6 +6,7 @@ namespace Chatom\Events;
 
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
+use Chatom\Documents\Internal\ImmutableJson;
 use stdClass;
 
 /**
@@ -36,8 +37,13 @@ final readonly class EventEnvelope
         public string $chatomorigin,
         public ?int $chatomrevision,
         public ?int $chatomposition,
-        public array $data,
-    ) {}
+        array $data,
+    ) {
+        $this->data = ImmutableJson::object($data);
+    }
+
+    /** @var array<string, mixed> */
+    public array $data;
 
     /**
      * The wire form: the absent optional attributes are left out and an empty data is the JSON object `{}`.

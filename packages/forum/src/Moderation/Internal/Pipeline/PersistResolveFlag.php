@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Moderation\Internal\Pipeline;
 
 use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Forum\Internal\Events\ForumEventFacts;
 use Chatom\Forum\Internal\Services\ForumActorGuard;
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Moderation\Internal\Data\ResolveFlagCommand;
@@ -53,6 +54,10 @@ final readonly class PersistResolveFlag implements Stage
                 'flag' => ['The flag is already resolved.'],
             ]);
         }
+        $context->put(ForumEventFacts::topic('flag.resolved', $command->channel->id->value, [
+            'flag_id' => StoredValue::string($command->flag->getKey()), 'topic_id' => $command->channel->id->value,
+            'message_id' => $locked->snapshot->id->value, 'status' => 'resolved',
+        ]));
 
         $this->audit->record(
             messageId: $locked->snapshot->id->value,

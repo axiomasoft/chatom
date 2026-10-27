@@ -17,6 +17,7 @@ use Chatom\Webhooks\Data\WebhookEndpointId;
 use Chatom\Webhooks\Internal\Services\DeliveryGate;
 use Chatom\Webhooks\Internal\Services\EgressDecision;
 use Chatom\Webhooks\Internal\Services\PayloadAudience;
+use Chatom\Webhooks\Internal\Services\SharedIntegrationPayload;
 use Chatom\Webhooks\Internal\Services\WebhookDeliveryAttempt;
 use Chatom\Webhooks\Internal\Services\WebhookDispatcher;
 use Chatom\Webhooks\Internal\Services\WebhookSignature;
@@ -181,6 +182,14 @@ final class DeliverWebhook implements ShouldQueue
     private function body(WebhookDelivery $delivery, WebhookEndpoint $endpoint): string
     {
         $payload = $delivery->payload;
+
+        if (isset($payload['__integration'], $payload['envelope'])) {
+            $family = resolve(EventFamilyRegistry::class)->requireWire($delivery->event);
+            $envelope = resolve(SharedIntegrationPayload::class)->project($family, $this->space(), $payload,
+                is_array($endpoint->data_allowlist) ? $endpoint->data_allowlist : null);
+
+            return json_encode($envelope, JSON_THROW_ON_ERROR);
+        }
         $resourceRevision = isset($payload['__resource_revision']) ? StoredValue::integer($payload['__resource_revision']) : null;
         $channelPosition = isset($payload['__channel_position']) ? StoredValue::integer($payload['__channel_position']) : null;
         $actorData = $payload['__actor'] ?? null;

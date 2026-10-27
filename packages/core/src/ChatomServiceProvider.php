@@ -84,8 +84,10 @@ use Chatom\Documents\Testing\NodeRegistryView;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
 use Chatom\Events\Contracts\EventEnvelopeFactory;
+use Chatom\Events\Contracts\IntegrationEvents;
 use Chatom\Events\EventFamilyRegistry;
 use Chatom\Events\Internal\ContainerEventEnvelopeFactory;
+use Chatom\Events\Internal\IntegrationEventRecorder;
 use Chatom\Http\Enums\EndpointGroup;
 use Chatom\Http\Internal\Contract\ErrorStatus;
 use Chatom\Http\Internal\Contract\Problem;
@@ -369,6 +371,7 @@ final class ChatomServiceProvider extends ServiceProvider
             reasons: $app->make(RejectionReasons::class),
             currentReads: self::currentReads($app),
             handles: $app->make(OperationHandles::class),
+            tenants: $app->make(TenantContext::class),
             complete: static function (OperationContext $context) use ($app): void {
                 if ($context->has(PersistedMessage::class)) {
                     $message = $app->make(MessageRepository::class)->findWithTrashed(
@@ -430,6 +433,7 @@ final class ChatomServiceProvider extends ServiceProvider
             ...$app->make(RuntimeDefinitions::class)->plugins->eventFamilies,
         ]));
         $this->app->singleton(EventEnvelopeFactory::class, ContainerEventEnvelopeFactory::class);
+        $this->app->scoped(IntegrationEvents::class, IntegrationEventRecorder::class);
         $this->app->bind(PluginContributions::class, static fn (Application $app): PluginContributions => new PluginContributions($app));
         $this->app->bind(MediaProbes::class, static fn (Application $app): MediaProbes => $app->make(PluginContributions::class)->mediaProbes());
         $this->app->singleton(FilelessMessages::class);

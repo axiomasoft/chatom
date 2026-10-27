@@ -9,6 +9,8 @@ use Chatom\Attributes\SpiKind;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Forum\Internal\Console\RerankTopicsCommand;
+use Chatom\Forum\Internal\Events\ForumEventCatalogue;
+use Chatom\Forum\Internal\Events\RecordForumEvents;
 use Chatom\Forum\Internal\ForumContextHealthCheck;
 use Chatom\Forum\Internal\Pipeline\ContentLimitsStage;
 use Chatom\Forum\Internal\Pipeline\LockForumChannel;
@@ -105,6 +107,9 @@ final class ForumPlugin implements Plugin
 
     public function register(PluginRegistrar $registrar): void
     {
+        foreach (ForumEventCatalogue::families() as $family) {
+            $registrar->eventFamily($family);
+        }
         $registrar
             ->config(...self::CONFIG_SECTIONS)
             ->schema(ForumSchemaComponent::class)
@@ -176,6 +181,9 @@ final class ForumPlugin implements Plugin
     private function operations(PluginRegistrar $registrar): void
     {
         $postOperations = [self::ACCEPT_ANSWER, self::CAST_VOTE, self::FLAG_POST, self::HIDE_POST, self::RESTORE_POST, self::RESOLVE_FLAG];
+        $registrar->stage(StageDefinition::make('forum.record-integration-events')
+            ->for(...[self::CREATE_TOPIC, ...$postOperations, self::SET_SUBSCRIPTION, self::DELETE_SUBSCRIPTION, self::MARK_READ])
+            ->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordForumEvents::class));
         $registrar->stage(StageDefinition::make('forum.lock-post-authority')->for(...$postOperations)->in(Phase::Lock)->handledBy(LockPostAuthority::class));
         $registrar->stage(StageDefinition::make('forum.lock-channel-authority')->for(self::MARK_READ, self::SET_SUBSCRIPTION)->in(Phase::Lock)->handledBy(LockForumChannel::class));
         foreach ([['forum.reauthorize-post-moderation', 'forum.reauthorize-moderation', [self::FLAG_POST, self::HIDE_POST, self::RESTORE_POST, self::RESOLVE_FLAG]], ['forum.reauthorize-post-vote', 'forum.reauthorize-vote', [self::CAST_VOTE]], ['forum.reauthorize-post-answer', 'forum.reauthorize-accept-answer', [self::ACCEPT_ANSWER]]] as [$id, $after, $operations]) {

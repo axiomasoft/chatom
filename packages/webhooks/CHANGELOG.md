@@ -2,6 +2,8 @@
 
 ## [1.0.0] - Unreleased
 
+- Refuse nonshared event families during fanout and payload projection, including new Forum Process facts. Shared integration events forward only their captured public envelope, preserve the exact family key/event ID, apply endpoint data allowlists and recheck originating scope/current stream visibility. Existing Webhooks delivery storage remains the sole webhook ledger.
+
 - Migrate the purge veto to `MessagePurgeParticipant` with immutable message identity; pending/leased delivery blocking and delivery/egress behavior remain.
 
 - Версия пакета управляется независимо; Composer и npm используют одну версию, тег монорепозитория — `webhooks/vX.Y.Z`. Проверки совместимости используют предыдущий тег этого пакета.

@@ -44,7 +44,8 @@
         "ext-filter": "*",
         "symfony/console": "^7.0|^8.0",
         "illuminate/auth": "^13.0",
-        "symfony/http-kernel": "^7.0|^8.1"
+        "symfony/http-kernel": "^7.0|^8.1",
+        "opis/json-schema": "2.3.0"
     },
     "autoload": {
         "psr-4": {
@@ -168,7 +169,6 @@
         "shipmonk/composer-dependency-analyser": "^1.8",
         "axiomasoft/chatom-testkit": "^1.0",
         "symfony/process": "^7.0|^8.0",
-        "opis/json-schema": "2.3.0",
         "mockery/mockery": "^1.6"
     },
     "autoload-dev": {

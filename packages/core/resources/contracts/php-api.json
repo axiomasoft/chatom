@@ -2341,6 +2341,24 @@
                 "wrap": "wrap(\\Chatom\\Events\\EventFamily|string $wireKey, string $id, array $data, string $space, ?\\Chatom\\Actors\\Data\\ActorRef $actor, ?string $subject = null, ?string $time = null, ?int $revision = null, ?int $position = null, bool $shared = true): \\Chatom\\Events\\EventEnvelope"
             }
         },
+        "Chatom\\Events\\Contracts\\IntegrationEventHandler": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "deliver": "deliver(\\Chatom\\Events\\EventDelivery $event): \\Chatom\\Outbox\\Data\\DeliveryResult"
+            }
+        },
+        "Chatom\\Events\\Contracts\\IntegrationEvents": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "methods": {
+                "record": "record(\\Chatom\\Operations\\Pipeline\\OperationContext $context, \\Chatom\\Events\\IntegrationEvent $event): \\Chatom\\Events\\EventId"
+            }
+        },
         "Chatom\\Events\\Enums\\EventAudience": {
             "kind": "enum",
             "layer": "spi",
@@ -2363,6 +2381,37 @@
                 "ViewerProjection": "viewer_projection",
                 "Ephemeral": "ephemeral",
                 "InProcess": "in_process"
+            }
+        },
+        "Chatom\\Events\\Enums\\EventRecipientPolicy": {
+            "kind": "enum",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "cases": {
+                "Channel": "channel-v1",
+                "Actor": "actor-private-v1",
+                "Moderators": "channel-moderators-v1"
+            }
+        },
+        "Chatom\\Events\\EventDelivery": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "envelope": "readonly array",
+                "eventId": "readonly \\Chatom\\Events\\EventId",
+                "idempotencyKey": "readonly string",
+                "recipient": "readonly \\Chatom\\Actors\\Data\\ActorRef",
+                "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Events\\EventId $eventId, \\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Actors\\Data\\ActorRef $recipient, string $idempotencyKey, array $envelope)"
             }
         },
         "Chatom\\Events\\EventEnvelope": {
@@ -2412,16 +2461,19 @@
                 "audience": "readonly \\Chatom\\Events\\Enums\\EventAudience",
                 "family": "readonly string",
                 "kind": "readonly \\Chatom\\Events\\Enums\\EventKind",
+                "metadataTombstone": "readonly bool",
                 "owner": "readonly string",
+                "recipientPolicy": "readonly ?\\Chatom\\Events\\Enums\\EventRecipientPolicy",
                 "recovery": "readonly string",
                 "revisionScope": "readonly string",
                 "schema": "readonly string",
                 "schemaVersion": "readonly int",
                 "viewerFields": "readonly array",
-                "wireKey": "readonly string"
+                "wireKey": "readonly string",
+                "wireType": "readonly ?string"
             },
             "methods": {
-                "__construct": "__construct(string $family, string $wireKey, \\Chatom\\Events\\Enums\\EventKind $kind, \\Chatom\\Events\\Enums\\EventAudience $audience, string $schema, string $revisionScope, string $recovery, int $schemaVersion = 1, string $owner = 'core', array $viewerFields = [])",
+                "__construct": "__construct(string $family, string $wireKey, \\Chatom\\Events\\Enums\\EventKind $kind, \\Chatom\\Events\\Enums\\EventAudience $audience, string $schema, string $revisionScope, string $recovery, int $schemaVersion = 1, string $owner = 'core', array $viewerFields = [], ?string $wireType = null, ?\\Chatom\\Events\\Enums\\EventRecipientPolicy $recipientPolicy = null, bool $metadataTombstone = false)",
                 "dataschema": "dataschema(): string",
                 "shared": "shared(): bool",
                 "toArray": "toArray(): array",
@@ -2447,6 +2499,45 @@
                 "withDefaults": "static withDefaults(): \\self"
             }
         },
+        "Chatom\\Events\\EventId": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "Stringable"
+            ],
+            "properties": {
+                "value": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $value)",
+                "__toString": "__toString(): string"
+            }
+        },
+        "Chatom\\Events\\EventSubscription": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "families": "readonly array",
+                "handler": "readonly string",
+                "key": "readonly string",
+                "recipientPolicy": "readonly \\Chatom\\Events\\Enums\\EventRecipientPolicy"
+            },
+            "methods": {
+                "__construct": "__construct(string $key, array $families, string $handler, \\Chatom\\Events\\Enums\\EventRecipientPolicy $recipientPolicy)"
+            }
+        },
         "Chatom\\Events\\Exceptions\\UnknownEventException": {
             "kind": "class",
             "layer": "api",
@@ -2461,6 +2552,26 @@
             ],
             "methods": {
                 "forWireKey": "static forWireKey(string $wireKey): \\self"
+            }
+        },
+        "Chatom\\Events\\IntegrationEvent": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "data": "readonly array",
+                "familyKey": "readonly string",
+                "occurrenceKey": "readonly string",
+                "resourceRevision": "readonly ?int",
+                "subject": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $familyKey, string $occurrenceKey, string $subject, array $data, ?int $resourceRevision = null)"
             }
         },
         "Chatom\\Facades\\Chatom": {
@@ -5098,6 +5209,7 @@
                 "delivery": "delivery(\\Chatom\\Outbox\\Data\\DeliveryDefinition $definition): \\self",
                 "driver": "driver(\\Chatom\\Plugins\\Enums\\DriverKind $kind, string $name, string $factory, bool $default = false): \\self",
                 "eventFamily": "eventFamily(\\Chatom\\Events\\EventFamily $family): \\self",
+                "eventSubscription": "eventSubscription(\\Chatom\\Events\\EventSubscription $subscription): \\self",
                 "healthCheck": "healthCheck(string $check): \\self",
                 "mediaProbe": "mediaProbe(\\Chatom\\Storage\\Enums\\MediaKind $kind, string $probe): \\self",
                 "messageContributor": "messageContributor(string $contributor): \\self",

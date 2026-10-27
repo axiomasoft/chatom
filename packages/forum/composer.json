@@ -96,7 +96,7 @@
                 "routes": [
                     "chatom.forum.*"
                 ],
-                "event-types": [],
+                "event-types": ["chatom.forum.*"],
                 "npm-exports": [
                     "@axiomasoft/chatom-forum",
                     "@axiomasoft/chatom-forum/vue",

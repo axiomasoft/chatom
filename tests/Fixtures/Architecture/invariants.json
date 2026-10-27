@@ -117,7 +117,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "3eae4f2b893089f71e398416dc0a45dc92e54b0370936128dfb5b72fe07844a5",
+    "digest": "a35f6b4f1e55e580e02e52c25429ae4e09bd2308a1e4562209a95d92d1f32136",
     "invariants": [
         {
             "id": "T01",
@@ -498,16 +498,27 @@
             "status": "planned",
             "security": false,
             "sources": [
-                "packages/core/src/Events/EventFamilyRegistry.php"
+                "packages/core/src/Events/EventFamilyRegistry.php",
+                "packages/forum/src/Internal/Events/ForumEventCatalogue.php",
+                "packages/forum/resources/contracts/events/README.md"
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Contracts/EventTaxonomyTest.php"
+                    "tests/Unit/Events/ExplicitWireTypeTest.php::preserves all legacy names and separates explicit unsuffixed v1 from v2 with cache parity",
+                    "tests/Unit/Events/ExplicitWireTypeTest.php::catalogues ten versioned Forum facts with separate revision audience and recipient semantics",
+                    "packages/forum/tests/Contract/ForumIntegrationEventsContractTest.php::test_changed_noop_and_receipt_replay_have_exact_versioned_schema_and_no_private_fields"
                 ],
                 "negative": [
-                    "tests/Integration/Contracts/EventTaxonomyRejectionTest.php"
+                    "tests/Integration/Security/ForumEventAudienceTest.php::test_published_schema_rejects_wrong_version_unknown_fields_and_invalid_aggregate_types",
+                    "tests/Integration/Security/ForumEventAudienceTest.php::test_process_facts_are_refused_by_generic_broadcast_webhooks_and_shared_envelopes"
                 ]
-            }
+            },
+            "implementation_owners": [
+                "P3.3"
+            ],
+            "proof_owner": "P3.3",
+            "verification_notes": "P3.3 implements additive Record-only schema-validated integration recording, ten Forum families and explicit recipient policies. Scoped positive/negative proofs are executable at the named selectors; conductor acceptance receipt and P3.10 phase gate remain pending, so status stays planned.",
+            "phase_gate": "P3.10"
         },
         {
             "id": "T17",
@@ -524,12 +535,22 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Contracts/EventTaxonomyTest.php"
+                    "tests/Unit/Events/ExplicitWireTypeTest.php::preserves all legacy names and separates explicit unsuffixed v1 from v2 with cache parity",
+                    "tests/Unit/Events/ExplicitWireTypeTest.php::catalogues ten versioned Forum facts with separate revision audience and recipient semantics",
+                    "packages/forum/tests/Contract/ForumIntegrationEventsContractTest.php::test_changed_noop_and_receipt_replay_have_exact_versioned_schema_and_no_private_fields",
+                    "tests/Unit/Events/ExplicitWireTypeTest.php::keeps the readonly envelope deeply immutable without retaining object or reference inputs"
                 ],
                 "negative": [
-                    "tests/Integration/Contracts/EventTaxonomyRejectionTest.php"
+                    "tests/Integration/Security/ForumEventAudienceTest.php::test_published_schema_rejects_wrong_version_unknown_fields_and_invalid_aggregate_types",
+                    "tests/Integration/Security/ForumEventAudienceTest.php::test_process_facts_are_refused_by_generic_broadcast_webhooks_and_shared_envelopes"
                 ]
-            }
+            },
+            "implementation_owners": [
+                "P3.3"
+            ],
+            "proof_owner": "P3.3",
+            "verification_notes": "P3.3 implements additive Record-only schema-validated integration recording, ten Forum families and explicit recipient policies. Scoped positive/negative proofs are executable at the named selectors; conductor acceptance receipt and P3.10 phase gate remain pending, so status stays planned.",
+            "phase_gate": "P3.10"
         },
         {
             "id": "T18",
@@ -546,12 +567,21 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Contracts/EventTaxonomyTest.php"
+                    "tests/Unit/Events/ExplicitWireTypeTest.php::preserves all legacy names and separates explicit unsuffixed v1 from v2 with cache parity",
+                    "tests/Unit/Events/ExplicitWireTypeTest.php::catalogues ten versioned Forum facts with separate revision audience and recipient semantics",
+                    "packages/forum/tests/Contract/ForumIntegrationEventsContractTest.php::test_changed_noop_and_receipt_replay_have_exact_versioned_schema_and_no_private_fields"
                 ],
                 "negative": [
-                    "tests/Integration/Contracts/EventTaxonomyRejectionTest.php"
+                    "tests/Integration/Security/ForumEventAudienceTest.php::test_published_schema_rejects_wrong_version_unknown_fields_and_invalid_aggregate_types",
+                    "tests/Integration/Security/ForumEventAudienceTest.php::test_process_facts_are_refused_by_generic_broadcast_webhooks_and_shared_envelopes"
                 ]
-            }
+            },
+            "implementation_owners": [
+                "P3.3"
+            ],
+            "proof_owner": "P3.3",
+            "verification_notes": "P3.3 implements additive Record-only schema-validated integration recording, ten Forum families and explicit recipient policies. Scoped positive/negative proofs are executable at the named selectors; conductor acceptance receipt and P3.10 phase gate remain pending, so status stays planned.",
+            "phase_gate": "P3.10"
         },
         {
             "id": "T19",
@@ -1725,12 +1755,21 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Contracts/EventTaxonomyTest.php"
+                    "tests/Unit/Events/ExplicitWireTypeTest.php::preserves all legacy names and separates explicit unsuffixed v1 from v2 with cache parity",
+                    "tests/Unit/Events/ExplicitWireTypeTest.php::catalogues ten versioned Forum facts with separate revision audience and recipient semantics",
+                    "packages/forum/tests/Contract/ForumIntegrationEventsContractTest.php::test_changed_noop_and_receipt_replay_have_exact_versioned_schema_and_no_private_fields"
                 ],
                 "negative": [
-                    "tests/Integration/Contracts/EventTaxonomyRejectionTest.php"
+                    "tests/Integration/Security/ForumEventAudienceTest.php::test_published_schema_rejects_wrong_version_unknown_fields_and_invalid_aggregate_types",
+                    "tests/Integration/Security/ForumEventAudienceTest.php::test_process_facts_are_refused_by_generic_broadcast_webhooks_and_shared_envelopes"
                 ]
-            }
+            },
+            "implementation_owners": [
+                "P3.3"
+            ],
+            "proof_owner": "P3.3",
+            "verification_notes": "P3.3 implements additive Record-only schema-validated integration recording, ten Forum families and explicit recipient policies. Scoped positive/negative proofs are executable at the named selectors; conductor acceptance receipt and P3.10 phase gate remain pending, so status stays planned.",
+            "phase_gate": "P3.10"
         },
         {
             "id": "A14",
@@ -2621,13 +2660,22 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Contracts/EventTaxonomyTest.php"
+                    "tests/Unit/Events/ExplicitWireTypeTest.php::preserves all legacy names and separates explicit unsuffixed v1 from v2 with cache parity",
+                    "tests/Unit/Events/ExplicitWireTypeTest.php::catalogues ten versioned Forum facts with separate revision audience and recipient semantics",
+                    "packages/forum/tests/Contract/ForumIntegrationEventsContractTest.php::test_changed_noop_and_receipt_replay_have_exact_versioned_schema_and_no_private_fields"
                 ],
                 "negative": [
-                    "tests/Integration/Contracts/EventTaxonomyRejectionTest.php"
+                    "tests/Integration/Security/ForumEventAudienceTest.php::test_published_schema_rejects_wrong_version_unknown_fields_and_invalid_aggregate_types",
+                    "tests/Integration/Security/ForumEventAudienceTest.php::test_process_facts_are_refused_by_generic_broadcast_webhooks_and_shared_envelopes"
                 ]
             },
-            "answer_anchor": "**Q25**"
+            "answer_anchor": "**Q25**",
+            "implementation_owners": [
+                "P3.3"
+            ],
+            "proof_owner": "P3.3",
+            "verification_notes": "P3.3 implements additive Record-only schema-validated integration recording, ten Forum families and explicit recipient policies. Scoped positive/negative proofs are executable at the named selectors; conductor acceptance receipt and P3.10 phase gate remain pending, so status stays planned.",
+            "phase_gate": "P3.10"
         },
         {
             "id": "Q26",
@@ -2640,17 +2688,28 @@
             "status": "planned",
             "security": false,
             "sources": [
-                "packages/core/src/Events/EventFamilyRegistry.php"
+                "packages/core/src/Events/EventFamilyRegistry.php",
+                "packages/forum/src/Internal/Events/ForumEventCatalogue.php",
+                "packages/forum/resources/contracts/events/README.md"
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Contracts/EventTaxonomyTest.php"
+                    "tests/Unit/Events/ExplicitWireTypeTest.php::preserves all legacy names and separates explicit unsuffixed v1 from v2 with cache parity",
+                    "tests/Unit/Events/ExplicitWireTypeTest.php::catalogues ten versioned Forum facts with separate revision audience and recipient semantics",
+                    "packages/forum/tests/Contract/ForumIntegrationEventsContractTest.php::test_changed_noop_and_receipt_replay_have_exact_versioned_schema_and_no_private_fields"
                 ],
                 "negative": [
-                    "tests/Integration/Contracts/EventTaxonomyRejectionTest.php"
+                    "tests/Integration/Security/ForumEventAudienceTest.php::test_published_schema_rejects_wrong_version_unknown_fields_and_invalid_aggregate_types",
+                    "tests/Integration/Security/ForumEventAudienceTest.php::test_process_facts_are_refused_by_generic_broadcast_webhooks_and_shared_envelopes"
                 ]
             },
-            "answer_anchor": "**Q26–Q27**"
+            "answer_anchor": "**Q26–Q27**",
+            "implementation_owners": [
+                "P3.3"
+            ],
+            "proof_owner": "P3.3",
+            "verification_notes": "P3.3 implements additive Record-only schema-validated integration recording, ten Forum families and explicit recipient policies. Scoped positive/negative proofs are executable at the named selectors; conductor acceptance receipt and P3.10 phase gate remain pending, so status stays planned.",
+            "phase_gate": "P3.10"
         },
         {
             "id": "Q27",
@@ -2663,17 +2722,28 @@
             "status": "planned",
             "security": false,
             "sources": [
-                "packages/core/src/Events/EventFamilyRegistry.php"
+                "packages/core/src/Events/EventFamilyRegistry.php",
+                "packages/forum/src/Internal/Events/ForumEventCatalogue.php",
+                "packages/forum/resources/contracts/events/README.md"
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Contracts/EventTaxonomyTest.php"
+                    "tests/Unit/Events/ExplicitWireTypeTest.php::preserves all legacy names and separates explicit unsuffixed v1 from v2 with cache parity",
+                    "tests/Unit/Events/ExplicitWireTypeTest.php::catalogues ten versioned Forum facts with separate revision audience and recipient semantics",
+                    "packages/forum/tests/Contract/ForumIntegrationEventsContractTest.php::test_changed_noop_and_receipt_replay_have_exact_versioned_schema_and_no_private_fields"
                 ],
                 "negative": [
-                    "tests/Integration/Contracts/EventTaxonomyRejectionTest.php"
+                    "tests/Integration/Security/ForumEventAudienceTest.php::test_published_schema_rejects_wrong_version_unknown_fields_and_invalid_aggregate_types",
+                    "tests/Integration/Security/ForumEventAudienceTest.php::test_process_facts_are_refused_by_generic_broadcast_webhooks_and_shared_envelopes"
                 ]
             },
-            "answer_anchor": "**Q26–Q27**"
+            "answer_anchor": "**Q26–Q27**",
+            "implementation_owners": [
+                "P3.3"
+            ],
+            "proof_owner": "P3.3",
+            "verification_notes": "P3.3 implements additive Record-only schema-validated integration recording, ten Forum families and explicit recipient policies. Scoped positive/negative proofs are executable at the named selectors; conductor acceptance receipt and P3.10 phase gate remain pending, so status stays planned.",
+            "phase_gate": "P3.10"
         },
         {
             "id": "Q28",
@@ -2690,14 +2760,27 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Unit/Events/ExplicitWireTypeTest.php"
+                    "tests/Unit/Events/ExplicitWireTypeTest.php::preserves all legacy names and separates explicit unsuffixed v1 from v2 with cache parity",
+                    "tests/Unit/Events/ExplicitWireTypeTest.php::catalogues ten versioned Forum facts with separate revision audience and recipient semantics",
+                    "packages/forum/tests/Contract/ForumIntegrationEventsContractTest.php::test_changed_noop_and_receipt_replay_have_exact_versioned_schema_and_no_private_fields"
                 ],
                 "negative": [
-                    "tests/Integration/Security/ForumEventAudienceTest.php"
+                    "tests/Integration/Security/ForumEventAudienceTest.php::test_published_schema_rejects_wrong_version_unknown_fields_and_invalid_aggregate_types",
+                    "tests/Integration/Security/ForumEventAudienceTest.php::test_process_facts_are_refused_by_generic_broadcast_webhooks_and_shared_envelopes",
+                    "tests/Integration/Security/ForumEventAudienceTest.php::test_accept_answer_sanitizes_a_withheld_previous_pointer",
+                    "tests/Integration/Security/ForumEventAudienceTest.php::test_shared_aggregate_delivery_cancels_after_hide_but_tombstone_has_a_distinct_identity",
+                    "tests/Integration/Security/ForumEventAudienceTest.php::test_moderators_are_selected_by_current_grants_and_rechecked_between_sends"
                 ]
             },
             "answer_anchor": "**Q28–Q29**",
-            "verification_notes": "P2.3 keeps viewer-specific projection in Forum read responses and masks current invisible pointers/content. Canonical shared-wire and delivery-audience proofs remain owned by P3.3/P3.4 at the named target paths; planned until all owners complete at P3.10."
+            "verification_notes": "P2.3 viewer reads and P3.3 schema, sanitized producer and explicit subscriber current-authorization controls are implemented at the canonical proof paths. P3.4 still owns generic required broadcast integration; retain planned until all owner receipts and P3.10 gate.",
+            "implementation_owners": [
+                "P2.3",
+                "P3.3",
+                "P3.4"
+            ],
+            "proof_owner": "P3.4",
+            "phase_gate": "P3.10"
         },
         {
             "id": "Q29",
@@ -2714,14 +2797,27 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Unit/Events/ExplicitWireTypeTest.php"
+                    "tests/Unit/Events/ExplicitWireTypeTest.php::preserves all legacy names and separates explicit unsuffixed v1 from v2 with cache parity",
+                    "tests/Unit/Events/ExplicitWireTypeTest.php::catalogues ten versioned Forum facts with separate revision audience and recipient semantics",
+                    "packages/forum/tests/Contract/ForumIntegrationEventsContractTest.php::test_changed_noop_and_receipt_replay_have_exact_versioned_schema_and_no_private_fields"
                 ],
                 "negative": [
-                    "tests/Integration/Security/ForumEventAudienceTest.php"
+                    "tests/Integration/Security/ForumEventAudienceTest.php::test_published_schema_rejects_wrong_version_unknown_fields_and_invalid_aggregate_types",
+                    "tests/Integration/Security/ForumEventAudienceTest.php::test_process_facts_are_refused_by_generic_broadcast_webhooks_and_shared_envelopes",
+                    "tests/Integration/Security/ForumEventAudienceTest.php::test_accept_answer_sanitizes_a_withheld_previous_pointer",
+                    "tests/Integration/Security/ForumEventAudienceTest.php::test_shared_aggregate_delivery_cancels_after_hide_but_tombstone_has_a_distinct_identity",
+                    "tests/Integration/Security/ForumEventAudienceTest.php::test_moderators_are_selected_by_current_grants_and_rechecked_between_sends"
                 ]
             },
             "answer_anchor": "**Q28–Q29**",
-            "verification_notes": "P2.3 keeps viewer-specific projection in Forum read responses and masks current invisible pointers/content. Canonical shared-wire and delivery-audience proofs remain owned by P3.3/P3.4 at the named target paths; planned until all owners complete at P3.10."
+            "verification_notes": "P2.3 viewer reads and P3.3 schema, sanitized producer and explicit subscriber current-authorization controls are implemented at the canonical proof paths. P3.4 still owns generic required broadcast integration; retain planned until all owner receipts and P3.10 gate.",
+            "implementation_owners": [
+                "P2.3",
+                "P3.3",
+                "P3.4"
+            ],
+            "proof_owner": "P3.4",
+            "phase_gate": "P3.10"
         },
         {
             "id": "Q30",
@@ -2738,13 +2834,22 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Contracts/EventTaxonomyTest.php"
+                    "tests/Unit/Events/ExplicitWireTypeTest.php::preserves all legacy names and separates explicit unsuffixed v1 from v2 with cache parity",
+                    "tests/Unit/Events/ExplicitWireTypeTest.php::catalogues ten versioned Forum facts with separate revision audience and recipient semantics",
+                    "packages/forum/tests/Contract/ForumIntegrationEventsContractTest.php::test_changed_noop_and_receipt_replay_have_exact_versioned_schema_and_no_private_fields"
                 ],
                 "negative": [
-                    "tests/Integration/Contracts/EventTaxonomyRejectionTest.php"
+                    "tests/Integration/Security/ForumEventAudienceTest.php::test_published_schema_rejects_wrong_version_unknown_fields_and_invalid_aggregate_types",
+                    "tests/Integration/Security/ForumEventAudienceTest.php::test_process_facts_are_refused_by_generic_broadcast_webhooks_and_shared_envelopes"
                 ]
             },
-            "answer_anchor": "**Q30**"
+            "answer_anchor": "**Q30**",
+            "implementation_owners": [
+                "P3.3"
+            ],
+            "proof_owner": "P3.3",
+            "verification_notes": "P3.3 implements additive Record-only schema-validated integration recording, ten Forum families and explicit recipient policies. Scoped positive/negative proofs are executable at the named selectors; conductor acceptance receipt and P3.10 phase gate remain pending, so status stays planned.",
+            "phase_gate": "P3.10"
         },
         {
             "id": "Q31",

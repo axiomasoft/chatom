@@ -8,6 +8,7 @@ use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Authorization\Data\AuthorizedChannel;
 use Chatom\Authorization\Data\LockedChannel;
+use Chatom\Forum\Internal\Events\ForumEventFacts;
 use Chatom\Forum\Internal\Pipeline\Facts\ForumAuditEntry;
 use Chatom\Forum\Internal\Pipeline\Facts\ModeratedPost;
 use Chatom\Forum\Moderation\Internal\Data\HidePostCommand;
@@ -100,6 +101,13 @@ final readonly class PersistHidePost implements Stage
         $this->scores->recompute($this->topics->lockOfChannel($channelId), $scope);
 
         $context->put(new ModeratedPost($result->message));
+
+        if ($result->changed && ! $prevStatus->isHiddenFromStream()) {
+            $context->put(ForumEventFacts::topic('post.hidden', $channelId, [
+                'topic_id' => $channelId, 'message_id' => $messageId, 'status' => 'hidden',
+                'revision' => $result->message->revision,
+            ], $result->message->revision));
+        }
         $context->put(new ForumAuditEntry(
             action: AuditAction::Moderate,
             actor: $command->actor,

@@ -6,6 +6,8 @@ namespace Chatom\Outbox;
 
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
+use Chatom\Events\EventFamilyRegistry;
+use Chatom\Events\Internal\IntegrationEventFanout;
 use Chatom\Outbox\Contracts\OutboundEventSink;
 use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Outbox\Data\OutboxStageResult;
@@ -102,6 +104,14 @@ final readonly class OutboxWriter implements OutboundEventSink
         $worked = [];
 
         foreach (resolve(PluginContributions::class)->outboxConsumers() as $consumer) {
+            // Restricted new facts require an exact registered subscription and its recipient policy.
+            // Historical enum events retain their existing consumer path.
+            if (isset($record->payload['__integration'])
+                && ! (resolve(EventFamilyRegistry::class)->findWire($record->event)?->shared() ?? false)
+                && ! $consumer instanceof IntegrationEventFanout) {
+                continue;
+            }
+
             if ($consumer->consume($space, $record)) {
                 $worked[] = $consumer->key();
             }

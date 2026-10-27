@@ -24,6 +24,46 @@ compatible (`^1.0` for Composer, `^1.0.0` for npm peers); each package uses its 
 
 ## Durable delivery storage
 
+### Extensible integration facts and Forum v1
+
+New package producers register an EventFamily with explicit wireType, an owner-prefixed
+family/wire/schema key, schema version and EventRecipientPolicy. The JSON Schema is a
+closed object under the owner's resources/contracts/events; it is compiled with definitions
+and validated before recording. Core now requires opis/json-schema at runtime.
+The optional metadataTombstone family flag identifies metadata-only withdrawals that remain
+safe after content becomes invisible; every withdrawal still has its own event identity.
+Use IntegrationEvents::record from the owning Record stage with an immutable IntegrationEvent.
+The active space transaction, tenant, schema, privacy, revision and unique per-operation
+occurrence key are enforced; audience and recipients are derived from the registered family.
+The legacy OutboundEventSink Implement signature and OutboxEvent cases are unchanged.
+New producers use the additive SPI without adding core enum cases or dispatching arbitrary
+Forum facts through that legacy host compatibility path. No removal date changes.
+
+Register an EventSubscription through PluginRegistrar::eventSubscription to opt into
+durable consumption of exact families, with its matching Channel, Actor or Moderators
+recipient policy and an IntegrationEventHandler. Handler construction and transport happen
+outside the producer transaction. Each recipient is authorized immediately before its send;
+handlers must use the stable per-recipient idempotency key because delivery is at least once.
+Rows use the existing outbox_deliveries table and relay scheduler described below.
+
+Forum's ten new types are listed in the
+[package catalogue](../packages/forum/resources/contracts/events/README.md).
+For these families the full chatom.forum.* string is also the outbox/subscription key.
+Version 1 has no .v1 suffix; a breaking v2 has .v2 and version 2 in its dataschema.
+Existing core names keep their legacy prefix behavior. Shared facts omit actor, content,
+moderation notes and viewer state; clients fetch the authoritative current view and reconcile
+resource revisions where present. Events without revisions promise no aggregate ordering.
+Flag/subscription/read facts retain EventAudience::Process and require explicit restricted
+subscribers. Generic broadcast/webhook paths reject them. Subscription/read have no built-in
+UI notification transport, and registering a subscriber does not replay historical facts.
+
+Repeated accepted pointers, identical subscription levels, nonadvancing watermarks, receipt
+replay and unchanged open flags produce no new Forum integration facts. Restoring a previously
+pending post preserves Pending and emits no shared restore event. Restoring visible statuses
+publishes their actual status. EventEnvelope keeps its wire shape and now copies JSON data;
+hosts supply scalar/array JSON. Mutable PHP objects are rejected and array references
+are detached during construction.
+
 `chatom:relay` now drains generic deliveries as well as unfinished event intents; the existing command
 and `--limit` remain. Each tick bounds event rows and delivery attempts independently by that limit,
 rotates storage owners and alias audiences, and claims one delivery at a time in a short transaction.

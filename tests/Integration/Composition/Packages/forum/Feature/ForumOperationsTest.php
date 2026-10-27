@@ -231,7 +231,7 @@ it('forum.accept-answer stamps the pointer for a member and writes nothing for a
     forumOps()->run(ForumPlugin::ACCEPT_ANSWER, $member, new AcceptAnswerCommand($topic, PortInputs::channel($channel), (string) $message->getKey(), $member));
 
     expect(ForumTopic::query()->findOrFail($topic->getKey())->accepted_message_id)->toBe((string) $message->getKey())
-        ->and(forumOpsRows()['outbox'])->toBe($before['outbox']);
+        ->and(forumOpsRows()['outbox'])->toBe($before['outbox'] + 1);
 });
 
 it('forum.cast-vote writes the ballot for a member and nothing for an outsider', function (): void {
@@ -247,7 +247,7 @@ it('forum.cast-vote writes the ballot for a member and nothing for an outsider',
     expect($projection->myVote)->toBe(1)
         ->and($projection->score)->toBe(1)
         ->and(forumOpsRows()['votes'])->toBe($before['votes'] + 1)
-        ->and(forumOpsRows()['outbox'])->toBe($before['outbox']);
+        ->and(forumOpsRows()['outbox'])->toBe($before['outbox'] + 1);
 
     $again = forumOps()->run(ForumPlugin::CAST_VOTE, $member, new CastVoteCommand(PortInputs::message($message), PortInputs::channel($channel), $member, 1));
 

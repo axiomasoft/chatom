@@ -30,6 +30,8 @@ final class RunningOperation implements OperationContext
 
     private string $stage = '-';
 
+    private ?string $recordOwner = null;
+
     private object $command;
 
     /** @var array<class-string, object> */
@@ -57,7 +59,7 @@ final class RunningOperation implements OperationContext
      */
     private array $baseline;
 
-    public function __construct(private readonly OperationStart $start)
+    public function __construct(private readonly OperationStart $start, private readonly ?string $tenant = null)
     {
         $this->command = $start->command;
         $this->baseline = $this->identityOf($start->command);
@@ -216,11 +218,30 @@ final class RunningOperation implements OperationContext
     }
 
     /** @internal runner bookkeeping */
-    public function enter(Phase $phase, string $stage, bool $mayReplace = true): void
+    public function enter(Phase $phase, string $stage, bool $mayReplace = true, ?string $owner = null): void
     {
         $this->phase = $phase;
         $this->stage = $stage;
         $this->mayReplace = $mayReplace;
+        $this->recordOwner = $phase === Phase::Record ? ($owner ?? 'core') : null;
+    }
+
+    /** @internal Authority exists only while the dispatcher executes this stage. */
+    public function recordOwner(): ?string
+    {
+        return $this->finished ? null : $this->recordOwner;
+    }
+
+    /** @internal Captured before any producer stage runs. */
+    public function tenant(): ?string
+    {
+        return $this->tenant;
+    }
+
+    /** @internal */
+    public function leave(): void
+    {
+        $this->recordOwner = null;
     }
 
     /** @internal runner bookkeeping: the command and the change flag are frozen from here on */

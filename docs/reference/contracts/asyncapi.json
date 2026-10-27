@@ -37,6 +37,21 @@
                 "chatom_extension_updated": {
                     "$ref": "#/components/messages/chatom_extension_updated"
                 },
+                "chatom_forum_answer_accepted": {
+                    "$ref": "#/components/messages/chatom_forum_answer_accepted"
+                },
+                "chatom_forum_post_hidden": {
+                    "$ref": "#/components/messages/chatom_forum_post_hidden"
+                },
+                "chatom_forum_post_restored": {
+                    "$ref": "#/components/messages/chatom_forum_post_restored"
+                },
+                "chatom_forum_topic_created": {
+                    "$ref": "#/components/messages/chatom_forum_topic_created"
+                },
+                "chatom_forum_vote_changed": {
+                    "$ref": "#/components/messages/chatom_forum_vote_changed"
+                },
                 "chatom_member_added": {
                     "$ref": "#/components/messages/chatom_member_added"
                 },
@@ -115,6 +130,21 @@
                 },
                 "chatom_extension_updated_webhook": {
                     "$ref": "#/components/messages/chatom_extension_updated_webhook"
+                },
+                "chatom_forum_answer_accepted_webhook": {
+                    "$ref": "#/components/messages/chatom_forum_answer_accepted_webhook"
+                },
+                "chatom_forum_post_hidden_webhook": {
+                    "$ref": "#/components/messages/chatom_forum_post_hidden_webhook"
+                },
+                "chatom_forum_post_restored_webhook": {
+                    "$ref": "#/components/messages/chatom_forum_post_restored_webhook"
+                },
+                "chatom_forum_topic_created_webhook": {
+                    "$ref": "#/components/messages/chatom_forum_topic_created_webhook"
+                },
+                "chatom_forum_vote_changed_webhook": {
+                    "$ref": "#/components/messages/chatom_forum_vote_changed_webhook"
                 },
                 "chatom_member_added_webhook": {
                     "$ref": "#/components/messages/chatom_member_added_webhook"
@@ -1213,6 +1243,1403 @@
                             },
                             "type": {
                                 "const": "chatom.extension.updated"
+                            }
+                        },
+                        "required": [
+                            "specversion",
+                            "id",
+                            "source",
+                            "type",
+                            "time",
+                            "datacontenttype",
+                            "dataschema",
+                            "chatomspace",
+                            "chatomorigin",
+                            "data"
+                        ],
+                        "type": "object"
+                    },
+                    "schemaFormat": "application/schema+json;version=draft-07"
+                }
+            },
+            "chatom_forum_answer_accepted": {
+                "contentType": "application/cloudevents+json",
+                "name": "chatom.forum.answer.accepted",
+                "payload": {
+                    "schema": {
+                        "allOf": [
+                            {
+                                "else": {
+                                    "required": [
+                                        "chatomactor"
+                                    ]
+                                },
+                                "if": {
+                                    "properties": {
+                                        "chatomorigin": {
+                                            "const": "system"
+                                        }
+                                    }
+                                },
+                                "then": {
+                                    "not": {
+                                        "required": [
+                                            "chatomactor"
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "properties": {
+                            "chatomactor": {
+                                "pattern": "^[a-z][a-z0-9_-]{0,31}:.+$",
+                                "type": "string"
+                            },
+                            "chatomorigin": {
+                                "enum": [
+                                    "human",
+                                    "agent",
+                                    "system"
+                                ]
+                            },
+                            "chatomposition": {
+                                "minimum": 0,
+                                "type": "integer"
+                            },
+                            "chatomrevision": {
+                                "minimum": 0,
+                                "type": "integer"
+                            },
+                            "chatomspace": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "data": {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "accepted_message_id": {
+                                        "minLength": 1,
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "previous_accepted_message_id": {
+                                        "minLength": 1,
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "topic_id": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "topic_id",
+                                    "accepted_message_id",
+                                    "previous_accepted_message_id"
+                                ],
+                                "title": "chatom.forum.answer.accepted",
+                                "type": "object"
+                            },
+                            "datacontenttype": {
+                                "const": "application/json"
+                            },
+                            "dataschema": {
+                                "const": "urn:chatom:event:chatom.forum.answer.accepted:1"
+                            },
+                            "id": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "source": {
+                                "format": "uri",
+                                "pattern": "^chatom://[a-z0-9][a-z0-9-]*/spaces/",
+                                "type": "string"
+                            },
+                            "specversion": {
+                                "const": "1.0"
+                            },
+                            "subject": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "time": {
+                                "format": "date-time",
+                                "type": "string"
+                            },
+                            "type": {
+                                "const": "chatom.forum.answer.accepted"
+                            }
+                        },
+                        "required": [
+                            "specversion",
+                            "id",
+                            "source",
+                            "type",
+                            "time",
+                            "datacontenttype",
+                            "dataschema",
+                            "chatomspace",
+                            "chatomorigin",
+                            "data"
+                        ],
+                        "type": "object"
+                    },
+                    "schemaFormat": "application/schema+json;version=draft-07"
+                }
+            },
+            "chatom_forum_answer_accepted_webhook": {
+                "contentType": "application/cloudevents+json",
+                "headers": {
+                    "properties": {
+                        "webhook-id": {
+                            "type": "string"
+                        },
+                        "webhook-signature": {
+                            "type": "string"
+                        },
+                        "webhook-timestamp": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "webhook-id",
+                        "webhook-timestamp",
+                        "webhook-signature"
+                    ],
+                    "type": "object"
+                },
+                "name": "chatom.forum.answer.accepted",
+                "payload": {
+                    "schema": {
+                        "allOf": [
+                            {
+                                "else": {
+                                    "required": [
+                                        "chatomactor"
+                                    ]
+                                },
+                                "if": {
+                                    "properties": {
+                                        "chatomorigin": {
+                                            "const": "system"
+                                        }
+                                    }
+                                },
+                                "then": {
+                                    "not": {
+                                        "required": [
+                                            "chatomactor"
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "properties": {
+                            "chatomactor": {
+                                "pattern": "^[a-z][a-z0-9_-]{0,31}:.+$",
+                                "type": "string"
+                            },
+                            "chatomorigin": {
+                                "enum": [
+                                    "human",
+                                    "agent",
+                                    "system"
+                                ]
+                            },
+                            "chatomposition": {
+                                "minimum": 0,
+                                "type": "integer"
+                            },
+                            "chatomrevision": {
+                                "minimum": 0,
+                                "type": "integer"
+                            },
+                            "chatomspace": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "data": {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "accepted_message_id": {
+                                        "minLength": 1,
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "previous_accepted_message_id": {
+                                        "minLength": 1,
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "topic_id": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "topic_id",
+                                    "accepted_message_id",
+                                    "previous_accepted_message_id"
+                                ],
+                                "title": "chatom.forum.answer.accepted",
+                                "type": "object"
+                            },
+                            "datacontenttype": {
+                                "const": "application/json"
+                            },
+                            "dataschema": {
+                                "const": "urn:chatom:event:chatom.forum.answer.accepted:1"
+                            },
+                            "id": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "source": {
+                                "format": "uri",
+                                "pattern": "^chatom://[a-z0-9][a-z0-9-]*/spaces/",
+                                "type": "string"
+                            },
+                            "specversion": {
+                                "const": "1.0"
+                            },
+                            "subject": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "time": {
+                                "format": "date-time",
+                                "type": "string"
+                            },
+                            "type": {
+                                "const": "chatom.forum.answer.accepted"
+                            }
+                        },
+                        "required": [
+                            "specversion",
+                            "id",
+                            "source",
+                            "type",
+                            "time",
+                            "datacontenttype",
+                            "dataschema",
+                            "chatomspace",
+                            "chatomorigin",
+                            "data"
+                        ],
+                        "type": "object"
+                    },
+                    "schemaFormat": "application/schema+json;version=draft-07"
+                }
+            },
+            "chatom_forum_post_hidden": {
+                "contentType": "application/cloudevents+json",
+                "name": "chatom.forum.post.hidden",
+                "payload": {
+                    "schema": {
+                        "allOf": [
+                            {
+                                "else": {
+                                    "required": [
+                                        "chatomactor"
+                                    ]
+                                },
+                                "if": {
+                                    "properties": {
+                                        "chatomorigin": {
+                                            "const": "system"
+                                        }
+                                    }
+                                },
+                                "then": {
+                                    "not": {
+                                        "required": [
+                                            "chatomactor"
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "properties": {
+                            "chatomactor": {
+                                "pattern": "^[a-z][a-z0-9_-]{0,31}:.+$",
+                                "type": "string"
+                            },
+                            "chatomorigin": {
+                                "enum": [
+                                    "human",
+                                    "agent",
+                                    "system"
+                                ]
+                            },
+                            "chatomposition": {
+                                "minimum": 0,
+                                "type": "integer"
+                            },
+                            "chatomrevision": {
+                                "minimum": 0,
+                                "type": "integer"
+                            },
+                            "chatomspace": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "data": {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "message_id": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "revision": {
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "status": {
+                                        "const": "hidden"
+                                    },
+                                    "topic_id": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "topic_id",
+                                    "message_id",
+                                    "status",
+                                    "revision"
+                                ],
+                                "title": "chatom.forum.post.hidden",
+                                "type": "object"
+                            },
+                            "datacontenttype": {
+                                "const": "application/json"
+                            },
+                            "dataschema": {
+                                "const": "urn:chatom:event:chatom.forum.post.hidden:1"
+                            },
+                            "id": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "source": {
+                                "format": "uri",
+                                "pattern": "^chatom://[a-z0-9][a-z0-9-]*/spaces/",
+                                "type": "string"
+                            },
+                            "specversion": {
+                                "const": "1.0"
+                            },
+                            "subject": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "time": {
+                                "format": "date-time",
+                                "type": "string"
+                            },
+                            "type": {
+                                "const": "chatom.forum.post.hidden"
+                            }
+                        },
+                        "required": [
+                            "specversion",
+                            "id",
+                            "source",
+                            "type",
+                            "time",
+                            "datacontenttype",
+                            "dataschema",
+                            "chatomspace",
+                            "chatomorigin",
+                            "data"
+                        ],
+                        "type": "object"
+                    },
+                    "schemaFormat": "application/schema+json;version=draft-07"
+                }
+            },
+            "chatom_forum_post_hidden_webhook": {
+                "contentType": "application/cloudevents+json",
+                "headers": {
+                    "properties": {
+                        "webhook-id": {
+                            "type": "string"
+                        },
+                        "webhook-signature": {
+                            "type": "string"
+                        },
+                        "webhook-timestamp": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "webhook-id",
+                        "webhook-timestamp",
+                        "webhook-signature"
+                    ],
+                    "type": "object"
+                },
+                "name": "chatom.forum.post.hidden",
+                "payload": {
+                    "schema": {
+                        "allOf": [
+                            {
+                                "else": {
+                                    "required": [
+                                        "chatomactor"
+                                    ]
+                                },
+                                "if": {
+                                    "properties": {
+                                        "chatomorigin": {
+                                            "const": "system"
+                                        }
+                                    }
+                                },
+                                "then": {
+                                    "not": {
+                                        "required": [
+                                            "chatomactor"
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "properties": {
+                            "chatomactor": {
+                                "pattern": "^[a-z][a-z0-9_-]{0,31}:.+$",
+                                "type": "string"
+                            },
+                            "chatomorigin": {
+                                "enum": [
+                                    "human",
+                                    "agent",
+                                    "system"
+                                ]
+                            },
+                            "chatomposition": {
+                                "minimum": 0,
+                                "type": "integer"
+                            },
+                            "chatomrevision": {
+                                "minimum": 0,
+                                "type": "integer"
+                            },
+                            "chatomspace": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "data": {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "message_id": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "revision": {
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "status": {
+                                        "const": "hidden"
+                                    },
+                                    "topic_id": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "topic_id",
+                                    "message_id",
+                                    "status",
+                                    "revision"
+                                ],
+                                "title": "chatom.forum.post.hidden",
+                                "type": "object"
+                            },
+                            "datacontenttype": {
+                                "const": "application/json"
+                            },
+                            "dataschema": {
+                                "const": "urn:chatom:event:chatom.forum.post.hidden:1"
+                            },
+                            "id": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "source": {
+                                "format": "uri",
+                                "pattern": "^chatom://[a-z0-9][a-z0-9-]*/spaces/",
+                                "type": "string"
+                            },
+                            "specversion": {
+                                "const": "1.0"
+                            },
+                            "subject": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "time": {
+                                "format": "date-time",
+                                "type": "string"
+                            },
+                            "type": {
+                                "const": "chatom.forum.post.hidden"
+                            }
+                        },
+                        "required": [
+                            "specversion",
+                            "id",
+                            "source",
+                            "type",
+                            "time",
+                            "datacontenttype",
+                            "dataschema",
+                            "chatomspace",
+                            "chatomorigin",
+                            "data"
+                        ],
+                        "type": "object"
+                    },
+                    "schemaFormat": "application/schema+json;version=draft-07"
+                }
+            },
+            "chatom_forum_post_restored": {
+                "contentType": "application/cloudevents+json",
+                "name": "chatom.forum.post.restored",
+                "payload": {
+                    "schema": {
+                        "allOf": [
+                            {
+                                "else": {
+                                    "required": [
+                                        "chatomactor"
+                                    ]
+                                },
+                                "if": {
+                                    "properties": {
+                                        "chatomorigin": {
+                                            "const": "system"
+                                        }
+                                    }
+                                },
+                                "then": {
+                                    "not": {
+                                        "required": [
+                                            "chatomactor"
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "properties": {
+                            "chatomactor": {
+                                "pattern": "^[a-z][a-z0-9_-]{0,31}:.+$",
+                                "type": "string"
+                            },
+                            "chatomorigin": {
+                                "enum": [
+                                    "human",
+                                    "agent",
+                                    "system"
+                                ]
+                            },
+                            "chatomposition": {
+                                "minimum": 0,
+                                "type": "integer"
+                            },
+                            "chatomrevision": {
+                                "minimum": 0,
+                                "type": "integer"
+                            },
+                            "chatomspace": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "data": {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "message_id": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "revision": {
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "status": {
+                                        "enum": [
+                                            "sending",
+                                            "sent",
+                                            "delivered",
+                                            "read"
+                                        ]
+                                    },
+                                    "topic_id": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "topic_id",
+                                    "message_id",
+                                    "status",
+                                    "revision"
+                                ],
+                                "title": "chatom.forum.post.restored",
+                                "type": "object"
+                            },
+                            "datacontenttype": {
+                                "const": "application/json"
+                            },
+                            "dataschema": {
+                                "const": "urn:chatom:event:chatom.forum.post.restored:1"
+                            },
+                            "id": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "source": {
+                                "format": "uri",
+                                "pattern": "^chatom://[a-z0-9][a-z0-9-]*/spaces/",
+                                "type": "string"
+                            },
+                            "specversion": {
+                                "const": "1.0"
+                            },
+                            "subject": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "time": {
+                                "format": "date-time",
+                                "type": "string"
+                            },
+                            "type": {
+                                "const": "chatom.forum.post.restored"
+                            }
+                        },
+                        "required": [
+                            "specversion",
+                            "id",
+                            "source",
+                            "type",
+                            "time",
+                            "datacontenttype",
+                            "dataschema",
+                            "chatomspace",
+                            "chatomorigin",
+                            "data"
+                        ],
+                        "type": "object"
+                    },
+                    "schemaFormat": "application/schema+json;version=draft-07"
+                }
+            },
+            "chatom_forum_post_restored_webhook": {
+                "contentType": "application/cloudevents+json",
+                "headers": {
+                    "properties": {
+                        "webhook-id": {
+                            "type": "string"
+                        },
+                        "webhook-signature": {
+                            "type": "string"
+                        },
+                        "webhook-timestamp": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "webhook-id",
+                        "webhook-timestamp",
+                        "webhook-signature"
+                    ],
+                    "type": "object"
+                },
+                "name": "chatom.forum.post.restored",
+                "payload": {
+                    "schema": {
+                        "allOf": [
+                            {
+                                "else": {
+                                    "required": [
+                                        "chatomactor"
+                                    ]
+                                },
+                                "if": {
+                                    "properties": {
+                                        "chatomorigin": {
+                                            "const": "system"
+                                        }
+                                    }
+                                },
+                                "then": {
+                                    "not": {
+                                        "required": [
+                                            "chatomactor"
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "properties": {
+                            "chatomactor": {
+                                "pattern": "^[a-z][a-z0-9_-]{0,31}:.+$",
+                                "type": "string"
+                            },
+                            "chatomorigin": {
+                                "enum": [
+                                    "human",
+                                    "agent",
+                                    "system"
+                                ]
+                            },
+                            "chatomposition": {
+                                "minimum": 0,
+                                "type": "integer"
+                            },
+                            "chatomrevision": {
+                                "minimum": 0,
+                                "type": "integer"
+                            },
+                            "chatomspace": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "data": {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "message_id": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "revision": {
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "status": {
+                                        "enum": [
+                                            "sending",
+                                            "sent",
+                                            "delivered",
+                                            "read"
+                                        ]
+                                    },
+                                    "topic_id": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "topic_id",
+                                    "message_id",
+                                    "status",
+                                    "revision"
+                                ],
+                                "title": "chatom.forum.post.restored",
+                                "type": "object"
+                            },
+                            "datacontenttype": {
+                                "const": "application/json"
+                            },
+                            "dataschema": {
+                                "const": "urn:chatom:event:chatom.forum.post.restored:1"
+                            },
+                            "id": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "source": {
+                                "format": "uri",
+                                "pattern": "^chatom://[a-z0-9][a-z0-9-]*/spaces/",
+                                "type": "string"
+                            },
+                            "specversion": {
+                                "const": "1.0"
+                            },
+                            "subject": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "time": {
+                                "format": "date-time",
+                                "type": "string"
+                            },
+                            "type": {
+                                "const": "chatom.forum.post.restored"
+                            }
+                        },
+                        "required": [
+                            "specversion",
+                            "id",
+                            "source",
+                            "type",
+                            "time",
+                            "datacontenttype",
+                            "dataschema",
+                            "chatomspace",
+                            "chatomorigin",
+                            "data"
+                        ],
+                        "type": "object"
+                    },
+                    "schemaFormat": "application/schema+json;version=draft-07"
+                }
+            },
+            "chatom_forum_topic_created": {
+                "contentType": "application/cloudevents+json",
+                "name": "chatom.forum.topic.created",
+                "payload": {
+                    "schema": {
+                        "allOf": [
+                            {
+                                "else": {
+                                    "required": [
+                                        "chatomactor"
+                                    ]
+                                },
+                                "if": {
+                                    "properties": {
+                                        "chatomorigin": {
+                                            "const": "system"
+                                        }
+                                    }
+                                },
+                                "then": {
+                                    "not": {
+                                        "required": [
+                                            "chatomactor"
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "properties": {
+                            "chatomactor": {
+                                "pattern": "^[a-z][a-z0-9_-]{0,31}:.+$",
+                                "type": "string"
+                            },
+                            "chatomorigin": {
+                                "enum": [
+                                    "human",
+                                    "agent",
+                                    "system"
+                                ]
+                            },
+                            "chatomposition": {
+                                "minimum": 0,
+                                "type": "integer"
+                            },
+                            "chatomrevision": {
+                                "minimum": 0,
+                                "type": "integer"
+                            },
+                            "chatomspace": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "data": {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "category_id": {
+                                        "minLength": 1,
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "first_message_id": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "forum_mode": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "slug": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "topic_id": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "topic_id",
+                                    "first_message_id",
+                                    "slug",
+                                    "category_id",
+                                    "forum_mode"
+                                ],
+                                "title": "chatom.forum.topic.created",
+                                "type": "object"
+                            },
+                            "datacontenttype": {
+                                "const": "application/json"
+                            },
+                            "dataschema": {
+                                "const": "urn:chatom:event:chatom.forum.topic.created:1"
+                            },
+                            "id": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "source": {
+                                "format": "uri",
+                                "pattern": "^chatom://[a-z0-9][a-z0-9-]*/spaces/",
+                                "type": "string"
+                            },
+                            "specversion": {
+                                "const": "1.0"
+                            },
+                            "subject": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "time": {
+                                "format": "date-time",
+                                "type": "string"
+                            },
+                            "type": {
+                                "const": "chatom.forum.topic.created"
+                            }
+                        },
+                        "required": [
+                            "specversion",
+                            "id",
+                            "source",
+                            "type",
+                            "time",
+                            "datacontenttype",
+                            "dataschema",
+                            "chatomspace",
+                            "chatomorigin",
+                            "data"
+                        ],
+                        "type": "object"
+                    },
+                    "schemaFormat": "application/schema+json;version=draft-07"
+                }
+            },
+            "chatom_forum_topic_created_webhook": {
+                "contentType": "application/cloudevents+json",
+                "headers": {
+                    "properties": {
+                        "webhook-id": {
+                            "type": "string"
+                        },
+                        "webhook-signature": {
+                            "type": "string"
+                        },
+                        "webhook-timestamp": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "webhook-id",
+                        "webhook-timestamp",
+                        "webhook-signature"
+                    ],
+                    "type": "object"
+                },
+                "name": "chatom.forum.topic.created",
+                "payload": {
+                    "schema": {
+                        "allOf": [
+                            {
+                                "else": {
+                                    "required": [
+                                        "chatomactor"
+                                    ]
+                                },
+                                "if": {
+                                    "properties": {
+                                        "chatomorigin": {
+                                            "const": "system"
+                                        }
+                                    }
+                                },
+                                "then": {
+                                    "not": {
+                                        "required": [
+                                            "chatomactor"
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "properties": {
+                            "chatomactor": {
+                                "pattern": "^[a-z][a-z0-9_-]{0,31}:.+$",
+                                "type": "string"
+                            },
+                            "chatomorigin": {
+                                "enum": [
+                                    "human",
+                                    "agent",
+                                    "system"
+                                ]
+                            },
+                            "chatomposition": {
+                                "minimum": 0,
+                                "type": "integer"
+                            },
+                            "chatomrevision": {
+                                "minimum": 0,
+                                "type": "integer"
+                            },
+                            "chatomspace": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "data": {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "category_id": {
+                                        "minLength": 1,
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "first_message_id": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "forum_mode": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "slug": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "topic_id": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "topic_id",
+                                    "first_message_id",
+                                    "slug",
+                                    "category_id",
+                                    "forum_mode"
+                                ],
+                                "title": "chatom.forum.topic.created",
+                                "type": "object"
+                            },
+                            "datacontenttype": {
+                                "const": "application/json"
+                            },
+                            "dataschema": {
+                                "const": "urn:chatom:event:chatom.forum.topic.created:1"
+                            },
+                            "id": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "source": {
+                                "format": "uri",
+                                "pattern": "^chatom://[a-z0-9][a-z0-9-]*/spaces/",
+                                "type": "string"
+                            },
+                            "specversion": {
+                                "const": "1.0"
+                            },
+                            "subject": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "time": {
+                                "format": "date-time",
+                                "type": "string"
+                            },
+                            "type": {
+                                "const": "chatom.forum.topic.created"
+                            }
+                        },
+                        "required": [
+                            "specversion",
+                            "id",
+                            "source",
+                            "type",
+                            "time",
+                            "datacontenttype",
+                            "dataschema",
+                            "chatomspace",
+                            "chatomorigin",
+                            "data"
+                        ],
+                        "type": "object"
+                    },
+                    "schemaFormat": "application/schema+json;version=draft-07"
+                }
+            },
+            "chatom_forum_vote_changed": {
+                "contentType": "application/cloudevents+json",
+                "name": "chatom.forum.vote.changed",
+                "payload": {
+                    "schema": {
+                        "allOf": [
+                            {
+                                "else": {
+                                    "required": [
+                                        "chatomactor"
+                                    ]
+                                },
+                                "if": {
+                                    "properties": {
+                                        "chatomorigin": {
+                                            "const": "system"
+                                        }
+                                    }
+                                },
+                                "then": {
+                                    "not": {
+                                        "required": [
+                                            "chatomactor"
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "properties": {
+                            "chatomactor": {
+                                "pattern": "^[a-z][a-z0-9_-]{0,31}:.+$",
+                                "type": "string"
+                            },
+                            "chatomorigin": {
+                                "enum": [
+                                    "human",
+                                    "agent",
+                                    "system"
+                                ]
+                            },
+                            "chatomposition": {
+                                "minimum": 0,
+                                "type": "integer"
+                            },
+                            "chatomrevision": {
+                                "minimum": 0,
+                                "type": "integer"
+                            },
+                            "chatomspace": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "data": {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "message_id": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "score": {
+                                        "type": "integer"
+                                    },
+                                    "topic_id": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "vote_count": {
+                                        "minimum": 0,
+                                        "type": "integer"
+                                    }
+                                },
+                                "required": [
+                                    "topic_id",
+                                    "message_id",
+                                    "score",
+                                    "vote_count"
+                                ],
+                                "title": "chatom.forum.vote.changed",
+                                "type": "object"
+                            },
+                            "datacontenttype": {
+                                "const": "application/json"
+                            },
+                            "dataschema": {
+                                "const": "urn:chatom:event:chatom.forum.vote.changed:1"
+                            },
+                            "id": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "source": {
+                                "format": "uri",
+                                "pattern": "^chatom://[a-z0-9][a-z0-9-]*/spaces/",
+                                "type": "string"
+                            },
+                            "specversion": {
+                                "const": "1.0"
+                            },
+                            "subject": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "time": {
+                                "format": "date-time",
+                                "type": "string"
+                            },
+                            "type": {
+                                "const": "chatom.forum.vote.changed"
+                            }
+                        },
+                        "required": [
+                            "specversion",
+                            "id",
+                            "source",
+                            "type",
+                            "time",
+                            "datacontenttype",
+                            "dataschema",
+                            "chatomspace",
+                            "chatomorigin",
+                            "data"
+                        ],
+                        "type": "object"
+                    },
+                    "schemaFormat": "application/schema+json;version=draft-07"
+                }
+            },
+            "chatom_forum_vote_changed_webhook": {
+                "contentType": "application/cloudevents+json",
+                "headers": {
+                    "properties": {
+                        "webhook-id": {
+                            "type": "string"
+                        },
+                        "webhook-signature": {
+                            "type": "string"
+                        },
+                        "webhook-timestamp": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "webhook-id",
+                        "webhook-timestamp",
+                        "webhook-signature"
+                    ],
+                    "type": "object"
+                },
+                "name": "chatom.forum.vote.changed",
+                "payload": {
+                    "schema": {
+                        "allOf": [
+                            {
+                                "else": {
+                                    "required": [
+                                        "chatomactor"
+                                    ]
+                                },
+                                "if": {
+                                    "properties": {
+                                        "chatomorigin": {
+                                            "const": "system"
+                                        }
+                                    }
+                                },
+                                "then": {
+                                    "not": {
+                                        "required": [
+                                            "chatomactor"
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "properties": {
+                            "chatomactor": {
+                                "pattern": "^[a-z][a-z0-9_-]{0,31}:.+$",
+                                "type": "string"
+                            },
+                            "chatomorigin": {
+                                "enum": [
+                                    "human",
+                                    "agent",
+                                    "system"
+                                ]
+                            },
+                            "chatomposition": {
+                                "minimum": 0,
+                                "type": "integer"
+                            },
+                            "chatomrevision": {
+                                "minimum": 0,
+                                "type": "integer"
+                            },
+                            "chatomspace": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "data": {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "message_id": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "score": {
+                                        "type": "integer"
+                                    },
+                                    "topic_id": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "vote_count": {
+                                        "minimum": 0,
+                                        "type": "integer"
+                                    }
+                                },
+                                "required": [
+                                    "topic_id",
+                                    "message_id",
+                                    "score",
+                                    "vote_count"
+                                ],
+                                "title": "chatom.forum.vote.changed",
+                                "type": "object"
+                            },
+                            "datacontenttype": {
+                                "const": "application/json"
+                            },
+                            "dataschema": {
+                                "const": "urn:chatom:event:chatom.forum.vote.changed:1"
+                            },
+                            "id": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "source": {
+                                "format": "uri",
+                                "pattern": "^chatom://[a-z0-9][a-z0-9-]*/spaces/",
+                                "type": "string"
+                            },
+                            "specversion": {
+                                "const": "1.0"
+                            },
+                            "subject": {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            "time": {
+                                "format": "date-time",
+                                "type": "string"
+                            },
+                            "type": {
+                                "const": "chatom.forum.vote.changed"
                             }
                         },
                         "required": [

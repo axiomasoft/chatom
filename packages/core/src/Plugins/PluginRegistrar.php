@@ -14,6 +14,8 @@ use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Diagnostics\Contracts\HealthCheck;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Events\EventFamily;
+use Chatom\Events\EventSubscription;
+use Chatom\Events\Internal\IntegrationSubscriptionDelivery;
 use Chatom\Messages\Contracts\MessageContributor;
 use Chatom\Messages\Contracts\MessagePurgeMember;
 use Chatom\Messages\Contracts\MessagePurgeMemberV2;
@@ -48,7 +50,7 @@ use Illuminate\Database\Eloquent\Model;
  * purgeMembers?: list<class-string>, outboxConsumers?: list<class-string<OutboxConsumer>>, deliveries?: list<DeliveryDefinition>,
  * messageContributors?: list<class-string<MessageContributor>|class-string<MessageViewContributor>>, messageFiles?: list<class-string<MessageFileSource>>, mediaProbes?: list<array{string, class-string<MediaProbe>}>, spaceEntities?: list<array{string, string, class-string<Model>}>,
  * models?: list<array{string, class-string<Model>}>, agents?: list<AgentDefinition>, nodes?: list<NodeDefinition>,
- * eventFamilies?: list<EventFamily>, telemetryLabels?: list<array{string, list<string>}>
+ * eventFamilies?: list<EventFamily>, eventSubscriptions?: list<EventSubscription>, telemetryLabels?: list<array{string, list<string>}>
  * }
  */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
@@ -295,6 +297,14 @@ final class PluginRegistrar
     public function eventFamily(EventFamily $family): self
     {
         $this->declarations['eventFamilies'][] = $family;
+
+        return $this;
+    }
+
+    public function eventSubscription(EventSubscription $subscription): self
+    {
+        $this->declarations['eventSubscriptions'][] = $subscription;
+        $this->delivery(new DeliveryDefinition($subscription->key, IntegrationSubscriptionDelivery::class, 1, [1]));
 
         return $this;
     }

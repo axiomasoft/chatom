@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Forum\Moderation\Internal\Pipeline;
 
 use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Forum\Internal\Events\ForumEventFacts;
 use Chatom\Forum\Internal\Services\ForumActorGuard;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Moderation\Internal\Data\FlagPostCommand;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumFlagStoreRepository;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
@@ -41,10 +43,20 @@ final readonly class PersistFlagPost implements Stage
             ]);
         }
 
-        $context->put($this->store->flag(
+        $flag = $this->store->flag(
             messageId: $command->message->id->value,
             flaggerMemberId: $this->actors->refOf($command->flagger),
             reason: $command->reason,
-        ));
+        );
+        $context->put($flag);
+
+        if ($flag->wasRecentlyCreated || $flag->wasChanged('resolved_at')) {
+            $context->put(ForumEventFacts::topic('flag.created', $command->channel->id->value, [
+                'flag_id' => StoredValue::string($flag->getKey()), 'topic_id' => $command->channel->id->value,
+                'message_id' => $command->message->id->value, 'status' => 'open', 'reopened' => ! $flag->wasRecentlyCreated,
+            ]));
+        } elseif (! $flag->wasChanged('reason')) {
+            $context->markUnchanged();
+        }
     }
 }

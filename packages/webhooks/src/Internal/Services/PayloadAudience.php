@@ -6,6 +6,7 @@ namespace Chatom\Webhooks\Internal\Services;
 
 use Chatom\Events\EventEnvelope;
 use Chatom\Events\EventFamily;
+use LogicException;
 
 /**
  * Projects a staged payload down to the shared copy of its event family (the viewer fields its schema declares are
@@ -20,6 +21,9 @@ final class PayloadAudience
      */
     public function project(EventFamily $family, array $payload, ?array $allowlist): array
     {
+        if (! $family->shared()) {
+            throw new LogicException('WEBHOOK_SHARED_AUDIENCE_REQUIRED');
+        }
         $projected = [];
 
         foreach (EventEnvelope::sharedData($family, $payload) as $key => $value) {

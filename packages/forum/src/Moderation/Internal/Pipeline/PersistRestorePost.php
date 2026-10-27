@@ -8,6 +8,7 @@ use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Authorization\Data\AuthorizedChannel;
 use Chatom\Authorization\Data\LockedChannel;
+use Chatom\Forum\Internal\Events\ForumEventFacts;
 use Chatom\Forum\Internal\Pipeline\Facts\ForumAuditEntry;
 use Chatom\Forum\Internal\Pipeline\Facts\ModeratedPost;
 use Chatom\Forum\Moderation\Internal\Data\RestorePostCommand;
@@ -78,6 +79,13 @@ final readonly class PersistRestorePost implements Stage
         $this->scores->recompute($this->topics->lockOfChannel($channelId), $scope);
 
         $context->put(new ModeratedPost($result->message));
+
+        if ($result->changed && ! $result->message->status->isHiddenFromStream()) {
+            $context->put(ForumEventFacts::topic('post.restored', $channelId, [
+                'topic_id' => $channelId, 'message_id' => $messageId, 'status' => $result->message->status->value,
+                'revision' => $result->message->revision,
+            ], $result->message->revision));
+        }
         $context->put(new ForumAuditEntry(
             action: AuditAction::Moderate,
             actor: $command->actor,
@@ -95,9 +103,8 @@ final readonly class PersistRestorePost implements Stage
 
         $status = $prev !== null ? MessageStatus::tryFrom($prev) : null;
 
-        // A previously-hidden/pending prior value would re-hide the post, so never restore INTO a hidden-from-stream
-        // status — fall back to the visible default.
-        if ($status === null || $status->isHiddenFromStream()) {
+        // Pending remains withheld after restoring a moderation hide.
+        if ($status === null || $status === MessageStatus::Hidden) {
             return MessageStatus::Sent;
         }
 

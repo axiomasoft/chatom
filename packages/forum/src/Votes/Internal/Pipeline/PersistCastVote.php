@@ -6,6 +6,7 @@ namespace Chatom\Forum\Votes\Internal\Pipeline;
 
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Forum\Internal\Events\ForumEventFacts;
 use Chatom\Forum\Internal\Services\ForumActorGuard;
 use Chatom\Forum\Ranking\Internal\Persistence\ForumRankingStoreRepository;
 use Chatom\Forum\Votes\Internal\Data\CastVoteCommand;
@@ -84,6 +85,10 @@ final readonly class PersistCastVote implements Stage
         // on the vote request path — the vote gains signal, the topic is marked, and chatom:forum:rerank (the source
         // of truth) does the compute. A non-forum channel is a zero-row no-op.
         $this->ranking->markDirtyByChannel($channelId);
+        $context->put(ForumEventFacts::topic('vote.changed', $channelId, [
+            'topic_id' => $channelId, 'message_id' => $messageId, 'score' => $tally->score(),
+            'vote_count' => $tally->upCount + $tally->downCount,
+        ]));
 
         $context->put($this->project(tally: $tally, messageId: $messageId, memberId: $memberId));
     }

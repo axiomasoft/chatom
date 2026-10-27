@@ -17,6 +17,7 @@ use Chatom\Operations\Internal\Pipeline\Stages\RecordOutboxIntents;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
+use Chatom\Spaces\Contracts\TenantContext;
 use Closure;
 use LogicException;
 use Throwable;
@@ -46,12 +47,13 @@ final readonly class OperationRunner
         private Closure $currentReads,
         private ?OperationHandles $handles = null,
         private ?Closure $complete = null,
+        private ?TenantContext $tenants = null,
     ) {}
 
     public function run(OperationStart $start): RunningOperation
     {
         $pipeline = $this->pipelines->get($start->operation);
-        $operation = new RunningOperation($start);
+        $operation = new RunningOperation($start, $this->tenants?->current()?->value);
 
         $work = fn (): RunningOperation => $this->runOperation($pipeline, $operation);
 
@@ -170,7 +172,7 @@ final readonly class OperationRunner
     private function executeStage(CompiledStage $stage, RunningOperation $operation, CompiledPipeline $pipeline): void
     {
         // A plugin operation's command has no identity contract core can check: only its own plugin may normalize it.
-        $operation->enter($stage->phase, $stage->id, mayReplace: $pipeline->owner === null || $stage->owner === $pipeline->owner);
+        $operation->enter($stage->phase, $stage->id, mayReplace: $pipeline->owner === null || $stage->owner === $pipeline->owner, owner: $stage->owner);
         $connection = $operation->connection();
         $level = $this->transactions->level($connection);
 
@@ -199,6 +201,8 @@ final readonly class OperationRunner
             $problem = $exception instanceof MessageRejectedException ? $this->reasons->problem($exception->reason()) : null;
 
             throw $problem === null ? $exception : $operation->violation($problem);
+        } finally {
+            $operation->leave();
         }
     }
 

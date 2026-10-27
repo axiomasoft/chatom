@@ -57,7 +57,7 @@ final readonly class OperationMessageTransitions implements MessageTransitionsV2
         }
         $target = $command->targetStatus;
 
-        if ($target !== MessageStatus::Hidden && ! ($before->status === MessageStatus::Hidden && ! $target->isHiddenFromStream())) {
+        if ($target !== MessageStatus::Hidden && $before->status !== MessageStatus::Hidden) {
             throw MessageTransitionException::fromOutcome('invalid_intent', 'Unsupported message status transition.');
         }
         $result = $this->messages->transitionMessageUpdate(new MessageTransitionContext($authority['row'], $row, $context->space()->value), ['status' => $target->value], $command->expectedRevision);
@@ -68,7 +68,7 @@ final readonly class OperationMessageTransitions implements MessageTransitionsV2
         $after = SnapshotMapper::message($result->message->attributesToArray());
         $changed = $after->revision !== $before->revision;
 
-        if ($changed && ! ($target === MessageStatus::Hidden && $before->status->isHiddenFromStream())) {
+        if ($changed && ($target === MessageStatus::Hidden ? ! $before->status->isHiddenFromStream() : ! $target->isHiddenFromStream())) {
             $event = $target === MessageStatus::Hidden ? OutboxEvent::MessageHidden : OutboxEvent::MessageRestored;
             OutboxIntents::of($context)->add($event, $event->value.':'.$after->id->value.':'.$after->revision, [
                 'id' => $after->id->value, 'channel_id' => $after->channel->value, 'status' => $target->value,

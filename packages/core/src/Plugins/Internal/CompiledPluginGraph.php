@@ -10,6 +10,7 @@ use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Events\EventFamily;
+use Chatom\Events\EventSubscription;
 use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Data\DeliveryDefinition;
@@ -106,6 +107,10 @@ final readonly class CompiledPluginGraph implements GraphView
         public array $pluginClasses = [],
         public array $deliveries = [],
         public array $deliveryOwners = [],
+        /** @var array<string, string> family key => immutable JSON schema */
+        public array $eventSchemas = [],
+        /** @var array<string, EventSubscription> */
+        public array $eventSubscriptions = [],
     ) {}
 
     /** @return list<string> capability ids contributed by the enabled plugins */

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\ReadState\Internal\Pipeline;
 
 use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Forum\Internal\Events\ForumEventFacts;
 use Chatom\Forum\ReadState\Internal\Data\MarkTopicReadCommand;
 use Chatom\Forum\ReadState\Internal\Persistence\ForumReadStateReadRepository;
 use Chatom\Forum\ReadState\Internal\Persistence\ForumReadStateStoreRepository;
@@ -32,13 +33,25 @@ final readonly class PersistMarkRead implements Stage
         assert($command instanceof MarkTopicReadCommand);
 
         $channelId = $command->channel->id->value;
+        $actor = $this->actors->refOf($command->reader);
+        $before = $this->reads->watermarksFor($actor, [$channelId])[$channelId] ?? 0;
 
-        $context->put($this->store->advanceWatermark(
+        $state = $this->store->advanceWatermark(
             memberId: $this->actors->refOf($command->reader),
             channelId: $channelId,
             postNumber: $this->resolvePostNumber(command: $command, channelId: $channelId),
             readAt: Date::now(),
-        ));
+        );
+        $context->put($state);
+
+        if ($state->last_seen_post_number <= $before) {
+            $context->markUnchanged();
+
+            return;
+        }
+        $context->put(ForumEventFacts::topic('read.advanced', $channelId, [
+            'topic_id' => $channelId, 'last_seen_post_number' => $state->last_seen_post_number,
+        ]));
     }
 
     private function resolvePostNumber(MarkTopicReadCommand $command, string $channelId): int

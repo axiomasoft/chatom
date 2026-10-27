@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Forum\Subscriptions\Internal\Pipeline;
 
 use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Forum\Internal\Events\ForumEventFacts;
+use Chatom\Forum\Internal\Events\ForumFact;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Subscriptions\Internal\Data\SetSubscriptionCommand;
 use Chatom\Forum\Subscriptions\Internal\Persistence\ForumSubscriptionStoreRepository;
 use Chatom\Operations\Pipeline\OperationContext;
@@ -23,11 +26,23 @@ final readonly class PersistSetSubscription implements Stage
         $command = $context->command();
         assert($command instanceof SetSubscriptionCommand);
 
-        $context->put($this->store->upsert(
+        $subscription = $this->store->upsert(
             memberId: $this->actors->refOf($command->subscriber),
             targetType: $command->targetType,
             targetId: $command->targetId,
             level: $command->level,
-        ));
+        );
+        $context->put($subscription);
+
+        if (! $subscription->wasRecentlyCreated && ! $subscription->wasChanged('level')) {
+            $context->markUnchanged();
+
+            return;
+        }
+        $context->put(new ForumEventFacts([new ForumFact(
+            'subscription.changed', 'forum/subscriptions/'.StoredValue::string($subscription->getKey()), [
+                'subscription_id' => StoredValue::string($subscription->getKey()), 'target_type' => $command->targetType->value,
+                'target_id' => $command->targetId, 'level' => $command->level->value,
+            ])]));
     }
 }

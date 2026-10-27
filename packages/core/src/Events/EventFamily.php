@@ -28,6 +28,9 @@ final readonly class EventFamily
         public int $schemaVersion = 1,
         public string $owner = 'core',
         public array $viewerFields = [],
+        public ?string $wireType = null,
+        public ?Enums\EventRecipientPolicy $recipientPolicy = null,
+        public bool $metadataTombstone = false,
     ) {}
 
     /** Whether the same bytes reach every recipient — realtime channel, outbound endpoint: audience Shared and not ephemeral. */
@@ -38,7 +41,7 @@ final readonly class EventFamily
 
     public function type(): string
     {
-        return 'chatom.'.$this->wireKey.($this->schemaVersion >= 2 ? '.v'.$this->schemaVersion : '');
+        return $this->wireType ?? 'chatom.'.$this->wireKey.($this->schemaVersion >= 2 ? '.v'.$this->schemaVersion : '');
     }
 
     public function dataschema(): string
@@ -46,7 +49,7 @@ final readonly class EventFamily
         return 'urn:chatom:event:'.$this->type().':'.$this->schemaVersion;
     }
 
-    /** @return array<string, int|string|list<string>> */
+    /** @return array<string, bool|int|string|list<string>> */
     public function toArray(): array
     {
         return [
@@ -62,6 +65,8 @@ final readonly class EventFamily
             'dataschema' => $this->dataschema(),
             'revision_scope' => $this->revisionScope,
             'recovery' => $this->recovery,
+            ...($this->recipientPolicy === null ? [] : ['recipient_policy' => $this->recipientPolicy->value]),
+            ...($this->metadataTombstone ? ['metadata_tombstone' => true] : []),
         ];
     }
 }

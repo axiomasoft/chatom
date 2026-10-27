@@ -4,14 +4,23 @@ declare(strict_types=1);
 
 namespace Chatom\Plugins\Internal\Compilation;
 
+use Chatom\Events\Contracts\IntegrationEventHandler;
+use Chatom\Events\Enums\EventAudience;
+use Chatom\Events\Enums\EventKind;
+use Chatom\Events\Enums\EventRecipientPolicy;
 use Chatom\Events\EventFamily;
 use Chatom\Events\EventFamilyRegistry;
+use Chatom\Events\EventSubscription;
+use Chatom\Events\Internal\EventSchema;
+use Chatom\Events\Internal\IntegrationSubscriptionDelivery;
 use Chatom\Outbox\Contracts\DeliveryHandler;
 use Chatom\Outbox\Contracts\OutboxConsumer;
 use Chatom\Outbox\Data\DeliveryDefinition;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
+use InvalidArgumentException;
 use ReflectionClass;
+use Throwable;
 
 /** @phpstan-import-type Declarations from PluginRegistrar */
 final readonly class DeliveryCompiler
@@ -23,11 +32,11 @@ final readonly class DeliveryCompiler
 
     /**
      * @param  array<string, array{class: string, manifest: PluginManifest, declarations: Declarations}>  $enabled
-     * @return array{outboxConsumers: list<class-string>, eventFamilies: list<EventFamily>, telemetryLabels: array<string, list<string>>, deliveries: array<string, DeliveryDefinition>, deliveryOwners: array<string, string>}
+     * @return array{outboxConsumers: list<class-string>, eventFamilies: list<EventFamily>, telemetryLabels: array<string, list<string>>, deliveries: array<string, DeliveryDefinition>, deliveryOwners: array<string, string>, eventSchemas: array<string, string>, eventSubscriptions: array<string, EventSubscription>}
      */
     public function compile(array $enabled): array
     {
-        $deliveries = $deliveryOwners = [];
+        $deliveries = $deliveryOwners = $eventSchemas = $subscriptions = [];
         foreach (self::CORE_KEYS as $key) {
             $this->checks->reserve('delivery', $key);
         }
@@ -38,7 +47,11 @@ final readonly class DeliveryCompiler
                 if (! str_starts_with($definition->key, $id.'.')) {
                     $this->checks->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} delivery key must use its owner prefix";
                 }
-                $this->checks->checkClass($id, $node, 'deliveries', $definition->handler, DeliveryHandler::class);
+
+                if ($definition->handler !== IntegrationSubscriptionDelivery::class
+                    || ! array_any($declarations['eventSubscriptions'] ?? [], static fn ($s): bool => $s->key === $definition->key)) {
+                    $this->checks->checkClass($id, $node, 'deliveries', $definition->handler, DeliveryHandler::class);
+                }
 
                 if (class_exists($definition->handler) && ! new ReflectionClass($definition->handler)->isInstantiable()) {
                     $this->checks->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} delivery handler must be concrete";
@@ -67,6 +80,27 @@ final readonly class DeliveryCompiler
 
                 if ($file === null || ! is_file($file)) {
                     $this->checks->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} eventFamily schema is missing from the resource root of the plugin";
+                } elseif ($family->wireType !== null) {
+                    try {
+                        if (! str_starts_with($family->wireType, $id.'.') || $family->family !== $family->wireKey
+                            || $family->wireType !== $family->wireKey || $family->kind !== EventKind::DomainFact
+                            || $family->recipientPolicy === null
+                            || ($family->audience === EventAudience::Shared) !== ($family->recipientPolicy === EventRecipientPolicy::Channel)
+                            || ! in_array($family->audience, [EventAudience::Shared, EventAudience::Process], true)
+                            || ($family->schemaVersion === 1 && preg_match('/\.v[0-9]+$/D', $family->wireType) === 1)
+                            || ($family->schemaVersion > 1 && ! str_ends_with($family->wireType, '.v'.$family->schemaVersion))) {
+                            throw new InvalidArgumentException('explicit type, version or audience policy mismatch');
+                        }
+                        $schema = file_get_contents($file);
+
+                        if ($schema === false) {
+                            throw new InvalidArgumentException('event schema is unreadable');
+                        }
+                        EventSchema::compile($schema, $family);
+                        $eventSchemas[$family->family] = $schema;
+                    } catch (Throwable) {
+                        $this->checks->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} eventFamily explicit type/schema/audience invalid";
+                    }
                 }
             }
         }
@@ -78,6 +112,7 @@ final readonly class DeliveryCompiler
         foreach (EventFamilyRegistry::withDefaults()->all() as $family) {
             $this->checks->reserve('event family', $family->family);
             $this->checks->reserve('event wire key', $family->wireKey);
+            $this->checks->reserve('event rendered type', $family->type());
         }
 
         foreach ($enabled as $id => $node) {
@@ -95,13 +130,44 @@ final readonly class DeliveryCompiler
 
             foreach ($declarations['eventFamilies'] ?? [] as $family) {
                 if ($this->checks->claim('event family', $family->family, $id)) {
-                    $this->checks->claim('event wire key', $family->wireKey, $id);
+                    if (! $this->checks->claim('event wire key', $family->wireKey, $id)) {
+                        $this->checks->problems[] = "PLUGIN_DUPLICATE_CONTRIBUTION event wire key {$family->wireKey} ({$id})";
+                    }
+
+                    if (! $this->checks->claim('event rendered type', $family->type(), $id)) {
+                        $this->checks->problems[] = "PLUGIN_DUPLICATE_CONTRIBUTION event rendered type {$family->type()} ({$id})";
+                    }
                     $eventFamilies[] = $family;
+                } else {
+                    $this->checks->problems[] = "PLUGIN_DUPLICATE_CONTRIBUTION event family {$family->family} ({$id})";
                 }
             }
 
             foreach ($declarations['telemetryLabels'] ?? [] as [$label, $values]) {
                 $telemetry[$label] = array_values(array_unique([...($telemetry[$label] ?? []), ...$values]));
+            }
+        }
+
+        $families = new EventFamilyRegistry([...EventFamilyRegistry::withDefaults()->all(), ...$eventFamilies]);
+        foreach ($enabled as $id => $node) {
+            foreach ($node['declarations']['eventSubscriptions'] ?? [] as $subscription) {
+                $this->checks->checkClass($id, $node, 'eventSubscriptions', $subscription->handler, IntegrationEventHandler::class);
+
+                if (class_exists($subscription->handler) && ! new ReflectionClass($subscription->handler)->isInstantiable()) {
+                    $this->checks->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} eventSubscription handler must be concrete";
+                }
+                foreach ($subscription->families as $key) {
+                    $family = $families->findFamily($key);
+
+                    if ($family === null || $family->wireType === null || $family->recipientPolicy !== $subscription->recipientPolicy) {
+                        $this->checks->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} eventSubscription requires exact family and recipient policy";
+                    }
+                }
+
+                if (isset($subscriptions[$subscription->key])) {
+                    $this->checks->problems[] = "PLUGIN_DUPLICATE_CONTRIBUTION event subscription {$subscription->key}";
+                }
+                $subscriptions[$subscription->key] = $subscription;
             }
         }
 
@@ -115,6 +181,8 @@ final readonly class DeliveryCompiler
             'telemetryLabels' => $telemetry,
             'deliveries' => $deliveries,
             'deliveryOwners' => $deliveryOwners,
+            'eventSchemas' => $eventSchemas,
+            'eventSubscriptions' => $subscriptions,
         ];
     }
 }

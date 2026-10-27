@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Internal\Services;
 
+use Chatom\Events\EventFamilyRegistry;
 use Chatom\Outbox\Contracts\OutboxConsumer;
 use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Schema\Enums\IdStrategy;
@@ -28,6 +29,9 @@ final class WebhookFanout implements OutboxConsumer
 
     public function consume(Space $space, OutboxRecord $record): bool
     {
+        if (! (resolve(EventFamilyRegistry::class)->findWire($record->event)?->shared() ?? false)) {
+            return false;
+        }
         $eligible = $this->eligibleEndpoints(space: $space, event: $record->event);
         $deliveryIds = [];
         foreach ($eligible as $endpoint) {

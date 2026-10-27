@@ -7,6 +7,7 @@ namespace Chatom\Plugins\Internal;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Diagnostics\Contracts\HealthCheck;
 use Chatom\Documents\Internal\ImmutableJson;
+use Chatom\Events\Internal\IntegrationEventFanout;
 use Chatom\Messages\Contracts\MessageContributor;
 use Chatom\Messages\Contracts\MessagePurgeMemberV2;
 use Chatom\Messages\Contracts\MessageViewContributor;
@@ -14,6 +15,7 @@ use Chatom\Messages\Internal\Compatibility\LegacyHostPurgeAdapter;
 use Chatom\Messages\Internal\Reads\SnapshotMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Outbox\Contracts\OutboxConsumer;
+use Chatom\Outbox\DeliveryWriter;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
 use Chatom\Retention\Contracts\RetentionPruner;
 use Chatom\Spaces\Space;
@@ -152,7 +154,8 @@ final readonly class PluginContributions
     /** @return list<OutboxConsumer> */
     public function outboxConsumers(): array
     {
-        return $this->make($this->graph()->outboxConsumers, OutboxConsumer::class);
+        return [new IntegrationEventFanout($this, $this->container->make(DeliveryWriter::class)),
+            ...$this->make($this->graph()->outboxConsumers, OutboxConsumer::class)];
     }
 
     /** @return list<RetentionPruner> */

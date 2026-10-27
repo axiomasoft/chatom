@@ -6,6 +6,7 @@ namespace Chatom\Forum\Topics\Internal\Pipeline;
 
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Audit\Enums\AuditAction;
+use Chatom\Forum\Internal\Events\ForumEventFacts;
 use Chatom\Forum\Internal\Pipeline\Facts\ForumAuditEntry;
 use Chatom\Forum\Internal\Services\ForumActorGuard;
 use Chatom\Forum\Internal\Support\StoredValue;
@@ -50,6 +51,14 @@ final readonly class PersistAcceptAnswer implements Stage
         $this->guard->assertInChannel($context, $topic, 'channel_id', $command->channel);
 
         $message = $context->get(LockedMessage::class)->snapshot;
+        $previous = $topic->accepted_message_id === null ? null : (string) $topic->accepted_message_id;
+
+        if ($previous === $message->id->value) {
+            $context->markUnchanged();
+            $context->put($topic);
+
+            return;
+        }
 
         $acceptor = $this->actors->refOf($command->acceptor);
 
@@ -70,5 +79,9 @@ final readonly class PersistAcceptAnswer implements Stage
                 'action' => 'accept',
             ],
         ));
+        $context->put(ForumEventFacts::topic('answer.accepted', $message->channel->value, [
+            'topic_id' => $message->channel->value, 'accepted_message_id' => $message->id->value,
+            'previous_accepted_message_id' => $previous,
+        ]));
     }
 }

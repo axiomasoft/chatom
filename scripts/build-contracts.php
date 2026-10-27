@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Events\Enums\EventAudience;
 use Chatom\Events\EventFamily;
 use Chatom\Events\EventFamilyRegistry;
 use Chatom\Tests\Arch\Support\OwnersCatalogue;
@@ -227,6 +228,10 @@ foreach ($families as $family) {
     $schemasById[$data['$id']] = $data;
 }
 foreach ($families as $family) {
+    if ($family->audience === EventAudience::Process) {
+        // Restricted durable facts have schemas, but no implicit public transport operation.
+        continue;
+    }
     $data = $decode($owners[$family->owner].'/contracts/events/'.$family->schema.'.json');
     $schema = $envelope;
     $schema['properties']['type'] = ['const' => $family->type()];
