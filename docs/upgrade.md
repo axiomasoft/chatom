@@ -24,6 +24,30 @@ compatible (`^1.0` for Composer, `^1.0.0` for npm peers); each package uses its 
 
 ## Forum owner ports and pagination
 
+Hosts can resolve `Chatom\Forum\Contracts\ForumTopicReader`, `ForumFeedReader` and `ForumSearch` directly;
+see `examples/forum/php/ForumBoard.php`. Their readonly criteria carry the configured Forum space and exact viewer
+ActorRef. `bySlug` returns null for both missing and inaccessible topics; HTTP maps both to 404. Feed/search return
+`Chatom\Support\Data\Page` with immutable views and no totals. Unknown category/tag slugs produce an empty page.
+Port limits are strict 1..min(100, `PaginationLimits.maxLimit`), default 20; invalid criteria raise
+`InvalidArgumentException`, which HTTP maps to its validation response. HTTP keeps its unknown-sort fallback and
+configured pagination input validation, capped at 100 for these bounded reads. Actor authors remain type plus ID;
+the legacy HTTP author-ID filter continues to mean a user actor. Viewer state is private to that viewer and must not
+be placed in a shared cache. `ChannelSnapshotReader::findMany` supplies at most 100 titles in one batch and does not
+authorize display; public Forum readers apply the owner authorization ports first.
+
+Feature readers can inject `Chatom\Support\Contracts\ScopedCursorCodec` to reuse the existing HMAC envelope:
+`encode(scope, seek)` and `decode(input, scope)`. The caller supplies the complete viewer/space/endpoint/filter scope
+and validates the decoded endpoint seek format. Null or empty input starts pagination; invalid integrity, version,
+size or scope keeps the existing HTTP cursor validation exception/response. The envelope authenticates readable
+data and provides no encryption. Do not put secrets or skipped/hidden resource identities in scope or seek.
+
+PostgreSQL `Relevance` is a bounded top-N, ordered by rank DESC, created_at DESC, message_id DESC. It respects the
+requested limit and returns `nextCursor=null` even when more matches exist; a supplied correctly scoped cursor is
+rejected with `invalid_cursor`. This preserves the selected bounded search behavior, rather than adding an unstable
+computed-rank cursor. Increase the limit (up to the maximum) or use `Recent` for complete traversal. Non-PostgreSQL
+`Relevance` falls back to recent ordering with continuation. Search returns current visible snippets/authors and
+excludes stale index rows whose Forum topic no longer exists; indexing is not a content/authorization authority.
+
 Forum runtime code now consumes core snapshot, listing, viewer and aggregate ports. Its configured per-space model
 subclasses remain host bindings; they do not authorize feature-owned ORM queries. The remaining first-party migration
 inventory belongs to the other packages and is not an exception for new Forum code. Legacy model-valued core ports

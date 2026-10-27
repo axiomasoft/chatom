@@ -6,20 +6,21 @@ namespace Chatom\Forum\Search\Internal\Http\Controllers;
 
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Configuration\Data\PaginationLimits;
+use Chatom\Forum\Data\ForumSearchQuery;
+use Chatom\Forum\Enums\ForumSearchOrder;
 use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
-use Chatom\Forum\Search\Internal\Data\ForumSearchQuery;
 use Chatom\Forum\Search\Internal\Data\ForumSearchResults;
 use Chatom\Forum\Search\Internal\Http\Requests\SearchRequest;
 use Chatom\Forum\Search\Internal\Http\Resources\ForumSearchResultResource;
-use Chatom\Forum\Search\Internal\Services\ForumSearchService;
-use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
-use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
-use Chatom\Forum\Taxonomy\Internal\Persistence\ForumCategoryReadRepository;
-use Chatom\Forum\Taxonomy\Internal\Persistence\ForumTagReadRepository;
+use Chatom\Forum\Search\Internal\Services\ForumSearchReads;
 use Chatom\Http\Concerns\ResolvesChatomHttp;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Routing\Controller as HttpController;
+use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
 
 /**
  * Thin HTTP entry for forum search. It resolves the request's facet SLUGS to ids
@@ -39,9 +40,7 @@ final class ForumSearchController extends HttpController
     }
 
     public function __construct(
-        private readonly ForumSearchService $search,
-        private readonly ForumCategoryReadRepository $categories,
-        private readonly ForumTagReadRepository $tags,
+        private readonly ForumSearchReads $search,
     ) {}
 
     /**
@@ -55,25 +54,25 @@ final class ForumSearchController extends HttpController
     {
         // Hits come only from topic channels the viewer may view, the boundary of a topic page, so a search never
         // reveals a topic it could not open.
-        $query = new ForumSearchQuery(
-            term: $request->term(),
-            categoryId: $this->categoryId($request),
-            tagId: $this->tagId($request),
-            authorId: $request->authorId() === null ? null : ActorRef::of('user', $request->authorId()),
-            solved: $request->solved(),
-            sort: $request->sort(),
-            viewer: resolve(ActorDirectory::class)->refOf($this->actor($request)),
-        );
+        $cursor = $request->query('cursor');
 
-        $results = $this->search->search(
-            query: $query,
-            cursor: $this->forumListingCursor($request, 'forum-search', [
-                'term' => $query->term, 'category' => $query->categoryId, 'tag' => $query->tagId,
-                'author' => $query->authorId === null ? null : (string) $query->authorId,
-                'solved' => $query->solved, 'sort' => $query->sort->value,
-            ], 'results'),
-            limit: $this->paginationLimit($request) ?? 20,
-        );
+        if ($cursor !== null && ! is_string($cursor)) {
+            throw ValidationException::withMessages(['cursor' => ['The cursor must be a string.']]);
+        }
+
+        try {
+            ['results' => $results, 'scope' => $scope] = $this->search->results(new ForumSearchQuery(
+                space: SpaceId::from($this->space($request)),
+                viewer: resolve(ActorDirectory::class)->refOf($this->actor($request)),
+                term: $request->term(), categorySlug: $request->categorySlug(), tagSlug: $request->tagSlug(),
+                author: $request->authorId() === null ? null : ActorRef::of('user', $request->authorId()),
+                solved: $request->solved(), sort: ForumSearchOrder::from($request->sort()->value),
+                cursor: $cursor, limit: min(100, resolve(PaginationLimits::class)->clamp($this->paginationLimit($request) ?? 20)),
+            ));
+        } catch (InvalidArgumentException $error) {
+            throw ValidationException::withMessages(['query' => [$error->getMessage()]]);
+        }
+        $request->attributes->set('chatom_cursor_scope', $scope);
 
         return $this->respond($results, $request);
     }
@@ -90,40 +89,5 @@ final class ForumSearchController extends HttpController
         }
 
         return ForumSearchResultResource::collection($results->topN ?? collect())->response($request);
-    }
-
-    /**
-     * Resolve the ?category=<slug> facet to a category id, or null when absent. An unknown
-     * slug resolves to a no-match sentinel (empty page), keeping search a filter — not a
-     * 404.
-     */
-    private function categoryId(SearchRequest $request): ?string
-    {
-        $slug = $request->categorySlug();
-
-        if ($slug === null) {
-            return null;
-        }
-
-        $category = $this->categories->findBySlug($slug);
-
-        return $category instanceof ForumCategory ? (string) $category->id : ForumSearchQuery::noMatch();
-    }
-
-    /**
-     * Resolve the ?tag=<slug> facet to a tag id, or null when absent. An unknown slug
-     * resolves to a no-match sentinel (empty page).
-     */
-    private function tagId(SearchRequest $request): ?string
-    {
-        $slug = $request->tagSlug();
-
-        if ($slug === null) {
-            return null;
-        }
-
-        $tag = $this->tags->findBySlug($slug);
-
-        return $tag instanceof ForumTag ? (string) $tag->id : ForumSearchQuery::noMatch();
     }
 }

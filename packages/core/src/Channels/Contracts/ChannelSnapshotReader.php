@@ -14,4 +14,7 @@ use Chatom\Spaces\Data\SpaceId;
 interface ChannelSnapshotReader
 {
     public function find(SpaceId $space, ChannelId $id): ?ChannelSnapshot;
+
+    /** @param list<ChannelId> $ids @return list<ChannelSnapshot> Input order, duplicates removed; missing/deleted omitted. Maximum 100 IDs. */
+    public function findMany(SpaceId $space, array $ids): array;
 }

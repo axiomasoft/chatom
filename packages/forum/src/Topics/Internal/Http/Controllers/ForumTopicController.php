@@ -7,17 +7,16 @@ namespace Chatom\Forum\Topics\Internal\Http\Controllers;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Channels\Data\ChannelSnapshot;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
+use Chatom\Configuration\Data\PaginationLimits;
+use Chatom\Forum\Data\ForumFeedQuery;
+use Chatom\Forum\Data\ForumTopicQuery;
+use Chatom\Forum\Enums\ForumFeedOrder;
 use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
 use Chatom\Forum\Internal\Services\ForumOperations;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumPostReadRepository;
-use Chatom\Forum\Ranking\Internal\Enums\ForumFeedSort;
 use Chatom\Forum\ReadState\Internal\Http\Resources\ForumTopicViewerState;
 use Chatom\Forum\ReadState\Internal\Persistence\ForumReadStateReadRepository;
-use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
-use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
-use Chatom\Forum\Taxonomy\Internal\Persistence\ForumCategoryReadRepository;
-use Chatom\Forum\Taxonomy\Internal\Persistence\ForumTagReadRepository;
 use Chatom\Forum\Topics\Internal\Data\AcceptAnswerCommand;
 use Chatom\Forum\Topics\Internal\Data\CreateTopicCommand;
 use Chatom\Forum\Topics\Internal\Http\Requests\AcceptAnswerRequest;
@@ -27,6 +26,7 @@ use Chatom\Forum\Topics\Internal\Http\Resources\ForumTopicResource;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Forum\Topics\Internal\Services\ForumTopicAuthorization;
+use Chatom\Forum\Topics\Internal\Services\ForumTopicReads;
 use Chatom\Forum\Topics\Internal\Services\ForumTopicWithheldPointers;
 use Chatom\Forum\Votes\Internal\Http\Resources\ForumPostVote;
 use Chatom\Forum\Votes\Internal\Persistence\ForumVoteReadRepository;
@@ -43,6 +43,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller as HttpController;
 use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /**
@@ -62,8 +63,6 @@ final class ForumTopicController extends HttpController
     public function __construct(
         private readonly ForumOperations $operations,
         private readonly ForumTopicReadRepository $topics,
-        private readonly ForumCategoryReadRepository $categories,
-        private readonly ForumTagReadRepository $tags,
         private readonly ForumTopicAuthorization $authorization,
         private readonly MessageViewerProjection $viewerProjection,
         private readonly ForumVoteReadRepository $votes,
@@ -71,6 +70,7 @@ final class ForumTopicController extends HttpController
         private readonly ForumPostReadRepository $posts,
         private readonly MessageSnapshotReader $snapshots,
         private readonly ForumTopicWithheldPointers $withheldPointers,
+        private readonly ForumTopicReads $reads,
     ) {}
 
     /**
@@ -83,17 +83,17 @@ final class ForumTopicController extends HttpController
      */
     public function index(Request $request): JsonResponse
     {
-        $topics = $this->topics->list(
-            categoryId: $this->categoryIdFromQuery($request),
-            tagId: $this->tagIdFromQuery($request),
-            sort: $this->sortFromQuery($request),
-            cursor: $this->forumListingCursor($request, 'forum-topics', [
-                'category' => $this->categoryIdFromQuery($request), 'tag' => $this->tagIdFromQuery($request),
-                'sort' => $this->sortFromQuery($request)?->value ?? 'new',
-            ], 'index'),
-            limit: $this->paginationLimit($request),
-            viewer: resolve(ActorDirectory::class)->refOf($this->actor($request)),
-        );
+        try {
+            ['page' => $topics, 'scope' => $scope] = $this->reads->feedRows(new ForumFeedQuery(
+                SpaceId::from($this->space($request)), resolve(ActorDirectory::class)->refOf($this->actor($request)),
+                $this->optionalString($request, 'category'), $this->optionalString($request, 'tag'),
+                ForumFeedOrder::tryFrom($this->optionalString($request, 'sort') ?? '') ?? ForumFeedOrder::New,
+                $this->inputCursor($request), min(100, resolve(PaginationLimits::class)->clamp($this->paginationLimit($request) ?? 20)),
+            ));
+        } catch (InvalidArgumentException $error) {
+            throw ValidationException::withMessages(['query' => [$error->getMessage()]]);
+        }
+        $request->attributes->set('chatom_cursor_scope', $scope);
 
         // Per-viewer UNREAD indicator, BATCHED across the whole page: one query for the
         // viewer's watermarks (WHERE member_id=? AND channel_id IN (...)), one grouped
@@ -194,7 +194,16 @@ final class ForumTopicController extends HttpController
      */
     public function show(Request $request, string $slug): JsonResponse
     {
-        $topic = $this->resolveTopic($slug);
+        try {
+            $topic = $this->reads->visibleTopic(new ForumTopicQuery(SpaceId::from($this->space($request)),
+                resolve(ActorDirectory::class)->refOf($this->actor($request)), $slug));
+        } catch (InvalidArgumentException $error) {
+            throw ValidationException::withMessages(['slug' => [$error->getMessage()]]);
+        }
+
+        if ($topic === null) {
+            throw ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}].");
+        }
         $channel = $this->forumChannel($request, (string) $topic->channel_id, ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
 
         $actor = $this->actor($request);
@@ -372,49 +381,21 @@ final class ForumTopicController extends HttpController
         return $state;
     }
 
-    /**
-     * Resolve the ?sort= feed order (hot|top|latest|new), or null when absent/unknown
-     * so the list keeps its unchanged default order. A plain enum map — no Eloquent.
-     */
-    private function sortFromQuery(Request $request): ?ForumFeedSort
+    private function optionalString(Request $request, string $key): ?string
     {
-        $sort = $request->query('sort');
+        $value = $request->query($key);
 
-        return ForumFeedSort::fromRequest(is_string($sort) ? $sort : null);
+        return is_string($value) && $value !== '' ? $value : null;
     }
 
-    /**
-     * Resolve the ?category=<slug> filter to a category id, or null when absent. An
-     * unknown slug resolves to a sentinel that matches nothing (empty page), keeping
-     * the list a filter — not a 404.
-     */
-    private function categoryIdFromQuery(Request $request): ?string
+    private function inputCursor(Request $request): ?string
     {
-        $slug = $request->query('category');
+        $value = $request->query('cursor');
 
-        if (! is_string($slug) || $slug === '') {
-            return null;
+        if ($value !== null && ! is_string($value)) {
+            throw ValidationException::withMessages(['cursor' => ['The cursor must be a string.']]);
         }
 
-        $category = $this->categories->findBySlug($slug);
-
-        return $category instanceof ForumCategory ? (string) $category->id : ForumTopicReadRepository::NO_MATCH;
-    }
-
-    /**
-     * Resolve the ?tag=<slug> filter to a tag id, or null when absent. An unknown
-     * slug resolves to a sentinel that matches nothing (empty page).
-     */
-    private function tagIdFromQuery(Request $request): ?string
-    {
-        $slug = $request->query('tag');
-
-        if (! is_string($slug) || $slug === '') {
-            return null;
-        }
-
-        $tag = $this->tags->findBySlug($slug);
-
-        return $tag instanceof ForumTag ? (string) $tag->id : ForumTopicReadRepository::NO_MATCH;
+        return $value;
     }
 }

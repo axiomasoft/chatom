@@ -684,7 +684,8 @@
             "spiKind": "call",
             "since": "1.0",
             "methods": {
-                "find": "find(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelId $id): ?\\Chatom\\Channels\\Data\\ChannelSnapshot"
+                "find": "find(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelId $id): ?\\Chatom\\Channels\\Data\\ChannelSnapshot",
+                "findMany": "findMany(\\Chatom\\Spaces\\Data\\SpaceId $space, array $ids): array"
             }
         },
         "Chatom\\Channels\\Contracts\\Channels": {
@@ -6343,6 +6344,16 @@
             ],
             "methods": {
                 "forMessage": "static forMessage(string $message, array $context = []): \\self"
+            }
+        },
+        "Chatom\\Support\\Contracts\\ScopedCursorCodec": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "methods": {
+                "decode": "decode(?string $input, string $scope): ?string",
+                "encode": "encode(string $scope, string $seek): string"
             }
         },
         "Chatom\\Support\\Data\\Page": {

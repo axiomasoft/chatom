@@ -1,0 +1,123 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Forum\Topics\Internal\Services;
+
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Authorization\Contracts\ChannelAccess;
+use Chatom\Channels\Contracts\ChannelSnapshotReader;
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Forum\Contracts\ForumFeedReader;
+use Chatom\Forum\Contracts\ForumTopicReader;
+use Chatom\Forum\Data\ForumFeedQuery;
+use Chatom\Forum\Data\ForumTopicQuery;
+use Chatom\Forum\Data\ForumTopicView;
+use Chatom\Forum\Data\ForumTopicViewerState;
+use Chatom\Forum\Ranking\Internal\Enums\ForumFeedSort;
+use Chatom\Forum\ReadState\Internal\Persistence\ForumReadStateReadRepository;
+use Chatom\Forum\Topics\Internal\Models\ForumTopic;
+use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
+use Chatom\Messages\Data\MessageId;
+use Chatom\Spaces\Data\SpaceId;
+use Chatom\Support\Data\Page;
+use DateTimeImmutable;
+use Illuminate\Pagination\CursorPaginator;
+
+/** One read path for HTTP adapters and independently resolved public ports. ORM stays inside Forum. */
+final readonly class ForumTopicReads implements ForumFeedReader, ForumTopicReader
+{
+    public function __construct(
+        private ForumTopicReadRepository $topics,
+        private ForumReadContext $context,
+        private ChannelAccess $access,
+        private ChannelSnapshotReader $channels,
+        private ForumReadStateReadRepository $state,
+        private ForumTopicWithheldPointers $pointers,
+    ) {}
+
+    public function bySlug(ForumTopicQuery $query): ?ForumTopicView
+    {
+        $topic = $this->visibleTopic($query);
+        $topic?->loadMissing('tags');
+
+        return $topic === null ? null : ($this->views([$topic], $query->space, $query->viewer)[0] ?? null);
+    }
+
+    public function paginate(ForumFeedQuery $query): Page
+    {
+        ['page' => $page, 'scope' => $scope] = $this->feedRows($query);
+
+        return new Page($this->views($page->items(), $query->space, $query->viewer),
+            $this->context->next($page->nextCursor()?->encode(), $scope));
+    }
+
+    /** HTTP retains its existing rich resource while sharing all access/filter/cursor decisions with the ports. */
+    public function visibleTopic(ForumTopicQuery $query): ?ForumTopic
+    {
+        $this->context->validate($query->space);
+        $topic = $this->topics->findBySlug($query->slug);
+
+        if ($topic === null || ! $this->access->view($query->space, ChannelId::from((string) $topic->channel_id), $query->viewer)) {
+            return null;
+        }
+
+        return $topic;
+    }
+
+    /** @return array{page: CursorPaginator<int, ForumTopic>, scope: string} */
+    public function feedRows(ForumFeedQuery $query): array
+    {
+        $this->context->validate($query->space, $query->limit);
+        $category = $this->context->category($query->categorySlug, ForumTopicReadRepository::NO_MATCH);
+        $tag = $this->context->tag($query->tagSlug, ForumTopicReadRepository::NO_MATCH);
+        $scope = $this->context->scope($query->space, $query->viewer, 'forum-topics', [
+            'category' => $category, 'tag' => $tag, 'sort' => $query->sort->value,
+        ]);
+        $cursor = $this->context->cursor($query->cursor, $scope, $query->space, $query->viewer, 'forum-topics', 'index');
+
+        return ['page' => $this->topics->list($category, $tag, ForumFeedSort::from($query->sort->value),
+            $cursor, $query->limit, $query->viewer), 'scope' => $scope];
+    }
+
+    /** @param list<ForumTopic> $topics @return list<ForumTopicView> */
+    private function views(array $topics, SpaceId $space, ActorRef $viewer): array
+    {
+        if ($topics === []) {
+            return [];
+        }
+        $ids = array_map(static fn (ForumTopic $topic): string => (string) $topic->channel_id, $topics);
+        $channels = [];
+        foreach ($this->channels->findMany($space, array_map(ChannelId::from(...), $ids)) as $channel) {
+            $channels[$channel->id->value] = $channel;
+        }
+        $watermarks = $this->state->watermarksFor($viewer, $ids);
+        $latest = $this->state->latestPostNumbersFor($ids);
+        $muted = $this->state->mutedTopicChannelIds($viewer, $ids);
+        $masked = $this->pointers->forReference($topics, $viewer, $space);
+        $views = [];
+        foreach ($topics as $topic) {
+            $id = (string) $topic->channel_id;
+            $channel = $channels[$id] ?? null;
+
+            if ($channel === null) {
+                continue;
+            }
+            $count = max(0, ($latest[$id] ?? 0) - ($watermarks[$id] ?? 0));
+            $isMuted = $muted[$id] ?? false;
+            $pointer = static fn ($value): ?MessageId => $value === null || in_array((string) $value, $masked[$id] ?? [], true)
+                ? null : MessageId::from((string) $value);
+            $views[] = new ForumTopicView(
+                $channel->id, $topic->slug, $channel->title ?? '', $topic->forum_mode,
+                $topic->category_id === null ? null : (string) $topic->category_id,
+                $topic->tags->map(static fn ($tag): string => (string) $tag->id)->all(),
+                $pointer($topic->first_message_id), $pointer($topic->accepted_message_id), $topic->view_count,
+                $topic->pinned_at?->toDateTimeImmutable(), $topic->closed_at?->toDateTimeImmutable(),
+                DateTimeImmutable::createFromInterface($topic->created_at), DateTimeImmutable::createFromInterface($topic->updated_at),
+                new ForumTopicViewerState(! $isMuted && $count > 0, $isMuted ? 0 : $count, $isMuted),
+            );
+        }
+
+        return $views;
+    }
+}

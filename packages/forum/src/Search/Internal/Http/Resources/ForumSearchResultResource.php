@@ -6,6 +6,7 @@ namespace Chatom\Forum\Search\Internal\Http\Resources;
 
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
+use Chatom\Forum\Search\Internal\Services\ForumSearchReads;
 use Chatom\Http\Resources\Concerns\CollectsCursorPages;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -27,12 +28,6 @@ use Illuminate\Http\Resources\Json\JsonResource;
 final class ForumSearchResultResource extends JsonResource
 {
     use CollectsCursorPages;
-
-    /**
-     * The maximum snippet length — a bounded excerpt of the matched body so the list
-     * payload stays small; the client opens the topic for the full post.
-     */
-    private const int SNIPPET_LENGTH = 200;
 
     /**
      * @return array<string, mixed>
@@ -75,12 +70,6 @@ final class ForumSearchResultResource extends JsonResource
      */
     private function snippet(): string
     {
-        $body = trim((string) preg_replace('/\s+/', ' ', $this->resource->body_text));
-
-        if (mb_strlen($body) <= self::SNIPPET_LENGTH) {
-            return $body;
-        }
-
-        return rtrim(mb_substr($body, 0, self::SNIPPET_LENGTH)).'…';
+        return ForumSearchReads::excerpt($this->resource->body_text);
     }
 }

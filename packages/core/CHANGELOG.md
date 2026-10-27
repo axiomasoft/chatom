@@ -4,6 +4,10 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ## [1.0.0] - Unreleased
 
+- Add `ScopedCursorCodec` Call SPI so feature readers can reuse the existing HMAC envelope through a public core boundary. Integrity, scope, version, size and HTTP validation behavior remain; payloads are readable and callers validate their endpoint seek shape. No host Implement interface changes.
+
+- Add `ChannelSnapshotReader::findMany` Call SPI for bounded Forum title hydration: at most 100 typed channel IDs, one SQL batch, input order with duplicates removed and missing/deleted rows omitted. Returns detached immutable snapshots; this is a trusted read, not display authorization. No host Implement interface changes.
+
 - Add `MessageReadLocks::forMaintenanceTransaction` and `deletedChannels(scope, space)` for transaction-bound tombstone disposition. Maintenance locks existing channels in canonical order; deleted IDs grant no snapshot or aggregate authority. Ordinary `forTransaction` still rejects deleted channels, missing parents fail, and operations must reuse their existing handles.
 
 - Classify `AuthorizedChannel` and `NodeStateWrite` as Call SPI data: they carry the host-implementable `GrantableAction` and the document reference-policy SPI respectively. Constructors, properties and host Implement signatures are unchanged; the PHP API manifest records this classification correction.

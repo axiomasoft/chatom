@@ -1,0 +1,285 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Forum\Tests\Contract;
+
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Channels\Contracts\ChannelSnapshotReader;
+use Chatom\Channels\Data\ChannelId;
+use Chatom\ChatManager;
+use Chatom\Configuration\Data\PaginationLimits;
+use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Forum\Contracts\ForumFeedReader;
+use Chatom\Forum\Contracts\ForumSearch;
+use Chatom\Forum\Contracts\ForumTopicReader;
+use Chatom\Forum\Data\ForumFeedQuery;
+use Chatom\Forum\Data\ForumSearchQuery;
+use Chatom\Forum\Data\ForumTopicQuery;
+use Chatom\Forum\Data\ForumTopicView;
+use Chatom\Forum\Enums\ForumFeedOrder;
+use Chatom\Forum\Enums\ForumSearchOrder;
+use Chatom\Forum\ForumPlugin;
+use Chatom\Forum\Internal\Models\ForumChannel;
+use Chatom\Forum\Internal\Models\ForumMember;
+use Chatom\Forum\Internal\Models\ForumMessage;
+use Chatom\Forum\Internal\Services\ForumOperations;
+use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
+use Chatom\Forum\Tests\Support\FakeForumReads;
+use Chatom\Forum\Tests\Support\TestActor;
+use Chatom\Forum\Tests\TestCase;
+use Chatom\Forum\Topics\Internal\Data\CreateTopicCommand;
+use Chatom\Forum\Topics\Internal\Models\ForumTopic;
+use Chatom\Messages\Contracts\SearchDriver;
+use Chatom\Messages\Data\SearchQuery;
+use Chatom\Spaces\Data\SpaceId;
+use Chatom\Support\Contracts\ScopedCursorCodec;
+use DateTimeImmutable;
+use Error;
+use Example\Forum\ForumBoard;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
+use LogicException;
+use stdClass;
+
+require_once dirname(__DIR__, 4).'/examples/forum/php/ForumBoard.php';
+
+final class ForumReadPortsContractTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const string OWNER = '11111111-1111-4111-8111-111111111111';
+
+    private const string MEMBER = '22222222-2222-4222-8222-222222222222';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        ChatomConfig::override(['chatom.drivers.broadcast' => 'null']);
+    }
+
+    private function topic(string $title = 'Read ports', string $body = 'needle current body'): ForumTopic
+    {
+        $actor = new TestActor(self::OWNER);
+        $topic = app(ForumOperations::class)->runFor(ForumTopic::class, ForumPlugin::CREATE_TOPIC, $actor,
+            new CreateTopicCommand($title, $actor, $body));
+        ForumMember::query()->where('channel_id', $topic->channel_id)->update(['channel_role' => 'owner']);
+        ForumMember::query()->create(['channel_id' => $topic->channel_id, 'actor_type' => 'user', 'actor_id' => self::MEMBER,
+            'channel_role' => 'member', 'joined_at' => now(), 'notifications' => true]);
+
+        return $topic;
+    }
+
+    private function board(): ForumBoard
+    {
+        return new ForumBoard(app(ForumTopicReader::class), app(ForumFeedReader::class), app(ForumSearch::class));
+    }
+
+    private function viewer(): ActorRef
+    {
+        return ActorRef::of('user', self::MEMBER);
+    }
+
+    public function test_host_uses_all_three_ports_without_http_and_fakes_implement_only_public_contracts(): void
+    {
+        $topic = $this->topic();
+        $space = SpaceId::from('forum');
+        $board = $this->board();
+        $view = $board->topic($space, $this->viewer(), $topic->slug);
+        $feed = $board->feed($space, $this->viewer(), ForumFeedOrder::Hot);
+        $search = $board->search($space, $this->viewer(), '  needle  ', ForumSearchOrder::Recent);
+        expect($view)->toBeInstanceOf(ForumTopicView::class)
+            ->and($view->title)->toBe('Read ports')->and($view->forumMode)->toBe($topic->forum_mode)
+            ->and($view->firstMessageId->value)->toBe((string) $topic->first_message_id)
+            ->and($view->viewerState->unread)->toBeTrue()->and($view->viewerState->unreadCount)->toBe(1)
+            ->and($view->viewerState->muted)->toBeFalse()->and($view->createdAt)->toBeInstanceOf(DateTimeImmutable::class)
+            ->and($feed->items[0])->toEqual($view)->and($feed->nextCursor)->toBeNull()
+            ->and($search->items[0]->messageId->value)->toBe((string) $topic->first_message_id)
+            ->and($search->items[0]->topicId)->toEqual($view->id)
+            ->and($search->items[0]->topicSlug)->toBe($view->slug)
+            ->and($search->items[0]->excerpt)->toBe('needle current body')
+            ->and($search->items[0]->author)->toEqual(ActorRef::of('user', self::OWNER));
+
+        $fake = new FakeForumReads([$view], $search->items);
+        $host = new ForumBoard($fake, $fake, $fake);
+        expect($host->topic($space, $this->viewer(), $view->slug))->toBe($view)
+            ->and($host->topic($space, $this->viewer(), 'missing'))->toBeNull()
+            ->and($host->feed($space, $this->viewer())->items)->toBe([$view])
+            ->and($host->search($space, $this->viewer(), 'needle')->items)->toBe($search->items)
+            ->and(fn () => $view->tagIds[] = 'mutated')->toThrow(Error::class)
+            ->and(fn () => $view->viewerState->unreadCount = 999)->toThrow(Error::class)
+            ->and(fn () => $search->items[0]->excerpt = 'mutated')->toThrow(Error::class);
+        ForumChannel::query()->whereKey($topic->channel_id)->update(['title' => 'changed']);
+        expect($view->title)->toBe('Read ports');
+        $mutableTags = [...get_object_vars($view), 'tagIds' => [new stdClass]];
+        expect(fn () => new ForumTopicView(...$mutableTags))->toThrow(InvalidArgumentException::class);
+    }
+
+    public function test_missing_inaccessible_and_deleted_topics_have_identical_null_semantics(): void
+    {
+        $topic = $this->topic();
+        $reader = app(ForumTopicReader::class);
+        $space = SpaceId::from('forum');
+        ForumMember::query()->where('channel_id', $topic->channel_id)->where('actor_id', self::MEMBER)->update(['left_at' => now()]);
+        foreach ([$topic->slug, 'unknown-topic'] as $slug) {
+            expect($reader->bySlug(new ForumTopicQuery($space, $this->viewer(), $slug)))->toBeNull();
+        }
+        expect(app(ForumFeedReader::class)->paginate(new ForumFeedQuery($space, $this->viewer()))->items)->toBe([])
+            ->and(app(ForumSearch::class)->search(new ForumSearchQuery($space, $this->viewer()))->items)->toBe([]);
+        ForumChannel::query()->whereKey($topic->channel_id)->delete();
+        expect($reader->bySlug(new ForumTopicQuery($space, ActorRef::of('user', self::OWNER), $topic->slug)))->toBeNull();
+    }
+
+    public function test_hidden_pointers_and_stale_search_content_use_current_viewer_visibility(): void
+    {
+        $topic = $this->topic();
+        $topic->update(['accepted_message_id' => $topic->first_message_id]);
+        ForumMessage::query()->whereKey($topic->first_message_id)->update(['body' => 'needle edited current']);
+        ForumSearchDocument::query()->where('message_id', $topic->first_message_id)->update(['body_text' => 'needle stale secret']);
+        $space = SpaceId::from('forum');
+        $search = app(ForumSearch::class);
+        ChatomConfig::override(['chatom.drivers.search' => 'null']);
+        $coreSearch = app(ChatManager::class)->searchDriver();
+        expect($coreSearch)->toBeInstanceOf(SearchDriver::class);
+        $coreHits = $coreSearch->search(new SearchQuery($space, (string) $topic->channel_id, 'needle'));
+        expect($coreHits->messageIds)->toBe([])->and($coreHits->nextCursor)->toBeNull();
+        app()->bind(SearchDriver::class, static fn () => throw new LogicException('Core search driver must not be used.'));
+        $hit = $search->search(new ForumSearchQuery($space, $this->viewer(), 'needle'))->items[0];
+        expect($hit->excerpt)->toBe('needle edited current');
+        ForumMessage::query()->whereKey($topic->first_message_id)->update(['status' => 'hidden']);
+        $reader = app(ForumTopicReader::class);
+        $member = $reader->bySlug(new ForumTopicQuery($space, $this->viewer(), $topic->slug));
+        $owner = $reader->bySlug(new ForumTopicQuery($space, ActorRef::of('user', self::OWNER), $topic->slug));
+        expect($member->firstMessageId)->toBeNull()->and($member->acceptedMessageId)->toBeNull()
+            ->and($owner->firstMessageId->value)->toBe((string) $topic->first_message_id)
+            ->and($owner->acceptedMessageId)->toEqual($owner->firstMessageId)
+            ->and($search->search(new ForumSearchQuery($space, $this->viewer(), 'needle'))->items)->toBe([])
+            ->and($search->search(new ForumSearchQuery($space, ActorRef::of('user', self::OWNER), 'needle', solved: true))->items)->toHaveCount(1);
+        ForumMessage::query()->whereKey($topic->first_message_id)->delete();
+        expect($reader->bySlug(new ForumTopicQuery($space, ActorRef::of('user', self::OWNER), $topic->slug))->firstMessageId)->toBeNull();
+    }
+
+    public function test_unknown_facets_never_widen_search_or_feed_and_author_keeps_its_type(): void
+    {
+        $this->topic();
+        $space = SpaceId::from('forum');
+        foreach ([['categorySlug' => 'missing'], ['tagSlug' => 'missing']] as $facet) {
+            $feed = app(ForumFeedReader::class)->paginate(new ForumFeedQuery($space, $this->viewer(), ...$facet));
+            $hits = app(ForumSearch::class)->search(new ForumSearchQuery($space, $this->viewer(), ...$facet));
+            expect($feed->items)->toBe([])->and($feed->nextCursor)->toBeNull()
+                ->and($hits->items)->toBe([])->and($hits->nextCursor)->toBeNull();
+        }
+        $search = app(ForumSearch::class);
+        expect($search->search(new ForumSearchQuery($space, $this->viewer(), author: ActorRef::of('bot', self::OWNER)))->items)->toBe([])
+            ->and($search->search(new ForumSearchQuery($space, $this->viewer(), author: ActorRef::of('user', self::OWNER)))->items)->toHaveCount(1);
+    }
+
+    public function test_criteria_and_configured_bounds_reject_invalid_input_rather_than_clamp_ports(): void
+    {
+        $space = SpaceId::from('forum');
+        foreach ([0, -1, 101] as $limit) {
+            expect(fn () => new ForumFeedQuery($space, $this->viewer(), limit: $limit))->toThrow(InvalidArgumentException::class)
+                ->and(fn () => new ForumSearchQuery($space, $this->viewer(), limit: $limit))->toThrow(InvalidArgumentException::class);
+        }
+        foreach (['', 'not canonical', str_repeat('a', 256), "bad\xff"] as $slug) {
+            expect(fn () => new ForumTopicQuery($space, $this->viewer(), $slug))->toThrow(InvalidArgumentException::class);
+        }
+        expect(new ForumSearchQuery($space, $this->viewer(), ' '.str_repeat('я', 255).' '))->term->toBe(str_repeat('я', 255));
+        expect(fn () => new ForumSearchQuery($space, $this->viewer(), str_repeat('я', 256)))->toThrow(InvalidArgumentException::class)
+            ->and(fn () => new ForumFeedQuery($space, $this->viewer(), tagSlug: ''))->toThrow(InvalidArgumentException::class)
+            ->and(fn () => new ForumSearchQuery($space, $this->viewer(), categorySlug: str_repeat('я', 128)))->toThrow(InvalidArgumentException::class);
+        app()->instance(PaginationLimits::class, new PaginationLimits(20, 2));
+        expect(fn () => app(ForumFeedReader::class)->paginate(new ForumFeedQuery($space, $this->viewer(), limit: 3)))->toThrow(InvalidArgumentException::class)
+            ->and(fn () => app(ForumSearch::class)->search(new ForumSearchQuery($space, $this->viewer(), limit: 3)))->toThrow(InvalidArgumentException::class)
+            ->and(fn () => app(ForumFeedReader::class)->paginate(new ForumFeedQuery(SpaceId::from('default'), $this->viewer(), limit: 1)))->toThrow(InvalidArgumentException::class);
+    }
+
+    public function test_feed_hydration_is_batched_and_does_not_lazy_load_as_page_size_grows(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $this->topic('batch '.$i);
+        }
+        $reader = app(ForumFeedReader::class);
+        $connection = (new ForumTopic)->getConnection();
+        Model::preventLazyLoading();
+
+        try {
+            $counts = [];
+            foreach ([1, 5] as $limit) {
+                $connection->enableQueryLog();
+                $connection->flushQueryLog();
+                $page = $reader->paginate(new ForumFeedQuery(SpaceId::from('forum'), $this->viewer(), limit: $limit));
+                expect($page->items)->toHaveCount($limit);
+                $counts[] = count($connection->getQueryLog());
+                $connection->disableQueryLog();
+            }
+            expect($counts[1])->toBe($counts[0])->toBeLessThanOrEqual(14);
+        } finally {
+            Model::preventLazyLoading(false);
+            $connection->disableQueryLog();
+        }
+    }
+
+    public function test_approved_channel_batch_reads_once_in_caller_order_and_rejects_unbounded_input(): void
+    {
+        $a = $this->topic('batch first');
+        $b = $this->topic('batch second');
+        $reader = app(ChannelSnapshotReader::class);
+        $space = SpaceId::from('forum');
+        $first = ChannelId::from((string) $a->channel_id);
+        $second = ChannelId::from((string) $b->channel_id);
+        $missing = ChannelId::from('ffffffff-ffff-4fff-8fff-ffffffffffff');
+        $connection = (new ForumChannel)->getConnection();
+        $connection->enableQueryLog();
+        $connection->flushQueryLog();
+        $batch = $reader->findMany($space, [$second, $missing, $first, $second]);
+        expect(count($connection->getQueryLog()))->toBe(1);
+        $connection->disableQueryLog();
+        expect(array_map(static fn ($view) => $view->id, $batch))->toEqual([$second, $first])
+            ->and($reader->findMany($space, []))->toBe([])
+            ->and(fn () => $reader->findMany($space, array_fill(0, 101, $first)))->toThrow(InvalidArgumentException::class)
+            ->and(fn () => $reader->findMany($space, [$first->value]))->toThrow(InvalidArgumentException::class);
+        ForumChannel::query()->whereKey($a->channel_id)->delete();
+        expect($reader->findMany($space, [$first]))->toBe([])->and($batch[1]->id)->toEqual($first);
+    }
+
+    public function test_relevance_honors_every_requested_bound_and_keeps_its_explicit_cursor_contract(): void
+    {
+        $best = $this->topic('best rank', str_repeat('rankproof ', 12));
+        $middle = $this->topic('middle rank', 'rankproof middle');
+        $newest = $this->topic('newest rank', 'rankproof newest');
+        foreach ([[$best, '2026-01-01'], [$middle, '2026-01-02'], [$newest, '2026-01-03']] as [$topic, $date]) {
+            ForumSearchDocument::query()->where('message_id', $topic->first_message_id)->update(['created_at' => $date.' 00:00:00']);
+        }
+        $reader = app(ForumSearch::class);
+        $space = SpaceId::from('forum');
+        $pgsql = (new ForumSearchDocument)->getConnection()->getDriverName() === 'pgsql';
+        $expected = array_map(static fn (ForumTopic $topic): string => (string) $topic->first_message_id,
+            $pgsql ? [$best, $newest, $middle] : [$newest, $middle, $best]);
+        foreach ([1, 2, 3] as $limit) {
+            $page = $reader->search(new ForumSearchQuery($space, $this->viewer(), 'rankproof', sort: ForumSearchOrder::Relevance, limit: $limit));
+            expect(array_map(static fn ($hit): string => $hit->messageId->value, $page->items))->toBe(array_slice($expected, 0, $limit));
+            expect($page->hasMore())->toBe(! $pgsql && $limit < 3);
+        }
+        $recent = $reader->search(new ForumSearchQuery($space, $this->viewer(), 'rankproof', limit: 1));
+
+        if ($pgsql) {
+            $payload = json_decode(explode('.', base64_decode(strtr($recent->nextCursor, '-_', '+/')), 2)[1], true, flags: JSON_THROW_ON_ERROR);
+            $scope = str_replace('"sort":"recent"', '"sort":"relevance"', $payload['s']);
+            $cursor = app(ScopedCursorCodec::class)->encode($scope, $payload['c']);
+
+            try {
+                $reader->search(new ForumSearchQuery($space, $this->viewer(), 'rankproof', sort: ForumSearchOrder::Relevance, cursor: $cursor, limit: 1));
+                $this->fail('PostgreSQL relevance must reject a correctly scoped continuation.');
+            } catch (ValidationException $error) {
+                expect($error->errors())->toBe(['cursor' => ['invalid_cursor']]);
+            }
+        } else {
+            $first = $reader->search(new ForumSearchQuery($space, $this->viewer(), 'rankproof', sort: ForumSearchOrder::Relevance, limit: 1));
+            $next = $reader->search(new ForumSearchQuery($space, $this->viewer(), 'rankproof', sort: ForumSearchOrder::Relevance, cursor: $first->nextCursor, limit: 1));
+            expect($next->items[0]->messageId->value)->toBe($expected[1]);
+        }
+    }
+}

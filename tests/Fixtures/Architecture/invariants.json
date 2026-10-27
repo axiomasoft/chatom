@@ -117,7 +117,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "ebab70937dea7232dd6de51251f590c08350635eeeabbae5d6320b9636ee2893",
+    "digest": "0e8f19a68f418d90cdc2f1149f5f639caedd1e3cf972dceaef3dca3bc46ebb8e",
     "invariants": [
         {
             "id": "T01",
@@ -462,16 +462,30 @@
             "status": "planned",
             "security": false,
             "sources": [
-                "packages/forum/src/Topics"
+                "packages/forum/src/Contracts",
+                "packages/forum/src/Data",
+                "examples/forum/php/ForumBoard.php"
             ],
             "proof": {
                 "positive": [
-                    "packages/forum/tests/Feature/ForumReadPortsTest.php"
+                    "packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_host_uses_all_three_ports_without_http_and_fakes_implement_only_public_contracts",
+                    "packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_feed_hydration_is_batched_and_does_not_lazy_load_as_page_size_grows"
                 ],
                 "negative": [
-                    "packages/forum/tests/Feature/ForumReadPortsBoundaryTest.php"
+                    "tests/Integration/Forum/ForumCursorContractTest.php::shares feed cursors between the host port and HTTP while rejecting changed viewer endpoint filters and storage",
+                    "tests/Integration/Forum/ForumCursorContractTest.php::rejects search cursor scope changes and exposes only the last returned visible seek key",
+                    "tests/Integration/Forum/ForumCursorContractTest.php::rejects an authenticated envelope with an invalid endpoint seek format",
+                    "packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_missing_inaccessible_and_deleted_topics_have_identical_null_semantics",
+                    "tests/Integration/Forum/ForumCursorContractTest.php::matches public topic nulls with HTTP not-found for missing inaccessible and deleted topics"
                 ]
-            }
+            },
+            "implementation_owners": [
+                "P2.4"
+            ],
+            "proof_owner": "P2.4",
+            "phase_gate": "P2.6",
+            "remaining_owners": [],
+            "status_reason": "P2.4 implementation and targeted proofs supplied; coordinator acceptance receipt and P2.6 gate pending, not yet verified."
         },
         {
             "id": "T16",
@@ -2357,17 +2371,30 @@
             "status": "planned",
             "security": false,
             "sources": [
-                "packages/forum/src/Search"
+                "packages/forum/src/Contracts",
+                "packages/forum/src/Data",
+                "examples/forum/php/ForumBoard.php"
             ],
             "proof": {
                 "positive": [
-                    "packages/forum/tests/Feature/ForumReadPortsTest.php"
+                    "packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_hidden_pointers_and_stale_search_content_use_current_viewer_visibility",
+                    "tests/Integration/Outbox/DurableSearchProjectionTest.php"
                 ],
                 "negative": [
-                    "packages/forum/tests/Feature/ForumReadPortsBoundaryTest.php"
+                    "tests/Integration/Outbox/ExternalProjectionSinkContractTest.php"
                 ]
             },
-            "answer_anchor": "**Q16**"
+            "answer_anchor": "**Q16**",
+            "implementation_owners": [
+                "P2.4",
+                "P3.5"
+            ],
+            "proof_owner": "P3.5",
+            "phase_gate": "P3.10",
+            "remaining_owners": [
+                "P3.5"
+            ],
+            "status_reason": "P2.4 local database search proof supplied; P3.5 owns durable external projection implementation and positive/negative proofs. Final acceptance receipt and P3.10 gate pending."
         },
         {
             "id": "Q17",
@@ -3054,17 +3081,31 @@
             "status": "planned",
             "security": false,
             "sources": [
-                "packages/forum/src/Topics"
+                "packages/forum/src/Contracts",
+                "packages/forum/src/Data",
+                "examples/forum/php/ForumBoard.php"
             ],
             "proof": {
                 "positive": [
-                    "packages/forum/tests/Feature/ForumReadPortsTest.php"
+                    "packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_host_uses_all_three_ports_without_http_and_fakes_implement_only_public_contracts",
+                    "packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_feed_hydration_is_batched_and_does_not_lazy_load_as_page_size_grows"
                 ],
                 "negative": [
-                    "packages/forum/tests/Feature/ForumReadPortsBoundaryTest.php"
+                    "tests/Integration/Forum/ForumCursorContractTest.php::shares feed cursors between the host port and HTTP while rejecting changed viewer endpoint filters and storage",
+                    "tests/Integration/Forum/ForumCursorContractTest.php::rejects search cursor scope changes and exposes only the last returned visible seek key",
+                    "tests/Integration/Forum/ForumCursorContractTest.php::rejects an authenticated envelope with an invalid endpoint seek format",
+                    "packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_missing_inaccessible_and_deleted_topics_have_identical_null_semantics",
+                    "tests/Integration/Forum/ForumCursorContractTest.php::matches public topic nulls with HTTP not-found for missing inaccessible and deleted topics"
                 ]
             },
-            "answer_anchor": "**Q45–Q46**"
+            "answer_anchor": "**Q45–Q46**",
+            "implementation_owners": [
+                "P2.4"
+            ],
+            "proof_owner": "P2.4",
+            "phase_gate": "P2.6",
+            "remaining_owners": [],
+            "status_reason": "P2.4 implementation and targeted proofs supplied; coordinator acceptance receipt and P2.6 gate pending, not yet verified."
         },
         {
             "id": "Q46",
@@ -3077,17 +3118,31 @@
             "status": "planned",
             "security": false,
             "sources": [
-                "packages/forum/src/Topics"
+                "packages/forum/src/Contracts",
+                "packages/forum/src/Data",
+                "examples/forum/php/ForumBoard.php"
             ],
             "proof": {
                 "positive": [
-                    "packages/forum/tests/Feature/ForumReadPortsTest.php"
+                    "packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_host_uses_all_three_ports_without_http_and_fakes_implement_only_public_contracts",
+                    "packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_feed_hydration_is_batched_and_does_not_lazy_load_as_page_size_grows"
                 ],
                 "negative": [
-                    "packages/forum/tests/Feature/ForumReadPortsBoundaryTest.php"
+                    "tests/Integration/Forum/ForumCursorContractTest.php::shares feed cursors between the host port and HTTP while rejecting changed viewer endpoint filters and storage",
+                    "tests/Integration/Forum/ForumCursorContractTest.php::rejects search cursor scope changes and exposes only the last returned visible seek key",
+                    "tests/Integration/Forum/ForumCursorContractTest.php::rejects an authenticated envelope with an invalid endpoint seek format",
+                    "packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_missing_inaccessible_and_deleted_topics_have_identical_null_semantics",
+                    "tests/Integration/Forum/ForumCursorContractTest.php::matches public topic nulls with HTTP not-found for missing inaccessible and deleted topics"
                 ]
             },
-            "answer_anchor": "**Q45–Q46**"
+            "answer_anchor": "**Q45–Q46**",
+            "implementation_owners": [
+                "P2.4"
+            ],
+            "proof_owner": "P2.4",
+            "phase_gate": "P2.6",
+            "remaining_owners": [],
+            "status_reason": "P2.4 implementation and targeted proofs supplied; coordinator acceptance receipt and P2.6 gate pending, not yet verified."
         },
         {
             "id": "Q47",

@@ -6,6 +6,7 @@ namespace Chatom\Forum\Topics\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Messages\Contracts\ViewerMessageReader;
@@ -22,6 +23,12 @@ final readonly class ForumTopicWithheldPointers
     /** @param iterable<ForumTopic> $topics @return array<string, list<string>> */
     public function forViewer(iterable $topics, Actor $viewer, ?string $space): array
     {
+        return $this->forReference($topics, $this->actors->refOf($viewer), SpaceId::from($space ?? 'default'));
+    }
+
+    /** @param iterable<ForumTopic> $topics @return array<string, list<string>> */
+    public function forReference(iterable $topics, ActorRef $viewer, SpaceId $space): array
+    {
         $references = [];
         foreach ($topics as $topic) {
             foreach ([$topic->first_message_id, $topic->accepted_message_id] as $id) {
@@ -32,7 +39,7 @@ final readonly class ForumTopicWithheldPointers
         }
         $masked = [];
         foreach (array_chunk($references, 200) as $batch) {
-            $visible = $this->messages->visibilityOf(SpaceId::from($space ?? 'default'), $this->actors->refOf($viewer), $batch);
+            $visible = $this->messages->visibilityOf($space, $viewer, $batch);
             foreach ($batch as $reference) {
                 if (($visible[$reference->message->value] ?? null) !== MessageReadVisibility::Visible) {
                     $masked[$reference->channel->value][] = $reference->message->value;

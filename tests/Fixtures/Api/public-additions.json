@@ -1,0 +1,338 @@
+{
+    "schema": "chatom.public-additions/v1",
+    "comparison_base": "7490e2c2e65ab5e87ddd00c8588874670cf63e6a",
+    "additions": [
+        {
+            "package": "forum",
+            "symbol": "Chatom\\Forum\\Contracts\\ForumFeedReader",
+            "manifest": "packages/forum/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Forum\\Contracts\\ForumFeedReader",
+            "members": [
+                "methods/paginate"
+            ],
+            "introduced_source": {
+                "path": "packages/forum/src/Contracts/ForumFeedReader.php",
+                "start_line": 14,
+                "end_line": 18
+            },
+            "category": "spi.call",
+            "caller": "examples/forum/php/ForumBoard.php",
+            "owning_package": "forum",
+            "why_existing_api_cannot_serve": "Existing core APIs do not represent Forum slugs, ranking/facets or viewer-safe topic/search projections; the old Forum readers are internal ORM services.",
+            "why_internal_is_insufficient": "A host and an independent fake consumer need a supported HTTP-independent typed contract without importing Forum internals.",
+            "evolution_strategy": "Additive dedicated read contracts and immutable value types; existing HTTP resource keys and host Implement interfaces remain. Future mandatory fields/signatures require API compatibility review.",
+            "compatibility_test": "packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_host_uses_all_three_ports_without_http_and_fakes_implement_only_public_contracts",
+            "decision_reference": "runtime-design#ports; boundary-enforcement#public-budget; docs/upgrade.md#forum-owner-ports-and-pagination"
+        },
+        {
+            "package": "forum",
+            "symbol": "Chatom\\Forum\\Contracts\\ForumSearch",
+            "manifest": "packages/forum/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Forum\\Contracts\\ForumSearch",
+            "members": [
+                "methods/search"
+            ],
+            "introduced_source": {
+                "path": "packages/forum/src/Contracts/ForumSearch.php",
+                "start_line": 14,
+                "end_line": 18
+            },
+            "category": "spi.call",
+            "caller": "examples/forum/php/ForumBoard.php",
+            "owning_package": "forum",
+            "why_existing_api_cannot_serve": "Existing core APIs do not represent Forum slugs, ranking/facets or viewer-safe topic/search projections; the old Forum readers are internal ORM services.",
+            "why_internal_is_insufficient": "A host and an independent fake consumer need a supported HTTP-independent typed contract without importing Forum internals.",
+            "evolution_strategy": "Additive dedicated read contracts and immutable value types; existing HTTP resource keys and host Implement interfaces remain. Future mandatory fields/signatures require API compatibility review.",
+            "compatibility_test": "packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_host_uses_all_three_ports_without_http_and_fakes_implement_only_public_contracts",
+            "decision_reference": "runtime-design#ports; boundary-enforcement#public-budget; docs/upgrade.md#forum-owner-ports-and-pagination"
+        },
+        {
+            "package": "forum",
+            "symbol": "Chatom\\Forum\\Contracts\\ForumTopicReader",
+            "manifest": "packages/forum/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Forum\\Contracts\\ForumTopicReader",
+            "members": [
+                "methods/bySlug"
+            ],
+            "introduced_source": {
+                "path": "packages/forum/src/Contracts/ForumTopicReader.php",
+                "start_line": 13,
+                "end_line": 17
+            },
+            "category": "spi.call",
+            "caller": "examples/forum/php/ForumBoard.php",
+            "owning_package": "forum",
+            "why_existing_api_cannot_serve": "Existing core APIs do not represent Forum slugs, ranking/facets or viewer-safe topic/search projections; the old Forum readers are internal ORM services.",
+            "why_internal_is_insufficient": "A host and an independent fake consumer need a supported HTTP-independent typed contract without importing Forum internals.",
+            "evolution_strategy": "Additive dedicated read contracts and immutable value types; existing HTTP resource keys and host Implement interfaces remain. Future mandatory fields/signatures require API compatibility review.",
+            "compatibility_test": "packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_host_uses_all_three_ports_without_http_and_fakes_implement_only_public_contracts",
+            "decision_reference": "runtime-design#ports; boundary-enforcement#public-budget; docs/upgrade.md#forum-owner-ports-and-pagination"
+        },
+        {
+            "package": "forum",
+            "symbol": "Chatom\\Forum\\Data\\ForumFeedQuery",
+            "manifest": "packages/forum/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Forum\\Data\\ForumFeedQuery",
+            "members": [
+                "methods/__construct",
+                "properties/categorySlug",
+                "properties/cursor",
+                "properties/limit",
+                "properties/sort",
+                "properties/space",
+                "properties/tagSlug",
+                "properties/viewer"
+            ],
+            "introduced_source": {
+                "path": "packages/forum/src/Data/ForumFeedQuery.php",
+                "start_line": 14,
+                "end_line": 29
+            },
+            "category": "api",
+            "caller": "examples/forum/php/ForumBoard.php",
+            "owning_package": "forum",
+            "why_existing_api_cannot_serve": "Existing core APIs do not represent Forum slugs, ranking/facets or viewer-safe topic/search projections; the old Forum readers are internal ORM services.",
+            "why_internal_is_insufficient": "A host and an independent fake consumer need a supported HTTP-independent typed contract without importing Forum internals.",
+            "evolution_strategy": "Additive dedicated read contracts and immutable value types; existing HTTP resource keys and host Implement interfaces remain. Future mandatory fields/signatures require API compatibility review.",
+            "compatibility_test": "packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_host_uses_all_three_ports_without_http_and_fakes_implement_only_public_contracts",
+            "decision_reference": "runtime-design#ports; boundary-enforcement#public-budget; docs/upgrade.md#forum-owner-ports-and-pagination"
+        },
+        {
+            "package": "forum",
+            "symbol": "Chatom\\Forum\\Data\\ForumSearchHitView",
+            "manifest": "packages/forum/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Forum\\Data\\ForumSearchHitView",
+            "members": [
+                "methods/__construct",
+                "properties/author",
+                "properties/createdAt",
+                "properties/excerpt",
+                "properties/messageId",
+                "properties/topicId",
+                "properties/topicSlug"
+            ],
+            "introduced_source": {
+                "path": "packages/forum/src/Data/ForumSearchHitView.php",
+                "start_line": 14,
+                "end_line": 24
+            },
+            "category": "api",
+            "caller": "examples/forum/php/ForumBoard.php",
+            "owning_package": "forum",
+            "why_existing_api_cannot_serve": "Existing core APIs do not represent Forum slugs, ranking/facets or viewer-safe topic/search projections; the old Forum readers are internal ORM services.",
+            "why_internal_is_insufficient": "A host and an independent fake consumer need a supported HTTP-independent typed contract without importing Forum internals.",
+            "evolution_strategy": "Additive dedicated read contracts and immutable value types; existing HTTP resource keys and host Implement interfaces remain. Future mandatory fields/signatures require API compatibility review.",
+            "compatibility_test": "packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_host_uses_all_three_ports_without_http_and_fakes_implement_only_public_contracts",
+            "decision_reference": "runtime-design#ports; boundary-enforcement#public-budget; docs/upgrade.md#forum-owner-ports-and-pagination"
+        },
+        {
+            "package": "forum",
+            "symbol": "Chatom\\Forum\\Data\\ForumSearchQuery",
+            "manifest": "packages/forum/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Forum\\Data\\ForumSearchQuery",
+            "members": [
+                "methods/__construct",
+                "properties/author",
+                "properties/categorySlug",
+                "properties/cursor",
+                "properties/limit",
+                "properties/solved",
+                "properties/sort",
+                "properties/space",
+                "properties/tagSlug",
+                "properties/term",
+                "properties/viewer"
+            ],
+            "introduced_source": {
+                "path": "packages/forum/src/Data/ForumSearchQuery.php",
+                "start_line": 15,
+                "end_line": 40
+            },
+            "category": "api",
+            "caller": "examples/forum/php/ForumBoard.php",
+            "owning_package": "forum",
+            "why_existing_api_cannot_serve": "Existing core APIs do not represent Forum slugs, ranking/facets or viewer-safe topic/search projections; the old Forum readers are internal ORM services.",
+            "why_internal_is_insufficient": "A host and an independent fake consumer need a supported HTTP-independent typed contract without importing Forum internals.",
+            "evolution_strategy": "Additive dedicated read contracts and immutable value types; existing HTTP resource keys and host Implement interfaces remain. Future mandatory fields/signatures require API compatibility review.",
+            "compatibility_test": "packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_host_uses_all_three_ports_without_http_and_fakes_implement_only_public_contracts",
+            "decision_reference": "runtime-design#ports; boundary-enforcement#public-budget; docs/upgrade.md#forum-owner-ports-and-pagination"
+        },
+        {
+            "package": "forum",
+            "symbol": "Chatom\\Forum\\Data\\ForumTopicQuery",
+            "manifest": "packages/forum/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Forum\\Data\\ForumTopicQuery",
+            "members": [
+                "methods/__construct",
+                "properties/slug",
+                "properties/space",
+                "properties/viewer"
+            ],
+            "introduced_source": {
+                "path": "packages/forum/src/Data/ForumTopicQuery.php",
+                "start_line": 13,
+                "end_line": 19
+            },
+            "category": "api",
+            "caller": "examples/forum/php/ForumBoard.php",
+            "owning_package": "forum",
+            "why_existing_api_cannot_serve": "Existing core APIs do not represent Forum slugs, ranking/facets or viewer-safe topic/search projections; the old Forum readers are internal ORM services.",
+            "why_internal_is_insufficient": "A host and an independent fake consumer need a supported HTTP-independent typed contract without importing Forum internals.",
+            "evolution_strategy": "Additive dedicated read contracts and immutable value types; existing HTTP resource keys and host Implement interfaces remain. Future mandatory fields/signatures require API compatibility review.",
+            "compatibility_test": "packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_host_uses_all_three_ports_without_http_and_fakes_implement_only_public_contracts",
+            "decision_reference": "runtime-design#ports; boundary-enforcement#public-budget; docs/upgrade.md#forum-owner-ports-and-pagination"
+        },
+        {
+            "package": "forum",
+            "symbol": "Chatom\\Forum\\Data\\ForumTopicView",
+            "manifest": "packages/forum/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Forum\\Data\\ForumTopicView",
+            "members": [
+                "methods/__construct",
+                "properties/acceptedMessageId",
+                "properties/categoryId",
+                "properties/closedAt",
+                "properties/createdAt",
+                "properties/firstMessageId",
+                "properties/forumMode",
+                "properties/id",
+                "properties/pinnedAt",
+                "properties/slug",
+                "properties/tagIds",
+                "properties/title",
+                "properties/updatedAt",
+                "properties/viewCount",
+                "properties/viewerState"
+            ],
+            "introduced_source": {
+                "path": "packages/forum/src/Data/ForumTopicView.php",
+                "start_line": 14,
+                "end_line": 37
+            },
+            "category": "api",
+            "caller": "examples/forum/php/ForumBoard.php",
+            "owning_package": "forum",
+            "why_existing_api_cannot_serve": "Existing core APIs do not represent Forum slugs, ranking/facets or viewer-safe topic/search projections; the old Forum readers are internal ORM services.",
+            "why_internal_is_insufficient": "A host and an independent fake consumer need a supported HTTP-independent typed contract without importing Forum internals.",
+            "evolution_strategy": "Additive dedicated read contracts and immutable value types; existing HTTP resource keys and host Implement interfaces remain. Future mandatory fields/signatures require API compatibility review.",
+            "compatibility_test": "packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_host_uses_all_three_ports_without_http_and_fakes_implement_only_public_contracts",
+            "decision_reference": "runtime-design#ports; boundary-enforcement#public-budget; docs/upgrade.md#forum-owner-ports-and-pagination"
+        },
+        {
+            "package": "forum",
+            "symbol": "Chatom\\Forum\\Data\\ForumTopicViewerState",
+            "manifest": "packages/forum/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Forum\\Data\\ForumTopicViewerState",
+            "members": [
+                "methods/__construct",
+                "properties/muted",
+                "properties/unread",
+                "properties/unreadCount"
+            ],
+            "introduced_source": {
+                "path": "packages/forum/src/Data/ForumTopicViewerState.php",
+                "start_line": 10,
+                "end_line": 13
+            },
+            "category": "api",
+            "caller": "packages/forum/src/Topics/Internal/Services/ForumTopicReads.php",
+            "owning_package": "forum",
+            "why_existing_api_cannot_serve": "Existing core APIs do not represent Forum slugs, ranking/facets or viewer-safe topic/search projections; the old Forum readers are internal ORM services.",
+            "why_internal_is_insufficient": "A host and an independent fake consumer need a supported HTTP-independent typed contract without importing Forum internals.",
+            "evolution_strategy": "Additive dedicated read contracts and immutable value types; existing HTTP resource keys and host Implement interfaces remain. Future mandatory fields/signatures require API compatibility review.",
+            "compatibility_test": "packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_host_uses_all_three_ports_without_http_and_fakes_implement_only_public_contracts",
+            "decision_reference": "runtime-design#ports; boundary-enforcement#public-budget; docs/upgrade.md#forum-owner-ports-and-pagination"
+        },
+        {
+            "package": "forum",
+            "symbol": "Chatom\\Forum\\Enums\\ForumFeedOrder",
+            "manifest": "packages/forum/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Forum\\Enums\\ForumFeedOrder",
+            "members": [
+                "cases/Hot",
+                "cases/Top",
+                "cases/Latest",
+                "cases/New"
+            ],
+            "introduced_source": {
+                "path": "packages/forum/src/Enums/ForumFeedOrder.php",
+                "start_line": 10,
+                "end_line": 16
+            },
+            "category": "api",
+            "caller": "examples/forum/php/ForumBoard.php",
+            "owning_package": "forum",
+            "why_existing_api_cannot_serve": "Existing core APIs do not represent Forum slugs, ranking/facets or viewer-safe topic/search projections; the old Forum readers are internal ORM services.",
+            "why_internal_is_insufficient": "A host and an independent fake consumer need a supported HTTP-independent typed contract without importing Forum internals.",
+            "evolution_strategy": "Additive dedicated read contracts and immutable value types; existing HTTP resource keys and host Implement interfaces remain. Future mandatory fields/signatures require API compatibility review.",
+            "compatibility_test": "packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_host_uses_all_three_ports_without_http_and_fakes_implement_only_public_contracts",
+            "decision_reference": "runtime-design#ports; boundary-enforcement#public-budget; docs/upgrade.md#forum-owner-ports-and-pagination"
+        },
+        {
+            "package": "forum",
+            "symbol": "Chatom\\Forum\\Enums\\ForumSearchOrder",
+            "manifest": "packages/forum/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Forum\\Enums\\ForumSearchOrder",
+            "members": [
+                "cases/Recent",
+                "cases/Relevance"
+            ],
+            "introduced_source": {
+                "path": "packages/forum/src/Enums/ForumSearchOrder.php",
+                "start_line": 10,
+                "end_line": 14
+            },
+            "category": "api",
+            "caller": "examples/forum/php/ForumBoard.php",
+            "owning_package": "forum",
+            "why_existing_api_cannot_serve": "Existing core APIs do not represent Forum slugs, ranking/facets or viewer-safe topic/search projections; the old Forum readers are internal ORM services.",
+            "why_internal_is_insufficient": "A host and an independent fake consumer need a supported HTTP-independent typed contract without importing Forum internals.",
+            "evolution_strategy": "Additive dedicated read contracts and immutable value types; existing HTTP resource keys and host Implement interfaces remain. Future mandatory fields/signatures require API compatibility review.",
+            "compatibility_test": "packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_host_uses_all_three_ports_without_http_and_fakes_implement_only_public_contracts",
+            "decision_reference": "runtime-design#ports; boundary-enforcement#public-budget; docs/upgrade.md#forum-owner-ports-and-pagination"
+        },
+        {
+            "package": "core",
+            "symbol": "Chatom\\Channels\\Contracts\\ChannelSnapshotReader::findMany",
+            "manifest": "packages/core/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Channels\\Contracts\\ChannelSnapshotReader/methods/findMany",
+            "members": [],
+            "introduced_source": {
+                "path": "packages/core/src/Channels/Contracts/ChannelSnapshotReader.php",
+                "start_line": 19,
+                "end_line": 19
+            },
+            "category": "spi.call",
+            "caller": "packages/forum/src/Topics/Internal/Services/ForumTopicReads.php",
+            "owning_package": "core",
+            "why_existing_api_cannot_serve": "find reads one channel; looping it for page titles introduces N+1 queries. Channels listing cannot hydrate exactly the already-authorized bounded topic IDs.",
+            "why_internal_is_insufficient": "Forum cannot name core tables or use core models; the owning core service must issue the single bounded snapshot batch.",
+            "evolution_strategy": "Additive Call SPI method, not a host Implement extension; maximum 100 typed IDs, caller order, deduplication and missing/deleted omission. Authorized by owner answer Q1.",
+            "compatibility_test": "packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_approved_channel_batch_reads_once_in_caller_order_and_rejects_unbounded_input",
+            "decision_reference": "Owner answer Q1 (additive bounded channel batch); docs/upgrade.md#forum-owner-ports-and-pagination"
+        },
+        {
+            "package": "core",
+            "symbol": "Chatom\\Support\\Contracts\\ScopedCursorCodec",
+            "manifest": "packages/core/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Support\\Contracts\\ScopedCursorCodec",
+            "members": [
+                "methods/encode",
+                "methods/decode"
+            ],
+            "introduced_source": {
+                "path": "packages/core/src/Support/Contracts/ScopedCursorCodec.php",
+                "start_line": 15,
+                "end_line": 26
+            },
+            "category": "spi.call",
+            "caller": "packages/forum/src/Topics/Internal/Services/ForumReadContext.php",
+            "owning_package": "core",
+            "why_existing_api_cannot_serve": "The existing HMAC codec is core-internal and cannot be imported by Forum; no public codec exposes its signed scoped envelope.",
+            "why_internal_is_insufficient": "HTTP-independent Forum readers need the same cursor integrity and scope validation as HTTP through a supported owner boundary, without duplicating cryptography.",
+            "evolution_strategy": "Additive Call SPI approved by owner answer Q2; the core adapter preserves existing signed bytes and HTTP validation behavior. Callers own the audience/filter scope and endpoint seek format. No encryption promise or host Implement change.",
+            "compatibility_test": "tests/Integration/Forum/ForumCursorContractTest.php::reuses the public scoped codec with unchanged wire and cursor validation semantics",
+            "decision_reference": "Owner answer Q2 (public scoped cursor codec); docs/upgrade.md#forum-owner-ports-and-pagination"
+        }
+    ]
+}

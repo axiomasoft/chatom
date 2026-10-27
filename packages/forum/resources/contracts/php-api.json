@@ -2,6 +2,160 @@
     "schema": "chatom.php-api/1",
     "package": "forum",
     "types": {
+        "Chatom\\Forum\\Contracts\\ForumFeedReader": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "methods": {
+                "paginate": "paginate(\\Chatom\\Forum\\Data\\ForumFeedQuery $query): \\Chatom\\Support\\Data\\Page"
+            }
+        },
+        "Chatom\\Forum\\Contracts\\ForumSearch": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "methods": {
+                "search": "search(\\Chatom\\Forum\\Data\\ForumSearchQuery $query): \\Chatom\\Support\\Data\\Page"
+            }
+        },
+        "Chatom\\Forum\\Contracts\\ForumTopicReader": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "methods": {
+                "bySlug": "bySlug(\\Chatom\\Forum\\Data\\ForumTopicQuery $query): ?\\Chatom\\Forum\\Data\\ForumTopicView"
+            }
+        },
+        "Chatom\\Forum\\Data\\ForumFeedQuery": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "categorySlug": "readonly ?string",
+                "cursor": "readonly ?string",
+                "limit": "readonly int",
+                "sort": "readonly \\Chatom\\Forum\\Enums\\ForumFeedOrder",
+                "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId",
+                "tagSlug": "readonly ?string",
+                "viewer": "readonly \\Chatom\\Actors\\Data\\ActorRef"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Actors\\Data\\ActorRef $viewer, ?string $categorySlug = null, ?string $tagSlug = null, \\Chatom\\Forum\\Enums\\ForumFeedOrder $sort = Chatom\\Forum\\Enums\\ForumFeedOrder::New, ?string $cursor = null, int $limit = 20)"
+            }
+        },
+        "Chatom\\Forum\\Data\\ForumSearchHitView": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "author": "readonly \\Chatom\\Actors\\Data\\ActorRef",
+                "createdAt": "readonly \\DateTimeImmutable",
+                "excerpt": "readonly string",
+                "messageId": "readonly \\Chatom\\Messages\\Data\\MessageId",
+                "topicId": "readonly \\Chatom\\Channels\\Data\\ChannelId",
+                "topicSlug": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Messages\\Data\\MessageId $messageId, \\Chatom\\Channels\\Data\\ChannelId $topicId, string $topicSlug, string $excerpt, \\Chatom\\Actors\\Data\\ActorRef $author, \\DateTimeImmutable $createdAt)"
+            }
+        },
+        "Chatom\\Forum\\Data\\ForumSearchQuery": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "author": "readonly ?\\Chatom\\Actors\\Data\\ActorRef",
+                "categorySlug": "readonly ?string",
+                "cursor": "readonly ?string",
+                "limit": "readonly int",
+                "solved": "readonly ?bool",
+                "sort": "readonly \\Chatom\\Forum\\Enums\\ForumSearchOrder",
+                "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId",
+                "tagSlug": "readonly ?string",
+                "term": "readonly string",
+                "viewer": "readonly \\Chatom\\Actors\\Data\\ActorRef"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Actors\\Data\\ActorRef $viewer, string $term = '', ?string $categorySlug = null, ?string $tagSlug = null, ?\\Chatom\\Actors\\Data\\ActorRef $author = null, ?bool $solved = null, \\Chatom\\Forum\\Enums\\ForumSearchOrder $sort = Chatom\\Forum\\Enums\\ForumSearchOrder::Recent, ?string $cursor = null, int $limit = 20)"
+            }
+        },
+        "Chatom\\Forum\\Data\\ForumTopicQuery": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "slug": "readonly string",
+                "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId",
+                "viewer": "readonly \\Chatom\\Actors\\Data\\ActorRef"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Actors\\Data\\ActorRef $viewer, string $slug)"
+            }
+        },
+        "Chatom\\Forum\\Data\\ForumTopicView": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "acceptedMessageId": "readonly ?\\Chatom\\Messages\\Data\\MessageId",
+                "categoryId": "readonly ?string",
+                "closedAt": "readonly ?\\DateTimeImmutable",
+                "createdAt": "readonly \\DateTimeImmutable",
+                "firstMessageId": "readonly ?\\Chatom\\Messages\\Data\\MessageId",
+                "forumMode": "readonly string",
+                "id": "readonly \\Chatom\\Channels\\Data\\ChannelId",
+                "pinnedAt": "readonly ?\\DateTimeImmutable",
+                "slug": "readonly string",
+                "tagIds": "readonly array",
+                "title": "readonly string",
+                "updatedAt": "readonly \\DateTimeImmutable",
+                "viewCount": "readonly int",
+                "viewerState": "readonly \\Chatom\\Forum\\Data\\ForumTopicViewerState"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Data\\ChannelId $id, string $slug, string $title, string $forumMode, ?string $categoryId, array $tagIds, ?\\Chatom\\Messages\\Data\\MessageId $firstMessageId, ?\\Chatom\\Messages\\Data\\MessageId $acceptedMessageId, int $viewCount, ?\\DateTimeImmutable $pinnedAt, ?\\DateTimeImmutable $closedAt, \\DateTimeImmutable $createdAt, \\DateTimeImmutable $updatedAt, \\Chatom\\Forum\\Data\\ForumTopicViewerState $viewerState)"
+            }
+        },
+        "Chatom\\Forum\\Data\\ForumTopicViewerState": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "muted": "readonly bool",
+                "unread": "readonly bool",
+                "unreadCount": "readonly int"
+            },
+            "methods": {
+                "__construct": "__construct(bool $unread, int $unreadCount, bool $muted)"
+            }
+        },
         "Chatom\\Forum\\Enums\\ForumErrorCode": {
             "kind": "enum",
             "layer": "api",
@@ -11,6 +165,17 @@
             },
             "methods": {
                 "category": "category(): \\Chatom\\Errors\\Enums\\ErrorCategory"
+            }
+        },
+        "Chatom\\Forum\\Enums\\ForumFeedOrder": {
+            "kind": "enum",
+            "layer": "api",
+            "since": "1.0",
+            "cases": {
+                "Hot": "hot",
+                "Top": "top",
+                "Latest": "latest",
+                "New": "new"
             }
         },
         "Chatom\\Forum\\Enums\\ForumProjection": {
@@ -25,6 +190,15 @@
                 "Vote": "PRJ-FORUM-VOTE",
                 "Rank": "PRJ-FORUM-RANK",
                 "Search": "PRJ-FORUM-SEARCH"
+            }
+        },
+        "Chatom\\Forum\\Enums\\ForumSearchOrder": {
+            "kind": "enum",
+            "layer": "api",
+            "since": "1.0",
+            "cases": {
+                "Recent": "recent",
+                "Relevance": "relevance"
             }
         },
         "Chatom\\Forum\\Exceptions\\ForumSpaceMisconfiguredException": {

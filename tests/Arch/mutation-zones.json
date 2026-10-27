@@ -4644,12 +4644,22 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Support/Contracts/ScopedCursorCodec.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Support/Data/Page.php",
             "package": "core",
             "zone": "general"
         },
         {
             "path": "packages/core/src/Support/Internal/CanonicalJson.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Support/Internal/HmacScopedCursorCodec.php",
             "package": "core",
             "zone": "general"
         },
@@ -4728,7 +4738,57 @@
             "zone": "general"
         },
         {
+            "path": "packages/forum/src/Contracts/ForumFeedReader.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Contracts/ForumSearch.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Contracts/ForumTopicReader.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Data/ForumFeedQuery.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Data/ForumSearchHitView.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Data/ForumSearchQuery.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Data/ForumTopicQuery.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Data/ForumTopicView.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Data/ForumTopicViewerState.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
             "path": "packages/forum/src/Enums/ForumErrorCode.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Enums/ForumFeedOrder.php",
             "package": "forum",
             "zone": "general"
         },
@@ -4738,6 +4798,11 @@
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "7d5dd6f01ea18d9ddac536811319381f063fc65af7e2f3ea0dfd101629bffc9a"
+        },
+        {
+            "path": "packages/forum/src/Enums/ForumSearchOrder.php",
+            "package": "forum",
+            "zone": "general"
         },
         {
             "path": "packages/forum/src/Exceptions/ForumSpaceMisconfiguredException.php",
@@ -5285,6 +5350,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/forum/src/Search/Internal/Services/ForumSearchReads.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
             "path": "packages/forum/src/Search/Internal/Services/ForumSearchService.php",
             "package": "forum",
             "zone": "general"
@@ -5534,9 +5604,24 @@
             "zone": "general"
         },
         {
+            "path": "packages/forum/src/Topics/Internal/Services/ForumReadContext.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Topics/Internal/Services/ForumReadInput.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
             "path": "packages/forum/src/Topics/Internal/Services/ForumTopicAuthorization.php",
             "package": "forum",
             "zone": "security"
+        },
+        {
+            "path": "packages/forum/src/Topics/Internal/Services/ForumTopicReads.php",
+            "package": "forum",
+            "zone": "general"
         },
         {
             "path": "packages/forum/src/Topics/Internal/Services/ForumTopicWithheldPointers.php",

@@ -12,6 +12,7 @@ use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
+use Chatom\Http\Internal\Contract\HistoryCursor;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
@@ -677,8 +678,25 @@ it('serves relevance by rank on PostgreSQL and by recent cursor pages on other d
     $page = fsearchRun(['q' => 'rankproof', 'sort' => 'relevance', 'limit' => 1])->assertOk();
 
     if ((new ForumSearchDocument)->getConnection()->getDriverName() === 'pgsql') {
-        expect(fsearchResultIds($page))->toBe([$best, $newest, $middle])
+        expect(fsearchResultIds($page))->toBe([$best])
             ->and($page->json())->not->toHaveKey('meta.next_cursor');
+
+        $two = fsearchRun(['q' => 'rankproof', 'sort' => 'relevance', 'limit' => 2])->assertOk();
+        $all = fsearchRun(['q' => 'rankproof', 'sort' => 'relevance', 'limit' => 3])->assertOk();
+        expect(fsearchResultIds($two))->toBe([$best, $newest])
+            ->and(fsearchResultIds($all))->toBe([$best, $newest, $middle])
+            ->and($two->json())->not->toHaveKey('meta.next_cursor');
+
+        $recent = fsearchRun(['q' => 'rankproof', 'sort' => 'recent', 'limit' => 1])->assertOk();
+        $cursor = $recent->json('meta.next_cursor');
+        expect($cursor)->toBeString();
+        fsearchRun(['q' => 'rankproof', 'sort' => 'relevance', 'limit' => 1, 'cursor' => $cursor])
+            ->assertUnprocessable();
+        $scope = json_decode(explode('.', base64_decode(strtr($cursor, '-_', '+/')), 2)[1], true, flags: JSON_THROW_ON_ERROR);
+        $relevanceScope = str_replace('"sort":"recent"', '"sort":"relevance"', $scope['s']);
+        $relevanceCursor = HistoryCursor::wrap($relevanceScope, $scope['c']);
+        fsearchRun(['q' => 'rankproof', 'sort' => 'relevance', 'limit' => 1, 'cursor' => $relevanceCursor])
+            ->assertUnprocessable()->assertJsonPath('errors.0.pointer', '#/cursor')->assertJsonPath('errors.0.detail', 'invalid_cursor');
 
         return;
     }

@@ -33,13 +33,6 @@ use Illuminate\Support\Collection;
  */
 final readonly class ForumSearchReadRepository
 {
-    /**
-     * The bound on a relevance (top-N) result — relevance is not cursor-paginated, so it
-     * returns a single bounded page of the best-ranked posts. Recent-sort pagination is
-     * unbounded via the cursor.
-     */
-    private const int RELEVANCE_LIMIT = 50;
-
     public function __construct(
         private MessageListingScope $visibility,
         private MessageSnapshotReader $messages,
@@ -131,14 +124,14 @@ final readonly class ForumSearchReadRepository
     }
 
     /**
-     * LEFT JOIN the forum topics table on the document's channel_id (forum_topics.channel_id
+     * Join the forum topics table on the document's channel_id (forum_topics.channel_id
      * is the topic PK) and expose the topic's accepted_message_id as a SELECT alias
      * (topic_accepted_message_id). This is the single query-time source for BOTH the ?solved
      * filter and the per-result "accepted answer" badge, so neither goes stale when a topic
      * is solved after its posts were projected — the accept never re-drives the projection.
      *
-     * It is a LEFT join (a doc whose channel has no topic row still appears, treated as
-     * not-solved) and it is equality-joined on channel_id, so it never fans out. The
+     * A stale orphan document cannot identify a topic and is excluded. The equality join
+     * on channel_id never fans out. The
      * document columns are selected explicitly ({document}.*) so hydration stays on the
      * search-document model and the cursor key remains the DOCUMENT's own columns — the
      * join deliberately does NOT touch the (created_at, message_id) cursor ordering.
@@ -153,7 +146,8 @@ final readonly class ForumSearchReadRepository
         $builder
             ->select("{$document}.*")
             ->addSelect("{$topics}.accepted_message_id as topic_accepted_message_id")
-            ->leftJoin($topics, "{$topics}.channel_id", '=', "{$document}.channel_id");
+            ->addSelect("{$topics}.slug as topic_slug")
+            ->join($topics, "{$topics}.channel_id", '=', "{$document}.channel_id");
     }
 
     /**
@@ -303,6 +297,11 @@ final readonly class ForumSearchReadRepository
         foreach ($rows as $row) {
             $snapshot = $byId[(string) $row->message_id] ?? null;
             $row->setAttribute('body_text', ($visible[(string) $row->message_id] ?? null) === MessageReadVisibility::Visible ? ($snapshot?->body ?? '') : '');
+
+            if ($snapshot !== null) {
+                $row->setAttribute('author_type', $snapshot->sender->type);
+                $row->setAttribute('author_id', $snapshot->sender->id);
+            }
             $pointer = $row->getAttribute('topic_accepted_message_id');
 
             if ($pointer !== null && ($visible[(string) $pointer] ?? null) !== MessageReadVisibility::Visible) {

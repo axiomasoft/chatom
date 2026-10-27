@@ -202,6 +202,8 @@ use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Testing\SpaceRegistryView;
 use Chatom\Storage\Contracts\MediaProbe;
 use Chatom\Storage\Internal\MediaProbes;
+use Chatom\Support\Contracts\ScopedCursorCodec;
+use Chatom\Support\Internal\HmacScopedCursorCodec;
 use Chatom\Support\Internal\Values;
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\ProjectionCode;
@@ -400,6 +402,7 @@ final class ChatomServiceProvider extends ServiceProvider
         $this->app->bind(MessageLookup::class, RepositoryMessageLookup::class);
         $this->app->bind(MessageSnapshotReader::class, SqlMessageSnapshots::class);
         $this->app->bind(ChannelSnapshotReader::class, SqlChannelSnapshots::class);
+        $this->app->bind(ScopedCursorCodec::class, HmacScopedCursorCodec::class);
         $this->app->bind(ChannelListingScope::class, SqlChannelListing::class);
         $this->app->bind(ChannelAccess::class, ReadChannelAccess::class);
         $this->app->bind(MessageAccess::class, LockedMessageAccess::class);

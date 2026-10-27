@@ -2,6 +2,9 @@
 
 ## [1.0.0] - Unreleased
 
+- Add HTTP-independent `ForumTopicReader`, `ForumFeedReader` and `ForumSearch` Call SPI, validated criteria, feed/search order enums and immutable topic/viewer/search views. Host and fake consumers exercise all three ports; HTTP shares their authorization, filters and scoped cursor path while retaining its existing resource fields. Missing and inaccessible topics both return null (HTTP 404); unknown facets return an empty page. Stale search documents without a topic are excluded, and snippets/authors use current message snapshots.
+- Public limits are 1..min(100, configured maximum), default 20. PostgreSQL relevance honors the requested top-N, orders rank/date/message ID descending, has no continuation, and rejects a supplied cursor with `invalid_cursor`. Other drivers retain recent cursor fallback. Recent search remains the complete traversal path. The earlier limit=1 PostgreSQL regression incorrectly expected all three matches; it now proves limits 1/2/3 and both scope mismatch and correctly scoped relevance-cursor rejection.
+
 - Settle explicitly dirty topics with soft-deleted channels through core maintenance locks before topic locks. Reranking clears their dirty marks atomically without rewriting stored scores, keys or score timestamps; live topics still use CurrentLocked aggregates. Deleted topics do not count as rescored. Missing channel rows fail explicitly; bounded discovery and `--chunk=1` traversal include tombstone candidates.
 
 - Forum controllers, history, search, pointer masking, read state and ranking consume core owner ports. Runtime foreign ORM/relations and raw core-table reads have been removed; space model bindings remain host customization SPI. Search snippets use current visible content and solved state is viewer-aware.
