@@ -7,21 +7,21 @@ namespace Chatom\Forum\Moderation\Internal\Pipeline;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Authorization\Data\AuthorizedChannel;
+use Chatom\Authorization\Data\LockedChannel;
 use Chatom\Forum\Internal\Pipeline\Facts\ForumAuditEntry;
 use Chatom\Forum\Internal\Pipeline\Facts\ModeratedPost;
-use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Moderation\Internal\Data\HidePostCommand;
 use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumFlagStoreRepository;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumModerationStoreRepository;
 use Chatom\Forum\Ranking\Internal\Services\RecomputeTopicScoresService;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
+use Chatom\Messages\Contracts\MessageReadLocks;
 use Chatom\Messages\Contracts\MessageTransitionsV2;
 use Chatom\Messages\Data\LockedMessage;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\TransitionMessageStatus;
 use Chatom\Messages\Enums\MessageStatus;
-use Chatom\Messages\Models\Message;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Illuminate\Support\Facades\Date;
@@ -59,8 +59,8 @@ final readonly class PersistHidePost implements Stage
         $command = $context->command();
         assert($command instanceof HidePostCommand);
 
-        $messageId = StoredValue::string($command->message->getKey());
-        $channelId = StoredValue::string($command->message->getAttribute('channel_id'));
+        $messageId = $command->message->id->value;
+        $channelId = $command->message->channel->value;
         $actorId = $this->actors->refOf($command->actor);
 
         $locked = $context->get(LockedMessage::class);
@@ -96,7 +96,8 @@ final readonly class PersistHidePost implements Stage
         // A withheld post leaves (and a restored one rejoins) the reply count, vote sum and accepted bonus of the
         // scores. Rescored now, in this transaction: a score left for the next rerank would still count a post no
         // reader is shown, and its drop afterwards would tell that it existed (ranks are of the stream).
-        $this->scores->recompute($this->topics->ofChannel($channelId), current: true);
+        $scope = resolve(MessageReadLocks::class)->fromOperation($context, [$context->get(LockedChannel::class)]);
+        $this->scores->recompute($this->topics->lockOfChannel($channelId), $scope);
 
         $context->put(new ModeratedPost($result->message));
         $context->put(new ForumAuditEntry(

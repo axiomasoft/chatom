@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Topics\Internal\Models;
 
-use Chatom\Channels\Models\Channel;
-use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Forum\Moderation\Internal\Models\UsesForumSpace;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
@@ -103,19 +101,6 @@ final class ForumTopic extends Model
     }
 
     /**
-     * The channel this topic is the forum facet of (1:1, shared key).
-     *
-     * @return BelongsTo<Channel, $this>
-     */
-    public function channel(): BelongsTo
-    {
-        /** @var class-string<Channel> $related */
-        $related = self::chatomSettings(StorageSettings::class)->model('channel');
-
-        return $this->belongsTo(related: $related, foreignKey: 'channel_id', ownerKey: 'id');
-    }
-
-    /**
      * Restrict to a single topic by its public slug — the canonical read key for
      * the GET endpoint. A reusable predicate so the slug lookup lives in one place.
      *
@@ -180,36 +165,6 @@ final class ForumTopic extends Model
     {
         return $query->whereHas('tags', function (Builder $tags) use ($tagId): void {
             $tags->whereKey($tagId);
-        });
-    }
-
-    /**
-     * Restrict the list to topics the reranker must recompute: those explicitly flagged
-     * needs_rerank, PLUS those whose activity moved on after their last scoring
-     * (last scored before the channel's most recent message) — an activity safety net so
-     * correctness never depends on the flag being set or a queue running. The
-     * activity clause is a scalar comparison over real columns (score_updated_at vs the
-     * channel's last_message_at), never a subquery on a joined alias.
-     *
-     * @param  Builder<ForumTopic>  $query
-     * @return Builder<ForumTopic>
-     */
-    public function scopeNeedsRerank(Builder $query, string $channelsTable): Builder
-    {
-        $topics = (new self)->getTable();
-
-        // needs_rerank / score_updated_at exist only on forum_topics, so they need no
-        // table qualifier even under the join; last_message_at exists only on the
-        // channels table and is compared as a real column (never a SELECT alias), so
-        // the cursor/ordering never depends on it.
-        return $query->where(function (Builder $dirty) use ($topics, $channelsTable): void {
-            $dirty->where('needs_rerank', true)
-                ->orWhereNull('score_updated_at')
-                ->orWhereColumn(
-                    "{$topics}.score_updated_at",
-                    '<',
-                    "{$channelsTable}.last_message_at",
-                );
         });
     }
 

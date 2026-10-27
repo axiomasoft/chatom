@@ -4,24 +4,21 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Internal\Pipeline;
 
+use Chatom\Authorization\Data\LockedChannel;
 use Chatom\Forum\Internal\Settings\ForumSettings;
-use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Ranking\Internal\Persistence\ForumRankingStoreRepository;
 use Chatom\Forum\Ranking\Internal\Services\RecomputeTopicScoresService;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
-use Chatom\Messages\Pipeline\MessageMutation;
+use Chatom\Messages\Contracts\MessageReadLocks;
 use Chatom\Messages\Pipeline\PersistedMessage;
-use Chatom\Operations\Data\MessageTransition;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use LogicException;
+use Throwable;
 
-/**
- * The rerank stages of forum topics, one per (operation, phase): the mark of a new post (`forum.mark-rerank`, send,
- * Project), the mark of a deleted post (`forum.mark-rerank-deleted`, delete, Project) and the immediate rescore after
- * the delete commits (`forum.rescore-deleted`, delete, AfterCommit).
- */
+/** Dirty marks are synchronous; deletion rescoring reuses the operation's channel lock. */
 final readonly class MarkTopicNeedsRerank implements Stage
 {
     public function __construct(private ForumRankingStoreRepository $ranking, private RecomputeTopicScoresService $scores, private ForumSettings $settings, private ForumTopicReadRepository $topics) {}
@@ -32,31 +29,34 @@ final readonly class MarkTopicNeedsRerank implements Stage
             return;
         }
 
-        $operation = $context->operation();
-        $phase = $context->phase();
-
-        // Project of a send: marked in the transaction that stores the post, from the row core.persist-message wrote.
-        if ($operation === 'message.send' && $phase === Phase::Project) {
+        if ($context->operation() === 'message.send' && $context->phase() === Phase::Project) {
             $this->ranking->markDirtyByChannel($context->get(PersistedMessage::class)->message->channel->value);
 
             return;
         }
 
-        // Project of a delete: marked in the transaction that removes the post, from the rows core.lock-message holds.
-        if ($operation === 'message.delete' && $phase === Phase::Project) {
-            $this->ranking->markDirtyByChannel(StoredValue::string($context->get(MessageTransition::class)->channel->getKey()));
+        if ($context->operation() === 'message.delete' && $context->phase() === Phase::Project) {
+            $channel = $context->get(LockedChannel::class);
+            $this->ranking->markDirtyByChannel($channel->snapshot->id->value);
+
+            try {
+                resolve(SpaceTransactions::class)->run($context->space(), function () use ($context, $channel): void {
+                    $scope = resolve(MessageReadLocks::class)->fromOperation($context, [$channel]);
+                    $this->scores->recompute($this->topics->lockOfChannel($channel->snapshot->id->value), $scope);
+                });
+            } catch (Throwable $error) {
+                // Preserve delete's recoverable rescore contract: the synchronous dirty mark survives.
+                report($error);
+            }
 
             return;
         }
 
-        // After the commit of a delete the post has left the stream: rescored at once, so the score never counts a post
-        // no reader is shown; the rescore clears the mark, a failure leaves it for the next rerank.
-        if ($operation === 'message.delete' && $phase === Phase::AfterCommit) {
-            $this->scores->recompute($this->topics->ofChannel($context->get(MessageMutation::class)->message->channel->value));
-
+        // Retain the existing contributed stage ID. Rescoring completed atomically before commit.
+        if ($context->operation() === 'message.delete' && $context->phase() === Phase::AfterCommit) {
             return;
         }
 
-        throw new LogicException("The rerank stage is not defined for {$operation} in the {$phase->value} phase.");
+        throw new LogicException('Unsupported Forum ranking stage.');
     }
 }

@@ -4,23 +4,22 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Topics\Internal\Persistence;
 
-use Chatom\Channels\Models\Channel;
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Channels\Contracts\ChannelListingScope;
+use Chatom\Channels\Data\ChannelReference;
+use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Ranking\Internal\Enums\ForumFeedSort;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
-use Chatom\Members\Models\ChannelMember;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\CursorPaginator;
 
-/**
- * Read side of the forum topic store: slug/key lookups and the filtered topic list
- * for the HTTP read path. Opens no transactions and performs no mutations. The post
- * list of a single topic is NOT read here — it flows through core's
- * MessageService::history (the channel message history), so the forum never
- * duplicates the cursor-pagination read.
- */
+/** Forum-owned topic reads. Core supplies visibility predicates without returning a query or row. */
 final readonly class ForumTopicReadRepository
 {
+    public function __construct(private ChannelListingScope $visibility, private ForumSettings $settings) {}
+
     /**
      * Sentinel passed by the controller for a ?category=/?tag= slug that resolved to
      * nothing: it must yield an empty page, never a widened (unfiltered) one. It is
@@ -53,13 +52,10 @@ final readonly class ForumTopicReadRepository
         return $topic->acceptsChatomKey($channelId) ? $topic->newQuery()->whereKey($channelId)->first() : null;
     }
 
-    /**
-     * The channel row as committed now, read FOR UPDATE: a plain read answers from the transaction's snapshot and may
-     * miss a change committed since. Null when the row is gone.
-     */
-    public function lockCurrentChannel(Channel $channel): ?Channel
+    /** @return Collection<int, ForumTopic> */
+    public function lockOfChannel(string $channelId): Collection
     {
-        return $channel->newQuery()->whereKey($channel->getKey())->lockForUpdate()->first();
+        return ForumTopic::query()->whereKey($channelId)->lockForUpdate()->get();
     }
 
     /**
@@ -101,7 +97,6 @@ final readonly class ForumTopicReadRepository
      * skips or duplicates a row across pages. NEVER an orderByRaw or a SELECT alias as
      * the cursor key.
      *
-     * @param  Builder<ChannelMember>|list<string>|null  $channelIds
      * @return CursorPaginator<int, ForumTopic>
      */
     public function list(
@@ -110,14 +105,14 @@ final readonly class ForumTopicReadRepository
         ?ForumFeedSort $sort = null,
         ?string $cursor = null,
         ?int $limit = null,
-        Builder|array|null $channelIds = null,
+        ?ActorRef $viewer = null,
     ): CursorPaginator {
         $query = ForumTopic::query()->with('tags');
 
-        // The topic channels the viewer may view (the HTTP layer's viewable set): the feed lists no topic its viewer
-        // could not open. Null leaves it unbounded for internal callers.
-        if ($channelIds !== null) {
-            $query->whereIn($query->qualifyColumn('channel_id'), $channelIds);
+        if ($viewer === null) {
+            $query->whereRaw('1 = 0');
+        } else {
+            $this->visibility->constrain($query->getQuery(), SpaceId::from($this->settings->space), $viewer, new ChannelReference($query->getModel()->getTable()));
         }
 
         if ($categoryId === self::NO_MATCH) {

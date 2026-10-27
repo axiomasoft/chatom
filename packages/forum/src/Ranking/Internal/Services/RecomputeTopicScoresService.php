@@ -4,30 +4,24 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Ranking\Internal\Services;
 
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Ranking\Internal\Data\TopicSignal;
 use Chatom\Forum\Ranking\Internal\Persistence\ForumRankingReadRepository;
 use Chatom\Forum\Ranking\Internal\Persistence\ForumRankingStoreRepository;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
+use Chatom\Messages\Data\MessageId;
+use Chatom\Messages\Data\MessageReadLockScope;
+use Chatom\Messages\Data\MessageReferenceId;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Date;
 
 /**
- * Recompute service (plan §ranking): turns a batch of topics into their two stored
- * feed scores and persists them. It is the compute the reranker command drives; it
- * opens no transaction of its own (the command wraps each chunk) and takes no Request.
- *
- * For a batch of topics it gathers each topic's raw signal once (summed post vote
- * score + reply count, one grouped query per aggregate), evaluates the formula via
- * HotScore, and writes hot_score + top_score + score_updated_at while clearing
- * needs_rerank through the store repository. Because HotScore is a pure function of
- * (vote_score, reply_count, accepted?, created_at) — all fixed for a given moment —
- * recomputing the same topic yields the same scores, which is what makes the driving
- * command IDEMPOTENT.
- *
- * DEFERRED (noted, not built): daily-period top over forum_topic_daily_stats. top_score
- * is the all-time cumulative quality here.
+ * Evaluate and store Forum scores under an existing channel scope. Callers obtain
+ * channel locks before locking topic rows. CurrentLocked aggregates reduce bounded batches
+ * of current stream/stat rows, including commits after an older outer snapshot. No new
+ * channel lock or independently committed transaction is introduced here.
  */
 final readonly class RecomputeTopicScoresService
 {
@@ -40,17 +34,22 @@ final readonly class RecomputeTopicScoresService
     /**
      * Recompute and persist the scores for every topic in the batch, stamping them all
      * with the same $scoredAt so a single sweep is internally consistent. Returns the
-     * number of topics rescored. An empty batch is a zero no-op.
+     * number of live topics rescored. Deleted-channel topics only settle their dirty mark;
+     * stored scores/keys/score timestamps remain intact. An empty batch is a zero no-op.
      *
-     * $current reads the vote, reply and accepted-answer signals as committed now (a rescore inside a moderation transaction).
+     * $scope covers every topic channel and is mandatory for current aggregate reads.
      *
      * @param  Collection<int, ForumTopic>  $topics
      */
-    public function recompute(Collection $topics, ?Carbon $scoredAt = null, bool $current = false): int
+    public function recompute(Collection $topics, MessageReadLockScope $scope, ?Carbon $scoredAt = null): int
     {
         if ($topics->isEmpty()) {
             return 0;
         }
+
+        $deletedChannels = array_fill_keys($this->reads->deletedChannelIds($scope), true);
+        $deletedTopics = $topics->filter(static fn (ForumTopic $topic): bool => isset($deletedChannels[(string) $topic->channel_id]));
+        $topics = $topics->reject(static fn (ForumTopic $topic): bool => isset($deletedChannels[(string) $topic->channel_id]));
 
         $scoredAt ??= Date::now();
 
@@ -58,17 +57,18 @@ final readonly class RecomputeTopicScoresService
             ->map(static fn (ForumTopic $topic): string => StoredValue::string($topic->getKey()))
             ->all();
 
-        $signals = $this->reads->signalsFor(channelIds: $channelIds, current: $current);
+        $signals = $this->reads->signalsFor(channelIds: $channelIds, scope: $scope);
 
         // An accepted answer that is deleted, pending or hidden earns no bonus (it stays accepted, so a restore
         // brings the bonus back on the next rerank).
-        $visibleAccepted = array_flip($this->reads->visibleMessageIds(
+        $visibleAccepted = $topics->isEmpty() ? [] : array_flip($this->reads->visibleMessageIds(
             $topics
-                ->map(static fn (ForumTopic $topic): ?string => $topic->accepted_message_id !== null ? StoredValue::string($topic->accepted_message_id) : null)
+                ->map(static fn (ForumTopic $topic): ?MessageReferenceId => $topic->accepted_message_id !== null
+                    ? new MessageReferenceId(ChannelId::from((string) $topic->channel_id), MessageId::from((string) $topic->accepted_message_id)) : null)
                 ->filter()
                 ->values()
                 ->all(),
-            current: $current,
+            scope: $scope,
         ));
 
         $rescored = 0;
@@ -97,6 +97,12 @@ final readonly class RecomputeTopicScoresService
             );
 
             $rescored++;
+        }
+
+        // Only after live aggregates/writes succeed; the caller holds each tombstone
+        // channel lock and its current topic lock until the whole chunk commits.
+        foreach ($deletedTopics as $topic) {
+            $this->store->settleDeletedTopic((string) $topic->channel_id);
         }
 
         return $rescored;

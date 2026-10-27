@@ -39,6 +39,26 @@ it('answers a reader the target is not shown to exactly as if it never existed',
     visibilityMatrixCheck($route, $space, $status);
 })->with(MatrixRows::shard(iterator_to_array(visibilityMatrixCases()), 0, 4));
 
+it('scopes solved search to the accepted answer visibility of the exact viewer', function (string $status): void {
+    $world = visibilityMatrixWorld('forum', $status);
+    $search = visibilityMatrixRoutes()['forum.search solved']['call'];
+    $member = visibilityMatrixAsk($search, $world, MATRIX_MEMBER);
+    $moderator = visibilityMatrixAsk($search, $world, MATRIX_MODERATOR);
+    $accepted = array_values(array_filter($moderator['body']['data'], static fn (array $hit): bool => $hit['is_accepted']));
+
+    expect($member['status'])->toBe(200)
+        ->and($member['body']['data'])->toBe([])
+        ->and($member['raw'])->not->toContain(MATRIX_CANARY, $world['target'])
+        ->and($moderator['status'])->toBe(200);
+
+    if ($status === 'deleted') {
+        expect($moderator['body']['data'])->toBe([]);
+    } else {
+        expect(array_column($accepted, 'message_id'))->toBe([$world['target']])
+            ->and($moderator['raw'])->toContain(MATRIX_CANARY);
+    }
+})->with(['hidden', 'pending', 'deleted']);
+
 it('covers every registered chatom route, in the matrix or as a route that reaches no message', function (): void {
     $registered = [];
 

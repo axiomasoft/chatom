@@ -4,27 +4,20 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Moderation\Internal\Persistence;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
-use Chatom\Messages\MessageVisibility;
-use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Messages\Contracts\MessageListingScope;
+use Chatom\Messages\Data\MessageReference;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Pagination\CursorPaginator;
 
-/**
- * Read side of the forum flag store: the open-flag queue (globally or narrowed to one
- * topic's posts) and the single-flag lookup behind resolve. Opens no transactions and
- * performs no mutations.
- *
- * The queue is the moderator's inbox — only OPEN flags (resolved_at is null) surface;
- * a resolved flag drops out. It is grant-gated at the controller, not here (a
- * repository makes no authorization decision).
- */
+/** Forum owns flags; core owns the viewer-aware correlated message visibility predicate. */
 final readonly class ForumFlagReadRepository
 {
     public function __construct(
-        private SpaceDefinitions $spaces,
+        private MessageListingScope $messages,
         private ForumSettings $forumSettings,
     ) {}
 
@@ -39,25 +32,12 @@ final readonly class ForumFlagReadRepository
     }
 
     /**
-     * The cursor-paginated OPEN-flag queue, newest first. When $channelId is given the
-     * queue is narrowed to the posts of ONE topic channel (the per-topic queue); when null
-     * it is the whole open backlog.
-     *
-     * The topic scope is a JOIN onto the space's messages table on message_id filtered by
-     * messages.channel_id — NOT a first-page id list — so a flag on an OLDER post (page 2+)
-     * surfaces too. The messages table is resolved through the SpaceDefinitions (never a
-     * hardcoded name) so it honours the per-space schema.
-     *
-     * The joined posts narrow through $visibility: the queue is a moderator read, so the
-     * flags of withheld posts stay, and those of deleted posts — shown to nobody — drop out.
-     *
-     * Cursor-only and cursor-safe: the ordering key stays on the flags table's OWN real
-     * columns (forum_flags.created_at DESC, forum_flags.id DESC) — a joined/aliased column
-     * is never the cursor key — so cursorPaginate keeps its stable, seekable key.
+     * The open queue of one visible topic. Its derived channel reference is Forum-owned;
+     * core correlates both message and channel before flags are cursor-paginated.
      *
      * @return CursorPaginator<int, ForumFlag>
      */
-    public function openQueue(?string $channelId, MessageVisibility $visibility, ?string $cursor = null, int $limit = 50): CursorPaginator
+    public function openQueue(string $channelId, ActorRef $viewer, ?string $cursor = null, int $limit = 50): CursorPaginator
     {
         $flag = new ForumFlag;
         $flagsTable = $flag->getTable();
@@ -67,19 +47,11 @@ final readonly class ForumFlagReadRepository
             ->select("{$flagsTable}.*")
             ->open();
 
-        if ($channelId !== null) {
-            $messagesTable = $this->messagesTable();
-
-            $query
-                ->join(
-                    $messagesTable,
-                    "{$messagesTable}.id",
-                    '=',
-                    "{$flagsTable}.message_id",
-                )
-                ->getQuery()->where("{$messagesTable}.channel_id", $channelId);
-            $visibility->constrain($query, $messagesTable);
-        }
+        // The derived channel reference is a bound constant on Forum-owned rows; core owns the correlated message predicate.
+        $source = ForumFlag::query()->select($flagsTable.'.*')->selectRaw('? as channel_id', [$channelId])->toBase();
+        $query->fromSub($source, $flagsTable);
+        $this->messages->constrain($query->getQuery(), SpaceId::from($this->forumSettings->space), $viewer,
+            new MessageReference($flagsTable, 'message_id', 'channel_id'));
 
         return $query
             ->orderByDesc("{$flagsTable}.created_at")
@@ -123,17 +95,5 @@ final readonly class ForumFlagReadRepository
             ->map(static fn (mixed $id): string => StoredValue::string($id))
             ->values()
             ->all();
-    }
-
-    /**
-     * The physical name of the forum space's messages table, resolved through the
-     * SpaceDefinitions (config('chatom-forum.space')) — the SINGLE source shared with the provider,
-     * the per-space models and the side-table migrations, never a hardcoded name.
-     */
-    private function messagesTable(): string
-    {
-        return $this->spaces
-            ->get(SpaceId::from($this->forumSettings->space))
-            ->table('messages');
     }
 }

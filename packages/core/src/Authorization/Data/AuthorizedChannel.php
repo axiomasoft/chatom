@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Chatom\Authorization\Data;
 
-use Chatom\Attributes\Api;
+use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Authorization\Enums\ChannelAccessIntent;
 use Chatom\Channels\Contracts\GrantableAction;
 use Chatom\Channels\Data\ChannelSnapshot;
 use Chatom\Members\Data\MemberView;
 use LogicException;
 
-/** Server-issued identity; authority is retained only in the active operation registry. */
-#[Api(since: '1.0')]
+/** Call SPI authority carrying the exact host-implementable action; retained only in the active registry. */
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class AuthorizedChannel
 {
     private function __construct(public ChannelSnapshot $snapshot, public MemberView $member, public ?GrantableAction $action, public ChannelAccessIntent $intent) {}

@@ -5,39 +5,26 @@ declare(strict_types=1);
 namespace Chatom\Forum\ReadState\Internal\Persistence;
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Forum\Internal\Models\ForumMessage;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\ReadState\Internal\Models\ForumTopicUserState;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionLevel;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
 use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
-use Chatom\Messages\MessageVisibility;
-use Chatom\Spaces\Contracts\SpaceDefinitions;
-use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Forum\Topics\Internal\Models\ForumTopic;
+use Chatom\Messages\Contracts\MessageStreamAggregates;
+use Chatom\Messages\Data\MessageId;
 use Chatom\Spaces\Data\SpaceId;
-use Illuminate\Database\Connection;
-use Illuminate\Database\Query\Builder;
 
 /**
- * Read side of the forum read-state store: resolving a post's ordinal within a topic,
- * the topic's latest post ordinal, and the BATCHED per-viewer watermark + muted-topic
- * lookups the read path merges. Opens no transactions and performs no mutations.
- *
- * A forum has no stored per-post sequence column (the hot messages table stays narrow,
- * plan §core), so a "post number" is DERIVED: the 1-based ordinal of a message within
- * its topic channel, ordered by (created_at, id) over the visible posts (not deleted,
- * pending or hidden) — the same flat order the topic renders to a member. The topic's
- * latest post number is that channel's visible post count. A withheld post is not
- * counted for any viewer, so neither a count nor an ordinal tells that one exists, and
- * every viewer's watermark stays on one scale.
- *
- * Every message read hits the FORUM space's messages table (forum_messages) via the
- * per-space table name resolved from the SpaceDefinitions, never the default messenger.
+ * Forum owns viewer watermarks and subscriptions. Core MessageStreamAggregates owns stream
+ * counts and created-at/id ordinals; withheld/deleted rows never contribute. Page counts
+ * and viewer state are batched, with no foreign model or table crossing this boundary.
  */
 final readonly class ForumReadStateReadRepository
 {
-    public function __construct(private ForumSettings $forumSettings) {}
+    public function __construct(private ForumSettings $forumSettings, private MessageStreamAggregates $messages) {}
 
     /**
      * The 1-based ordinal of a message within its topic channel, or null when the
@@ -47,76 +34,26 @@ final readonly class ForumReadStateReadRepository
      */
     public function postNumberOf(string $channelId, string $messageId): ?int
     {
-        $message = new ForumMessage;
+        $topic = new ForumTopic;
 
-        if (! $message->acceptsChatomKey($channelId) || ! $message->acceptsChatomKey($messageId)) {
+        if (! $topic->acceptsChatomKey($channelId) || ! $topic->acceptsChatomKey($messageId)) {
             return null;
         }
 
-        $messages = $this->spaceTable('messages');
-
-        $target = $this->shown($this->spaceConnection()->table($messages))
-            ->where('id', $messageId)
-            ->where('channel_id', $channelId)
-            ->first(['created_at', 'id']);
-
-        if ($target === null) {
-            return null;
-        }
-
-        // Ordinal = count of visible posts at or before the target in flat order.
-        // The (created_at, id) tuple comparison matches the render sort and is stable.
-        $ordinal = $this->shown($this->spaceConnection()->table($messages))
-            ->where('channel_id', $channelId)
-            ->where(function (Builder $query) use ($target): void {
-                $query->where('created_at', '<', $target->created_at)
-                    ->orWhere(function (Builder $tie) use ($target): void {
-                        $tie->where('created_at', '=', $target->created_at)
-                            ->where('id', '<=', $target->id);
-                    });
-            })
-            ->count();
-
-        return $ordinal;
+        return $this->messages->ordinal(SpaceId::from($this->forumSettings->space), ChannelId::from($channelId), MessageId::from($messageId));
     }
 
-    /**
-     * The topic's latest post ordinal — the visible post count of the channel. The
-     * unread indicator compares the viewer's watermark against this.
-     */
     public function latestPostNumber(string $channelId): int
     {
-        return $this->shown($this->spaceConnection()->table($this->spaceTable('messages')))
-            ->where('channel_id', $channelId)
-            ->count();
+        return $this->latestPostNumbersFor([$channelId])[$channelId] ?? 0;
     }
 
-    /**
-     * The latest post ordinal for EVERY channel on the page, in ONE batched grouped
-     * query keyed by channel id (no per-topic N+1). A channel with no posts is absent
-     * (the caller defaults it to 0).
-     *
-     * @param  array<int, string>  $channelIds
-     * @return array<string, int> channel id => visible post count
-     */
+    /** @param list<string> $channelIds @return array<string, int> */
     public function latestPostNumbersFor(array $channelIds): array
     {
-        $channelIds = $this->normalizeIds($channelIds);
-
-        if ($channelIds === []) {
-            return [];
-        }
-
-        $rows = $this->shown($this->spaceConnection()->table($this->spaceTable('messages')))
-            ->whereIn('channel_id', $channelIds)
-            ->groupBy('channel_id')
-            ->selectRaw('channel_id, COUNT(*) as post_count')
-            ->pluck('post_count', 'channel_id');
-
         $counts = [];
-
-        foreach ($rows as $channelId => $postCount) {
-            $counts[(string) $channelId] = StoredValue::integer($postCount);
+        foreach (array_chunk($this->normalizeIds($channelIds), 500) as $batch) {
+            $counts += $this->messages->counts(SpaceId::from($this->forumSettings->space), array_map(ChannelId::from(...), $batch));
         }
 
         return $counts;
@@ -187,16 +124,6 @@ final readonly class ForumReadStateReadRepository
     }
 
     /**
-     * Post numbers are shared by every reader of the topic, so they count the posts the stream shows.
-     */
-    private function shown(Builder $query): Builder
-    {
-        MessageVisibility::stream()->constrain($query);
-
-        return $query;
-    }
-
-    /**
      * De-dupe and drop empty ids from a batch.
      *
      * @param  array<int, string>  $ids
@@ -208,22 +135,5 @@ final readonly class ForumReadStateReadRepository
             $ids,
             static fn (string $id): bool => $id !== '',
         )));
-    }
-
-    /**
-     * The physical name of a forum-space table, resolved from the SpaceDefinitions — the
-     * SINGLE source shared with the provider, the per-space models and the side-table
-     * migrations. Resolved lazily at call time so it binds after the registry is built.
-     */
-    private function spaceTable(string $entity): string
-    {
-        return resolve(SpaceDefinitions::class)
-            ->get(SpaceId::from($this->forumSettings->space))
-            ->table($entity);
-    }
-
-    private function spaceConnection(): Connection
-    {
-        return resolve(SpaceTransactions::class)->connection(SpaceId::from((resolve(SpaceDefinitions::class)->get(SpaceId::from($this->forumSettings->space)))->getId()));
     }
 }

@@ -8,6 +8,7 @@ use Chatom\Forum\Internal\Services\ForumCompanionContext;
 use Chatom\Forum\Ranking\Internal\Persistence\ForumRankingReadRepository;
 use Chatom\Forum\Ranking\Internal\Services\RecomputeTopicScoresService;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
+use Chatom\Messages\Contracts\MessageReadLocks;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Console\Command;
@@ -15,25 +16,10 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Date;
 
 /**
- * The recompute DRIVER for the topic feed ranking (plan §ranking). It is the SINGLE
- * SOURCE OF TRUTH for hot_score/top_score: no request path ever writes them — the vote
- * and new-post paths only flip needs_rerank, and this command turns dirty topics into
- * scores. Schedulable; a queued job MAY also dispatch on activity as an optimisation,
- * but correctness never depends on a running queue because this command sweeps every
- * dirty AND activity-changed topic.
- *
- * IDEMPOTENT by construction: HotScore is a pure function of (vote_score, reply_count,
- * accepted?, created_at) — all fixed at a given moment — so re-running the command
- * produces the SAME scores and re-clears the (already-clear) flag; a second immediate
- * run changes nothing new. The hot score's age term over the FIXED created_at IS the
- * time decay, so decay is applied on every recompute without a separate mutable clock,
- * which keeps it deterministic and re-runnable.
- *
- * Concurrency: each chunk is claimed under a row lock (FOR UPDATE SKIP LOCKED on
- * PostgreSQL/MySQL; a plain read on single-writer SQLite) inside its own transaction,
- * so parallel rerankers never rescore the same topic. Because recompute clears
- * needs_rerank and stamps score_updated_at past the channel's last_message_at, the
- * dirty set strictly shrinks each pass and the loop terminates.
+ * Sweep bounded, nonlocking candidates. Each transaction acquires canonical channel locks,
+ * then current topic locks/rechecks, then current stream/stat aggregates and score writes.
+ * Duplicate candidates are safe: a later worker rechecks after waiting. Rows dirtied behind
+ * this sweep's keyset remain available for the next invocation; a sweep is not a queue claim.
  */
 final class RerankTopicsCommand extends Command
 {
@@ -45,24 +31,33 @@ final class RerankTopicsCommand extends Command
         ForumRankingReadRepository $reads,
         RecomputeTopicScoresService $recompute,
         ForumCompanionContext $context,
+        MessageReadLocks $locks,
     ): int {
         $chunk = $this->chunkSize();
         $scoredAt = Date::now();
         $total = 0;
+        $after = null;
 
         while (true) {
-            $rescored = resolve(SpaceTransactions::class)->run(SpaceId::from(($context->space())->getId()), function () use ($reads, $recompute, $chunk, $scoredAt): int {
-                /** @var Collection<int, ForumTopic> $topics */
-                $topics = $reads->lockDirtyChunk(limit: $chunk);
+            $result = resolve(SpaceTransactions::class)->run(SpaceId::from(($context->space())->getId()), function () use ($reads, $recompute, $chunk, $locks, $context, $after): array {
+                $candidates = $reads->candidateChannels($chunk, $after);
 
-                return $recompute->recompute(topics: $topics, scoredAt: $scoredAt);
+                if ($candidates === []) {
+                    return [0, null];
+                }
+                $scope = $locks->forMaintenanceTransaction(SpaceId::from($context->space()->getId()), $candidates);
+                /** @var Collection<int, ForumTopic> $topics */
+                $topics = $reads->lockDirtyChunk($scope);
+
+                return [$recompute->recompute(topics: $topics, scope: $scope, scoredAt: Date::now()), end($candidates)->value];
             });
 
-            if ($rescored === 0) {
+            if ($result[1] === null) {
                 break;
             }
 
-            $total += $rescored;
+            $total += $result[0];
+            $after = $result[1];
         }
 
         $this->components->info("Reranked {$total} forum topic(s).");

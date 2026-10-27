@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Topics\Internal\Pipeline;
 
-use Chatom\Authorization\Contracts\ChannelPolicies;
-use Chatom\Channels\Contracts\ChannelLookup;
+use Chatom\Authorization\Contracts\ChannelAccess;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
-use Chatom\Channels\Models\Channel;
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Topics\Internal\Data\CreateTopicCommand;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
@@ -27,7 +26,7 @@ final readonly class CreateTopicReceipts implements ReceiptPolicy
 {
     public const string RESOURCE = 'forum_topic';
 
-    public function __construct(private ForumTopicReadRepository $topics, private ChannelLookup $channels, private ChannelPolicies $policies) {}
+    public function __construct(private ForumTopicReadRepository $topics, private ChannelAccess $channels) {}
 
     public function intent(OperationContext $context): ?ReceiptRequest
     {
@@ -70,15 +69,8 @@ final readonly class CreateTopicReceipts implements ReceiptPolicy
         // of a topic that does not exist, never its current pointers and scores.
         $command = $context->command();
         assert($command instanceof CreateTopicCommand);
-        $channel = $this->channels->find(id: StoredValue::string($topic->getKey()), space: $context->space()->value);
 
-        // The channel as committed now (a plain read may answer from a snapshot older than the transaction's locks);
-        // the policy's seat read is current here too (the replay runs with current seat reads).
-        if ($channel instanceof Channel) {
-            $channel = $this->topics->lockCurrentChannel($channel);
-        }
-
-        if (! $channel instanceof Channel || ! $this->policies->forChannel($channel)->view($command->author, $channel)) {
+        if (! $this->channels->view($context->space(), ChannelId::from(StoredValue::string($topic->getKey())), $context->actor())) {
             throw ChannelNotFoundException::forMessage('Unknown forum topic.');
         }
 

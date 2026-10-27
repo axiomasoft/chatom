@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Forum\Moderation\Internal\Data;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Channels\Models\Channel;
-use Chatom\Messages\Models\Message;
+use Chatom\Channels\Data\ChannelSnapshot;
+use Chatom\Messages\Data\MessageSnapshot;
 
 /**
  * Command describing a community FLAG (report) of a forum post: the post, its channel, the
@@ -17,8 +17,8 @@ use Chatom\Messages\Models\Message;
 final readonly class FlagPostCommand
 {
     public function __construct(
-        public Message $message,
-        public Channel $channel,
+        public MessageSnapshot $message,
+        public ChannelSnapshot $channel,
         public Actor $flagger,
         public string $reason,
     ) {}

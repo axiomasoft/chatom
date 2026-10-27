@@ -88,19 +88,15 @@ it('derives the committed read-seams.json exactly from the scan: no hand-counted
     $strip = static fn (array $row): array => array_diff_key($row, ['line' => true, 'file' => true]);
 
     expect(array_map($strip, $derived))->toBe(array_map($strip, $baseline['seams']))
-        ->and(array_values(array_unique(array_column($baseline['seams'], 'migration_item'))))->toEqualCanonicalizing(['P2.3', 'P2.5'])
-        ->and(array_values(array_unique(array_column($baseline['seams'], 'package'))))->toContain('forum', 'core', 'poll', 'attachments', 'webhooks');
+        ->and(array_values(array_unique(array_column($baseline['seams'], 'migration_item'))))->toEqualCanonicalizing(['P2.5'])
+        ->and(array_values(array_unique(array_column($baseline['seams'], 'package'))))->toContain('core', 'poll', 'attachments', 'webhooks')->not->toContain('forum');
 });
 
-it('keeps the Forum ranking, search and read-state raw table reads in the inventory', function (): void {
-    $tables = array_filter(readBoundaryLive()['reads'], static fn (array $read): bool => $read['kind'] === 'table' && $read['package'] === 'forum');
-    $files = array_unique(array_column($tables, 'file'));
-    sort($files);
+it('has no Forum runtime foreign ORM or raw-table crossings after the owner port migration', function (): void {
+    $reads = array_values(array_filter(readBoundaryLive()['reads'], static fn (array $read): bool => $read['package'] === 'forum'));
+    $pending = array_values(array_filter(ReadBoundary::registries()['seams'], static fn (array $read): bool => $read['package'] === 'forum'));
 
-    expect($files)->toContain(
-        'packages/forum/src/Ranking/Internal/Persistence/ForumRankingReadRepository.php',
-        'packages/forum/src/ReadState/Internal/Persistence/ForumReadStateReadRepository.php',
-    );
+    expect($reads)->toBe([])->and($pending)->toBe([]);
 });
 
 it('keeps the host model definitions as a closed, restricted-shape list', function (): void {

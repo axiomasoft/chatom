@@ -534,10 +534,11 @@ it('does not call a topic solved while its accepted answer is hidden from the vi
     acceptSearchAnswer($slug, $answer, $owner)->assertOk();
     hideSearchPost($answer, $owner)->assertOk();
 
-    // Search never shows withheld posts (to a moderator either), so the topic is unsolved for every searcher.
+    // Solved follows the exact viewer's visibility: members see an unsolved topic, moderators see its answer.
     expect(fsearchResultIds(fsearchRun(['solved' => 1])->assertOk()))->not->toContain($firstMessageId)
         ->and(fsearchResultIds(fsearchRun(['solved' => 0])->assertOk()))->toContain($firstMessageId)
-        ->and(fsearchResultIds(fsearchRun(['solved' => 1], $owner)->assertOk()))->not->toContain($firstMessageId);
+        ->and(fsearchResultIds(fsearchRun(['solved' => 1], $owner)->assertOk()))->toContain($firstMessageId)
+        ->and(fsearchResultIds(fsearchRun(['solved' => 0], $owner)->assertOk()))->not->toContain($firstMessageId);
 });
 
 it('excludes an unsolved topic from ?solved=1 and includes it in ?solved=0', function (): void {

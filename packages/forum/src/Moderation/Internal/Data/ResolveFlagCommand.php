@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Moderation\Internal\Data;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Channels\Models\Channel;
+use Chatom\Channels\Data\ChannelSnapshot;
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
 
 /**
@@ -17,7 +17,7 @@ final readonly class ResolveFlagCommand
 {
     public function __construct(
         public ForumFlag $flag,
-        public Channel $channel,
+        public ChannelSnapshot $channel,
         public Actor $resolver,
     ) {}
 }

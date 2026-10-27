@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Forum\Internal\Models\ForumChannel;
@@ -22,11 +23,14 @@ use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Mentions\Models\Mention;
+use Chatom\Messages\Contracts\MessageReadLocks;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
 use Chatom\Pins\Models\Pin;
 use Chatom\Reactions\Models\Reaction;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\Internal\Services\CounterExtension;
 use Chatom\Testkit\Internal\Services\CounterExtensionFixture;
@@ -194,11 +198,16 @@ function visibilityMatrixWorld(string $space, string $status): array
     return $world;
 }
 
-/** Recompute the stored topic scores, as a hide, restore or delete does in its own operation (the world writes the status directly). */
+/** Direct fixture writes rescore in a space transaction, acquiring channel authority before the topic lock. */
 function visibilityMatrixRescore(array $world): void
 {
     if ($world['space'] === 'forum') {
-        app(RecomputeTopicScoresService::class)->recompute(ForumTopic::query()->whereKey($world['channel'])->get());
+        $space = SpaceId::from($world['space']);
+        app(SpaceTransactions::class)->run($space, static function () use ($world, $space): void {
+            $scope = app(MessageReadLocks::class)->forTransaction($space, [ChannelId::from($world['channel'])]);
+            $topics = ForumTopic::query()->whereKey($world['channel'])->lockForUpdate()->get();
+            app(RecomputeTopicScoresService::class)->recompute($topics, $scope);
+        });
     }
 }
 
@@ -267,7 +276,7 @@ function visibilityMatrixRoutes(): array
         'forum.topics.index' => ['call' => $ask('GET', 'forum.topics.index', []), 'spaces' => ['forum'], 'moderation' => true],
         'forum.topics.show' => ['call' => $ask('GET', 'forum.topics.show', ['slug' => 'slug']), 'spaces' => ['forum'], 'moderation' => true],
         'forum.search' => ['call' => $ask('GET', 'forum.search', ['q' => MATRIX_TERM]), 'spaces' => ['forum'], 'moderation' => true],
-        'forum.search solved' => ['call' => $ask('GET', 'forum.search', ['q' => MATRIX_TERM, 'solved' => '1']), 'spaces' => ['forum'], 'moderation' => false],
+        'forum.search solved' => ['call' => $ask('GET', 'forum.search', ['q' => MATRIX_TERM, 'solved' => '1']), 'spaces' => ['forum'], 'moderation' => true],
         'forum.topics.accept' => ['call' => $ask('POST', 'forum.topics.accept', ['slug' => 'slug'], ['message_id' => 'target']), 'spaces' => ['forum'], 'moderation' => false],
         'forum.topics.read' => ['call' => $ask('POST', 'forum.topics.read', ['slug' => 'slug'], ['message_id' => 'target']), 'spaces' => ['forum'], 'moderation' => false],
         'forum.messages.vote' => ['call' => $ask('POST', 'forum.messages.vote', ['id' => 'target'], ['value' => 1]), 'spaces' => ['forum'], 'moderation' => false],

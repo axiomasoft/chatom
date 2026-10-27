@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Data;
 
-use Chatom\Attributes\Api;
+use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Documents\Enums\ReferencePolicy;
 use Chatom\Documents\Internal\ImmutableJson;
 use Chatom\Messages\Data\MessageReadLockScope;
 use InvalidArgumentException;
 
-#[Api(since: '1.0')]
+/** Owner-adapter persistence input carrying the node definition's reference SPI policy. */
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class NodeStateWrite
 {
     /** @var array<string, mixed> */

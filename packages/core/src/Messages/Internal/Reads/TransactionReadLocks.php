@@ -14,6 +14,7 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
 use LogicException;
 
+/** @phpstan-import-type Authority from TransactionEpochs */
 final readonly class TransactionReadLocks implements MessageReadLocks
 {
     public function __construct(private ReadStorage $storage, private TransactionEpochs $epochs, private OperationHandles $handles) {}
@@ -25,6 +26,17 @@ final readonly class TransactionReadLocks implements MessageReadLocks
 
     public function forTransaction(SpaceId $space, array $channels): MessageReadLockScope
     {
+        return $this->acquire($space, $channels, maintenance: false);
+    }
+
+    public function forMaintenanceTransaction(SpaceId $space, array $channels): MessageReadLockScope
+    {
+        return $this->acquire($space, $channels, maintenance: true);
+    }
+
+    /** @param list<ChannelId> $channels */
+    private function acquire(SpaceId $space, array $channels, bool $maintenance): MessageReadLockScope
+    {
         if ($this->epochs->inOperation()) {
             throw new LogicException('Active operations must use fromOperation; no new channel scope is allowed.');
         }
@@ -35,21 +47,26 @@ final readonly class TransactionReadLocks implements MessageReadLocks
             throw new LogicException('Read scopes require an existing matching transaction and nonempty channels.');
         }
         $snapshots = [];
+        $deleted = [];
         foreach ($ids as $id) {
             // One key per statement: ORDER BY on a set does not prescribe physical lock acquisition.
             $row = $this->storage->query($space, 'channels')->where('id', $id)->lockForUpdate()->first();
 
-            if ($row === null || $row->deleted_at !== null) {
-                throw ChannelNotFoundException::forMessage('A requested channel is deleted.');
+            if ($row === null) {
+                throw ChannelNotFoundException::forMessage('A requested channel is missing.');
             }
-            $snapshots[] = SnapshotMapper::channel($space, Values::record((array) $row));
+
+            if ($row->deleted_at !== null) {
+                if (! $maintenance) {
+                    throw ChannelNotFoundException::forMessage('A requested channel is deleted.');
+                }
+                $deleted[] = ChannelId::from($id);
+            } else {
+                $snapshots[] = SnapshotMapper::channel($space, Values::record((array) $row));
+            }
         }
 
-        if (count($snapshots) !== count($ids)) {
-            throw ChannelNotFoundException::forMessage('A requested channel is missing.');
-        }
-
-        return $this->epochs->issue($connection, $space, $snapshots);
+        return $this->epochs->issue($connection, $space, $snapshots, $deleted);
     }
 
     public function assertValid(MessageReadLockScope $scope, SpaceId $space, array $channels): void
@@ -59,12 +76,7 @@ final readonly class TransactionReadLocks implements MessageReadLocks
         if ($ids === []) {
             throw new LogicException('Read lock validation requires nonempty channel coverage.');
         }
-        $authority = $this->epochs->validate($scope);
-
-        if ($authority['space']->value !== $space->value
-            || $authority['connection'] !== $this->storage->transactions->connection($space)) {
-            throw new LogicException('Foreign read scope space or connection.');
-        }
+        $authority = $this->authority($scope, $space);
         $covered = array_map(static fn ($snapshot): string => $snapshot->id->value, $authority['snapshots']);
 
         if (array_diff($ids, $covered) !== []) {
@@ -74,10 +86,26 @@ final readonly class TransactionReadLocks implements MessageReadLocks
 
     public function channelSnapshots(MessageReadLockScope $scope): array
     {
-        $authority = $this->epochs->validate($scope);
-        $this->assertValid($scope, $authority['space'], array_map(static fn ($snapshot): ChannelId => $snapshot->id, $authority['snapshots']));
+        return $this->authority($scope)['snapshots'];
+    }
 
-        return $authority['snapshots'];
+    public function deletedChannels(MessageReadLockScope $scope, SpaceId $space): array
+    {
+        return $this->authority($scope, $space)['deleted'];
+    }
+
+    /** @return Authority */
+    private function authority(MessageReadLockScope $scope, ?SpaceId $space = null): array
+    {
+        $authority = $this->epochs->validate($scope);
+        $space ??= $authority['space'];
+
+        if ($authority['space']->value !== $space->value
+            || $authority['connection'] !== $this->storage->transactions->connection($space)) {
+            throw new LogicException('Foreign read scope space or connection.');
+        }
+
+        return $authority;
     }
 
     /**

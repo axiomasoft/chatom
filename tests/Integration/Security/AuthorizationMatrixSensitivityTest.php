@@ -2,18 +2,32 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Authorization\Contracts\Authorizer;
+use Chatom\Authorization\Contracts\ChannelAccess;
+use Chatom\Authorization\Data\LockedChannel;
+use Chatom\Authorization\Enums\ChannelAccessIntent;
 use Chatom\Authorization\Internal\SenderAuthorization;
+use Chatom\Channels\Enums\ChannelAction;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Forum\Internal\Pipeline\LockPostAuthority;
 use Chatom\Members\Internal\Views\MemberViewMapper;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Services\RejectionReasons;
+use Chatom\Messages\Internal\Views\MessageViewMapper;
+use Chatom\Messages\Pipeline\CompletedMessage;
+use Chatom\Messages\Pipeline\PersistedMessage;
 use Chatom\Operations\Internal\Contracts\OperationTransactions;
+use Chatom\Operations\Internal\OperationHandles;
 use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptGate;
 use Chatom\Operations\Internal\Pipeline\Contracts\StageResolver;
 use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Internal\Pipeline\SignalsOperationObserver;
 use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Tests\Support\Security\MatrixEntries;
@@ -48,8 +62,8 @@ it('AuthorizationMatrix detects authorization removed from each gated operation'
     expect($gates)->not->toBeEmpty();
 
     // Core policies partly use SenderAuthorization rather than the public port.
-    // Replace the actual authorize/reauthorize handlers, without editing graphs;
-    // permit the public port too for defense-in-depth checks inside forum persist.
+    // Replace decision handlers without editing graphs. Keep authority issuance in
+    // the real dispatcher: a no-op cannot replace the channel/message lock stage.
     $definition = app(SpaceDefinitions::class)->get($fixture->space);
     $member = $definition->model('member')::query()->where('channel_id', $fixture->channel->getKey())->where('actor_id', MatrixFixture::OWNER)->firstOrFail();
     $view = app(MemberViewMapper::class)->map($member);
@@ -58,6 +72,28 @@ it('AuthorizationMatrix detects authorization removed from each gated operation'
     $permissive->shouldReceive('authorize')->andReturnNull();
     $permissive->shouldReceive('memberOf')->andReturn($view);
     app()->instance(Authorizer::class, $permissive);
+
+    if (in_array($row['op'], ['forum.flag-post', 'message.send'], true)) {
+        // Mutate the actual membership/mute decision input, retaining real row
+        // locks and live handle issuance. No fixture row is changed in the DB.
+        $operation = $row['op'];
+        $channels = app(ChannelRepository::class);
+        $mutant = Mockery::mock(ChannelRepository::class, $channels);
+        $mutant->shouldReceive('lockActiveMember')->atLeast()->once()->andReturnUsing(
+            static function (string $channelId, ActorRef $userId, ?string $space = null) use ($channels, $operation): ?ChannelMember {
+                $member = $channels->lockActiveMember($channelId, $operation === 'forum.flag-post' ? ActorRef::of('user', MatrixFixture::OWNER) : $userId, $space);
+
+                if ($member !== null && $operation === 'message.send') {
+                    $member = clone $member;
+                    $member->setAttribute('muted_until', null);
+                }
+
+                return $member;
+            },
+        );
+        app()->instance(ChannelRepository::class, $mutant);
+        app()->forgetInstance(OperationHandles::class);
+    }
 
     if (($row['scenario'] ?? '') === 'creator-denied') {
         // CreateTopic does not call Authorizer: its deployment creator grant is
@@ -73,9 +109,24 @@ it('AuthorizationMatrix detects authorization removed from each gated operation'
 
                 public function make(string $class): object
                 {
-                    return in_array($class, $this->classes, true) ? new class implements Stage
+                    return in_array($class, $this->classes, true) && $class !== LockPostAuthority::class ? new class implements Stage
                     {
-                        public function handle(OperationContext $context): void {}
+                        public function handle(OperationContext $context): void
+                        {
+                            // Dropping the permission decision must retain real
+                            // authority for the downstream node-state owners.
+                            $action = match ($context->operation()) {
+                                'message.send' => ChannelAction::SendMessage,
+                                'message.edit' => ChannelAction::EditOwnMessage,
+                                default => null,
+                            };
+
+                            if ($context->phase() === Phase::Reauthorize && $action !== null) {
+                                $context->put(app(ChannelAccess::class)->reauthorize(
+                                    $context, $context->get(LockedChannel::class), $action, ChannelAccessIntent::Write,
+                                ));
+                            }
+                        }
                     } : app($class);
                 }
             },
@@ -84,13 +135,23 @@ it('AuthorizationMatrix detects authorization removed from each gated operation'
             observer: $app->make(SignalsOperationObserver::class),
             reasons: $app->make(RejectionReasons::class),
             currentReads: static fn (Closure $work): mixed => $app->make(SenderAuthorization::class)->deciding($work),
+            handles: $app->make(OperationHandles::class),
+            complete: static function (OperationContext $context) use ($app): void {
+                if ($context->has(PersistedMessage::class)) {
+                    $message = $app->make(MessageRepository::class)->findWithTrashed(
+                        $context->get(PersistedMessage::class)->message->id->value, $context->space()->value,
+                    );
+                    $context->put(new CompletedMessage($app->make(MessageViewMapper::class)->map($message, $app->make(SpaceDefinitions::class)->get($context->space()))));
+                }
+            },
         ));
     }
     $beforeMutation = $fixture->snapshot();
-    $actual = MatrixEntries::run($fixture, 'php');
-    expect($actual)->toBe('allow', 'A mutation must reach an authorized result, not an unrelated fixture failure.');
+    // Let an unrelated fixture/phase failure retain its cause and stack trace.
+    // Success must perform the transition, rather than merely return a denial code.
+    $fixture->php();
     expect($fixture->snapshot())->not->toBe($beforeMutation, 'Permissive mutant must perform a real unauthorized transition.');
-    expect(fn () => expect($actual)->toBe(MatrixRows::expected($row, 'php', $role)))
+    expect(fn () => expect('allow')->toBe(MatrixRows::expected($row, 'php', $role)))
         ->toThrow(AssertionFailedError::class);
 })->with('authorization-mutants');
 
@@ -108,17 +169,20 @@ it('AuthorizationMatrix detects a permissive public Authorizer at its actual cal
     MatrixPolicyCheck::permissiveAuthorizerIsDetected($operation, $role);
 })->with([['channel.update', 'guest']]);
 
-it('AuthorizationMatrix: a permissive public Authorizer does not open a forum operation past its locked recheck', function (): void {
-    // Forum Reauthorize decides on the locked channel row and seat (ForumActorGuard::lockedAllows), not on the
-    // Authorizer's plain reads, which an enclosing REPEATABLE READ transaction could serve from an older snapshot.
+it('AuthorizationMatrix: a permissive public Authorizer does not open a forum operation past its locked recheck', function (string $role): void {
+    // A host grant override is respected for an active seat. It cannot create a
+    // missing or muted seat: Reauthorize checks the channel handle's current row.
     $row = array_find(MatrixRows::all(), static fn ($row) => $row['op'] === 'forum.cast-vote');
-    $fixture = new MatrixFixture($row, 'guest');
+    $fixture = new MatrixFixture($row, $role);
+    $definition = app(SpaceDefinitions::class)->get($fixture->space);
+    $member = $definition->model('member')::query()->where('channel_id', $fixture->channel->getKey())->where('actor_id', MatrixFixture::OWNER)->firstOrFail();
     $permissive = Mockery::mock(Authorizer::class);
     $permissive->shouldReceive('can')->andReturnTrue();
     $permissive->shouldReceive('authorize')->andReturnNull();
+    $permissive->shouldReceive('memberOf')->andReturn(app(MemberViewMapper::class)->map($member));
     app()->instance(Authorizer::class, $permissive);
     $before = $fixture->snapshot();
 
     expect(MatrixEntries::run($fixture, 'php'))->toBe('deny:action_not_allowed')
         ->and($fixture->snapshot())->toBe($before);
-});
+})->with(['outsider', 'removed', 'muted']);

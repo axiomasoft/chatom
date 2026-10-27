@@ -18,6 +18,7 @@ use Chatom\Forum\Subscriptions\Internal\Data\SetSubscriptionCommand;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionLevel;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
+use Chatom\Forum\Tests\Support\PortInputs;
 use Chatom\Forum\Topics\Internal\Data\AcceptAnswerCommand;
 use Chatom\Forum\Topics\Internal\Data\CreateTopicCommand;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
@@ -183,11 +184,11 @@ function raceForumRevoke(Connection $connection, Channel $channel, TestActor $ac
 function raceForumOperations(): array
 {
     return [
-        'cast-vote' => [ForumPlugin::CAST_VOTE, 'member', static fn (array $f): object => new CastVoteCommand($f['message'], $f['channel'], $f['member'], 1), ActionNotAllowedException::class],
-        'flag-post' => [ForumPlugin::FLAG_POST, 'member', static fn (array $f): object => new FlagPostCommand($f['message'], $f['channel'], $f['member'], 'spam'), ActionNotAllowedException::class],
-        'hide-post' => [ForumPlugin::HIDE_POST, 'owner', static fn (array $f): object => new HidePostCommand($f['message'], $f['channel'], $f['owner'], (int) $f['message']->getAttribute('revision')), ActionNotAllowedException::class],
-        'accept-answer' => [ForumPlugin::ACCEPT_ANSWER, 'member', static fn (array $f): object => new AcceptAnswerCommand($f['topic'], $f['channel'], (string) $f['message']->getKey(), $f['member']), ActionNotAllowedException::class],
-        'mark-read' => [ForumPlugin::MARK_READ, 'member', static fn (array $f): object => new MarkTopicReadCommand($f['channel'], $f['member']), ActionNotAllowedException::class],
+        'cast-vote' => [ForumPlugin::CAST_VOTE, 'member', static fn (array $f): object => new CastVoteCommand(PortInputs::message($f['message']), PortInputs::channel($f['channel']), $f['member'], 1), ActionNotAllowedException::class],
+        'flag-post' => [ForumPlugin::FLAG_POST, 'member', static fn (array $f): object => new FlagPostCommand(PortInputs::message($f['message']), PortInputs::channel($f['channel']), $f['member'], 'spam'), ActionNotAllowedException::class],
+        'hide-post' => [ForumPlugin::HIDE_POST, 'owner', static fn (array $f): object => new HidePostCommand(PortInputs::message($f['message']), PortInputs::channel($f['channel']), $f['owner'], (int) $f['message']->getAttribute('revision')), ActionNotAllowedException::class],
+        'accept-answer' => [ForumPlugin::ACCEPT_ANSWER, 'member', static fn (array $f): object => new AcceptAnswerCommand($f['topic'], PortInputs::channel($f['channel']), (string) $f['message']->getKey(), $f['member']), ActionNotAllowedException::class],
+        'mark-read' => [ForumPlugin::MARK_READ, 'member', static fn (array $f): object => new MarkTopicReadCommand(PortInputs::channel($f['channel']), $f['member']), ActionNotAllowedException::class],
         'set-subscription' => [ForumPlugin::SET_SUBSCRIPTION, 'member', static fn (array $f): object => new SetSubscriptionCommand($f['member'], ForumSubscriptionTarget::Topic, (string) $f['channel']->getKey(), ForumSubscriptionLevel::Watching), ValidationException::class],
     ];
 }
@@ -321,7 +322,7 @@ it('still lets a moderator flag a post hidden after Authorize', function (): voi
     raceForumHook(ForumPlugin::FLAG_POST, Phase::Validate, static fn () => raceForumCompetitor()->table($fixture['message']->getTable())
         ->where('id', $fixture['message']->getKey())->update(['status' => 'hidden']));
 
-    app(ForumOperations::class)->run(ForumPlugin::FLAG_POST, $fixture['owner'], new FlagPostCommand($fixture['message'], $fixture['channel'], $fixture['owner'], 'spam'));
+    app(ForumOperations::class)->run(ForumPlugin::FLAG_POST, $fixture['owner'], new FlagPostCommand(PortInputs::message($fixture['message']), PortInputs::channel($fixture['channel']), $fixture['owner'], 'spam'));
 
     expect(ForumFlag::query()->count())->toBe(1);
 });

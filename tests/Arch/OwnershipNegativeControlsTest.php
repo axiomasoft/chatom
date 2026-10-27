@@ -304,5 +304,6 @@ test('N14: the read gate catches a foreign table read with no foreign model in s
 
     expect($mine)->toHaveCount(1)
         ->and($mine[0])->toContain('table → physical:chatom_messages (owner core)')
-        ->and($report['pending'])->toHaveCount(count(ReadBoundary::registries()['seams']));
+        ->and($report['pending'])->toHaveCount(count(ReadBoundary::registries()['seams']))
+        ->and(array_values(array_filter(ReadBoundary::registries()['seams'], static fn (array $row): bool => $row['package'] === 'forum')))->toBe([]);
 });

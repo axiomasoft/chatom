@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Forum\Votes\Internal\Data;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Channels\Models\Channel;
-use Chatom\Messages\Models\Message;
+use Chatom\Channels\Data\ChannelSnapshot;
+use Chatom\Messages\Data\MessageSnapshot;
 
 /**
  * Command describing a vote cast on a forum post: the post, its channel, the voter and
@@ -20,8 +20,8 @@ use Chatom\Messages\Models\Message;
 final readonly class CastVoteCommand
 {
     public function __construct(
-        public Message $message,
-        public Channel $channel,
+        public MessageSnapshot $message,
+        public ChannelSnapshot $channel,
         public Actor $voter,
         public int $value,
     ) {}

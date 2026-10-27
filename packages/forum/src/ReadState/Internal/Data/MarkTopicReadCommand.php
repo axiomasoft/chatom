@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\ReadState\Internal\Data;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Channels\Models\Channel;
+use Chatom\Channels\Data\ChannelSnapshot;
 
 /**
  * Command describing a read-watermark advance on a topic: the topic channel, the
@@ -22,7 +22,7 @@ use Chatom\Channels\Models\Channel;
 final readonly class MarkTopicReadCommand
 {
     public function __construct(
-        public Channel $channel,
+        public ChannelSnapshot $channel,
         public Actor $reader,
         public ?int $postNumber = null,
         public ?string $messageId = null,

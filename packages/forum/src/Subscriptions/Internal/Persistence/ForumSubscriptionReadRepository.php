@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace Chatom\Forum\Subscriptions\Internal\Persistence;
 
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Channels\Contracts\ChannelListingScope;
+use Chatom\Channels\Data\ChannelReference;
+use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
 use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -17,6 +21,24 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final readonly class ForumSubscriptionReadRepository
 {
+    public function __construct(private ChannelListingScope $channels, private ForumSettings $settings) {}
+
+    /** @return Collection<int, ForumSubscription> */
+    public function forViewer(ActorRef $viewer): Collection
+    {
+        $table = (new ForumSubscription)->getTable();
+        $query = ForumSubscription::query()->forMember($viewer);
+        $query->where(function ($visible) use ($viewer, $table): void {
+            $visible->where('target_type', '!=', ForumSubscriptionTarget::Topic->value)
+                ->orWhere(function ($topic) use ($viewer, $table): void {
+                    $topic->where('target_type', ForumSubscriptionTarget::Topic->value);
+                    $this->channels->constrain($topic->getQuery(), SpaceId::from($this->settings->space), $viewer, new ChannelReference($table, 'target_id'));
+                });
+        });
+
+        return $query->orderByDesc('created_at')->orderByDesc('id')->get();
+    }
+
     /**
      * The member's subscriptions, newest first — the list behind GET
      * /forum/subscriptions. Scoped to the member: a viewer never reads another's rows.

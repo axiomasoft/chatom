@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\ReadState\Internal\Http\Controllers;
 
-use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
-use Chatom\Channels\Models\Channel;
 use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
 use Chatom\Forum\Internal\Services\ForumOperations;
@@ -36,7 +34,6 @@ final class ForumReadStateController extends HttpController
     }
 
     public function __construct(
-        private readonly ChannelLookup $channels,
         private readonly ForumOperations $operations,
         private readonly ForumTopicReadRepository $topics,
     ) {}
@@ -50,7 +47,7 @@ final class ForumReadStateController extends HttpController
     public function store(MarkTopicReadRequest $request, string $slug): JsonResponse
     {
         $topic = $this->resolveTopic($slug);
-        $channel = $this->visibleOrFail($request, $this->channels->find(id: (string) $topic->channel_id, space: $this->space($request)), ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
+        $channel = $this->forumChannel($request, (string) $topic->channel_id, ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
 
         $reader = $this->actor($request);
 

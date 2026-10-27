@@ -13,6 +13,7 @@ use Chatom\Operations\Internal\Data\ReceiptCompletion;
 use Chatom\Operations\Internal\Data\ReceiptIntent;
 use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptGate;
 use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptStrategy;
+use Chatom\Operations\Internal\ReceiptChannelReads;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Closure;
@@ -80,7 +81,7 @@ final readonly class StoreReceiptGate implements ReceiptGate
 
         // Replayed, or the unchanged outcome of an earlier run: the work did not run now. The replay admits the caller
         // against the seat as committed now, like Reauthorize.
-        ($this->currentReads)(static fn () => $policy->replay($context, $result));
+        ReceiptChannelReads::run($context, fn () => ($this->currentReads)(static fn () => $policy->replay($context, $result)));
         $context->put(new ReceiptVerdict($result->code, ranNow: false));
 
         return ReceiptOutcome::replayed();

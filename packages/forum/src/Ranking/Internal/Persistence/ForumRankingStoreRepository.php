@@ -34,6 +34,12 @@ final readonly class ForumRankingStoreRepository
             ->update(['needs_rerank' => true]);
     }
 
+    /** Settle an already locked deleted-channel topic without rewriting stored ranking data. */
+    public function settleDeletedTopic(string $channelId): void
+    {
+        ForumTopic::query()->whereKey($channelId)->where('needs_rerank', true)->update(['needs_rerank' => false]);
+    }
+
     /**
      * Persist a topic's recomputed scores: write hot/top, stamp score_updated_at and
      * clear needs_rerank in one scoped UPDATE keyed on the topic's channel_id. This is

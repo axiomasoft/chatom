@@ -7,7 +7,6 @@ namespace Chatom\Forum\Votes\Internal\Pipeline;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Internal\Services\ForumActorGuard;
-use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Ranking\Internal\Persistence\ForumRankingStoreRepository;
 use Chatom\Forum\Votes\Internal\Data\CastVoteCommand;
 use Chatom\Forum\Votes\Internal\Data\ForumVoteProjection;
@@ -16,7 +15,6 @@ use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
 use Chatom\Forum\Votes\Internal\Persistence\ForumVoteReadRepository;
 use Chatom\Forum\Votes\Internal\Persistence\ForumVoteStoreRepository;
 use Chatom\Forum\Votes\Internal\Services\WilsonScore;
-use Chatom\Messages\MessageVisibility;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Spaces\Contracts\SpaceTransactions;
@@ -54,15 +52,13 @@ final readonly class PersistCastVote implements Stage
         $command = $context->command();
         assert($command instanceof CastVoteCommand);
 
-        $this->transactions->assertSame($context->space(), $command->message);
         // Again right before the write by the post's key: no stage after Reauthorize retargets the vote.
         $this->guard->assertInChannel($context, $command->message, 'channel_id', $command->channel);
         // The post is locked and re-read here: a delete or hide since the route resolved it ends the vote as a 404.
-        $this->guard->lockShownPost($command->message, MessageVisibility::stream());
         $value = $this->normalizeValue($command->value);
-        $messageId = StoredValue::string($command->message->getKey());
+        $messageId = $command->message->id->value;
         $memberId = $this->actors->refOf($command->voter);
-        $channelId = StoredValue::string($command->channel->getKey());
+        $channelId = $command->channel->id->value;
 
         $this->store->lockStats($messageId);
 

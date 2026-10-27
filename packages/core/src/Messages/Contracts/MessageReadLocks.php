@@ -27,6 +27,23 @@ interface MessageReadLocks
     public function forTransaction(SpaceId $space, array $channels): MessageReadLockScope;
 
     /**
+     * Non-operation maintenance only: locks existing channels, including tombstones, in canonical order.
+     * Deleted channels have disposition authority only; they are excluded from snapshots and aggregates.
+     * Missing channels still fail. Requires an existing matching transaction and at most 500 channels.
+     *
+     * @param  list<ChannelId>  $channels
+     */
+    public function forMaintenanceTransaction(SpaceId $space, array $channels): MessageReadLockScope;
+
+    /**
+     * Soft-deleted channel IDs captured under maintenance locks; no SQL or message-read authority.
+     * Valid only within the originating transaction/frame. Ordinary scopes return an empty list.
+     *
+     * @return list<ChannelId>
+     */
+    public function deletedChannels(MessageReadLockScope $scope, SpaceId $space): array;
+
+    /**
      * No SQL, no new locks and no extension of coverage.
      *
      * @param  list<ChannelId>  $channels

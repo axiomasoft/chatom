@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Moderation\Internal\Http\Controllers;
 
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
-use Chatom\Channels\Contracts\ChannelLookup;
+use Chatom\Channels\Data\ChannelSnapshot;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
-use Chatom\Channels\Models\Channel;
 use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
 use Chatom\Forum\Internal\Pipeline\Facts\ModeratedPost;
@@ -28,13 +28,11 @@ use Chatom\Forum\Moderation\Internal\Services\ForumModerationAuthorization;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Http\Concerns\ResolvesChatomHttp;
-use Chatom\Messages\Contracts\MessageLookup;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\FindMessage;
+use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Http\Resources\MessageResource;
-use Chatom\Messages\MessageVisibility;
-use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -61,8 +59,6 @@ final class ForumModerationController extends HttpController
     }
 
     public function __construct(
-        private readonly ChannelLookup $channels,
-        private readonly MessageLookup $messages,
         private readonly ForumTopicReadRepository $topics,
         private readonly ForumFlagReadRepository $flags,
         private readonly ForumOperations $operations,
@@ -79,7 +75,7 @@ final class ForumModerationController extends HttpController
     public function flag(FlagPostRequest $request, string $id): JsonResponse
     {
         $message = $this->resolveMessage($request, $id);
-        $channel = $this->resolveChannel($request, StoredValue::string($message->getAttribute('channel_id')));
+        $channel = $this->resolveChannel($request, $message->channel->value);
 
         $flagger = $this->actor($request);
 
@@ -103,7 +99,7 @@ final class ForumModerationController extends HttpController
     public function hide(HidePostRequest $request, string $id): JsonResponse
     {
         $message = $this->resolveMessage($request, $id);
-        $channel = $this->resolveChannel($request, StoredValue::string($message->getAttribute('channel_id')));
+        $channel = $this->resolveChannel($request, $message->channel->value);
 
         $actor = $this->actor($request);
 
@@ -126,7 +122,7 @@ final class ForumModerationController extends HttpController
     public function restore(RestorePostRequest $request, string $id): JsonResponse
     {
         $message = $this->resolveMessage($request, $id);
-        $channel = $this->resolveChannel($request, StoredValue::string($message->getAttribute('channel_id')));
+        $channel = $this->resolveChannel($request, $message->channel->value);
 
         $actor = $this->actor($request);
 
@@ -148,7 +144,7 @@ final class ForumModerationController extends HttpController
     public function queue(Request $request, string $slug): JsonResponse
     {
         $topic = $this->resolveTopic($slug);
-        $channel = $this->visibleOrFail($request, $this->channels->find(id: (string) $topic->channel_id, space: $this->space($request)), ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
+        $channel = $this->forumChannel($request, (string) $topic->channel_id, ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
 
         $actor = $this->actor($request);
 
@@ -158,9 +154,9 @@ final class ForumModerationController extends HttpController
         );
 
         $flags = $this->flags->openQueue(
-            channelId: StoredValue::string($channel->getKey()),
-            visibility: MessageVisibility::forViewer($actor, $channel),
-            cursor: $this->cursor($request, $this->listScope($request, 'forum-flags', StoredValue::string($channel->getKey()))),
+            channelId: $channel->id->value,
+            viewer: resolve(ActorDirectory::class)->refOf($actor),
+            cursor: $this->cursor($request, $this->listScope($request, 'forum-flags', $channel->id->value)),
             limit: $this->paginationLimit($request) ?? 50,
         );
 
@@ -178,15 +174,14 @@ final class ForumModerationController extends HttpController
         $flag = $this->resolveFlagRow($id);
         // A flag of a post the caller cannot see answers like a missing flag, never naming its post or channel.
         $missing = MessageNotFoundException::forMessage("Unknown forum flag [{$id}].");
-        $message = $this->messages->find(id: StoredValue::string($flag->getAttribute('message_id')), space: $this->space($request)) ?? throw $missing;
-        $channel = $this->visibleOrFail($request, $this->channels->find(id: StoredValue::string($message->getAttribute('channel_id')), space: $this->space($request)), $missing);
 
-        $actor = $this->actor($request);
-
-        // So is the flag of a post MessageVisibility does not show the caller: a withheld post, unless they moderate.
-        if (! MessageVisibility::forViewer($actor, $channel)->shows($message)) {
+        try {
+            $message = $this->forumMessage($request, StoredValue::string($flag->getAttribute('message_id')), moderation: true);
+            $channel = $this->forumChannel($request, $message->channel->value, $missing);
+        } catch (MessageNotFoundException) {
             throw $missing;
         }
+        $actor = $this->actor($request);
 
         $this->operations->run(ForumPlugin::RESOLVE_FLAG, $actor, new ResolveFlagCommand(
             flag: $flag,
@@ -202,29 +197,18 @@ final class ForumModerationController extends HttpController
      * resolves only for a moderator of its channel, who sees it in the topic's post list; anyone else gets the 404 of
      * a missing post.
      */
-    private function resolveMessage(Request $request, string $id): Message
+    private function resolveMessage(Request $request, string $id): MessageSnapshot
     {
-        return $this->visibleMessageOrFail(
-            $request,
-            $this->messages->find(id: $id, space: $this->space($request)),
-            $id,
-            moderation: true,
-        );
+        return $this->forumMessage($request, $id, moderation: true);
     }
 
     /**
      * Resolve the post's channel through the channel service (space-aware read), 404 on
      * absence — the channel carries the membership + grant matrix the gates read.
      */
-    private function resolveChannel(Request $request, string $id): Channel
+    private function resolveChannel(Request $request, string $id): ChannelSnapshot
     {
-        $channel = $this->channels->find(id: $id, space: $this->space($request));
-
-        if (! $channel instanceof Channel) {
-            throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");
-        }
-
-        return $channel;
+        return $this->forumChannel($request, $id);
     }
 
     /**

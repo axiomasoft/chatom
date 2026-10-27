@@ -11,8 +11,7 @@ use Chatom\Forum\Moderation\Internal\Data\ResolveFlagCommand;
 use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumFlagStoreRepository;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumModerationStoreRepository;
-use Chatom\Messages\Exceptions\MessageNotFoundException;
-use Chatom\Messages\MessageVisibility;
+use Chatom\Messages\Data\LockedMessage;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Illuminate\Support\Facades\Date;
@@ -38,14 +37,8 @@ final readonly class PersistResolveFlag implements Stage
         // Again right before the write by the flag's key: no stage after Reauthorize retargets the resolution.
         $post = $this->guard->flaggedPostIn($context, $command->flag, $command->channel);
 
-        // The post locked and as committed now: one deleted since (a plain read may answer from an older snapshot)
-        // is shown to nobody, so its flag answers like a missing one. The resolver's moderator right was decided on
-        // the rows the Reauthorize stage locked (AuthorizeModeration), so withheld posts stay resolvable.
-        try {
-            $post = $this->guard->lockShownPost($post, MessageVisibility::decided(true));
-        } catch (MessageNotFoundException) {
-            throw MessageNotFoundException::forMessage('Unknown forum flag ['.StoredValue::string($command->flag->getKey()).'].');
-        }
+        $locked = $context->get(LockedMessage::class);
+        $this->guard->assertAllowed($locked->snapshot->id->value === $post->id->value);
 
         $resolverId = $this->actors->refOf($command->resolver);
 
@@ -62,7 +55,7 @@ final readonly class PersistResolveFlag implements Stage
         }
 
         $this->audit->record(
-            messageId: StoredValue::string($post->getKey()),
+            messageId: $locked->snapshot->id->value,
             action: ForumModerationAction::ACTION_RESOLVE_FLAG,
             actorId: $resolverId,
         );

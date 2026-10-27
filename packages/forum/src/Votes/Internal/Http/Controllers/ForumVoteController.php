@@ -4,19 +4,15 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Votes\Internal\Http\Controllers;
 
-use Chatom\Channels\Contracts\ChannelLookup;
-use Chatom\Channels\Exceptions\ChannelNotFoundException;
-use Chatom\Channels\Models\Channel;
+use Chatom\Channels\Data\ChannelSnapshot;
 use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
 use Chatom\Forum\Internal\Services\ForumOperations;
-use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Votes\Internal\Data\CastVoteCommand;
 use Chatom\Forum\Votes\Internal\Data\ForumVoteProjection;
 use Chatom\Forum\Votes\Internal\Http\Requests\CastVoteRequest;
 use Chatom\Http\Concerns\ResolvesChatomHttp;
-use Chatom\Messages\Contracts\MessageLookup;
-use Chatom\Messages\Models\Message;
+use Chatom\Messages\Data\MessageSnapshot;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller as HttpController;
 
@@ -36,8 +32,6 @@ final class ForumVoteController extends HttpController
     }
 
     public function __construct(
-        private readonly ChannelLookup $channels,
-        private readonly MessageLookup $messages,
         private readonly ForumOperations $operations,
     ) {}
 
@@ -49,7 +43,7 @@ final class ForumVoteController extends HttpController
     public function store(CastVoteRequest $request, string $id): JsonResponse
     {
         $message = $this->resolveMessage($request, $id);
-        $channel = $this->resolveChannel($request, StoredValue::string($message->getAttribute('channel_id')));
+        $channel = $this->resolveChannel($request, $message->channel->value);
 
         $voter = $this->actor($request);
 
@@ -67,23 +61,17 @@ final class ForumVoteController extends HttpController
      * Resolve the route-bound message through the space-aware repository, 404 on
      * absence. The controller never queries Eloquent directly.
      */
-    private function resolveMessage(CastVoteRequest $request, string $id): Message
+    private function resolveMessage(CastVoteRequest $request, string $id): MessageSnapshot
     {
-        return $this->visibleMessageOrFail($request, $this->messages->find(id: $id, space: $this->space($request)), $id);
+        return $this->forumMessage($request, $id);
     }
 
     /**
      * Resolve the post's channel through the channel service (space-aware read), 404 on
      * absence — the channel carries the membership + grant matrix the vote gate reads.
      */
-    private function resolveChannel(CastVoteRequest $request, string $id): Channel
+    private function resolveChannel(CastVoteRequest $request, string $id): ChannelSnapshot
     {
-        $channel = $this->channels->find(id: $id, space: $this->space($request));
-
-        if (! $channel instanceof Channel) {
-            throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");
-        }
-
-        return $channel;
+        return $this->forumChannel($request, $id);
     }
 }

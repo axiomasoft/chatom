@@ -7,10 +7,11 @@ namespace Chatom\Forum\Subscriptions\Internal\Services;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Contracts\Authorizer;
-use Chatom\Authorization\Contracts\ChannelPolicies;
+use Chatom\Authorization\Data\LockedChannel;
+use Chatom\Authorization\Exceptions\ActionNotAllowedException;
+use Chatom\Channels\Contracts\ChannelSnapshotReader;
 use Chatom\Channels\Data\ChannelId;
-use Chatom\Channels\Models\Channel;
-use Chatom\Forum\Internal\Models\ForumChannel;
+use Chatom\Channels\Data\ChannelSnapshot;
 use Chatom\Forum\Internal\Services\ForumActorGuard;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
@@ -19,9 +20,8 @@ use Chatom\Forum\Taxonomy\Internal\Persistence\ForumCategoryReadRepository;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumTagReadRepository;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
-use Chatom\Members\Data\MemberView;
+use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Spaces\Data\SpaceId;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;
 use TypeError;
 
@@ -46,7 +46,7 @@ final readonly class ForumSubscriptionTargetValidator
         private Authorizer $authorization,
         private ActorDirectory $actors,
         private ForumActorGuard $guard,
-        private ChannelPolicies $policies,
+        private ChannelSnapshotReader $channels,
     ) {}
 
     /**
@@ -61,24 +61,25 @@ final readonly class ForumSubscriptionTargetValidator
         ForumSubscriptionTarget $targetType,
         string $targetId,
         ?string $space,
-        bool $locked = false,
+        ?OperationContext $context = null,
     ): void {
         match ($targetType) {
-            ForumSubscriptionTarget::Topic => $this->assertTopic(subscriber: $subscriber, channelId: $targetId, space: $space, locked: $locked),
-            ForumSubscriptionTarget::Category => $this->assertExists(exists: $this->row($this->categories->findById($targetId), $locked) instanceof ForumCategory),
-            ForumSubscriptionTarget::Tag => $this->assertExists(exists: $this->row($this->tags->findById($targetId), $locked) instanceof ForumTag),
+            ForumSubscriptionTarget::Topic => $this->assertTopic(subscriber: $subscriber, channelId: $targetId, space: $space, context: $context),
+            ForumSubscriptionTarget::Category => $this->assertExists(exists: $this->row($this->categories->findById($targetId), $context !== null && $this->guard->locked($context)) instanceof ForumCategory),
+            ForumSubscriptionTarget::Tag => $this->assertExists(exists: $this->row($this->tags->findById($targetId), $context !== null && $this->guard->locked($context)) instanceof ForumTag),
         };
     }
 
-    /**
-     * @template TModel of Model
-     *
-     * @param  TModel|null  $row
-     * @return TModel|null
-     */
-    private function row(?Model $row, bool $locked): ?Model
+    /** Lock only Forum-owned taxonomy rows. */
+    private function row(ForumCategory|ForumTag|null $row, bool $locked): ForumCategory|ForumTag|null
     {
-        return $row instanceof Model && $locked ? $row->newQuery()->whereKey($row->getKey())->lockForUpdate()->first() : $row;
+        if ($row === null || ! $locked) {
+            return $row;
+        }
+
+        return $row instanceof ForumCategory
+            ? ForumCategory::query()->whereKey($row->getKey())->lockForUpdate()->first()
+            : ForumTag::query()->whereKey($row->getKey())->lockForUpdate()->first();
     }
 
     /**
@@ -88,21 +89,21 @@ final readonly class ForumSubscriptionTargetValidator
      *
      * @throws ValidationException
      */
-    private function assertTopic(Actor $subscriber, string $channelId, ?string $space, bool $locked): void
+    private function assertTopic(Actor $subscriber, string $channelId, ?string $space, ?OperationContext $context): void
     {
         $topic = $this->topics->findByChannelId($channelId);
 
         $this->assertExists(exists: $topic instanceof ForumTopic);
 
-        $channel = ForumChannel::query()->whereKey($channelId)->first();
-        $visible = $channel instanceof Channel
-            && (! $locked || $this->guard->lockedAllows(channel: $channel, actor: $subscriber, action: null, write: false))
-            && $this->authorization->memberOf(
-                ChannelId::from($channelId),
-                $this->actors->refOf($subscriber),
-                SpaceId::from($space ?? throw new TypeError('A topic subscription requires an explicit space.')),
-            ) instanceof MemberView
-            && $this->policies->forChannel($channel)->view($subscriber, $channel);
+        $locked = $context !== null && $this->guard->locked($context);
+        $channel = $locked ? $context->get(LockedChannel::class)->snapshot
+            : $this->channels->find(SpaceId::from($space ?? throw new TypeError('A topic subscription requires a space.')), ChannelId::from($channelId));
+
+        try {
+            $visible = $channel instanceof ChannelSnapshot && $this->guard->allows($channel, $subscriber, null, false, $context);
+        } catch (ActionNotAllowedException) {
+            $visible = false;
+        }
 
         // A topic the subscriber cannot see answers like a missing one: the same 422 body, no existence oracle.
         $this->assertExists(exists: $visible);

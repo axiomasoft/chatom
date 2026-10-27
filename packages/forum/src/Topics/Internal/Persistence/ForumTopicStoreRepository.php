@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Topics\Internal\Persistence;
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
-use Chatom\Messages\Models\Message;
 use Illuminate\Support\Facades\Date;
 
 /**
@@ -24,25 +22,6 @@ final readonly class ForumTopicStoreRepository
     public function lockTopic(ForumTopic $topic): ForumTopic
     {
         return ForumTopic::query()->whereKey($topic->getKey())->lockForUpdate()->firstOrFail();
-    }
-
-    /**
-     * A post of the topic locked for the write, as committed now, after the topic row (channel, then target rows).
-     */
-    public function lockPost(Message $post): Message
-    {
-        return $post->newQuery()->whereKey($post->getKey())->lockForUpdate()->firstOrFail();
-    }
-
-    /**
-     * The membership row whose key is $id, if any: an acceptor key that is a row id rather than an actor key.
-     */
-    public function membershipRow(string $id): ?ForumMember
-    {
-        $membership = new ForumMember;
-        $row = $membership->acceptsChatomKey($id) ? $membership->newQuery()->whereKey($id)->first() : null;
-
-        return $row instanceof ForumMember ? $row : null;
     }
 
     /**

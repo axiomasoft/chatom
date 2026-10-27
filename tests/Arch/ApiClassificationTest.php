@@ -2,7 +2,24 @@
 
 declare(strict_types=1);
 
+use Chatom\Authorization\Data\AuthorizedChannel;
+use Chatom\Channels\Contracts\GrantableAction;
+use Chatom\Documents\Data\NodeStateWrite;
+use Chatom\Documents\Enums\ReferencePolicy;
 use Chatom\Tests\Arch\Support\ApiSurface;
+
+it('classifies operation authority and node owner writes as call SPI without changing host action contracts', function (): void {
+    $surface = ApiSurface::fromRoot(dirname(__DIR__, 2));
+
+    foreach ([AuthorizedChannel::class, NodeStateWrite::class] as $type) {
+        expect($surface->classify($type))->toBe([
+            'layer' => 'spi', 'kind' => 'call', 'since' => '1.0', 'error' => null,
+        ]);
+    }
+
+    expect($surface->classify(GrantableAction::class)['kind'])->toBe('implement')
+        ->and($surface->classify(ReferencePolicy::class)['kind'])->toBe('call');
+});
 
 it('classifies every public type and leaks nothing across layers or packages', function (): void {
     expect(ApiSurface::fromRoot(dirname(__DIR__, 2))->violations())->toBe([]);

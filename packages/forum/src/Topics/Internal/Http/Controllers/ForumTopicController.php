@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace Chatom\Forum\Topics\Internal\Http\Controllers;
 
 use Chatom\Actors\Contracts\ActorDirectory;
-use Chatom\Channels\Contracts\ChannelLookup;
+use Chatom\Channels\Data\ChannelSnapshot;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
-use Chatom\Channels\Models\Channel;
 use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
 use Chatom\Forum\Internal\Services\ForumOperations;
-use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumPostReadRepository;
 use Chatom\Forum\Ranking\Internal\Enums\ForumFeedSort;
 use Chatom\Forum\ReadState\Internal\Http\Resources\ForumTopicViewerState;
@@ -33,18 +31,18 @@ use Chatom\Forum\Topics\Internal\Services\ForumTopicWithheldPointers;
 use Chatom\Forum\Votes\Internal\Http\Resources\ForumPostVote;
 use Chatom\Forum\Votes\Internal\Persistence\ForumVoteReadRepository;
 use Chatom\Http\Concerns\ResolvesChatomHttp;
-use Chatom\Messages\Contracts\Messages;
-use Chatom\Messages\Data\FindMessages;
+use Chatom\Messages\Contracts\MessageSnapshotReader;
+use Chatom\Messages\Contracts\MessageViewerProjection;
 use Chatom\Messages\Data\MessageId;
+use Chatom\Messages\Data\MessageView;
 use Chatom\Messages\Http\Resources\MessageResource;
-use Chatom\Messages\MessageVisibility;
-use Chatom\Messages\Models\Message;
-use Chatom\Messages\ViewerProjection;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Support\Data\Page;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Routing\Controller as HttpController;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /**
@@ -62,17 +60,16 @@ final class ForumTopicController extends HttpController
     }
 
     public function __construct(
-        private readonly ChannelLookup $channels,
         private readonly ForumOperations $operations,
         private readonly ForumTopicReadRepository $topics,
         private readonly ForumCategoryReadRepository $categories,
         private readonly ForumTagReadRepository $tags,
         private readonly ForumTopicAuthorization $authorization,
-        private readonly ViewerProjection $viewerProjection,
+        private readonly MessageViewerProjection $viewerProjection,
         private readonly ForumVoteReadRepository $votes,
         private readonly ForumReadStateReadRepository $readState,
         private readonly ForumPostReadRepository $posts,
-        private readonly Messages $messageViews,
+        private readonly MessageSnapshotReader $snapshots,
         private readonly ForumTopicWithheldPointers $withheldPointers,
     ) {}
 
@@ -90,9 +87,12 @@ final class ForumTopicController extends HttpController
             categoryId: $this->categoryIdFromQuery($request),
             tagId: $this->tagIdFromQuery($request),
             sort: $this->sortFromQuery($request),
-            cursor: $this->cursor($request, $this->listScope($request, 'forum-topics', 'index')),
+            cursor: $this->forumListingCursor($request, 'forum-topics', [
+                'category' => $this->categoryIdFromQuery($request), 'tag' => $this->tagIdFromQuery($request),
+                'sort' => $this->sortFromQuery($request)?->value ?? 'new',
+            ], 'index'),
             limit: $this->paginationLimit($request),
-            channelIds: $this->viewableChannelIds($request),
+            viewer: resolve(ActorDirectory::class)->refOf($this->actor($request)),
         );
 
         // Per-viewer UNREAD indicator, BATCHED across the whole page: one query for the
@@ -171,7 +171,7 @@ final class ForumTopicController extends HttpController
     public function accept(AcceptAnswerRequest $request, string $slug): JsonResponse
     {
         $topic = $this->resolveTopic($slug);
-        $channel = $this->visibleOrFail($request, $this->channels->find(id: (string) $topic->channel_id, space: $this->space($request)), ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
+        $channel = $this->forumChannel($request, (string) $topic->channel_id, ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
 
         $actor = $this->actor($request);
 
@@ -195,7 +195,7 @@ final class ForumTopicController extends HttpController
     public function show(Request $request, string $slug): JsonResponse
     {
         $topic = $this->resolveTopic($slug);
-        $channel = $this->visibleOrFail($request, $this->channels->find(id: (string) $topic->channel_id, space: $this->space($request)), ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
+        $channel = $this->forumChannel($request, (string) $topic->channel_id, ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
 
         $actor = $this->actor($request);
 
@@ -203,31 +203,13 @@ final class ForumTopicController extends HttpController
         // for review); a non-moderator's page excludes them. This is a ROW filter over the
         // SAME cursor key core uses (created_at + id), so paging stays stable per viewer —
         // a hidden post simply drops out, the cursor never shifts.
-        $posts = $this->resolvePosts($request, $channel, MessageVisibility::forViewer($actor, $channel));
+        $posts = $this->resolvePosts($request, $channel);
 
         $space = $this->space($request);
 
-        $views = [];
-        foreach ($this->messageViews->findMany(new FindMessages(
-            messages: array_map(static fn (Message $message): MessageId => MessageId::from(StoredValue::key($message->getKey())), array_values($posts->items())),
-            space: SpaceId::from($space ?? 'default'),
-            includeContributions: false,
-        )) as $view) {
-            $views[$view->id->value] = $view;
-        }
-
-        // Batch-compute the acting viewer's per-viewer projection for the page
-        // (own_reactions + per-extension viewer state) alongside the shared
-        // nodes, keyed by the acting actor — viewer-scoped, never stored.
-        // channelId is passed so core also populates viewer_state.capabilities
-        // (can_edit/can_delete, forum_topic grant matrix) — page-size-independent,
-        // ONE membership cursor shared across the whole page (no per-post query).
-        $viewerState = $this->viewerProjection->forPage(
-            messages: $posts->items(),
-            viewer: $actor,
-            space: $space,
-            channelId: StoredValue::string($channel->getKey()),
-        );
+        $views = $posts->items;
+        $snapshots = $this->snapshots->findMany(SpaceId::from($space), array_map(static fn (MessageView $view): MessageId => $view->id, $views));
+        $viewerState = $this->viewerProjection->forPage(SpaceId::from($space), resolve(ActorDirectory::class)->refOf($actor), $snapshots, $channel->id);
 
         // can_accept is a FORUM concern (core's ViewerProjection knows nothing about
         // AcceptAnswer), computed ONCE per request through the SAME evaluator the
@@ -241,10 +223,7 @@ final class ForumTopicController extends HttpController
         // viewer's own votes across the page and one for the shared aggregates (no
         // N+1). The per-viewer myVote is merged under viewer_state.vote (correct per
         // distinct viewer); the shared score/up/down rides on the post resource.
-        $messageIds = array_map(
-            static fn (Message $message): string => StoredValue::string($message->getKey()),
-            array_values(array_filter($posts->items(), fn (Message $message): bool => isset($views[StoredValue::string($message->getKey())]))),
-        );
+        $messageIds = array_map(static fn (MessageView $view): string => $view->id->value, $views);
 
         $ownVotes = $this->votes->ownVotesForViewer(
             messageIds: $messageIds,
@@ -260,36 +239,33 @@ final class ForumTopicController extends HttpController
             : null;
 
         $postsResources = array_map(
-            fn (Message $message): MessageResource => MessageResource::make($views[StoredValue::string($message->getKey())])
+            fn (MessageView $message): MessageResource => MessageResource::make($message)
                 ->withViewerState($this->mergeCanAccept(
                     state: $this->mergeVoteState(
-                        state: $viewerState[StoredValue::string($message->getKey())] ?? [],
-                        messageId: StoredValue::string($message->getKey()),
+                        state: $viewerState[$message->id->value]->data ?? [],
+                        messageId: $message->id->value,
                         ownVotes: $ownVotes,
                     ),
                     canAccept: $canAccept,
                 ))
                 ->withSpaceExtras([
                     ...ForumPostVote::extra(
-                        messageId: StoredValue::string($message->getKey()),
+                        messageId: $message->id->value,
                         voteStats: $voteStats,
                     ),
                     ...ForumPostAccepted::extra(
-                        messageId: StoredValue::string($message->getKey()),
+                        messageId: $message->id->value,
                         acceptedMessageId: $acceptedMessageId,
                     ),
                 ]),
-            array_values(array_filter($posts->items(), fn (Message $message): bool => isset($views[StoredValue::string($message->getKey())]))),
+            $views,
         );
 
-        // Nest the FULL paginated posts envelope (data + cursor meta/links) under
-        // `posts`. Embedding MessageResource::collection() directly via additional()
-        // serializes the CursorPaginator to a bare array and DROPS meta.next_cursor;
-        // taking the collection's own response payload preserves the cursor so the
-        // client can page (acceptance: posts.meta.next_cursor present).
-        $postsEnvelope = MessageResource::collectionFromPage($posts, $postsResources)
-            ->response($request)
-            ->getData(assoc: true);
+        $postsEnvelope = MessageResource::collection($postsResources)->response($request)->getData(assoc: true);
+        $postsEnvelope['links'] = ['first' => null, 'last' => null, 'prev' => null,
+            'next' => $posts->nextCursor === null ? null : $request->fullUrlWithQuery(['cursor' => $posts->nextCursor])];
+        $postsEnvelope['meta'] = ['path' => $request->url(), 'per_page' => $this->paginationLimit($request) ?? 50,
+            'cursor' => $posts->nextCursor, 'next_cursor' => $posts->nextCursor, 'prev_cursor' => null];
 
         return ForumTopicResource::make($topic)
             ->withMaskedMessages($this->withheldPointers->forViewer([$topic], $actor, $space)[(string) $topic->channel_id] ?? [])
@@ -324,17 +300,27 @@ final class ForumTopicController extends HttpController
      * nullable order key is unstable), so best-sort needs a MATERIALIZED,
      * cursor-addressable rank column it does not have yet.
      *
-     * @return CursorPaginator<int, Message>
+     * @return Page<MessageView>
      */
-    private function resolvePosts(Request $request, Channel $channel, MessageVisibility $visibility): CursorPaginator
+    private function resolvePosts(Request $request, ChannelSnapshot $channel): Page
     {
-        return $this->posts->history(
-            channelId: StoredValue::string($channel->getKey()),
-            visibility: $visibility,
-            cursor: $this->cursor($request, $this->listScope($request, 'forum-posts', StoredValue::string($channel->getKey()))),
-            limit: $this->paginationLimit($request) ?? 50,
-            space: $this->space($request),
-        );
+        $cursor = $request->query('cursor');
+
+        if ($cursor !== null && ! is_string($cursor)) {
+            throw ValidationException::withMessages(['cursor' => ['The cursor must be a string.']]);
+        }
+
+        try {
+            return $this->posts->history(
+                channelId: $channel->id->value,
+                viewer: resolve(ActorDirectory::class)->refOf($this->actor($request)),
+                cursor: $cursor,
+                limit: $this->paginationLimit($request) ?? 50,
+                space: $this->space($request),
+            );
+        } catch (HttpResponseException $error) {
+            $this->rejectLegacyForumCursor($request, 'forum-posts', $channel->id->value, $error);
+        }
     }
 
     /**

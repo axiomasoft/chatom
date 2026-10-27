@@ -457,12 +457,32 @@
             "sha256": "80d0ac8c41d3e939c2e8f3cb65d8d319a663ec3156253d1504af7e84e5107685"
         },
         {
+            "path": "packages/core/src/Authorization/Contracts/MessageAccess.php",
+            "package": "core",
+            "zone": "security"
+        },
+        {
             "path": "packages/core/src/Authorization/Contracts/MessageListingPolicy.php",
             "package": "core",
             "zone": "security"
         },
         {
             "path": "packages/core/src/Authorization/Data/AccessDecision.php",
+            "package": "core",
+            "zone": "security"
+        },
+        {
+            "path": "packages/core/src/Authorization/Data/AuthorizedChannel.php",
+            "package": "core",
+            "zone": "security"
+        },
+        {
+            "path": "packages/core/src/Authorization/Data/LockedChannel.php",
+            "package": "core",
+            "zone": "security"
+        },
+        {
+            "path": "packages/core/src/Authorization/Enums/ChannelAccessIntent.php",
             "package": "core",
             "zone": "security"
         },
@@ -493,6 +513,11 @@
         },
         {
             "path": "packages/core/src/Authorization/Internal/Services/ListingPredicate.php",
+            "package": "core",
+            "zone": "security"
+        },
+        {
+            "path": "packages/core/src/Authorization/Internal/Services/LockedMessageAccess.php",
             "package": "core",
             "zone": "security"
         },
@@ -1602,6 +1627,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Documents/Internal/Pipeline/LockedNodeAction.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Documents/Internal/Pipeline/NodeActionOutcome.php",
             "package": "core",
             "zone": "general"
@@ -1613,6 +1643,11 @@
         },
         {
             "path": "packages/core/src/Documents/Internal/Pipeline/NodeActions.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Documents/Internal/Pipeline/OwnedActionNode.php",
             "package": "core",
             "zone": "general"
         },
@@ -1658,6 +1693,11 @@
         },
         {
             "path": "packages/core/src/Documents/Internal/Services/NodeVersioning.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Documents/Internal/Services/OperationNodeStates.php",
             "package": "core",
             "zone": "general"
         },
@@ -2179,7 +2219,12 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "6d8c09a678f5554f1ac54a1c647a7eba30f93b3ebff105f3487b9bc64bb7c57b"
+            "sha256": "4aa74b0cdf5c7c5170296c9c2fd45078cb5cb915f8ec040619333b4dffe50c7c"
+        },
+        {
+            "path": "packages/core/src/Messages/Contracts/MessageTransitionsV2.php",
+            "package": "core",
+            "zone": "general"
         },
         {
             "path": "packages/core/src/Messages/Contracts/MessageViewContributor.php",
@@ -2238,6 +2283,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Messages/Data/LockedMessage.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Messages/Data/MessageHistory.php",
             "package": "core",
             "zone": "general"
@@ -2268,6 +2318,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Messages/Data/MessageTransitionResult.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Messages/Data/MessageView.php",
             "package": "core",
             "zone": "general"
@@ -2294,6 +2349,11 @@
         },
         {
             "path": "packages/core/src/Messages/Data/SendMessageResult.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Data/TransitionMessageStatus.php",
             "package": "core",
             "zone": "general"
         },
@@ -2347,6 +2407,11 @@
             "sha256": "ddf0aeb30aabad93a481f5c47b511618c63a19ba12c63269a49cd99a98a962ca"
         },
         {
+            "path": "packages/core/src/Messages/Enums/MessageVisibilityRequirement.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Messages/Enums/RejectionCode.php",
             "package": "core",
             "zone": "general"
@@ -2396,7 +2461,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "498e197792bca048e50f8c2392991556710a81df084437f540534480a1a138ed"
+            "sha256": "0d674c6750523121eac51e0a94671f7f84db7d388ace4af7956960ac4406b691"
         },
         {
             "path": "packages/core/src/Messages/Internal/Contracts/RecoveryReader.php",
@@ -2692,6 +2757,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Messages/Internal/Services/OperationMessageTransitions.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Messages/Internal/Services/RecoveryConvergence.php",
             "package": "core",
             "zone": "general"
@@ -2737,7 +2807,17 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Messages/Pipeline/CompletedMessage.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Messages/Pipeline/MessageMutation.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Pipeline/PersistedMessage.php",
             "package": "core",
             "zone": "general"
         },
@@ -2907,6 +2987,11 @@
             "zone": "consistency"
         },
         {
+            "path": "packages/core/src/Operations/Internal/OperationHandles.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
             "path": "packages/core/src/Operations/Internal/Persistence/ConnectionIdempotencyReceiptStore.php",
             "package": "core",
             "zone": "consistency"
@@ -3060,6 +3145,11 @@
             "path": "packages/core/src/Operations/Internal/Pipeline/UnsafePipelineOverrides.php",
             "package": "core",
             "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Operations/Internal/ReceiptChannelReads.php",
+            "package": "core",
+            "zone": "security"
         },
         {
             "path": "packages/core/src/Operations/Internal/Services/FingerprintVersions.php",
@@ -4740,6 +4830,16 @@
             "zone": "general"
         },
         {
+            "path": "packages/forum/src/Internal/Pipeline/LockForumChannel.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Internal/Pipeline/LockPostAuthority.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
             "path": "packages/forum/src/Internal/Pipeline/MarkTopicNeedsRerank.php",
             "package": "forum",
             "zone": "general"
@@ -6224,19 +6324,20 @@
         }
     ],
     "security_files": {
-        "packages/forum/src/Votes/Internal/Services/ForumVoteAuthorization.php": "Checks actor membership, role and voting grants.",
-        "packages/forum/src/Topics/Internal/Services/ForumTopicAuthorization.php": "Checks actor topic creation and answer acceptance grants.",
-        "packages/forum/src/ReadState/Internal/Services/ForumReadStateAuthorization.php": "Checks actor membership and channel visibility.",
-        "packages/forum/src/Moderation/Internal/Services/ForumModerationAuthorization.php": "Checks moderator role and moderation grants.",
+        "packages/core/src/Documents/Internal/Pipeline/NodeActionReceipts.php": "Runs the authorization stage before idempotent receipt reuse.",
+        "packages/core/src/Messages/Internal/Pipeline/ValidateReferences.php": "Rejects reply and thread parent ids outside the sending channel.",
+        "packages/core/src/Messages/MessageVisibility.php": "The one message visibility rule every reader-facing read narrows through (D18).",
+        "packages/core/src/Operations/Internal/ReceiptChannelReads.php": "Receipt current-read isolation binds the active operation, actor and space and clears on every exit.",
+        "packages/core/src/Operations/Internal/Services/MessageReplayGuard.php": "Rechecks membership and visibility on replay.",
         "packages/forum/src/Internal/Services/ForumActorGuard.php": "Refuses actor impersonation and denied actions.",
         "packages/forum/src/Moderation/Internal/Pipeline/PersistHidePost.php": "Rechecks moderation authorization against the locked message.",
         "packages/forum/src/Moderation/Internal/Pipeline/PersistRestorePost.php": "Rechecks moderation authorization against the locked message.",
+        "packages/forum/src/Moderation/Internal/Services/ForumModerationAuthorization.php": "Checks moderator role and moderation grants.",
+        "packages/forum/src/ReadState/Internal/Services/ForumReadStateAuthorization.php": "Checks actor membership and channel visibility.",
         "packages/forum/src/Subscriptions/Internal/Services/ForumSubscriptionTargetValidator.php": "Resolves authorized membership and validates subscription target visibility.",
-        "packages/core/src/Operations/Internal/Services/MessageReplayGuard.php": "Rechecks membership and visibility on replay.",
-        "packages/core/src/Documents/Internal/Pipeline/NodeActionReceipts.php": "Runs the authorization stage before idempotent receipt reuse.",
+        "packages/forum/src/Topics/Internal/Services/ForumTopicAuthorization.php": "Checks actor topic creation and answer acceptance grants.",
+        "packages/forum/src/Votes/Internal/Services/ForumVoteAuthorization.php": "Checks actor membership, role and voting grants.",
         "packages/webhooks/src/Internal/Services/DeliveryGate.php": "Rechecks endpoint revocation, revision, scope and egress permission before delivery.",
-        "packages/webhooks/src/Internal/Services/DlqRedrive.php": "Refuses redrive after endpoint revocation, scope or destination change.",
-        "packages/core/src/Messages/Internal/Pipeline/ValidateReferences.php": "Rejects reply and thread parent ids outside the sending channel.",
-        "packages/core/src/Messages/MessageVisibility.php": "The one message visibility rule every reader-facing read narrows through (D18)."
+        "packages/webhooks/src/Internal/Services/DlqRedrive.php": "Refuses redrive after endpoint revocation, scope or destination change."
     }
 }

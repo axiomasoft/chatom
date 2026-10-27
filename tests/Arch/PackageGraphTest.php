@@ -42,6 +42,13 @@ test('package graph covers every catalogue owner with no violations or allowance
         ->and($graph->violations(packageGraphAllowlist()))->toBe([]);
 });
 
+test('Forum runtime consumes owner ports without a sibling package dependency', function (): void {
+    $graph = packageGraph();
+
+    expect($graph->edges()['forum'])->toBe(['core'])
+        ->and($graph->violations(packageGraphAllowlist()))->toBe([]);
+});
+
 test('package graph checks each shipped Composer autoload file for foreign Internal references', function (string $file): void {
     $violations = packageGraph([$file => '<?php use Chatom\\Spaces\\Internal\\SpaceRegistry;'])->violations();
 

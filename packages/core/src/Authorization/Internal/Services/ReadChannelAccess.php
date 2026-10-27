@@ -18,10 +18,12 @@ use Chatom\Authorization\Internal\SenderAuthorization;
 use Chatom\Channels\Contracts\GrantableAction;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
+use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Members\Internal\Views\MemberViewMapper;
 use Chatom\Messages\Internal\Reads\TransactionEpochs;
 use Chatom\Operations\Internal\OperationHandles;
+use Chatom\Operations\Internal\ReceiptChannelReads;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Spaces\Data\SpaceId;
@@ -42,9 +44,17 @@ final readonly class ReadChannelAccess implements ChannelAccess
 
     public function view(SpaceId $space, ChannelId $channel, ActorRef $actor): bool
     {
-        $row = $this->channels->find($channel->value, $space->value);
+        if (ReceiptChannelReads::applies($space, $actor)) {
+            try {
+                $row = $this->channels->lockChannelTransition($channel->value, $space->value);
+            } catch (ChannelNotFoundException) {
+                return false;
+            }
+        } else {
+            $row = $this->channels->find($channel->value, $space->value);
+        }
 
-        return $row !== null && $this->policies->forChannel($row)->view($this->actors->resolve($actor), $row);
+        return $row !== null && ! $row->trashed() && $this->policies->forChannel($row)->view($this->actors->resolve($actor), $row);
     }
 
     public function decide(SpaceId $space, ChannelId $channel, ActorRef $actor, GrantableAction $action): AccessDecision

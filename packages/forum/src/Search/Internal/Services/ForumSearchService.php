@@ -8,6 +8,7 @@ use Chatom\Forum\Search\Internal\Data\ForumSearchQuery;
 use Chatom\Forum\Search\Internal\Data\ForumSearchResults;
 use Chatom\Forum\Search\Internal\Enums\ForumSearchSort;
 use Chatom\Forum\Search\Internal\Persistence\ForumSearchReadRepository;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Read-only evaluator that picks the forum search READ PATH from the resolved criteria,
@@ -34,7 +35,11 @@ final readonly class ForumSearchService
     public function search(ForumSearchQuery $query, ?string $cursor, int $limit): ForumSearchResults
     {
         if ($query->sort === ForumSearchSort::Relevance && $this->repository->supportsRelevance()) {
-            return ForumSearchResults::bounded($this->repository->relevanceTopN($query));
+            if ($cursor !== null) {
+                throw ValidationException::withMessages(['cursor' => ['invalid_cursor']]);
+            }
+
+            return ForumSearchResults::bounded($this->repository->relevanceTopN($query, $limit));
         }
 
         return ForumSearchResults::paginated(

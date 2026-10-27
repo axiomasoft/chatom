@@ -29,6 +29,7 @@ use Chatom\Forum\Subscriptions\Internal\Data as SubscriptionCommands;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionLevel;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
 use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
+use Chatom\Forum\Tests\Support\PortInputs;
 use Chatom\Forum\Topics\Internal\Data as TopicCommands;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Votes\Internal\Data\CastVoteCommand;
@@ -199,7 +200,7 @@ final class MatrixFixture
         }
 
         if ($row['op'] === 'forum.restore-post') {
-            app(Operations::class)->run('forum.hide-post', $this->space, ActorRef::of('user', self::OWNER), new ModerationCommands\HidePostCommand($this->message, $this->channel, $this->owner, $this->message->revision));
+            app(Operations::class)->run('forum.hide-post', $this->space, ActorRef::of('user', self::OWNER), new ModerationCommands\HidePostCommand(PortInputs::message($this->message), PortInputs::channel($this->channel), $this->owner, $this->message->revision));
             $this->message->refresh();
         }
 
@@ -281,13 +282,13 @@ final class MatrixFixture
             $subscriber = ($this->row['scenario'] ?? '') === 'foreign-subscriber' ? $this->target : $this->actor;
             $command = match ($op) {
                 'forum.create-topic' => new TopicCommands\CreateTopicCommand('New matrix topic', $this->actor, 'New body'),
-                'forum.accept-answer' => new TopicCommands\AcceptAnswerCommand($this->topic, $this->channel, $this->message->getKey(), $this->actor),
-                'forum.cast-vote' => new CastVoteCommand($this->message, $this->channel, $this->actor, 1),
-                'forum.flag-post' => new ModerationCommands\FlagPostCommand($this->message, $this->channel, $this->actor, 'Report'),
-                'forum.hide-post' => new ModerationCommands\HidePostCommand($this->message, $this->channel, $this->actor, $this->message->revision),
-                'forum.restore-post' => new ModerationCommands\RestorePostCommand($this->message, $this->channel, $this->actor, $this->message->revision),
-                'forum.resolve-flag' => new ModerationCommands\ResolveFlagCommand($this->flag, $this->channel, $this->actor),
-                'forum.mark-read' => new MarkTopicReadCommand($this->channel, $this->actor, postNumber: 1),
+                'forum.accept-answer' => new TopicCommands\AcceptAnswerCommand($this->topic, PortInputs::channel($this->channel), $this->message->getKey(), $this->actor),
+                'forum.cast-vote' => new CastVoteCommand(PortInputs::message($this->message), PortInputs::channel($this->channel), $this->actor, 1),
+                'forum.flag-post' => new ModerationCommands\FlagPostCommand(PortInputs::message($this->message), PortInputs::channel($this->channel), $this->actor, 'Report'),
+                'forum.hide-post' => new ModerationCommands\HidePostCommand(PortInputs::message($this->message), PortInputs::channel($this->channel), $this->actor, $this->message->revision),
+                'forum.restore-post' => new ModerationCommands\RestorePostCommand(PortInputs::message($this->message), PortInputs::channel($this->channel), $this->actor, $this->message->revision),
+                'forum.resolve-flag' => new ModerationCommands\ResolveFlagCommand($this->flag, PortInputs::channel($this->channel), $this->actor),
+                'forum.mark-read' => new MarkTopicReadCommand(PortInputs::channel($this->channel), $this->actor, postNumber: 1),
                 'forum.set-subscription' => new SubscriptionCommands\SetSubscriptionCommand($subscriber, ForumSubscriptionTarget::Topic, $channel->value, ForumSubscriptionLevel::Watching),
                 'forum.delete-subscription' => new SubscriptionCommands\DeleteSubscriptionCommand($subscriber, ForumSubscriptionTarget::Topic, $channel->value),
             };

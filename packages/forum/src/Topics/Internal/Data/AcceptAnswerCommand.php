@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Topics\Internal\Data;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Channels\Models\Channel;
+use Chatom\Channels\Data\ChannelSnapshot;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 
 /**
@@ -22,7 +22,7 @@ final readonly class AcceptAnswerCommand
 {
     public function __construct(
         public ForumTopic $topic,
-        public Channel $channel,
+        public ChannelSnapshot $channel,
         public string $messageId,
         public Actor $acceptor,
     ) {}

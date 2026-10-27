@@ -6,9 +6,9 @@ namespace Chatom\Forum\Internal\Pipeline;
 
 use Chatom\Authorization\Contracts\ChannelAccess;
 use Chatom\Authorization\Contracts\MessageAccess;
+use Chatom\Authorization\Data\AuthorizedChannel;
 use Chatom\Authorization\Data\LockedChannel;
 use Chatom\Authorization\Enums\ChannelAccessIntent;
-use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\Internal\Support\StoredValue;
@@ -31,12 +31,12 @@ final readonly class LockPostAuthority implements Stage
         $command = $context->command();
 
         if ($context->phase() === Phase::Lock) {
-            $channel = $this->channels->lock($context, ChannelId::from(StoredValue::string($command->channel->getKey())));
+            $channel = $this->channels->lock($context, $command->channel->id);
             $context->put($channel);
             $id = match ($context->operation()) {
                 ForumPlugin::ACCEPT_ANSWER => $command->messageId,
                 ForumPlugin::RESOLVE_FLAG => StoredValue::string($command->flag->getAttribute('message_id')),
-                default => StoredValue::string($command->message->getKey()),
+                default => $command->message->id->value,
             };
             $context->put($this->messages->lock($context, $channel, MessageId::from($id)));
 
@@ -49,8 +49,12 @@ final readonly class LockPostAuthority implements Stage
             default => ChannelAction::DeleteAnyMessage,
         };
         $write = in_array($context->operation(), [ForumPlugin::ACCEPT_ANSWER, ForumPlugin::CAST_VOTE, ForumPlugin::HIDE_POST, ForumPlugin::RESTORE_POST], true);
-        $authorized = $this->channels->reauthorize($context, $context->get(LockedChannel::class), $action, $write ? ChannelAccessIntent::Write : ChannelAccessIntent::Read);
-        $this->visibility->requireVisible($context, $authorized, $context->get(LockedMessage::class), $context->operation() === ForumPlugin::ACCEPT_ANSWER ? MessageVisibilityRequirement::Stream : MessageVisibilityRequirement::Viewer);
-        $context->put($authorized);
+        $authorized = $context->has(AuthorizedChannel::class) ? $context->get(AuthorizedChannel::class)
+            : $this->channels->reauthorize($context, $context->get(LockedChannel::class), $action, $write ? ChannelAccessIntent::Write : ChannelAccessIntent::Read);
+        $this->visibility->requireVisible($context, $authorized, $context->get(LockedMessage::class), in_array($context->operation(), [ForumPlugin::ACCEPT_ANSWER, ForumPlugin::CAST_VOTE], true) ? MessageVisibilityRequirement::Stream : MessageVisibilityRequirement::Viewer);
+
+        if (! $context->has(AuthorizedChannel::class)) {
+            $context->put($authorized);
+        }
     }
 }

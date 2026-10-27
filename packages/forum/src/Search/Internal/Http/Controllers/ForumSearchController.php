@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Search\Internal\Http\Controllers;
 
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Channels\Models\Channel;
 use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
 use Chatom\Forum\Search\Internal\Data\ForumSearchQuery;
 use Chatom\Forum\Search\Internal\Data\ForumSearchResults;
@@ -17,11 +17,6 @@ use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumCategoryReadRepository;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumTagReadRepository;
 use Chatom\Http\Concerns\ResolvesChatomHttp;
-use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\MessageVisibility;
-use Chatom\Spaces\Contracts\SpaceDefinitions;
-use Chatom\Spaces\Data\SpaceId;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Routing\Controller as HttpController;
@@ -60,7 +55,6 @@ final class ForumSearchController extends HttpController
     {
         // Hits come only from topic channels the viewer may view, the boundary of a topic page, so a search never
         // reveals a topic it could not open.
-        $viewable = $this->viewableChannelIds($request);
         $query = new ForumSearchQuery(
             term: $request->term(),
             categoryId: $this->categoryId($request),
@@ -68,48 +62,20 @@ final class ForumSearchController extends HttpController
             authorId: $request->authorId() === null ? null : ActorRef::of('user', $request->authorId()),
             solved: $request->solved(),
             sort: $request->sort(),
-            // What every member is shown; the channels the viewer moderates add their withheld posts.
-            visibility: MessageVisibility::stream(),
-            channelIds: $viewable,
-            moderated: $this->moderated($request, $viewable),
+            viewer: resolve(ActorDirectory::class)->refOf($this->actor($request)),
         );
 
         $results = $this->search->search(
             query: $query,
-            cursor: $this->cursor($request, $this->listScope($request, 'forum-search', 'results')),
+            cursor: $this->forumListingCursor($request, 'forum-search', [
+                'term' => $query->term, 'category' => $query->categoryId, 'tag' => $query->tagId,
+                'author' => $query->authorId === null ? null : (string) $query->authorId,
+                'solved' => $query->solved, 'sort' => $query->sort->value,
+            ], 'results'),
             limit: $this->paginationLimit($request) ?? 20,
         );
 
         return $this->respond($results, $request);
-    }
-
-    /**
-     * What the viewer is shown in each viewable channel they moderate: MessageVisibility::forViewer() decides per
-     * channel, so a moderator of some topic channels finds the withheld posts of those and no others.
-     *
-     * @param  Builder<ChannelMember>|list<string>  $viewable
-     * @return array<int|string, MessageVisibility>
-     */
-    private function moderated(SearchRequest $request, Builder|array $viewable): array
-    {
-        $space = resolve(SpaceDefinitions::class)->get(SpaceId::from($this->space($request) ?? 'default'));
-        /** @var class-string<Channel> $class */
-        $class = $space->model('channel');
-        $model = new $class;
-        $viewer = $this->actor($request);
-        $moderated = [];
-
-        foreach ($model->newQuery()->whereIn($model->getKeyName(), $viewable)->lazyById() as $channel) {
-            $visibility = MessageVisibility::forViewer($viewer, $channel);
-
-            if ($visibility->includesWithheld) {
-                /** @var int|string $key Persisted channel primary key. */
-                $key = $channel->getKey();
-                $moderated[(string) $key] = $visibility;
-            }
-        }
-
-        return $moderated;
     }
 
     /**

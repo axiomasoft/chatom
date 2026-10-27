@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Internal\Repair;
 
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Forum\Enums\ForumProjection;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Ranking\Internal\Services\ForumRankKey;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
+use Chatom\Messages\Contracts\MessageReadLocks;
 use Chatom\Repair\Contracts\Projection;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
 use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 
 /**
@@ -81,6 +84,7 @@ final readonly class ForumRankRebuilder implements ProjectionRebuilder
             throw RepairRefusedException::forMessage('wrong_space');
         }
 
+        resolve(MessageReadLocks::class)->forTransaction(SpaceId::from($space->getId()), [ChannelId::from($id)]);
         $topic = ForumTopic::query()->whereKey($id)->lockForUpdate()->first();
 
         if (! $topic instanceof ForumTopic) {

@@ -2,6 +2,13 @@
 
 ## [1.0.0] - Unreleased
 
+- Settle explicitly dirty topics with soft-deleted channels through core maintenance locks before topic locks. Reranking clears their dirty marks atomically without rewriting stored scores, keys or score timestamps; live topics still use CurrentLocked aggregates. Deleted topics do not count as rescored. Missing channel rows fail explicitly; bounded discovery and `--chunk=1` traversal include tombstone candidates.
+
+- Forum controllers, history, search, pointer masking, read state and ranking consume core owner ports. Runtime foreign ORM/relations and raw core-table reads have been removed; space model bindings remain host customization SPI. Search snippets use current visible content and solved state is viewer-aware.
+- Feed/search/history cursors now bind viewer, storage, endpoint, sort and normalized filters. Signed legacy cursors lacking those bindings return `CURSOR_SCOPE_UPGRADE` and require restarting pagination. HMAC protects integrity, not confidentiality; seek values are readable. Feed order and tie-breaks are unchanged, and concurrent ranking changes retain live keyset semantics.
+- Rerank discovery is nonlocking. Each bounded transaction obtains sorted channel locks before locking/rechecking topics and reading current aggregates. Competing rerankers may select the same candidates and recheck after waiting; the command no longer promises SKIP LOCKED throughput or an empty queue from an empty recheck. `--chunk` and its default 200 remain; values above 500 use multiple bounded transactions. Rank-key repair uses the same channel-first order and still restores keys from stored scores.
+- Operation rescoring reuses existing handles via `fromOperation`. Delete rescoring runs in a recoverable savepoint before commit; failure preserves the synchronous dirty mark and the delete, so the rerank sweep can recover. Moderation rescoring remains atomic with its status transition.
+
 - Post operations acquire core channel/seat/message handles before owner writes. Hide/restore use `MessageTransitionsV2`, preserve revision guards and record core intents with Forum moderation rows atomically. The internal `ModeratedPost` fact carries an immutable snapshot; HTTP responses keep their existing view shape. Archived channels reject moderation writes through the new write authorization contract; flagging and read access remain available.
 - Send projections consume immutable `PersistedMessage` instead of the deprecated model-backed `SentMessage`.
 

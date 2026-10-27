@@ -16,6 +16,7 @@ use Chatom\Forum\ReadState\Internal\Persistence\ForumReadStateReadRepository;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
 use Chatom\Forum\Taxonomy\Internal\Services\ForumTaxonomyGraph;
+use Chatom\Forum\Tests\Support\PortInputs;
 use Chatom\Forum\Topics\Internal\Data\AcceptAnswerCommand;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Votes\Internal\Data\CastVoteCommand;
@@ -112,7 +113,7 @@ it('keeps forum writes, lock contention and populated upgrades on its named Post
         ForumVoteProjection::class,
         ForumPlugin::CAST_VOTE,
         $actor,
-        new CastVoteCommand($message, $channel, $actor, $value),
+        new CastVoteCommand(PortInputs::message($message), PortInputs::channel($channel), $actor, $value),
     );
     expect($vote(1)->myVote)->toBe(1)
         ->and($levels)->not->toBeEmpty()
@@ -171,7 +172,7 @@ it('keeps forum writes, lock contention and populated upgrades on its named Post
         try {
             $operations->run(ForumPlugin::ACCEPT_ANSWER, $actor, new AcceptAnswerCommand(
                 ForumTopic::query()->findOrFail($channel->getKey()),
-                $channel,
+                PortInputs::channel($channel),
                 (string) $message->getKey(),
                 $actor,
             ));
@@ -189,7 +190,7 @@ it('keeps forum writes, lock contention and populated upgrades on its named Post
     expect(ForumTopic::query()->findOrFail($channel->getKey())->accepted_message_id)->toBeNull();
     $operations->run(ForumPlugin::ACCEPT_ANSWER, $actor, new AcceptAnswerCommand(
         ForumTopic::query()->findOrFail($channel->getKey()),
-        $channel,
+        PortInputs::channel($channel),
         (string) $message->getKey(),
         $actor,
     ));
@@ -207,8 +208,8 @@ it('keeps forum writes, lock contention and populated upgrades on its named Post
 
         try {
             $operations->run(ForumPlugin::HIDE_POST, $actor, new HidePostCommand(
-                $message,
-                $channel,
+                PortInputs::message($message),
+                PortInputs::channel($channel),
                 $actor,
                 (int) $message->getAttribute('revision'),
             ));
@@ -234,8 +235,8 @@ it('keeps forum writes, lock contention and populated upgrades on its named Post
         ->and($topic->score_updated_at)->toBeNull();
     $message = ForumMessage::query()->findOrFail($message->getKey());
     $operations->run(ForumPlugin::HIDE_POST, $actor, new HidePostCommand(
-        $message,
-        $channel,
+        PortInputs::message($message),
+        PortInputs::channel($channel),
         $actor,
         (int) $message->getAttribute('revision'),
     ));

@@ -44,7 +44,7 @@ final readonly class AuthorizeSubscription implements Stage
             targetType: $command->targetType,
             targetId: $command->targetId,
             space: $context->space()->value,
-            locked: $this->guard->locked($context),
+            context: $context,
         );
     }
 }

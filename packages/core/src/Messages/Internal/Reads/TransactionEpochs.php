@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Reads;
 
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Data\ChannelSnapshot;
 use Chatom\Messages\Data\MessageReadLockScope;
 use Chatom\Operations\Pipeline\OperationContext;
@@ -23,7 +24,7 @@ use WeakMap;
  * Connection object + outer generation + monotonic savepoint frame, never transaction depth alone.
  *
  * @phpstan-type Epoch array{generation: int, frames: array<int, int>}
- * @phpstan-type Authority array{connection: Connection, pdo: PDO, space: SpaceId, generation: int, level: positive-int, frame: int, snapshots: list<ChannelSnapshot>, operation: ?object}
+ * @phpstan-type Authority array{connection: Connection, pdo: PDO, space: SpaceId, generation: int, level: positive-int, frame: int, snapshots: list<ChannelSnapshot>, deleted: list<ChannelId>, operation: ?object}
  */
 final class TransactionEpochs
 {
@@ -85,8 +86,11 @@ final class TransactionEpochs
         return $this->connections[$connection];
     }
 
-    /** @param list<ChannelSnapshot> $snapshots */
-    public function issue(Connection $connection, SpaceId $space, array $snapshots): MessageReadLockScope
+    /**
+     * @param  list<ChannelSnapshot>  $snapshots
+     * @param  list<ChannelId>  $deleted
+     */
+    public function issue(Connection $connection, SpaceId $space, array $snapshots, array $deleted = []): MessageReadLockScope
     {
         $level = $connection->transactionLevel();
 
@@ -101,6 +105,7 @@ final class TransactionEpochs
             'connection' => $connection, 'pdo' => $connection->getPdo(), 'space' => $space,
             'generation' => $state['generation'], 'level' => $level, 'frame' => $frame,
             'snapshots' => $snapshots,
+            'deleted' => $deleted,
             'operation' => $this->operations === [] ? null : $this->operations[array_key_last($this->operations)]['token'],
         ];
 

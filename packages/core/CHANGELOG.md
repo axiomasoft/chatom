@@ -4,6 +4,12 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ## [1.0.0] - Unreleased
 
+- Add `MessageReadLocks::forMaintenanceTransaction` and `deletedChannels(scope, space)` for transaction-bound tombstone disposition. Maintenance locks existing channels in canonical order; deleted IDs grant no snapshot or aggregate authority. Ordinary `forTransaction` still rejects deleted channels, missing parents fail, and operations must reuse their existing handles.
+
+- Classify `AuthorizedChannel` and `NodeStateWrite` as Call SPI data: they carry the host-implementable `GrantableAction` and the document reference-policy SPI respectively. Constructors, properties and host Implement signatures are unchanged; the PHP API manifest records this classification correction.
+
+- `ChannelAccess::view` reuses current channel locking reads inside the exact actor/space receipt-replay frame, preserving policy checks when a Forum create receipt resolves an existing channel after Lock. The frame cannot authorize a nested operation and is cleared in `finally`; public Implement signatures are unchanged.
+
 - Add `ChannelAccess::lock/reauthorize`, `MessageAccess`, `MessageTransitionsV2`, opaque channel/message authorization handles and `MessageReadLocks::fromOperation`. Handles bind the dispatcher, connection, transaction generation and savepoint frame; serializing, forging or reusing them after completion fails closed. Non-operation read scopes lock each sorted channel key separately, independent of optimizer row order.
 - Add immutable `PersistedMessage` (after Persist) and `CompletedMessage` (after Project) facts. First-party stages use them; model-backed `SentMessage` and `MessageTransitions` remain deprecated host-only compatibility without a new removal deadline.
 - Wire `NodeStateStore` persistence through core Project and `ExtensionHandlerV2` actions through current locked authorization. Receipt replay reads current owner state and calls only `projectAction`; it creates no mutation or new event. Core stages typed-transition intents atomically with plugin owner writes.

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Chatom\Forum\ReadState\Internal\Pipeline;
 
 use Chatom\Actors\Contracts\ActorDirectory;
-use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\ReadState\Internal\Data\MarkTopicReadCommand;
 use Chatom\Forum\ReadState\Internal\Persistence\ForumReadStateReadRepository;
 use Chatom\Forum\ReadState\Internal\Persistence\ForumReadStateStoreRepository;
@@ -32,7 +31,7 @@ final readonly class PersistMarkRead implements Stage
         $command = $context->command();
         assert($command instanceof MarkTopicReadCommand);
 
-        $channelId = StoredValue::string($command->channel->getKey());
+        $channelId = $command->channel->id->value;
 
         $context->put($this->store->advanceWatermark(
             memberId: $this->actors->refOf($command->reader),

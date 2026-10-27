@@ -14,12 +14,14 @@ use Chatom\Forum\Internal\Services\ForumOperations;
 use Chatom\Forum\Moderation\Internal\Data\HidePostCommand;
 use Chatom\Forum\Ranking\Internal\Persistence\ForumRankingReadRepository;
 use Chatom\Forum\Ranking\Internal\Services\RecomputeTopicScoresService;
+use Chatom\Forum\Tests\Support\PortInputs;
 use Chatom\Forum\Topics\Internal\Data\CreateTopicCommand;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Messages\Contracts\MessageLookup;
+use Chatom\Messages\Contracts\MessageReadLocks;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\SendMessage;
 use Chatom\Spaces\Data\SpaceId;
@@ -118,7 +120,7 @@ it('rescores a topic on hide with a vote committed after the host transaction re
             'message_id' => (string) $topic->first_message_id, 'up_count' => 3, 'down_count' => 0, 'score' => 3,
             'wilson' => 0.4, 'last_vote_at' => now(), 'created_at' => now(), 'updated_at' => now(),
         ]);
-        app(ForumOperations::class)->run(ForumPlugin::HIDE_POST, $owner, new HidePostCommand($replyRow, $channel, $owner, (int) $replyRow->getAttribute('revision')));
+        app(ForumOperations::class)->run(ForumPlugin::HIDE_POST, $owner, new HidePostCommand(PortInputs::message($replyRow), PortInputs::channel($channel), $owner, (int) $replyRow->getAttribute('revision')));
         $db->commit();
     } catch (Throwable $exception) {
         $db->rollBack();
@@ -127,7 +129,10 @@ it('rescores a topic on hide with a vote committed after the host transaction re
     }
 
     $stored = ForumTopic::query()->findOrFail($topic->getKey())->top_score;
-    app(RecomputeTopicScoresService::class)->recompute(app(ForumTopicReadRepository::class)->ofChannel((string) $topic->channel_id));
+    $db->transaction(function () use ($topic): void {
+        $scope = app(MessageReadLocks::class)->forTransaction(SpaceId::from('forum'), [ChannelId::from((string) $topic->channel_id)]);
+        app(RecomputeTopicScoresService::class)->recompute(app(ForumTopicReadRepository::class)->lockOfChannel((string) $topic->channel_id), $scope);
+    });
 
     expect(ForumTopic::query()->findOrFail($topic->getKey())->top_score)->toBe($stored);
 });
@@ -155,7 +160,8 @@ it('counts the replies as committed now when it rescores inside the host transac
         // The reply is deleted on the other session and committed.
         DB::connection('rescore_competitor')->table($messages)->where('id', $reply->id->value)->update(['deleted_at' => now()]);
 
-        expect($reads->signalsFor([$channelId], current: true)[$channelId]->replyCount)->toBe(0);
+        $scope = app(MessageReadLocks::class)->forTransaction(SpaceId::from('forum'), [ChannelId::from($channelId)]);
+        expect($reads->signalsFor([$channelId], scope: $scope)[$channelId]->replyCount)->toBe(0);
     } finally {
         $db->rollBack();
     }

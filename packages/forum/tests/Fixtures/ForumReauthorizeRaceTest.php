@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Forum\Tests\Support\PortInputs;
 use Chatom\Forum\Votes\Internal\Data\CastVoteCommand;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
@@ -26,6 +27,6 @@ final class ForumForeignRewriteStage implements Stage
     {
         $command = $context->command();
         assert($command instanceof CastVoteCommand);
-        $context->replaceCommand(new CastVoteCommand($command->message, $command->channel, $command->voter, -$command->value));
+        $context->replaceCommand(new CastVoteCommand(PortInputs::message($command->message), PortInputs::channel($command->channel), $command->voter, -$command->value));
     }
 }

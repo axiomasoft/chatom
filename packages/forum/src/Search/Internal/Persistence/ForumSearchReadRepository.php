@@ -5,45 +5,31 @@ declare(strict_types=1);
 namespace Chatom\Forum\Search\Internal\Persistence;
 
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Search\Internal\Data\ForumSearchQuery;
 use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTopicTag;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
-use Chatom\Messages\MessageVisibility;
-use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Messages\Contracts\MessageListingScope;
+use Chatom\Messages\Contracts\MessageSnapshotReader;
+use Chatom\Messages\Contracts\ViewerMessageReader;
+use Chatom\Messages\Data\MessageId;
+use Chatom\Messages\Data\MessageReference;
+use Chatom\Messages\Data\MessageReferenceId;
+use Chatom\Messages\Enums\MessageMatch;
+use Chatom\Messages\Enums\MessageReadVisibility;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Support\Collection;
 
 /**
- * Read side of the forum search projection: the portable, faceted, cursor-safe scan
- * over chatom_forum_search_document behind GET /forum/search. Opens no transactions and
- * performs no mutations. It resolves the FORUM space's messages table through the
- * registry (never a hardcoded ::class) so the visibility join lands in the isolated
- * forum schema.
- *
- * PORTABILITY (the load-bearing design point), driver-detected at query time exactly
- * like ForumRankingReadRepository::lockDirtyChunk and core's DatabaseSearchDriver:
- *   - PostgreSQL: full-text via `search_vector @@ plainto_tsquery('simple', ?)` over
- *     the generated tsvector + GIN index. `sort=relevance` orders by ts_rank as a
- *     bounded top-N (NO cursor — a rank is not a cursor-addressable column).
- *   - sqlite / mysql: a `LOWER(body_text) LIKE LOWER(?) ESCAPE '\'` substring scan —
- *     the SAME escape/lower discipline as DatabaseSearchDriver — and `relevance` is
- *     unavailable, so it FALLS BACK to the cursor-safe `recent` sort.
- *
- * DEFAULT `recent` is ALWAYS cursor-paginated over (created_at DESC, message_id DESC):
- * real, non-null, cursor-addressable columns, stable across pages on every driver. The
- * cursor key is NEVER an orderByRaw or a SELECT alias.
- *
- * SOLVED/ACCEPTED is derived at query time, NOT denormalised: every read LEFT JOINs
- * chatom_forum_topics on channel_id and exposes accepted_message_id as an alias
- * (topic_accepted_message_id). The ?solved filter reads whereNotNull/whereNull on it and
- * the result resource computes the accepted badge from it, so both reflect the CURRENT
- * accepted answer and never go stale after an accept — no accept-time re-projection.
- * The LEFT join is equality-joined on channel_id (no fan-out) and never touches the
- * DOCUMENT-only cursor key.
+ * Search Forum-owned documents with owner-issued message visibility before pagination.
+ * Recent order is created_at DESC/message_id DESC. PostgreSQL relevance remains bounded
+ * rank/date/id top-N; other engines use recent order. Facets never widen channel access,
+ * and unknown category/tag IDs fail closed. Current snapshots supply snippets, while a
+ * bounded viewer visibility batch masks accepted pointers and concurrently withheld content.
  */
 final readonly class ForumSearchReadRepository
 {
@@ -55,7 +41,9 @@ final readonly class ForumSearchReadRepository
     private const int RELEVANCE_LIMIT = 50;
 
     public function __construct(
-        private SpaceDefinitions $spaces,
+        private MessageListingScope $visibility,
+        private MessageSnapshotReader $messages,
+        private ViewerMessageReader $viewers,
         private ForumSettings $forumSettings,
     ) {}
 
@@ -74,10 +62,13 @@ final readonly class ForumSearchReadRepository
 
         $document = (new ForumSearchDocument)->getTable();
 
-        return $builder
+        $page = $builder
             ->orderByDesc("{$document}.created_at")
             ->orderByDesc("{$document}.message_id")
             ->cursorPaginate(perPage: $limit, cursor: $cursor);
+        $this->projectCurrent($page->items(), $query);
+
+        return $page;
     }
 
     /**
@@ -89,7 +80,7 @@ final readonly class ForumSearchReadRepository
      *
      * @return Collection<int, ForumSearchDocument>
      */
-    public function relevanceTopN(ForumSearchQuery $query): Collection
+    public function relevanceTopN(ForumSearchQuery $query, int $limit = 20): Collection
     {
         $document = (new ForumSearchDocument)->getTable();
 
@@ -101,8 +92,10 @@ final readonly class ForumSearchReadRepository
             )
             ->orderByDesc("{$document}.created_at")
             ->orderByDesc("{$document}.message_id")
-            ->limit(self::RELEVANCE_LIMIT)
+            ->limit(min(100, $limit))
             ->get();
+
+        $this->projectCurrent($results->all(), $query);
 
         return $results;
     }
@@ -132,7 +125,7 @@ final readonly class ForumSearchReadRepository
         $this->applyScope(builder: $builder, query: $query);
         $this->applyTerm(builder: $builder, term: $query->term);
         $this->applyFacets(builder: $builder, query: $query);
-        $this->applyVisibility(builder: $builder, visibility: $query->visibility, moderated: $query->moderated);
+        $this->applyVisibility($builder, $query);
 
         return $builder;
     }
@@ -258,17 +251,9 @@ final readonly class ForumSearchReadRepository
         // The accepted post must be shown to the viewer: one deleted, or pending/hidden for a viewer who cannot
         // moderate, does not make the topic solved (the topic payload hides the pointer the same way).
         if ($query->solved !== null) {
-            $accepted = "{$topics}.accepted_message_id";
-            $messages = $this->spaceTable('messages');
-            $visibility = $query->visibility;
-            $shown = static function (\Illuminate\Database\Query\Builder $sub) use ($messages, $accepted, $visibility): void {
-                $sub->from($messages, 'accepted_post')->whereColumn('accepted_post.id', $accepted);
-                $visibility->constrain($sub, 'accepted_post');
-            };
-
-            $query->solved
-                ? $builder->whereExists($shown)
-                : $builder->whereNotExists($shown);
+            $this->visibility->constrain($builder->getQuery(), SpaceId::from($this->forumSettings->space), $query->viewer,
+                new MessageReference($topics, 'accepted_message_id', 'channel_id'),
+                $query->solved ? MessageMatch::Visible : MessageMatch::NotVisible);
         }
 
         if ($query->tagId === ForumSearchQuery::noMatch()) {
@@ -285,49 +270,45 @@ final readonly class ForumSearchReadRepository
         }
     }
 
-    /**
-     * Keep only the posts shown: the live message, not the projection, holds the status and the deletion (the
-     * projection is not re-driven on a status flip), so the gate JOINS the forum space's messages table and narrows
-     * there. $visibility is what every member is shown; in the channels of $moderated — those the viewer moderates —
-     * the withheld posts are shown too, each channel decided by MessageVisibility::forViewer(). The join is
-     * equality-joined on message_id, so it never fans out; the SELECT (document columns + the topic alias) is fixed
-     * in applyTopicJoin so hydration stays on the search-document model and the cursor key never changes.
-     *
-     * @param  Builder<ForumSearchDocument>  $builder
-     * @param  array<int|string, MessageVisibility>  $moderated  channel id => visibility
-     */
-    private function applyVisibility(Builder $builder, MessageVisibility $visibility, array $moderated): void
+    /** @param Builder<ForumSearchDocument> $builder */
+    private function applyVisibility(Builder $builder, ForumSearchQuery $query): void
     {
-        $document = (new ForumSearchDocument)->getTable();
-        $messages = $this->spaceTable('messages');
+        $this->visibility->constrain($builder->getQuery(), SpaceId::from($this->forumSettings->space), $query->viewer,
+            new MessageReference((new ForumSearchDocument)->getTable(), 'message_id', 'channel_id'));
+    }
 
-        $builder->join($messages, "{$messages}.id", '=', "{$document}.message_id");
-
-        $withheld = null;
-        $channels = [];
-
-        foreach ($moderated as $channel => $shown) {
-            if ($shown->includesWithheld) {
-                $withheld ??= $shown;
-                $channels[] = (string) $channel;
-            }
-        }
-
-        if ($withheld === null) {
-            $visibility->constrain($builder, $messages);
-
+    /** Current content and viewer-safe accepted badge; the search index is never a content authority.
+     * @param  list<ForumSearchDocument>  $rows
+     */
+    private function projectCurrent(array $rows, ForumSearchQuery $query): void
+    {
+        if ($rows === []) {
             return;
         }
+        $space = SpaceId::from($this->forumSettings->space);
+        $snapshots = $this->messages->findMany($space, array_map(static fn ($row): MessageId => MessageId::from((string) $row->message_id), $rows));
+        $byId = [];
+        foreach ($snapshots as $snapshot) {
+            $byId[$snapshot->id->value] = $snapshot;
+        }
+        $pointers = [];
+        foreach ($rows as $row) {
+            $pointers[] = new MessageReferenceId(ChannelId::from((string) $row->channel_id), MessageId::from((string) $row->message_id));
 
-        $builder->where(static function (Builder $where) use ($visibility, $withheld, $channels, $messages, $document): void {
-            $where->where(static function (Builder $others) use ($visibility, $channels, $messages, $document): void {
-                $visibility->constrain($others, $messages);
-                $others->whereNotIn("{$document}.channel_id", $channels);
-            })->orWhere(static function (Builder $own) use ($withheld, $channels, $messages, $document): void {
-                $withheld->constrain($own, $messages);
-                $own->whereIn("{$document}.channel_id", $channels);
-            });
-        });
+            if ($row->getAttribute('topic_accepted_message_id') !== null) {
+                $pointers[] = new MessageReferenceId(ChannelId::from((string) $row->channel_id), MessageId::from((string) $row->getAttribute('topic_accepted_message_id')));
+            }
+        }
+        $visible = $this->viewers->visibilityOf($space, $query->viewer, $pointers);
+        foreach ($rows as $row) {
+            $snapshot = $byId[(string) $row->message_id] ?? null;
+            $row->setAttribute('body_text', ($visible[(string) $row->message_id] ?? null) === MessageReadVisibility::Visible ? ($snapshot?->body ?? '') : '');
+            $pointer = $row->getAttribute('topic_accepted_message_id');
+
+            if ($pointer !== null && ($visible[(string) $pointer] ?? null) !== MessageReadVisibility::Visible) {
+                $row->setAttribute('topic_accepted_message_id', null);
+            }
+        }
     }
 
     /**
@@ -337,18 +318,6 @@ final readonly class ForumSearchReadRepository
     private function escapeLike(string $value): string
     {
         return str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $value);
-    }
-
-    /**
-     * The physical name of a forum-space table, resolved from the SpaceDefinitions — the
-     * single source shared with the provider, the per-space models and the side-table
-     * migrations. Resolved lazily at call time so it binds after the registry is built.
-     */
-    private function spaceTable(string $entity): string
-    {
-        return $this->spaces
-            ->get(SpaceId::from($this->forumSettings->space))
-            ->table($entity);
     }
 
     /**

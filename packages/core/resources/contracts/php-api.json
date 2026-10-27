@@ -478,7 +478,8 @@
         },
         "Chatom\\Authorization\\Data\\AuthorizedChannel": {
             "kind": "class",
-            "layer": "api",
+            "layer": "spi",
+            "spiKind": "call",
             "since": "1.0",
             "modifiers": [
                 "final",
@@ -1914,7 +1915,8 @@
         },
         "Chatom\\Documents\\Data\\NodeStateWrite": {
             "kind": "class",
-            "layer": "api",
+            "layer": "spi",
+            "spiKind": "call",
             "since": "1.0",
             "modifiers": [
                 "final",
@@ -3074,6 +3076,8 @@
             "methods": {
                 "assertValid": "assertValid(\\Chatom\\Messages\\Data\\MessageReadLockScope $scope, \\Chatom\\Spaces\\Data\\SpaceId $space, array $channels): void",
                 "channelSnapshots": "channelSnapshots(\\Chatom\\Messages\\Data\\MessageReadLockScope $scope): array",
+                "deletedChannels": "deletedChannels(\\Chatom\\Messages\\Data\\MessageReadLockScope $scope, \\Chatom\\Spaces\\Data\\SpaceId $space): array",
+                "forMaintenanceTransaction": "forMaintenanceTransaction(\\Chatom\\Spaces\\Data\\SpaceId $space, array $channels): \\Chatom\\Messages\\Data\\MessageReadLockScope",
                 "forTransaction": "forTransaction(\\Chatom\\Spaces\\Data\\SpaceId $space, array $channels): \\Chatom\\Messages\\Data\\MessageReadLockScope",
                 "fromOperation": "fromOperation(\\Chatom\\Operations\\Pipeline\\OperationContext $context, array $lockedChannels): \\Chatom\\Messages\\Data\\MessageReadLockScope"
             }

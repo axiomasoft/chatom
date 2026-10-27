@@ -22,7 +22,50 @@ A cache written by another package version is ignored and recompiled on every bo
 `chatom:optimize`. Packages start at `1.0.0` and then follow independent SemVer. Keep dependency constraints
 compatible (`^1.0` for Composer, `^1.0.0` for npm peers); each package uses its own `<slug>/vX.Y.Z` monorepo tag. Deprecations follow the [deprecation policy](/reference/semver-policy#deprecation-policy).
 
+## Forum owner ports and pagination
+
+Forum runtime code now consumes core snapshot, listing, viewer and aggregate ports. Its configured per-space model
+subclasses remain host bindings; they do not authorize feature-owned ORM queries. The remaining first-party migration
+inventory belongs to the other packages and is not an exception for new Forum code. Legacy model-valued core ports
+remain deprecated host compatibility under the existing deprecation policy; no removal deadline changes here.
+
+Custom channel view policies need an equivalent `ChannelListingPolicy` for Forum feeds and searches. A custom
+authorizer changing moderator visibility needs a `MessageListingPolicy`; missing adapters fail closed with
+`CHANNEL_LISTING_POLICY_REQUIRED` or `MESSAGE_LISTING_POLICY_REQUIRED`. Detail access still uses the configured
+policy. History is ordered by `created_at DESC, id DESC`; ordinary core history retains its position ordering.
+Feed sorts retain rank-key/date columns with channel-ID tie-breaks, and search retains created-at/message-ID ordering.
+Hidden/deleted rows are excluded in SQL before paging; moderators retain their configured withheld visibility.
+
+New cursors bind the viewer ActorRef, space/storage fingerprint, endpoint, normalized filters and sort. Old signed
+Forum envelopes that lack these bindings fail with `CURSOR_SCOPE_UPGRADE`: discard the cursor and restart the listing.
+There is no silent cross-viewer reuse. HMAC authenticates integrity and scope; it does not encrypt the payload.
+Base64-decoded scope/seek values are readable and contain the last visible row key and nonsecret scope/filter values,
+never a skipped hidden-row key. Cursor bytes are deliberately different. Forum history uses the owner `Page` contract
+for forward pagination (`next_cursor`); its existing envelope keys remain, with `prev_cursor` null.
+Fixed data traverses deterministically. Concurrent inserts keep keyset behavior, while mutable rankings or membership
+can move rows between pages; a query is not a frozen traversal snapshot and exposes no total count.
+
+`chatom:forum:rerank --chunk=200` retains its CLI. Candidate discovery takes no locks, then each transaction locks
+channels in canonical ID order, rechecks locked topic rows against captured current channel metadata, reads current
+aggregates, and persists recomputed live rows. Explicitly dirty topics whose channels are soft-deleted are also
+discovered: `MessageReadLocks::forMaintenanceTransaction()` locks those channel tombstones before topic rows.
+`deletedChannels(scope, space)` returns only their IDs under the live transaction/frame, never deleted snapshots or
+aggregate authority. Forum settles their dirty marks without changing stored scores, rank keys or score timestamps;
+they do not count as rescored topics. Settlement commits with the chunk, and failure rolls it back. Missing channel
+rows fail explicitly and retain dirty marks; no absent parent is treated as locked. Ordinary `forTransaction()` still
+rejects deleted channels, and maintenance scopes cannot be acquired inside operations.
+Larger chunks are split at the 500-channel scope bound. Two workers may
+discover the same candidates and wait; this replaces SKIP LOCKED claiming and makes no FIFO/throughput promise.
+A skipped clean recheck does not prove the queue empty; later dirty marks remain for the next sweep. Rank-key repair
+still restores keys from stored scores, rather than rescoring. Operation rescoring uses `fromOperation` exclusively.
+Delete rescoring is attempted in a savepoint under its existing channel lock; failure leaves the durable dirty mark
+for the sweep while preserving deletion. Hide/restore scores and moderation rows remain in the status transaction.
+
 ## Transaction handles and message pipeline facts
+
+`AuthorizedChannel` and the `NodeStateWrite` input for `NodeStateStore` are classified as Call SPI data, since
+their declared fields include the host action and reference-policy SPI contracts. Their constructors and properties
+are unchanged; this corrects the API classification and manifest without changing host Implement signatures.
 
 Operation stages lock through `ChannelAccess::lock($context, $channelId)` in Lock, then
 `MessageTransitionsV2::lock($context, $lockedChannel, $messageId)`. Core acquires channel, actor seat and message

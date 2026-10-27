@@ -2,7 +2,7 @@
     "schema": "chatom-write-seams/v1",
     "contract": "owner-state-store",
     "baseline_head": "17168c71241ac8c9724748117a4cb78b5f6cd15b",
-    "note": "Exact starting-code first-party foreign writes. Entries are migration_pending, never verified architecture and never a permanent exception. The write-ownership gate fills sink_ast_digest and refuses any added or changed sink. Qualification and closure refuse a nonempty list.",
+    "note": "Forum writes use owner operations and typed transitions; its write-debt rows were removed with the handle migration. P2.3 retains no Forum write debt. These exact remaining core/Poll entries belong to the later owner-state migration, remain migration_pending and are not permanent exceptions. The write gate refuses added or changed sinks; qualification and closure refuse a nonempty list.",
     "seams": [
         {
             "caller": "Chatom\\Documents\\Internal\\Services\\ExtensionChildWriter::writeRow",

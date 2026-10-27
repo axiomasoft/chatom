@@ -117,7 +117,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "802842a82dc29eabf0802a67b9134f6312dcbb004a6c6bdcbd774a7fbb091d84",
+    "digest": "ebab70937dea7232dd6de51251f590c08350635eeeabbae5d6320b9636ee2893",
     "invariants": [
         {
             "id": "T01",
@@ -180,12 +180,13 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/PackageGraphTest.php"
+                    "tests/Arch/PackageGraphTest.php::Forum runtime consumes owner ports without a sibling package dependency"
                 ],
                 "negative": [
-                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                    "tests/Arch/OwnershipNegativeControlsTest.php::negative control: the owning PHP guard names the injected file"
                 ]
-            }
+            },
+            "verification_notes": "P2.3 migrates all Forum runtime foreign ORM/raw-table reads to owner ports and proves zero Forum debt with positive/negative architecture cases. P2.5 remains the final proof owner for the exact remaining other-package inventory; gate P2.6. Host model bindings and trusted query adapters remain separately classified."
         },
         {
             "id": "T04",
@@ -442,15 +443,13 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/ReadBoundaryTest.php::permits an own repository model, an immutable core view and a page of views",
-                    "tests/Integration/Composition/SnapshotPortsContractTest.php::returns detached snapshots in caller order with missing and duplicate ids omitted"
+                    "tests/Arch/ReadBoundaryTest.php::has no Forum runtime foreign ORM or raw-table crossings after the owner port migration"
                 ],
                 "negative": [
-                    "tests/Arch/OwnershipNegativeControlsTest.php::N14: the read gate catches a foreign table read with no foreign model in sight, and an unlisted growth of the inventory",
-                    "tests/Integration/Composition/SnapshotPortsContractTest.php::rejects reachable mutable objects in snapshot documents"
+                    "tests/Arch/OwnershipNegativeControlsTest.php::N14: the read gate catches a foreign table read with no foreign model in sight, and an unlisted growth of the inventory"
                 ]
             },
-            "verification_notes": "P2.1 supplies immutable owner read/listing/state contracts and runtime positive/negative cases. T14 stays planned: P2.3 must migrate Forum reads; P2.5 must migrate remaining feature/owner paths and provide the final proof at gate P2.6."
+            "verification_notes": "P2.3 migrates all Forum runtime foreign ORM/raw-table reads to owner ports and proves zero Forum debt with positive/negative architecture cases. P2.5 remains the final proof owner for the exact remaining other-package inventory; gate P2.6. Host model bindings and trusted query adapters remain separately classified."
         },
         {
             "id": "T15",
@@ -782,19 +781,20 @@
             "contract": "Attachments through MessageFileSource; no sibling model, config or plugin-ID knowledge; the host binds the space model.",
             "owner": "forum-package",
             "disposition": "preserve_adapted",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Storage/Contracts/MessageFileSource.php"
             ],
             "proof": {
                 "positive": [
-                    "packages/forum/tests/Feature/ForumReadPortsTest.php"
+                    "tests/Integration/Composition/MessageFilesRequiredTest.php::compiles enabled attachments with the independent acme provider instead of the attachments module"
                 ],
                 "negative": [
-                    "packages/forum/tests/Feature/ForumReadPortsBoundaryTest.php"
+                    "tests/Integration/Composition/Packages/forum/Feature/ForumPluginTest.php::names no other plugin: disabling attachments leaves the forum graph valid"
                 ]
-            }
+            },
+            "verification_notes": "P2.3 binds the canonical meaningful positive/negative cases for the selected contract; P1.3 attachment/space composition is retained. No generic read-port smoke substitutes for the attachment provider, dedicated model binding or conflicting-context cases. Gate P2.6."
         },
         {
             "id": "T30",
@@ -804,19 +804,20 @@
             "contract": "Simple optional integration uses a port; no bridge package until a bilateral behaviour needs one.",
             "owner": "plugin-contributions",
             "disposition": "preserve_adapted",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "docs/architecture/adr/0006-package-boundary-1-0.md"
             ],
             "proof": {
                 "positive": [
-                    "tests/Unit/Plugins/ContributionContractTest.php"
+                    "tests/Arch/PackageGraphTest.php::Forum runtime consumes owner ports without a sibling package dependency"
                 ],
                 "negative": [
-                    "tests/Unit/Plugins/ContributionConflictTest.php"
+                    "tests/Arch/OwnershipNegativeControlsTest.php::negative control: the owning PHP guard names the injected file"
                 ]
-            }
+            },
+            "verification_notes": "P2.3 binds the canonical meaningful positive/negative cases for the selected contract; P1.3 attachment/space composition is retained. No generic read-port smoke substitutes for the attachment provider, dedicated model binding or conflicting-context cases. Gate P2.6."
         },
         {
             "id": "T31",
@@ -1923,12 +1924,13 @@
             "migration_gated": true,
             "proof": {
                 "positive": [
-                    "tests/Arch/ReadBoundaryTest.php"
+                    "tests/Arch/ReadBoundaryTest.php::has no Forum runtime foreign ORM or raw-table crossings after the owner port migration"
                 ],
                 "negative": [
-                    "tests/Arch/ReadBoundaryNegativeTest.php"
+                    "tests/Arch/OwnershipNegativeControlsTest.php::N14: the read gate catches a foreign table read with no foreign model in sight, and an unlisted growth of the inventory"
                 ]
-            }
+            },
+            "verification_notes": "P2.3 migrates all Forum runtime foreign ORM/raw-table reads to owner ports and proves zero Forum debt with positive/negative architecture cases. P2.5 remains the final proof owner for the exact remaining other-package inventory; gate P2.6. Host model bindings and trusted query adapters remain separately classified."
         },
         {
             "id": "A24",
@@ -2202,20 +2204,21 @@
             "contract": "Attachments are optional through MessageFileSource; Forum has a dedicated configurable space; conflicting Forum contexts are refused; the host binds the file model.",
             "owner": "forum-package",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/forum/docs/index.md"
             ],
             "proof": {
                 "positive": [
-                    "packages/forum/tests/Feature/ForumReadPortsTest.php"
+                    "tests/Integration/Composition/MessageFilesRequiredTest.php::compiles enabled attachments with the independent acme provider instead of the attachments module"
                 ],
                 "negative": [
-                    "packages/forum/tests/Feature/ForumReadPortsBoundaryTest.php"
+                    "packages/forum/tests/Feature/AttachmentProviderRequirementTest.php::reports CAP-FILES-002 when the forum space enables files and no provider of files is registered"
                 ]
             },
-            "answer_anchor": "**Q10–Q14**"
+            "answer_anchor": "**Q10–Q14**",
+            "verification_notes": "P2.3 binds the canonical meaningful positive/negative cases for the selected contract; P1.3 attachment/space composition is retained. No generic read-port smoke substitutes for the attachment provider, dedicated model binding or conflicting-context cases. Gate P2.6."
         },
         {
             "id": "Q11",
@@ -2225,20 +2228,21 @@
             "contract": "Attachments are optional through MessageFileSource; Forum has a dedicated configurable space; conflicting Forum contexts are refused; the host binds the file model.",
             "owner": "forum-package",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/forum/docs/index.md"
             ],
             "proof": {
                 "positive": [
-                    "packages/forum/tests/Feature/ForumReadPortsTest.php"
+                    "tests/Integration/Composition/MessageFilesRequiredTest.php::compiles enabled attachments with the independent acme provider instead of the attachments module"
                 ],
                 "negative": [
-                    "packages/forum/tests/Feature/ForumReadPortsBoundaryTest.php"
+                    "packages/forum/tests/Feature/AttachmentProviderRequirementTest.php::reports CAP-FILES-002 when the forum space enables files and no provider of files is registered"
                 ]
             },
-            "answer_anchor": "**Q10–Q14**"
+            "answer_anchor": "**Q10–Q14**",
+            "verification_notes": "P2.3 binds the canonical meaningful positive/negative cases for the selected contract; P1.3 attachment/space composition is retained. No generic read-port smoke substitutes for the attachment provider, dedicated model binding or conflicting-context cases. Gate P2.6."
         },
         {
             "id": "Q12",
@@ -2272,20 +2276,21 @@
             "contract": "Attachments are optional through MessageFileSource; Forum has a dedicated configurable space; conflicting Forum contexts are refused; the host binds the file model.",
             "owner": "forum-package",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/forum/docs/index.md"
             ],
             "proof": {
                 "positive": [
-                    "packages/forum/tests/Feature/ForumReadPortsTest.php"
+                    "tests/Integration/Composition/Packages/forum/Feature/ForumPluginTest.php::compiles when the peer space lives on another connection"
                 ],
                 "negative": [
-                    "packages/forum/tests/Feature/ForumReadPortsBoundaryTest.php"
+                    "tests/Integration/Composition/Packages/forum/Feature/ForumPluginTest.php::fails closed at compile time with FORUM_MULTIPLE_CONTEXTS when a second space claims the forum topic table"
                 ]
             },
-            "answer_anchor": "**Q10–Q14**"
+            "answer_anchor": "**Q10–Q14**",
+            "verification_notes": "P2.3 binds the canonical meaningful positive/negative cases for the selected contract; P1.3 attachment/space composition is retained. No generic read-port smoke substitutes for the attachment provider, dedicated model binding or conflicting-context cases. Gate P2.6."
         },
         {
             "id": "Q14",
@@ -2295,20 +2300,21 @@
             "contract": "Attachments are optional through MessageFileSource; Forum has a dedicated configurable space; conflicting Forum contexts are refused; the host binds the file model.",
             "owner": "forum-package",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/forum/docs/index.md"
             ],
             "proof": {
                 "positive": [
-                    "packages/forum/tests/Feature/ForumReadPortsTest.php"
+                    "tests/Integration/Composition/ForumSpaceModelsConfigTest.php::lays the host models and features over the forum space"
                 ],
                 "negative": [
-                    "packages/forum/tests/Feature/ForumReadPortsBoundaryTest.php"
+                    "packages/forum/tests/Feature/AttachmentProviderRequirementTest.php::reports CAP-FILES-002 when the forum space enables files and no provider of files is registered"
                 ]
             },
-            "answer_anchor": "**Q10–Q14**"
+            "answer_anchor": "**Q10–Q14**",
+            "verification_notes": "P2.3 binds the canonical meaningful positive/negative cases for the selected contract; P1.3 attachment/space composition is retained. No generic read-port smoke substitutes for the attachment provider, dedicated model binding or conflicting-context cases. Gate P2.6."
         },
         {
             "id": "Q15",
@@ -2378,13 +2384,17 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                    "tests/Integration/Composition/ForumRankingLockOrderTest.php::serializes the production reranker before competing send vote hide and restore without a reversed wait cycle",
+                    "tests/Integration/Composition/ForumRankingLockOrderTest.php::settles deleted dirty topics through the production command without blocking live chunk traversal"
                 ],
                 "negative": [
-                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                    "tests/Integration/Composition/ForumRankingLockOrderTest.php::rolls a serial-writer rescore back and refuses its expired scope without clearing dirty",
+                    "tests/Integration/Composition/ForumRankingLockOrderTest.php::rolls deleted-topic settlement and live scores back if the bounded command transaction fails",
+                    "tests/Integration/Composition/ForumRankingLockOrderTest.php::keeps maintenance tombstones outside read authority and invalidates their disposition with the transaction frame"
                 ]
             },
-            "answer_anchor": "**Q17**"
+            "answer_anchor": "**Q17**",
+            "verification_notes": "P2.3 proves production channel-before-topic/score ordering, competing domain writes and rerankers, current recheck after an old snapshot, rollback and preserved dirty marks. Explicitly dirty soft-deleted topics settle atomically under core maintenance tombstone locks without rewriting stored ranking data; chunk=1 traversal, aggregate-authority exclusion and scope expiry are covered. Durable asynchronous delivery remains owned by P3.5; planned until that owner and gate P3.10 complete."
         },
         {
             "id": "Q18",
@@ -2644,13 +2654,14 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Contracts/EventTaxonomyTest.php"
+                    "tests/Unit/Events/ExplicitWireTypeTest.php"
                 ],
                 "negative": [
-                    "tests/Integration/Contracts/EventTaxonomyRejectionTest.php"
+                    "tests/Integration/Security/ForumEventAudienceTest.php"
                 ]
             },
-            "answer_anchor": "**Q28–Q29**"
+            "answer_anchor": "**Q28–Q29**",
+            "verification_notes": "P2.3 keeps viewer-specific projection in Forum read responses and masks current invisible pointers/content. Canonical shared-wire and delivery-audience proofs remain owned by P3.3/P3.4 at the named target paths; planned until all owners complete at P3.10."
         },
         {
             "id": "Q29",
@@ -2667,13 +2678,14 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Contracts/EventTaxonomyTest.php"
+                    "tests/Unit/Events/ExplicitWireTypeTest.php"
                 ],
                 "negative": [
-                    "tests/Integration/Contracts/EventTaxonomyRejectionTest.php"
+                    "tests/Integration/Security/ForumEventAudienceTest.php"
                 ]
             },
-            "answer_anchor": "**Q28–Q29**"
+            "answer_anchor": "**Q28–Q29**",
+            "verification_notes": "P2.3 keeps viewer-specific projection in Forum read responses and masks current invisible pointers/content. Canonical shared-wire and delivery-audience proofs remain owned by P3.3/P3.4 at the named target paths; planned until all owners complete at P3.10."
         },
         {
             "id": "Q30",

@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Chatom\Forum\Moderation\Internal\Pipeline;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Channels\Models\Channel;
+use Chatom\Channels\Data\ChannelSnapshot;
 use Chatom\Forum\Internal\Services\ForumActorGuard;
 use Chatom\Forum\Moderation\Internal\Data\FlagPostCommand;
 use Chatom\Forum\Moderation\Internal\Data\HidePostCommand;
 use Chatom\Forum\Moderation\Internal\Data\ResolveFlagCommand;
 use Chatom\Forum\Moderation\Internal\Data\RestorePostCommand;
 use Chatom\Forum\Moderation\Internal\Services\ForumModerationAuthorization;
-use Chatom\Messages\Models\Message;
+use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use InvalidArgumentException;
@@ -46,25 +46,25 @@ final readonly class AuthorizeModeration implements Stage
     {
         $this->guard->assertOperation($context, $command->flagger);
         $this->guard->assertInChannel($context, $command->message, 'channel_id', $command->channel);
-        $this->guard->assertAllowed($this->authorization->canFlag(channel: $command->channel, actor: $command->flagger, locked: $this->guard->locked($context)));
+        $this->guard->assertAllowed($this->authorization->canFlag(channel: $command->channel, actor: $command->flagger, context: $context));
     }
 
-    private function moderate(OperationContext $context, Actor $actor, Channel $channel, ?Message $message = null): void
+    private function moderate(OperationContext $context, Actor $actor, ChannelSnapshot $channel, ?MessageSnapshot $message = null): void
     {
         $this->guard->assertOperation($context, $actor);
 
-        if ($message instanceof Message) {
+        if ($message instanceof MessageSnapshot) {
             $this->guard->assertInChannel($context, $message, 'channel_id', $channel);
         } else {
             $this->guard->assertInSpace($context, $channel);
         }
-        $this->guard->assertAllowed($this->authorization->canModerate(channel: $channel, actor: $actor, locked: $this->guard->locked($context)));
+        $this->guard->assertAllowed($this->authorization->canModerate(channel: $channel, actor: $actor, context: $context));
     }
 
     private function resolve(OperationContext $context, ResolveFlagCommand $command): void
     {
         $this->guard->assertOperation($context, $command->resolver);
         $this->guard->flaggedPostIn($context, $command->flag, $command->channel);
-        $this->guard->assertAllowed($this->authorization->canModerate(channel: $command->channel, actor: $command->resolver, locked: $this->guard->locked($context)));
+        $this->guard->assertAllowed($this->authorization->canModerate(channel: $command->channel, actor: $command->resolver, context: $context));
     }
 }

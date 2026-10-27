@@ -8,14 +8,12 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Channels\ChannelTypeRegistry;
-use Chatom\Channels\Data\ChannelId;
-use Chatom\Channels\Models\Channel;
+use Chatom\Channels\Data\ChannelSnapshot;
 use Chatom\Forum\Internal\Services\ForumActorGuard;
 use Chatom\Forum\Internal\Settings\ForumSettings;
-use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Topics\Enums\ForumAction;
 use Chatom\Members\Enums\MemberRole;
-use Chatom\Spaces\Data\SpaceId;
+use Chatom\Operations\Pipeline\OperationContext;
 
 /**
  * Read-only evaluator for the forum topic gates. Two decision shapes live here:
@@ -90,34 +88,9 @@ final readonly class ForumTopicAuthorization
      * ActionNotAllowedException). No creator-role shortcut, no ad-hoc role check. $locked (Reauthorize) locks the
      * rows first.
      */
-    public function canAcceptAnswer(Channel $channel, Actor $actor, bool $locked = false): bool
+    public function canAcceptAnswer(ChannelSnapshot $channel, Actor $actor, ?OperationContext $context = null): bool
     {
-        if ($locked) {
-            if (! $this->guard->lockedAllows(channel: $channel, actor: $actor, action: ForumAction::AcceptAnswer, write: true)) {
-                return false;
-            }
-        } else {
-            $this->guard->assertOpen($channel, write: true);
-        }
-
-        $space = $this->spaceOf($channel);
-
-        return $this->authorization->can(
-            $this->actors->refOf($actor),
-            ForumAction::AcceptAnswer,
-            ChannelId::from(StoredValue::string($channel->getKey())),
-            SpaceId::from($space),
-        );
-    }
-
-    /**
-     * The space the channel lives on, read from its model storage owner, so the
-     * membership lookup hits the RIGHT per-space roster (forum_members on the forum
-     * space) rather than the default chatom_channel_members. Null = the default space.
-     */
-    private function spaceOf(Channel $channel): string
-    {
-        return $channel->chatomSpaceId();
+        return $this->guard->allows($channel, $actor, ForumAction::AcceptAnswer, true, $context);
     }
 
     /**

@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Chatom\Forum\Internal\Repair;
 
 use Chatom\Forum\Enums\ForumProjection;
-use Chatom\Forum\Internal\Models\ForumMessage;
 use Chatom\Forum\Internal\Pipeline\ProjectSearchDocument;
 use Chatom\Forum\Internal\Settings\ForumSettings;
-use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
 use Chatom\Forum\Search\Internal\Persistence\ForumSearchStoreRepository;
 use Chatom\Messages\Contracts\Messages;
+use Chatom\Messages\Contracts\MessageSnapshotReader;
 use Chatom\Messages\Data\FindMessage;
 use Chatom\Messages\Data\MessageId;
+use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Repair\Contracts\Projection;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
 use Chatom\Repair\Data\RepairManifest;
@@ -32,6 +32,7 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
         private ProjectSearchDocument $projector,
         private ForumSearchStoreRepository $store,
         private Messages $messages,
+        private MessageSnapshotReader $snapshots,
         private ForumSettings $forumSettings,
     ) {}
 
@@ -71,10 +72,10 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
         $drifted = 0;
 
         foreach ($ids as $messageId) {
-            $message = ForumMessage::query()->find($messageId);
+            $message = $this->snapshots->find(SpaceId::from($space->getId()), MessageId::from($messageId));
             $doc = ForumSearchDocument::query()->whereKey($messageId)->first();
 
-            if (! $message instanceof ForumMessage) {
+            if (! $message instanceof MessageSnapshot) {
                 if ($doc instanceof ForumSearchDocument) {
                     $drifted++;
                 }
@@ -82,7 +83,7 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
                 continue;
             }
 
-            $body = StoredValue::string($message->getAttribute('body') ?? '');
+            $body = $message->body;
 
             if (! $doc instanceof ForumSearchDocument || $doc->body_text !== $body) {
                 $drifted++;
@@ -106,14 +107,14 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
             throw RepairRefusedException::forMessage('wrong_space');
         }
 
-        $message = ForumMessage::query()->find($id);
+        $message = $this->snapshots->find(SpaceId::from($space->getId()), MessageId::from($id));
 
-        if (! $message instanceof ForumMessage) {
+        if (! $message instanceof MessageSnapshot) {
             $this->store->delete($id);
 
             return;
         }
 
-        $this->projector->projectMessage($this->messages->find(new FindMessage(message: MessageId::from(StoredValue::key($message->getKey())), space: SpaceId::from($space->getId()))));
+        $this->projector->projectMessage($this->messages->find(new FindMessage(message: $message->id, space: SpaceId::from($space->getId()))));
     }
 }

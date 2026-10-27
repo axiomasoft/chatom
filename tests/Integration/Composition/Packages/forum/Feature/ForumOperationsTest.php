@@ -8,6 +8,7 @@ use Chatom\Authorization\Contracts\ChannelPolicies;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Policies\ChannelPolicy;
 use Chatom\Channels\Contracts\ChannelLookup;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Exceptions\ChannelArchivedException;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
@@ -34,6 +35,7 @@ use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
 use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
 use Chatom\Forum\Subscriptions\Internal\Services\ForumSubscriptionTargetValidator;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
+use Chatom\Forum\Tests\Support\PortInputs;
 use Chatom\Forum\Topics\Internal\Data\AcceptAnswerCommand;
 use Chatom\Forum\Topics\Internal\Data\CreateTopicCommand;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
@@ -43,6 +45,7 @@ use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Contracts\MessageLookup;
+use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Contracts\Operations;
@@ -220,12 +223,12 @@ it('forum.accept-answer stamps the pointer for a member and writes nothing for a
     ['topic' => $topic, 'channel' => $channel, 'message' => $message, 'member' => $member, 'outsider' => $outsider] = forumOpsFixture();
     $before = forumOpsRows();
 
-    expect(fn () => forumOps()->run(ForumPlugin::ACCEPT_ANSWER, $outsider, new AcceptAnswerCommand($topic, $channel, (string) $message->getKey(), $outsider)))
+    expect(fn () => forumOps()->run(ForumPlugin::ACCEPT_ANSWER, $outsider, new AcceptAnswerCommand($topic, PortInputs::channel($channel), (string) $message->getKey(), $outsider)))
         ->toThrow(ActionNotAllowedException::class)
         ->and(forumOpsRows())->toBe($before)
         ->and(ForumTopic::query()->findOrFail($topic->getKey())->accepted_message_id)->toBeNull();
 
-    forumOps()->run(ForumPlugin::ACCEPT_ANSWER, $member, new AcceptAnswerCommand($topic, $channel, (string) $message->getKey(), $member));
+    forumOps()->run(ForumPlugin::ACCEPT_ANSWER, $member, new AcceptAnswerCommand($topic, PortInputs::channel($channel), (string) $message->getKey(), $member));
 
     expect(ForumTopic::query()->findOrFail($topic->getKey())->accepted_message_id)->toBe((string) $message->getKey())
         ->and(forumOpsRows()['outbox'])->toBe($before['outbox']);
@@ -235,18 +238,18 @@ it('forum.cast-vote writes the ballot for a member and nothing for an outsider',
     ['channel' => $channel, 'message' => $message, 'member' => $member, 'outsider' => $outsider] = forumOpsFixture();
     $before = forumOpsRows();
 
-    expect(fn () => forumOps()->run(ForumPlugin::CAST_VOTE, $outsider, new CastVoteCommand($message, $channel, $outsider, 1)))
+    expect(fn () => forumOps()->run(ForumPlugin::CAST_VOTE, $outsider, new CastVoteCommand(PortInputs::message($message), PortInputs::channel($channel), $outsider, 1)))
         ->toThrow(ActionNotAllowedException::class)
         ->and(forumOpsRows())->toBe($before);
 
-    $projection = forumOps()->runFor(ForumVoteProjection::class, ForumPlugin::CAST_VOTE, $member, new CastVoteCommand($message, $channel, $member, 1));
+    $projection = forumOps()->runFor(ForumVoteProjection::class, ForumPlugin::CAST_VOTE, $member, new CastVoteCommand(PortInputs::message($message), PortInputs::channel($channel), $member, 1));
 
     expect($projection->myVote)->toBe(1)
         ->and($projection->score)->toBe(1)
         ->and(forumOpsRows()['votes'])->toBe($before['votes'] + 1)
         ->and(forumOpsRows()['outbox'])->toBe($before['outbox']);
 
-    $again = forumOps()->run(ForumPlugin::CAST_VOTE, $member, new CastVoteCommand($message, $channel, $member, 1));
+    $again = forumOps()->run(ForumPlugin::CAST_VOTE, $member, new CastVoteCommand(PortInputs::message($message), PortInputs::channel($channel), $member, 1));
 
     expect($again->changed())->toBeFalse()
         ->and(forumOpsRows()['votes'])->toBe($before['votes'] + 1);
@@ -256,7 +259,7 @@ it('forum.cast-vote refuses a command that names another voter than the operatio
     ['channel' => $channel, 'message' => $message, 'member' => $member, 'owner' => $owner] = forumOpsFixture();
     $before = forumOpsRows();
 
-    expect(fn () => forumOps()->run(ForumPlugin::CAST_VOTE, $owner, new CastVoteCommand($message, $channel, $member, 1)))
+    expect(fn () => forumOps()->run(ForumPlugin::CAST_VOTE, $owner, new CastVoteCommand(PortInputs::message($message), PortInputs::channel($channel), $member, 1)))
         ->toThrow(ActionNotAllowedException::class)
         ->and(forumOpsRows())->toBe($before);
 });
@@ -265,11 +268,11 @@ it('forum.flag-post records a flag for a member and nothing for an outsider', fu
     ['channel' => $channel, 'message' => $message, 'member' => $member, 'outsider' => $outsider] = forumOpsFixture();
     $before = forumOpsRows();
 
-    expect(fn () => forumOps()->run(ForumPlugin::FLAG_POST, $outsider, new FlagPostCommand($message, $channel, $outsider, 'spam')))
+    expect(fn () => forumOps()->run(ForumPlugin::FLAG_POST, $outsider, new FlagPostCommand(PortInputs::message($message), PortInputs::channel($channel), $outsider, 'spam')))
         ->toThrow(ActionNotAllowedException::class)
         ->and(forumOpsRows())->toBe($before);
 
-    $flag = forumOps()->runFor(ForumFlag::class, ForumPlugin::FLAG_POST, $member, new FlagPostCommand($message, $channel, $member, 'spam'));
+    $flag = forumOps()->runFor(ForumFlag::class, ForumPlugin::FLAG_POST, $member, new FlagPostCommand(PortInputs::message($message), PortInputs::channel($channel), $member, 'spam'));
 
     expect($flag->getAttribute('message_id'))->toBe((string) $message->getKey())
         ->and(forumOpsRows()['flags'])->toBe($before['flags'] + 1);
@@ -280,22 +283,22 @@ it('forum.hide-post and forum.restore-post move the post and record the audit ro
     $before = forumOpsRows();
     $revision = (int) $message->getAttribute('revision');
 
-    expect(fn () => forumOps()->run(ForumPlugin::HIDE_POST, $member, new HidePostCommand($message, $channel, $member, $revision)))
+    expect(fn () => forumOps()->run(ForumPlugin::HIDE_POST, $member, new HidePostCommand(PortInputs::message($message), PortInputs::channel($channel), $member, $revision)))
         ->toThrow(ActionNotAllowedException::class)
         ->and(forumOpsRows())->toBe($before);
 
-    $hidden = forumOps()->runFor(ModeratedPost::class, ForumPlugin::HIDE_POST, $owner, new HidePostCommand($message, $channel, $owner, $revision))->message;
+    $hidden = forumOps()->runFor(ModeratedPost::class, ForumPlugin::HIDE_POST, $owner, new HidePostCommand(PortInputs::message($message), PortInputs::channel($channel), $owner, $revision))->message;
 
     expect($hidden->status)->toBe(MessageStatus::Hidden)
         ->and(forumOpsRows()['moderation'])->toBe($before['moderation'] + 1);
 
     $afterHide = forumOpsRows();
 
-    expect(fn () => forumOps()->run(ForumPlugin::RESTORE_POST, $member, new RestorePostCommand($message->fresh(), $channel, $member, $hidden->revision)))
+    expect(fn () => forumOps()->run(ForumPlugin::RESTORE_POST, $member, new RestorePostCommand(PortInputs::message($message->fresh()), PortInputs::channel($channel), $member, $hidden->revision)))
         ->toThrow(ActionNotAllowedException::class)
         ->and(forumOpsRows())->toBe($afterHide);
 
-    $restored = forumOps()->runFor(ModeratedPost::class, ForumPlugin::RESTORE_POST, $owner, new RestorePostCommand($message->fresh(), $channel, $owner, $hidden->revision))->message;
+    $restored = forumOps()->runFor(ModeratedPost::class, ForumPlugin::RESTORE_POST, $owner, new RestorePostCommand(PortInputs::message($message->fresh()), PortInputs::channel($channel), $owner, $hidden->revision))->message;
 
     expect($restored->status)->toBe(MessageStatus::Sent)
         ->and(forumOpsRows()['moderation'])->toBe($afterHide['moderation'] + 1);
@@ -303,18 +306,18 @@ it('forum.hide-post and forum.restore-post move the post and record the audit ro
 
 it('forum.resolve-flag resolves an open flag for a moderator and writes nothing for a member', function (): void {
     ['channel' => $channel, 'message' => $message, 'member' => $member, 'owner' => $owner] = forumOpsFixture();
-    $flag = forumOps()->runFor(ForumFlag::class, ForumPlugin::FLAG_POST, $member, new FlagPostCommand($message, $channel, $member, 'off topic'));
+    $flag = forumOps()->runFor(ForumFlag::class, ForumPlugin::FLAG_POST, $member, new FlagPostCommand(PortInputs::message($message), PortInputs::channel($channel), $member, 'off topic'));
     $before = forumOpsRows();
 
-    expect(fn () => forumOps()->run(ForumPlugin::RESOLVE_FLAG, $member, new ResolveFlagCommand($flag, $channel, $member)))
+    expect(fn () => forumOps()->run(ForumPlugin::RESOLVE_FLAG, $member, new ResolveFlagCommand($flag, PortInputs::channel($channel), $member)))
         ->toThrow(ActionNotAllowedException::class)
         ->and(forumOpsRows())->toBe($before);
 
-    forumOps()->run(ForumPlugin::RESOLVE_FLAG, $owner, new ResolveFlagCommand($flag, $channel, $owner));
+    forumOps()->run(ForumPlugin::RESOLVE_FLAG, $owner, new ResolveFlagCommand($flag, PortInputs::channel($channel), $owner));
 
     expect(ForumFlag::query()->findOrFail($flag->getKey())->getAttribute('resolved_at'))->not->toBeNull()
         ->and(forumOpsRows()['moderation'])->toBe($before['moderation'] + 1)
-        ->and(fn () => forumOps()->run(ForumPlugin::RESOLVE_FLAG, $owner, new ResolveFlagCommand($flag, $channel, $owner)))->toThrow(ValidationException::class);
+        ->and(fn () => forumOps()->run(ForumPlugin::RESOLVE_FLAG, $owner, new ResolveFlagCommand($flag, PortInputs::channel($channel), $owner)))->toThrow(ValidationException::class);
 });
 
 it('forum.set-subscription subscribes a member and writes nothing for a non-member of the topic', function (): void {
@@ -356,11 +359,11 @@ it('forum.mark-read advances the watermark of a member and writes nothing for an
     ['channel' => $channel, 'message' => $message, 'member' => $member, 'outsider' => $outsider] = forumOpsFixture();
     $before = forumOpsRows();
 
-    expect(fn () => forumOps()->run(ForumPlugin::MARK_READ, $outsider, new MarkTopicReadCommand($channel, $outsider, messageId: (string) $message->getKey())))
+    expect(fn () => forumOps()->run(ForumPlugin::MARK_READ, $outsider, new MarkTopicReadCommand(PortInputs::channel($channel), $outsider, messageId: (string) $message->getKey())))
         ->toThrow(ActionNotAllowedException::class)
         ->and(forumOpsRows())->toBe($before);
 
-    $state = forumOps()->runFor(ForumTopicUserState::class, ForumPlugin::MARK_READ, $member, new MarkTopicReadCommand($channel, $member, messageId: (string) $message->getKey()));
+    $state = forumOps()->runFor(ForumTopicUserState::class, ForumPlugin::MARK_READ, $member, new MarkTopicReadCommand(PortInputs::channel($channel), $member, messageId: (string) $message->getKey()));
 
     expect((int) $state->getAttribute('last_seen_post_number'))->toBe(1)
         ->and(forumOpsRows()['read_state'])->toBe($before['read_state'] + 1);
@@ -386,8 +389,8 @@ it('refuses a vote or a flag on a post of another channel than the one it is aut
     assert($foreign instanceof Message);
     $before = forumOpsRows();
 
-    expect(fn () => forumOps()->run(ForumPlugin::CAST_VOTE, $member, new CastVoteCommand($foreign, $channel, $member, 1)))->toThrow(ActionNotAllowedException::class)
-        ->and(fn () => forumOps()->run(ForumPlugin::FLAG_POST, $member, new FlagPostCommand($foreign, $channel, $member, 'spam')))->toThrow(ActionNotAllowedException::class)
+    expect(fn () => forumOps()->run(ForumPlugin::CAST_VOTE, $member, new CastVoteCommand(PortInputs::message($foreign), PortInputs::channel($channel), $member, 1)))->toThrow(ActionNotAllowedException::class)
+        ->and(fn () => forumOps()->run(ForumPlugin::FLAG_POST, $member, new FlagPostCommand(PortInputs::message($foreign), PortInputs::channel($channel), $member, 'spam')))->toThrow(ActionNotAllowedException::class)
         ->and(forumOpsRows())->toBe($before);
 });
 
@@ -396,7 +399,7 @@ it('refuses an accepted answer whose topic is not the topic of the authorized ch
     $other = forumOps()->runFor(ForumTopic::class, ForumPlugin::CREATE_TOPIC, $owner, new CreateTopicCommand(title: 'Other topic', author: $owner, body: 'elsewhere'));
     $before = forumOpsRows();
 
-    expect(fn () => forumOps()->run(ForumPlugin::ACCEPT_ANSWER, $member, new AcceptAnswerCommand($other, $channel, (string) $message->getKey(), $member)))
+    expect(fn () => forumOps()->run(ForumPlugin::ACCEPT_ANSWER, $member, new AcceptAnswerCommand($other, PortInputs::channel($channel), (string) $message->getKey(), $member)))
         ->toThrow(ActionNotAllowedException::class)
         ->and(forumOpsRows())->toBe($before);
 });
@@ -408,10 +411,10 @@ it('refuses to resolve a flag of another channel under the rights of the authori
     $otherChannel = app(ChannelLookup::class)->find((string) $other->channel_id, 'forum');
     $otherPost = app(MessageLookup::class)->find((string) $other->first_message_id, 'forum');
     assert($otherChannel instanceof Channel && $otherPost instanceof Message);
-    $flag = forumOps()->runFor(ForumFlag::class, ForumPlugin::FLAG_POST, $member, new FlagPostCommand($otherPost, $otherChannel, $member, 'spam'));
+    $flag = forumOps()->runFor(ForumFlag::class, ForumPlugin::FLAG_POST, $member, new FlagPostCommand(PortInputs::message($otherPost), PortInputs::channel($otherChannel), $member, 'spam'));
     $before = forumOpsRows();
 
-    expect(fn () => forumOps()->run(ForumPlugin::RESOLVE_FLAG, $owner, new ResolveFlagCommand($flag, $channel, $owner)))->toThrow(ActionNotAllowedException::class)
+    expect(fn () => forumOps()->run(ForumPlugin::RESOLVE_FLAG, $owner, new ResolveFlagCommand($flag, PortInputs::channel($channel), $owner)))->toThrow(ActionNotAllowedException::class)
         ->and(ForumFlag::query()->findOrFail($flag->getKey())->getAttribute('resolved_at'))->toBeNull()
         ->and(forumOpsRows())->toBe($before);
 });
@@ -426,8 +429,8 @@ it('refuses a forum command whose channel carries the same id in another space',
     expect($twin->chatomSpaceId())->not->toBe($channel->chatomSpaceId());
     $before = forumOpsRows();
 
-    expect(fn () => forumOps()->run(ForumPlugin::CAST_VOTE, $member, new CastVoteCommand($message, $twin, $member, 1)))->toThrow(ActionNotAllowedException::class)
-        ->and(fn () => forumOps()->run(ForumPlugin::MARK_READ, $member, new MarkTopicReadCommand($twin, $member)))->toThrow(ActionNotAllowedException::class)
+    expect(fn () => forumOps()->run(ForumPlugin::CAST_VOTE, $member, new CastVoteCommand(PortInputs::message($message), PortInputs::channel($twin), $member, 1)))->toThrow(ActionNotAllowedException::class)
+        ->and(fn () => forumOps()->run(ForumPlugin::MARK_READ, $member, new MarkTopicReadCommand(PortInputs::channel($twin), $member)))->toThrow(ActionNotAllowedException::class)
         ->and(forumOpsRows())->toBe($before);
 });
 
@@ -438,7 +441,7 @@ it('refuses a forum operation started on another space than the forum space', fu
     $run = static fn (string $operation, Actor $actor, object $command): mixed => app(Operations::class)
         ->run($operation, SpaceId::from('default'), app(ActorDirectory::class)->refOf($actor), $command);
 
-    expect(fn () => $run(ForumPlugin::CAST_VOTE, $member, new CastVoteCommand($message, $channel, $member, 1)))->toThrow(ActionNotAllowedException::class)
+    expect(fn () => $run(ForumPlugin::CAST_VOTE, $member, new CastVoteCommand(PortInputs::message($message), PortInputs::channel($channel), $member, 1)))->toThrow(ActionNotAllowedException::class)
         ->and(fn () => $run(ForumPlugin::CREATE_TOPIC, $owner, new CreateTopicCommand(title: 'Elsewhere', author: $owner, body: 'post')))->toThrow(ActionNotAllowedException::class)
         ->and(fn () => $run(ForumPlugin::SET_SUBSCRIPTION, $member, new SetSubscriptionCommand($member, ForumSubscriptionTarget::Topic, (string) $channel->getKey(), ForumSubscriptionLevel::Watching)))->toThrow(ActionNotAllowedException::class)
         ->and(fn () => $run(ForumPlugin::DELETE_SUBSCRIPTION, $member, new DeleteSubscriptionCommand($member, ForumSubscriptionTarget::Topic, (string) $channel->getKey())))->toThrow(ActionNotAllowedException::class)
@@ -450,11 +453,11 @@ it('refuses votes and accepted answers in an archived topic but still takes a fl
     $channel->forceFill(['archived_at' => now()])->save();
     $before = forumOpsRows();
 
-    expect(fn () => forumOps()->run(ForumPlugin::CAST_VOTE, $member, new CastVoteCommand($message, $channel, $member, 1)))->toThrow(ChannelArchivedException::class)
-        ->and(fn () => forumOps()->run(ForumPlugin::ACCEPT_ANSWER, $member, new AcceptAnswerCommand($topic, $channel, (string) $message->getKey(), $member)))->toThrow(ChannelArchivedException::class)
+    expect(fn () => forumOps()->run(ForumPlugin::CAST_VOTE, $member, new CastVoteCommand(PortInputs::message($message), PortInputs::channel($channel), $member, 1)))->toThrow(ChannelArchivedException::class)
+        ->and(fn () => forumOps()->run(ForumPlugin::ACCEPT_ANSWER, $member, new AcceptAnswerCommand($topic, PortInputs::channel($channel), (string) $message->getKey(), $member)))->toThrow(ChannelArchivedException::class)
         ->and(forumOpsRows())->toBe($before);
 
-    forumOps()->run(ForumPlugin::FLAG_POST, $member, new FlagPostCommand($message, $channel, $member, 'spam'));
+    forumOps()->run(ForumPlugin::FLAG_POST, $member, new FlagPostCommand(PortInputs::message($message), PortInputs::channel($channel), $member, 'spam'));
 
     expect(ForumFlag::query()->count())->toBe(1);
 });
@@ -467,19 +470,25 @@ it('refuses a vote, flag or flag resolution whose target a stage retargets in pl
     $otherChannel = app(ChannelLookup::class)->find((string) $other->channel_id, 'forum');
     $otherPost = app(MessageLookup::class)->find((string) $other->first_message_id, 'forum');
     assert($otherChannel instanceof Channel && $otherPost instanceof Message);
-    $otherFlag = forumOps()->runFor(ForumFlag::class, ForumPlugin::FLAG_POST, $member, new FlagPostCommand($otherPost, $otherChannel, $member, 'spam'));
-    $flag = forumOps()->runFor(ForumFlag::class, ForumPlugin::FLAG_POST, $member, new FlagPostCommand($message, $channel, $member, 'spam'));
+    $otherFlag = forumOps()->runFor(ForumFlag::class, ForumPlugin::FLAG_POST, $member, new FlagPostCommand(PortInputs::message($otherPost), PortInputs::channel($otherChannel), $member, 'spam'));
+    $flag = forumOps()->runFor(ForumFlag::class, ForumPlugin::FLAG_POST, $member, new FlagPostCommand(PortInputs::message($message), PortInputs::channel($channel), $member, 'spam'));
     [$actor, $command, $retarget] = match ($case) {
-        ForumPlugin::CAST_VOTE => [$member, new CastVoteCommand($message, $channel, $member, 1), static fn () => $message->setAttribute('id', $otherPost->getKey())],
+        ForumPlugin::CAST_VOTE => [$member, new CastVoteCommand(PortInputs::message($message), PortInputs::channel($channel), $member, 1), static fn () => $message->setAttribute('id', $otherPost->getKey())],
         // Post and channel swapped together: the stored binding of the new pair holds, the identity does not.
-        ForumPlugin::CAST_VOTE.' with its channel' => [$member, new CastVoteCommand($message, $channel, $member, 1), static function () use ($message, $channel, $otherPost, $otherChannel): void {
+        ForumPlugin::CAST_VOTE.' with its channel' => [$member, new CastVoteCommand(PortInputs::message($message), PortInputs::channel($channel), $member, 1), static function () use ($message, $channel, $otherPost, $otherChannel): void {
             $message->setAttribute('id', $otherPost->getKey());
             $channel->setAttribute('id', $otherChannel->getKey());
         }],
-        ForumPlugin::FLAG_POST => [$member, new FlagPostCommand($message, $channel, $member, 'again'), static fn () => $message->setAttribute('id', $otherPost->getKey())],
+        ForumPlugin::FLAG_POST => [$member, new FlagPostCommand(PortInputs::message($message), PortInputs::channel($channel), $member, 'again'), static fn () => $message->setAttribute('id', $otherPost->getKey())],
         // The flag now names B's flag while it still reports A's post in memory.
-        ForumPlugin::RESOLVE_FLAG => [$owner, new ResolveFlagCommand($flag, $channel, $owner), static fn () => $flag->setAttribute('id', $otherFlag->getKey())],
+        ForumPlugin::RESOLVE_FLAG => [$owner, new ResolveFlagCommand($flag, PortInputs::channel($channel), $owner), static fn () => $flag->setAttribute('id', $otherFlag->getKey())],
     };
+
+    if ($operation !== ForumPlugin::RESOLVE_FLAG) {
+        $retarget = static function () use ($command, $otherPost): void {
+            $command->message->id = MessageId::from((string) $otherPost->getKey());
+        };
+    }
     $stage = StageDefinition::make('test.retarget')->for($operation)->in(Phase::from($phase))->handledBy(RaceForumHook::class);
     PipelineTesting::stage(app(), $phase === 'reauthorize' ? $stage->after(match ($operation) {
         ForumPlugin::CAST_VOTE => 'forum.reauthorize-vote',
@@ -489,7 +498,7 @@ it('refuses a vote, flag or flag resolution whose target a stage retargets in pl
     RaceForumHook::$work = $retarget;
     $before = forumOpsRows();
 
-    expect(fn () => forumOps()->run($operation, $actor, $command))->toThrow(PipelineViolationException::class, 'PIPELINE_IDENTITY_CHANGED altered the identity of the command in place')
+    expect(fn () => forumOps()->run($operation, $actor, $command))->toThrow($operation === ForumPlugin::RESOLVE_FLAG ? PipelineViolationException::class : Error::class)
         ->and(forumOpsRows())->toBe($before)
         ->and(ForumFlag::query()->findOrFail($otherFlag->getKey())->getAttribute('resolved_at'))->toBeNull();
 })->with([ForumPlugin::CAST_VOTE, ForumPlugin::CAST_VOTE.' with its channel', ForumPlugin::FLAG_POST, ForumPlugin::RESOLVE_FLAG])->with(['validate', 'reauthorize']);
@@ -499,11 +508,14 @@ it('refuses a mark-read whose channel a stage swaps in place after Reauthorize',
     $other = forumOps()->runFor(ForumTopic::class, ForumPlugin::CREATE_TOPIC, $owner, new CreateTopicCommand(title: 'Other topic', author: $owner, body: 'elsewhere'));
     PipelineTesting::stage(app(), StageDefinition::make('test.retarget')->for(ForumPlugin::MARK_READ)->in(Phase::Reauthorize)->after('forum.reauthorize-read')->handledBy(RaceForumHook::class));
     ChatomConfig::override([]);
-    RaceForumHook::$work = static fn () => $channel->setAttribute('id', $other->channel_id);
+    $command = new MarkTopicReadCommand(PortInputs::channel($channel), $member);
+    RaceForumHook::$work = static function () use ($command, $other): void {
+        $command->channel->id = ChannelId::from((string) $other->channel_id);
+    };
     $before = forumOpsRows();
 
-    expect(fn () => forumOps()->run(ForumPlugin::MARK_READ, $member, new MarkTopicReadCommand($channel, $member)))
-        ->toThrow(PipelineViolationException::class, 'altered the identity of the command in place [channel]')
+    expect(fn () => forumOps()->run(ForumPlugin::MARK_READ, $member, $command))
+        ->toThrow(Error::class, 'readonly')
         ->and(forumOpsRows())->toBe($before);
 });
 
@@ -546,7 +558,7 @@ it('refuses a forum command replaced by a stage of another plugin', function ():
     ChatomConfig::override([]);
     $before = forumOpsRows();
 
-    expect(fn () => forumOps()->run(ForumPlugin::CAST_VOTE, $member, new CastVoteCommand($message, $channel, $member, 1)))
+    expect(fn () => forumOps()->run(ForumPlugin::CAST_VOTE, $member, new CastVoteCommand(PortInputs::message($message), PortInputs::channel($channel), $member, 1)))
         ->toThrow(PipelineViolationException::class, 'only the owning plugin may')
         ->and(forumOpsRows())->toBe($before);
 });

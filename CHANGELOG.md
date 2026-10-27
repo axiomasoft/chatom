@@ -13,6 +13,8 @@ Release notes live with each package:
 
 ## [Unreleased]
 
+- **forum:** Migrate runtime reads and writes to owner ports, including viewer-aware history/search/pointers and current channel-first reranking/repair. Scoped cursors reject legacy envelopes without viewer/filter bindings with `CURSOR_SCOPE_UPGRADE`; see the [upgrade guide](docs/upgrade.md#forum-owner-ports-and-pagination).
+
 - **core / forum:** Add transaction-bound channel/message handles, typed status transitions and immutable message pipeline facts. Node-state owners receive authorized action values and replay receipts through read-only projections. See the upgrade guide for phase and lifetime rules.
 
 - **core:** Add immutable read snapshots, bounded SQL listing/viewer/aggregate ports and child-state owner contracts. Host channel view overrides need an explicit listing adapter on channel and mention listings; see the [upgrade guide](docs/upgrade.md#read-ports-and-host-listing-policies).
