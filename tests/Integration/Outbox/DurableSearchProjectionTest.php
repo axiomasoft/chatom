@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Channels\Contracts\Channels;
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Channels\Data\UpdateChannel;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Forum\ForumPlugin;
@@ -41,6 +44,7 @@ use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 pest()->group('committed-baseline');
 
@@ -194,7 +198,7 @@ it('repairs already indexed public content after a channel becomes private even 
     $options = ['projection' => 'PRJ-FORUM-SEARCH', '--space' => 'forum', '--id' => [$id], '--json' => true];
     expect(Artisan::call('chatom:repair', $options))->toBe(0);
     $manifest = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
-    expect($manifest['drifted'])->toBe(0); // The local body is unchanged; explicitly apply the privacy repair anyway.
+    expect($manifest['drifted'])->toBe(1); // Visibility-only drift must be visible even when the local body is unchanged.
     $apply = [...$options, '--digest' => $manifest['digest'], '--apply' => true];
     expect(Artisan::call('chatom:repair', $apply))->toBe(0)
         ->and(Artisan::call('chatom:repair', $apply))->toBe(0);
@@ -208,6 +212,138 @@ it('repairs already indexed public content after a channel becomes private even 
             $payload['generation'], $payload['revision'], ProjectionMutationKind::Upsert, $payload['document'], 'delayed-upsert')))
         ->toBe(ProjectionWriteResult::Superseded)
         ->and($sink->row($payload['document_id'])['kind'])->toBe('delete');
+});
+
+it('automatically retracts indexed content in the channel privacy transaction and fences stale retries', function (bool $lostAcknowledgement): void {
+    ChatomConfig::set('chatom.search_projection.destination', 'test.search');
+    $topic = ForumPortFixture::topic();
+    $reply = ForumPortFixture::post($topic, 'public reply');
+    $other = ForumPortFixture::topic('Unaffected channel');
+    $id = (string) $topic->first_message_id;
+    $payload = searchProjectionPayload($id);
+    $original = searchProjectionRows()->where('payload', 'like', '%'.$id.'%')->first();
+    $sink = app(AtomicSearchSink::class);
+    $sink->loseResponse = $lostAcknowledgement;
+    $space = SpaceId::from('forum');
+    app(DeliveryRelay::class)->processSpace($space, 10);
+    expect($sink->row($payload['document_id'])['kind'])->toBe('upsert');
+    $keys = $sink->keys;
+    // Retained external state must also cover sources missing from the local index.
+    ForumSearchDocument::query()->whereKey($reply->getKey())->delete();
+    ForumMessage::query()->whereKey($reply->getKey())->delete();
+
+    $connection = app(SpaceTransactions::class)->connection($space);
+    $connection->beginTransaction();
+    $updated = app(Channels::class)->update(new UpdateChannel(ChannelId::from((string) $topic->channel_id),
+        ActorRef::of('user', ForumPortFixture::OWNER), 1, space: $space, settings: ['private' => true]));
+    $delete = searchProjectionPayload($id, 'delete');
+    $deletion = searchProjectionRows()->where('payload', 'like', '%'.$id.'%')->orderByDesc('id')->first();
+    expect(searchProjectionRows()->count())->toBe(5)
+        ->and($delete['document'])->toBe([])->and($delete['revision'])->toBe(2)
+        ->and($delete['document_id'])->toBe($payload['document_id'])
+        ->and($deletion->source_id)->not->toBe($original->source_id)
+        ->and($deletion->delivery_id)->not->toBe($original->delivery_id)
+        ->and(searchProjectionPayload((string) $reply->getKey(), 'delete')['document'])->toBe([])
+        ->and($sink->row($payload['document_id'])['kind'])->toBe('upsert')
+        ->and($sink->keys)->toBe($keys)
+        ->and(array_unique($this->sinkLevels))->toBe([0]);
+    $connection->commit();
+
+    $count = searchProjectionRows()->count();
+    $noop = app(Channels::class)->update(new UpdateChannel($updated->id, ActorRef::of('user', ForumPortFixture::OWNER),
+        $updated->revision, space: $space, settings: ['private' => true]));
+    expect($noop->revision)->toBe($updated->revision)->and(searchProjectionRows()->count())->toBe($count);
+    app(ForumSearchRebuilder::class)->applyOne(app(SpaceDefinitions::class)->get($space), $id);
+    expect(searchProjectionRows()->count())->toBe($count);
+
+    searchProjectionRows()->where('status', 'pending')->update(['available_at' => DeliveryClock::now($connection)]);
+    app(DeliveryRelay::class)->processSpace($space, 10);
+    expect(searchProjectionRows()->where('source_id', $original->source_id)->value('status'))
+        ->toBe($lostAcknowledgement ? 'cancelled' : 'succeeded');
+    expect($sink->row($payload['document_id'])['kind'])->toBe('delete')
+        ->and($sink->row($payload['document_id'])['document'])->toBe('[]')
+        ->and(searchProjectionRows()->where('source_id', $original->source_id)->value('payload'))->toBe($original->payload)
+        ->and($sink->row(searchProjectionPayload((string) $other->first_message_id)['document_id'])['kind'])->toBe('upsert')
+        ->and($sink->apply(new SearchProjectionMutation('test.search', $payload['document_id'], $space, null,
+            $payload['generation'], $payload['revision'], ProjectionMutationKind::Upsert, $payload['document'], 'delayed-public-write')))
+        ->toBe(ProjectionWriteResult::Superseded);
+    $options = ['projection' => 'PRJ-FORUM-SEARCH', '--space' => 'forum', '--id' => [$id], '--json' => true];
+    expect(Artisan::call('chatom:repair', $options))->toBe(0)
+        ->and(json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR)['drifted'])->toBe(0);
+})->with(['acknowledged' => false, 'lost acknowledgement' => true]);
+
+it('rolls back channel privacy and all tombstones when durable staging fails', function (): void {
+    ChatomConfig::set('chatom.search_projection.destination', 'test.search');
+    $topic = ForumPortFixture::topic();
+    $id = (string) $topic->first_message_id;
+    $fail = true;
+    DB::listen(static function (QueryExecuted $query) use (&$fail): void {
+        if ($fail && str_contains($query->sql, 'search_projection_state') && str_starts_with(strtolower($query->sql), 'update')) {
+            $fail = false;
+
+            throw new RuntimeException('privacy staging failed');
+        }
+    });
+    expect(fn () => app(Channels::class)->update(new UpdateChannel(ChannelId::from((string) $topic->channel_id),
+        ActorRef::of('user', ForumPortFixture::OWNER), 1, space: SpaceId::from('forum'), settings: ['private' => true])))
+        ->toThrow(RuntimeException::class, 'privacy staging failed');
+    expect(ForumChannel::query()->findOrFail($topic->channel_id)->revision)->toBe(1)
+        ->and(ForumChannel::query()->findOrFail($topic->channel_id)->settings['private'] ?? false)->toBeFalse()
+        ->and(searchProjectionRows()->count())->toBe(1)
+        ->and(searchProjectionPayload($id)['revision'])->toBe(1)->and($this->sinkLevels)->toBe([]);
+});
+
+it('retracts retained upserts across bounded batches without skipping rows changed during iteration', function (): void {
+    ChatomConfig::set('chatom.search_projection.destination', 'test.search');
+    $topic = ForumPortFixture::topic();
+    $space = SpaceId::from('forum');
+    $connection = app(SpaceTransactions::class)->connection($space);
+    $state = $connection->table('chatom_forum_search_projection_state')->first();
+    // Retained state intentionally survives missing source rows; exercise the next 100-row page.
+    $rows = [];
+    for ($i = 0; $i < 101; $i++) {
+        $rows[] = [...(array) $state, 'message_id' => (string) Str::uuid7()];
+    }
+    $connection->table('chatom_forum_search_projection_state')->insert($rows);
+    app(Channels::class)->update(new UpdateChannel(ChannelId::from((string) $topic->channel_id),
+        ActorRef::of('user', ForumPortFixture::OWNER), 1, space: $space, settings: ['private' => true]));
+    expect($connection->table('chatom_forum_search_projection_state')->where('kind', 'upsert')->count())->toBe(0)
+        ->and($connection->table('chatom_forum_search_projection_state')->where('revision', 2)->where('kind', 'delete')->count())->toBe(102)
+        ->and(searchProjectionRows()->count())->toBe(103)->and($this->sinkLevels)->toBe([]);
+});
+
+it('inspects retained external upserts for hidden and missing sources without creating delivery debt', function (string $change): void {
+    ChatomConfig::set('chatom.search_projection.destination', 'test.search');
+    $topic = ForumPortFixture::topic();
+    $id = (string) $topic->first_message_id;
+
+    if ($change === 'hidden') {
+        ForumMessage::query()->whereKey($id)->update(['status' => 'hidden']);
+    } else {
+        ForumMessage::query()->whereKey($id)->delete();
+        ForumSearchDocument::query()->whereKey($id)->delete();
+    }
+    $options = ['projection' => 'PRJ-FORUM-SEARCH', '--space' => 'forum', '--id' => [$id], '--json' => true];
+    expect(Artisan::call('chatom:repair', $options))->toBe(0)
+        ->and(json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR)['drifted'])->toBe(1)
+        ->and(searchProjectionRows()->count())->toBe(1)->and($this->sinkLevels)->toBe([]);
+})->with(['hidden', 'missing']);
+
+it('does not create search delivery debt for a public channel presentation update', function (): void {
+    ChatomConfig::set('chatom.search_projection.destination', 'test.search');
+    $topic = ForumPortFixture::topic();
+    app(Channels::class)->update(new UpdateChannel(ChannelId::from((string) $topic->channel_id),
+        ActorRef::of('user', ForumPortFixture::OWNER), 1, space: SpaceId::from('forum'), name: 'Renamed'));
+    expect(searchProjectionRows()->count())->toBe(1)
+        ->and(searchProjectionPayload((string) $topic->first_message_id)['revision'])->toBe(1);
+});
+
+it('keeps disabled external indexing inert on channel privacy changes', function (): void {
+    $topic = ForumPortFixture::topic();
+    app(Channels::class)->update(new UpdateChannel(ChannelId::from((string) $topic->channel_id),
+        ActorRef::of('user', ForumPortFixture::OWNER), 1, space: SpaceId::from('forum'), settings: ['private' => true]));
+    expect(searchProjectionRows()->count())->toBe(0)->and($this->sinkLevels)->toBe([])
+        ->and(ForumSearchDocument::query()->whereKey($topic->first_message_id)->value('body_text'))->toBe('first');
 });
 
 it('orders Forum-owned votes and accepted answers with its own sequence when message revision is unchanged', function (): void {

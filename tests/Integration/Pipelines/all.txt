@@ -30,6 +30,7 @@ channel.update  authorize  core.authorize-channel  Chatom\Channels\Internal\Pipe
 channel.update  lock  core.lock-channel-transition  Chatom\Channels\Internal\Pipeline\LockChannelTransition
 channel.update  reauthorize  core.reauthorize-channel  Chatom\Channels\Internal\Pipeline\AuthorizeChannelMutation
 channel.update  persist  core.persist-channel-update  Chatom\Channels\Internal\Pipeline\PersistChannelUpdate
+channel.update  project  forum.retract-private-search  Chatom\Forum\Search\Internal\Services\RetractPrivateChannelSearch  [channel_types=forum_topic]
 channel.update  record  core.record-outbox  Chatom\Operations\Internal\Pipeline\Stages\RecordOutboxIntents
 channel.update  after_commit  core.dispatch-events  Chatom\Operations\Internal\Pipeline\Stages\DispatchDomainEvents
 forum.accept-answer  authorize  forum.authorize-accept-answer  Chatom\Forum\Topics\Internal\Pipeline\AuthorizeAcceptAnswer

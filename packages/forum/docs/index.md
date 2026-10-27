@@ -445,7 +445,11 @@ External indexing is separately enabled through an opt-in `SearchProjectionSink`
 
 `ForumSearchRebuilder` repairs projections from authoritative rows through `chatom:repair PRJ-FORUM-SEARCH`; it is not needed to complete a successful default database write. Repeating an unchanged repair creates no additional delivery, and hidden, deleted or private sources produce external tombstones instead of publishing their bodies.
 
-**Changing an already indexed channel to private requires an explicit repair.** Delivery cancels unsafe pending upserts, but cancellation cannot retract a document the destination already accepted. Changing `settings.private` alone does not enqueue a tombstone. For every previously indexed post in that channel, run a bounded repair with its message ID, then deliver the resulting tombstone:
+**Changing a channel to private automatically stages external tombstones.** Setting `settings.private=true` through the channel update API (REST or `Channels::update`) stages a body-free delete for every retained upsert in the configured destination on the channel's owning connection, before commit. Each delete has a distinct source and delivery identity and a higher projection revision. A staging failure rolls back the settings update. Unchanged updates and repeated repairs create no additional delivery.
+
+Delivery cancels unsafe pending upserts, and the sink's monotonic comparison rejects an older write that arrives after the tombstone. Delivery remains eventual: until the relay applies the tombstone, a previously accepted copy can still be read directly at the destination. This projection does not provide an authorization boundary for direct external searches; Forum reads continue to apply current owner visibility independently of the external sink.
+
+For existing drift or host changes that bypass the channel operation (such as direct SQL/model writes), run a bounded repair for every previously indexed message ID, then deliver its tombstone:
 
 ```bash
 php artisan chatom:repair PRJ-FORUM-SEARCH --space=forum --id=<message-id> --json
@@ -453,7 +457,7 @@ php artisan chatom:repair PRJ-FORUM-SEARCH --space=forum --id=<message-id> --dig
 php artisan chatom:relay --central
 ```
 
-Run relay in the already initialized tenant context for tenant installations. The dry-run's `drifted` count compares the local body only; it can be zero after a privacy change. Apply the explicit IDs anyway: apply checks current visibility, stages a higher-revision body-free tombstone, and repeated apply creates no additional delivery. Until that tombstone reaches the destination, its previously indexed copy remains there; deployments must include this repair in channel privacy changes. This projection does not provide an authorization boundary for direct external searches.
+Run relay in the already initialized tenant context for tenant installations. The dry-run detects retained external upserts whose source is now private, hidden or missing, even when the local body matches. Apply checks current visibility and stages a higher-revision body-free tombstone. Once that intent is staged, the drift count can be zero while delivery is still pending; inspect the delivery ledger and run the relay to complete external removal. Raw database writes bypass automatic staging and require this explicit repair.
 
 | Query param | Notes |
 | --- | --- |

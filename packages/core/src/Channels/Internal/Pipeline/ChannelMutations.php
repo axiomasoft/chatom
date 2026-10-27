@@ -49,9 +49,12 @@ final readonly class ChannelMutations
         if ($verb !== 'delete') {
             $channel = $result->channel;
             assert($channel instanceof Channel);
-            PendingEvents::of($context)->add(fn (): ChannelUpdated|ChannelArchived => $verb === 'update'
+            $event = $verb === 'update'
                 ? new ChannelUpdated(space: $context->space(), channel: $this->views->map($channel, $this->spaces->get($input->space)))
-                : new ChannelArchived(space: $context->space(), channel: $this->views->map($channel, $this->spaces->get($input->space)), archived: $verb === 'archive'));
+                : new ChannelArchived(space: $context->space(), channel: $this->views->map($channel, $this->spaces->get($input->space)), archived: $verb === 'archive');
+            // Immutable owner fact for transactional projections; dispatch still waits for commit.
+            $context->put($event);
+            PendingEvents::of($context)->add(static fn (): ChannelUpdated|ChannelArchived => $event);
         }
     }
 }

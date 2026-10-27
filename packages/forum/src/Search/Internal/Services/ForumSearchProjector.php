@@ -63,6 +63,29 @@ final readonly class ForumSearchProjector
         $this->stage($message->id->value, $message->channel->value, $document, $message->revision, $policy);
     }
 
+    /** Retract every retained upsert, including sources no longer present in the local index. */
+    public function retractChannel(string $channelId): void
+    {
+        $definition = $this->writer->definition();
+
+        if ($definition === null) {
+            return;
+        }
+        $space = SpaceId::from($this->forum->space);
+        $connection = $this->transactions->connection($space);
+
+        if ($connection->transactionLevel() < 1) {
+            throw new LogicException('SEARCH_PROJECTION_TRANSACTION_REQUIRED');
+        }
+        $rows = $connection->table($this->spaces->get($space)->table('search_projection_state'))
+            ->where('channel_id', $channelId)->where('destination_id', $definition->destinationId)->where('kind', 'upsert')
+            ->lazyById(100, 'message_id');
+
+        foreach ($rows as $row) {
+            $this->stage(Values::string($row->message_id), $channelId, [], 0, null);
+        }
+    }
+
     /** Repair of a missing source keeps a retained tombstone; it never invents an upsert. */
     public function remove(string $messageId): void
     {

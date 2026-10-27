@@ -38,6 +38,7 @@ use Chatom\Forum\ReadState\Internal\Data\MarkTopicReadCommand;
 use Chatom\Forum\ReadState\Internal\Pipeline\AuthorizeRead;
 use Chatom\Forum\ReadState\Internal\Pipeline\PersistMarkRead;
 use Chatom\Forum\Search\Internal\Services\ProjectForumSearchChanges;
+use Chatom\Forum\Search\Internal\Services\RetractPrivateChannelSearch;
 use Chatom\Forum\Subscriptions\Internal\Data\DeleteSubscriptionCommand;
 use Chatom\Forum\Subscriptions\Internal\Data\SetSubscriptionCommand;
 use Chatom\Forum\Subscriptions\Internal\Pipeline\AuthorizeSubscription;
@@ -155,6 +156,8 @@ final class ForumPlugin implements Plugin
                 ->effects(Effects::Db)->onlyFor(channelType: self::TYPE)->handledBy(ProjectSearchDocument::class),
             StageDefinition::make('forum.project-owned-search')->for(self::ACCEPT_ANSWER, self::CAST_VOTE, self::HIDE_POST, self::RESTORE_POST)
                 ->in(Phase::Project)->effects(Effects::Db)->handledBy(ProjectForumSearchChanges::class),
+            StageDefinition::make('forum.retract-private-search')->for('channel.update')->in(Phase::Project)
+                ->effects(Effects::Db)->onlyFor(channelType: self::TYPE)->handledBy(RetractPrivateChannelSearch::class),
         ];
     }
 

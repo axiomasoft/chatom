@@ -692,6 +692,41 @@
                 {
                     "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
                     "a": {
+                        "id": "forum.retract-private-search",
+                        "operations": {
+                            "@a": [
+                                "channel.update"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "project"
+                        },
+                        "handler": "Chatom\\Forum\\Search\\Internal\\Services\\RetractPrivateChannelSearch",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "db"
+                        },
+                        "channelTypes": {
+                            "@a": [
+                                "forum_topic"
+                            ]
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
                         "id": "forum.record-integration-events",
                         "operations": {
                             "@a": [
@@ -1734,6 +1769,7 @@
                 "forum.rescore-deleted": "chatom.forum",
                 "forum.project-search": "chatom.forum",
                 "forum.project-owned-search": "chatom.forum",
+                "forum.retract-private-search": "chatom.forum",
                 "forum.record-integration-events": "chatom.forum",
                 "forum.lock-post-authority": "chatom.forum",
                 "forum.lock-channel-authority": "chatom.forum",

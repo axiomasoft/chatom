@@ -18,6 +18,7 @@ use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
 use Chatom\Search\SearchProjectionSource;
+use Chatom\Search\SearchProjectionWriter;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
@@ -30,6 +31,8 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
     public function __construct(
         private MessageSnapshotReader $snapshots,
         private ForumSettings $forumSettings,
+        private SearchProjectionWriter $writer,
+        private SpaceTransactions $transactions,
     ) {}
 
     public function projection(): Projection
@@ -72,7 +75,7 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
             $doc = ForumSearchDocument::query()->whereKey($messageId)->first();
 
             if (! $message instanceof MessageSnapshot) {
-                if ($doc instanceof ForumSearchDocument) {
+                if ($doc instanceof ForumSearchDocument || $this->visibilityDrifted($space, $messageId, null)) {
                     $drifted++;
                 }
 
@@ -81,7 +84,7 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
 
             $body = $message->body;
 
-            if (! $doc instanceof ForumSearchDocument || $doc->body_text !== $body) {
+            if (! $doc instanceof ForumSearchDocument || $doc->body_text !== $body || $this->visibilityDrifted($space, $messageId, $message)) {
                 $drifted++;
             }
         }
@@ -95,6 +98,22 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
             digest: RepairManifest::digestForScope($scope),
             outcome: RepairOutcome::DryRun,
         );
+    }
+
+    /** Inspect retained external upserts even when the database body still matches. */
+    private function visibilityDrifted(Space $space, string $id, ?MessageSnapshot $message): bool
+    {
+        $definition = $this->writer->definition();
+
+        if ($definition === null) {
+            return false;
+        }
+        $state = $this->transactions->connection($space->spaceId())->table($space->table('search_projection_state'))
+            ->where('message_id', $id)->where('destination_id', $definition->destinationId)->first();
+
+        return $state !== null && $state->kind === 'upsert'
+            && ($message === null || $message->status->isHiddenFromStream()
+                || $this->writer->channelPolicy($space->spaceId(), $message->channel->value) === null);
     }
 
     public function applyOne(Space $space, string $id): void
