@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Outbox\Internal\Console;
 
 use Chatom\Outbox\Internal\OutboxRelay;
+use Chatom\Outbox\Internal\RelayTenant;
 use Illuminate\Console\Command;
 
 /**
@@ -14,13 +15,28 @@ use Illuminate\Console\Command;
  */
 final class RelayCommand extends Command
 {
-    protected $signature = 'chatom:relay {--limit= : Max outbox rows to drain this tick}';
+    protected $signature = 'chatom:relay {--limit= : Max outbox rows to drain this tick}
+        {--expect-tenant= : Verify the tenant already initialized by the host}
+        {--central : Require a central context without an initialized tenant}';
 
     protected $description = 'Drain pending outbox rows and complete open intents';
 
-    public function handle(OutboxRelay $relay): int
+    public function handle(RelayTenant $tenants): int
     {
-        $relayed = $relay->process(limit: $this->limit());
+        $expected = $this->option('expect-tenant');
+        $central = $this->option('central');
+
+        if ($central && $expected !== null) {
+            $this->components->error('--central and --expect-tenant are mutually exclusive.');
+
+            return self::FAILURE;
+        }
+
+        if ($central || $expected !== null) {
+            $tenants->verify($central ? null : $expected);
+        }
+        // Guard precedes definitions, schema discovery, connections and all application queries.
+        $relayed = resolve(OutboxRelay::class)->process(limit: $this->limit(), explicitMode: $central || $expected !== null);
 
         $this->components->info("Relayed {$relayed} outbox event(s).");
 

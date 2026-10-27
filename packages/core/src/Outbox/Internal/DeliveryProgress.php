@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Chatom\Outbox\Internal;
 
 use Chatom\Outbox\Data\DeliveryId;
+use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
+use Illuminate\Database\Query\Builder;
 use LogicException;
 
 /** Internal fanout checkpoint storage. Payload, scope and content hash are never rewritten. */
@@ -29,11 +31,35 @@ final readonly class DeliveryProgress
             throw new LogicException('DELIVERY_TRANSACTION_REQUIRED');
         }
 
+        $cursor = $progress['last_member_id'] ?? null;
+
+        if (array_keys($progress) !== ['last_member_id'] || (! is_string($cursor) && ! is_int($cursor)) || (string) $cursor === '') {
+            throw new LogicException('DELIVERY_PROGRESS_INVALID');
+        }
+        $strategy = IdStrategy::from($this->spaces->get($space)->idStrategyKey());
+
+        if ($strategy === IdStrategy::Bigint && preg_match('/^(?:0|[1-9][0-9]*)$/D', (string) $cursor) !== 1) {
+            throw new LogicException('DELIVERY_PROGRESS_INVALID');
+        }
+        $driver = $connection->getDriverName();
+        $old = match ($driver) {
+            'pgsql' => "(progress->>'last_member_id')",
+            'mysql' => "JSON_UNQUOTE(JSON_EXTRACT(progress, '$.last_member_id'))",
+            default => "json_extract(progress, '$.last_member_id')",
+        };
+        $type = match (true) {
+            $strategy === IdStrategy::Bigint => $driver === 'mysql' ? 'DECIMAL(20,0)' : 'BIGINT',
+            $strategy === IdStrategy::Uuid7 && $driver === 'pgsql' => 'UUID',
+            $driver === 'mysql' => 'CHAR',
+            default => 'TEXT',
+        };
+
         return $connection->table(DeliveryStorage::table($this->spaces, $space))
             ->where('delivery_id', $deliveryId->value)->where('originating_space', $space->value)
             ->where('consumer_key', 'core.push.fanout')->where('status', 'leased')
             ->where('lease_token', $leaseToken)->where('leased_until', '>', DeliveryClock::now($connection))
             ->whereNull('cancel_requested_at')
-            ->update(['progress' => DeliveryJson::encode($progress), 'updated_at' => DeliveryClock::now($connection)]) === 1;
+            ->where(fn (Builder $query) => $query->whereNull('progress')->orWhereRaw("CAST(? AS {$type}) > CAST({$old} AS {$type})", [(string) $cursor]))
+            ->update(['progress' => DeliveryJson::encode($progress), 'attempts' => 0, 'updated_at' => DeliveryClock::now($connection)]) === 1;
     }
 }

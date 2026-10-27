@@ -329,20 +329,20 @@ it('writes fanout progress only with a live current lease CAS and rolls it back 
     ledgerTable()->update(['consumer_key' => 'core.push.fanout', 'status' => 'leased', 'lease_token' => $token, 'leased_until' => '2099-01-01 00:00:00']);
     $immutable = (array) ledgerTable()->first(['payload', 'scope', 'content_hash']);
     $progress = app(DeliveryProgress::class);
-    expect($progress->store($space, $id, (string) Str::uuid7(), ['last_member_id' => '100']))->toBeFalse()
+    expect($progress->store($space, $id, (string) Str::uuid7(), ['last_member_id' => '00000000-0000-7000-8000-000000000100']))->toBeFalse()
         ->and(ledgerTable()->value('progress'))->toBeNull();
     expect(fn () => app(SpaceTransactions::class)->run($space, function () use ($space, $id, $token, $progress): void {
-        expect($progress->store($space, $id, $token, ['last_member_id' => '100']))->toBeTrue();
+        expect($progress->store($space, $id, $token, ['last_member_id' => '00000000-0000-7000-8000-000000000100']))->toBeTrue();
 
         throw new RuntimeException('page rollback');
     }))->toThrow(RuntimeException::class, 'page rollback');
     expect(ledgerTable()->value('progress'))->toBeNull();
-    expect($progress->store($space, $id, $token, ['last_member_id' => '100']))->toBeTrue()
+    expect($progress->store($space, $id, $token, ['last_member_id' => '00000000-0000-7000-8000-000000000100']))->toBeTrue()
         ->and((array) ledgerTable()->first(['payload', 'scope', 'content_hash']))->toBe($immutable);
     ledgerTable()->update(['cancel_requested_at' => '2000-01-01 00:00:00']);
-    expect($progress->store($space, $id, $token, ['last_member_id' => '200']))->toBeFalse();
+    expect($progress->store($space, $id, $token, ['last_member_id' => '00000000-0000-7000-8000-000000000200']))->toBeFalse();
     ledgerTable()->update(['cancel_requested_at' => null, 'leased_until' => '2000-01-01 00:00:00']);
-    expect($progress->store($space, $id, $token, ['last_member_id' => '200']))->toBeFalse();
+    expect($progress->store($space, $id, $token, ['last_member_id' => '00000000-0000-7000-8000-000000000200']))->toBeFalse();
     ledgerTable()->update(['leased_until' => '2099-01-01 00:00:00', 'consumer_key' => 'test.delivery.send']);
-    expect($progress->store($space, $id, $token, ['last_member_id' => '200']))->toBeFalse();
+    expect($progress->store($space, $id, $token, ['last_member_id' => '00000000-0000-7000-8000-000000000200']))->toBeFalse();
 });

@@ -24,6 +24,68 @@ compatible (`^1.0` for Composer, `^1.0.0` for npm peers); each package uses its 
 
 ## Durable delivery storage
 
+`chatom:relay` now drains generic deliveries as well as unfinished event intents; the existing command
+and `--limit` remain. Each tick bounds event rows and delivery attempts independently by that limit,
+rotates storage owners and alias audiences, and claims one delivery at a time in a short transaction.
+Transport runs after commit. Leases fence bookkeeping with a random token on success, retry, dead,
+cancellation, recovery and renewal. PostgreSQL/MySQL workers use `SKIP LOCKED` and retry claim deadlocks;
+SQLite serializes writes. An empty batch does not imply an empty queue or FIFO ordering.
+
+Schedule `chatom:relay --central` every minute in a non-tenant installation. For tenancy, the HOST
+enumerates and initializes tenants with its own library, resets scoped definitions/connections as that
+library requires, invokes `chatom:relay --expect-tenant=<TenantKey>`, and clears tenancy/scoped state in
+`finally`, including failed callbacks. Core only verifies the initialized context before application
+queries; it never discovers tenants or opens a tenant database from a delivery fingerprint. The two
+options are mutually exclusive. Omitted mode remains compatible for a one-shot invocation in the current
+context; it does not qualify a scheduler deployment. A host adapter follows this shape:
+
+```php
+foreach ($hostTenancy->tenantIdentities() as $tenant) {
+    try {
+        $hostTenancy->initialize($tenant); // Includes the host library's scoped/connection reset.
+        Artisan::call('chatom:relay', ['--expect-tenant' => $tenant->key()]);
+    } finally {
+        $hostTenancy->end(); // Clears tenancy, scoped services and tenant DB connections.
+    }
+}
+```
+
+`DOC-RELAY` reports per-tenant/per-space polling coverage, oldest required work and unsupported payloads.
+Use a persistent host cache for rotation and heartbeats; an array cache cannot prove polling across
+processes. A central heartbeat cannot qualify a tenant. The worker requires PHP's `pcntl` alarm support;
+configure transport socket deadlines within the descriptor's timeout, at least ten seconds below its
+lease. Lease expiry and timeouts cannot retract an in-flight external effect. A crash after acceptance
+and before acknowledgement may send again with the same stable key: receiver deduplication must retain
+identities for at least the default thirty-day redrive horizon. Broadcast delivery remains at-least-once.
+
+Retries use DB UTC seconds with exponential bounded backoff and jitter; successful pages of the reserved
+internal `core.push.fanout` protocol reset only that parent's failure budget after a strict native-key
+checkpoint advance. Ordinary retries retain attempts. Page children and checkpoint must commit together
+under the current live lease. A crash after checkpoint commit preserves progress through lease recovery.
+`continued()` without such progress is a retryable diagnostic, eventually dead. Push producer mode
+controls new operations only; existing durable rows keep draining even in a legacy producer mode.
+
+Workers claim only declared `supportedVersions`. During a rolling deployment, deploy readers supporting
+`[1,2]` before producing v2. An old worker leaves v2 claimable without consuming attempts. After a one-hour
+grace, a bounded sweeper records unsupported/removed-handler rows as dead if no compatible worker has
+advertised support recently in the shared cache (at least five minutes, extended for longer leases);
+doctor exposes them immediately. Keep that cache shared across active workers during a rolling deploy.
+Restore compatible support and explicitly redrive the SAME row. Current class names and operational
+policy do not invalidate captured payloads. Removing support requires draining all pending and redrivable
+versions or an explicit retention/migration decision. No payload, content hash, destination or idempotency
+identity is rewritten by redrive, and no replacement business event is emitted.
+
+Operator cancellation conditionally checks status/version. A leased cancellation records a request while
+retaining its token; dispatch rechecks it before transport. If sending may have started, settlement/recovery
+records `cancel_requested_after_dispatch_possible`; it cannot claim that a network request was undone.
+Internal operator actions retain actor/reason/time in a same-connection operational audit journal in the
+existing outbox (`internal.delivery.operator`, already settled, never fanned out as a business event).
+Redrive is limited to thirty days from initial creation, preserves progress and identity, and resets only
+the explicit attempt budget. Required source events remain protected from pruning while referenced by
+pending, leased or dead deliveries. Transport handlers must recheck current recipient authorization,
+resource visibility and pinned destination policy on every attempt. Cancel obsolete private deliveries;
+an actual hide/delete fact has its own event identity, never a rewritten old creation payload.
+
 Apply the additive core step `2026_10_24_000001_create_outbox_deliveries` on every owning space connection
 with the normal schema sync and migration commands above, then rebuild definitions caches. Existing core
 component/step IDs, event identities, wire keys and the Webhooks ledger retain their identities. This step
@@ -49,6 +111,8 @@ the producer must still sanitize its application data. Keep secret lookup in the
 destination ID/revision. Secret rotation does not change a destination's semantic identity.
 
 The unique identity is `(source_kind, source_id, consumer_key, destination_key)`, independent of payload version.
+Reusing an `OutboxWriter::stage()` event ID with another originating space, event, topic or canonical payload
+now fails with `OUTBOX_INTENT_CONFLICT` before additional fanout; the stored event fact remains immutable.
 Canonical JSON ignores object-key order and preserves list order and scalar values. A duplicate returns the original
 `DeliveryId` only when its immutable content hash matches; altered payload, version, originating space, tenant,
 destination revision or audience policy raises `DeliveryIntentConflict`. Operational handler policy and unrelated
@@ -62,7 +126,7 @@ only a live `core.push.fanout` lease, using status, current lease token, owning 
 The page owner must verify strict native-key advancement and commit children plus checkpoint together.
 `DeliveryResult::continued(availableAt)` requires that advancing checkpoint to have committed under the current
 lease; the settlement implementation must reject missing advancement with `DELIVERY_CONTINUATION_WITHOUT_PROGRESS`.
-Continuation settlement and push pagination are separate effect-module work; ordinary retry budgets never reset.
+The relay enforces continuation settlement; the push effect module owns pagination. Ordinary retry budgets never reset.
 
 `OutboxConsumer::key/consume` retain their signatures. Return `true` only after a durable destination row exists
 on the event's connection, including an identical staged duplicate. A queue push or after-commit callback alone

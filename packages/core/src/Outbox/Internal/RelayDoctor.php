@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Outbox\Internal;
+
+use Chatom\Diagnostics\Data\DoctorFinding;
+use Chatom\Diagnostics\Enums\Severity;
+use Chatom\Plugins\Internal\PluginContributions;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Space;
+use Chatom\Telemetry\Signals;
+use DateTimeImmutable;
+use DateTimeZone;
+use Illuminate\Database\Query\Builder;
+
+/** A tenant's own heartbeat is required; a healthy central poller proves nothing about it. */
+final readonly class RelayDoctor
+{
+    public function __construct(
+        private RelayHeartbeat $heartbeat,
+        private SpaceTransactions $transactions,
+        private SpaceDefinitions $spaces,
+        private PluginContributions $plugins,
+    ) {}
+
+    /** @return array{0: list<DoctorFinding>, 1: array<string, mixed>} */
+    public function slice(Space $space): array
+    {
+        $heartbeat = $this->heartbeat->read($space);
+        $qualified = $heartbeat !== null && $heartbeat['explicit_mode'] && time() - $heartbeat['at'] <= 300;
+        $findings = $qualified ? [] : [new DoctorFinding('DOC-RELAY-POLLING', Severity::Warning, 'DOC-RELAY',
+            'This tenant and space have no recent relay heartbeat with an explicit deployment mode.',
+            'Schedule chatom:relay --central, or initialize each tenant in the host scheduler and use --expect-tenant. Run at least every minute.')];
+        $connection = $this->transactions->connection($space->spaceId());
+        $table = DeliveryStorage::table($this->spaces, $space->spaceId());
+        $oldest = null;
+        $unsupported = null;
+        $due = 0;
+
+        if ($connection->getSchemaBuilder()->hasTable($table)) {
+            $rows = $connection->table($table)->where('originating_space', $space->getId());
+            $oldest = (clone $rows)->whereIn('status', ['pending', 'leased', 'dead'])->min('created_at');
+            $due = (clone $rows)->where('status', 'pending')->where('available_at', '<=', DeliveryClock::now($connection))->count();
+            $query = (clone $rows)->whereIn('status', ['pending', 'dead']);
+            foreach ($this->plugins->graph()->deliveries as $definition) {
+                $query->where(fn (Builder $q) => $q->where('consumer_key', '!=', $definition->key)->orWhereNotIn('handler_version', $definition->supportedVersions));
+            }
+            $unsupported = $query->min('created_at');
+        }
+
+        if ($unsupported !== null) {
+            $findings[] = new DoctorFinding('DELIVERY_PAYLOAD_VERSION_UNSUPPORTED', Severity::Warning, 'DOC-RELAY',
+                'Durable work has no compatible handler in this process.', 'Restore compatible supportedVersions and redrive the same dead row; do not replace the business event.');
+        }
+
+        $age = ! is_string($oldest) ? 0 : max(0, DeliveryClock::read($connection)->getTimestamp() - (new DateTimeImmutable($oldest, new DateTimeZone('UTC')))->getTimestamp());
+        resolve(Signals::class)->outboxAge($age, $due);
+
+        return [$findings, ['polling_qualified' => $qualified, 'heartbeat' => $heartbeat,
+            'oldest_required_at' => $oldest, 'oldest_required_age_seconds' => $age, 'due' => $due, 'oldest_unsupported_at' => $unsupported]];
+    }
+}

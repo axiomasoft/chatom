@@ -10,12 +10,15 @@ use Chatom\Outbox\Contracts\OutboundEventSink;
 use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Outbox\Data\OutboxStageResult;
 use Chatom\Outbox\Enums\OutboxEvent;
+use Chatom\Outbox\Internal\DeliveryClock;
+use Chatom\Outbox\Internal\DeliveryStorage;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
+use Chatom\Support\Internal\CanonicalJson;
 use Chatom\Support\Internal\Values;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Str;
@@ -67,7 +70,7 @@ final readonly class OutboxWriter implements OutboundEventSink
     private function expand(Space $space, string $event, string $eventId, array $payload, ?string $topic): OutboxStageResult
     {
         $connection = $this->transactions->connection($space->spaceId());
-        $table = $space->table('outbox');
+        $table = DeliveryStorage::table($this->spaces, $space->spaceId(), 'outbox');
         // Laravel's insertOrIgnore uses ON CONFLICT DO NOTHING on PostgreSQL;
         // a duplicate does not poison the enclosing domain transaction.
         $encoded = json_encode($payload, JSON_THROW_ON_ERROR);
@@ -78,11 +81,11 @@ final readonly class OutboxWriter implements OutboundEventSink
             'topic' => $topic,
             'event' => $event,
             'payload' => $encoded,
-            'available_at' => now(),
+            'available_at' => DeliveryClock::now($connection),
             'status' => 'open',
             'attempts' => 0,
-            'created_at' => now(),
-            'updated_at' => now(),
+            'created_at' => DeliveryClock::now($connection),
+            'updated_at' => DeliveryClock::now($connection),
         ]);
 
         // A row this transaction just inserted is already locked by it and holds exactly these values, so consumers
@@ -90,7 +93,8 @@ final readonly class OutboxWriter implements OutboundEventSink
         // retry) is read under lock for its stored state.
         $record = $inserted === 1
             ? $this->record(eventId: $eventId, event: $event, payload: $encoded, topic: $topic)
-            : $this->lockExisting(connection: $connection, table: $table, eventId: $eventId);
+            : $this->lockExisting(connection: $connection, table: $table, eventId: $eventId,
+                space: $space->getId(), event: $event, payload: $encoded, topic: $topic);
 
         if (! $record instanceof OutboxRecord) {
             return new OutboxStageResult($eventId, $record, true, []);
@@ -104,7 +108,7 @@ final readonly class OutboxWriter implements OutboundEventSink
         }
         $status = $worked === [] ? 'settled' : 'fanned';
         $connection->table($table)->where('event_id', $eventId)->update([
-            'status' => $status, 'dispatched_at' => now(), 'updated_at' => now(),
+            'status' => $status, 'dispatched_at' => DeliveryClock::now($connection), 'updated_at' => DeliveryClock::now($connection),
         ]);
 
         return new OutboxStageResult($eventId, $status, false, $worked);
@@ -126,12 +130,18 @@ final readonly class OutboxWriter implements OutboundEventSink
     }
 
     /** The stored record of an event still to expand, or the terminal status it already reached. */
-    private function lockExisting(ConnectionInterface $connection, string $table, string $eventId): OutboxRecord|string
+    private function lockExisting(ConnectionInterface $connection, string $table, string $eventId, string $space, string $event, string $payload, ?string $topic): OutboxRecord|string
     {
         $row = $connection->table($table)->where('event_id', $eventId)->lockForUpdate()->first();
 
         if ($row === null) {
             throw new RuntimeException('Outbox intent was not recorded.');
+        }
+
+        if ($row->space !== $space || $row->event !== $event || $row->topic !== $topic
+            || CanonicalJson::of(Values::record(json_decode(Values::string($row->payload), true, flags: JSON_THROW_ON_ERROR)))
+                !== CanonicalJson::of(Values::record(json_decode($payload, true, flags: JSON_THROW_ON_ERROR)))) {
+            throw new RuntimeException('OUTBOX_INTENT_CONFLICT');
         }
 
         if (! in_array(Values::string($row->status), ['open', 'pending'], true)) {

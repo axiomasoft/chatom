@@ -1,0 +1,317 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Outbox\Internal;
+
+use Chatom\Outbox\Data\DeliveryId;
+use Chatom\Outbox\Data\DeliveryRecord;
+use Chatom\Outbox\Data\DeliveryResult;
+use Chatom\Outbox\Data\DeliverySource;
+use Chatom\Outbox\Enums\DeliveryOutcome;
+use Chatom\Outbox\Enums\DeliverySourceKind;
+use Chatom\Plugins\Internal\PluginContributions;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
+use Chatom\Support\Internal\Values;
+use DateTimeZone;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Str;
+use LogicException;
+use Throwable;
+
+/** All worker mutations use the owning DB's UTC second clock and current lease token. */
+final readonly class DeliveryLeases
+{
+    public function __construct(
+        private SpaceTransactions $transactions,
+        private SpaceDefinitions $spaces,
+        private PluginContributions $plugins,
+        private RelayTenant $tenants,
+        private RelayHeartbeat $heartbeat,
+    ) {}
+
+    /** @return list<DeliveryClaim> */
+    public function claim(SpaceId $space, int $limit = 1, bool $allOrigins = false): array
+    {
+        $tenant = $this->tenants->current();
+        $connection = $this->transactions->connection($space);
+
+        if ($connection->transactionLevel() !== 0 || $connection->getPdo()->inTransaction()) {
+            throw new LogicException('DELIVERY_CLAIM_REQUIRES_COMMITTED_CONTEXT');
+        }
+        $definitions = $this->plugins->graph()->deliveries;
+
+        if ($definitions === [] || $limit < 1) {
+            return [];
+        }
+        $origins = $allOrigins ? $this->heartbeat->origins($this->spaces->get($space), 'deliveries') : [];
+
+        return $connection->transaction(function () use ($space, $limit, $tenant, $connection, $definitions, $allOrigins, $origins): array {
+            $this->tenants->verify($tenant);
+            $query = $this->rows($space, $allOrigins)->where('status', 'pending')->whereNull('cancel_requested_at')
+                ->where('available_at', '<=', DeliveryClock::now($connection))
+                ->where(function (Builder $query) use ($definitions): void {
+                    foreach ($definitions as $definition) {
+                        $query->orWhere(fn (Builder $q) => $q->where('consumer_key', $definition->key)->whereIn('handler_version', $definition->supportedVersions));
+                    }
+                });
+
+            if ($allOrigins) {
+                $query->orderByRaw('CASE WHEN originating_space = ? THEN 0 ELSE 1 END', [$origins[0] ?? $space->value]);
+            }
+            $query->orderBy('available_at')->orderBy('id')->limit($limit);
+            self::lock($query, $connection);
+            $claims = [];
+            foreach ($query->get() as $row) {
+                $definition = $definitions[Values::string($row->consumer_key)];
+                $base = $this->rows($space, $allOrigins)->where('delivery_id', $row->delivery_id)->where('status', 'pending')->whereNull('cancel_requested_at');
+
+                if (Values::integer($row->attempts) >= $definition->maxAttempts) {
+                    $base->update($this->terminal($connection, 'dead', 'DELIVERY_ATTEMPTS_EXHAUSTED'));
+
+                    continue;
+                }
+                $token = (string) Str::uuid7();
+
+                if ($base->update([
+                    'status' => 'leased', 'lease_token' => $token,
+                    'leased_until' => DeliveryClock::offset($connection, $definition->leaseSeconds),
+                    'attempts' => Values::integer($row->attempts) + 1, 'updated_at' => DeliveryClock::now($connection),
+                ]) !== 1) {
+                    continue;
+                }
+
+                try {
+                    $record = new DeliveryRecord(
+                        DeliveryId::from(Values::string($row->delivery_id)), new DeliverySource(DeliverySourceKind::from(Values::string($row->source_kind)), Values::string($row->source_id)),
+                        $row->source_event_id === null ? null : Values::string($row->source_event_id), SpaceId::from(Values::string($row->originating_space)), Values::string($row->consumer_key), Values::string($row->destination_key),
+                        Values::integer($row->handler_version), Values::integer($row->attempts) + 1,
+                        self::json($row->payload), self::json($row->scope), $row->progress === null ? null : self::json($row->progress),
+                    );
+
+                    if (! $this->spaces->has($record->space)
+                        || $this->spaces->get($record->space)->connectionName() !== $this->spaces->get($space)->connectionName()
+                        || DeliveryStorage::table($this->spaces, $record->space) !== DeliveryStorage::table($this->spaces, $space)
+                        || ! $this->validScope($record, $tenant, Values::string($row->content_hash))) {
+                        throw new LogicException('DELIVERY_SCOPE_INVALID');
+                    }
+                } catch (Throwable) {
+                    $this->rows($space, $allOrigins)->where('delivery_id', $row->delivery_id)->where('status', 'leased')->where('lease_token', $token)
+                        ->where('leased_until', '>', DeliveryClock::now($connection))
+                        ->update($this->terminal($connection, 'dead', 'DELIVERY_SCOPE_OR_PAYLOAD_INVALID'));
+
+                    continue;
+                }
+                $claims[] = new DeliveryClaim($record, $token, $definition, $tenant, DeliveryClock::read($connection)->modify('+'.($definition->leaseSeconds * 2).' seconds'));
+            }
+
+            return $claims;
+        }, attempts: 3);
+    }
+
+    /** Bounded recovery retains progress; a cancelled expired lease can never become claimable. */
+    public function recover(SpaceId $space, int $limit = 100, bool $allOrigins = false): int
+    {
+        $tenant = $this->tenants->current();
+        $connection = $this->transactions->connection($space);
+
+        return $connection->transaction(function () use ($space, $limit, $tenant, $connection, $allOrigins): int {
+            $this->tenants->verify($tenant);
+            $query = $this->rows($space, $allOrigins)->where('status', 'leased')->where('leased_until', '<=', DeliveryClock::now($connection))
+                ->orderBy('leased_until')->orderBy('id')->limit(max(0, $limit));
+            self::lock($query, $connection);
+            $count = 0;
+            foreach ($query->get() as $row) {
+                $definition = $this->plugins->graph()->deliveries[Values::string($row->consumer_key)] ?? null;
+                $cancelled = $row->cancel_requested_at !== null;
+                $dead = ! $cancelled && $definition !== null && Values::integer($row->attempts) >= $definition->maxAttempts;
+                $changes = $cancelled || $dead
+                    ? $this->terminal($connection, $cancelled ? 'cancelled' : 'dead', $cancelled ? 'cancel_requested_after_dispatch_possible' : 'DELIVERY_ATTEMPTS_EXHAUSTED')
+                    : ['status' => 'pending', 'lease_token' => null, 'leased_until' => null, 'available_at' => DeliveryClock::now($connection),
+                        'last_error_code' => 'DELIVERY_LEASE_EXPIRED', 'last_error_summary' => null, 'updated_at' => DeliveryClock::now($connection)];
+                $count += $this->rows($space, $allOrigins)->where('delivery_id', $row->delivery_id)->where('status', 'leased')
+                    ->where('lease_token', $row->lease_token)->where('leased_until', '<=', DeliveryClock::now($connection))->update($changes);
+            }
+
+            return $count;
+        }, attempts: 3);
+    }
+
+    /** Unsupported rows remain available to other workers during a rolling deployment. */
+    public function parkUnsupported(SpaceId $space, int $limit = 100, int $graceSeconds = 3600, bool $allOrigins = false): int
+    {
+        $connection = $this->transactions->connection($space);
+        $query = $this->rows($space, $allOrigins)->where('status', 'pending')->where('created_at', '<=', DeliveryClock::offset($connection, -max(1, $graceSeconds)))
+            ->where(function (Builder $query): void {
+                foreach ($this->plugins->graph()->deliveries as $definition) {
+                    $query->where(fn (Builder $q) => $q->where('consumer_key', '!=', $definition->key)->orWhereNotIn('handler_version', $definition->supportedVersions));
+                }
+            })->orderBy('id')->limit(max(0, $limit));
+        $count = 0;
+        foreach ($query->get() as $row) {
+            if ($this->heartbeat->supported(Values::string($row->originating_space), Values::string($row->consumer_key), Values::integer($row->handler_version))) {
+                continue;
+            }
+            $code = isset($this->plugins->graph()->deliveries[Values::string($row->consumer_key)]) ? 'DELIVERY_PAYLOAD_VERSION_UNSUPPORTED' : 'DELIVERY_HANDLER_UNAVAILABLE';
+            $count += $this->rows($space, $allOrigins)->where('delivery_id', $row->delivery_id)->where('status', 'pending')->where('handler_version', $row->handler_version)
+                ->whereNull('cancel_requested_at')->update($this->terminal($connection, 'dead', $code));
+        }
+
+        return $count;
+    }
+
+    /** @phpstan-impure Reads current cancellation/lease state on every call. */
+    public function beforeSend(DeliveryClaim $claim): bool
+    {
+        $this->tenants->verify($claim->tenant);
+        $connection = $this->transactions->connection($claim->record->space);
+
+        if ($connection->transactionLevel() !== 0 || $connection->getPdo()->inTransaction()) {
+            throw new LogicException('DELIVERY_SEND_INSIDE_TRANSACTION');
+        }
+        $row = $this->live($claim)->first(['cancel_requested_at']);
+
+        if ($row === null) {
+            return false;
+        }
+
+        if ($row->cancel_requested_at !== null) {
+            $this->settle($claim, DeliveryResult::cancelled('DELIVERY_CANCELLED_BEFORE_SEND'), dispatched: false);
+
+            return false;
+        }
+
+        return true;
+    }
+
+    public function settle(DeliveryClaim $claim, DeliveryResult $result, bool $dispatched = true): bool
+    {
+        $this->tenants->verify($claim->tenant);
+        $space = $claim->record->space;
+        $connection = $this->transactions->connection($space);
+
+        return $connection->transaction(function () use ($claim, $result, $dispatched, $connection): bool {
+            $query = $this->live($claim);
+            $row = $query->lockForUpdate()->first();
+
+            if ($row === null) {
+                return false;
+            }
+
+            if ($row->cancel_requested_at !== null) {
+                $changes = $this->terminal($connection, 'cancelled', $dispatched ? 'cancel_requested_after_dispatch_possible' : 'DELIVERY_CANCELLED_BEFORE_SEND');
+            } elseif ($result->outcome === DeliveryOutcome::Continued) {
+                // Only the checkpoint protocol resets attempts; changed arbitrary JSON is insufficient.
+                $advanced = $claim->record->key === 'core.push.fanout' && Values::integer($row->attempts) === 0
+                    && $row->progress !== null && self::json($row->progress) !== $claim->record->progress;
+                $changes = $advanced ? ['status' => 'pending', 'available_at' => DeliveryClock::now($connection), 'lease_token' => null,
+                    'leased_until' => null, 'last_error_code' => null, 'last_error_summary' => null, 'updated_at' => DeliveryClock::now($connection)]
+                    : $this->retry($connection, $claim, Values::integer($row->attempts), 'DELIVERY_CONTINUATION_WITHOUT_PROGRESS');
+            } else {
+                $changes = match ($result->outcome) {
+                    DeliveryOutcome::Succeeded => $this->terminal($connection, 'succeeded', null),
+                    DeliveryOutcome::Cancelled => $this->terminal($connection, 'cancelled', $result->reason),
+                    DeliveryOutcome::PermanentFailure => $this->terminal($connection, 'dead', $result->errorCode),
+                    default => $this->retry($connection, $claim, Values::integer($row->attempts), $result->errorCode ?? 'DELIVERY_HANDLER_EXCEPTION', $result),
+                };
+            }
+
+            return $this->live($claim)->update($changes) === 1;
+        }, attempts: 3);
+    }
+
+    /** Bounded renewal can never extend the current claim past its original lease budget. */
+    public function renew(DeliveryClaim $claim, int $seconds): bool
+    {
+        $this->tenants->verify($claim->tenant);
+
+        if ($seconds < 1 || $seconds > $claim->definition->leaseSeconds) {
+            throw new LogicException('DELIVERY_RENEWAL_BUDGET_EXCEEDED');
+        }
+        $connection = $this->transactions->connection($claim->record->space);
+        $until = min(DeliveryClock::read($connection)->modify('+'.$seconds.' seconds'), $claim->renewalDeadline)->format('Y-m-d H:i:s');
+
+        return $this->live($claim)->whereNull('cancel_requested_at')->where('leased_until', '<', $until)
+            ->update(['leased_until' => $until, 'updated_at' => DeliveryClock::now($connection)]) === 1;
+    }
+
+    public function rows(SpaceId $space, bool $allOrigins = false): Builder
+    {
+        $query = $this->transactions->connection($space)->table(DeliveryStorage::table($this->spaces, $space));
+
+        return $allOrigins ? $query : $query->where('originating_space', $space->value);
+    }
+
+    private function live(DeliveryClaim $claim): Builder
+    {
+        $connection = $this->transactions->connection($claim->record->space);
+
+        return $this->rows($claim->record->space)->where('delivery_id', $claim->record->deliveryId->value)
+            ->where('status', 'leased')->where('lease_token', $claim->token)->where('leased_until', '>', DeliveryClock::now($connection));
+    }
+
+    /** @return array<string, mixed> */
+    private function terminal(Connection $connection, string $status, ?string $code): array
+    {
+        return ['status' => $status, 'lease_token' => null, 'leased_until' => null, 'last_error_code' => $code,
+            'last_error_summary' => null, 'completed_at' => DeliveryClock::now($connection), 'updated_at' => DeliveryClock::now($connection)];
+    }
+
+    /** @return array<string, mixed> */
+    private function retry(Connection $connection, DeliveryClaim $claim, int $attempts, string $code, ?DeliveryResult $result = null): array
+    {
+        if ($attempts >= $claim->definition->maxAttempts) {
+            return $this->terminal($connection, 'dead', $code);
+        }
+        $delay = min(3600, 2 ** min(12, max(1, $attempts))) + random_int(0, 5);
+        $available = DeliveryClock::read($connection)->modify('+'.$delay.' seconds');
+
+        if ($result?->availableAt !== null && $result->availableAt > $available) {
+            $available = $result->availableAt;
+        }
+
+        return ['status' => 'pending', 'lease_token' => null, 'leased_until' => null,
+            'available_at' => $available->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s'),
+            'last_error_code' => $code, 'last_error_summary' => null, 'updated_at' => DeliveryClock::now($connection)];
+    }
+
+    private function validScope(DeliveryRecord $record, ?string $tenant, string $hash): bool
+    {
+        $scope = $record->scope;
+        $expected = ['consumer_key' => $record->key, 'version' => $record->version, 'destination_key' => $record->destinationKey,
+            'destination_revision' => $record->payload['destination_revision'] ?? null, 'tenant_fingerprint' => RelayTenant::fingerprint($tenant),
+            'originating_space' => $record->space->value, 'audience_policy' => $record->payload['audience_policy'] ?? null];
+        $content = ['source_kind' => $record->source->kind->value, 'source_id' => $record->source->sourceId,
+            'source_event_id' => $record->sourceEventId, 'consumer_key' => $record->key, 'destination_key' => $record->destinationKey,
+            'handler_version' => $record->version, 'payload' => $record->payload, 'scope' => $scope];
+
+        return ($scope['tenant_fingerprint'] ?? null) === $expected['tenant_fingerprint']
+            && ($scope['originating_space'] ?? null) === $record->space->value
+            && ($scope['compatibility_fingerprint'] ?? null) === hash('sha256', DeliveryJson::encode($expected))
+            && hash_equals($hash, hash('sha256', DeliveryJson::encode($content)));
+    }
+
+    /** @return array<string, mixed> */
+    private static function json(mixed $value): array
+    {
+        $decoded = is_string($value) ? json_decode($value, true, flags: JSON_THROW_ON_ERROR) : $value;
+
+        if (! is_array($decoded)) {
+            throw new LogicException('DELIVERY_JSON_INVALID');
+        }
+
+        return Values::record($decoded);
+    }
+
+    private static function lock(Builder $query, Connection $connection): void
+    {
+        if (in_array($connection->getDriverName(), ['pgsql', 'mysql'], true)) {
+            $query->lock('FOR UPDATE SKIP LOCKED');
+        } else {
+            $query->lockForUpdate();
+        }
+    }
+}

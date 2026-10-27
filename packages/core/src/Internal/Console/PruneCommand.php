@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Internal\Console;
 
+use Chatom\Outbox\Internal\DeliveryStorage;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
 use Illuminate\Console\Command;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 
 /**
@@ -36,7 +38,7 @@ final class PruneCommand extends Command
         $visited = [];
 
         foreach ($spaces->all() as $space) {
-            $storage = $space->connectionName().':'.$space->table('outbox');
+            $storage = $space->connectionName().':'.DeliveryStorage::table($spaces, $space->spaceId(), 'outbox');
 
             if (isset($visited[$storage])) {
                 continue;
@@ -59,16 +61,24 @@ final class PruneCommand extends Command
     private function pruneOutbox(Space $space, Carbon $cutoff): int
     {
         $connection = $this->transactions->connection($space->spaceId());
-        $table = $space->table('outbox');
+        $table = DeliveryStorage::table(resolve(SpaceDefinitions::class), $space->spaceId(), 'outbox');
 
         if (! $connection->getSchemaBuilder()->hasTable($table)) {
             return 0;
         }
 
-        return $connection->table($table)
+        $query = $connection->table($table)
             ->whereIn('status', ['settled', 'fanned', 'dispatched'])
-            ->where('created_at', '<', $cutoff)
-            ->delete();
+            ->where('created_at', '<', $cutoff);
+        $deliveries = DeliveryStorage::table(resolve(SpaceDefinitions::class), $space->spaceId());
+
+        if ($connection->getSchemaBuilder()->hasTable($deliveries)) {
+            $query->whereNotExists(fn (Builder $q) => $q->selectRaw('1')->from($deliveries)
+                ->whereColumn($deliveries.'.source_id', $table.'.event_id')->where('source_kind', 'event')
+                ->whereIn('status', ['pending', 'leased', 'dead']));
+        }
+
+        return $query->delete();
     }
 
     /**
@@ -79,10 +89,17 @@ final class PruneCommand extends Command
     private function protectedReceipts(SpaceDefinitions $spaces): int
     {
         $protected = 0;
+        $visited = [];
 
         foreach ($spaces->all() as $space) {
             $connection = $this->transactions->connection($space->spaceId());
-            $table = $space->table('receipts');
+            $table = DeliveryStorage::table($spaces, $space->spaceId(), 'receipts');
+            $key = $space->connectionName().':'.$table;
+
+            if (isset($visited[$key])) {
+                continue;
+            }
+            $visited[$key] = true;
 
             if (! $connection->getSchemaBuilder()->hasTable($table)) {
                 continue;

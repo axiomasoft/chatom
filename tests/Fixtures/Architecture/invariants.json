@@ -117,7 +117,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "a19559cab98d67d2b156a5c0dd797721324cd3b11f8ee7588a254c425bf88b44",
+    "digest": "3eae4f2b893089f71e398416dc0a45dc92e54b0370936128dfb5b72fe07844a5",
     "invariants": [
         {
             "id": "T01",
@@ -568,15 +568,14 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Outbox/RequiredEffectsContractTest.php",
-                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::rolls back an event and partial fanout then reports true only with all durable rows"
+                    "tests/Integration/Outbox/RequiredEffectsContractTest.php::atomically stages every required destination before commit and rolls back partial fanout"
                 ],
                 "negative": [
-                    "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php",
-                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::deduplicates equal canonical content and rejects changed payload scope or version under the same identity"
+                    "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php::fences every stale lease transition including retry dead cancel continuation renewal and success",
+                    "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php::bounds poison retries by DB clock and redrives the same immutable identity with an audit"
                 ]
             },
-            "notes": "P3.1 implements typed declarations, owning-space transactional staging, canonical identity/content checks and lease-CAS checkpoint storage; its concrete positive/negative proofs are linked. Remaining owners: P3.2 (relay, lease/retry/dead/redrive and final T19/T20 proofs). Split ownership remains planned until all required implementations and proofs are accepted."
+            "notes": "Storage and relay have concrete staging, lease-CAS, DB-clock, recovery, retry/dead/redrive, rolling-version, cancellation, tenancy and privacy proofs. Verification awaits acceptance receipts for this relay candidate and its storage dependency. Server-wide concurrency qualification remains a later gate."
         },
         {
             "id": "T20",
@@ -593,12 +592,11 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Outbox/RequiredEffectsContractTest.php",
-                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::rolls back an event and partial fanout then reports true only with all durable rows"
+                    "tests/Integration/Outbox/RequiredEffectsContractTest.php::atomically stages every required destination before commit and rolls back partial fanout"
                 ],
                 "negative": [
-                    "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php",
-                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::deduplicates equal canonical content and rejects changed payload scope or version under the same identity"
+                    "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php::fences every stale lease transition including retry dead cancel continuation renewal and success",
+                    "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php::bounds poison retries by DB clock and redrives the same immutable identity with an audit"
                 ]
             },
             "non_goals": [
@@ -607,7 +605,7 @@
                     "rationale": "Webhooks own a delivery ledger already; the generic ledger serves only handlers without one."
                 }
             ],
-            "notes": "P3.1 implements typed declarations, owning-space transactional staging, canonical identity/content checks and lease-CAS checkpoint storage; its concrete positive/negative proofs are linked. Remaining owners: P3.2 (relay, lease/retry/dead/redrive and final T19/T20 proofs). Split ownership remains planned until all required implementations and proofs are accepted."
+            "notes": "Storage and relay have concrete staging, lease-CAS, DB-clock, recovery, retry/dead/redrive, rolling-version, cancellation, tenancy and privacy proofs. Verification awaits acceptance receipts for this relay candidate and its storage dependency. Server-wide concurrency qualification remains a later gate."
         },
         {
             "id": "T21",
@@ -646,12 +644,13 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                    "tests/Integration/Outbox/RequiredEffectsContractTest.php::atomically stages every required destination before commit and rolls back partial fanout"
                 ],
                 "negative": [
-                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                    "tests/Integration/Outbox/RequiredEffectsContractTest.php::rejects changed canonical facts under an existing event identity without creating replacement work"
                 ]
-            }
+            },
+            "notes": "Generic durable staging and relay are proved here, including draining existing debts independently of new-producer mode. Configured broadcast, push, agents, external search and audit producer integrations remain owned by their effect implementations; this generic fixture alone does not verify those integrations. Final producer proof owner and all effect-owner receipts remain pending."
         },
         {
             "id": "T23",
@@ -2766,12 +2765,12 @@
                     "tests/Integration/Outbox/DeliveryLedgerContractTest.php::rolls back an event and partial fanout then reports true only with all durable rows"
                 ],
                 "negative": [
-                    "tests/Integration/Composition/WebhookLedgerCoexistenceTest.php",
+                    "tests/Integration/Composition/WebhookLedgerCoexistenceTest.php::rolls back webhook staging with a later required fanout fault",
                     "tests/Integration/Outbox/DeliveryLedgerContractTest.php::requires the exact space connection transaction and preserves key strategies"
                 ]
             },
             "answer_anchor": "**Q31–Q32**",
-            "notes": "P3.1 implements typed declarations, owning-space transactional staging, canonical identity/content checks and lease-CAS checkpoint storage; its concrete positive/negative proofs are linked. Remaining owners: P3.2 (relay, lease/retry/dead/redrive and final T19/T20 proofs); P3.8 (Webhooks coexistence and final Q31-Q37 proofs)."
+            "notes": "Storage and relay staging proofs include atomic Webhooks coexistence and rollback with no generic shadow delivery. Final producer-integration owner remains pending; retain planned until all required owner implementations and receipts are accepted."
         },
         {
             "id": "Q32",
@@ -2792,12 +2791,12 @@
                     "tests/Integration/Outbox/DeliveryLedgerContractTest.php::rolls back an event and partial fanout then reports true only with all durable rows"
                 ],
                 "negative": [
-                    "tests/Integration/Composition/WebhookLedgerCoexistenceTest.php",
+                    "tests/Integration/Composition/WebhookLedgerCoexistenceTest.php::rolls back webhook staging with a later required fanout fault",
                     "tests/Integration/Outbox/DeliveryLedgerContractTest.php::requires the exact space connection transaction and preserves key strategies"
                 ]
             },
             "answer_anchor": "**Q31–Q32**",
-            "notes": "P3.1 implements typed declarations, owning-space transactional staging, canonical identity/content checks and lease-CAS checkpoint storage; its concrete positive/negative proofs are linked. Remaining owners: P3.2 (relay, lease/retry/dead/redrive and final T19/T20 proofs); P3.8 (Webhooks coexistence and final Q31-Q37 proofs)."
+            "notes": "Storage and relay staging proofs include atomic Webhooks coexistence and rollback with no generic shadow delivery. Final producer-integration owner remains pending; retain planned until all required owner implementations and receipts are accepted."
         },
         {
             "id": "Q33",
@@ -2815,16 +2814,15 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Outbox/RequiredEffectsContractTest.php",
-                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::rolls back an event and partial fanout then reports true only with all durable rows"
+                    "tests/Integration/Outbox/RequiredEffectsContractTest.php::atomically stages every required destination before commit and rolls back partial fanout"
                 ],
                 "negative": [
-                    "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php",
-                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::deduplicates equal canonical content and rejects changed payload scope or version under the same identity"
+                    "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php::fences every stale lease transition including retry dead cancel continuation renewal and success",
+                    "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php::recovers a committed lost wake and repeats an unacknowledged send with the same stable key"
                 ]
             },
             "answer_anchor": "**Q33–Q37**",
-            "notes": "P3.1 implements typed declarations, owning-space transactional staging, canonical identity/content checks and lease-CAS checkpoint storage; its concrete positive/negative proofs are linked. Remaining owners: P3.2 (relay, lease/retry/dead/redrive and final T19/T20 proofs); P3.8 (Webhooks coexistence and final Q31-Q37 proofs)."
+            "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. Final producer-integration owner and its accepted receipts remain pending; Webhooks retains its own ledger and worker."
         },
         {
             "id": "Q34",
@@ -2842,16 +2840,15 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Outbox/RequiredEffectsContractTest.php",
-                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::rolls back an event and partial fanout then reports true only with all durable rows"
+                    "tests/Integration/Outbox/RequiredEffectsContractTest.php::atomically stages every required destination before commit and rolls back partial fanout"
                 ],
                 "negative": [
-                    "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php",
-                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::deduplicates equal canonical content and rejects changed payload scope or version under the same identity"
+                    "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php::fences every stale lease transition including retry dead cancel continuation renewal and success",
+                    "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php::recovers a committed lost wake and repeats an unacknowledged send with the same stable key"
                 ]
             },
             "answer_anchor": "**Q33–Q37**",
-            "notes": "P3.1 implements typed declarations, owning-space transactional staging, canonical identity/content checks and lease-CAS checkpoint storage; its concrete positive/negative proofs are linked. Remaining owners: P3.2 (relay, lease/retry/dead/redrive and final T19/T20 proofs); P3.8 (Webhooks coexistence and final Q31-Q37 proofs)."
+            "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. Final producer-integration owner and its accepted receipts remain pending; Webhooks retains its own ledger and worker."
         },
         {
             "id": "Q35",
@@ -2869,16 +2866,15 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Outbox/RequiredEffectsContractTest.php",
-                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::rolls back an event and partial fanout then reports true only with all durable rows"
+                    "tests/Integration/Outbox/RequiredEffectsContractTest.php::atomically stages every required destination before commit and rolls back partial fanout"
                 ],
                 "negative": [
-                    "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php",
-                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::deduplicates equal canonical content and rejects changed payload scope or version under the same identity"
+                    "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php::fences every stale lease transition including retry dead cancel continuation renewal and success",
+                    "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php::recovers a committed lost wake and repeats an unacknowledged send with the same stable key"
                 ]
             },
             "answer_anchor": "**Q33–Q37**",
-            "notes": "P3.1 implements typed declarations, owning-space transactional staging, canonical identity/content checks and lease-CAS checkpoint storage; its concrete positive/negative proofs are linked. Remaining owners: P3.2 (relay, lease/retry/dead/redrive and final T19/T20 proofs); P3.8 (Webhooks coexistence and final Q31-Q37 proofs)."
+            "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. Final producer-integration owner and its accepted receipts remain pending; Webhooks retains its own ledger and worker."
         },
         {
             "id": "Q36",
@@ -2896,16 +2892,15 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Outbox/RequiredEffectsContractTest.php",
-                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::rolls back an event and partial fanout then reports true only with all durable rows"
+                    "tests/Integration/Outbox/RequiredEffectsContractTest.php::atomically stages every required destination before commit and rolls back partial fanout"
                 ],
                 "negative": [
-                    "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php",
-                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::deduplicates equal canonical content and rejects changed payload scope or version under the same identity"
+                    "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php::fences every stale lease transition including retry dead cancel continuation renewal and success",
+                    "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php::recovers a committed lost wake and repeats an unacknowledged send with the same stable key"
                 ]
             },
             "answer_anchor": "**Q33–Q37**",
-            "notes": "P3.1 implements typed declarations, owning-space transactional staging, canonical identity/content checks and lease-CAS checkpoint storage; its concrete positive/negative proofs are linked. Remaining owners: P3.2 (relay, lease/retry/dead/redrive and final T19/T20 proofs); P3.8 (Webhooks coexistence and final Q31-Q37 proofs)."
+            "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. Final producer-integration owner and its accepted receipts remain pending; Webhooks retains its own ledger and worker."
         },
         {
             "id": "Q37",
@@ -2923,16 +2918,15 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Outbox/RequiredEffectsContractTest.php",
-                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::rolls back an event and partial fanout then reports true only with all durable rows"
+                    "tests/Integration/Outbox/RequiredEffectsContractTest.php::atomically stages every required destination before commit and rolls back partial fanout"
                 ],
                 "negative": [
-                    "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php",
-                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::deduplicates equal canonical content and rejects changed payload scope or version under the same identity"
+                    "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php::fences every stale lease transition including retry dead cancel continuation renewal and success",
+                    "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php::recovers a committed lost wake and repeats an unacknowledged send with the same stable key"
                 ]
             },
             "answer_anchor": "**Q33–Q37**",
-            "notes": "P3.1 implements typed declarations, owning-space transactional staging, canonical identity/content checks and lease-CAS checkpoint storage; its concrete positive/negative proofs are linked. Remaining owners: P3.2 (relay, lease/retry/dead/redrive and final T19/T20 proofs); P3.8 (Webhooks coexistence and final Q31-Q37 proofs)."
+            "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. Final producer-integration owner and its accepted receipts remain pending; Webhooks retains its own ledger and worker."
         },
         {
             "id": "Q38",

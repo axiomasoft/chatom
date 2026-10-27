@@ -11,6 +11,7 @@ use Chatom\Diagnostics\Data\DoctorReport;
 use Chatom\Diagnostics\Enums\Severity;
 use Chatom\Documents\Internal\Compatibility\LegacyHostNodeStateAdapter;
 use Chatom\Documents\Internal\NodeRegistry;
+use Chatom\Outbox\Internal\RelayDoctor;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Internal\Console\MigrationJournal;
@@ -81,6 +82,7 @@ final readonly class DoctorReportBuilder
             'DOC-DRIFT' => $this->driftSlice(...),
             'DOC-STORED' => $this->storedSlice(...),
             'DOC-WORKER' => $this->workerSlice(...),
+            'DOC-RELAY' => resolve(RelayDoctor::class)->slice(...),
         ] as $code => $slice) {
             if ($connectionFailed && $code !== 'DOC-WORKER') {
                 $slices[$code] = ['status' => 'skipped_connection_failed'];
