@@ -4512,6 +4512,15 @@
                 "requires": "requires(string $capability): \\self"
             }
         },
+        "Chatom\\Outbox\\Contracts\\DeliveryHandler": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "deliver": "deliver(\\Chatom\\Outbox\\Data\\DeliveryRecord $delivery): \\Chatom\\Outbox\\Data\\DeliveryResult"
+            }
+        },
         "Chatom\\Outbox\\Contracts\\OutboundEventSink": {
             "kind": "interface",
             "layer": "spi",
@@ -4529,6 +4538,117 @@
             "methods": {
                 "consume": "consume(\\Chatom\\Spaces\\Space $space, \\Chatom\\Outbox\\Data\\OutboxRecord $record): bool",
                 "key": "key(): string"
+            }
+        },
+        "Chatom\\Outbox\\Data\\DeliveryDefinition": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "handler": "readonly string",
+                "key": "readonly string",
+                "leaseSeconds": "readonly int",
+                "maxAttempts": "readonly int",
+                "supportedVersions": "readonly array",
+                "timeoutSeconds": "readonly int",
+                "version": "readonly int"
+            },
+            "methods": {
+                "__construct": "__construct(string $key, string $handler, int $version, array $supportedVersions, int $maxAttempts = 12, int $leaseSeconds = 120, int $timeoutSeconds = 60)"
+            }
+        },
+        "Chatom\\Outbox\\Data\\DeliveryId": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "Stringable"
+            ],
+            "properties": {
+                "value": "readonly string"
+            },
+            "methods": {
+                "__toString": "__toString(): string",
+                "from": "static from(string $value): \\self"
+            }
+        },
+        "Chatom\\Outbox\\Data\\DeliveryRecord": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "attempt": "readonly int",
+                "deliveryId": "readonly \\Chatom\\Outbox\\Data\\DeliveryId",
+                "destinationKey": "readonly string",
+                "idempotencyKey": "readonly string",
+                "key": "readonly string",
+                "payload": "readonly array",
+                "progress": "readonly ?array",
+                "scope": "readonly array",
+                "source": "readonly \\Chatom\\Outbox\\Data\\DeliverySource",
+                "sourceEventId": "readonly ?string",
+                "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId",
+                "version": "readonly int"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Outbox\\Data\\DeliveryId $deliveryId, \\Chatom\\Outbox\\Data\\DeliverySource $source, ?string $sourceEventId, \\Chatom\\Spaces\\Data\\SpaceId $space, string $key, string $destinationKey, int $version, int $attempt, array $payload, array $scope, ?array $progress = null)"
+            }
+        },
+        "Chatom\\Outbox\\Data\\DeliveryResult": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "availableAt": "readonly ?\\DateTimeImmutable",
+                "errorCode": "readonly ?string",
+                "outcome": "readonly \\Chatom\\Outbox\\Enums\\DeliveryOutcome",
+                "reason": "readonly ?string"
+            },
+            "methods": {
+                "cancelled": "static cancelled(string $reason): \\self",
+                "continued": "static continued(\\DateTimeImmutable $availableAt): \\self",
+                "permanentFailure": "static permanentFailure(string $errorCode): \\self",
+                "retry": "static retry(\\DateTimeImmutable $availableAt, string $errorCode): \\self",
+                "succeeded": "static succeeded(): \\self"
+            }
+        },
+        "Chatom\\Outbox\\Data\\DeliverySource": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "kind": "readonly \\Chatom\\Outbox\\Enums\\DeliverySourceKind",
+                "sourceId": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Outbox\\Enums\\DeliverySourceKind $kind, string $sourceId)",
+                "audit": "static audit(string $auditId): \\self",
+                "event": "static event(string $eventId): \\self"
             }
         },
         "Chatom\\Outbox\\Data\\OutboxRecord": {
@@ -4569,6 +4689,43 @@
                 "__construct": "__construct(string $eventId, string $status, bool $replayed, array $consumers)"
             }
         },
+        "Chatom\\Outbox\\DeliveryWriter": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Spaces\\Contracts\\SpaceTransactions $transactions, \\Chatom\\Spaces\\Contracts\\SpaceDefinitions $spaces, \\Chatom\\Plugins\\Internal\\PluginContributions $contributions, \\Chatom\\Spaces\\Contracts\\TenantContext $tenants)",
+                "stage": "stage(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Outbox\\Data\\DeliverySource $source, string $consumerKey, string $destinationKey, array $payload): \\Chatom\\Outbox\\Data\\DeliveryId"
+            }
+        },
+        "Chatom\\Outbox\\Enums\\DeliveryOutcome": {
+            "kind": "enum",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "cases": {
+                "Succeeded": "succeeded",
+                "Retry": "retry",
+                "PermanentFailure": "permanent_failure",
+                "Cancelled": "cancelled",
+                "Continued": "continued"
+            }
+        },
+        "Chatom\\Outbox\\Enums\\DeliverySourceKind": {
+            "kind": "enum",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "cases": {
+                "Event": "event",
+                "Audit": "audit"
+            }
+        },
         "Chatom\\Outbox\\Enums\\OutboxEvent": {
             "kind": "enum",
             "layer": "spi",
@@ -4592,6 +4749,23 @@
                 "ExtensionUpdated": "extension.updated",
                 "MessageHidden": "message.hidden",
                 "MessageRestored": "message.restored"
+            }
+        },
+        "Chatom\\Outbox\\Exceptions\\DeliveryIntentConflict": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "RuntimeException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "methods": {
+                "__construct": "__construct()"
             }
         },
         "Chatom\\Outbox\\OutboxWriter": {
@@ -4921,6 +5095,7 @@
                 "commands": "commands(string ...$commands): \\self",
                 "config": "config(string ...$sections): \\self",
                 "declarations": "declarations(): array",
+                "delivery": "delivery(\\Chatom\\Outbox\\Data\\DeliveryDefinition $definition): \\self",
                 "driver": "driver(\\Chatom\\Plugins\\Enums\\DriverKind $kind, string $name, string $factory, bool $default = false): \\self",
                 "eventFamily": "eventFamily(\\Chatom\\Events\\EventFamily $family): \\self",
                 "healthCheck": "healthCheck(string $check): \\self",

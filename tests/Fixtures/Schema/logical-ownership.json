@@ -15,6 +15,7 @@
         "messages": "core",
         "moderation": "forum",
         "outbox": "core",
+        "outbox_deliveries": "core",
         "pins": "core",
         "poll_votes": "poll",
         "polls": "poll",

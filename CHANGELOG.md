@@ -13,6 +13,8 @@ Release notes live with each package:
 
 ## [Unreleased]
 
+- **core:** Add generic durable delivery storage and typed handler declarations without changing existing Implement signatures or duplicating Webhooks deliveries. The new append-only step includes lease, cancellation and nullable fanout-progress storage. Duplicate identities require matching immutable content; legacy callback-only realtime no longer claims durable fanout. See [upgrade notes](docs/upgrade.md#durable-delivery-storage).
+
 - **core / poll / attachments / webhooks:** Finish owner-state, snapshot hydration and purge migration. Poll actions/replays use immutable contexts and owner reads; source diagnostics report separate owner counts. External hosts retain guarded legacy adapters. See [upgrade notes](docs/upgrade.md#owner-state-and-purge-migration).
 
 - **forum / core:** Add public Forum topic/feed/search readers with immutable views and independent host/fake consumers. HTTP shares their visibility and cursor semantics. Bounded channel snapshots supply titles without per-topic SQL. PostgreSQL relevance explicitly honors top-N limits without continuation; use recent search for full traversal.

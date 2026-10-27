@@ -91,6 +91,24 @@
                     "Chatom\\Plugins\\PluginRegistrar",
                     "Chatom\\Attachments\\Testing\\StagedAttachment"
                 ]
+            },
+            "P3.1": {
+                "basis": "P3.1 additive durable delivery storage and typed handler SPI; docs/upgrade.md#durable-delivery-storage. Existing Implement signatures and source/schema identities retained.",
+                "new": [
+                    "Chatom\\Outbox\\Contracts\\DeliveryHandler",
+                    "Chatom\\Outbox\\Data\\DeliveryDefinition",
+                    "Chatom\\Outbox\\Data\\DeliveryId",
+                    "Chatom\\Outbox\\Data\\DeliveryRecord",
+                    "Chatom\\Outbox\\Data\\DeliveryResult",
+                    "Chatom\\Outbox\\Data\\DeliverySource",
+                    "Chatom\\Outbox\\DeliveryWriter",
+                    "Chatom\\Outbox\\Enums\\DeliveryOutcome",
+                    "Chatom\\Outbox\\Enums\\DeliverySourceKind",
+                    "Chatom\\Outbox\\Exceptions\\DeliveryIntentConflict"
+                ],
+                "repinned": [
+                    "Chatom\\Plugins\\PluginRegistrar"
+                ]
             }
         }
     },
@@ -1247,8 +1265,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "members",
-            "basis": "type-map; P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
-            "target_sha256": "fb548b6e126c016c8061eebdac935ce4da57b2651187161cd645c724ca83f342"
+            "basis": "type-map; P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.; P3.1 additive delivery(DeliveryDefinition), retaining all existing methods.",
+            "target_sha256": "bffd780a69695b4ae4da3edb79a4f67e8ef8a3b2336c32ab6d0de723d9710037"
         },
         {
             "baseline": null,
@@ -1612,6 +1630,116 @@
             "surface": "semantic",
             "basis": "type-map; registered via Plugins::add; 'enabled' key retired (D9)",
             "target_sha256": null
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Outbox\\Contracts\\DeliveryHandler",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.1 additive durable delivery storage and typed handler SPI; docs/upgrade.md#durable-delivery-storage. Existing Implement signatures and source/schema identities retained.",
+            "target_sha256": "3cf5c65fe7a1d6a92c952a51ef067068a9a071dfb46817b3c27e2a876f617de6"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Outbox\\Data\\DeliveryDefinition",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.1 additive durable delivery storage and typed handler SPI; docs/upgrade.md#durable-delivery-storage. Existing Implement signatures and source/schema identities retained.",
+            "target_sha256": "fb0d254a960870623f12468d178812c0eb610764966fb7842ebe577809ec5bac"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Outbox\\Data\\DeliveryId",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.1 additive durable delivery storage and typed handler SPI; docs/upgrade.md#durable-delivery-storage. Existing Implement signatures and source/schema identities retained.",
+            "target_sha256": "4c10e29f0185cd37f5af7081d8aedbbf1bb9ae25ddc8fe12943540d4a877919b"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Outbox\\Data\\DeliveryRecord",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.1 additive durable delivery storage and typed handler SPI; docs/upgrade.md#durable-delivery-storage. Existing Implement signatures and source/schema identities retained.",
+            "target_sha256": "c57cf02b83375a76820b5c1bb313b2d7e7fe2261a10252f31e0ed040fb86892a"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Outbox\\Data\\DeliveryResult",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.1 additive durable delivery storage and typed handler SPI; docs/upgrade.md#durable-delivery-storage. Existing Implement signatures and source/schema identities retained.",
+            "target_sha256": "ec96377c8f6192d15f196190ff16c5571037f10d450fcd4e178a2575de0dd8f4"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Outbox\\Data\\DeliverySource",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.1 additive durable delivery storage and typed handler SPI; docs/upgrade.md#durable-delivery-storage. Existing Implement signatures and source/schema identities retained.",
+            "target_sha256": "939b4f54e18deea9cbf52fb93ab2854aac499965a5c0d730f49519e8e5f863f9"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Outbox\\DeliveryWriter",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.1 additive durable delivery storage and typed handler SPI; docs/upgrade.md#durable-delivery-storage. Existing Implement signatures and source/schema identities retained.",
+            "target_sha256": "8c6ebeb5143e9fced0590a7a8d2d4eef01bf3caca06a941162ebe2cd987d5e5b"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Outbox\\Enums\\DeliveryOutcome",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.1 additive durable delivery storage and typed handler SPI; docs/upgrade.md#durable-delivery-storage. Existing Implement signatures and source/schema identities retained.",
+            "target_sha256": "8cc447c5c2941e4757461121675d20f4accb2b56074f28d35257cc8376462f58"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Outbox\\Enums\\DeliverySourceKind",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.1 additive durable delivery storage and typed handler SPI; docs/upgrade.md#durable-delivery-storage. Existing Implement signatures and source/schema identities retained.",
+            "target_sha256": "7c2d5c0f1aa6c142d899dfb65a5234bef0689455c70458c0d93ae2d72f5a7671"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Outbox\\Exceptions\\DeliveryIntentConflict",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.1 additive durable delivery storage and typed handler SPI; docs/upgrade.md#durable-delivery-storage. Existing Implement signatures and source/schema identities retained.",
+            "target_sha256": "1d0ff81596845b33720498cc94e9df7337edd7b180fb514e09c59d73a60ea673"
         }
     ],
     "members": [

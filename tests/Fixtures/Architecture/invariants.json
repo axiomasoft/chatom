@@ -117,7 +117,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "32848c196ae1220024bcbbab0fe20b2e6055d33847b4c54e2fbf017e73998cd0",
+    "digest": "a19559cab98d67d2b156a5c0dd797721324cd3b11f8ee7588a254c425bf88b44",
     "invariants": [
         {
             "id": "T01",
@@ -568,12 +568,15 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                    "tests/Integration/Outbox/RequiredEffectsContractTest.php",
+                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::rolls back an event and partial fanout then reports true only with all durable rows"
                 ],
                 "negative": [
-                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                    "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php",
+                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::deduplicates equal canonical content and rejects changed payload scope or version under the same identity"
                 ]
-            }
+            },
+            "notes": "P3.1 implements typed declarations, owning-space transactional staging, canonical identity/content checks and lease-CAS checkpoint storage; its concrete positive/negative proofs are linked. Remaining owners: P3.2 (relay, lease/retry/dead/redrive and final T19/T20 proofs). Split ownership remains planned until all required implementations and proofs are accepted."
         },
         {
             "id": "T20",
@@ -590,10 +593,12 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                    "tests/Integration/Outbox/RequiredEffectsContractTest.php",
+                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::rolls back an event and partial fanout then reports true only with all durable rows"
                 ],
                 "negative": [
-                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                    "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php",
+                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::deduplicates equal canonical content and rejects changed payload scope or version under the same identity"
                 ]
             },
             "non_goals": [
@@ -601,7 +606,8 @@
                     "what": "A generic ledger duplicating Webhook deliveries",
                     "rationale": "Webhooks own a delivery ledger already; the generic ledger serves only handlers without one."
                 }
-            ]
+            ],
+            "notes": "P3.1 implements typed declarations, owning-space transactional staging, canonical identity/content checks and lease-CAS checkpoint storage; its concrete positive/negative proofs are linked. Remaining owners: P3.2 (relay, lease/retry/dead/redrive and final T19/T20 proofs). Split ownership remains planned until all required implementations and proofs are accepted."
         },
         {
             "id": "T21",
@@ -2756,13 +2762,16 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::retains event provenance and stages nonoperation audit without fabricating an event",
+                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::rolls back an event and partial fanout then reports true only with all durable rows"
                 ],
                 "negative": [
-                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                    "tests/Integration/Composition/WebhookLedgerCoexistenceTest.php",
+                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::requires the exact space connection transaction and preserves key strategies"
                 ]
             },
-            "answer_anchor": "**Q31–Q32**"
+            "answer_anchor": "**Q31–Q32**",
+            "notes": "P3.1 implements typed declarations, owning-space transactional staging, canonical identity/content checks and lease-CAS checkpoint storage; its concrete positive/negative proofs are linked. Remaining owners: P3.2 (relay, lease/retry/dead/redrive and final T19/T20 proofs); P3.8 (Webhooks coexistence and final Q31-Q37 proofs)."
         },
         {
             "id": "Q32",
@@ -2779,13 +2788,16 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::retains event provenance and stages nonoperation audit without fabricating an event",
+                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::rolls back an event and partial fanout then reports true only with all durable rows"
                 ],
                 "negative": [
-                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                    "tests/Integration/Composition/WebhookLedgerCoexistenceTest.php",
+                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::requires the exact space connection transaction and preserves key strategies"
                 ]
             },
-            "answer_anchor": "**Q31–Q32**"
+            "answer_anchor": "**Q31–Q32**",
+            "notes": "P3.1 implements typed declarations, owning-space transactional staging, canonical identity/content checks and lease-CAS checkpoint storage; its concrete positive/negative proofs are linked. Remaining owners: P3.2 (relay, lease/retry/dead/redrive and final T19/T20 proofs); P3.8 (Webhooks coexistence and final Q31-Q37 proofs)."
         },
         {
             "id": "Q33",
@@ -2803,13 +2815,16 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                    "tests/Integration/Outbox/RequiredEffectsContractTest.php",
+                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::rolls back an event and partial fanout then reports true only with all durable rows"
                 ],
                 "negative": [
-                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                    "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php",
+                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::deduplicates equal canonical content and rejects changed payload scope or version under the same identity"
                 ]
             },
-            "answer_anchor": "**Q33–Q37**"
+            "answer_anchor": "**Q33–Q37**",
+            "notes": "P3.1 implements typed declarations, owning-space transactional staging, canonical identity/content checks and lease-CAS checkpoint storage; its concrete positive/negative proofs are linked. Remaining owners: P3.2 (relay, lease/retry/dead/redrive and final T19/T20 proofs); P3.8 (Webhooks coexistence and final Q31-Q37 proofs)."
         },
         {
             "id": "Q34",
@@ -2827,13 +2842,16 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                    "tests/Integration/Outbox/RequiredEffectsContractTest.php",
+                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::rolls back an event and partial fanout then reports true only with all durable rows"
                 ],
                 "negative": [
-                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                    "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php",
+                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::deduplicates equal canonical content and rejects changed payload scope or version under the same identity"
                 ]
             },
-            "answer_anchor": "**Q33–Q37**"
+            "answer_anchor": "**Q33–Q37**",
+            "notes": "P3.1 implements typed declarations, owning-space transactional staging, canonical identity/content checks and lease-CAS checkpoint storage; its concrete positive/negative proofs are linked. Remaining owners: P3.2 (relay, lease/retry/dead/redrive and final T19/T20 proofs); P3.8 (Webhooks coexistence and final Q31-Q37 proofs)."
         },
         {
             "id": "Q35",
@@ -2851,13 +2869,16 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                    "tests/Integration/Outbox/RequiredEffectsContractTest.php",
+                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::rolls back an event and partial fanout then reports true only with all durable rows"
                 ],
                 "negative": [
-                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                    "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php",
+                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::deduplicates equal canonical content and rejects changed payload scope or version under the same identity"
                 ]
             },
-            "answer_anchor": "**Q33–Q37**"
+            "answer_anchor": "**Q33–Q37**",
+            "notes": "P3.1 implements typed declarations, owning-space transactional staging, canonical identity/content checks and lease-CAS checkpoint storage; its concrete positive/negative proofs are linked. Remaining owners: P3.2 (relay, lease/retry/dead/redrive and final T19/T20 proofs); P3.8 (Webhooks coexistence and final Q31-Q37 proofs)."
         },
         {
             "id": "Q36",
@@ -2875,13 +2896,16 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                    "tests/Integration/Outbox/RequiredEffectsContractTest.php",
+                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::rolls back an event and partial fanout then reports true only with all durable rows"
                 ],
                 "negative": [
-                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                    "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php",
+                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::deduplicates equal canonical content and rejects changed payload scope or version under the same identity"
                 ]
             },
-            "answer_anchor": "**Q33–Q37**"
+            "answer_anchor": "**Q33–Q37**",
+            "notes": "P3.1 implements typed declarations, owning-space transactional staging, canonical identity/content checks and lease-CAS checkpoint storage; its concrete positive/negative proofs are linked. Remaining owners: P3.2 (relay, lease/retry/dead/redrive and final T19/T20 proofs); P3.8 (Webhooks coexistence and final Q31-Q37 proofs)."
         },
         {
             "id": "Q37",
@@ -2899,13 +2923,16 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                    "tests/Integration/Outbox/RequiredEffectsContractTest.php",
+                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::rolls back an event and partial fanout then reports true only with all durable rows"
                 ],
                 "negative": [
-                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                    "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php",
+                    "tests/Integration/Outbox/DeliveryLedgerContractTest.php::deduplicates equal canonical content and rejects changed payload scope or version under the same identity"
                 ]
             },
-            "answer_anchor": "**Q33–Q37**"
+            "answer_anchor": "**Q33–Q37**",
+            "notes": "P3.1 implements typed declarations, owning-space transactional staging, canonical identity/content checks and lease-CAS checkpoint storage; its concrete positive/negative proofs are linked. Remaining owners: P3.2 (relay, lease/retry/dead/redrive and final T19/T20 proofs); P3.8 (Webhooks coexistence and final Q31-Q37 proofs)."
         },
         {
             "id": "Q38",

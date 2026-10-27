@@ -21,6 +21,7 @@ use Chatom\Messages\Contracts\MessageViewContributor;
 use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Contracts\OutboxConsumer;
+use Chatom\Outbox\Data\DeliveryDefinition;
 use Chatom\Plugins\Contracts\DriverFactory;
 use Chatom\Plugins\Enums\DriverKind;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
@@ -44,7 +45,7 @@ use Illuminate\Database\Eloquent\Model;
  * capabilities?: list<CapabilityDefinition>, drivers?: list<array{string, string, class-string<DriverFactory>, bool}>,
  * routes?: list<string>, commands?: list<class-string<Command>>, rebuilders?: list<class-string<ProjectionRebuilder>>,
  * healthChecks?: list<class-string<HealthCheck>>, pruners?: list<class-string<RetentionPruner>>,
- * purgeMembers?: list<class-string>, outboxConsumers?: list<class-string<OutboxConsumer>>,
+ * purgeMembers?: list<class-string>, outboxConsumers?: list<class-string<OutboxConsumer>>, deliveries?: list<DeliveryDefinition>,
  * messageContributors?: list<class-string<MessageContributor>|class-string<MessageViewContributor>>, messageFiles?: list<class-string<MessageFileSource>>, mediaProbes?: list<array{string, class-string<MediaProbe>}>, spaceEntities?: list<array{string, string, class-string<Model>}>,
  * models?: list<array{string, class-string<Model>}>, agents?: list<AgentDefinition>, nodes?: list<NodeDefinition>,
  * eventFamilies?: list<EventFamily>, telemetryLabels?: list<array{string, list<string>}>
@@ -205,6 +206,14 @@ final class PluginRegistrar
     public function outboxConsumer(string $consumer): self
     {
         $this->declarations['outboxConsumers'][] = $consumer;
+
+        return $this;
+    }
+
+    /** The declaration belongs to this plugin; its key must start with the plugin ID. */
+    public function delivery(DeliveryDefinition $definition): self
+    {
+        $this->declarations['deliveries'][] = $definition;
 
         return $this;
     }

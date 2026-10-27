@@ -12,6 +12,7 @@ use Chatom\Documents\NodeDefinition;
 use Chatom\Events\EventFamily;
 use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Outbox\Data\DeliveryDefinition;
 use Chatom\Plugins\Contracts\GraphView;
 use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Spaces\ChatSpaceProvider;
@@ -63,6 +64,8 @@ final readonly class CompiledPluginGraph implements GraphView
      * @param  array<string, string>  $nodeOwners  slug => plugin id ('core' for built-in nodes)
      * @param  array<class-string, string>  $schemaOwners  schema component class => plugin id of the enabled plugins
      * @param  array<string, class-string>  $pluginClasses  compiled plugin owner => declaring class
+     * @param  array<string, DeliveryDefinition>  $deliveries  consumer key => declaration
+     * @param  array<string, string>  $deliveryOwners  consumer key => declaring plugin ID
      */
     public function __construct(
         public string $key = '',
@@ -101,6 +104,8 @@ final readonly class CompiledPluginGraph implements GraphView
         public ?string $messageFiles = null,
         public array $mediaProbes = [],
         public array $pluginClasses = [],
+        public array $deliveries = [],
+        public array $deliveryOwners = [],
     ) {}
 
     /** @return list<string> capability ids contributed by the enabled plugins */

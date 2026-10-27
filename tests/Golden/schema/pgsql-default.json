@@ -1387,6 +1387,181 @@
             "table_name": "chatom_forum_outbox"
         },
         {
+            "column_default": "0",
+            "column_name": "attempts",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "available_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "cancel_reason",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "cancel_requested_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "completed_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "consumer_key",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "content_hash",
+            "data_type": "character",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "delivery_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "destination_key",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "handler_version",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "last_error_code",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "last_error_summary",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "lease_token",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "leased_until",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "originating_space",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "payload",
+            "data_type": "json",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "progress",
+            "data_type": "json",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "scope",
+            "data_type": "json",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "source_event_id",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "source_id",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "source_kind",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "status",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
             "column_default": "",
             "column_name": "channel_id",
             "data_type": "uuid",
@@ -2820,6 +2995,181 @@
             "data_type": "timestamp without time zone",
             "is_nullable": "YES",
             "table_name": "chatom_outbox"
+        },
+        {
+            "column_default": "0",
+            "column_name": "attempts",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "available_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "NO",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "cancel_reason",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "cancel_requested_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "completed_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "consumer_key",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "content_hash",
+            "data_type": "character",
+            "is_nullable": "NO",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "NO",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "delivery_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "destination_key",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "handler_version",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "last_error_code",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "last_error_summary",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "lease_token",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "leased_until",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "originating_space",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "payload",
+            "data_type": "json",
+            "is_nullable": "NO",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "progress",
+            "data_type": "json",
+            "is_nullable": "YES",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "scope",
+            "data_type": "json",
+            "is_nullable": "NO",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "source_event_id",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "source_id",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "source_kind",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "status",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "NO",
+            "table_name": "chatom_outbox_deliveries"
         },
         {
             "column_default": "",
@@ -4300,6 +4650,138 @@
             "columns": null,
             "constraint_name": "<not-null>",
             "constraint_type": "CHECK",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "columns": "delivery_id",
+            "constraint_name": "chatom_forum_outbox_deliveries_delivery_id_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "columns": "source_kind,source_id,consumer_key,destination_key",
+            "constraint_name": "chatom_forum_outbox_deliveries_identity_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "chatom_forum_outbox_deliveries_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "chatom_forum_outbox_deliveries_source_kind_check",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "chatom_forum_outbox_deliveries_status_check",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "chatom_forum_outbox_deliveries_version_check",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
             "table_name": "chatom_forum_pins"
         },
         {
@@ -5410,6 +5892,138 @@
             "columns": null,
             "constraint_name": "<not-null>",
             "constraint_type": "CHECK",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "columns": "delivery_id",
+            "constraint_name": "chatom_outbox_deliveries_delivery_id_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "columns": "source_kind,source_id,consumer_key,destination_key",
+            "constraint_name": "chatom_outbox_deliveries_identity_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "chatom_outbox_deliveries_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "chatom_outbox_deliveries_source_kind_check",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "chatom_outbox_deliveries_status_check",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "chatom_outbox_deliveries_version_check",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_outbox_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
             "table_name": "chatom_pins"
         },
         {
@@ -6124,6 +6738,36 @@
             "tablename": "chatom_forum_outbox"
         },
         {
+            "indexdef": "CREATE INDEX chatom_forum_outbox_deliveries_available_idx ON public.chatom_forum_outbox_deliveries USING btree (status, available_at, id)",
+            "indexname": "chatom_forum_outbox_deliveries_available_idx",
+            "tablename": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_outbox_deliveries_delivery_id_unique ON public.chatom_forum_outbox_deliveries USING btree (delivery_id)",
+            "indexname": "chatom_forum_outbox_deliveries_delivery_id_unique",
+            "tablename": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_outbox_deliveries_identity_unique ON public.chatom_forum_outbox_deliveries USING btree (source_kind, source_id, consumer_key, destination_key)",
+            "indexname": "chatom_forum_outbox_deliveries_identity_unique",
+            "tablename": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_outbox_deliveries_lease_idx ON public.chatom_forum_outbox_deliveries USING btree (status, leased_until, id)",
+            "indexname": "chatom_forum_outbox_deliveries_lease_idx",
+            "tablename": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_outbox_deliveries_pkey ON public.chatom_forum_outbox_deliveries USING btree (id)",
+            "indexname": "chatom_forum_outbox_deliveries_pkey",
+            "tablename": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_outbox_deliveries_source_idx ON public.chatom_forum_outbox_deliveries USING btree (source_kind, source_id)",
+            "indexname": "chatom_forum_outbox_deliveries_source_idx",
+            "tablename": "chatom_forum_outbox_deliveries"
+        },
+        {
             "indexdef": "CREATE UNIQUE INDEX chatom_forum_pins_channel_message_unique ON public.chatom_forum_pins USING btree (channel_id, message_id)",
             "indexname": "chatom_forum_pins_channel_message_unique",
             "tablename": "chatom_forum_pins"
@@ -6462,6 +7106,36 @@
             "indexdef": "CREATE INDEX chatom_outbox_status_available_at_idx ON public.chatom_outbox USING btree (status, available_at)",
             "indexname": "chatom_outbox_status_available_at_idx",
             "tablename": "chatom_outbox"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_outbox_deliveries_available_idx ON public.chatom_outbox_deliveries USING btree (status, available_at, id)",
+            "indexname": "chatom_outbox_deliveries_available_idx",
+            "tablename": "chatom_outbox_deliveries"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_outbox_deliveries_delivery_id_unique ON public.chatom_outbox_deliveries USING btree (delivery_id)",
+            "indexname": "chatom_outbox_deliveries_delivery_id_unique",
+            "tablename": "chatom_outbox_deliveries"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_outbox_deliveries_identity_unique ON public.chatom_outbox_deliveries USING btree (source_kind, source_id, consumer_key, destination_key)",
+            "indexname": "chatom_outbox_deliveries_identity_unique",
+            "tablename": "chatom_outbox_deliveries"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_outbox_deliveries_lease_idx ON public.chatom_outbox_deliveries USING btree (status, leased_until, id)",
+            "indexname": "chatom_outbox_deliveries_lease_idx",
+            "tablename": "chatom_outbox_deliveries"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_outbox_deliveries_pkey ON public.chatom_outbox_deliveries USING btree (id)",
+            "indexname": "chatom_outbox_deliveries_pkey",
+            "tablename": "chatom_outbox_deliveries"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_outbox_deliveries_source_idx ON public.chatom_outbox_deliveries USING btree (source_kind, source_id)",
+            "indexname": "chatom_outbox_deliveries_source_idx",
+            "tablename": "chatom_outbox_deliveries"
         },
         {
             "indexdef": "CREATE UNIQUE INDEX chatom_pins_channel_message_unique ON public.chatom_pins USING btree (channel_id, message_id)",

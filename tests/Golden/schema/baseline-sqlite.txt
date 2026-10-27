@@ -279,6 +279,38 @@
   I chatom_forum_outbox_event_id_unique (event_id) unique
   I chatom_forum_outbox_status_available_at_idx (status,available_at)
   I (primary) (id)
+== testing:chatom_forum_outbox_deliveries
+  C id:varchar
+  C delivery_id:varchar
+  C source_kind:varchar
+  C source_id:varchar
+  C consumer_key:varchar
+  C destination_key:varchar
+  C originating_space:varchar
+  C source_event_id:varchar?
+  C handler_version:integer
+  C payload:text
+  C scope:text
+  C content_hash:varchar
+  C progress:text?
+  C status:varchar
+  C cancel_requested_at:datetime?
+  C cancel_reason:varchar?
+  C attempts:integer='0'
+  C available_at:datetime
+  C lease_token:varchar?
+  C leased_until:datetime?
+  C last_error_code:varchar?
+  C last_error_summary:varchar?
+  C completed_at:datetime?
+  C created_at:datetime
+  C updated_at:datetime
+  I chatom_forum_outbox_deliveries_available_idx (status,available_at,id)
+  I chatom_forum_outbox_deliveries_delivery_id_unique (delivery_id) unique
+  I chatom_forum_outbox_deliveries_identity_unique (source_kind,source_id,consumer_key,destination_key) unique
+  I chatom_forum_outbox_deliveries_lease_idx (status,leased_until,id)
+  I chatom_forum_outbox_deliveries_source_idx (source_kind,source_id)
+  I (primary) (id)
 == testing:chatom_forum_pins
   C id:varchar
   C channel_id:varchar
@@ -591,6 +623,38 @@
   I chatom_outbox_event_id_unique (event_id) unique
   I chatom_outbox_status_available_at_idx (status,available_at)
   I (primary) (id)
+== testing:chatom_outbox_deliveries
+  C id:varchar
+  C delivery_id:varchar
+  C source_kind:varchar
+  C source_id:varchar
+  C consumer_key:varchar
+  C destination_key:varchar
+  C originating_space:varchar
+  C source_event_id:varchar?
+  C handler_version:integer
+  C payload:text
+  C scope:text
+  C content_hash:varchar
+  C progress:text?
+  C status:varchar
+  C cancel_requested_at:datetime?
+  C cancel_reason:varchar?
+  C attempts:integer='0'
+  C available_at:datetime
+  C lease_token:varchar?
+  C leased_until:datetime?
+  C last_error_code:varchar?
+  C last_error_summary:varchar?
+  C completed_at:datetime?
+  C created_at:datetime
+  C updated_at:datetime
+  I chatom_outbox_deliveries_available_idx (status,available_at,id)
+  I chatom_outbox_deliveries_delivery_id_unique (delivery_id) unique
+  I chatom_outbox_deliveries_identity_unique (source_kind,source_id,consumer_key,destination_key) unique
+  I chatom_outbox_deliveries_lease_idx (status,leased_until,id)
+  I chatom_outbox_deliveries_source_idx (source_kind,source_id)
+  I (primary) (id)
 == testing:chatom_pins
   C id:varchar
   C channel_id:varchar
@@ -818,6 +882,38 @@
   C updated_at:datetime?
   I crm_chat_outbox_event_id_unique (event_id) unique
   I crm_chat_outbox_status_available_at_idx (status,available_at)
+  I (primary) (id)
+== testing:crm_chat_outbox_deliveries
+  C id:integer ai
+  C delivery_id:varchar
+  C source_kind:varchar
+  C source_id:varchar
+  C consumer_key:varchar
+  C destination_key:varchar
+  C originating_space:varchar
+  C source_event_id:varchar?
+  C handler_version:integer
+  C payload:text
+  C scope:text
+  C content_hash:varchar
+  C progress:text?
+  C status:varchar
+  C cancel_requested_at:datetime?
+  C cancel_reason:varchar?
+  C attempts:integer='0'
+  C available_at:datetime
+  C lease_token:varchar?
+  C leased_until:datetime?
+  C last_error_code:varchar?
+  C last_error_summary:varchar?
+  C completed_at:datetime?
+  C created_at:datetime
+  C updated_at:datetime
+  I crm_chat_outbox_deliveries_available_idx (status,available_at,id)
+  I crm_chat_outbox_deliveries_delivery_id_unique (delivery_id) unique
+  I crm_chat_outbox_deliveries_identity_unique (source_kind,source_id,consumer_key,destination_key) unique
+  I crm_chat_outbox_deliveries_lease_idx (status,leased_until,id)
+  I crm_chat_outbox_deliveries_source_idx (source_kind,source_id)
   I (primary) (id)
 == testing:crm_chat_pins
   C id:integer ai
@@ -1091,6 +1187,38 @@
   I (primary) (id)
   I x_chatom_outbox_event_id_unique (event_id) unique
   I x_chatom_outbox_status_available_at_idx (status,available_at)
+== second:x_chatom_outbox_deliveries
+  C id:varchar
+  C delivery_id:varchar
+  C source_kind:varchar
+  C source_id:varchar
+  C consumer_key:varchar
+  C destination_key:varchar
+  C originating_space:varchar
+  C source_event_id:varchar?
+  C handler_version:integer
+  C payload:text
+  C scope:text
+  C content_hash:varchar
+  C progress:text?
+  C status:varchar
+  C cancel_requested_at:datetime?
+  C cancel_reason:varchar?
+  C attempts:integer='0'
+  C available_at:datetime
+  C lease_token:varchar?
+  C leased_until:datetime?
+  C last_error_code:varchar?
+  C last_error_summary:varchar?
+  C completed_at:datetime?
+  C created_at:datetime
+  C updated_at:datetime
+  I (primary) (id)
+  I x_chatom_outbox_deliveries_available_idx (status,available_at,id)
+  I x_chatom_outbox_deliveries_delivery_id_unique (delivery_id) unique
+  I x_chatom_outbox_deliveries_identity_unique (source_kind,source_id,consumer_key,destination_key) unique
+  I x_chatom_outbox_deliveries_lease_idx (status,leased_until,id)
+  I x_chatom_outbox_deliveries_source_idx (source_kind,source_id)
 == second:x_chatom_pins
   C id:varchar
   C channel_id:varchar

@@ -36,6 +36,7 @@
             "mentions",
             "messages",
             "outbox",
+            "outbox_deliveries",
             "pins",
             "reactions",
             "receipts",

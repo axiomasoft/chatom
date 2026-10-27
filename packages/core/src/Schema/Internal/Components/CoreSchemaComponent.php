@@ -12,6 +12,18 @@ use Chatom\Schema\Internal\Steps\V1;
 /** Core tables of every space. The step list is append-only. */
 final class CoreSchemaComponent implements RetiresSteps, SchemaComponent
 {
+    /**
+     * Append-only ownership reservations. Only implemented classes enter steps().
+     *
+     * @var array<string, string>
+     */
+    public const array DELIVERY_STEP_RESERVATIONS = [
+        '2026_10_24_000001_create_outbox_deliveries' => 'P3.1: V1/CreateOutboxDeliveries.php',
+        '2026_10_24_000010_create_agent_reply_slots' => 'P3.7: V1/CreateAgentReplySlots.php',
+        '2026_10_24_000011_create_agent_reply_changes' => 'P3.7: V1/CreateAgentReplyChanges.php',
+        '2026_10_24_000020_add_notification_join_position' => 'P3.9: V1/AddNotificationJoinPosition.php',
+    ];
+
     public function id(): string
     {
         return 'core';
@@ -19,7 +31,7 @@ final class CoreSchemaComponent implements RetiresSteps, SchemaComponent
 
     public function tables(): array
     {
-        return ['space_state', 'channels', 'members', 'messages', 'reactions', 'pins', 'mentions', 'receipts', 'outbox'];
+        return ['space_state', 'channels', 'members', 'messages', 'reactions', 'pins', 'mentions', 'receipts', 'outbox', 'outbox_deliveries'];
     }
 
     public function steps(): array
@@ -34,6 +46,7 @@ final class CoreSchemaComponent implements RetiresSteps, SchemaComponent
             '2026_10_01_000007_create_mentions' => V1\CreateMentions::class,
             '2026_10_01_000008_create_receipts' => V1\CreateReceipts::class,
             '2026_10_01_000009_create_outbox' => V1\CreateOutbox::class,
+            '2026_10_24_000001_create_outbox_deliveries' => V1\CreateOutboxDeliveries::class,
         ];
     }
 

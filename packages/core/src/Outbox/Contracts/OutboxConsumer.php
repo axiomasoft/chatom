@@ -18,8 +18,9 @@ use Chatom\Spaces\Space;
  * Work that must leave the database (a queue job, a broadcast) is represented by the rows written here and started
  * from `SpaceTransactions::afterCommit()`.
  *
- * Return `true` when durable work was recorded for the event (the event is then `fanned`), `false` when the event is
- * not for this consumer.
+ * Return `true` only when a durable work row for this event actually exists on this connection
+ * (including an identical previously staged row). The event is then `fanned`, not delivered.
+ * Return `false` when no durable work was staged; an afterCommit callback alone never qualifies.
  */
 #[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface OutboxConsumer

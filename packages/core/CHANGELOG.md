@@ -4,6 +4,9 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ## [1.0.0] - Unreleased
 
+- Add the owning-space `outbox_deliveries` ledger and typed `DeliveryDefinition`, `DeliveryHandler`, `DeliverySource`, `DeliveryId`, `DeliveryRecord`, `DeliveryResult` and `DeliveryWriter` SPI through additive `PluginRegistrar::delivery()`. New step `2026_10_24_000001_create_outbox_deliveries` includes nullable progress and cancellation fields; earlier schema IDs and Webhooks storage stay intact. Staging requires a matching active transaction, canonical secret-free JSON and identical immutable content on duplicate identity. Core's logical-table budget grows by one. Relay settlement is introduced separately.
+- `OutboxConsumer` methods are unchanged: `true` means a durable row exists. The legacy realtime after-commit hint now returns `false` because it creates no delivery row; `fanned` describes durable staging, never transport completion. No historical private events are replayed. See the delivery-storage upgrade notes.
+
 - Add `MessagePurgeParticipant` and `PluginRegistrar::purgeParticipant()` without changing `MessagePurgeMember`. Core runs every veto before cleanup and passes immutable snapshots inside its transaction.
 - Restrict legacy node models/handlers to compiled external-host owners with their own schema, matching space/connection and exact guarded adapters. First-party descriptors require owner stores. `DocumentTesting::registered()` exposes the existing immutable registry view for owner fixtures.
 

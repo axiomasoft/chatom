@@ -71,6 +71,8 @@ final readonly class RealtimeOutboxFanout implements OutboxConsumer
             $driver->toChannel($spaceId, $channelId, $family->type(), $payload);
         });
 
-        return true;
+        // This legacy notification only schedules a callback; it creates no durable delivery row.
+        // The durable broadcast producer is a separate additive handler migration.
+        return false;
     }
 }

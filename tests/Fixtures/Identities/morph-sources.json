@@ -3,6 +3,9 @@
     "vocabularies": {
         "columns": {
             "frozen": {
+                "core/2026_10_24_000001_create_outbox_deliveries": [
+                    "source_id"
+                ],
                 "poll/2026_10_01_000301_create_polls": [
                     "source_type",
                     "source_id"
@@ -24,7 +27,7 @@
         }
     },
     "notes": {
-        "columns": "Schema steps that create a source_type/source_id pointer: only the poll extension table (polls). Both are nullable string(64).",
+        "columns": "Poll creates the nullable source_type/source_id extension pointer. The core delivery ledger adds non-null source_id string(64) discriminated by event|audit source_kind; this is delivery provenance, never an Eloquent morph or class pointer.",
         "writers": "P2.5/P2.6 F1: each owner store writes its own source pointer; the exact LegacyHostNodeStateAdapter bridge writes external-host child rows. ExtensionChildWriter delegates and writes no column. Snapshot clears both pointer columns; Reference/Both preserve the submitted alias and ID, reject new class names, and leave previously stored legacy values unchanged on reads and doctor checks.",
         "eloquent_morph_api": "No morphTo/morphs/morphMap/enforceMorphMap in package code: no first-party Eloquent relation writes a class name as a type.",
         "reference_nodes": "Every shipped node is Snapshot, so first-party nodes never write source_type.",

@@ -28,7 +28,7 @@ it('does not claim a fan-out while the broadcast driver is null', function (): v
     expect(app(RealtimeOutboxFanout::class)->consume($space, fanoutRecord()))->toBeFalse();
 });
 
-it('claims the fan-out and publishes once the host selects a broadcast driver', function (): void {
+it('publishes the legacy hint without claiming durable fanout when a driver is selected', function (): void {
     $spy = new stdClass;
     $spy->events = [];
     DriverTesting::register(app(), 'broadcast', 'spy', static fn (): BroadcastDriver => new class($spy) implements BroadcastDriver
@@ -47,6 +47,6 @@ it('claims the fan-out and publishes once the host selects a broadcast driver', 
     ChatomConfig::set('chatom.drivers.broadcast', 'spy');
     $space = app(SpaceDefinitions::class)->default();
 
-    expect(app(RealtimeOutboxFanout::class)->consume($space, fanoutRecord()))->toBeTrue()
+    expect(app(RealtimeOutboxFanout::class)->consume($space, fanoutRecord()))->toBeFalse()
         ->and($spy->events)->toBe(['chatom.message.hidden']);
 });

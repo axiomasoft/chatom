@@ -22,6 +22,55 @@ A cache written by another package version is ignored and recompiled on every bo
 `chatom:optimize`. Packages start at `1.0.0` and then follow independent SemVer. Keep dependency constraints
 compatible (`^1.0` for Composer, `^1.0.0` for npm peers); each package uses its own `<slug>/vX.Y.Z` monorepo tag. Deprecations follow the [deprecation policy](/reference/semver-policy#deprecation-policy).
 
+## Durable delivery storage
+
+Apply the additive core step `2026_10_24_000001_create_outbox_deliveries` on every owning space connection
+with the normal schema sync and migration commands above, then rebuild definitions caches. Existing core
+component/step IDs, event identities, wire keys and the Webhooks ledger retain their identities. This step
+creates nullable `progress`, `cancel_requested_at` and `cancel_reason` immediately. Later reserved core steps
+`2026_10_24_000010_create_agent_reply_slots`, `000011_create_agent_reply_changes` and
+`000020_add_notification_join_position` belong to their effect modules and are not registered until implemented.
+
+Plugins declare `DeliveryDefinition(key, handler, version, supportedVersions, maxAttempts: 12,
+leaseSeconds: 120, timeoutSeconds: 60)` through `PluginRegistrar::delivery()`. The compiler captures ownership;
+keys start with the declaring plugin ID and cannot use the reserved `core.broadcast`, `core.agent`, `core.audit`,
+`core.search`, `core.push` or `core.push.fanout` keys. Handler classes implement the new `DeliveryHandler` SPI
+and are constructed only at delivery time. `supportedVersions` is a nonempty unique list containing the producer
+version; the lease must exceed the timeout by at least ten seconds. No methods were added to an existing Implement SPI.
+
+Inside the active owning-space transaction, call `DeliveryWriter::stage(SpaceId, DeliverySource, consumerKey,
+destinationKey, payload)`. It never starts an independent transaction. `DeliverySource::event(eventId)` preserves
+event provenance; `DeliverySource::audit(auditId)` needs no fabricated event. Payload is a JSON object containing
+integer `version`, nonempty semantic `destination_revision` and `audience_policy` strings (at most 191 bytes each),
+and the handler's required input. An example is
+`['version' => 1, 'destination_revision' => 'endpoint-v1', 'audience_policy' => 'channel-private-v1', 'data' => ['message_id' => 'm1']]`.
+Never put credentials, requests, models or service objects in it. Common credential keys are rejected recursively;
+the producer must still sanitize its application data. Keep secret lookup in the runtime handler using the stable
+destination ID/revision. Secret rotation does not change a destination's semantic identity.
+
+The unique identity is `(source_kind, source_id, consumer_key, destination_key)`, independent of payload version.
+Canonical JSON ignores object-key order and preserves list order and scalar values. A duplicate returns the original
+`DeliveryId` only when its immutable content hash matches; altered payload, version, originating space, tenant,
+destination revision or audience policy raises `DeliveryIntentConflict`. Operational handler policy and unrelated
+configuration/definitions digests do not enter this hash or the semantic compatibility fingerprint. Pin destination
+revision and audience policy at staging; never substitute a new destination when delivering an old row.
+`DeliveryRecord::idempotencyKey` is `chatom.delivery:<deliveryId>` and survives retry/redrive. At-least-once delivery
+requires destination deduplication where repeat business effects must be suppressed; it does not promise exactly once.
+
+The nullable `progress` checkpoint is excluded from immutable payload/content hash. Its internal writer permits
+only a live `core.push.fanout` lease, using status, current lease token, owning DB clock and cancellation checks.
+The page owner must verify strict native-key advancement and commit children plus checkpoint together.
+`DeliveryResult::continued(availableAt)` requires that advancing checkpoint to have committed under the current
+lease; the settlement implementation must reject missing advancement with `DELIVERY_CONTINUATION_WITHOUT_PROGRESS`.
+Continuation settlement and push pagination are separate effect-module work; ordinary retry budgets never reset.
+
+`OutboxConsumer::key/consume` retain their signatures. Return `true` only after a durable destination row exists
+on the event's connection, including an identical staged duplicate. A queue push or after-commit callback alone
+does not qualify. The legacy realtime hint now returns `false`; its existing best-effort publication still runs.
+Historical callback-only `fanned` rows do not prove delivery and cannot be used as a replay backlog. Record a
+deployment cutover watermark when enabling each required producer; never automatically replay old private content.
+This storage/SPI addition alone does not claim the later relay or required-effect families are implemented.
+
 ## Owner state and purge migration
 
 First-party child-state nodes now register `NodeDefinition::stateStore()` and implement the existing additive

@@ -79,6 +79,9 @@ JSON columns hold opaque application data that is read as a whole. They are neve
 | `messages.content`, `messages.reaction_summary` | document or projection read as a whole |
 | `attachments.meta`, `poll_extensions.data` | metadata or node state read as a whole |
 | `outbox.payload`, `webhook_deliveries.payload` | event body |
+| `outbox_deliveries.payload` | immutable versioned delivery input read as a whole |
+| `outbox_deliveries.scope` | captured semantic delivery scope read as a whole |
+| `outbox_deliveries.progress` | internal fanout checkpoint read as a whole under lease CAS |
 | `webhook_endpoints.events`, `data_allowlist`, `scope_allowlist` | filtered in PHP after the endpoints of a space are loaded, not in SQL |
 | `space_state.table_map` | drift diagnostics |
 | `schema_registry.depends_on`, `schema_registry.tables` | lifecycle metadata of a component, read as a whole |
@@ -537,6 +540,46 @@ Primary key: `migration`.
 | Index | Columns | Unique |
 | --- | --- | --- |
 | `chatom_schema_registry_space_component_idx` | `space`, `component` | no |
+
+#### `chatom_outbox_deliveries` — component `core`
+
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `id` | uuid | no | — |
+| `delivery_id` | uuid | no | — |
+| `source_kind` | string(16) | no | — |
+| `source_id` | string(64) | no | — |
+| `consumer_key` | string(128) | no | — |
+| `destination_key` | string(191) | no | — |
+| `originating_space` | string(64) | no | — |
+| `source_event_id` | string(64) | yes | — |
+| `handler_version` | integer unsigned | no | — |
+| `payload` | json | no | — |
+| `scope` | json | no | — |
+| `content_hash` | char(64) | no | — |
+| `progress` | json | yes | — |
+| `status` | string(24) | no | — |
+| `cancel_requested_at` | dateTime | yes | — |
+| `cancel_reason` | string(128) | yes | — |
+| `attempts` | integer unsigned | no | `0` |
+| `available_at` | dateTime | no | — |
+| `lease_token` | uuid | yes | — |
+| `leased_until` | dateTime | yes | — |
+| `last_error_code` | string(128) | yes | — |
+| `last_error_summary` | string(1024) | yes | — |
+| `completed_at` | dateTime | yes | — |
+| `created_at` | dateTime | no | — |
+| `updated_at` | dateTime | no | — |
+
+Primary key: `id`.
+
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_outbox_deliveries_delivery_id_unique` | `delivery_id` | yes |
+| `chatom_outbox_deliveries_identity_unique` | `source_kind`, `source_id`, `consumer_key`, `destination_key` | yes |
+| `chatom_outbox_deliveries_available_idx` | `status`, `available_at`, `id` | no |
+| `chatom_outbox_deliveries_lease_idx` | `status`, `leased_until`, `id` | no |
+| `chatom_outbox_deliveries_source_idx` | `source_kind`, `source_id` | no |
 
 ### Forum space (`chatom_forum_` tables owned by the `forum` component; the core tables repeat the default space)
 
