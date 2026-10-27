@@ -9,7 +9,11 @@ use Chatom\Attributes\SpiKind;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Space;
 
-/** Coordinates plugin-owned cleanup when a message is purged. */
+/**
+ * Coordinates plugin-owned cleanup when a message is purged.
+ *
+ * @deprecated External-host model compatibility. New participants implement MessagePurgeParticipant.
+ */
 #[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface MessagePurgeMember
 {

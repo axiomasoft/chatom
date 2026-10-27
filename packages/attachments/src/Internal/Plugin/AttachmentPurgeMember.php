@@ -5,28 +5,30 @@ declare(strict_types=1);
 namespace Chatom\Attachments\Internal\Plugin;
 
 use Chatom\Attachments\Enums\MediaState;
-use Chatom\Attachments\Internal\Support\StoredValue;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\ChatManager;
-use Chatom\Messages\Contracts\MessagePurgeMember;
+use Chatom\Messages\Contracts\MessagePurgeParticipant;
+use Chatom\Messages\Data\MessageId;
+use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
-use Chatom\Messages\Models\Message;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Illuminate\Database\Eloquent\Collection;
 
 /** @internal */
-final class AttachmentPurgeMember implements MessagePurgeMember
+final class AttachmentPurgeMember implements MessagePurgeParticipant
 {
-    public function blocksPurge(Space $space, string $messageId): bool
+    public function blocksPurge(SpaceId $space, MessageId $message): bool
     {
         return false;
     }
 
-    public function purge(Space $space, Message $message): void
+    public function purge(SpaceId $space, MessageSnapshot $message): void
     {
+        $space = resolve(SpaceDefinitions::class)->get($space);
         $connection = resolve(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()));
         $table = $space->table('attachments');
 
@@ -41,7 +43,7 @@ final class AttachmentPurgeMember implements MessagePurgeMember
             // A core-only install has no attachment model or storage driver, and a space without a model of its own
             // would read the default space's attachments table instead. A leftover attachment table from an earlier
             // install must retain its rows and bytes until a model of the space is available to purge them.
-            if ($connection->table($table)->where('message_id', StoredValue::string($message->getKey()))->exists()) {
+            if ($connection->table($table)->where('message_id', $message->id->value)->exists()) {
                 throw new MessageRejectedException(reason: RejectionCode::AttachmentPurgeBlocked);
             }
 
@@ -49,7 +51,7 @@ final class AttachmentPurgeMember implements MessagePurgeMember
         }
 
         /** @var Collection<int,Attachment> $items */
-        $items = $attachmentModel::query()->where('message_id', $message->getKey())->get();
+        $items = $attachmentModel::query()->where('message_id', $message->id->value)->get();
         foreach ($items as $attachment) {
             if ($attachment->state !== MediaState::Deleted) {
                 $locator = (! in_array($attachment->storage_key, [null, '', '0'], true) ? $attachment->storage_key : null) ?? $attachment->url;

@@ -9,12 +9,12 @@ use Chatom\Attachments\Exceptions\AttachmentsDisabledException;
 use Chatom\Attachments\Internal\Http\Requests\UploadAttachmentRequest;
 use Chatom\Attachments\Internal\Http\Resources\AttachmentResource;
 use Chatom\Attachments\Internal\Services\AttachmentService;
-use Chatom\Attachments\Internal\Support\StoredValue;
 use Chatom\Authorization\Contracts\Authorizer;
-use Chatom\Channels\Contracts\ChannelLookup;
+use Chatom\Authorization\Contracts\ChannelAccess;
+use Chatom\Channels\Contracts\ChannelSnapshotReader;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
-use Chatom\Channels\Models\Channel;
+use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Http\Concerns\ResolvesChatomHttp;
 use Chatom\Spaces\Contracts\Spaces;
 use Chatom\Spaces\Data\FindSpace;
@@ -37,7 +37,8 @@ final class AttachmentController extends HttpController
     use ResolvesChatomHttp;
 
     public function __construct(
-        private readonly ChannelLookup $channels,
+        private readonly ChannelSnapshotReader $channels,
+        private readonly ChannelAccess $access,
         private readonly Spaces $spaces,
         private readonly Authorizer $authorization,
         private readonly ActorDirectory $actors,
@@ -54,12 +55,12 @@ final class AttachmentController extends HttpController
 
         $this->authorization->authorize(
             $this->actors->refOf($this->actor($request)), ChannelAction::SendMessage,
-            ChannelId::from(StoredValue::string($model->getKey())), SpaceId::from($this->space($request) ?? 'default'),
+            $model, SpaceId::from($this->space($request) ?? 'default'),
         );
 
         $this->assertAttachmentsEnabled($request);
 
-        $attachment = $this->attachments->upload(
+        $attachment = $this->attachments->uploadToChannel(
             channel: $model,
             file: $request->file('file'),
             space: $this->space($request),
@@ -87,8 +88,15 @@ final class AttachmentController extends HttpController
      * Resolve a route-bound channel through the service (space-aware read), 404 on
      * absence. The controller never queries Eloquent directly.
      */
-    private function resolveChannel(Request $request, string $id): Channel
+    private function resolveChannel(Request $request, string $id): ChannelId
     {
-        return $this->visibleChannelOrFail($request, $this->channels->find(id: $id, space: $this->space($request)), $id);
+        $space = SpaceId::from($this->space($request) ?? 'default');
+        $channel = ChannelId::from($id);
+
+        if ($this->channels->find($space, $channel) === null || ! $this->access->view($space, $channel, $this->actors->refOf($this->actor($request)))) {
+            throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");
+        }
+
+        return $channel;
     }
 }

@@ -1,0 +1,42 @@
+{
+    "schema": "chatom-host-model-api/v1",
+    "note": "Deprecated, exact host-only signatures. No runtime callsite, query, lazy relation or write permission.",
+    "methods": [
+        {
+            "method": "Chatom\\Attachments\\Internal\\Services\\AttachmentService::upload",
+            "target": "Chatom\\Channels\\Models\\Channel",
+            "members": [
+                "getKey()"
+            ],
+            "reason": "Legacy host upload adapter delegates to uploadToChannel.",
+            "test": "tests/Integration/Composition/Packages/attachments/Feature/AttachmentUploadTest.php",
+            "structural_digest": "6fd1fe236d74231175ba4220ebe897163d2e8e07"
+        },
+        {
+            "method": "Chatom\\Attachments\\Testing\\StagedAttachment::forSend",
+            "target": "Chatom\\Channels\\Models\\Channel",
+            "members": [
+                "getKey()"
+            ],
+            "reason": "Legacy host fixture adapter delegates to forChannel.",
+            "test": "tests/Integration/Composition/Packages/attachments/Feature/AttachmentUploadTest.php",
+            "structural_digest": "57e60054b84f4a47e505da116b82bc3375ded4b5"
+        },
+        {
+            "method": "Chatom\\Attachments\\Models\\Attachment::message",
+            "target": "Chatom\\Messages\\Models\\Message",
+            "members": [],
+            "reason": "Deprecated host relation declaration; no first-party relation access permitted.",
+            "test": "tests/Arch/ReadBoundaryTest.php",
+            "structural_digest": "7bc4a229fe43419443b3fffba4e38ad3c9dc2fdb"
+        },
+        {
+            "method": "Chatom\\Poll\\Models\\Internal\\PollExtension::message",
+            "target": "Chatom\\Messages\\Models\\Message",
+            "members": [],
+            "reason": "Deprecated host relation declaration; Poll config comes from MessageSnapshot.",
+            "test": "tests/Integration/Documents/OwnedNodeStateReadReplayTest.php",
+            "structural_digest": "801e3cc46880ffc9fbb2dd1ce8a544c45ba707ed"
+        }
+    ]
+}

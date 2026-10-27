@@ -12,13 +12,12 @@ use Chatom\Documents\Data\NodeStateReadBatch;
 use Chatom\Documents\Data\NodeStateReference;
 use Chatom\Documents\Data\NodeStateSnapshot;
 use Chatom\Documents\Data\ResolvedExtension;
+use Chatom\Documents\Internal\Compatibility\LegacyHostNodeStateAdapter;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\Internal\Services\NodeVersioning;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Models\Message;
-use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Spaces\Data\SpaceId;
-use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Support\Internal\Values;
 use Illuminate\Database\Eloquent\Model;
 use LogicException;
@@ -339,11 +338,24 @@ final readonly class MessageExtensionResolver
      */
     private function loadRowsFor(string $modelClass, array $messageIds, array $idToKey, ?string $space): array
     {
-        $query = Values::model(method_exists($modelClass, 'forSpace') ? $modelClass::forSpace(resolve(CompiledSchema::class)->space(resolve(SpaceRegistry::class)->get($space ?? 'default')->aliasOfId() ?? $space ?? 'default')) : new $modelClass)->newQuery()->whereIn('message_id', $messageIds);
+        $definition = null;
+        foreach ($this->nodes->all() as $candidate) {
+            if ($candidate->stateModel === $modelClass) {
+                $definition = $candidate;
+
+                break;
+            }
+        }
+
+        if ($definition === null) {
+            throw new LogicException('LEGACY_HOST_NODE_REQUIRED: no compiled legacy descriptor.');
+        }
+        $loaded = resolve(LegacyHostNodeStateAdapter::class)
+            ->loadRows($definition, SpaceId::from($space ?? 'default'), $messageIds);
 
         $rows = [];
 
-        foreach ($query->get() as $row) {
+        foreach ($loaded as $row) {
             /** @var Model $row */
             $messageId = Values::string($row->getAttribute('message_id'));
             $instanceId = Values::string($row->getAttribute('instance_id'));

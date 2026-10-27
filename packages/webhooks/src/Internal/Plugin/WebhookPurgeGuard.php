@@ -4,20 +4,22 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Internal\Plugin;
 
-use Chatom\Messages\Contracts\MessagePurgeMember;
+use Chatom\Messages\Contracts\MessagePurgeParticipant;
+use Chatom\Messages\Data\MessageId;
+use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
-use Chatom\Messages\Models\Message;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
-use Chatom\Spaces\Space;
-use Chatom\Webhooks\Internal\Support\StoredValue;
 
 /** Contribution registered through the plugin registrar. */
-final class WebhookPurgeGuard implements MessagePurgeMember
+final class WebhookPurgeGuard implements MessagePurgeParticipant
 {
-    public function blocksPurge(Space $space, string $messageId): bool
+    public function blocksPurge(SpaceId $space, MessageId $message): bool
     {
+        $space = resolve(SpaceDefinitions::class)->get($space);
+        $messageId = $message->value;
         $table = $space->table('webhook_deliveries');
         $connection = resolve(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()));
 
@@ -44,9 +46,9 @@ final class WebhookPurgeGuard implements MessagePurgeMember
         return false;
     }
 
-    public function purge(Space $space, Message $message): void
+    public function purge(SpaceId $space, MessageSnapshot $message): void
     {
-        if ($this->blocksPurge($space, StoredValue::string($message->getKey()))) {
+        if ($this->blocksPurge($space, $message->id)) {
             throw new MessageRejectedException(reason: RejectionCode::AttachmentPurgeBlocked);
         }
     }

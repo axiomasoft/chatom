@@ -12,6 +12,7 @@ use Chatom\Documents\Contracts\ExtensionHandlerV2;
 use Chatom\Documents\Contracts\NodeCodec;
 use Chatom\Documents\Contracts\NodeStateStore;
 use Chatom\Documents\Contracts\NodeUpgrader;
+use Chatom\Documents\Internal\Compatibility\FirstPartyOwners;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Messages\Contracts\MessageContributor;
 use Chatom\Messages\Contracts\MessageViewContributor;
@@ -227,6 +228,9 @@ final readonly class ContentCompiler
         $this->checkChildState($id, $node, $definition);
 
         if ($definition->handler !== null) {
+            if ($definition->stateStore !== null && ! is_a($definition->handler, ExtensionHandlerV2::class, true)) {
+                $this->checks->problems[] = "NODE_HANDLER {$id} node {$slug} owner store requires ExtensionHandlerV2";
+            }
             $this->checkNodeClass($id, $node, 'NODE_HANDLER', "node {$slug} handler", 'node handler', $definition->handler,
                 is_a($definition->handler, ExtensionHandlerV2::class, true) ? ExtensionHandlerV2::class : ExtensionHandler::class, instantiable: false);
         }
@@ -301,6 +305,10 @@ final readonly class ContentCompiler
             }
 
             return;
+        }
+
+        if ($definition->stateModel !== null && FirstPartyOwners::contains($id, $node['class'])) {
+            $this->checks->problems[] = "NODE_LEGACY_FIRST_PARTY {$id} node {$slug} must use an owner NodeStateStore; legacy models are external-host only";
         }
 
         if ($definition->version > 1 || $definition->upgraders !== []) {

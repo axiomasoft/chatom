@@ -1378,7 +1378,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "a1f35d81f39c6e7ad235aea85dce4ed67b78533a920bc97b237c7145ec3b5210"
+            "sha256": "dfbf5e8632602e20ab0cb7620cdc93b7aa6ced7345c5c38d24918a72ecb4d28a"
         },
         {
             "path": "packages/core/src/Documents/Contracts/ExtensionHandlerV2.php",
@@ -1416,7 +1416,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "1c3a54e87c18c427b3a101402faf7abee738177487625007a9fd5a15fb18ec1f"
+            "sha256": "5cd8d4f909164e29661ebd0ef8e99df9e7b17155ec07b5b8adf3e29f10fb0e1f"
         },
         {
             "path": "packages/core/src/Documents/Contracts/ProvidesViewerProjection.php",
@@ -1553,6 +1553,21 @@
         },
         {
             "path": "packages/core/src/Documents/Exceptions/UnknownExtensionException.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Documents/Internal/Compatibility/FirstPartyOwners.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Documents/Internal/Compatibility/LegacyHostExtensionAdapter.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php",
             "package": "core",
             "zone": "general"
         },
@@ -2197,7 +2212,12 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "eee378ad93d9146ea988c4d7abd91213e3d92fabc83ca7f5a0a4847b19adde73"
+            "sha256": "a244416f68efc451c016fe187fb81de24f88253a2d0e1513ca31ccc32d47a692"
+        },
+        {
+            "path": "packages/core/src/Messages/Contracts/MessagePurgeParticipant.php",
+            "package": "core",
+            "zone": "general"
         },
         {
             "path": "packages/core/src/Messages/Contracts/MessageReadLocks.php",
@@ -5709,6 +5729,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/poll/src/Diagnostics/Internal/StoredSourcesHealthCheck.php",
+            "package": "poll",
+            "zone": "general"
+        },
+        {
             "path": "packages/poll/src/Enums/PollProjection.php",
             "package": "poll",
             "zone": "general",
@@ -5722,6 +5747,11 @@
         },
         {
             "path": "packages/poll/src/Internal/Models/PollVote.php",
+            "package": "poll",
+            "zone": "general"
+        },
+        {
+            "path": "packages/poll/src/Internal/Persistence/PollStateStore.php",
             "package": "poll",
             "zone": "general"
         },
@@ -5931,6 +5961,16 @@
         },
         {
             "path": "packages/testkit/src/Internal/Services/CounterHandler.php",
+            "package": "testkit",
+            "zone": "general"
+        },
+        {
+            "path": "packages/testkit/src/Internal/Services/CounterStateStore.php",
+            "package": "testkit",
+            "zone": "general"
+        },
+        {
+            "path": "packages/testkit/src/Internal/Services/CounterStoredSourcesHealthCheck.php",
             "package": "testkit",
             "zone": "general"
         },

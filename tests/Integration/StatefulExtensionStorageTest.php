@@ -4,23 +4,28 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Diagnostics\Internal\Services\DoctorReportBuilder;
 use Chatom\Documents\Data\MessageDocument;
+use Chatom\Documents\Data\NodeStateKey;
+use Chatom\Documents\Data\NodeStateWrite;
 use Chatom\Documents\Data\ResolvedExtension;
-use Chatom\Documents\Enums\NodeStorage;
 use Chatom\Documents\Enums\ReferencePolicy;
-use Chatom\Documents\Internal\Services\ExtensionChildWriter;
+use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Contracts\MessageReadLocks;
+use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Http\Resources\MessageResource;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\MessageExtensionResolver;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Models\Concerns\HasChatomKey;
@@ -30,6 +35,7 @@ use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\Internal\Services\CounterCodec;
 use Chatom\Testkit\Internal\Services\CounterExtension;
 use Chatom\Testkit\Internal\Services\CounterExtensionFixture;
+use Chatom\Testkit\Internal\Services\CounterStateStore;
 use Chatom\Testkit\SchemaFixtures;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -557,15 +563,13 @@ it('reads a stored class name as it is, keeps it on an unchanged edit and refuse
         content: sourcedDocument('both', 'poll'),
     ));
     CounterExtension::query()->where('instance_id', 'src-1')->update(['source_type' => 'App\\Models\\Poll']);
-    $writer = app(ExtensionChildWriter::class);
-
-    $writer->persist(sourcedDocument('both', 'App\\Models\\Poll'), (string) $message->getKey(), 'default');
+    statefulOwnerPersist(sourcedDocument('both', 'App\\Models\\Poll'), $message);
 
     expect(CounterExtension::query()->where('instance_id', 'src-1')->value('source_type'))->toBe('App\\Models\\Poll')
-        ->and(fn () => $writer->persist(sourcedDocument('both', 'App\\Models\\Other'), (string) $message->getKey(), 'default'))
+        ->and(fn () => statefulOwnerPersist(sourcedDocument('both', 'App\\Models\\Other'), $message))
         ->toThrow(ValidationException::class);
 
-    $writer->persist(sourcedDocument('both', 'poll'), (string) $message->getKey(), 'default');
+    statefulOwnerPersist(sourcedDocument('both', 'poll'), $message);
 
     expect(CounterExtension::query()->where('instance_id', 'src-1')->value('source_type'))->toBe('poll');
 });
@@ -584,9 +588,10 @@ it('lists the stored class names in chatom:doctor without rewriting them', funct
     CounterExtension::query()->where('instance_id', 'src-1')->update(['source_type' => 'App\\Models\\Poll']);
     $legacy = app(DoctorReportBuilder::class)->build('default');
 
-    expect($clean->slices['DOC-STORED'])->toBe(['legacy_source_types' => 0, 'status' => 'ok'])
+    expect($clean->slices['chatom.testkit.stored-sources'])->toBe(['legacy_source_types' => 0, 'status' => 'ok'])
         ->and(array_column($clean->findings, 'code'))->not->toContain('DOC-STORED-001')
-        ->and($legacy->slices['DOC-STORED'])->toBe(['legacy_source_types' => 1, 'status' => 'legacy'])
+        ->and($legacy->slices['chatom.testkit.stored-sources'])->toBe(['legacy_source_types' => 1, 'status' => 'legacy'])
+        ->and($legacy->slices['DOC-STORED'])->toBe(['legacy_source_types' => 0, 'status' => 'ok'])
         ->and(array_column($legacy->findings, 'code'))->toContain('DOC-STORED-001')
         ->and(CounterExtension::query()->where('instance_id', 'src-1')->value('source_type'))->toBe('App\\Models\\Poll');
 });
@@ -599,8 +604,25 @@ function registerPolicyKind(string $slug, string $policy): void
 {
     bindExtensionFixture(NodeDefinition::make($slug)
         ->codec(CounterCodec::class)
-        ->storage(NodeStorage::ChildState, CounterExtension::class)
+        ->stateStore(CounterStateStore::class, 'test_counter')
         ->reference(ReferencePolicy::from($policy)));
+}
+
+/** A disposable owner-store transaction tests source preservation without bypassing the production dispatcher. */
+function statefulOwnerPersist(MessageDocument $document, Message $message): void
+{
+    DB::transaction(function () use ($document, $message): void {
+        $space = SpaceId::from('default');
+        $channel = ChannelId::from($message->channel_id);
+        $locks = app(MessageReadLocks::class)->forTransaction($space, [$channel]);
+        foreach ($document->extensionNodes() as $attrs) {
+            $definition = app(NodeRegistry::class)->get($attrs['ext']);
+            app(CounterStateStore::class)->persist(new NodeStateWrite(
+                new NodeStateKey($space, MessageId::from($message->getKey()), $attrs['ext'], $attrs['instanceId']),
+                $channel, 1, $attrs['data'], $definition->reference, $attrs['source']['type'] ?? null, $attrs['source']['id'] ?? null, $locks,
+            ));
+        }
+    });
 }
 
 // ===========================================================================
@@ -634,7 +656,7 @@ it('writes the child row to the prefixed space table and resolves it space-scope
     // stateful kind so PersistExtensionNodeState routes its rows there.
     bindExtensionFixture(NodeDefinition::make('test.crm-counter')
         ->codec(CounterCodec::class)
-        ->storage(NodeStorage::ChildState, StatefulCrmCounterExtension::class)
+        ->stateStore(CounterStateStore::class, 'test_counter')
         ->reference(ReferencePolicy::Both));
 
     $sender = statefulSender('eb7dd81b-c817-047f-0a97-6e6b3b1db5ff');

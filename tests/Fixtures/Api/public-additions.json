@@ -333,6 +333,89 @@
             "evolution_strategy": "Additive Call SPI approved by owner answer Q2; the core adapter preserves existing signed bytes and HTTP validation behavior. Callers own the audience/filter scope and endpoint seek format. No encryption promise or host Implement change.",
             "compatibility_test": "tests/Integration/Forum/ForumCursorContractTest.php::reuses the public scoped codec with unchanged wire and cursor validation semantics",
             "decision_reference": "Owner answer Q2 (public scoped cursor codec); docs/upgrade.md#forum-owner-ports-and-pagination"
+        },
+        {
+            "package": "core",
+            "symbol": "Chatom\\Messages\\Contracts\\MessagePurgeParticipant",
+            "manifest": "packages/core/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Messages\\Contracts\\MessagePurgeParticipant",
+            "members": [
+                "methods/blocksPurge",
+                "methods/purge"
+            ],
+            "introduced_source": {
+                "path": "packages/core/src/Messages/Contracts/MessagePurgeParticipant.php",
+                "start_line": 15,
+                "end_line": 20
+            },
+            "category": "spi.implement",
+            "caller": "packages/attachments/src/Internal/Plugin/AttachmentPurgeMember.php",
+            "owning_package": "core",
+            "why_existing_api_cannot_serve": "Legacy MessagePurgeMember receives a core Model and Space. The additive participant preserves the host Implement ABI while first-party cleanup receives only immutable identities.",
+            "why_internal_is_insufficient": "Independent package code needs a classified cross-package contract; internal access would reintroduce migration debt.",
+            "evolution_strategy": "Additive API; legacy host model/Implement signatures and the established SemVer removal policy remain unchanged.",
+            "compatibility_test": "tests/Integration/Composition/PurgeParticipantContractTest.php::passes immutable identity to participants inside the core purge transaction after every veto",
+            "decision_reference": "runtime-design#ports; runtime-design#node-state; docs/upgrade.md#owner-state-and-purge-migration"
+        },
+        {
+            "package": "core",
+            "symbol": "Chatom\\Plugins\\PluginRegistrar::purgeParticipant",
+            "manifest": "packages/core/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Plugins\\PluginRegistrar/methods/purgeParticipant",
+            "members": [],
+            "introduced_source": {
+                "path": "packages/core/src/Plugins/PluginRegistrar.php",
+                "start_line": 194,
+                "end_line": 199
+            },
+            "category": "spi.call",
+            "caller": "packages/webhooks/src/WebhooksPlugin.php",
+            "owning_package": "core",
+            "why_existing_api_cannot_serve": "New participants need a declarative registrar slot without changing purgeMember's host-only model contract.",
+            "why_internal_is_insufficient": "Independent package code needs a classified cross-package contract; internal access would reintroduce migration debt.",
+            "evolution_strategy": "Additive API; legacy host model/Implement signatures and the established SemVer removal policy remain unchanged.",
+            "compatibility_test": "tests/Integration/Composition/PurgeParticipantContractTest.php::keeps message and owner rows when the final participant vetoes before cleanup",
+            "decision_reference": "runtime-design#ports; runtime-design#node-state; docs/upgrade.md#owner-state-and-purge-migration"
+        },
+        {
+            "package": "core",
+            "symbol": "Chatom\\Documents\\Testing\\DocumentTesting::registered",
+            "manifest": "packages/core/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Documents\\Testing\\DocumentTesting/methods/registered",
+            "members": [],
+            "introduced_source": {
+                "path": "packages/core/src/Documents/Testing/DocumentTesting.php",
+                "start_line": 59,
+                "end_line": 62
+            },
+            "category": "spi.call",
+            "caller": "packages/testkit/src/Internal/Services/CounterStateStore.php",
+            "owning_package": "core",
+            "why_existing_api_cannot_serve": "The Counter fixture must inspect its registered slug/store/component mapping through a supported registry view rather than importing core internals.",
+            "why_internal_is_insufficient": "Independent package code needs a classified cross-package contract; internal access would reintroduce migration debt.",
+            "evolution_strategy": "Additive API; legacy host model/Implement signatures and the established SemVer removal policy remain unchanged.",
+            "compatibility_test": "tests/Integration/StatefulExtensionStorageTest.php::maps the reference policy onto the persisted child columns",
+            "decision_reference": "runtime-design#ports; runtime-design#node-state; docs/upgrade.md#owner-state-and-purge-migration"
+        },
+        {
+            "package": "attachments",
+            "symbol": "Chatom\\Attachments\\Testing\\StagedAttachment::forChannel",
+            "manifest": "packages/attachments/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Attachments\\Testing\\StagedAttachment/methods/forChannel",
+            "members": [],
+            "introduced_source": {
+                "path": "packages/attachments/src/Testing/StagedAttachment.php",
+                "start_line": 30,
+                "end_line": 60
+            },
+            "category": "spi.call",
+            "caller": "packages/attachments/src/Testing/StagedAttachment.php",
+            "owning_package": "attachments",
+            "why_existing_api_cannot_serve": "The existing fixture accepts a foreign Channel model. An additive identity-based method permits migration while preserving the old host adapter.",
+            "why_internal_is_insufficient": "Independent package code needs a classified cross-package contract; internal access would reintroduce migration debt.",
+            "evolution_strategy": "Additive API; legacy host model/Implement signatures and the established SemVer removal policy remain unchanged.",
+            "compatibility_test": "tests/Integration/Composition/Packages/attachments/Feature/AttachmentUploadTest.php",
+            "decision_reference": "runtime-design#ports; runtime-design#node-state; docs/upgrade.md#owner-state-and-purge-migration"
         }
     ]
 }

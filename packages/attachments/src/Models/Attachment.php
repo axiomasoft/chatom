@@ -78,6 +78,8 @@ abstract class Attachment extends Model
     }
 
     /**
+     * @deprecated Host-only relation. First-party readers use message snapshots.
+     *
      * @return BelongsTo<Message, $this>
      */
     public function message(): BelongsTo

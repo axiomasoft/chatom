@@ -1,0 +1,127 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Poll\Internal\Persistence;
+
+use Chatom\Documents\Contracts\NodeStateStore;
+use Chatom\Documents\Data\NodeStateKey;
+use Chatom\Documents\Data\NodeStateReadBatch;
+use Chatom\Documents\Data\NodeStateReconciliation;
+use Chatom\Documents\Data\NodeStateSnapshot;
+use Chatom\Documents\Data\NodeStateWrite;
+use Chatom\Documents\Enums\ReferencePolicy;
+use Chatom\Messages\Contracts\MessageReadLocks;
+use Chatom\Messages\Enums\MessageReadConsistency;
+use Chatom\Poll\Internal\PollNode;
+use Chatom\Poll\Models\Internal\PollExtension;
+use Chatom\Schema\Contracts\SchemaSpaceResolver;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Illuminate\Validation\ValidationException;
+use LogicException;
+
+/** Owns Poll rows. Core supplies message/channel identity and holds channel authority before delegation. */
+final readonly class PollStateStore implements NodeStateStore
+{
+    public function __construct(private SchemaSpaceResolver $spaces, private MessageReadLocks $locks) {}
+
+    private function model(NodeStateKey $key): PollExtension
+    {
+        if ($key->nodeSlug !== PollNode::SLUG) {
+            throw new LogicException('Poll state requires its registered owner and schema component.');
+        }
+
+        $model = PollExtension::forSpace($this->spaces->resolve($key->space->value));
+
+        if ($model->getConnection() !== resolve(SpaceTransactions::class)->connection($key->space)) {
+            throw new LogicException('Poll state connection differs from its originating space.');
+        }
+
+        return $model;
+    }
+
+    public function persist(NodeStateWrite $write): void
+    {
+        $this->locks->assertValid($write->locks, $write->key->space, [$write->channel]);
+        $model = $this->model($write->key);
+        $identity = ['message_id' => $write->key->message->value, 'instance_id' => $write->key->instanceId];
+        $row = $model->newQuery()->where($identity)->lockForUpdate()->first();
+        $type = $write->reference === ReferencePolicy::Snapshot ? null : $write->sourceType;
+
+        if ($type !== null && $type !== '' && $type !== $row?->source_type
+            && preg_match('/^[a-z][a-z0-9_.:-]{0,63}$/D', $type) !== 1) {
+            throw ValidationException::withMessages(['content' => ['An extension node source.type must be a morph alias ([a-z][a-z0-9_.:-]{0,63}), not a class name.']]);
+        }
+        $metadata = ['version' => $write->version, 'source_type' => $type === '' ? null : $type,
+            'source_id' => $write->reference === ReferencePolicy::Snapshot ? null : $write->sourceId];
+
+        if ($row !== null) {
+            $row->forceFill($metadata);
+
+            if ($row->isDirty()) {
+                $row->save();
+            }
+
+            return;
+        }
+        $model->newQuery()->create([...$identity, ...$metadata,
+            'data' => $write->reference === ReferencePolicy::Reference ? [] : $write->data]);
+    }
+
+    public function reconcile(NodeStateReconciliation $reconciliation): void
+    {
+        $this->locks->assertValid($reconciliation->locks, $reconciliation->space, [$reconciliation->channel]);
+        $model = $this->model(new NodeStateKey($reconciliation->space, $reconciliation->message, $reconciliation->nodeSlugs[0], 'validation'));
+        foreach ($reconciliation->nodeSlugs as $slug) {
+            $this->model(new NodeStateKey($reconciliation->space, $reconciliation->message, $slug, 'validation'));
+        }
+        $query = $model->newQuery()->where('message_id', $reconciliation->message->value);
+
+        if ($reconciliation->retained !== []) {
+            $query->whereNotIn('instance_id', array_map(static fn ($ref): string => $ref->instanceId, $reconciliation->retained));
+        }
+        // One complete retained set; an empty document deletes every Poll row of this message only.
+        $query->delete();
+    }
+
+    public function exists(NodeStateKey $key): bool
+    {
+        return $this->model($key)->newQuery()->where('message_id', $key->message->value)->where('instance_id', $key->instanceId)->exists();
+    }
+
+    public function readMany(NodeStateReadBatch $batch): array
+    {
+        if ($batch->references === []) {
+            return [];
+        }
+        $current = $batch->consistency === MessageReadConsistency::CurrentLocked;
+
+        if ($current) {
+            $channels = array_map(static fn ($channel) => $channel->id, $this->locks->channelSnapshots($batch->locks));
+            $this->locks->assertValid($batch->locks, $batch->space, $channels);
+        }
+        $references = [];
+        $first = $batch->references[0];
+        $model = $this->model(new NodeStateKey($batch->space, $first->message, $first->nodeSlug, $first->instanceId));
+        foreach ($batch->references as $reference) {
+            $this->model(new NodeStateKey($batch->space, $reference->message, $reference->nodeSlug, $reference->instanceId));
+            $references[$reference->message->value."\0".$reference->instanceId] = $reference;
+        }
+        $query = $model->newQuery()->where(function ($query) use ($references): void {
+            foreach ($references as $reference) {
+                $query->orWhere(fn ($pair) => $pair->where(['message_id' => $reference->message->value, 'instance_id' => $reference->instanceId]));
+            }
+        });
+
+        if ($current) {
+            $query->sharedLock();
+        }
+        $result = [];
+        foreach ($query->get() as $row) {
+            $reference = $references[(string) $row->message_id."\0".$row->instance_id];
+            $result[] = new NodeStateSnapshot($reference, (int) $row->version, $row->data ?? []);
+        }
+
+        return $result;
+    }
+}

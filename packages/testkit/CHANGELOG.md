@@ -4,6 +4,8 @@ All notable changes to `axiomasoft/chatom-testkit` are documented here. The form
 
 ## [1.0.0] - Unreleased
 
+- Counter fixtures use the owner store/action contracts, composite message/slug/instance keys and namespaced `chatom.testkit.stored-sources` diagnostics. Snapshot/Reference/Both policies retain their create/edit semantics; fixture schema includes its node slug for isolation.
+
 - Версия пакета управляется независимо; Composer и npm используют одну версию, тег монорепозитория — `testkit/vX.Y.Z`. Проверки совместимости используют предыдущий тег этого пакета.
 
 - JS forum contract fixtures now import `@axiomasoft/chatom-forum/vue`; the forum workspace is a development dependency only.

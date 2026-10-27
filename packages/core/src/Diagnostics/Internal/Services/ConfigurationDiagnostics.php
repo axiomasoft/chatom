@@ -109,7 +109,7 @@ final class ConfigurationDiagnostics
         return match ($capabilityName) {
             Capability::Reactions->value => 'Set chatom.models.reaction or disable reactions on the space.',
             Capability::Pins->value => 'Set chatom.models.pin or disable pins on the space.',
-            Capability::ExtensionChildStorage->value => 'Register stateful nodes with a valid Eloquent model or remove child_table kinds.',
+            Capability::ExtensionChildStorage->value => 'Register child-state nodes with an owner NodeStateStore; legacy stateModel is external-host only.',
             default => $plugin->remediation ?? 'Complete the configuration the package of this feature documents, or turn the feature off for the space.',
         };
     }

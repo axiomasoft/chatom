@@ -197,6 +197,7 @@
                 "final"
             ],
             "methods": {
+                "forChannel": "static forChannel(\\Chatom\\Attachments\\Data\\AttachmentData $data, \\Chatom\\Actors\\Contracts\\Actor $sender, \\Chatom\\Channels\\Data\\ChannelId $channel, ?string $space = null): \\Chatom\\Attachments\\Data\\AttachmentData",
                 "forSend": "static forSend(\\Chatom\\Attachments\\Data\\AttachmentData $data, \\Chatom\\Actors\\Contracts\\Actor $sender, \\Chatom\\Channels\\Models\\Channel $channel, ?string $space = null): \\Chatom\\Attachments\\Data\\AttachmentData"
             }
         }

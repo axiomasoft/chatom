@@ -2189,6 +2189,7 @@
             "methods": {
                 "nodes": "static nodes(array $definitions): \\Chatom\\Documents\\Testing\\NodeRegistryView",
                 "register": "static register(\\Chatom\\Documents\\NodeDefinition $definition): void",
+                "registered": "static registered(): \\Chatom\\Documents\\Testing\\NodeRegistryView",
                 "standing": "static standing(array $attrs, array $definitions): array",
                 "upgrade": "static upgrade(\\Chatom\\Documents\\NodeDefinition $definition, int $from, array $data): array",
                 "validate": "static validate(\\Chatom\\Documents\\Data\\MessageDocument $document, array $definitions): void",
@@ -3067,6 +3068,16 @@
             "methods": {
                 "blocksPurge": "blocksPurge(\\Chatom\\Spaces\\Space $space, string $messageId): bool",
                 "purge": "purge(\\Chatom\\Spaces\\Space $space, \\Chatom\\Messages\\Models\\Message $message): void"
+            }
+        },
+        "Chatom\\Messages\\Contracts\\MessagePurgeParticipant": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "blocksPurge": "blocksPurge(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Messages\\Data\\MessageId $message): bool",
+                "purge": "purge(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Messages\\Data\\MessageSnapshot $message): void"
             }
         },
         "Chatom\\Messages\\Contracts\\MessageReadLocks": {
@@ -4922,6 +4933,7 @@
                 "outboxConsumer": "outboxConsumer(string $consumer): \\self",
                 "pruner": "pruner(string $pruner): \\self",
                 "purgeMember": "purgeMember(string $member): \\self",
+                "purgeParticipant": "purgeParticipant(string $participant): \\self",
                 "rebuilder": "rebuilder(string $rebuilder): \\self",
                 "routes": "routes(string $file): \\self",
                 "schema": "schema(string $component): \\self",

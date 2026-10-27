@@ -8,7 +8,7 @@ use Chatom\Documents\Enums\ReferencePolicy;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Poll\Data\PollData;
 use Chatom\Poll\Internal\Handlers\PollHandler;
-use Chatom\Poll\Models\Internal\PollExtension;
+use Chatom\Poll\Internal\Persistence\PollStateStore;
 
 /**
  * Pins the registration of the chatom.poll node: PollPlugin declares the
@@ -30,7 +30,8 @@ it('resolves the chatom.poll definition from the node registry', function (): vo
         ->and($definition->isInteractive())->toBeTrue()
         ->and($registry->decode($definition, ['question' => 'Q', 'options' => []]))->toBeInstanceOf(PollData::class)
         ->and($definition->handler)->toBe(PollHandler::class)
-        ->and($definition->stateModel)->toBe(PollExtension::class)
+        ->and($definition->stateModel)->toBeNull()
+        ->and($definition->stateStore)->toBe(PollStateStore::class)
         ->and($definition->storage)->toBe(NodeStorage::ChildState)
         ->and($definition->reference)->toBe(ReferencePolicy::Snapshot)
         ->and($definition->kind)->toBe(NodeKind::Block);

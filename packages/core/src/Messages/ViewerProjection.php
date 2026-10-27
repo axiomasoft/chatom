@@ -16,6 +16,7 @@ use Chatom\Channels\Models\Channel;
 use Chatom\Documents\Contracts\ProvidesViewerProjection;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Internal\NodeRegistry;
+use Chatom\Documents\Internal\Services\NodeVersioning;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Models\Message;
 use Chatom\Reactions\Internal\Contracts\ReactionRepository;
@@ -281,9 +282,9 @@ final readonly class ViewerProjection
     }
 
     /**
-     * Group the page's extension nodes by kind, then call each present handler's
-     * projectForViewer() ONCE with all the page's (messageId, instanceId) pairs of
-     * that kind. The returned map is messageId => instanceId => projection per kind
+     * Group the page's known nodes by handler, then call projectForViewer() ONCE
+     * with all its (messageId, instanceId) pairs across registered slugs.
+     * The returned map is messageId => instanceId => projection per kind
      * slug, plus the node->message map so the merge can attach a poll projection
      * under its message's viewer_state.
      *
@@ -295,6 +296,7 @@ final readonly class ViewerProjection
         [$nodesByMessage, $pairsByKind] = $this->collectExtensionNodes(messages: $messages);
 
         $projections = [];
+        $groups = [];
 
         foreach ($pairsByKind as $slug => $pairs) {
             $handler = $this->viewerHandler(slug: $slug);
@@ -303,10 +305,17 @@ final readonly class ViewerProjection
                 continue;
             }
 
-            $projections[$slug] = $handler->projectForViewer(
-                $viewerId->id,
-                array_map(static fn (array $pair): array => [...$pair, 'actorType' => $viewerId->type], $pairs),
-            );
+            $groups[$handler::class]['handler'] = $handler;
+            $groups[$handler::class]['slugs'][$slug] = true;
+            foreach ($pairs as $pair) {
+                $groups[$handler::class]['pairs'][$pair['space']."\0".$pair['messageId']."\0".$pair['instanceId']] = [...$pair, 'actorType' => $viewerId->type];
+            }
+        }
+        foreach ($groups as $group) {
+            $projection = $group['handler']->projectForViewer($viewerId->id, array_values($group['pairs']));
+            foreach ($group['slugs'] as $slug => $_) {
+                $projections[$slug] = $projection;
+            }
         }
 
         return ['nodes' => $nodesByMessage, 'projections' => $projections];
@@ -338,6 +347,10 @@ final readonly class ViewerProjection
                 $instanceId = $attrs['instanceId'] ?? null;
 
                 if (! is_string($slug) || $slug === '' || ! is_string($instanceId) || $instanceId === '') {
+                    continue;
+                }
+
+                if (! (new NodeVersioning($this->container->make(NodeRegistry::class)))->standing($attrs)->known()) {
                     continue;
                 }
 

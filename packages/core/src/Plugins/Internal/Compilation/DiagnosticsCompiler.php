@@ -6,6 +6,7 @@ namespace Chatom\Plugins\Internal\Compilation;
 
 use Chatom\Diagnostics\Contracts\HealthCheck;
 use Chatom\Messages\Contracts\MessagePurgeMember;
+use Chatom\Messages\Contracts\MessagePurgeParticipant;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
@@ -38,7 +39,8 @@ final readonly class DiagnosticsCompiler
             }
 
             foreach ($declarations['purgeMembers'] ?? [] as $class) {
-                $this->checks->checkClass($id, $node, 'purgeMembers', $class, MessagePurgeMember::class);
+                $this->checks->checkClass($id, $node, 'purgeMembers', $class,
+                    is_a($class, MessagePurgeParticipant::class, true) ? MessagePurgeParticipant::class : MessagePurgeMember::class);
             }
         }
 

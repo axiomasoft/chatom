@@ -7,6 +7,7 @@ namespace Chatom\Documents;
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
 use Chatom\Documents\Contracts\ExtensionHandler;
+use Chatom\Documents\Contracts\ExtensionHandlerV2;
 use Chatom\Documents\Contracts\NodeCodec;
 use Chatom\Documents\Contracts\NodeStateStore;
 use Chatom\Documents\Contracts\NodeUpgrader;
@@ -35,7 +36,7 @@ final readonly class NodeDefinition
      * @param  string  $slug  `vendor.kind`, e.g. acme.badge
      * @param  class-string<NodeCodec>|null  $codec  null: the node carries no typed payload
      * @param  list<class-string<NodeUpgrader>>  $upgraders  ordered: v1→v2, v2→v3 …
-     * @param  class-string<ExtensionHandler>|null  $handler  set for an interactive node: the owner of its actions
+     * @param  class-string<ExtensionHandler>|class-string<ExtensionHandlerV2>|null  $handler  owner handler; legacy model handlers are external-host only
      * @param  class-string<Model>|null  $stateModel  the typed child model of NodeStorage::ChildState
      * @param  string|null  $schemaComponent  id of the SchemaComponent of the same plugin that creates the child table
      * @param  class-string<NodeStateStore>|null  $stateStore  owner store, mutually exclusive with legacy stateModel
@@ -108,7 +109,7 @@ final readonly class NodeDefinition
         );
     }
 
-    /** @param  class-string<ExtensionHandler>  $handler */
+    /** @param  class-string<ExtensionHandler>|class-string<ExtensionHandlerV2>  $handler */
     public function interactive(string $handler): self
     {
         return $this->with(handler: $handler);
@@ -131,7 +132,7 @@ final readonly class NodeDefinition
 
     /**
      * @param  class-string<NodeCodec>|null  $codec
-     * @param  class-string<ExtensionHandler>|null  $handler
+     * @param  class-string<ExtensionHandler>|class-string<ExtensionHandlerV2>|null  $handler
      * @param  list<class-string<NodeUpgrader>>|null  $upgraders
      */
     private function with(

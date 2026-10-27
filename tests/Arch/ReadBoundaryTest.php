@@ -77,7 +77,7 @@ it('passes the live tree with only the frozen starting crossings reported as mig
     $statuses = array_count_values(array_map(static fn (array $read): string => $read['status'] ?? '', $report['reads']));
 
     expect($report['violations'])->toBe([])
-        ->and($statuses['migration_pending'])->toBe(count(ReadBoundary::registries()['seams']))
+        ->and(($statuses['migration_pending'] ?? 0))->toBe(count(ReadBoundary::registries()['seams']))
         ->and($statuses)->not->toHaveKey('violation')
         ->and($report['pending'])->toHaveCount(count(ReadBoundary::registries()['seams']));
 });
@@ -88,8 +88,8 @@ it('derives the committed read-seams.json exactly from the scan: no hand-counted
     $strip = static fn (array $row): array => array_diff_key($row, ['line' => true, 'file' => true]);
 
     expect(array_map($strip, $derived))->toBe(array_map($strip, $baseline['seams']))
-        ->and(array_values(array_unique(array_column($baseline['seams'], 'migration_item'))))->toEqualCanonicalizing(['P2.5'])
-        ->and(array_values(array_unique(array_column($baseline['seams'], 'package'))))->toContain('core', 'poll', 'attachments', 'webhooks')->not->toContain('forum');
+        ->and($baseline['seams'])->toBe([])
+        ->and(ReadBoundary::strictViolations(readBoundaryLive()))->toBe([]);
 });
 
 it('has no Forum runtime foreign ORM or raw-table crossings after the owner port migration', function (): void {
@@ -286,30 +286,14 @@ it('permits only the exact registered owner aggregate seam, pinned by its method
         ->and(implode("\n", readBoundaryCase('owner-aggregate-adapter', $tampered)['violations']))->toContain('stale entry or changed method digest');
 });
 
-it('lets a guarded legacy host method read an unresolved target but never a core table', function (): void {
-    $unresolved = readBoundaryOverlay('dynamic-core-table-name');
-    $core = readBoundaryOverlay('foreign-core-table-select');
-    $dynamic = 'Chatom\Forum\Internal\Persistence\DynamicTable::read';
-    $coreCaller = 'Chatom\Forum\Internal\Persistence\TableSelect::ids';
-    $digests = [
-        ...WriteOwnership::reads(OwnersCatalogue::repository(), $unresolved)['methods'],
-        ...WriteOwnership::reads(OwnersCatalogue::repository(), $core)['methods'],
-    ];
-    $row = static fn (string $method): array => ['method' => $method, 'operations' => ['read-table'], 'guard' => 'EXTERNAL_HOST_REQUIRED', 'test' => 'tests/Arch/ReadBoundaryTest.php', 'host_owner' => 'acme', 'structural_digest' => $digests[$method]];
-    $registries = readBoundaryRegistries(static function (array $registries) use ($row, $dynamic, $coreCaller): array {
-        $registries['legacy'][] = $row($dynamic);
-        $registries['legacy'][] = $row($coreCaller);
-
-        return $registries;
-    });
-
-    $dynamicCase = readBoundaryCase('dynamic-core-table-name', $registries);
-    $coreCase = readBoundaryCase('foreign-core-table-select', $registries);
-
-    expect($dynamicCase['reads'][0]['status'])->toBe('host-adapter')
-        ->and($coreCase['reads'][0]['status'])->toBe('violation')
-        ->and(implode("\n", $coreCase['violations']))->toContain('TableSelect::ids: table → physical:chatom_messages (owner core) is not a classified port')
-        ->and(implode("\n", $coreCase['violations']))->toContain('stale read entry or changed method digest');
+it('rejects arbitrary methods disguised as permanent external-host adapters', function (): void {
+    $overlay = readBoundaryOverlay('dynamic-core-table-name');
+    $method = 'Chatom\Forum\Internal\Persistence\DynamicTable::read';
+    $scan = WriteOwnership::reads(OwnersCatalogue::repository(), $overlay);
+    $registries = readBoundaryRegistries();
+    $registries['legacy'][] = ['method' => $method, 'operations' => ['read-table'], 'guard' => 'EXTERNAL_HOST_REQUIRED',
+        'test' => 'tests/Arch/ReadBoundaryTest.php', 'host_owner' => 'acme', 'structural_digest' => $scan['methods'][$method]];
+    expect(readBoundaryCase('dynamic-core-table-name', $registries)['violations'])->not->toBe([]);
 });
 
 // --- staged migration debt ----------------------------------------------------------------------------------
@@ -325,54 +309,36 @@ it('rejects growth: an added crossing next to the frozen debt', function (): voi
     expect(implode("\n", $report['violations']))->toContain('ForumActorGuard::extraRead: model-query → logical:messages');
 });
 
-it('rejects a stale or widened inventory row and an omitted one', function (): void {
-    $stale = readBoundaryRegistries(static function (array $registries): array {
-        $registries['seams'][] = [...$registries['seams'][0], 'caller' => 'Chatom\Gone\Class::method'];
-
-        return $registries;
-    });
-    $widened = readBoundaryRegistries(static function (array $registries): array {
-        $registries['seams'][0]['members'][] = 'save()';
-
-        return $registries;
-    });
-    $omitted = readBoundaryRegistries(static function (array $registries): array {
-        array_shift($registries['seams']);
-
-        return $registries;
-    });
-
-    expect(implode("\n", ReadBoundary::report(OwnersCatalogue::repository(), [], $stale)['violations']))->toContain('Chatom\Gone\Class::method')->toContain('stale row')
-        ->and(implode("\n", ReadBoundary::report(OwnersCatalogue::repository(), [], $widened)['violations']))->toContain('stale row')->toContain('is not a classified port or registered crossing')
-        ->and(implode("\n", ReadBoundary::report(OwnersCatalogue::repository(), [], $omitted)['violations']))->toContain('is not a classified port or registered crossing')
-        ->and(implode("\n", ReadBoundary::report(OwnersCatalogue::repository(), [], $omitted)['violations']))->not->toContain('stale row');
+it('rejects stale widened and omitted synthetic migration rows after firstparty debt reaches zero', function (): void {
+    $overlay = readBoundaryOverlay('foreign-model-return');
+    $probe = readBoundaryCase('foreign-model-return')['reads'][0];
+    $row = readBoundaryPipelineRow($probe, 'ordinary');
+    $registered = readBoundaryRegistries();
+    $registered['seams'][] = $row;
+    $allowed = ReadBoundary::report(OwnersCatalogue::repository(), $overlay, $registered);
+    expect($allowed['pending'])->not->toBe([]);
+    $stale = $registered;
+    $stale['seams'][0]['caller'] = 'Chatom\Gone\Class::method';
+    $wide = $registered;
+    $wide['seams'][0]['members'][] = 'save()';
+    expect(implode("\n", ReadBoundary::report(OwnersCatalogue::repository(), $overlay, $stale)['violations']))->toContain('stale row')
+        ->and(implode("\n", ReadBoundary::report(OwnersCatalogue::repository(), $overlay, $wide)['violations']))->toContain('stale row')
+        ->and(readBoundaryCase('foreign-model-return')['violations'])->not->toBe([])
+        ->and(implode("\n", ReadBoundary::strictViolations($allowed, $registered)))->toContain('read-seams.json is not empty')->toContain('migration_pending crossing');
 });
 
-it('refuses to reclassify first-party read debt as host compatibility', function (): void {
-    $live = readBoundaryLive();
-    $seam = ReadBoundary::registries()['seams'][0];
-    $digest = WriteOwnership::reads(OwnersCatalogue::repository())['methods'][$seam['caller']] ?? null;
-    $laundered = readBoundaryRegistries(static function (array $registries) use ($seam, $digest): array {
-        $registries['legacy'][] = ['method' => $seam['caller'], 'operations' => ['read-'.$seam['kind']], 'guard' => 'X', 'test' => 'tests/Arch/ReadBoundaryTest.php', 'host_owner' => 'acme', 'structural_digest' => $digest];
-
-        return $registries;
-    });
-
-    expect($live['violations'])->toBe([])
-        ->and(implode("\n", ReadBoundary::report(OwnersCatalogue::repository(), [], $laundered)['violations']))->toContain('first-party read debt and cannot be reclassified as host compatibility');
+it('refuses to reclassify a known firstparty target as host compatibility', function (): void {
+    $overlay = readBoundaryOverlay('foreign-core-table-select');
+    $read = readBoundaryCase('foreign-core-table-select')['reads'][0];
+    $scan = WriteOwnership::reads(OwnersCatalogue::repository(), $overlay);
+    $registry = readBoundaryRegistries();
+    $registry['legacy'][] = ['method' => $read['caller'], 'operations' => ['read-table'], 'host_owner' => 'acme',
+        'structural_digest' => $scan['methods'][$read['caller']], 'guard' => 'X', 'test' => 'tests/Arch/ReadBoundaryTest.php'];
+    expect(readBoundaryCase('foreign-core-table-select', $registry)['reads'][0]['status'])->toBe('violation');
 });
 
-it('refuses nonempty read debt in strict qualification and closure', function (): void {
-    $strict = ReadBoundary::strictViolations(readBoundaryLive());
-    $empty = ['seams' => [], 'adapters' => [], 'legacy' => [], 'bindings' => ReadBoundary::registries()['bindings']];
-
-    expect(implode("\n", $strict))->toContain('read-seams.json is not empty')->toContain('migration_pending crossing')
-        ->and(ReadBoundary::strictViolations(['reads' => [], 'violations' => [], 'pending' => [], 'bindings' => []], $empty))->toBe([]);
-});
-
-it('shares the guarded legacy host registry with the write gate', function (): void {
-    $registries = ReadBoundary::registries();
-    $writes = WriteOwnership::registries();
-
-    expect($registries['legacy'])->toBe($writes['legacy']);
+it('passes strict qualification with empty read debt and shares the guarded registry with the write gate', function (): void {
+    expect(ReadBoundary::registries()['seams'])->toBe([])
+        ->and(ReadBoundary::strictViolations(readBoundaryLive()))->toBe([])
+        ->and(ReadBoundary::registries()['legacy'])->toBe(WriteOwnership::registries()['legacy']);
 });

@@ -22,6 +22,39 @@ A cache written by another package version is ignored and recompiled on every bo
 `chatom:optimize`. Packages start at `1.0.0` and then follow independent SemVer. Keep dependency constraints
 compatible (`^1.0` for Composer, `^1.0.0` for npm peers); each package uses its own `<slug>/vX.Y.Z` monorepo tag. Deprecations follow the [deprecation policy](/reference/semver-policy#deprecation-policy).
 
+## Owner state and purge migration
+
+First-party child-state nodes now register `NodeDefinition::stateStore()` and implement the existing additive
+`NodeStateStore` and `ExtensionHandlerV2` contracts. Core supplies immutable message/state snapshots, the original
+JSON action value and a live channel lock scope through its authorized dispatcher. Persist seeds a new row;
+an edit preserves accumulated state and updates version/source metadata. Reconciliation receives the complete
+retained set, including empty. Receipt replay calls `projectAction` with current locked owner state and never
+repeats `handle`. Poll configuration comes from its message snapshot's node instance; page reads batch owner
+state and sparse viewer overlays by message plus instance identity.
+Mutation tally reads traverse ballots in locked 500-row chunks under the existing channel lock; their query count
+grows with ballot batches, while page state reads remain bounded by owner/reference batches.
+
+`ExtensionHandler`, `ProjectsActionState`, `NodeDefinition::stateModel` and `MessagePurgeMember` remain deprecated
+external-host compatibility contracts under the existing SemVer removal policy. Their required signatures do
+not change. Legacy child-state descriptors must belong to a compiled external owner and that owner's schema
+component on the same space/connection. A core model binding or external-looking class name does not grant child
+table access. First-party legacy descriptors are compile errors. New hosts should use owner stores and
+`MessagePurgeParticipant`, registered with `purgeParticipant()`; every participant veto runs before cleanup and
+cleanup receives `SpaceId`/`MessageSnapshot` in the core purge transaction.
+Legacy graphs without compiled owner-class metadata fail closed; rebuild the configuration cache with
+`php artisan chatom:optimize` after updating.
+
+Attachment hydration and upload controllers use immutable ports. `StagedAttachment::forChannel()` accepts a
+`ChannelId`; `forSend(Channel)` remains a deprecated host adapter. Existing model relation declarations remain
+host-only. No storage locator, media validation, upload authorization, egress policy, route, production schema
+or response-key migration is required. Image/Voice nodes remain External+Snapshot and gain no child-state tables.
+
+Doctor reports owner counts separately: Poll uses `chatom.poll.stored-sources`, the Counter test fixture uses
+`chatom.testkit.stored-sources`, and `DOC-STORED` covers validated legacy host tables only. Each may emit
+`DOC-STORED-001` at Info severity with `legacy_source_types` and `status` facts. A missing schema reports
+`skipped_schema_unavailable`; a failed connection reports `skipped_connection_failed`. These are not clean zero
+counts. Checks never rewrite stored values; migrate a legacy source type explicitly to its valid morph alias.
+
 ## Forum owner ports and pagination
 
 Hosts can resolve `Chatom\Forum\Contracts\ForumTopicReader`, `ForumFeedReader` and `ForumSearch` directly;

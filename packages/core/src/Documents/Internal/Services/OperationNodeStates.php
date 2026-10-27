@@ -66,7 +66,7 @@ final readonly class OperationNodeStates
             $instance = Values::string($attrs['instanceId'] ?? '');
             $key = new NodeStateKey($context->space(), $message->id, $slug, $instance);
             $source = is_array($attrs['source'] ?? null) ? $attrs['source'] : [];
-            $type = $source['type'] ?? null;
+            $type = $definition->reference === ReferencePolicy::Snapshot ? null : ($source['type'] ?? null);
             $id = $source['id'] ?? null;
 
             if ($type !== null && ! is_string($type)) {

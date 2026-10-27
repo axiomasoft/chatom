@@ -52,7 +52,7 @@ final class WebhooksPlugin implements Plugin
             ->spaceEntity('webhook_endpoint', 'WebhookEndpoint', WebhookStorageSection::MODEL_DEFAULTS['webhook_endpoint'])
             ->spaceEntity('webhook_delivery', 'WebhookDelivery', WebhookStorageSection::MODEL_DEFAULTS['webhook_delivery'])
             ->outboxConsumer(WebhookFanout::class)
-            ->purgeMember(WebhookPurgeGuard::class)
+            ->purgeParticipant(WebhookPurgeGuard::class)
             ->pruner(WebhookDeliveryPruner::class)
             ->healthCheck(WebhookBacklogDoctorSlice::class)
             ->healthCheck(WebhookWorkerDoctorSlice::class)

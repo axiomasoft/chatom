@@ -4,6 +4,9 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ## [1.0.0] - Unreleased
 
+- Add `MessagePurgeParticipant` and `PluginRegistrar::purgeParticipant()` without changing `MessagePurgeMember`. Core runs every veto before cleanup and passes immutable snapshots inside its transaction.
+- Restrict legacy node models/handlers to compiled external-host owners with their own schema, matching space/connection and exact guarded adapters. First-party descriptors require owner stores. `DocumentTesting::registered()` exposes the existing immutable registry view for owner fixtures.
+
 - Add `ScopedCursorCodec` Call SPI so feature readers can reuse the existing HMAC envelope through a public core boundary. Integrity, scope, version, size and HTTP validation behavior remain; payloads are readable and callers validate their endpoint seek shape. No host Implement interface changes.
 
 - Add `ChannelSnapshotReader::findMany` Call SPI for bounded Forum title hydration: at most 100 typed channel IDs, one SQL batch, input order with duplicates removed and missing/deleted rows omitted. Returns detached immutable snapshots; this is a trusted read, not display authorization. No host Implement interface changes.

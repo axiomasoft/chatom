@@ -9,6 +9,7 @@ use Chatom\Diagnostics\Contracts\HealthCheck;
 use Chatom\Documents\Internal\ImmutableJson;
 use Chatom\Messages\Contracts\MessageContributor;
 use Chatom\Messages\Contracts\MessagePurgeMember;
+use Chatom\Messages\Contracts\MessagePurgeParticipant;
 use Chatom\Messages\Contracts\MessageViewContributor;
 use Chatom\Messages\Internal\Reads\SnapshotMapper;
 use Chatom\Messages\Models\Message;
@@ -126,7 +127,27 @@ final readonly class PluginContributions
     /** @return list<MessagePurgeMember> */
     public function purgeMembers(): array
     {
-        return $this->make($this->graph()->purgeMembers, MessagePurgeMember::class);
+        return $this->make(array_values(array_filter($this->graph()->purgeMembers,
+            static fn (string $class): bool => ! is_a($class, MessagePurgeParticipant::class, true))), MessagePurgeMember::class);
+    }
+
+    /** @return list<MessagePurgeParticipant> */
+    public function purgeParticipants(): array
+    {
+        return $this->make(array_values(array_filter($this->graph()->purgeMembers,
+            static fn (string $class): bool => is_a($class, MessagePurgeParticipant::class, true))), MessagePurgeParticipant::class);
+    }
+
+    /** @return list<MessagePurgeMember|MessagePurgeParticipant> Original compiled contribution order. */
+    public function purgeSequence(): array
+    {
+        $members = [];
+        foreach ($this->graph()->purgeMembers as $class) {
+            $members[] = $this->make([$class], is_a($class, MessagePurgeParticipant::class, true)
+                ? MessagePurgeParticipant::class : MessagePurgeMember::class)[0];
+        }
+
+        return $members;
     }
 
     /** @return list<OutboxConsumer> */

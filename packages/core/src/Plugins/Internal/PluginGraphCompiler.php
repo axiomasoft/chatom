@@ -106,6 +106,7 @@ final class PluginGraphCompiler
             resourceRoots: $resourceRoots,
             databases: $databases,
             disabled: $disabled,
+            pluginClasses: array_map(static fn (array $node): string => $node['class'], $enabled),
         );
 
         if ($this->problems !== []) {

@@ -4,17 +4,15 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Internal\Services;
 
-use Chatom\Configuration\Data\StorageSettings;
-use Chatom\Messages\Models\Message;
+use Chatom\Configuration\Data\IdStrategySettings;
+use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Spaces\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
  * Thin stateful-extension child model for the in-tests `test.counter` kind,
- * mirroring the Attachment / Reaction child models: HasChatomKey, $guarded, a
- * message() relation resolved through the config model map, and casts for the
+ * mirroring owned child models: HasChatomKey, $guarded, and casts for the
  * jsonb `data` and the smallint `version`. Its row is keyed by the document
  * node's instance_id and written by PersistExtensionNodeState; an action handler would
  * advance its `data.count` through the action endpoint.
@@ -24,6 +22,8 @@ use Illuminate\Support\Carbon;
  * a built-in stateful extension.
  *
  * @property string $instance_id
+ * @property string $message_id
+ * @property string $node_slug
  * @property int $version
  * @property array<string, mixed>|null $data
  * @property string|null $source_type
@@ -45,20 +45,38 @@ final class CounterExtension extends Model
 
     protected $guarded = [];
 
+    private ?SchemaSpace $schemaSpace = null;
+
+    public static function forSpace(SchemaSpace $space): static
+    {
+        $model = new self;
+        $model->schemaSpace = $space;
+        $model->setConnection($space->connection);
+        $model->setTable($space->table('test_counter_extensions'));
+        $model->setIncrementing($space->idStrategy->value === 'bigint');
+        $model->setKeyType($model->getIncrementing() ? 'int' : 'string');
+
+        return $model;
+    }
+
+    public function newInstance($attributes = [], $exists = false): static
+    {
+        $model = parent::newInstance($attributes, $exists);
+        $model->schemaSpace = $this->schemaSpace;
+        $model->setKeyType($this->getKeyType());
+        $model->setIncrementing($this->getIncrementing());
+
+        return $model;
+    }
+
+    protected function chatomIdStrategyKey(): string
+    {
+        return $this->schemaSpace?->idStrategy->value ?? resolve(IdStrategySettings::class)->default->value;
+    }
+
     public function getTable(): string
     {
         return $this->table ?? 'chatom_test_counter_extensions';
-    }
-
-    /**
-     * @return BelongsTo<Message, $this>
-     */
-    public function message(): BelongsTo
-    {
-        /** @var class-string<Message> $related */
-        $related = self::chatomSettings(StorageSettings::class)->model('message');
-
-        return $this->belongsTo(related: $related, foreignKey: 'message_id');
     }
 
     /**

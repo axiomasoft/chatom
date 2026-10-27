@@ -8,6 +8,7 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\PaginationLimits;
+use Chatom\Messages\Contracts\MessagePurgeParticipant;
 use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
@@ -17,6 +18,7 @@ use Chatom\Messages\Internal\Data\DeleteMessageInput;
 use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Enums\MessageTransitionCode;
+use Chatom\Messages\Internal\Reads\SnapshotMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\Pipeline\SentMessage;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
@@ -152,17 +154,24 @@ final readonly class MessageService
         $messageId = Values::string($message->getKey());
 
         $this->transactions->run($space->spaceId(), function () use ($message, $space, $messageId): void {
-            $members = resolve(PluginContributions::class)->purgeMembers();
+            $members = resolve(PluginContributions::class)->purgeSequence();
+            $snapshot = SnapshotMapper::message($message->attributesToArray());
 
             // Every member vetoes before any member removes irreversible data (stored blobs).
             foreach ($members as $member) {
-                if ($member->blocksPurge($space, $messageId)) {
+                if ($member instanceof MessagePurgeParticipant
+                    ? $member->blocksPurge($space->spaceId(), $snapshot->id)
+                    : $member->blocksPurge($space, $messageId)) {
                     throw new MessageRejectedException(reason: RejectionCode::PurgeBlocked);
                 }
             }
 
             foreach ($members as $member) {
-                $member->purge($space, $message);
+                if ($member instanceof MessagePurgeParticipant) {
+                    $member->purge($space->spaceId(), $snapshot);
+                } else {
+                    $member->purge($space, $message);
+                }
             }
             $this->retention->mark(
                 space: $space,

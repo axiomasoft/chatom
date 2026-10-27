@@ -6,6 +6,7 @@ namespace Chatom\Documents\Internal\Pipeline;
 
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Documents\Events\ExtensionUpdated;
+use Chatom\Documents\Internal\Compatibility\LegacyHostExtensionAdapter;
 use Chatom\Documents\Internal\Data\NodeActionInput;
 use Chatom\Documents\Pipeline\NodeMutation;
 use Chatom\Messages\Data\MessageId;
@@ -34,12 +35,11 @@ final readonly class ApplyNodeAction implements Stage
             $changed = $result->changed;
         } else {
             $node = $context->get(LockedMessageChannel::class)->node;
-            $instance = $node->instance;
-            $instance->setRelation('message', $node->message);
-            $state = $node->handler->handle($input->actionId, $input->value, $instance, $input->actor);
-            $changed = $instance->wasChanged();
-            $data = $this->nodes->resolvedData($instance->fresh() ?? $instance);
-            $viewer = $this->nodes->viewerState(handler: $node->handler, messageId: $input->messageId, instanceId: $input->instanceId, actorId: $context->actor(), space: $context->space()->value);
+            $result = resolve(LegacyHostExtensionAdapter::class)->handle($node, $input);
+            $state = $result->responseState;
+            $changed = $result->changed;
+            $data = $result->sharedData;
+            $viewer = $result->viewerState;
         }
         $context->put(new NodeActionOutcome(state: $state, data: $data, version: $node->version));
 

@@ -6,11 +6,13 @@ namespace Chatom\Attachments\Internal\Plugin;
 
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Messages\Contracts\MessageContributor;
+use Chatom\Messages\Contracts\MessageViewContributor;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use TypeError;
 
 /** @internal */
-final readonly class AttachmentMessageContribution implements MessageContributor
+final readonly class AttachmentMessageContribution implements MessageContributor, MessageViewContributor
 {
     public function key(): string
     {
@@ -63,7 +65,7 @@ final readonly class AttachmentMessageContribution implements MessageContributor
     }
 
     /** The files of a message come from the core hydration through AttachmentFileSource, so there is nothing to add. */
-    public function hydrate(Space $space, array $messages): array
+    public function hydrate(Space|SpaceId $space, array $messages): array
     {
         return [];
     }

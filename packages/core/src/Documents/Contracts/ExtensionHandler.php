@@ -24,6 +24,8 @@ use Illuminate\Database\Eloquent\Model;
  * A handler mutates its OWN child row inside a transaction and
  * returns the actor's projected state (e.g. {voted, tally}) so the caller can
  * reconcile an optimistic UI against the server truth.
+ *
+ * @deprecated External-host legacy stateModel compatibility. New owners implement ExtensionHandlerV2.
  */
 #[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface ExtensionHandler

@@ -56,6 +56,11 @@ final class DocumentTesting
         app()->instance(NodeRegistry::class, resolve(NodeRegistry::class)->with($definition));
     }
 
+    public static function registered(): NodeRegistryView
+    {
+        return resolve(NodeRegistry::class);
+    }
+
     /** @param list<NodeDefinition> $definitions */
     public static function nodes(array $definitions): NodeRegistryView
     {

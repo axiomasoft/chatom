@@ -1,0 +1,99 @@
+{
+    "schema": "chatom-legacy-host-adapters/v1",
+    "note": "Exact guarded external-host bridges; no first-party callers or targets and no class-wide SQL permission.",
+    "adapters": [
+        {
+            "method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter::loadRows",
+            "operations": [
+                "read-model-query"
+            ],
+            "guard": "LEGACY_HOST_NODE_REQUIRED",
+            "guard_method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter::guard",
+            "host_owner": "compiled-external-owner",
+            "test": "tests/Integration/Documents/LegacyHostNodeCompatibilityTest.php",
+            "structural_digest": "979a6d51cd4630785cc385d9f5ec390e1c5bdc79",
+            "guard_method_ast_digest": "ec291ea7ea57b4c729fa842918eeb52af27785f1",
+            "file": "packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php"
+        },
+        {
+            "method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter::find",
+            "operations": [
+                "read-model-query"
+            ],
+            "guard": "LEGACY_HOST_NODE_REQUIRED",
+            "guard_method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter::guard",
+            "host_owner": "compiled-external-owner",
+            "test": "tests/Integration/Documents/LegacyHostNodeCompatibilityTest.php",
+            "structural_digest": "0c155f73c1ceb76256a631b895a13d6549ddcf24",
+            "guard_method_ast_digest": "ec291ea7ea57b4c729fa842918eeb52af27785f1",
+            "file": "packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php"
+        },
+        {
+            "method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter::persist",
+            "operations": [
+                "model-save",
+                "model-create",
+                "read-model-query"
+            ],
+            "guard": "LEGACY_HOST_NODE_REQUIRED",
+            "guard_method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter::guard",
+            "host_owner": "compiled-external-owner",
+            "test": "tests/Integration/Documents/LegacyHostNodeCompatibilityTest.php",
+            "structural_digest": "a57d81d48ef12d960190f1c260c92ecb364093c0",
+            "guard_method_ast_digest": "ec291ea7ea57b4c729fa842918eeb52af27785f1",
+            "file": "packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php"
+        },
+        {
+            "method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter::reconcile",
+            "operations": [
+                "query-delete"
+            ],
+            "guard": "LEGACY_HOST_NODE_REQUIRED",
+            "guard_method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter::guard",
+            "host_owner": "compiled-external-owner",
+            "test": "tests/Integration/Documents/LegacyHostNodeCompatibilityTest.php",
+            "structural_digest": "92410928019bdced36b9fa80a1ceeedaf661cf13",
+            "guard_method_ast_digest": "ec291ea7ea57b4c729fa842918eeb52af27785f1",
+            "file": "packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php"
+        },
+        {
+            "method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter::inspectStored",
+            "operations": [
+                "read-model-query"
+            ],
+            "guard": "LEGACY_HOST_NODE_REQUIRED",
+            "guard_method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter::guard",
+            "host_owner": "compiled-external-owner",
+            "test": "tests/Integration/Documents/LegacyHostNodeCompatibilityTest.php",
+            "structural_digest": "8293c4a8f0c700bc37a1dc9dead7db5d5b70fc41",
+            "guard_method_ast_digest": "ec291ea7ea57b4c729fa842918eeb52af27785f1",
+            "file": "packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php"
+        },
+        {
+            "method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostExtensionAdapter::handle",
+            "operations": [
+                "invoke-legacy-handle"
+            ],
+            "guard": "LEGACY_HOST_EXTENSION_REQUIRED",
+            "guard_method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter::guard",
+            "host_owner": "compiled-external-owner",
+            "test": "tests/Integration/Documents/LegacyHostNodeCompatibilityTest.php",
+            "structural_digest": "75740ac1ec4785be35825572d6a9f2b0c6c8af3a",
+            "guard_method_ast_digest": "ec291ea7ea57b4c729fa842918eeb52af27785f1",
+            "file": "packages/core/src/Documents/Internal/Compatibility/LegacyHostExtensionAdapter.php"
+        },
+        {
+            "method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostExtensionAdapter::replayProjection",
+            "operations": [
+                "invoke-legacy-project"
+            ],
+            "guard": "LEGACY_HOST_EXTENSION_REQUIRED",
+            "guard_method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter::guard",
+            "host_owner": "compiled-external-owner",
+            "test": "tests/Integration/Documents/LegacyHostNodeCompatibilityTest.php",
+            "structural_digest": "0e0c60d0c7bb2e5cc53f21b27846676b0b3bd0e0",
+            "guard_method_ast_digest": "ec291ea7ea57b4c729fa842918eeb52af27785f1",
+            "file": "packages/core/src/Documents/Internal/Compatibility/LegacyHostExtensionAdapter.php"
+        }
+    ]
+}

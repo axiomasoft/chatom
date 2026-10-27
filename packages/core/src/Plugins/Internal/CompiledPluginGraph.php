@@ -62,6 +62,7 @@ final readonly class CompiledPluginGraph implements GraphView
      * @param  array<string, NodeDefinition>  $nodes  slug => definition, core nodes first
      * @param  array<string, string>  $nodeOwners  slug => plugin id ('core' for built-in nodes)
      * @param  array<class-string, string>  $schemaOwners  schema component class => plugin id of the enabled plugins
+     * @param  array<string, class-string>  $pluginClasses  compiled plugin owner => declaring class
      */
     public function __construct(
         public string $key = '',
@@ -99,6 +100,7 @@ final readonly class CompiledPluginGraph implements GraphView
         public array $agents = [],
         public ?string $messageFiles = null,
         public array $mediaProbes = [],
+        public array $pluginClasses = [],
     ) {}
 
     /** @return list<string> capability ids contributed by the enabled plugins */

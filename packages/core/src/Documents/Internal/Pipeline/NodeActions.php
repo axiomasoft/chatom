@@ -13,7 +13,6 @@ use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\ExtensionHandlerV2;
 use Chatom\Documents\Contracts\NodeStateStore;
-use Chatom\Documents\Contracts\ProjectsActionState;
 use Chatom\Documents\Contracts\ProvidesViewerProjection;
 use Chatom\Documents\Data\ExtensionActionResult;
 use Chatom\Documents\Data\MessageDocument;
@@ -26,6 +25,7 @@ use Chatom\Documents\Data\NodeStateReference;
 use Chatom\Documents\Data\NodeStateSnapshot;
 use Chatom\Documents\Exceptions\ExtensionInstanceNotFoundException;
 use Chatom\Documents\Exceptions\ExtensionNotInteractiveException;
+use Chatom\Documents\Internal\Compatibility\LegacyHostExtensionAdapter;
 use Chatom\Documents\Internal\Data\NodeActionInput;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\Internal\Services\NodeVersioning;
@@ -37,10 +37,10 @@ use Chatom\Messages\Internal\Reads\SnapshotMapper;
 use Chatom\Messages\Internal\Reads\TransactionEpochs;
 use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
-use Chatom\Operations\Exceptions\ReceiptIntentException;
 use Chatom\Operations\Internal\OperationHandles;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Model;
@@ -87,14 +87,15 @@ final readonly class NodeActions
      */
     public function replayProjection(ExtensionHandler $handler, Message $message, Model $instance, Actor $actor): array
     {
-        if (! $handler instanceof ProjectsActionState) {
-            throw ReceiptIntentException::forMessage('Committed extension receipt has no actor projection.');
-        }
+        return $this->replayResult($handler, $message, $instance, $actor)->responseState;
+    }
 
-        $current = $instance->fresh() ?? $instance;
-        $current->setRelation('message', $message);
+    public function replayResult(ExtensionHandler $handler, Message $message, Model $instance, Actor $actor): NodeActionProjection
+    {
+        $definition = $this->interactiveDefinition($this->node($message, (string) $instance->getAttribute('instance_id')));
 
-        return $handler->projectAction($current, $actor);
+        return $this->container->make(LegacyHostExtensionAdapter::class)
+            ->replayProjection($definition, SpaceId::from($message->chatomSpaceId()), $handler, $message, $instance, $actor);
     }
 
     /**
@@ -223,13 +224,6 @@ final readonly class NodeActions
      *
      * @return array<string, mixed>
      */
-    public function resolvedData(Model $instance): array
-    {
-        $data = $instance->getAttribute('data');
-
-        return is_array($data) ? Values::record($data) : [];
-    }
-
     /**
      * The node's declared schema version, falling back to the definition's.
      *

@@ -117,7 +117,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "0e8f19a68f418d90cdc2f1149f5f639caedd1e3cf972dceaef3dca3bc46ebb8e",
+    "digest": "881cb316f6d5ea0fa0d820dc0b4bd22fd1f10594312fa5afef864831d0bfd8f4",
     "invariants": [
         {
             "id": "T01",
@@ -180,13 +180,13 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/PackageGraphTest.php::Forum runtime consumes owner ports without a sibling package dependency"
+                    "tests/Arch/PackageGraphTest.php::all firstparty features consume classified owner ports with no migration debt"
                 ],
                 "negative": [
-                    "tests/Arch/OwnershipNegativeControlsTest.php::negative control: the owning PHP guard names the injected file"
+                    "tests/Arch/OwnershipNegativeControlsTest.php::N17: package graph rejects foreign internals while immutable ports stay legal"
                 ]
             },
-            "verification_notes": "P2.3 migrates all Forum runtime foreign ORM/raw-table reads to owner ports and proves zero Forum debt with positive/negative architecture cases. P2.5 remains the final proof owner for the exact remaining other-package inventory; gate P2.6. Host model bindings and trusted query adapters remain separately classified."
+            "verification_notes": "P2.5 migrates production Poll, attachment hydration/upload, purge and Counter fixtures. Read/write inventories are empty; exact host model declarations and guarded external-host adapters are separate permanent registries. Canonical positive/negative selectors now prove live boundaries. Final status awaits coordinator acceptance and the P2.6 phase receipt."
         },
         {
             "id": "T04",
@@ -443,13 +443,13 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/ReadBoundaryTest.php::has no Forum runtime foreign ORM or raw-table crossings after the owner port migration"
+                    "tests/Arch/ReadBoundaryTest.php::passes strict qualification with empty read debt and shares the guarded registry with the write gate"
                 ],
                 "negative": [
-                    "tests/Arch/OwnershipNegativeControlsTest.php::N14: the read gate catches a foreign table read with no foreign model in sight, and an unlisted growth of the inventory"
+                    "tests/Arch/OwnershipNegativeControlsTest.php::N15: firstparty owner mutations legacy SPI and own-model lazy foreign relations fail while snapshot reads pass"
                 ]
             },
-            "verification_notes": "P2.3 migrates all Forum runtime foreign ORM/raw-table reads to owner ports and proves zero Forum debt with positive/negative architecture cases. P2.5 remains the final proof owner for the exact remaining other-package inventory; gate P2.6. Host model bindings and trusted query adapters remain separately classified."
+            "verification_notes": "P2.5 migrates production Poll, attachment hydration/upload, purge and Counter fixtures. Read/write inventories are empty; exact host model declarations and guarded external-host adapters are separate permanent registries. Canonical positive/negative selectors now prove live boundaries. Final status awaits coordinator acceptance and the P2.6 phase receipt."
         },
         {
             "id": "T15",
@@ -1505,17 +1505,20 @@
             "status": "planned",
             "security": true,
             "sources": [
-                "tests/Arch/OwnershipGateTest.php"
+                "tests/Arch/WriteOwnershipTest.php",
+                "tests/Arch/Support/WriteOwnership.php"
             ],
             "migration_gated": true,
             "proof": {
                 "positive": [
-                    "tests/Arch/WriteOwnershipTest.php"
+                    "tests/Arch/WriteOwnershipTest.php::has zero firstparty migration debt after owner-state migration"
                 ],
                 "negative": [
-                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                    "tests/Arch/OwnershipNegativeControlsTest.php::N13: the audited feature to core UPDATE passes the import, table and classmap guards and is caught by the write gate",
+                    "tests/Arch/OwnershipNegativeControlsTest.php::N15: firstparty owner mutations legacy SPI and own-model lazy foreign relations fail while snapshot reads pass"
                 ]
-            }
+            },
+            "verification_notes": "P2.5 migrates production Poll, attachment hydration/upload, purge and Counter fixtures. Read/write inventories are empty; exact host model declarations and guarded external-host adapters are separate permanent registries. Canonical positive/negative selectors now prove live boundaries. Final status awaits coordinator acceptance and the P2.6 phase receipt."
         },
         {
             "id": "A5",
@@ -1938,13 +1941,13 @@
             "migration_gated": true,
             "proof": {
                 "positive": [
-                    "tests/Arch/ReadBoundaryTest.php::has no Forum runtime foreign ORM or raw-table crossings after the owner port migration"
+                    "tests/Arch/ReadBoundaryTest.php::passes strict qualification with empty read debt and shares the guarded registry with the write gate"
                 ],
                 "negative": [
-                    "tests/Arch/OwnershipNegativeControlsTest.php::N14: the read gate catches a foreign table read with no foreign model in sight, and an unlisted growth of the inventory"
+                    "tests/Arch/OwnershipNegativeControlsTest.php::N15: firstparty owner mutations legacy SPI and own-model lazy foreign relations fail while snapshot reads pass"
                 ]
             },
-            "verification_notes": "P2.3 migrates all Forum runtime foreign ORM/raw-table reads to owner ports and proves zero Forum debt with positive/negative architecture cases. P2.5 remains the final proof owner for the exact remaining other-package inventory; gate P2.6. Host model bindings and trusted query adapters remain separately classified."
+            "verification_notes": "P2.5 migrates production Poll, attachment hydration/upload, purge and Counter fixtures. Read/write inventories are empty; exact host model declarations and guarded external-host adapters are separate permanent registries. Canonical positive/negative selectors now prove live boundaries. Final status awaits coordinator acceptance and the P2.6 phase receipt."
         },
         {
             "id": "A24",
@@ -1961,12 +1964,13 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php"
+                    "tests/Arch/FrozenIdentitiesTest.php::keeps every frozen identity identical to the code"
                 ],
                 "negative": [
-                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                    "tests/Arch/FrozenIdentitiesTest.php::reports a mutated fixture as a divergence"
                 ]
-            }
+            },
+            "verification_notes": "P2.5 retains protocol owner/node identities and adds no deployment package identity to production rows. Canonical frozen identity positive/negative proofs are retained. The complete row-schema rule remains owned by P5.1; keep planned until that implementation and its proofs are accepted."
         },
         {
             "id": "A25",

@@ -14,8 +14,10 @@ use Chatom\Attachments\Internal\Support\StoredValue;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Capabilities\Contracts\Capabilities;
+use Chatom\Channels\Contracts\ChannelSnapshotReader;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
+use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
 use Chatom\Configuration\Data\DriverSettings;
@@ -63,7 +65,15 @@ final readonly class AttachmentService
      * inferred from the file's MIME; the stored path is namespaced per space and
      * channel, with the staging row's opaque ID as its final segment.
      */
+    /** @deprecated Host-only model adapter. First-party callers use uploadToChannel. */
     public function upload(Channel $channel, UploadedFile $file, ?string $space = null, ?Actor $actor = null): Attachment
+    {
+        resolve(SpaceTransactions::class)->assertSame(SpaceId::from($space ?? 'default'), $channel);
+
+        return $this->uploadToChannel(ChannelId::from(StoredValue::string($channel->getKey())), $file, $space, $actor);
+    }
+
+    public function uploadToChannel(ChannelId $channel, UploadedFile $file, ?string $space = null, ?Actor $actor = null): Attachment
     {
         if (! $actor instanceof Actor) {
             throw new MessageRejectedException(reason: RejectionCode::AttachmentOwnerRequired);
@@ -71,13 +81,16 @@ final readonly class AttachmentService
 
         $spaceId = SpaceId::from($space ?? 'default');
         $resolved = $this->spaces->get($spaceId);
-        resolve(SpaceTransactions::class)->assertSame(space: $spaceId, model: $channel);
 
         if (! $resolved->featureEnabled('attachments') || ! resolve(Capabilities::class)->enabled($spaceId, 'attachments')) {
             throw AttachmentsDisabledException::forSpace($resolved->getId());
         }
 
-        $this->authorization->authorize($this->actors->refOf($actor), ChannelAction::SendMessage, ChannelId::from(StoredValue::string($channel->getKey())), $spaceId);
+        $this->authorization->authorize($this->actors->refOf($actor), ChannelAction::SendMessage, $channel, $spaceId);
+
+        if (resolve(ChannelSnapshotReader::class)->find($spaceId, $channel) === null) {
+            throw ChannelNotFoundException::forMessage('Unknown attachment channel.');
+        }
         $prefix = $this->pathFor(channel: $channel, space: $resolved);
         $serverMime = $this->serverMime(file: $file);
         $this->assertNotSpoofed(file: $file, serverMime: $serverMime);
@@ -116,7 +129,7 @@ final readonly class AttachmentService
             'name' => $this->displayName(file: $file),
             'meta' => null,
             'state' => MediaState::Staging,
-            'channel_id' => StoredValue::string($channel->getKey()),
+            'channel_id' => $channel->value,
             'storage_driver' => $driverName,
             'actor_type' => $identity->type,
             'actor_id' => $identity->id,
@@ -252,11 +265,11 @@ final readonly class AttachmentService
      * The storage directory prefix for an upload: namespaced per space and channel
      * so binaries stay separable. The caller appends the opaque staging row ID.
      */
-    private function pathFor(Channel $channel, Space $space): string
+    private function pathFor(ChannelId $channel, Space $space): string
     {
         $slug = Str::slug($space->getId());
         $segment = $slug !== '' && $slug !== '0' ? $slug : 'default';
-        $channelId = StoredValue::string($channel->getKey());
+        $channelId = $channel->value;
         foreach ([$segment, $channelId] as $key) {
             if (preg_match('/^[A-Za-z0-9_-]{1,128}$/D', $key) !== 1) {
                 throw new MessageRejectedException(reason: RejectionCode::AttachmentStorageKeyInvalid);

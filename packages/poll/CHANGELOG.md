@@ -2,6 +2,10 @@
 
 ## [1.0.0] - Unreleased
 
+- Migrate Poll persistence, batch reads, actions and receipt projection to `NodeStateStore`/`ExtensionHandlerV2`. Configuration comes from `MessageSnapshot.content`; accumulated tallies survive edits and replay reads current state without repeating a vote. Tables, node IDs and wire shapes are unchanged.
+- Register `chatom.poll.stored-sources`: `DOC-STORED-001` reports Poll-owned legacy source types without rewriting them; unavailable schema is reported as skipped.
+- Vote aggregation uses current locked reads in 500-row chunks, keeping memory bounded when a poll has many voters.
+
 - Версия пакета управляется независимо; Composer и npm используют одну версию, тег монорепозитория — `poll/vX.Y.Z`. Проверки совместимости используют предыдущий тег этого пакета.
 
 - JavaScript now ships as `@axiomasoft/chatom-poll` with its own framework and CSS exports, build output and a peer dependency on `@axiomasoft/chatom ^1.0.0`. Replace `@axiomasoft/chatom/poll` imports with `@axiomasoft/chatom-poll`.

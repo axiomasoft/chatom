@@ -5,8 +5,12 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
-use Chatom\Documents\Contracts\ExtensionHandler;
+use Chatom\Documents\Contracts\ExtensionHandlerV2;
+use Chatom\Documents\Data\ExtensionActionResult;
 use Chatom\Documents\Data\MessageDocument;
+use Chatom\Documents\Data\NodeActionContext;
+use Chatom\Documents\Data\NodeActionProjection;
+use Chatom\Documents\Data\NodeActionReadContext;
 use Chatom\Documents\Internal\Services\ExtensionActionService;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -19,7 +23,6 @@ use Chatom\Testkit\Internal\Services\CounterExtension;
 use Chatom\Testkit\Internal\Services\CounterExtensionFixture;
 use Chatom\Testkit\Internal\Services\CounterHandler;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -236,10 +239,15 @@ it('REG-N03: rolled-back extension claim does not short-circuit the retry', func
     }
 });
 
-final class RegN03BoomHandler implements ExtensionHandler
+final class RegN03BoomHandler implements ExtensionHandlerV2
 {
-    public function handle(string $actionId, mixed $value, Model $instance, Actor $actor): array
+    public function handle(NodeActionContext $context): ExtensionActionResult
     {
         throw new RuntimeException('REG-N03 handler boom after cache claim');
+    }
+
+    public function projectAction(NodeActionReadContext $context): NodeActionProjection
+    {
+        throw new RuntimeException('An uncommitted failing handler has no replay projection.');
     }
 }

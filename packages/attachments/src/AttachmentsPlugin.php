@@ -59,7 +59,7 @@ final class AttachmentsPlugin implements Plugin
             ->spaceEntity('attachment', 'Attachment', Attachment::class)
             ->messageContributor(AttachmentMessageContribution::class)
             ->messageFiles(AttachmentFileSource::class)
-            ->purgeMember(AttachmentPurgeMember::class)
+            ->purgeParticipant(AttachmentPurgeMember::class)
             ->stage(StageDefinition::make('attachments.validate')->for('message.send')->in(Phase::Validate)
                 ->after(CoreStages::PARSE_MENTIONS)->before(CoreStages::CONTENT_FILTERS)->handledBy(ValidateAttachments::class))
             ->stage(StageDefinition::make('attachments.persist')->for('message.send')->in(Phase::Project)->effects(Effects::Db)

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Tests\Arch\Support\OwnersCatalogue;
+use Chatom\Tests\Arch\Support\ReadBoundary;
 use Chatom\Tests\Arch\Support\WriteOwnership;
 
 /**
@@ -101,18 +102,10 @@ it('keeps every unresolved or debt sink in the report with its reason', function
     }
 });
 
-it('records the frozen core and Poll child-state debt by caller, family and sink digest', function (): void {
-    $pending = array_values(array_filter(writeOwnershipLive()['sinks'], static fn (array $sink): bool => $sink['status'] === 'migration_pending'));
-    $callers = array_map(static fn (array $sink): string => $sink['caller'].' '.$sink['family'], $pending);
-    sort($callers);
-
-    expect($callers)->toBe([
-        'Chatom\Documents\Internal\Services\ExtensionChildWriter::reconcile query-delete',
-        'Chatom\Documents\Internal\Services\ExtensionChildWriter::writeRow model-create',
-        'Chatom\Documents\Internal\Services\ExtensionChildWriter::writeRow model-save',
-        'Chatom\Poll\Internal\Handlers\PollHandler::close model-save',
-        'Chatom\Poll\Internal\Handlers\PollHandler::refreshAggregate model-save',
-    ]);
+it('has zero firstparty migration debt after owner-state migration', function (): void {
+    expect(WriteOwnership::registries()['seams'])->toBe([])
+        ->and(writeOwnershipLive()['pending'])->toBe([])
+        ->and(WriteOwnership::strictViolations(writeOwnershipLive()))->toBe([]);
 });
 
 it('accepts a feature writing its own tables whatever the folder is called', function (): void {
@@ -228,182 +221,90 @@ it('rejects a stale adapter row, a changed method digest and a widened component
         ->and($guard)->toContain('guard_method is missing or its digest changed');
 });
 
-// --- staged migration debt (EX1) ------------------------------------------------------------------------------
-
-it('rejects an added sink even next to the frozen debt', function (): void {
-    $path = 'packages/core/src/Documents/Internal/Services/ExtensionChildWriter.php';
-    $source = (string) file_get_contents(OwnersCatalogue::repository()->root.'/'.$path);
-    $added = str_replace('        $query->delete();', "        \$query->delete();\n        \$query->forceDelete();", $source);
-    expect($added)->not->toBe($source);
-
-    $report = WriteOwnership::report(OwnersCatalogue::repository(), [$path => $added]);
-
-    expect(implode("\n", $report['violations']))->toContain('ExtensionChildWriter::reconcile: query-delete target is unresolved');
-});
-
-it('rejects a changed sink AST: the debt row is stale and the sink is unauthorized', function (): void {
-    $path = 'packages/core/src/Documents/Internal/Services/ExtensionChildWriter.php';
-    $source = (string) file_get_contents(OwnersCatalogue::repository()->root.'/'.$path);
-    $changed = str_replace('$existing->forceFill($metadata)->save();', '$existing->forceFill([...$metadata, \'extra\' => 1])->save();', $source);
-    expect($changed)->not->toBe($source);
-
-    $violations = implode("\n", WriteOwnership::report(OwnersCatalogue::repository(), [$path => $changed])['violations']);
-
-    expect($violations)->toContain('ExtensionChildWriter::writeRow: model-save target is unresolved')
-        ->and($violations)->toContain('ExtensionChildWriter::writeRow (model-save): stale row');
-});
-
-it('lets an unchanged sink survive an edit of the surrounding non-write code', function (): void {
-    $path = 'packages/core/src/Documents/Internal/Services/ExtensionChildWriter.php';
-    $source = (string) file_get_contents(OwnersCatalogue::repository()->root.'/'.$path);
-    $edited = str_replace('public function reconcile(', "// a comment and a blank line moved the sink\n\n    public function reconcile(", $source);
-    expect($edited)->not->toBe($source);
-
-    $report = WriteOwnership::report(OwnersCatalogue::repository(), [$path => $edited]);
-
-    expect($report['violations'])->toBe([])->and($report['pending'])->toHaveCount(count(WriteOwnership::registries()['seams']));
-});
-
-it('rejects a forged digest and an omitted entry', function (): void {
-    $forged = writeOwnershipRegistries(static function (array $registries): array {
-        $registries['seams'][0]['sink_ast_digest'] = str_repeat('a', 40);
-
-        return $registries;
-    });
-    $omitted = writeOwnershipRegistries(static function (array $registries): array {
-        array_shift($registries['seams']);
-
-        return $registries;
-    });
-
-    $forgedViolations = implode("\n", WriteOwnership::report(OwnersCatalogue::repository(), [], $forged)['violations']);
-    $omittedViolations = implode("\n", WriteOwnership::report(OwnersCatalogue::repository(), [], $omitted)['violations']);
-
-    expect($forgedViolations)->toContain('stale row')->and($forgedViolations)->toContain('target is unresolved')
-        ->and($omittedViolations)->toContain('target is unresolved (')
-        ->and($omittedViolations)->not->toContain('stale row');
-});
-
-it('refuses a new target owner, a new sink family and a stale debt row', function (): void {
-    $retargeted = writeOwnershipRegistries(static function (array $registries): array {
-        $registries['seams'][0]['package'] = 'forum';
-
-        return $registries;
-    });
-    $unowned = writeOwnershipRegistries(static function (array $registries): array {
-        $registries['seams'][0]['target_owner'] = 'core';
-
-        return $registries;
-    });
-    $extra = writeOwnershipRegistries(static function (array $registries): array {
-        $registries['seams'][] = [...$registries['seams'][0], 'caller' => 'Chatom\\Gone\\Class::method'];
-
-        return $registries;
-    });
-
-    expect(implode("\n", WriteOwnership::report(OwnersCatalogue::repository(), [], $retargeted)['violations']))->toContain('stale row')
-        ->and(implode("\n", WriteOwnership::report(OwnersCatalogue::repository(), [], $unowned)['violations']))->toContain('target_owner must be another first-party package')
-        ->and(implode("\n", WriteOwnership::report(OwnersCatalogue::repository(), [], $extra)['violations']))->toContain('Chatom\Gone\Class::method (model-save): stale row');
-});
-
-it('refuses to reclassify first-party debt as host compatibility', function (): void {
-    $report = WriteOwnership::report(OwnersCatalogue::repository(), [], null);
-    $digest = $report['methods']['Chatom\Documents\Internal\Services\ExtensionChildWriter::writeRow'];
-    $laundered = writeOwnershipRegistries(static function (array $registries) use ($digest): array {
-        $registries['legacy'][] = [
-            'method' => 'Chatom\Documents\Internal\Services\ExtensionChildWriter::writeRow',
-            'operations' => ['model-save', 'model-create'],
-            'guard' => 'EXTERNAL_HOST_REQUIRED',
-            'test' => 'tests/Arch/WriteOwnershipTest.php',
-            'host_owner' => 'poll',
-            'structural_digest' => $digest,
-        ];
-
-        return $registries;
-    });
-
-    $violations = implode("\n", WriteOwnership::report(OwnersCatalogue::repository(), [], $laundered)['violations']);
-
-    expect($violations)->toContain('only the exact legacy host adapter classes may be registered')
-        ->and($violations)->toContain('a first-party owner cannot be a host-compatibility owner')
-        ->and($violations)->toContain('first-party migration debt and cannot be reclassified as host compatibility');
-});
-
-it('refuses nonempty migration debt in strict qualification and closure', function (): void {
-    $live = writeOwnershipLive();
-    $strict = WriteOwnership::strictViolations($live);
-    $empty = ['seams' => [], 'adapters' => WriteOwnership::registries()['adapters'], 'legacy' => []];
-
-    expect($strict)->not->toBe([])
-        ->and(implode("\n", $strict))->toContain('write-seams.json is not empty')
-        ->and(implode("\n", $strict))->toContain('migration_pending sink')
-        ->and(WriteOwnership::strictViolations(['sinks' => [], 'violations' => [], 'pending' => [], 'methods' => []], $empty))->toBe([]);
-});
-
-// --- permanent external-host adapters (read/write share legacy-host-adapters.json) ---------------------------
-
-/**
- * The probe adapter registered for `persist`, with the digests of this fixture.
- *
- * @return array<string, mixed>
- */
-function writeOwnershipLegacyRow(string $method = 'persist', string $guard = 'LEGACY_HOST_OWNER_REQUIRED', string $hostOwner = 'acme-polls'): array
+// Synthetic debt controls remain executable after the production inventory reaches zero.
+function writeOwnershipSynthetic(): array
 {
-    $overlay = writeOwnershipOverlay('legacy-host-adapter');
-    $class = 'Chatom\Documents\Internal\Compatibility\LegacyHostNodeStateAdapter';
-    $report = WriteOwnership::report(OwnersCatalogue::repository(), $overlay);
+    $overlay = writeOwnershipOverlay('unresolved-target');
+    $scan = WriteOwnership::report(OwnersCatalogue::repository(), $overlay);
+    $sink = array_values(array_filter($scan['sinks'], static fn (array $sink): bool => in_array($sink['file'], array_keys($overlay), true)))[0];
+    $registry = writeOwnershipRegistries();
+    $registry['seams'][] = ['caller' => $sink['caller'], 'package' => $sink['package'], 'target_owner' => 'core',
+        'sink_family' => $sink['family'], 'sink_ast_digest' => $sink['digest'], 'regression_test' => 'tests/Arch/WriteOwnershipTest.php'];
 
-    return [
-        'method' => $class.'::'.$method,
-        'operations' => ['model-save'],
-        'guard' => $guard,
-        'test' => 'tests/Arch/WriteOwnershipTest.php',
-        'host_owner' => $hostOwner,
-        'structural_digest' => $report['methods'][$class.'::'.$method],
-    ];
+    return [$overlay, $registry, $sink];
 }
 
-it('accepts a guarded external-host adapter method and keeps the others rejected', function (): void {
-    $registries = writeOwnershipRegistries(static function (array $registries): array {
-        $registries['legacy'][] = writeOwnershipLegacyRow();
-
-        return $registries;
-    });
-    $case = writeOwnershipCase('legacy-host-adapter', $registries);
-    $byCaller = [];
-
-    foreach ($case['sinks'] as $sink) {
-        $byCaller[substr($sink['caller'], strrpos($sink['caller'], '::') + 2)] = $sink['status'];
-    }
-
-    expect($byCaller)->toBe(['persist' => 'host-adapter', 'persistUnguarded' => 'unresolved', 'persistCore' => 'foreign'])
-        ->and(implode("\n", $case['violations']))->toContain('persistUnguarded')->toContain('persistCore: query-update writes physical:chatom_forum_topics owned by forum');
+it('keeps synthetic frozen debt observable and rejects strict qualification while any row remains', function (): void {
+    [$overlay, $registry] = writeOwnershipSynthetic();
+    $report = WriteOwnership::report(OwnersCatalogue::repository(), $overlay, $registry);
+    expect($report['pending'])->not->toBe([])
+        ->and(implode("\n", WriteOwnership::strictViolations($report, $registry)))->toContain('write-seams.json is not empty')->toContain('migration_pending sink')
+        ->and(WriteOwnership::strictViolations(writeOwnershipLive()))->toBe([]);
 });
 
-it('rejects an external-host adapter with a missing guard, a changed digest, a first-party owner or a core target', function (): void {
-    $missing = writeOwnershipRegistries(static function (array $registries): array {
-        $registries['legacy'][] = writeOwnershipLegacyRow(guard: 'NOT_IN_THE_METHOD');
+it('rejects forged omitted retargeted and stale synthetic debt rows', function (): void {
+    [$overlay, $registry] = writeOwnershipSynthetic();
+    $forged = $registry;
+    $forged['seams'][0]['sink_ast_digest'] = str_repeat('0', 40);
+    $stale = $registry;
+    $stale['seams'][0]['caller'] = 'Chatom\Gone\Class::method';
+    $owner = $registry;
+    $owner['seams'][0]['target_owner'] = 'missing-owner';
+    foreach ([$forged, $stale] as $invalid) {
+        expect(implode("\n", WriteOwnership::report(OwnersCatalogue::repository(), $overlay, $invalid)['violations']))->toContain('stale row')->toContain('target is unresolved');
+    }
+    expect(implode("\n", WriteOwnership::report(OwnersCatalogue::repository(), $overlay, $owner)['violations']))->toContain('target_owner must be another first-party package')
+        ->and(implode("\n", WriteOwnership::report(OwnersCatalogue::repository(), $overlay)['violations']))->toContain('target is unresolved');
+});
 
-        return $registries;
-    });
-    $changed = writeOwnershipRegistries(static function (array $registries): array {
-        $registries['legacy'][] = [...writeOwnershipLegacyRow(), 'structural_digest' => str_repeat('b', 40)];
+it('preserves exact guarded host SQL operations and rejects missing guard stale digest and widened operations', function (): void {
+    $registry = writeOwnershipRegistries();
+    expect(WriteOwnership::report(OwnersCatalogue::repository(), [], $registry)['violations'])->toBe([]);
+    $path = 'packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php';
+    $source = (string) file_get_contents(OwnersCatalogue::repository()->root.'/'.$path);
+    $changed = str_replace('$'.'this->guard($'.'definition, $'."space, 'LEGACY_HOST_NODE_REQUIRED')", "(new \\Illuminate\\Database\\Eloquent\\Model)->setAttribute('guard', 'LEGACY_HOST_NODE_REQUIRED')", $source);
+    expect($changed)->not->toBe($source);
+    $mutated = WriteOwnership::reads(OwnersCatalogue::repository(), [$path => $changed]);
+    $rehashed = $registry;
+    foreach ($rehashed['legacy'] as &$row) {
+        $row['structural_digest'] = $mutated['methods'][$row['method']];
+    }
+    unset($row);
+    // Matching digest and diagnostic cannot replace the actual guard before SQL.
+    $report = WriteOwnership::report(OwnersCatalogue::repository(), [$path => $changed], $rehashed);
+    expect(implode("\n", $report['violations']))->toContain('missing guard');
+    $stale = $registry;
+    $stale['legacy'][2]['structural_digest'] = str_repeat('0', 40);
+    expect(implode("\n", WriteOwnership::report(OwnersCatalogue::repository(), [], $stale)['violations']))->toContain('changed structural/guard digest');
+    $widened = $registry;
+    $widened['legacy'][2]['operations'][] = 'raw-sql';
+    expect(implode("\n", WriteOwnership::report(OwnersCatalogue::repository(), [], $widened)['violations']))->toContain('unmodeled host operations');
+});
 
-        return $registries;
-    });
-    $firstParty = writeOwnershipRegistries(static function (array $registries): array {
-        $registries['legacy'][] = writeOwnershipLegacyRow(hostOwner: 'forum');
+it('does not launder firstparty migration debt into permanent compatibility', function (): void {
+    [$overlay, $registry, $sink] = writeOwnershipSynthetic();
+    $scan = WriteOwnership::report(OwnersCatalogue::repository(), $overlay);
+    $registry['legacy'][] = ['method' => $sink['caller'], 'operations' => [$sink['family']], 'guard' => 'EXTERNAL_HOST_REQUIRED',
+        'host_owner' => 'poll', 'test' => 'tests/Arch/WriteOwnershipTest.php', 'structural_digest' => $scan['methods'][$sink['caller']]];
+    $violations = implode("\n", WriteOwnership::report(OwnersCatalogue::repository(), $overlay, $registry)['violations']);
+    expect($violations)->toContain('only the exact legacy host adapter classes')->toContain('first-party owner cannot')->toContain('cannot be reclassified');
+});
 
-        return $registries;
-    });
-    $core = writeOwnershipRegistries(static function (array $registries): array {
-        $registries['legacy'][] = writeOwnershipLegacyRow('persistCore');
+it('rejects firstparty SQL inside a real guarded host method even with refreshed digests', function (): void {
+    $path = 'packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php';
+    $source = (string) file_get_contents(OwnersCatalogue::repository()->root.'/'.$path);
+    $changed = str_replace('return $'.'model->newQuery()->whereIn', "\\Illuminate\\Support\\Facades\\DB::table('chatom_messages')->update(['body' => 'forged']);\n        \\Illuminate\\Support\\Facades\\DB::table('chatom_messages')->get();\n        return $".'model->newQuery()->whereIn', $source);
+    expect($changed)->not->toBe($source);
+    $overlay = [$path => $changed];
+    $scan = WriteOwnership::reads(OwnersCatalogue::repository(), $overlay);
+    $write = writeOwnershipRegistries();
+    foreach ($write['legacy'] as &$row) {
+        $row['structural_digest'] = $scan['methods'][$row['method']];
+    }
+    unset($row);
+    $read = ReadBoundary::registries();
+    $read['legacy'] = $write['legacy'];
 
-        return $registries;
-    });
-
-    expect(implode("\n", writeOwnershipCase('legacy-host-adapter', $missing)['violations']))->toContain('the guard diagnostic does not appear in the method')
-        ->and(implode("\n", writeOwnershipCase('legacy-host-adapter', $changed)['violations']))->toContain('stale entry, changed method digest')
-        ->and(implode("\n", writeOwnershipCase('legacy-host-adapter', $firstParty)['violations']))->toContain('a first-party owner cannot be a host-compatibility owner')
-        ->and(implode("\n", writeOwnershipCase('legacy-host-adapter', $core)['violations']))->toContain('persistCore: query-update writes physical:chatom_forum_topics owned by forum');
+    expect(implode("\n", WriteOwnership::report(OwnersCatalogue::repository(), $overlay, $write)['violations']))->toContain('legacy host bridge cannot write a first-party target')
+        ->and(implode("\n", ReadBoundary::report(OwnersCatalogue::repository(), $overlay, $read)['violations']))->toContain('LegacyHostNodeStateAdapter::loadRows: table → physical:chatom_messages');
 });

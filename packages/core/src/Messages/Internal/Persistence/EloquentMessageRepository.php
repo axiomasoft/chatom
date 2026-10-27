@@ -8,6 +8,8 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Configuration\Data\PaginationLimits;
+use Chatom\Documents\Internal\Compatibility\LegacyHostNodeStateAdapter;
+use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Enums\MessageTransitionCode;
 use Chatom\Messages\Internal\Enums\PositionSource;
@@ -15,14 +17,15 @@ use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Data\MessageTransitionContext;
 use Chatom\Operations\Internal\Data\MessageTransitionResult;
-use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\Cursor;
+use LogicException;
 
 /**
  * Eloquent-backed message store/read, resolved space-aware. The model
@@ -196,14 +199,14 @@ final readonly class EloquentMessageRepository implements MessageRepository
 
     public function nodeStateRow(string $stateModel, string $messageId, string $instanceId, string $space): ?Model
     {
-        $model = Values::model(method_exists($stateModel, 'forSpace')
-            ? $stateModel::forSpace(resolve(CompiledSchema::class)->space(resolve(SpaceRegistry::class)->get($space)->aliasOfId() ?? $space))
-            : new $stateModel);
-        $query = $model->newQuery();
-        $query->getQuery()->where('message_id', $messageId)->where('instance_id', $instanceId);
-        $row = $query->first();
+        foreach (resolve(NodeRegistry::class)->all() as $definition) {
+            if ($definition->stateModel === $stateModel) {
+                return resolve(LegacyHostNodeStateAdapter::class)
+                    ->find($definition, SpaceId::from($space), $messageId, $instanceId);
+            }
+        }
 
-        return $row instanceof Model ? $row : null;
+        throw new LogicException('LEGACY_HOST_NODE_REQUIRED: no compiled legacy descriptor for model.');
     }
 
     public function lockMessageTransition(

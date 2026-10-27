@@ -2,6 +2,8 @@
 
 ## [1.0.0] - Unreleased
 
+- Migrate the purge veto to `MessagePurgeParticipant` with immutable message identity; pending/leased delivery blocking and delivery/egress behavior remain.
+
 - Версия пакета управляется независимо; Composer и npm используют одну версию, тег монорепозитория — `webhooks/vX.Y.Z`. Проверки совместимости используют предыдущий тег этого пакета.
 
 - Extracted from axiomasoft/chatom. Install with `composer require axiomasoft/chatom-webhooks`; PHP cURL is required.

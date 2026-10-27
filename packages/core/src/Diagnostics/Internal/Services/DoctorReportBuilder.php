@@ -9,8 +9,8 @@ use Chatom\Configuration\Internal\Settings\OperationRecorders;
 use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Diagnostics\Data\DoctorReport;
 use Chatom\Diagnostics\Enums\Severity;
+use Chatom\Documents\Internal\Compatibility\LegacyHostNodeStateAdapter;
 use Chatom\Documents\Internal\NodeRegistry;
-use Chatom\Documents\Internal\Services\ExtensionChildWriter;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Internal\Console\MigrationJournal;
@@ -95,6 +95,8 @@ final readonly class DoctorReportBuilder
             $code = $contributor->code();
 
             if ($connectionFailed && $code !== 'DOC-WORKER') {
+                $slices[$code] = ['status' => 'skipped_connection_failed'];
+
                 continue;
             }
             [$extraFindings, $payload] = $contributor->slice($space);
@@ -332,36 +334,34 @@ final readonly class DoctorReportBuilder
         $schema = $connection->getSchemaBuilder();
         $legacy = 0;
         $tables = [];
+        $unavailable = false;
+        $schemaSpaceId = $space->aliasOfId() ?? $space->getId();
 
         foreach ($this->nodes->all() as $definition) {
-            if (! $definition->usesChildState() || $definition->stateModel === null) {
+            if (! $definition->usesChildState() || $definition->stateModel === null
+                || ! $this->compiledSchema->applies($schemaSpaceId, $definition->schemaComponent ?? '')) {
                 continue;
             }
 
-            $class = $definition->stateModel;
-            $model = method_exists($class, 'forSpace')
-                ? Values::model($class::forSpace($this->compiledSchema->space($space->aliasOfId() ?? $space->getId())))
-                : new $class;
+            $adapter = resolve(LegacyHostNodeStateAdapter::class);
+            $model = $adapter->guard($definition, $space->spaceId(), 'LEGACY_HOST_NODE_REQUIRED');
             $table = $model->getTable();
 
-            if (isset($tables[$table]) || ! $schema->hasTable($table) || ! $schema->hasColumn($table, 'source_type')) {
+            if (isset($tables[$table])) {
                 continue;
             }
 
             $tables[$table] = true;
 
             try {
-                $counts = $connection->table($table)->whereNotNull('source_type')
-                    ->selectRaw('source_type, count(*) as row_count')->groupBy('source_type')->pluck('row_count', 'source_type');
+                $result = $adapter->inspectStored($definition, $space->spaceId());
             } catch (QueryException) {
+                $unavailable = true;
+
                 continue;
             }
-
-            foreach ($counts as $type => $stored) {
-                if (preg_match(ExtensionChildWriter::MORPH_ALIAS, (string) $type) !== 1) {
-                    $legacy += Values::integer($stored);
-                }
-            }
+            $unavailable = $unavailable || $result['status'] === 'skipped_schema_unavailable';
+            $legacy += $result['legacy_source_types'] ?? 0;
         }
 
         $findings = $legacy > 0
@@ -376,7 +376,7 @@ final readonly class DoctorReportBuilder
 
         return [$findings, [
             'legacy_source_types' => $legacy,
-            'status' => $legacy > 0 ? 'legacy' : 'ok',
+            'status' => $unavailable ? 'skipped_schema_unavailable' : ($legacy > 0 ? 'legacy' : 'ok'),
         ]];
     }
 

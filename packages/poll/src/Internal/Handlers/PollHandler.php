@@ -4,18 +4,19 @@ declare(strict_types=1);
 
 namespace Chatom\Poll\Internal\Handlers;
 
-use Chatom\Actors\Contracts\Actor;
-use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Documents\Contracts\ExtensionHandler;
-use Chatom\Documents\Contracts\ProjectsActionState;
+use Chatom\Documents\Contracts\ExtensionHandlerV2;
 use Chatom\Documents\Contracts\ProvidesViewerProjection;
-use Chatom\Documents\Data\MessageDocument;
+use Chatom\Documents\Data\ExtensionActionResult;
+use Chatom\Documents\Data\NodeActionContext;
+use Chatom\Documents\Data\NodeActionProjection;
+use Chatom\Documents\Data\NodeActionReadContext;
+use Chatom\Messages\Contracts\MessageReadLocks;
+use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Poll\Data\PollData;
 use Chatom\Poll\Internal\Models\PollVote;
 use Chatom\Poll\Models\Internal\PollExtension;
 use Chatom\Schema\Contracts\SchemaSpaceResolver;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 use stdClass;
@@ -50,7 +51,7 @@ use Stringable;
  * The return is the actor's PROJECTED state { tallies, totalVotes, voted } — the
  * actor's own ballots, the REST-response truth an optimistic UI reconciles against.
  */
-final readonly class PollHandler implements ExtensionHandler, ProjectsActionState, ProvidesViewerProjection
+final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerProjection
 {
     public const string ACTION_VOTE = 'vote';
 
@@ -59,26 +60,33 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
     /**
      * @return array<string, mixed> the actor's projected state after the action
      */
-    public function handle(string $actionId, mixed $value, Model $instance, Actor $actor): array
+    public function handle(NodeActionContext $context): ExtensionActionResult
     {
-        $locked = $this->lockInstance($instance);
+        resolve(MessageReadLocks::class)->assertValid($context->locks, $context->key->space, [$context->message->channel]);
+        $instance = $this->instance($context);
+        $before = $instance->data;
+        $config = $this->config($context->message, $context->key->instanceId);
 
-        if ($actionId === self::ACTION_CLOSE) {
-            $this->close(instance: $locked);
-
-            return $this->projectAction(instance: $locked, actor: $actor);
+        if ($context->actionId === self::ACTION_CLOSE) {
+            $this->close(instance: $instance);
         }
 
-        if ($actionId === self::ACTION_VOTE) {
-            $this->vote(instance: $locked, actor: $actor, value: $value);
+        if ($context->actionId === self::ACTION_VOTE) {
+            $this->vote(instance: $instance, actor: $context->actor, value: $context->value, config: $config);
         }
 
-        return $this->projectAction(instance: $locked, actor: $actor);
+        $projection = $this->projection($instance, $context->actor, $config);
+
+        return new ExtensionActionResult($this->canonical($before ?? []) !== $this->canonical($instance->data ?? []), $projection['response'], $this->data($instance), $projection['viewer']);
     }
 
-    public function projectAction(Model $instance, Actor $actor): array
+    public function projectAction(NodeActionReadContext $context): NodeActionProjection
     {
-        return $this->projection(instance: $instance, actor: $actor);
+        resolve(MessageReadLocks::class)->assertValid($context->locks, $context->key->space, [$context->message->channel]);
+        $instance = $this->instance($context);
+        $projection = $this->projection($instance, $context->actor, $this->config($context->message, $context->key->instanceId));
+
+        return new NodeActionProjection($projection['response'], $context->state->data, $projection['viewer']);
     }
 
     /**
@@ -205,35 +213,33 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
      * frozen document node, NOT the instance `data` — the instance `data` is strictly
      * the aggregate { tallies, totalVotes }, the broadcast shape.
      */
-    private function lockInstance(Model $instance): Model
+    private function instance(NodeActionContext|NodeActionReadContext $context): PollExtension
     {
-        $query = $instance->newQuery()->whereKey($instance->getKey());
-        $query->getQuery()->lockForUpdate();
-        $locked = $query->first();
-
-        if ($locked instanceof Model) {
-            $instance->setAttribute('data', $locked->getAttribute('data'));
-        }
-
-        return $instance;
+        return PollExtension::forSpace(resolve(SchemaSpaceResolver::class)->resolve($context->key->space->value))
+            ->newQuery()->where('message_id', $context->key->message->value)->where('instance_id', $context->key->instanceId)
+            ->sharedLock()->firstOrFail();
     }
 
-    private function votes(Model $instance): PollVote
+    private function votes(PollExtension $instance): PollVote
     {
         assert($instance instanceof PollExtension);
 
         return PollVote::forSpace($instance->schemaSpace());
     }
 
-    private function close(Model $instance): void
+    private function close(PollExtension $instance): void
     {
         $data = $this->data(instance: $instance);
+
+        if (($data['closed'] ?? false) === true) {
+            return;
+        }
         $data['closed'] = true;
         $instance->setAttribute('data', $data);
         $instance->save();
     }
 
-    private function vote(Model $instance, Actor $actor, mixed $value): void
+    private function vote(PollExtension $instance, ActorRef $actor, mixed $value, PollData $config): void
     {
         if (($this->data(instance: $instance)['closed'] ?? false) === true) {
             throw ValidationException::withMessages([
@@ -241,7 +247,6 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
             ]);
         }
 
-        $config = $this->config(instance: $instance);
         $chosen = $this->normalizeChosen(value: $value, config: $config);
 
         $this->writeVotes(
@@ -266,9 +271,9 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
      *
      * @param  array<int, string>  $chosen  validated, non-empty option ids
      */
-    private function writeVotes(Model $instance, Actor $actor, array $chosen, bool $allowMultiselect): void
+    private function writeVotes(PollExtension $instance, ActorRef $actor, array $chosen, bool $allowMultiselect): void
     {
-        $userId = resolve(ActorDirectory::class)->refOf($actor);
+        $userId = $actor;
 
         if (! $allowMultiselect) {
             $this->writeSingleSelect(instance: $instance, userId: $userId, optionId: $chosen[0]);
@@ -287,7 +292,7 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
      * tally is unchanged and the service fires no event); switching options replaces
      * the prior ballot.
      */
-    private function writeSingleSelect(Model $instance, ActorRef $userId, string $optionId): void
+    private function writeSingleSelect(PollExtension $instance, ActorRef $userId, string $optionId): void
     {
         $this->votes($instance)->newQuery()
             ->where('poll_instance_id', $this->instanceKey($instance))
@@ -306,7 +311,7 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
      * Multiselect: toggle a single option for the actor — remove the ballot if it
      * exists, otherwise add it.
      */
-    private function toggleVote(Model $instance, ActorRef $userId, string $optionId): void
+    private function toggleVote(PollExtension $instance, ActorRef $userId, string $optionId): void
     {
         $key = [
             'poll_instance_id' => $this->instanceKey($instance),
@@ -330,7 +335,7 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
      * to the instance `data` ONLY when it actually changed — the transition-or-noop
      * seam the service's wasChanged() gate reads to decide whether to broadcast.
      */
-    private function refreshAggregate(Model $instance, PollData $config): void
+    private function refreshAggregate(PollExtension $instance, PollData $config): void
     {
         $aggregate = $this->computeAggregate(instance: $instance, config: $config);
         $current = $this->data(instance: $instance);
@@ -339,7 +344,7 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
             $aggregate['closed'] = true;
         }
 
-        if ($current === $aggregate) {
+        if ($this->canonical($current) === $this->canonical($aggregate)) {
             return;
         }
 
@@ -354,20 +359,19 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
      *
      * @return array{tallies: array<string, int>, totalVotes: int}
      */
-    private function computeAggregate(Model $instance, PollData $config): array
+    private function computeAggregate(PollExtension $instance, PollData $config): array
     {
-        /** @var Collection<string, int|numeric-string> $counts SQL COUNT result. */
+        // Nonaggregate current reads work on PostgreSQL and escape old MySQL snapshots; keep memory bounded.
         $counts = $this->votes($instance)->newQuery()->toBase()
             ->where('poll_instance_id', $this->instanceKey($instance))
-            ->selectRaw('option_id, COUNT(*) as aggregate')
-            ->groupBy('option_id')
-            ->pluck('aggregate', 'option_id');
+            ->select(['id', 'option_id'])->sharedLock()->lazyById(500)
+            ->countBy(static fn (object $row): string => (string) $row->option_id)->all();
 
         $tallies = [];
         $totalVotes = 0;
 
         foreach ($config->optionIds() as $optionId) {
-            $count = (int) $counts->get($optionId, 0);
+            $count = (int) ($counts[$optionId] ?? 0);
             $tallies[$optionId] = $count;
             $totalVotes += $count;
         }
@@ -386,25 +390,25 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
      *
      * @return array<string, mixed>
      */
-    private function projection(Model $instance, Actor $actor): array
+    private function projection(PollExtension $instance, ActorRef $actor, PollData $config): array
     {
-        $config = $this->config(instance: $instance);
-        $aggregate = $this->computeAggregate(instance: $instance, config: $config);
+        $shared = $this->data($instance);
+        $aggregate = ['tallies' => $shared['tallies'] ?? array_fill_keys($config->optionIds(), 0), 'totalVotes' => $shared['totalVotes'] ?? 0];
 
         /** @var array<int, string> $own The option_id column is a string. */
         $own = $this->votes($instance)->newQuery()->toBase()
             ->where('poll_instance_id', $this->instanceKey($instance))
-            ->where('actor_type', resolve(ActorDirectory::class)->refOf($actor)->type)->where('actor_id', (string) $actor->getChatomId())->oldest()
+            ->where('actor_type', $actor->type)->where('actor_id', $actor->id)->oldest()->sharedLock()
             ->pluck('option_id')
             ->all();
 
-        return [
+        return ['response' => [
             'instanceId' => $this->nodeInstanceId($instance),
             'tallies' => $aggregate['tallies'],
             'totalVotes' => $aggregate['totalVotes'],
             'closed' => ($this->data(instance: $instance)['closed'] ?? false) === true,
             'voted' => $this->projectVoted(own: $own, allowMultiselect: $config->allowMultiselect),
-        ];
+        ], 'viewer' => $own === [] ? null : ['voted' => true, 'option_ids' => array_values($own)]];
     }
 
     /**
@@ -474,28 +478,18 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
      * source of the option allowlist and the multiselect flag. Kept out of the
      * instance `data` so that column stays strictly the aggregate.
      */
-    private function config(Model $instance): PollData
+    private function config(MessageSnapshot $message, string $instanceId): PollData
     {
-        // getAttribute('message') resolves (and lazy-loads) the message relation on
-        // the concrete PollExtension — the durable source of the frozen poll config.
-        $message = $instance->getAttribute('message');
-        $content = $message instanceof Model ? $message->getAttribute('content') : null;
-        $instanceId = $this->nodeInstanceId($instance);
-
-        if (is_array($content)) {
-            /** @var array<string, mixed> $document Validated message document. */
-            $document = $content;
-            foreach (MessageDocument::fromArray($document)->extensionNodes() as $attrs) {
-                if (($attrs['instanceId'] ?? null) === $instanceId) {
-                    return PollData::fromArray($this->nodeData(attrs: $attrs));
-                }
+        foreach ($message->content->extensionNodes() as $attrs) {
+            if (($attrs['instanceId'] ?? null) === $instanceId && ($attrs['ext'] ?? null) === 'chatom.poll') {
+                return PollData::fromArray($this->nodeData(attrs: $attrs));
             }
         }
 
         return PollData::fromArray([]);
     }
 
-    private function instanceKey(Model $instance): string
+    private function instanceKey(PollExtension $instance): string
     {
         /** @var int|string|null $key Eloquent primary key, including a not-yet-persisted model. */
         $key = $instance->getKey();
@@ -503,7 +497,7 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
         return (string) $key;
     }
 
-    private function nodeInstanceId(Model $instance): string
+    private function nodeInstanceId(PollExtension $instance): string
     {
         /** @var string|null $id The polls instance_id column. */
         $id = $instance->getAttribute('instance_id');
@@ -532,10 +526,31 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
     /**
      * @return array<array-key, mixed>
      */
-    private function data(Model $instance): array
+    private function data(PollExtension $instance): array
     {
         $data = $instance->getAttribute('data');
 
         return is_array($data) ? $data : [];
+    }
+
+    /**
+     * Preserve JSON scalar/list identity while ignoring database object-key ordering.
+     *
+     * @param  array<array-key, mixed>  $data
+     * @return array<array-key, mixed>
+     */
+    private function canonical(array $data): array
+    {
+        foreach ($data as $key => $value) {
+            if (is_array($value)) {
+                $data[$key] = $this->canonical($value);
+            }
+        }
+
+        if (! array_is_list($data)) {
+            ksort($data);
+        }
+
+        return $data;
     }
 }

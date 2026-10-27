@@ -135,6 +135,8 @@ final class PollExtension extends Model
     }
 
     /**
+     * @deprecated Host-only relation. Poll configuration comes from the action MessageSnapshot.
+     *
      * @return BelongsTo<Message, $this>
      */
     public function message(): BelongsTo

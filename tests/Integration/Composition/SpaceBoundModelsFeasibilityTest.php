@@ -15,6 +15,7 @@ use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Internal\Models\ForumMessage;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Messages\Internal\Reads\SnapshotMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Services\SchemaStepRunner;
@@ -299,7 +300,7 @@ it('keeps the legacy forum attachment rows until the host binds a model: purge r
     ]);
     $space = app(SpaceRegistry::class)->get('forum');
 
-    expect(fn () => (new AttachmentPurgeMember)->purge($space, $message))
+    expect(fn () => (new AttachmentPurgeMember)->purge($space->spaceId(), SnapshotMapper::message($message->attributesToArray())))
         ->toThrow(MessageRejectedException::class)
         ->and(Artisan::call('chatom:attachments:sweep', ['--minutes' => 60]))->toBe(0)
         ->and(DB::table('chatom_forum_attachments')->where('state', 'staging')->count())->toBe(1)

@@ -9,6 +9,7 @@ use Chatom\Attributes\SpiKind;
 use Chatom\Plugins\Contracts\Plugin;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
+use Chatom\Poll\Diagnostics\Internal\StoredSourcesHealthCheck;
 use Chatom\Poll\Internal\PollNode;
 use Chatom\Poll\Internal\Repair\PollTallyRebuilder;
 use Chatom\Poll\Internal\Schema\PollSchemaComponent;
@@ -29,6 +30,7 @@ final class PollPlugin implements Plugin
         $registrar
             ->schema(PollSchemaComponent::class)
             ->rebuilder(PollTallyRebuilder::class)
+            ->healthCheck(StoredSourcesHealthCheck::class)
             ->node(PollNode::definition());
     }
 }

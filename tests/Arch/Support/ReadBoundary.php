@@ -41,6 +41,13 @@ final class ReadBoundary
     /** The migration item that removes a package's rows (plan: P2.3 Forum, P2.5 every other first-party producer). */
     private const array MIGRATION_ITEMS = ['forum' => 'P2.3'];
 
+    private const array HOST_METHODS = [
+        'Chatom\\Attachments\\Internal\\Services\\AttachmentService::upload',
+        'Chatom\\Attachments\\Testing\\StagedAttachment::forSend',
+        'Chatom\\Attachments\\Models\\Attachment::message',
+        'Chatom\\Poll\\Models\\Internal\\PollExtension::message',
+    ];
+
     /**
      * The registries committed in tests/Fixtures/Ownership (an absent legacy or adapter registry is empty).
      *
@@ -63,6 +70,7 @@ final class ReadBoundary
             'adapters' => $read('read-adapters.json', 'adapters'),
             'legacy' => $read('legacy-host-adapters.json', 'adapters'),
             'bindings' => $read('type-bindings.json', 'bindings'),
+            'hosts' => $read('host-model-api.json', 'methods'),
         ];
     }
 
@@ -90,7 +98,7 @@ final class ReadBoundary
     {
         $registries ??= self::registries();
         $scan = WriteOwnership::reads($catalogue, $overlay);
-        $violations = [];
+        $violations = $scan['contract_violations'];
         $pending = [];
         $matched = ['seams' => [], 'adapters' => [], 'legacy' => []];
         $seen = [];
@@ -108,6 +116,16 @@ final class ReadBoundary
 
                 continue;
             }
+            $host = array_values(array_filter($registries['hosts'] ?? [], static fn (array $row): bool => ($row['method'] ?? null) === $read['caller'] && $read['kind'] === 'signature'
+                && in_array($read['caller'], self::HOST_METHODS, true)
+                && ($row['target'] ?? null) === $read['target'] && ($row['members'] ?? []) === $read['members']
+                && ($row['structural_digest'] ?? null) === ($scan['methods'][$read['caller']] ?? null)));
+
+            if ($host !== []) {
+                $reads[$index]['status'] = 'host-model-api';
+
+                continue;
+            }
             $seam = self::findSeam($registries['seams'], $read, $ordinal, $matched['seams']);
 
             if ($seam !== null) {
@@ -121,7 +139,11 @@ final class ReadBoundary
                 continue;
             }
             $adapter = self::findAdapter($registries['adapters'], $read, $scan['methods'], $matched['adapters']);
-            $legacy = $adapter === null ? self::findLegacy($registries['legacy'], $read, $scan['methods'], $matched['legacy']) : null;
+            $legacy = $adapter === null ? self::findLegacy($registries['legacy'], $read, $scan['methods'], $matched['legacy'], $scan['guards']) : null;
+
+            if ($legacy !== null && ($legacy['file'] ?? '') !== $read['file']) {
+                $legacy = null;
+            }
 
             if ($adapter !== null) {
                 $reads[$index]['status'] = 'adapter';
@@ -135,6 +157,10 @@ final class ReadBoundary
         }
 
         array_push($violations, ...self::registryViolations($registries, $matched, $reads, $scan['methods'], $catalogue));
+        // Structural-only bridges and SQL bridges share the write engine's exact guard/operation/path policy.
+        $writeRegistry = [...WriteOwnership::registries(), 'legacy' => $registries['legacy']];
+        $writeReport = WriteOwnership::report($catalogue, $overlay, $writeRegistry);
+        array_push($violations, ...array_values(array_filter($writeReport['violations'], static fn (string $violation): bool => str_starts_with($violation, 'legacy-host-adapters.json '))));
         $bindings = self::bindings($scan['classes']);
         array_push($violations, ...self::bindingViolations($bindings, $registries['bindings']));
         sort($violations);
@@ -179,7 +205,7 @@ final class ReadBoundary
         $seen = [];
 
         foreach ($report['reads'] as $read) {
-            if (($read['status'] ?? '') === 'binding') {
+            if (in_array($read['status'] ?? '', ['binding', 'adapter', 'host-adapter', 'host-model-api'], true)) {
                 continue;
             }
             $group = implode("\0", [$read['caller'], $read['kind'], $read['target'], $read['slot'] ?? '']);
@@ -270,7 +296,7 @@ final class ReadBoundary
      * @param  array<int, true>  $used
      * @return ?array<string, mixed>
      */
-    private static function findLegacy(array $rows, array $read, array $methods, array &$used): ?array
+    private static function findLegacy(array $rows, array $read, array $methods, array &$used, array $guards): ?array
     {
         if ($read['target_owner'] !== null) {
             return null;
@@ -278,6 +304,9 @@ final class ReadBoundary
 
         foreach ($rows as $index => $row) {
             if (($row['method'] ?? null) !== $read['caller'] || ! in_array('read-'.$read['kind'], (array) ($row['operations'] ?? []), true)
+                || ! in_array(explode('::', $read['caller'])[0], WriteOwnership::LEGACY_HOST_CLASSES, true)
+                || ! ($guards[$read['caller']] ?? false)
+                || ($row['guard_method_ast_digest'] ?? null) !== ($methods[$row['guard_method'] ?? ''] ?? null)
                 || ($row['structural_digest'] ?? $row['method_ast_digest'] ?? null) !== ($methods[$read['caller']] ?? null)) {
                 continue;
             }
@@ -347,7 +376,8 @@ final class ReadBoundary
         foreach ($registries['legacy'] as $index => $row) {
             $name = 'legacy-host-adapters.json '.($row['method'] ?? '?');
 
-            if (! isset($matched['legacy'][$index]) && array_intersect(['read-model-query', 'read-table', 'read-raw-table', 'read-signature', 'read-lazy-relation'], (array) ($row['operations'] ?? [])) !== []) {
+            if (! isset($matched['legacy'][$index]) && array_intersect(['read-model-query', 'read-table', 'read-raw-table', 'read-signature', 'read-lazy-relation'], (array) ($row['operations'] ?? [])) !== []
+                && array_all((array) $row['operations'], static fn (string $operation): bool => str_starts_with($operation, 'read-'))) {
                 $violations[] = "{$name}: stale read entry or changed method digest";
             }
 
@@ -355,6 +385,14 @@ final class ReadBoundary
                 if (($seam['caller'] ?? null) === ($row['method'] ?? '') && isset($methods[$row['method']])) {
                     $violations[] = "{$name}: the method is first-party read debt and cannot be reclassified as host compatibility";
                 }
+            }
+        }
+
+        foreach ($registries['hosts'] ?? [] as $row) {
+            $matches = array_filter($reads, static fn (array $read): bool => $read['caller'] === ($row['method'] ?? null) && ($read['status'] ?? '') === 'host-model-api');
+
+            if ($matches === [] || empty($row['test']) || empty($row['reason'])) {
+                $violations[] = 'host-model-api.json '.($row['method'] ?? '?').': stale or unproved host-only signature';
             }
         }
 

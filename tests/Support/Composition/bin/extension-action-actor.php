@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\ChatomServiceProvider;
-use Chatom\Documents\Enums\NodeStorage;
 use Chatom\Documents\Enums\ReferencePolicy;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\Internal\Services\ExtensionActionService;
@@ -14,7 +13,7 @@ use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\ReceiptContentionException;
 use Chatom\Testkit\Internal\Providers\TestActorProvider;
 use Chatom\Testkit\Internal\Services\CounterCodec;
-use Chatom\Testkit\Internal\Services\CounterExtension;
+use Chatom\Testkit\Internal\Services\CounterStateStore;
 use Chatom\Testkit\Internal\Services\ExtensionRaceHoldHandler;
 use Chatom\Testkit\Internal\Services\MessageRaceHoldStage;
 use Chatom\Testkit\PackageTestCase;
@@ -85,7 +84,7 @@ function runExtensionActionActor(array $payload): array
 
     $definition = NodeDefinition::make('test.counter')
         ->codec(CounterCodec::class)
-        ->storage(NodeStorage::ChildState, CounterExtension::class)
+        ->stateStore(CounterStateStore::class, 'test_counter')
         ->reference(ReferencePolicy::Both)
         ->interactive(ExtensionRaceHoldHandler::class);
     app()->instance(NodeRegistry::class, app(NodeRegistry::class)->with($definition));

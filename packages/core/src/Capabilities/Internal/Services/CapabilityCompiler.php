@@ -10,6 +10,7 @@ use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
+use Chatom\Documents\Contracts\NodeStateStore;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Plugins\Internal\CompiledPluginGraph;
 use Chatom\Spaces\Internal\SpaceRegistry;
@@ -169,6 +170,10 @@ final class CapabilityCompiler
         foreach ($nodes->all() as $definition) {
             if (! $definition->usesChildState()) {
                 continue;
+            }
+
+            if ($definition->stateStore !== null && is_a($definition->stateStore, NodeStateStore::class, true)) {
+                return CapabilityState::Enabled;
             }
 
             if ($definition->stateModel === null) {

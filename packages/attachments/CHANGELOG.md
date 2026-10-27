@@ -2,6 +2,8 @@
 
 ## [1.0.0] - Unreleased
 
+- Use snapshots for hydration/purge and channel read ports for uploads. Add `StagedAttachment::forChannel(ChannelId)`; retain `forSend(Channel)` and model relations as deprecated host-only adapters. Storage, media validation and deletion failure semantics remain.
+
 - Attachment finalization reads the immutable `PersistedMessage` identity inside the existing send transaction.
 
 - Версия пакета управляется независимо; Composer и npm используют одну версию, тег монорепозитория — `attachments/vX.Y.Z`. Проверки совместимости используют предыдущий тег этого пакета.

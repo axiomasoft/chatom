@@ -2,9 +2,14 @@
 
 declare(strict_types=1);
 
+use Chatom\Documents\Internal\Compatibility\FirstPartyOwners;
+use Chatom\Testkit\Internal\Services\CounterExtension;
 use Chatom\Tests\Arch\Support\OwnersCatalogue;
 use Chatom\Tests\Arch\Support\OwnershipGuards;
 use Chatom\Tests\Arch\Support\PackageGraph;
+use Chatom\Tests\Arch\Support\ReadBoundary;
+use Chatom\Tests\Arch\Support\WriteOwnership;
+use Illuminate\Database\Eloquent\Model;
 
 /** @return list<array{source_file: string, source_class: string, target_fqcn: string, kind: string, owner: string, reason: string, removal: string, occurrences?: int}> */
 function packageGraphAllowlist(): array
@@ -47,6 +52,20 @@ test('Forum runtime consumes owner ports without a sibling package dependency', 
 
     expect($graph->edges()['forum'])->toBe(['core'])
         ->and($graph->violations(packageGraphAllowlist()))->toBe([]);
+});
+
+test('all firstparty features consume classified owner ports with no migration debt', function (): void {
+    $catalogue = OwnersCatalogue::repository();
+    expect(packageGraph()->violations(packageGraphAllowlist()))->toBe([])
+        ->and(ReadBoundary::strictViolations(ReadBoundary::report($catalogue)))->toBe([])
+        ->and(WriteOwnership::strictViolations(WriteOwnership::report($catalogue)))->toBe([]);
+    $owners = ['core'];
+    foreach ($catalogue->owners() as $owner) {
+        array_push($owners, ...$catalogue->category($owner, 'plugin-ids'));
+    }
+    expect(FirstPartyOwners::ids())->toEqualCanonicalizing(array_values(array_unique($owners)));
+    expect(FirstPartyOwners::contains('', CounterExtension::class))->toBeTrue()
+        ->and(FirstPartyOwners::contains('', Model::class))->toBeFalse();
 });
 
 test('package graph checks each shipped Composer autoload file for foreign Internal references', function (string $file): void {

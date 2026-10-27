@@ -72,7 +72,7 @@ final readonly class NodeActionReceipts implements ReceiptStrategy
             throw ExtensionInstanceNotFoundException::forMessage('Extension instance is not available.');
         }
         $node = $context->get(LockedMessageChannel::class)->node;
-        $instance = $node->instance->fresh() ?? $node->instance;
-        $context->put(new NodeActionOutcome(state: $this->nodes->replayProjection(handler: $node->handler, message: $current, instance: $instance, actor: $input->actor), data: $this->nodes->resolvedData($instance), version: $node->version));
+        $projection = $this->nodes->replayResult($node->handler, $current, $node->instance, $input->actor);
+        $context->put(new NodeActionOutcome($projection->responseState, $projection->sharedData, $node->version));
     }
 }

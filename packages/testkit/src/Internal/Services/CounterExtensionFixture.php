@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Internal\Services;
 
-use Chatom\Documents\Enums\NodeStorage;
 use Chatom\Documents\Enums\ReferencePolicy;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Documents\Testing\DocumentTesting;
 use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Space;
+use Chatom\Testkit\Internal\Plugins\FixturePlugins;
 use Closure;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -38,6 +38,9 @@ final class CounterExtensionFixture
      */
     public static function install(): void
     {
+        FixturePlugins::add(app(), __NAMESPACE__, [
+            ['healthCheck', [CounterStoredSourcesHealthCheck::class]],
+        ], 'counter-health');
         self::register();
         self::migrate();
     }
@@ -75,6 +78,7 @@ final class CounterExtensionFixture
                 IdStrategy::Ulid => $table->ulid('message_id'),
             };
             $table->string('instance_id', 64);
+            $table->string('node_slug', 96)->default(self::SLUG);
             $table->unsignedSmallInteger('version')->default(1);
             $table->json('data')->nullable();
             $table->string('source_type')->nullable();
@@ -82,7 +86,7 @@ final class CounterExtensionFixture
             $table->dateTime('created_at', 6)->nullable();
             $table->dateTime('updated_at', 6)->nullable();
             $table->foreign('message_id')->references('id')->on($space->table('messages'))->cascadeOnDelete();
-            $table->unique(['message_id', 'instance_id']);
+            $table->unique(['message_id', 'node_slug', 'instance_id']);
         }));
     }
 
@@ -90,7 +94,7 @@ final class CounterExtensionFixture
     {
         return NodeDefinition::make(self::SLUG)
             ->codec(CounterCodec::class)
-            ->storage(NodeStorage::ChildState, CounterExtension::class)
+            ->stateStore(CounterStateStore::class, 'test_counter')
             ->reference(ReferencePolicy::Both)
             ->interactive(CounterHandler::class);
     }

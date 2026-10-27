@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Model;
  * Replay calls this instead of {@see ExtensionHandler::handle()} so a retry
  * cannot mutate the child row again. The result is the actor's own view, not
  * the shared aggregate stored on the child row.
+ *
+ * @deprecated External-host legacy projection. New owners use ExtensionHandlerV2::projectAction.
  */
 #[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface ProjectsActionState

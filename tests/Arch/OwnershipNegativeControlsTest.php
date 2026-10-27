@@ -2,12 +2,20 @@
 
 declare(strict_types=1);
 
+use Chatom\Documents\Enums\NodeStorage;
+use Chatom\Documents\NodeDefinition;
+use Chatom\Plugins\Internal\Compilation\ContentCompiler;
+use Chatom\Plugins\Internal\Compilation\ContributionChecks;
+use Chatom\Plugins\PluginManifest;
+use Chatom\Poll\PollPlugin;
 use Chatom\Tests\Arch\Support\ApiSurface;
 use Chatom\Tests\Arch\Support\OwnersCatalogue;
 use Chatom\Tests\Arch\Support\OwnershipGuards;
+use Chatom\Tests\Arch\Support\PackageGraph;
 use Chatom\Tests\Arch\Support\ReadBoundary;
 use Chatom\Tests\Arch\Support\WriteOwnership;
 use ChatomTooling\Quality\MutationPlan;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Filesystem\Filesystem;
 use Nette\Neon\Neon;
 use Symfony\Component\Filesystem\Path;
@@ -306,4 +314,64 @@ test('N14: the read gate catches a foreign table read with no foreign model in s
         ->and($mine[0])->toContain('table → physical:chatom_messages (owner core)')
         ->and($report['pending'])->toHaveCount(count(ReadBoundary::registries()['seams']))
         ->and(array_values(array_filter(ReadBoundary::registries()['seams'], static fn (array $row): bool => $row['package'] === 'forum')))->toBe([]);
+});
+
+test('N15: firstparty owner mutations legacy SPI and own-model lazy foreign relations fail while snapshot reads pass', function (): void {
+    $catalogue = OwnersCatalogue::repository();
+    $path = 'packages/poll/src/Internal/InjectedOwnerBoundary.php';
+    $positive = <<<'PHP'
+<?php
+namespace Chatom\Poll\Internal;
+use Chatom\Documents\Contracts\NodeStateStore;
+use Chatom\Documents\Data\NodeStateReadBatch;
+final class InjectedOwnerBoundary {
+    public function read(NodeStateStore $store, NodeStateReadBatch $batch): array { return $store->readMany($batch); }
+}
+PHP;
+    expect(ReadBoundary::report($catalogue, [$path => $positive])['violations'])->toBe([]);
+    foreach ([
+        'mutation' => 'public function mutate(\Chatom\Documents\Contracts\NodeStateStore $store, \Chatom\Documents\Data\NodeStateWrite $write): void { $store->persist($write); }',
+        'legacy alias' => 'public function legacy(): string { return \Chatom\Documents\Contracts\ExtensionHandler::class; }',
+        'legacy string' => 'public function legacy(): string { return "Chatom\\\\Messages\\\\Contracts\\\\MessagePurgeMember"; }',
+        'legacy descriptor' => 'public function legacy(): mixed { return \Chatom\Documents\NodeDefinition::make("probe.counter")->storage(\Chatom\Documents\Enums\NodeStorage::ChildState, \Acme\Outside\State::class, "poll"); }',
+        'named legacy descriptor' => 'public function legacy(): mixed { return new \Chatom\Documents\NodeDefinition("probe.counter", stateModel: \Illuminate\Database\Eloquent\Model::class); }',
+        'action mutation' => 'public function mutate(\Chatom\Documents\Contracts\ExtensionHandlerV2 $handler, \Chatom\Documents\Data\NodeActionContext $context): mixed { return $handler->handle($context); }',
+        'host upload call' => 'public function upload(\Chatom\Attachments\Internal\Services\AttachmentService $service, mixed $channel, \Illuminate\Http\UploadedFile $file): mixed { return $service->upload($channel, $file); }',
+        'lazy attribute' => 'public function lazy(\Chatom\Poll\Models\Internal\PollExtension $row): mixed { return $row->getAttribute("message"); }',
+        'lazy property' => 'public function lazy(\Chatom\Poll\Models\Internal\PollExtension $row): mixed { return $row->message; }',
+    ] as $name => $body) {
+        $source = "<?php\nnamespace Chatom\\Poll\\Internal;\nfinal class InjectedOwnerBoundary { {$body} }";
+        $report = ReadBoundary::report($catalogue, [$path => $source]);
+        expect(array_filter($report['violations'], static fn (string $violation): bool => str_contains($violation, 'InjectedOwnerBoundary')))->not->toBe([], $name);
+    }
+});
+
+test('N16: firstparty compilation refuses an external-looking legacy model descriptor by owner identity', function (string $id): void {
+    $problems = [];
+    $checks = new ContributionChecks($problems);
+    $definition = NodeDefinition::make('probe.counter')->storage(NodeStorage::ChildState, Model::class, 'poll');
+    (new ContentCompiler($checks))->compile([$id => [
+        'class' => PollPlugin::class,
+        'manifest' => new PluginManifest($id),
+        'declarations' => ['nodes' => [$definition]],
+    ]]);
+    expect(implode("\n", $problems))->toContain('NODE_LEGACY_FIRST_PARTY');
+})->with(['chatom.poll', 'acme.forged']);
+
+test('N17: package graph rejects foreign internals while immutable ports stay legal', function (): void {
+    $path = 'packages/poll/src/Internal/InjectedDependency.php';
+    $legal = '<?php namespace Chatom\\Poll\\Internal; final class InjectedDependency { public function read(\\Chatom\\Messages\\Data\\MessageSnapshot $message): string { return $message->id->value; } }';
+    expect((new PackageGraph(OwnersCatalogue::repository(), [$path => $legal]))->violations())->toBe([]);
+    $foreign = str_replace('Chatom\\Messages\\Data\\MessageSnapshot', 'Chatom\\Messages\\Internal\\MessageExtensionResolver', $legal);
+    $violations = (new PackageGraph(OwnersCatalogue::repository(), [$path => $foreign]))->violations();
+    expect(implode("\n", $violations))->toContain('PKG-GRAPH-2')->toContain('InjectedDependency.php')->toContain('foreign Internal');
+});
+
+test('N18: readonly owner replay cannot write even its own table', function (): void {
+    $path = 'packages/poll/src/Internal/Handlers/PollHandler.php';
+    $source = (string) file_get_contents(ownershipRoot().'/'.$path);
+    $changed = preg_replace('/(public function projectAction\([^\n]+\): NodeActionProjection\s*\{)/', '$1'."\n        \\Illuminate\\Support\\Facades\\DB::table('chatom_polls')->update(['version' => 1]);", $source, 1);
+    expect($changed)->not->toBe($source);
+    $report = WriteOwnership::report(OwnersCatalogue::repository(), [$path => $changed]);
+    expect(implode("\n", $report['violations']))->toContain('readonly projectAction cannot write owned state');
 });

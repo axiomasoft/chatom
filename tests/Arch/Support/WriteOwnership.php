@@ -49,6 +49,16 @@ final class WriteOwnership
         'Chatom\\Documents\\Internal\\Compatibility\\LegacyHostExtensionAdapter',
     ];
 
+    private const array LEGACY_OPERATIONS = [
+        'loadRows' => ['read-model-query'],
+        'find' => ['read-model-query'],
+        'persist' => ['model-save', 'model-create', 'read-model-query'],
+        'reconcile' => ['query-delete'],
+        'inspectStored' => ['read-model-query'],
+        'handle' => ['invoke-legacy-handle'],
+        'replayProjection' => ['invoke-legacy-project'],
+    ];
+
     /** Query-builder mutation methods and the family each belongs to. */
     private const array BUILDER_SINKS = [
         'insert' => 'query-insert', 'insertGetId' => 'query-insert', 'insertOrIgnore' => 'query-insert', 'insertUsing' => 'query-insert',
@@ -248,11 +258,27 @@ final class WriteOwnership
             }
         }
 
-        return ['reads' => $reads, 'methods' => $methods, 'classes' => array_map(static fn (array $facts): array => [
-            'owner' => $facts['owner'], 'path' => $facts['path'], 'parent' => $facts['parent'], 'traits' => $facts['traits'],
-            'props' => array_keys($facts['props']), 'methods' => array_keys($facts['methods']),
-            'model' => $scanner->isModel($facts['parent'] ?? ''), 'entity_owner' => $scanner->entityOwnerOf($facts['parent'] ?? ''),
-        ], $scanner->classes)];
+        foreach (ReadBoundary::registries()['legacy'] as $row) {
+            foreach (['method', 'guard_method'] as $key) {
+                $method = $row[$key] ?? '';
+
+                if (($digest = $scanner->methodDigest($method)) !== null) {
+                    $methods[$method] = $digest;
+                }
+            }
+        }
+        $guards = [];
+        foreach ($methods as $method => $digest) {
+            $guards[$method] = $scanner->legacyGuarded($method);
+        }
+
+        return ['reads' => $reads, 'methods' => $methods, 'guards' => $guards,
+            'contract_violations' => [...array_values($scanner->contractViolations), ...$scanner->legacyContracts()],
+            'classes' => array_map(static fn (array $facts): array => [
+                'owner' => $facts['owner'], 'path' => $facts['path'], 'parent' => $facts['parent'], 'traits' => $facts['traits'],
+                'props' => array_keys($facts['props']), 'methods' => array_keys($facts['methods']),
+                'model' => $scanner->isModel($facts['parent'] ?? ''), 'entity_owner' => $scanner->entityOwnerOf($facts['parent'] ?? ''),
+            ], $scanner->classes)];
     }
 
     /**
@@ -373,6 +399,9 @@ final class WriteOwnership
 
     /** @var array<int, true> origin nodes of builders/models that end in a write sink: the read gate ignores them */
     private array $writeCovered = [];
+
+    /** @var array<string, string> */
+    private array $contractViolations = [];
 
     /** @var array<string, array<string, ?array<string, mixed>>> bindings inferred from callers, used by the next pass */
     private array $hints = [];
@@ -877,10 +906,34 @@ final class WriteOwnership
         $this->track($node, $env, $self);
 
         if ($node instanceof Node\Expr\MethodCall || $node instanceof Node\Expr\NullsafeMethodCall) {
+            $receiver = $this->bind($node->var, $env, $self);
+
+            if (($receiver['k'] ?? null) === 'host-api' && $node->name instanceof Node\Identifier && $node->name->toString() === 'upload'
+                && ! in_array($owner, ['core', 'testkit'], true)) {
+                $this->contractViolations[$path.':'.$node->getStartLine()] = "{$path}:{$node->getStartLine()} {$caller}: host-only model upload is forbidden to first-party callers";
+            }
+
+            if (($receiver['k'] ?? null) === 'owner-api' && $node->name instanceof Node\Identifier) {
+                $method = $node->name->toString();
+                $allowed = match ($method) {
+                    'persist', 'reconcile' => 'Chatom\\Documents\\Internal\\Services\\OperationNodeStates::reconcile',
+                    'handle' => 'Chatom\\Documents\\Internal\\Pipeline\\NodeActions::applyOwned',
+                    'projectAction' => 'Chatom\\Documents\\Internal\\Pipeline\\NodeActions::replayOwned',
+                    default => null,
+                };
+
+                if ($allowed !== null && $caller !== $allowed && $owner !== 'testkit') {
+                    $this->contractViolations[$path.':'.$node->getStartLine()] = "{$path}:{$node->getStartLine()} {$caller}: owner mutation/projection requires the core authorized dispatcher";
+                }
+            }
             $this->callSite($node, $env, $self);
             $this->methodSink($node, $env, $caller, $path, $owner, $self);
             $this->readCall($node, $env, $self);
         } elseif ($node instanceof Node\Expr\StaticCall) {
+            if ($node->class instanceof Node\Name && $node->class->toString() === 'Chatom\\Attachments\\Testing\\StagedAttachment'
+                && $node->name instanceof Node\Identifier && $node->name->toString() === 'forSend' && ! in_array($owner, ['core', 'testkit'], true)) {
+                $this->contractViolations[$path.':'.$node->getStartLine()] = "{$path}:{$node->getStartLine()} {$caller}: host-only model fixture is forbidden to first-party callers";
+            }
             $this->callSite($node, $env, $self);
             $this->staticSink($node, $env, $caller, $path, $owner, $self);
             $this->bind($node, $env, $self);
@@ -978,6 +1031,14 @@ final class WriteOwnership
     private function bindingOfTypes(array $types): ?array
     {
         foreach ($types as $type) {
+            if ($type === 'Chatom\\Attachments\\Internal\\Services\\AttachmentService') {
+                return ['k' => 'host-api', 'class' => $type, 't' => $this->unresolved('host-only model API')];
+            }
+
+            if (is_a($type, 'Chatom\\Documents\\Contracts\\NodeStateStore', true) || is_a($type, 'Chatom\\Documents\\Contracts\\ExtensionHandlerV2', true)) {
+                return ['k' => 'owner-api', 'class' => $type, 't' => $this->unresolved('owner SPI has no SQL target')];
+            }
+
             if (in_array($type, self::CONNECTIONS, true)) {
                 return ['k' => 'connection', 't' => $this->unresolved('connection without a table')];
             }
@@ -1585,8 +1646,12 @@ final class WriteOwnership
         [$caller, $path, $package] = $this->context;
         [$owner, $label] = $this->targetOwner($target);
 
-        // Own access is legal; a name no package declares is a framework table (jobs, cache), not a first-party crossing.
-        if ($owner === $package || ($owner === null && ! isset($target['unresolved']))) {
+        // A host bridge may query only its guarded external descriptor, even though the bridge is implemented in core.
+        $hostSql = in_array(explode('::', $caller)[0], self::LEGACY_HOST_CLASSES, true)
+            && in_array($kind, ['model-query', 'table', 'raw-table'], true);
+
+        // Other own access is legal; an undeclared name is a framework table (jobs, cache).
+        if (($owner === $package && ! $hostSql) || ($owner === null && ! isset($target['unresolved']))) {
             return;
         }
         $key = implode("\0", [$path, $node->getStartLine(), spl_object_id($node), $kind, $label]);
@@ -1633,6 +1698,15 @@ final class WriteOwnership
         }
         $method = $call->name->toString();
         $first = $this->args($call)[0]->value ?? null;
+
+        if ($call instanceof Node\Expr\MethodCall || $call instanceof Node\Expr\NullsafeMethodCall) {
+            $relation = in_array($method, ['getAttribute', 'getRelationValue', 'getRelation'], true)
+                ? ($first instanceof Node\Scalar\String_ ? $first->value : null) : ($call->args === [] ? $method : null);
+
+            if ($relation !== null) {
+                $this->lazyRelation(new Node\Expr\PropertyFetch($call->var, $relation, $call->getAttributes()), $env, $self);
+            }
+        }
 
         if (in_array($method, ['from', 'join', 'leftJoin', 'rightJoin', 'crossJoin', 'joinSub', 'fromSub'], true) && $first !== null) {
             $literal = $this->constant($first, $self);
@@ -1689,7 +1763,21 @@ final class WriteOwnership
 
             if ($declaration instanceof Node\Stmt\ClassMethod && $declaration->returnType !== null
                 && array_filter($this->typeNames($declaration->returnType), static fn (string $type): bool => str_starts_with($type, 'Illuminate\\Database\\Eloquent\\Relations\\')) !== []) {
-                $this->emitRead('lazy-relation', $fetch, [...$receiver['t'], 'relation' => $name], null, [$name]);
+                $target = $receiver['t'];
+                foreach ($declaration->getAttribute('chatom_doc_types', []) as $doc) {
+                    foreach ($doc['classes'] as $type) {
+                        if ($this->isModel($type)) {
+                            $candidate = $this->modelTarget($type);
+
+                            if (($candidate['logical'] ?? $candidate['physical'] ?? null) !== null) {
+                                $target = $candidate;
+
+                                break 2;
+                            }
+                        }
+                    }
+                }
+                $this->emitRead('lazy-relation', $fetch, [...$target, 'relation' => $name], null, [$name]);
 
                 return;
             }
@@ -1866,7 +1954,7 @@ final class WriteOwnership
      */
     private function classify(array $registries): array
     {
-        $violations = [];
+        $violations = array_values($this->contractViolations);
         $pending = [];
         $matched = ['seams' => [], 'adapters' => [], 'legacy' => []];
         $sinks = $this->sinks;
@@ -1876,6 +1964,17 @@ final class WriteOwnership
         foreach ($sinks as $index => $sink) {
             $where = "{$sink['file']}:{$sink['line']} {$sink['caller']}";
             $known = $sink['target_owner'];
+
+            if ($known !== null && in_array(explode('::', $sink['caller'])[0], self::LEGACY_HOST_CLASSES, true)) {
+                $sinks[$index]['status'] = 'foreign';
+                $violations[] = "{$where}: legacy host bridge cannot write a first-party target ({$sink['target']})";
+
+                continue;
+            }
+
+            if (str_ends_with($sink['caller'], '::projectAction') && is_a(explode('::', $sink['caller'])[0], 'Chatom\\Documents\\Contracts\\ExtensionHandlerV2', true)) {
+                $violations[] = "{$where}: readonly projectAction cannot write owned state";
+            }
 
             if ($known !== null && $known === $sink['package']) {
                 $sinks[$index]['status'] = 'own';
@@ -2088,12 +2187,27 @@ final class WriteOwnership
             $name = 'legacy-host-adapters.json '.($row['method'] ?? '?');
             $class = explode('::', (string) ($row['method'] ?? ''))[0];
 
-            if (! isset($matched['legacy'][$index])) {
+            if (($row['file'] ?? null) !== ($this->classes[$class]['path'] ?? null)) {
+                $violations[] = "{$name}: stale or moved host adapter file";
+            }
+
+            if (! isset($matched['legacy'][$index]) && array_intersect((array) ($row['operations'] ?? []), ['model-save', 'model-create', 'query-delete']) !== []) {
                 $violations[] = "{$name}: stale entry, changed method digest or a sink family outside the registered operations";
+            }
+
+            if (! $this->methodDigestMatches($row, (string) ($row['method'] ?? '')) || ! $this->legacyGuarded((string) ($row['method'] ?? ''))
+                || ($row['guard_method'] ?? null) !== self::LEGACY_HOST_CLASSES[0].'::guard'
+                || ($row['guard_method_ast_digest'] ?? null) !== $this->methodDigest(self::LEGACY_HOST_CLASSES[0].'::guard')) {
+                $violations[] = "{$name}: missing guard or changed structural/guard digest";
             }
 
             if (! in_array($class, self::LEGACY_HOST_CLASSES, true)) {
                 $violations[] = "{$name}: only the exact legacy host adapter classes may be registered";
+            }
+            $method = explode('::', (string) ($row['method'] ?? ''))[1] ?? '';
+
+            if (($row['operations'] ?? []) !== (self::LEGACY_OPERATIONS[$method] ?? null)) {
+                $violations[] = "{$name}: unmodeled host operations or moved method";
             }
 
             if (empty($row['guard']) || empty($row['test']) || empty($row['operations'])) {
@@ -2146,6 +2260,66 @@ final class WriteOwnership
 
         return $declaration instanceof Node\Stmt\ClassMethod
             && str_contains($this->printer->prettyPrint([$declaration]), $guard);
+    }
+
+    /** The first executable statement must validate the exact external descriptor, before any SQL or bridge. */
+    private function legacyGuarded(string $method): bool
+    {
+        if (! isset($this->methods[$method])) {
+            return false;
+        }
+        $declaration = $this->methods[$method]['node'];
+        $first = $declaration->stmts[0] ?? null;
+        $expression = $first instanceof Node\Stmt\Expression ? $first->expr : null;
+        $call = $expression instanceof Node\Expr\Assign ? $expression->expr : $expression;
+
+        $class = explode('::', $method)[0];
+
+        if (! $call instanceof Node\Expr\MethodCall) {
+            return false;
+        }
+        $receiver = $call->var;
+        $validReceiver = $class === self::LEGACY_HOST_CLASSES[0]
+            ? $receiver instanceof Node\Expr\Variable && $receiver->name === 'this'
+            : $class === self::LEGACY_HOST_CLASSES[1] && $receiver instanceof Node\Expr\PropertyFetch
+                && $receiver->var instanceof Node\Expr\Variable && $receiver->var->name === 'this'
+                && $receiver->name instanceof Node\Identifier && $receiver->name->toString() === 'states';
+
+        return $validReceiver && $call->name instanceof Node\Identifier && $call->name->toString() === 'guard'
+            && ($call->args[2]->value ?? null) instanceof Node\Scalar\String_
+            && in_array($call->args[2]->value->value, ['LEGACY_HOST_NODE_REQUIRED', 'LEGACY_HOST_EXTENSION_REQUIRED'], true);
+    }
+
+    /** Closed first-party policy; import aliases and FQCN strings are inspected in the same resolved AST. */
+    private function legacyContracts(): array
+    {
+        $legacy = ['Chatom\\Documents\\Contracts\\ExtensionHandler', 'Chatom\\Documents\\Contracts\\ProjectsActionState',
+            'Chatom\\Messages\\Contracts\\MessagePurgeMember', 'Chatom\\Messages\\Contracts\\MessageLookup',
+            'Chatom\\Channels\\Contracts\\ChannelLookup', 'Chatom\\Messages\\Contracts\\MessageTransitions',
+            'Chatom\\Messages\\MessageVisibility', 'Chatom\\Messages\\ViewerProjection'];
+        $violations = [];
+        foreach ($this->asts as $path => $entry) {
+            if (in_array($entry['owner'], ['core', 'testkit'], true)) {
+                continue;
+            }
+            foreach ([Node\Name::class, Node\Scalar\String_::class, Node\Expr\PropertyFetch::class, Node\Expr\MethodCall::class, Node\Arg::class] as $type) {
+                foreach ($this->find($entry['ast'], $type) as $node) {
+                    $name = $node instanceof Node\Name ? $node->toString() : ($node instanceof Node\Scalar\String_ ? ltrim($node->value, '\\') : '');
+                    $model = $node instanceof Node\Expr\PropertyFetch && $node->name instanceof Node\Identifier && $node->name->toString() === 'stateModel';
+                    $storage = $node instanceof Node\Expr\MethodCall && $node->name instanceof Node\Identifier && $node->name->toString() === 'storage'
+                        && isset($node->args[1]) && ! $node->args[1]->value instanceof Node\Expr\ConstFetch;
+
+                    $named = $node instanceof Node\Arg && $node->name?->toString() === 'stateModel'
+                        && ! ($node->value instanceof Node\Expr\ConstFetch && $node->value->name->toLowerString() === 'null');
+
+                    if (in_array($name, $legacy, true) || $model || $storage || $named) {
+                        $violations[] = "{$path}:{$node->getStartLine()}: first-party legacy model SPI is host-only; use owner stores and immutable ports";
+                    }
+                }
+            }
+        }
+
+        return array_values(array_unique($violations));
     }
 
     /**
