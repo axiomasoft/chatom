@@ -250,6 +250,20 @@
             "pattern": "#^[A-Za-z0-9/_.-]+$#"
         },
         {
+            "path": "chatom.search_projection.destination",
+            "type": "?string",
+            "default": null,
+            "doc": "Opt-in external Forum projection destination; requires a SearchProjectionDefinition. Independent of the read-only search driver."
+        },
+        {
+            "path": "chatom.search_projection.generation",
+            "type": "int",
+            "default": 1,
+            "doc": "Monotonic destination index incarnation; never reuse an earlier generation.",
+            "min": 1,
+            "max": 9223372036854775807
+        },
+        {
             "path": "chatom.spaces",
             "type": "list<class-string>",
             "default": [],

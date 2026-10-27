@@ -97,9 +97,15 @@ it('lists every first-party after-commit stage in the allowlist with a reason an
 it('finds the stages of core, broadcasting and the forum module among the first-party ones', function (): void {
     $stages = firstPartyAfterCommitStages(app(RuntimeDefinitions::class));
 
-    expect(array_keys($stages))->toContain('core.dispatch-events', 'core.notify-offline', 'agents.trigger', 'broadcasting.publish-message-created', 'forum.project-search', 'forum.record-audit', 'forum.rescore-deleted')
-        // The rerank mark of a new post is stored in the transaction of the send.
-        ->and(array_keys($stages))->not->toContain('forum.mark-rerank', 'forum.mark-rerank-deleted');
+    expect(array_keys($stages))->toContain('core.dispatch-events', 'core.notify-offline', 'agents.trigger', 'broadcasting.publish-message-created', 'forum.record-audit', 'forum.rescore-deleted')
+        // Local search and rerank markers must share the domain transaction.
+        ->and(array_keys($stages))->not->toContain('forum.project-search', 'forum.mark-rerank', 'forum.mark-rerank-deleted');
+    foreach (app(RuntimeDefinitions::class)->pipelines->pipelines as $pipeline) {
+        if (in_array($pipeline->operation, ['message.send', 'message.edit', 'message.delete'], true)) {
+            $project = array_filter($pipeline->phase(Phase::Project), static fn ($stage): bool => $stage->id === 'forum.project-search');
+            expect($project)->toHaveCount(1);
+        }
+    }
 });
 
 it('reports a stage outside the allowlist, a row without reason or recovery and a stale row', function (): void {

@@ -21,6 +21,7 @@ it('has no step after V1 before the first release', function (string $driver): v
     $baseline = SchemaDdl::pretend($driver);
 
     expect(SchemaDdl::pretend($driver, baselineOnly: false))->toBe($baseline)
+        ->and($baseline)->toContain('chatom_forum_search_projection_state')
         ->and($baseline)->toContain('egress_profile')
         ->and($baseline)->not->toContain('allow_private_network')
         ->and($baseline)->not->toContain('reply_count');

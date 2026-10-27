@@ -13,6 +13,8 @@ Release notes live with each package:
 
 ## [Unreleased]
 
+- **core / forum:** Forum database search now commits synchronously with posts and dirty ranking markers. Explicit external search destinations use durable `core.search` deliveries, a retained Forum projection sequence and additive CAS/tombstone sink contracts; the query-only SearchDriver is unchanged. See [upgrade notes](docs/upgrade.md#durable-forum-search).
+
 - **core / webhooks:** Persistent broadcasts capture durable intent before commit, retry through `core.broadcast` and recheck current visibility. Existing wire IDs and payload fields remain; read watermarks are actor-private. Historical hints are not replayed. See [cutover and transport requirements](docs/upgrade.md#durable-persistent-broadcasts).
 
 - Add the stage-owned extensible integration-event SPI and ten Forum v1 fact families. The existing outbox and delivery ledger retain event identities; restricted subscribers use explicit current recipient policies. No core Forum enum cases or default private notification transport are added. See the owning package changelogs and [upgrade guide](docs/upgrade.md).

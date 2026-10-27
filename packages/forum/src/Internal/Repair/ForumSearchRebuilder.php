@@ -7,9 +7,7 @@ namespace Chatom\Forum\Internal\Repair;
 use Chatom\Forum\Enums\ForumProjection;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
-use Chatom\Forum\Search\Internal\Persistence\ForumSearchStoreRepository;
-use Chatom\Forum\Topics\Internal\Models\ForumTopic;
-use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
+use Chatom\Forum\Search\Internal\Services\ForumSearchProjector;
 use Chatom\Messages\Contracts\MessageSnapshotReader;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageSnapshot;
@@ -19,6 +17,8 @@ use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
+use Chatom\Search\SearchProjectionSource;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 
@@ -28,10 +28,8 @@ use Chatom\Spaces\Space;
 final readonly class ForumSearchRebuilder implements ProjectionRebuilder
 {
     public function __construct(
-        private ForumSearchStoreRepository $store,
         private MessageSnapshotReader $snapshots,
         private ForumSettings $forumSettings,
-        private ForumTopicReadRepository $topics,
     ) {}
 
     public function projection(): Projection
@@ -105,19 +103,15 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
             throw RepairRefusedException::forMessage('wrong_space');
         }
 
-        $message = $this->snapshots->find(SpaceId::from($space->getId()), MessageId::from($id));
+        resolve(SpaceTransactions::class)->run($space->spaceId(), function () use ($space, $id): void {
+            $message = resolve(SearchProjectionSource::class)->find($space->spaceId(), MessageId::from($id));
+            $projector = resolve(ForumSearchProjector::class);
 
-        if (! $message instanceof MessageSnapshot) {
-            $this->store->delete($id);
-
-            return;
-        }
-
-        $topic = $this->topics->findByChannelId($message->channel->value);
-
-        if ($topic instanceof ForumTopic) {
-            $this->store->upsert(messageId: $message->id->value, channelId: $message->channel->value,
-                categoryId: $topic->category_id === null ? null : (string) $topic->category_id, authorId: $message->sender, bodyText: $message->body, createdAt: $message->createdAt);
-        }
+            if ($message === null) {
+                $projector->remove($id);
+            } else {
+                $projector->project($message);
+            }
+        });
     }
 }

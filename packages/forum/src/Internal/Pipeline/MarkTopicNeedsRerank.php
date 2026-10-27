@@ -18,7 +18,7 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use LogicException;
 use Throwable;
 
-/** Dirty marks are synchronous; deletion rescoring reuses the operation's channel lock. */
+/** Dirty marks are synchronous; failed delete privacy rescoring leaves recoverable work. */
 final readonly class MarkTopicNeedsRerank implements Stage
 {
     public function __construct(private ForumRankingStoreRepository $ranking, private RecomputeTopicScoresService $scores, private ForumSettings $settings, private ForumTopicReadRepository $topics) {}
@@ -45,14 +45,14 @@ final readonly class MarkTopicNeedsRerank implements Stage
                     $this->scores->recompute($this->topics->lockOfChannel($channel->snapshot->id->value), $scope);
                 });
             } catch (Throwable $error) {
-                // Preserve delete's recoverable rescore contract: the synchronous dirty mark survives.
+                // Preserve delete's privacy rescore and its durable dirty marker on failure.
                 report($error);
             }
 
             return;
         }
 
-        // Retain the existing contributed stage ID. Rescoring completed atomically before commit.
+        // Retain the existing contributed stage ID. The polling reranker owns recovery.
         if ($context->operation() === 'message.delete' && $context->phase() === Phase::AfterCommit) {
             return;
         }

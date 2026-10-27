@@ -942,4 +942,19 @@ Primary key: `message_id`.
 | --- | --- | --- | --- |
 | `chatom_forum_search_document_message_id_fk` | `message_id` | `chatom_forum_messages`(`id`) | cascade |
 
+#### `chatom_forum_search_projection_state` — component `forum`
+
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `message_id` | uuid | no | — |
+| `destination_id` | string(128) | no | — |
+| `channel_id` | uuid | no | — |
+| `generation` | bigInteger unsigned | no | `1` |
+| `revision` | bigInteger unsigned | no | `0` |
+| `content_hash` | string(64) | yes | — |
+| `kind` | string(16) | no | `delete` |
+| `source_id` | uuid | yes | — |
+
+Primary key: `message_id`, `destination_id`.
+
 <!-- /generated:data-model -->

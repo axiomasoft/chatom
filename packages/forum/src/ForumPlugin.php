@@ -37,6 +37,7 @@ use Chatom\Forum\Moderation\Internal\Pipeline\PersistRestorePost;
 use Chatom\Forum\ReadState\Internal\Data\MarkTopicReadCommand;
 use Chatom\Forum\ReadState\Internal\Pipeline\AuthorizeRead;
 use Chatom\Forum\ReadState\Internal\Pipeline\PersistMarkRead;
+use Chatom\Forum\Search\Internal\Services\ProjectForumSearchChanges;
 use Chatom\Forum\Subscriptions\Internal\Data\DeleteSubscriptionCommand;
 use Chatom\Forum\Subscriptions\Internal\Data\SetSubscriptionCommand;
 use Chatom\Forum\Subscriptions\Internal\Pipeline\AuthorizeSubscription;
@@ -144,15 +145,16 @@ final class ForumPlugin implements Plugin
             // commit cannot leave a post in the stream whose topic was never marked.
             StageDefinition::make('forum.mark-rerank')->for('message.send')->in(Phase::Project)
                 ->effects(Effects::Db)->onlyFor(channelType: self::TYPE)->handledBy(MarkTopicNeedsRerank::class),
-            // The deleted post leaves the stream in the same transaction as the topic's rerank mark: an after-commit
-            // rescore that fails leaves the topic marked for the next rerank.
+            // The deleted post and its recoverable dirty marker commit together.
             StageDefinition::make('forum.mark-rerank-deleted')->for('message.delete')->in(Phase::Project)
                 ->effects(Effects::Db)->onlyFor(channelType: self::TYPE)->handledBy(MarkTopicNeedsRerank::class),
-            // The immediate rescore after a delete is best effort: the mark is already stored, a failure leaves it for the rerank.
+            // Compatibility stage ID; the polling reranker owns score recovery.
             StageDefinition::make('forum.rescore-deleted')->for('message.delete')->in(Phase::AfterCommit)
                 ->effects(Effects::Dispatch)->onlyFor(channelType: self::TYPE)->before(CoreStages::DISPATCH_EVENTS)->handledBy(MarkTopicNeedsRerank::class),
-            StageDefinition::make('forum.project-search')->for('message.send', 'message.edit', 'message.delete')->in(Phase::AfterCommit)
-                ->effects(Effects::Dispatch)->onlyFor(channelType: self::TYPE)->before(CoreStages::DISPATCH_EVENTS)->handledBy(ProjectSearchDocument::class),
+            StageDefinition::make('forum.project-search')->for('message.send', 'message.edit', 'message.delete')->in(Phase::Project)
+                ->effects(Effects::Db)->onlyFor(channelType: self::TYPE)->handledBy(ProjectSearchDocument::class),
+            StageDefinition::make('forum.project-owned-search')->for(self::ACCEPT_ANSWER, self::CAST_VOTE, self::HIDE_POST, self::RESTORE_POST)
+                ->in(Phase::Project)->effects(Effects::Db)->handledBy(ProjectForumSearchChanges::class),
         ];
     }
 

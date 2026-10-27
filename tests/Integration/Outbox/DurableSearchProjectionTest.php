@@ -1,0 +1,292 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Documents\Data\MessageDocument;
+use Chatom\Forum\ForumPlugin;
+use Chatom\Forum\Internal\Models\ForumChannel;
+use Chatom\Forum\Internal\Models\ForumMessage;
+use Chatom\Forum\Internal\Repair\ForumSearchRebuilder;
+use Chatom\Forum\Internal\Services\ForumOperations;
+use Chatom\Forum\Moderation\Internal\Data\HidePostCommand;
+use Chatom\Forum\Moderation\Internal\Data\RestorePostCommand;
+use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
+use Chatom\Forum\Tests\Support\PortInputs;
+use Chatom\Forum\Topics\Internal\Data\AcceptAnswerCommand;
+use Chatom\Forum\Topics\Internal\Models\ForumTopic;
+use Chatom\Forum\Votes\Internal\Data\CastVoteCommand;
+use Chatom\Messages\Contracts\Messages;
+use Chatom\Messages\Data\DeleteMessage;
+use Chatom\Messages\Data\EditMessage;
+use Chatom\Messages\Data\MessageId;
+use Chatom\Messages\Enums\DeleteScope;
+use Chatom\Outbox\Internal\DeliveryClock;
+use Chatom\Outbox\Internal\DeliveryLeases;
+use Chatom\Outbox\Internal\DeliveryRelay;
+use Chatom\Plugins\Plugins;
+use Chatom\Search\Data\SearchProjectionMutation;
+use Chatom\Search\Enums\ProjectionMutationKind;
+use Chatom\Search\Enums\ProjectionWriteResult;
+use Chatom\Search\Internal\SearchProjectionDelivery;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
+use Chatom\Testkit\Internal\Actors\TestActor;
+use Chatom\Tests\Fixtures\Search\AtomicSearchSink;
+use Chatom\Tests\Fixtures\Search\SearchSinkPlugin;
+use Chatom\Tests\Support\Composition\ForumPortFixture;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+
+pest()->group('committed-baseline');
+
+beforeEach(function (): void {
+    ForumPortFixture::configure();
+    app()->instance('chatom.plugins', [...Plugins::registered(app()), SearchSinkPlugin::class]);
+    ChatomConfig::override(['chatom.search_projection.destination' => null, 'chatom.drivers.search' => 'null']);
+    $this->sink = null;
+    $this->sinkLevels = [];
+    $test = $this;
+    app()->bind(AtomicSearchSink::class, static function () use ($test): AtomicSearchSink {
+        $test->sinkLevels[] = app(SpaceTransactions::class)->connection(SpaceId::from('forum'))->transactionLevel();
+
+        return $test->sink ??= new AtomicSearchSink;
+    });
+});
+
+function searchProjectionRows(): Builder
+{
+    return app(DeliveryLeases::class)->rows(SpaceId::from('forum'))->where('consumer_key', 'core.search');
+}
+
+function searchProjectionPayload(string $message, string $kind = 'upsert'): array
+{
+    $rows = searchProjectionRows()->orderByDesc('id')->get();
+    foreach ($rows as $row) {
+        $payload = json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR);
+
+        if ($payload['message_id'] === $message && $payload['kind'] === $kind) {
+            return $payload;
+        }
+    }
+
+    throw new LogicException('Missing search projection fixture.');
+}
+
+it('writes database search and dirty marks before the outer commit without a core search driver', function (): void {
+    $space = SpaceId::from('forum');
+    $connection = app(SpaceTransactions::class)->connection($space);
+    $connection->beginTransaction();
+    $topic = ForumPortFixture::topic();
+    $id = MessageId::from((string) $topic->first_message_id);
+    expect(ForumSearchDocument::query()->whereKey($id->value)->value('body_text'))->toBe('first')
+        ->and($topic->fresh()->needs_rerank)->toBeTrue()->and(searchProjectionRows()->count())->toBe(0);
+    app(Messages::class)->edit(new EditMessage($id, ActorRef::of('user', ForumPortFixture::OWNER),
+        MessageDocument::fromPlainText('edited before commit'), 1, space: $space));
+    expect(ForumSearchDocument::query()->whereKey($id->value)->value('body_text'))->toBe('edited before commit');
+    app(Messages::class)->delete(new DeleteMessage($id, ActorRef::of('user', ForumPortFixture::OWNER), DeleteScope::Everyone, 2, space: $space));
+    expect(ForumSearchDocument::query()->whereKey($id->value)->exists())->toBeFalse()
+        ->and($topic->fresh()->needs_rerank)->toBeFalse()->and($this->sinkLevels)->toBe([]);
+    $connection->rollBack();
+    expect(ForumTopic::query()->count())->toBe(0)->and(ForumMessage::query()->count())->toBe(0)
+        ->and(ForumSearchDocument::query()->count())->toBe(0);
+});
+
+it('rolls back the domain write when synchronous database projection fails', function (): void {
+    $fail = true;
+    DB::listen(static function (QueryExecuted $query) use (&$fail): void {
+        if ($fail && str_contains($query->sql, 'search_document') && str_starts_with(strtolower($query->sql), 'insert')) {
+            $fail = false;
+
+            throw new RuntimeException('search database write failed');
+        }
+    });
+    expect(fn () => ForumPortFixture::topic())->toThrow(RuntimeException::class, 'search database write failed');
+    expect(ForumTopic::query()->count())->toBe(0)->and(ForumMessage::query()->count())->toBe(0)
+        ->and(ForumSearchDocument::query()->count())->toBe(0)->and(searchProjectionRows()->count())->toBe(0);
+});
+
+it('records external intent atomically and delivers only after commit with stable document identity', function (): void {
+    ChatomConfig::set('chatom.search_projection.destination', 'test.search');
+    $space = SpaceId::from('forum');
+    $connection = app(SpaceTransactions::class)->connection($space);
+    $connection->beginTransaction();
+    $topic = ForumPortFixture::topic();
+    $payload = searchProjectionPayload((string) $topic->first_message_id);
+    expect(searchProjectionRows()->count())->toBe(1)->and(searchProjectionRows()->value('status'))->toBe('pending')
+        ->and($payload['revision'])->toBe(1)->and($this->sinkLevels)->toBe([]);
+    $connection->commit();
+    app(DeliveryRelay::class)->processSpace($space, 10);
+    expect($this->sinkLevels)->toBe([0])->and(searchProjectionRows()->value('status'))->toBe('succeeded')
+        ->and($this->sink->row($payload['document_id'])['kind'])->toBe('upsert')
+        ->and(array_keys($payload['document']))->toEqualCanonicalizing(['channel_id', 'body', 'category_id', 'accepted', 'score']);
+    app(ForumSearchRebuilder::class)->applyOne(app(SpaceDefinitions::class)->get($space), (string) $topic->first_message_id);
+    expect(searchProjectionRows()->count())->toBe(1);
+});
+
+it('rolls back external intents source sequence search and dirty markers together', function (): void {
+    ChatomConfig::set('chatom.search_projection.destination', 'test.search');
+    $connection = app(SpaceTransactions::class)->connection(SpaceId::from('forum'));
+    expect(fn () => $connection->transaction(function (): void {
+        ForumPortFixture::topic();
+        expect(searchProjectionRows()->count())->toBe(1);
+
+        throw new RuntimeException('rollback all');
+    }))->toThrow(RuntimeException::class, 'rollback all');
+    expect(searchProjectionRows()->count())->toBe(0)->and(ForumTopic::query()->count())->toBe(0)
+        ->and(ForumSearchDocument::query()->count())->toBe(0)
+        ->and($connection->table('chatom_forum_search_projection_state')->count())->toBe(0)->and($this->sinkLevels)->toBe([]);
+});
+
+it('retries a lost external acknowledgement without changing the mutation or delivery key', function (): void {
+    ChatomConfig::set('chatom.search_projection.destination', 'test.search');
+    $topic = ForumPortFixture::topic();
+    $payload = searchProjectionPayload((string) $topic->first_message_id);
+    $sink = app(AtomicSearchSink::class);
+    $sink->loseResponse = true;
+    $space = SpaceId::from('forum');
+    app(DeliveryRelay::class)->processSpace($space, 1);
+    expect(searchProjectionRows()->value('status'))->toBe('pending');
+    searchProjectionRows()->update(['available_at' => DeliveryClock::now(app(SpaceTransactions::class)->connection($space))]);
+    app(DeliveryRelay::class)->processSpace($space, 1);
+    expect(searchProjectionRows()->value('status'))->toBe('succeeded')->and($sink->keys)->toHaveCount(2)
+        ->and($sink->keys[0])->toBe($sink->keys[1])->and($sink->row($payload['document_id'])['revision'])->toBe(1);
+});
+
+it('cancels unsafe old upserts after visibility narrows without mutating their canonical payload', function (string $change): void {
+    ChatomConfig::set('chatom.search_projection.destination', 'test.search');
+    $topic = ForumPortFixture::topic();
+    $canonical = searchProjectionRows()->value('payload');
+    match ($change) {
+        'hidden' => ForumMessage::query()->whereKey($topic->first_message_id)->update(['status' => 'hidden']),
+        'deleted' => ForumMessage::query()->whereKey($topic->first_message_id)->delete(),
+        'policy' => ForumChannel::query()->whereKey($topic->channel_id)->update(['settings' => ['private' => true]]),
+    };
+    app(DeliveryRelay::class)->processSpace(SpaceId::from('forum'), 10);
+    expect(searchProjectionRows()->value('status'))->toBe('cancelled')
+        ->and(searchProjectionRows()->value('last_error_code'))->toBe('SEARCH_PROJECTION_VISIBILITY_NARROWED')
+        ->and(searchProjectionRows()->value('payload'))->toBe($canonical)->and($this->sinkLevels)->toBe([]);
+})->with(['hidden', 'deleted', 'policy']);
+
+it('repairs already indexed public content after a channel becomes private even when the local body has no drift', function (): void {
+    ChatomConfig::set('chatom.search_projection.destination', 'test.search');
+    $topic = ForumPortFixture::topic();
+    $id = (string) $topic->first_message_id;
+    $payload = searchProjectionPayload($id);
+    $sink = app(AtomicSearchSink::class);
+    $sink->loseResponse = true;
+    $space = SpaceId::from('forum');
+    app(DeliveryRelay::class)->processSpace($space, 1);
+    expect(searchProjectionRows()->value('status'))->toBe('pending')
+        ->and($sink->row($payload['document_id'])['document'])->toContain('first');
+
+    ForumChannel::query()->whereKey($topic->channel_id)->update(['settings' => ['private' => true]]);
+    searchProjectionRows()->update(['available_at' => DeliveryClock::now(app(SpaceTransactions::class)->connection($space))]);
+    app(DeliveryRelay::class)->processSpace($space, 10);
+    // Cancelling a retry does not retract the copy already accepted by the destination.
+    expect(searchProjectionRows()->value('status'))->toBe('cancelled')
+        ->and($sink->row($payload['document_id'])['kind'])->toBe('upsert');
+
+    $options = ['projection' => 'PRJ-FORUM-SEARCH', '--space' => 'forum', '--id' => [$id], '--json' => true];
+    expect(Artisan::call('chatom:repair', $options))->toBe(0);
+    $manifest = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
+    expect($manifest['drifted'])->toBe(0); // The local body is unchanged; explicitly apply the privacy repair anyway.
+    $apply = [...$options, '--digest' => $manifest['digest'], '--apply' => true];
+    expect(Artisan::call('chatom:repair', $apply))->toBe(0)
+        ->and(Artisan::call('chatom:repair', $apply))->toBe(0);
+    $delete = searchProjectionPayload($id, 'delete');
+    expect(searchProjectionRows()->count())->toBe(2)->and($delete['revision'])->toBe(2)
+        ->and($delete['document'])->toBe([])->and($delete['document_id'])->toBe($payload['document_id']);
+    app(DeliveryRelay::class)->processSpace($space, 10);
+    expect($sink->row($payload['document_id'])['kind'])->toBe('delete')
+        ->and($sink->row($payload['document_id'])['document'])->toBe('[]')
+        ->and($sink->apply(new SearchProjectionMutation('test.search', $payload['document_id'], $space, null,
+            $payload['generation'], $payload['revision'], ProjectionMutationKind::Upsert, $payload['document'], 'delayed-upsert')))
+        ->toBe(ProjectionWriteResult::Superseded)
+        ->and($sink->row($payload['document_id'])['kind'])->toBe('delete');
+});
+
+it('orders Forum-owned votes and accepted answers with its own sequence when message revision is unchanged', function (): void {
+    ChatomConfig::set('chatom.search_projection.destination', 'test.search');
+    $topic = ForumPortFixture::topic();
+    $message = ForumMessage::query()->findOrFail($topic->first_message_id);
+    $channel = PortInputs::channel(ForumChannel::query()->findOrFail($topic->channel_id));
+    $actor = new TestActor(ForumPortFixture::MEMBER);
+    app(ForumOperations::class)->run(ForumPlugin::CAST_VOTE, $actor, new CastVoteCommand(PortInputs::message($message), $channel, $actor, 1));
+    $owner = new TestActor(ForumPortFixture::OWNER);
+    app(ForumOperations::class)->run(ForumPlugin::ACCEPT_ANSWER, $owner, new AcceptAnswerCommand($topic, $channel, (string) $message->getKey(), $owner));
+    $payloads = searchProjectionRows()->orderBy('id')->get()->map(fn ($row) => json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR));
+    expect($payloads->pluck('revision')->all())->toBe([1, 2, 3])
+        ->and($payloads->pluck('message_revision')->unique()->all())->toBe([1])
+        ->and($payloads[1]['document']['score'])->toBe(1)->and($payloads[2]['document']['accepted'])->toBeTrue();
+    $claims = app(DeliveryLeases::class)->claim(SpaceId::from('forum'), 10);
+    expect($claims)->toHaveCount(3);
+    foreach ([$claims[2], $claims[0], $claims[1]] as $claim) {
+        app(SearchProjectionDelivery::class)->deliver($claim->record);
+    }
+    expect($this->sink->row($payloads[2]['document_id'])['revision'])->toBe(3)
+        ->and(json_decode($this->sink->row($payloads[2]['document_id'])['document'], true)['accepted'])->toBeTrue();
+    $count = searchProjectionRows()->count();
+    app(ForumSearchRebuilder::class)->applyOne(app(SpaceDefinitions::class)->get(SpaceId::from('forum')), (string) $message->getKey());
+    expect(searchProjectionRows()->count())->toBe($count);
+});
+
+it('dead letters an equal-version content conflict instead of overwriting the destination', function (): void {
+    ChatomConfig::set('chatom.search_projection.destination', 'test.search');
+    $topic = ForumPortFixture::topic();
+    $payload = searchProjectionPayload((string) $topic->first_message_id);
+    $sink = app(AtomicSearchSink::class);
+    $sink->apply(new SearchProjectionMutation('test.search', $payload['document_id'], SpaceId::from('forum'), null,
+        1, 1, ProjectionMutationKind::Upsert, ['body' => 'conflicting destination data'], 'other-write'));
+    app(DeliveryRelay::class)->processSpace(SpaceId::from('forum'), 10);
+    expect(searchProjectionRows()->value('status'))->toBe('dead')
+        ->and(searchProjectionRows()->value('last_error_code'))->toBe('SEARCH_PROJECTION_CONTENT_CONFLICT')
+        ->and($sink->row($payload['document_id'])['document'])->toBe('{"body":"conflicting destination data"}');
+});
+
+it('repairs deleted and newly private sources to stable tombstones without republishing their bodies', function (string $change): void {
+    ChatomConfig::set('chatom.search_projection.destination', 'test.search');
+    $topic = ForumPortFixture::topic();
+    $id = (string) $topic->first_message_id;
+    match ($change) {
+        'deleted' => ForumMessage::query()->whereKey($id)->delete(),
+        'private' => ForumChannel::query()->whereKey($topic->channel_id)->update(['settings' => ['private' => true]]),
+    };
+    $space = app(SpaceDefinitions::class)->get(SpaceId::from('forum'));
+    app(ForumSearchRebuilder::class)->applyOne($space, $id);
+    app(ForumSearchRebuilder::class)->applyOne($space, $id);
+    $payload = searchProjectionPayload($id, 'delete');
+    expect(searchProjectionRows()->count())->toBe(2)->and($payload['document'])->toBe([]);
+    app(DeliveryRelay::class)->processSpace($space->spaceId(), 10);
+    expect($this->sink->row($payload['document_id'])['kind'])->toBe('delete');
+})->with(['deleted', 'private']);
+
+it('repairs from authoritative rows without publishing hidden bodies or creating repeated delivery debt', function (): void {
+    ChatomConfig::set('chatom.search_projection.destination', 'test.search');
+    $topic = ForumPortFixture::topic();
+    $message = ForumMessage::query()->findOrFail($topic->first_message_id);
+    $owner = new TestActor(ForumPortFixture::OWNER);
+    $channel = PortInputs::channel(ForumChannel::query()->findOrFail($topic->channel_id));
+    app(ForumOperations::class)->run(ForumPlugin::HIDE_POST, $owner,
+        new HidePostCommand(PortInputs::message($message), $channel, $owner, 1));
+    $delete = searchProjectionPayload((string) $message->getKey(), 'delete');
+    expect($delete['document'])->toBe([])->and($delete['revision'])->toBe(2);
+    ForumSearchDocument::query()->whereKey($message->getKey())->update(['body_text' => 'stale damaged projection']);
+    $repair = app(ForumSearchRebuilder::class);
+    $space = app(SpaceDefinitions::class)->get(SpaceId::from('forum'));
+    $repair->applyOne($space, (string) $message->getKey());
+    $repair->applyOne($space, (string) $message->getKey());
+    expect(searchProjectionRows()->count())->toBe(2)->and(ForumSearchDocument::query()->whereKey($message->getKey())->value('body_text'))->toBe('first');
+    app(DeliveryRelay::class)->processSpace($space->spaceId(), 10);
+    expect($this->sink->row($delete['document_id'])['kind'])->toBe('delete');
+    app(ForumOperations::class)->run(ForumPlugin::RESTORE_POST, $owner,
+        new RestorePostCommand(PortInputs::message($message->fresh()), $channel, $owner, 2));
+    $restored = searchProjectionPayload((string) $message->getKey());
+    expect($restored['revision'])->toBe(3)->and($restored['document_id'])->toBe($delete['document_id']);
+    app(DeliveryRelay::class)->processSpace($space->spaceId(), 10);
+    expect($this->sink->row($delete['document_id'])['kind'])->toBe('upsert');
+});

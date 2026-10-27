@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Internal\Schema;
 
 use Chatom\Forum\Internal\Schema\Steps\V1;
+use Chatom\Forum\Search\Internal\Schema\V1\CreateSearchProjectionState;
 use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Schema\Data\SchemaSpace;
 
@@ -26,7 +27,7 @@ final class ForumSchemaComponent implements SchemaComponent
         return [
             'categories', 'tags', 'tag_groups', 'tag_group_members', 'topics', 'topic_tags', 'category_tag_rules',
             'message_votes', 'message_vote_stats', 'topic_user_state', 'subscriptions', 'flags', 'moderation',
-            'member_trust', 'search_document',
+            'member_trust', 'search_document', 'search_projection_state',
         ];
     }
 
@@ -48,6 +49,7 @@ final class ForumSchemaComponent implements SchemaComponent
             '2026_10_01_000413_create_moderation' => V1\CreateModeration::class,
             '2026_10_01_000414_create_member_trust' => V1\CreateMemberTrust::class,
             '2026_10_01_000415_create_search_document' => V1\CreateSearchDocument::class,
+            '2026_10_27_000416_create_search_projection_state' => CreateSearchProjectionState::class,
         ];
     }
 

@@ -34,6 +34,7 @@ use Chatom\Schema\Exceptions\InvalidSchemaException;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Services\SchemaCompiler;
 use Chatom\Schema\Internal\Services\SchemaSpaces;
+use Chatom\Search\Internal\SearchProjectionSettings;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Exceptions\SharedStorageException;
 use Chatom\Spaces\Internal\SpaceRegistry;
@@ -59,6 +60,12 @@ final class ConfigurationCompiler
     {
         FingerprintVersions::assertSupported(FingerprintVersions::CURRENT);
         $sections = self::withPluginContributions($sections, $plugins);
+        $search = $sections->settings[SearchProjectionSettings::class] ?? null;
+
+        if ($search instanceof SearchProjectionSettings && $search->destination !== null
+            && (! isset($plugins->searchProjections[$search->destination]) || ! isset($plugins->deliveries['core.search']))) {
+            throw InvalidConfigurationException::fromProblems(['chatom.search_projection.destination: SEARCH_PROJECTION_SINK_REQUIRED']);
+        }
         $storage = $sections->get(StorageSettings::class);
         $ids = $sections->get(IdStrategySettings::class);
         $providers = $sections->get(SpaceProviders::class);

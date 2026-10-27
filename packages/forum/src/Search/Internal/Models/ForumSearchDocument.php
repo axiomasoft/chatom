@@ -12,9 +12,9 @@ use Illuminate\Support\Carbon;
 /**
  * The DENORMALISED forum search index — one row per forum post in
  * `chatom_forum_search_document`, keyed by message_id. It is a projection, NOT a
- * source of truth: the projection listener (ProjectSearchDocument) rebuilds a row
- * FROM its post on MessageSent/MessageEdited and drops it on MessageDeleted, so the
- * body/facets always trail the live post. Nothing else writes it.
+ * source of truth: ProjectSearchDocument writes the row in the domain transaction;
+ * ForumSearchRebuilder repairs it from authoritative owner snapshots. Deletes roll
+ * back with their source. Read hydration still enforces current viewer visibility.
  *
  * body_text is the portable match column (LIKE on sqlite/mysql, and the source of the
  * pgsql tsvector). The facet columns (channel_id, category_id, author_id) ride alongside

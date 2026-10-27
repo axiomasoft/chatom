@@ -16,6 +16,7 @@ use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Data\DeliveryDefinition;
 use Chatom\Plugins\Contracts\GraphView;
 use Chatom\Schema\Contracts\SchemaComponent;
+use Chatom\Search\Data\SearchProjectionDefinition;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Storage\Contracts\MediaProbe;
 use Chatom\Storage\Contracts\MessageFileSource;
@@ -111,6 +112,8 @@ final readonly class CompiledPluginGraph implements GraphView
         public array $eventSchemas = [],
         /** @var array<string, EventSubscription> */
         public array $eventSubscriptions = [],
+        /** @var array<string, SearchProjectionDefinition> */
+        public array $searchProjections = [],
     ) {}
 
     /** @return list<string> capability ids contributed by the enabled plugins */

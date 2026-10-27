@@ -6,7 +6,7 @@ outline: [2, 3]
 
 # Forum audit matrix
 
-Every forum write is a [plugin operation](/packages/forum/#operations) that runs in one space transaction. What must survive a crash is written inside that transaction, in the **Persist** phase (and **Project** for the rerank mark). What is only a copy or a derived view is written after commit and can be rebuilt.
+Every forum write is a [plugin operation](/packages/forum/#operations) that runs in one space transaction. What must survive a crash is written inside that transaction, in the **Persist** phase and in **Project** for the rerank mark, default database search projection and configured external search intent. External search delivery runs after commit; the rebuilder repairs projections from authoritative rows.
 
 ## What each record is
 
@@ -45,7 +45,12 @@ The posts of a topic are core messages, so the forum adds stages to `message.sen
 | `forum.mark-rerank` | `message.send` | Project | Yes | The send rolls back | not needed |
 | `forum.mark-rerank-deleted` | `message.delete` | Project | Yes | The delete rolls back | not needed |
 | `forum.rescore-deleted` | `message.delete` | AfterCommit | No | Reported (`SIG-AFTER-COMMIT-FAIL`); the topic stays marked | The mark set in Project is picked up by `chatom:forum:rerank` |
-| `forum.project-search` | `message.send`, `message.edit`, `message.delete` | AfterCommit | No | Reported; the post stays, its search document is stale or missing | `chatom:repair PRJ-FORUM-SEARCH --scan` lists the posts; a dry run with `--id` and then `--apply` rebuilds them (`ForumSearchRebuilder`) |
+| `forum.project-search` | `message.send`, `message.edit`, `message.delete` | Project | Yes, owning space connection | The operation, database search write and external intent roll back together | `ForumSearchRebuilder` repairs existing drift from authoritative rows through `chatom:repair PRJ-FORUM-SEARCH` |
+| `forum.project-owned-search` | accept, vote, hide, restore | Project | Yes, owning space connection | The operation and search projection changes roll back together | The same rebuilder repairs the projection; unchanged repair creates no additional delivery |
 | `forum.record-audit` | accept, hide, restore | AfterCommit | No | Reported; the audit copy is missing | none; the durable record exists |
 
-A failing search index must not roll back a post, so `forum.project-search` stays after commit. The rerank mark is different: a post whose topic was never marked would not be scored until another event touched the topic, so the mark is written in the transaction that stores the post.
+The default database search upsert/delete and dirty ranking mark share the post's owning connection and transaction. A failed database search write rolls back the post. The expensive rerank remains recoverably asynchronous through the committed dirty mark.
+
+An explicitly configured external `SearchProjectionSink` receives a durable `core.search` delivery intent in that same transaction; no network call runs in Project. Delivery after commit retries the stable document identity and monotonic projection revision. The sink atomically compares generation/revision and retains delete tombstones, so a delayed upsert cannot overwrite a newer delete. The rebuilder is a repair path, rather than a required step after each successful post.
+
+Cancellation of an unsafe pending upsert does not remove a copy already accepted by the external sink. A channel changed to private after indexing needs an explicit repair of its previously indexed message IDs followed by relay delivery; the local-body drift count may still be zero. See the [search privacy repair procedure](/packages/forum/#search) for the commands and the external visibility window.

@@ -29,6 +29,7 @@ use Chatom\Plugins\Enums\DriverKind;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
 use Chatom\Retention\Contracts\RetentionPruner;
 use Chatom\Schema\Contracts\SchemaComponent;
+use Chatom\Search\Data\SearchProjectionDefinition;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Storage\Contracts\MediaProbe;
 use Chatom\Storage\Contracts\MessageFileSource;
@@ -47,7 +48,7 @@ use Illuminate\Database\Eloquent\Model;
  * capabilities?: list<CapabilityDefinition>, drivers?: list<array{string, string, class-string<DriverFactory>, bool}>,
  * routes?: list<string>, commands?: list<class-string<Command>>, rebuilders?: list<class-string<ProjectionRebuilder>>,
  * healthChecks?: list<class-string<HealthCheck>>, pruners?: list<class-string<RetentionPruner>>,
- * purgeMembers?: list<class-string>, outboxConsumers?: list<class-string<OutboxConsumer>>, deliveries?: list<DeliveryDefinition>,
+ * purgeMembers?: list<class-string>, outboxConsumers?: list<class-string<OutboxConsumer>>, deliveries?: list<DeliveryDefinition>, searchProjections?: list<\Chatom\Search\Data\SearchProjectionDefinition>,
  * messageContributors?: list<class-string<MessageContributor>|class-string<MessageViewContributor>>, messageFiles?: list<class-string<MessageFileSource>>, mediaProbes?: list<array{string, class-string<MediaProbe>}>, spaceEntities?: list<array{string, string, class-string<Model>}>,
  * models?: list<array{string, class-string<Model>}>, agents?: list<AgentDefinition>, nodes?: list<NodeDefinition>,
  * eventFamilies?: list<EventFamily>, eventSubscriptions?: list<EventSubscription>, telemetryLabels?: list<array{string, list<string>}>
@@ -216,6 +217,14 @@ final class PluginRegistrar
     public function delivery(DeliveryDefinition $definition): self
     {
         $this->declarations['deliveries'][] = $definition;
+
+        return $this;
+    }
+
+    /** Explicit opt-in; the query-only SearchDriver is never a projection sink. */
+    public function searchProjection(SearchProjectionDefinition $definition): self
+    {
+        $this->declarations['searchProjections'][] = $definition;
 
         return $this;
     }

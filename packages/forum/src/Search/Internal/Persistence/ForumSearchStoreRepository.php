@@ -10,10 +10,9 @@ use DateTimeInterface;
 
 /**
  * Write side of the forum search projection: the race-safe per-post upsert and the
- * delete. Opens no transactions and dispatches no events — it is driven by the
- * ProjectSearchDocument listener, which reacts to already-committed message events, so
- * a search-index write never needs its own transaction (a failure here must not roll
- * back the post that triggered it).
+ * delete. Opens no transactions and dispatches no events. ProjectSearchDocument
+ * writes synchronously on the owning space connection; a failed projection rolls
+ * back the domain write. The repair entry owns its separate space transaction.
  *
  * The projection is REBUILT, never incrementally patched: each upsert writes the full
  * denormalised row from the post, keyed on the unique message_id, so a duplicate event

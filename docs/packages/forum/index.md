@@ -440,7 +440,21 @@ Two small, read-mostly lists (no cursor): the category tree (ordered for navigat
 GET {prefix}/forum/search   → chatom.forum.search
 ```
 
-Full-text search over forum posts, fed out-of-band by the `ProjectSearchDocument` listener on core's message lifecycle (`MessageSent` upserts, `MessageEdited` re-projects, `MessageDeleted` drops) into `chatom_forum_search_document` — forum space only.
+Full-text search over forum posts uses Forum's own read repository and requires no core `SearchDriver`. The default database projection writes `chatom_forum_search_document` synchronously in **Project** on the post's owning space connection: send/edit upsert and delete removes the document. A failed database projection rolls back the operation, including its dirty ranking mark. No network call runs in this transaction.
+
+External indexing is separately enabled through an opt-in `SearchProjectionSink` definition and `chatom.search_projection.destination`. Project stores a durable `core.search` intent; delivery after commit retries with stable document IDs, a monotonic Forum projection sequence, generation/revision comparisons and retained delete tombstones. A reader-only `SearchDriver` cannot satisfy this sink contract.
+
+`ForumSearchRebuilder` repairs projections from authoritative rows through `chatom:repair PRJ-FORUM-SEARCH`; it is not needed to complete a successful default database write. Repeating an unchanged repair creates no additional delivery, and hidden, deleted or private sources produce external tombstones instead of publishing their bodies.
+
+**Changing an already indexed channel to private requires an explicit repair.** Delivery cancels unsafe pending upserts, but cancellation cannot retract a document the destination already accepted. Changing `settings.private` alone does not enqueue a tombstone. For every previously indexed post in that channel, run a bounded repair with its message ID, then deliver the resulting tombstone:
+
+```bash
+php artisan chatom:repair PRJ-FORUM-SEARCH --space=forum --id=<message-id> --json
+php artisan chatom:repair PRJ-FORUM-SEARCH --space=forum --id=<message-id> --digest=<digest-from-dry-run> --apply
+php artisan chatom:relay --central
+```
+
+Run relay in the already initialized tenant context for tenant installations. The dry-run's `drifted` count compares the local body only; it can be zero after a privacy change. Apply the explicit IDs anyway: apply checks current visibility, stages a higher-revision body-free tombstone, and repeated apply creates no additional delivery. Until that tombstone reaches the destination, its previously indexed copy remains there; deployments must include this repair in channel privacy changes. This projection does not provide an authorization boundary for direct external searches.
 
 | Query param | Notes |
 | --- | --- |

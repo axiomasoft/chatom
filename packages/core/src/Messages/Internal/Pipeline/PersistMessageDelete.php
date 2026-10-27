@@ -9,9 +9,11 @@ use Chatom\Messages\Events\MessageDeleted;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\DeleteMessageInput;
 use Chatom\Messages\Internal\Enums\MessageTransitionCode;
+use Chatom\Messages\Internal\Reads\SnapshotMapper;
 use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\Pipeline\MessageMutation;
+use Chatom\Messages\Pipeline\PersistedMessage;
 use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
 use Chatom\Operations\Internal\Pipeline\Facts\PendingEvents;
 use Chatom\Operations\Internal\Pipeline\Facts\PendingProjections;
@@ -39,6 +41,7 @@ final readonly class PersistMessageDelete implements Stage
             return;
         }
         PendingProjections::of($context)->add(fn (): MessageMutation => new MessageMutation($this->views->map($result->message, $this->spaces->get($context->space())), $input->scope));
+        $context->put(new PersistedMessage(SnapshotMapper::message($result->message->attributesToArray())));
         OutboxIntents::of($context)->add(event: OutboxEvent::MessageDeleted, eventId: 'message.deleted:'.$input->messageId.':'.($input->expectedRevision + 1), payload: ['id' => $input->messageId, 'channel_id' => $input->channelId, 'scope' => $input->scope->value], topic: $input->channelId, resourceRevision: $input->expectedRevision + 1, channelPosition: $locked->message?->position);
         PendingEvents::of($context)->add(fn (): MessageDeleted => new MessageDeleted(space: $context->space(), message: $this->views->map($result->message, $this->spaces->get($context->space())), actor: $this->actors->refOf($input->actor), scope: $input->scope));
     }

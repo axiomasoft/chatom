@@ -193,6 +193,7 @@ use Chatom\Schema\Internal\Data\SchemaPaths;
 use Chatom\Schema\Internal\Services\CompiledSchemaSpaceResolver;
 use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Chatom\Search\Internal\SearchPlugin;
+use Chatom\Search\Internal\SearchProjectionSection;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\Spaces;
 use Chatom\Spaces\Contracts\SpaceSelector;
@@ -256,6 +257,7 @@ final class ChatomServiceProvider extends ServiceProvider
         StorageSection::class,
         IdsSection::class,
         DriversSection::class,
+        SearchProjectionSection::class,
         PresenceSection::class,
         BroadcastingSection::class,
         WireSection::class,

@@ -20,6 +20,10 @@ use Chatom\Outbox\Contracts\OutboxConsumer;
 use Chatom\Outbox\Data\DeliveryDefinition;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
+use Chatom\Search\Contracts\SearchProjectionSink;
+use Chatom\Search\Data\SearchProjectionDefinition;
+use Chatom\Search\Internal\SearchPlugin;
+use Chatom\Search\Internal\SearchProjectionDelivery;
 use InvalidArgumentException;
 use ReflectionClass;
 use Throwable;
@@ -34,11 +38,12 @@ final readonly class DeliveryCompiler
 
     /**
      * @param  array<string, array{class: string, manifest: PluginManifest, declarations: Declarations}>  $enabled
-     * @return array{outboxConsumers: list<class-string>, eventFamilies: list<EventFamily>, telemetryLabels: array<string, list<string>>, deliveries: array<string, DeliveryDefinition>, deliveryOwners: array<string, string>, eventSchemas: array<string, string>, eventSubscriptions: array<string, EventSubscription>}
+     * @return array{outboxConsumers: list<class-string>, eventFamilies: list<EventFamily>, telemetryLabels: array<string, list<string>>, deliveries: array<string, DeliveryDefinition>, deliveryOwners: array<string, string>, eventSchemas: array<string, string>, eventSubscriptions: array<string, EventSubscription>, searchProjections: array<string, SearchProjectionDefinition>}
      */
     public function compile(array $enabled): array
     {
         $deliveries = $deliveryOwners = $eventSchemas = $subscriptions = [];
+        $searchProjections = [];
         foreach (self::CORE_KEYS as $key) {
             $this->checks->reserve('delivery', $key);
         }
@@ -48,8 +53,23 @@ final readonly class DeliveryCompiler
                 BroadcastDelivery::class, 1, [1]);
             $deliveryOwners['core.broadcast'] = BroadcastingPlugin::ID;
         }
+
+        if (isset($enabled[SearchPlugin::ID])) {
+            $deliveries['core.search'] = new DeliveryDefinition('core.search', SearchProjectionDelivery::class, 1, [1]);
+            $deliveryOwners['core.search'] = SearchPlugin::ID;
+        }
         foreach ($enabled as $id => $node) {
             $declarations = $node['declarations'];
+
+            foreach ($declarations['searchProjections'] ?? [] as $definition) {
+                $this->checks->checkClass($id, $node, 'searchProjections', $definition->handler, SearchProjectionSink::class);
+
+                if (isset($searchProjections[$definition->destinationId])) {
+                    $this->checks->problems[] = "PLUGIN_DUPLICATE_CONTRIBUTION search projection {$definition->destinationId}";
+                } else {
+                    $searchProjections[$definition->destinationId] = $definition;
+                }
+            }
 
             foreach ($declarations['deliveries'] ?? [] as $definition) {
                 if (! str_starts_with($definition->key, $id.'.')) {
@@ -191,6 +211,7 @@ final readonly class DeliveryCompiler
             'deliveryOwners' => $deliveryOwners,
             'eventSchemas' => $eventSchemas,
             'eventSubscriptions' => $subscriptions,
+            'searchProjections' => $searchProjections,
         ];
     }
 }

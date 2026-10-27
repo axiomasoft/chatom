@@ -24,6 +24,75 @@ compatible (`^1.0` for Composer, `^1.0.0` for npm peers); each package uses its 
 
 ## Durable delivery storage
 
+### Durable Forum search
+
+Forum database search now writes in `forum.project-search` during Project on the same
+space connection as the post. A failed local upsert/delete rolls back the operation.
+Search results keep Forum's current viewer checks and read repository; configuring a
+core SearchDriver is unnecessary. The legacy query-only SearchDriver interface and
+existing wire IDs are unchanged.
+
+External indexing is a separate opt-in. Register a concrete sink in a plugin:
+
+```php
+$registrar->searchProjection(new \Chatom\Search\Data\SearchProjectionDefinition(
+    destinationId: 'app.forum-search',
+    handler: App\Search\ForumProjectionSink::class,
+    schemaVersion: 1,
+));
+```
+
+Select `chatom.search_projection.destination = app.forum-search` and
+`chatom.search_projection.generation = 1`. The default destination is null.
+Missing descriptors and reader-only handlers fail with `SEARCH_PROJECTION_SINK_REQUIRED`
+before domain writes. The legacy read driver does not opt a host into writes. The new
+SearchProjectionSink is an additive Implement SPI: existing host read fixtures need no
+methods or migration. Its `apply(SearchProjectionMutation): ProjectionWriteResult`
+returns Applied, AlreadyApplied or Superseded.
+
+The sink must atomically fence retired **index generations**, compare document revisions
+and retain a delete tombstone for at least the delivery redrive horizon (default 30 days).
+Fence the generation even for documents absent from the new index. An equal
+generation/document/revision with different `contentHash()` throws ProjectionContentConflict;
+delivery idempotency keys are stable across retries and are excluded from the content hash.
+A read followed by an unconditional write cannot satisfy this contract. Implement the CAS
+in the destination's transaction/conditional-write API. No vendor engine adapter is shipped;
+the independent-worker SQLite test sink is executable contract evidence.
+
+Apply the append-only Forum schema step `2026_10_27_000416_create_search_projection_state`
+using the schema sync/migrate sequence above, then rebuild definitions caches. Retain its
+source sequence/tombstones; message revision alone does not order votes or accepted-answer
+changes. Document identity includes tenant, originating space and message; source revision
+is monotonic per document/destination. An internal body-free `search.projection.changed`
+outbox fact backs each changed projection, with no new public event or transport family.
+The immutable `core.search` v1 delivery contains only the selected body/channel/category,
+accepted flag and shared score, or an empty delete. No moderation notes or viewer fields
+are indexed. Existing documents are not replayed automatically: explicitly run bounded
+PRJ-FORUM-SEARCH repair from authoritative rows for the desired scope after cutover.
+
+Schedule tenant-aware `chatom:relay` polling. The sink is constructed and called outside
+the producer transaction; lost wakes and acknowledgements recover through the same durable
+delivery. Before dispatch the handler checks the current source revision/stream visibility,
+channel policy and tenant again. Hidden, deleted or newly private sources cancel unsafe
+old upserts; their current projection is a separately versioned, body-free tombstone.
+Repair never republishes hidden/private bodies and an unchanged repeat stages no new debt.
+Visibility changes after a destination request begins cannot recall that request; apply
+the subsequent tombstone and retain current authorization on the application's read path.
+
+Destination ID/schema remain pinned to the pending row. Removing or incompatibly changing
+the descriptor parks that work with SEARCH_PROJECTION_DESTINATION_UNAVAILABLE; restore a
+compatible descriptor and redrive the same delivery. A class-only compatible replacement
+does not invalidate pending work. Increment generation for a new index incarnation, never
+decrease or reuse it. A delayed old upsert cannot overwrite a newer tombstone or generation.
+Do not truncate source watermarks during repair or clear a destination generation fence.
+
+Send/vote persist `needs_rerank` synchronously and leave expensive work to
+`chatom:forum:rerank`; schedule that command as well. A failed score transaction retains the
+marker for another sweep. Hide/restore keep their existing atomic moderation rescoring;
+delete retains its existing in-transaction privacy rescore savepoint, whose failure leaves
+the dirty marker and committed deletion for recovery.
+The old `forum.rescore-deleted` contribution ID is retained as a no-op.
+
 ### Durable persistent broadcasts
 
 Configured persistent changes now capture a version-1 `core.broadcast` delivery in the same

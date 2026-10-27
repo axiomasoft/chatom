@@ -23,6 +23,7 @@
         "receipts": "core",
         "schema_registry": "registry",
         "search_document": "forum",
+        "search_projection_state": "forum",
         "space_state": "core",
         "subscriptions": "forum",
         "tag_group_members": "forum",

@@ -1261,7 +1261,7 @@
             ],
             "extends": "Illuminate\\Support\\ServiceProvider",
             "constants": {
-                "CONFIG_SECTIONS": "['Chatom\\Configuration\\Internal\\Sections\\UnsafeSection', 'Chatom\\Configuration\\Internal\\Sections\\RouteSection', 'Chatom\\Configuration\\Internal\\Sections\\ActorsSection', 'Chatom\\Configuration\\Internal\\Sections\\StorageSection', 'Chatom\\Configuration\\Internal\\Sections\\IdsSection', 'Chatom\\Configuration\\Internal\\Sections\\DriversSection', 'Chatom\\Configuration\\Internal\\Sections\\PresenceSection', 'Chatom\\Broadcasting\\Internal\\Sections\\BroadcastingSection', 'Chatom\\Configuration\\Internal\\Sections\\WireSection', 'Chatom\\Configuration\\Internal\\Sections\\PaginationSection', 'Chatom\\Configuration\\Internal\\Sections\\ExtraDataSection', 'Chatom\\Configuration\\Internal\\Sections\\MigrationsSection', 'Chatom\\Configuration\\Internal\\Sections\\SpacesSection', 'Chatom\\Configuration\\Internal\\Sections\\MessagesSection', 'Chatom\\Configuration\\Internal\\Sections\\ContentFiltersSection', 'Chatom\\Configuration\\Internal\\Sections\\ChannelTypesSection', 'Chatom\\Configuration\\Internal\\Sections\\OperationsSection', 'Chatom\\Configuration\\Internal\\Sections\\PluginsSection', 'Chatom\\Configuration\\Internal\\Sections\\TenancySection', 'Chatom\\Configuration\\Internal\\Sections\\HttpSection']"
+                "CONFIG_SECTIONS": "['Chatom\\Configuration\\Internal\\Sections\\UnsafeSection', 'Chatom\\Configuration\\Internal\\Sections\\RouteSection', 'Chatom\\Configuration\\Internal\\Sections\\ActorsSection', 'Chatom\\Configuration\\Internal\\Sections\\StorageSection', 'Chatom\\Configuration\\Internal\\Sections\\IdsSection', 'Chatom\\Configuration\\Internal\\Sections\\DriversSection', 'Chatom\\Search\\Internal\\SearchProjectionSection', 'Chatom\\Configuration\\Internal\\Sections\\PresenceSection', 'Chatom\\Broadcasting\\Internal\\Sections\\BroadcastingSection', 'Chatom\\Configuration\\Internal\\Sections\\WireSection', 'Chatom\\Configuration\\Internal\\Sections\\PaginationSection', 'Chatom\\Configuration\\Internal\\Sections\\ExtraDataSection', 'Chatom\\Configuration\\Internal\\Sections\\MigrationsSection', 'Chatom\\Configuration\\Internal\\Sections\\SpacesSection', 'Chatom\\Configuration\\Internal\\Sections\\MessagesSection', 'Chatom\\Configuration\\Internal\\Sections\\ContentFiltersSection', 'Chatom\\Configuration\\Internal\\Sections\\ChannelTypesSection', 'Chatom\\Configuration\\Internal\\Sections\\OperationsSection', 'Chatom\\Configuration\\Internal\\Sections\\PluginsSection', 'Chatom\\Configuration\\Internal\\Sections\\TenancySection', 'Chatom\\Configuration\\Internal\\Sections\\HttpSection']"
             },
             "methods": {
                 "boot": "boot(): void",
@@ -5224,6 +5224,7 @@
                 "rebuilder": "rebuilder(string $rebuilder): \\self",
                 "routes": "routes(string $file): \\self",
                 "schema": "schema(string $component): \\self",
+                "searchProjection": "searchProjection(\\Chatom\\Search\\Data\\SearchProjectionDefinition $definition): \\self",
                 "space": "space(string $provider): \\self",
                 "spaceEntity": "spaceEntity(string $key, string $tableSuffix, string $model): \\self",
                 "stage": "stage(\\Chatom\\Operations\\Pipeline\\StageDefinition $stage): \\self",
@@ -6157,6 +6158,124 @@
                 "rollback": "static rollback(\\Chatom\\Schema\\Data\\SchemaSpace $target, array $configuration, array $excluded): void",
                 "syncMigrationFiles": "static syncMigrationFiles(string $directory): void",
                 "table": "static table(\\Chatom\\Schema\\Data\\SchemaSpace $target, array $configuration, array $excluded, string $entity): void"
+            }
+        },
+        "Chatom\\Search\\Contracts\\SearchProjectionSink": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "apply": "apply(\\Chatom\\Search\\Data\\SearchProjectionMutation $mutation): \\Chatom\\Search\\Enums\\ProjectionWriteResult"
+            }
+        },
+        "Chatom\\Search\\Data\\SearchProjectionDefinition": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "destinationId": "readonly string",
+                "handler": "readonly string",
+                "schemaVersion": "readonly int"
+            },
+            "methods": {
+                "__construct": "__construct(string $destinationId, string $handler, int $schemaVersion)"
+            }
+        },
+        "Chatom\\Search\\Data\\SearchProjectionMutation": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "destinationId": "readonly string",
+                "document": "readonly array",
+                "documentId": "readonly string",
+                "generation": "readonly int",
+                "idempotencyKey": "readonly string",
+                "kind": "readonly \\Chatom\\Search\\Enums\\ProjectionMutationKind",
+                "revision": "readonly int",
+                "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId",
+                "tenant": "readonly ?\\Chatom\\Spaces\\Data\\TenantKey"
+            },
+            "methods": {
+                "__construct": "__construct(string $destinationId, string $documentId, \\Chatom\\Spaces\\Data\\SpaceId $space, ?\\Chatom\\Spaces\\Data\\TenantKey $tenant, int $generation, int $revision, \\Chatom\\Search\\Enums\\ProjectionMutationKind $kind, array $document, string $idempotencyKey)",
+                "contentHash": "contentHash(): string"
+            }
+        },
+        "Chatom\\Search\\Enums\\ProjectionMutationKind": {
+            "kind": "enum",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "cases": {
+                "Upsert": "upsert",
+                "Delete": "delete"
+            }
+        },
+        "Chatom\\Search\\Enums\\ProjectionWriteResult": {
+            "kind": "enum",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "cases": {
+                "Applied": "applied",
+                "AlreadyApplied": "already_applied",
+                "Superseded": "superseded"
+            }
+        },
+        "Chatom\\Search\\Exceptions\\ProjectionContentConflict": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "RuntimeException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ]
+        },
+        "Chatom\\Search\\SearchProjectionSource": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Messages\\Internal\\Reads\\ReadStorage $storage, \\Chatom\\Spaces\\Contracts\\SpaceTransactions $transactions)",
+                "find": "find(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Messages\\Data\\MessageId $id): ?\\Chatom\\Messages\\Data\\MessageSnapshot"
+            }
+        },
+        "Chatom\\Search\\SearchProjectionWriter": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Search\\Internal\\SearchProjectionSettings $settings, \\Chatom\\Plugins\\Internal\\PluginContributions $plugins, \\Chatom\\Outbox\\DeliveryWriter $deliveries, \\Chatom\\Outbox\\OutboxWriter $outbox, \\Chatom\\Spaces\\Contracts\\SpaceDefinitions $spaces, \\Chatom\\Search\\Internal\\SearchProjectionPrivacy $privacy)",
+                "channelPolicy": "channelPolicy(\\Chatom\\Spaces\\Data\\SpaceId $space, string $channel): ?string",
+                "definition": "definition(): ?\\Chatom\\Search\\Data\\SearchProjectionDefinition",
+                "generation": "generation(): int",
+                "stage": "stage(\\Chatom\\Spaces\\Data\\SpaceId $space, string $sourceId, array $payload): void"
             }
         },
         "Chatom\\Spaces\\ChatSpaceProvider": {

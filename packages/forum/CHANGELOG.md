@@ -2,6 +2,9 @@
 
 ## [1.0.0] - Unreleased
 
+- Move the existing `forum.project-search` stage into Project on the owning connection: a local search failure now rolls back its post. Send/edit/delete, local search and dirty ranking markers commit together. Send/vote leave expensive reranking to the scheduled command; hide/restore/delete retain their existing privacy rescoring, with a durable dirty marker if delete rescoring fails. The old delete after-commit stage ID remains a no-op.
+- Opt-in external search stages `core.search` before commit. Append schema step `2026_10_27_000416_create_search_projection_state` retains per-destination source sequence/tombstones without a message FK. Votes and accepted-answer switches advance that sequence even when message revision does not change. Repair uses authoritative locked owner snapshots, suppresses hidden/private bodies and reuses an unchanged projection version instead of generating new delivery debt. Database reads still use ForumSearch independently of the core SearchDriver.
+
 - Publish ten versioned chatom.forum.* integration facts with exact unsuffixed v1 wire/outbox/subscription keys and package-owned schemas. Record stages persist facts and explicit subscriber deliveries atomically. Public topic/answer/vote/hide/restore data is metadata only; flag facts require current moderator grants and subscription/read facts select only the originating actor. Private facts have no default UI transport; generic broadcasts/webhooks exclude them.
 - Repeated accepted pointers, unchanged subscription levels, nonadvancing read watermarks and unchanged open flags create no new facts; reopened flags carry reopened=true. Receipt replay skips Record. Restore preserves an originally pending status without publishing a shared event. Existing operation IDs, HTTP shapes, legacy core events and audit behavior remain; later required effect migrations are separate. See resources/contracts/events/README.md for producers, payloads, audiences, revisions and consumers.
 
@@ -18,7 +21,7 @@
 - Post operations acquire core channel/seat/message handles before owner writes. Hide/restore use `MessageTransitionsV2`, preserve revision guards and record core intents with Forum moderation rows atomically. The internal `ModeratedPost` fact carries an immutable snapshot; HTTP responses keep their existing view shape. Archived channels reject moderation writes through the new write authorization contract; flagging and read access remain available.
 - Send projections consume immutable `PersistedMessage` instead of the deprecated model-backed `SentMessage`.
 
-- After-commit rerank, search and audit stages declare `Effects::Dispatch` explicitly instead of legacy `External`. Stage ids, ordering, execution, tables and wire formats are unchanged; durable delivery work is a separate guarantee.
+- Remaining after-commit stages declare `Effects::Dispatch` explicitly instead of legacy `External`; search now uses `Effects::Db` in Project as described above. Existing stage IDs and wire formats remain.
 - Версия пакета управляется независимо; Composer и npm используют одну версию, тег монорепозитория — `forum/vX.Y.Z`. Проверки совместимости используют предыдущий тег этого пакета.
 
 - The internal schema binding uses the application contract from `illuminate/contracts`; the package no longer requires `laravel/framework` directly.

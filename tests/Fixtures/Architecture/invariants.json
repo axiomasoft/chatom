@@ -117,7 +117,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "1b1700d6a926c1a2b1cb923c38c0ea20cc17f6bff3447dc52ecea9e5d5e345f4",
+    "digest": "12db5c037745509d2b74799746dd33a01d80d7cecddaa635d8b2228519deb0d2",
     "invariants": [
         {
             "id": "T01",
@@ -652,12 +652,20 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Outbox/RequiredEffectDeliveryTest.php"
+                    "tests/Integration/Outbox/DurableSearchProjectionTest.php::writes database search and dirty marks before the outer commit without a core search driver",
+                    "tests/Integration/Outbox/DurableSearchProjectionTest.php::rolls back external intents source sequence search and dirty markers together"
                 ],
                 "negative": [
-                    "tests/Integration/Outbox/RequiredEffectCrashTest.php"
+                    "tests/Integration/Outbox/ExternalProjectionSinkContractTest.php::rejects a reader-only sink and rejects a configured destination without its explicit descriptor before writes"
                 ]
-            }
+            },
+            "implementation_owners": [
+                "P3.5"
+            ],
+            "proof_owner": "P3.5",
+            "phase_gate": "P3.10",
+            "remaining_owners": [],
+            "status_reason": "P3.5 implements same-connection Project search/dirty rollback and required external intent. Focused SQLite and disposable PostgreSQL/MySQL source-sequence proofs are in var/quality/p3-5. Send/vote reranking stays asynchronous; existing moderation/delete privacy rescoring and failed-delete dirty recovery are preserved. Coordinator acceptance/review receipt and P3.10 gate remain pending."
         },
         {
             "id": "T22",
@@ -676,15 +684,17 @@
                 "positive": [
                     "tests/Integration/Outbox/RequiredEffectsContractTest.php::atomically stages every required destination before commit and rolls back partial fanout",
                     "tests/Integration/Outbox/DurableBroadcastTest.php::records the exact wire snapshot before commit and recovers a lost wake with stable event identity",
-                    "tests/Integration/Outbox/DurableBroadcastTest.php::stages every persistent core mutation family with one delivery per fact before the outer commit"
+                    "tests/Integration/Outbox/DurableBroadcastTest.php::stages every persistent core mutation family with one delivery per fact before the outer commit",
+                    "tests/Integration/Outbox/DurableSearchProjectionTest.php::records external intent atomically and delivers only after commit with stable document identity"
                 ],
                 "negative": [
                     "tests/Integration/Outbox/RequiredEffectsContractTest.php::rejects changed canonical facts under an existing event identity without creating replacement work",
                     "tests/Integration/Outbox/DurableBroadcastTest.php::rolls back message event and broadcast intent together and creates no silent obligation",
-                    "tests/Integration/Outbox/DurableBroadcastTest.php::never upgrades historical settled fanned or open hints into a new broadcast obligation"
+                    "tests/Integration/Outbox/DurableBroadcastTest.php::never upgrades historical settled fanned or open hints into a new broadcast obligation",
+                    "tests/Integration/Outbox/DurableSearchProjectionTest.php::rolls back external intents source sequence search and dirty markers together"
                 ]
             },
-            "notes": "P3.4 adds actual configured persistent broadcast staging before commit, rollback/lost-wake/lost-ack/cutover and current privacy cases in DurableBroadcastTest. Generic canonical required-effects proofs remain at RequiredEffectsContractTest; push P3.9, external search P3.5, audit P3.6/P3.8 and agents P3.7 implementations/receipts and final proof owner P3.8 are still required. Keep planned until their proofs and P3.10 gate; no claim that the generic fixture proves all producers."
+            "notes": "P3.4 broadcast and P3.5 external-search producers have actual staging/rollback/lost-ack/current-privacy proofs. P3.5 uses opt-in SearchProjectionSink and retained source sequence; destination contract tests prove delayed upsert rejection, content conflict, generation fencing and independent-worker CAS. Generic RequiredEffectsContractTest remains the canonical shared proof; P3.9 push, P3.6/P3.8 audit, P3.7 agents, final proof owner P3.8 and P3.10 gate remain outstanding. Keep planned; generic fixtures do not prove all real producers."
         },
         {
             "id": "T23",
@@ -2430,10 +2440,14 @@
             "proof": {
                 "positive": [
                     "packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_hidden_pointers_and_stale_search_content_use_current_viewer_visibility",
-                    "tests/Integration/Outbox/DurableSearchProjectionTest.php"
+                    "tests/Integration/Outbox/DurableSearchProjectionTest.php::writes database search and dirty marks before the outer commit without a core search driver",
+                    "tests/Integration/Outbox/DurableSearchProjectionTest.php::orders Forum-owned votes and accepted answers with its own sequence when message revision is unchanged",
+                    "tests/Integration/Outbox/DurableSearchProjectionTest.php::repairs already indexed public content after a channel becomes private even when the local body has no drift"
                 ],
                 "negative": [
-                    "tests/Integration/Outbox/ExternalProjectionSinkContractTest.php"
+                    "tests/Integration/Outbox/ExternalProjectionSinkContractTest.php::rejects a reader-only sink and rejects a configured destination without its explicit descriptor before writes",
+                    "tests/Integration/Outbox/ExternalProjectionSinkContractTest.php::retains delete tombstones and refuses delayed upserts even after the acknowledgement is lost",
+                    "tests/Integration/Outbox/ExternalProjectionSinkContractTest.php::atomically fences two independent workers racing an upsert against a newer tombstone"
                 ]
             },
             "answer_anchor": "**Q16**",
@@ -2443,10 +2457,8 @@
             ],
             "proof_owner": "P3.5",
             "phase_gate": "P3.10",
-            "remaining_owners": [
-                "P3.5"
-            ],
-            "status_reason": "P2.4 local database search proof supplied; P3.5 owns durable external projection implementation and positive/negative proofs. Final acceptance receipt and P3.10 gate pending."
+            "remaining_owners": [],
+            "status_reason": "P2.4 local read-port proof is preserved and passes; P3.5 adds same-transaction projection, opt-in external sink, Forum-owned sequence, destination CAS/tombstones and authoritative repair proofs. The correction proves that a private-channel retry cancellation does not retract already indexed content: explicit ID repair applies even with zero local-body drift, writes one stable tombstone and fences delayed upserts. The required privacy-change repair and its eventual delivery window are documented. Focused evidence: var/quality/p3-5/correction. Coordinator acceptance and P3.10 gate are pending; not marked verified early."
         },
         {
             "id": "Q17",
@@ -2464,16 +2476,25 @@
             "proof": {
                 "positive": [
                     "tests/Integration/Composition/ForumRankingLockOrderTest.php::serializes the production reranker before competing send vote hide and restore without a reversed wait cycle",
-                    "tests/Integration/Composition/ForumRankingLockOrderTest.php::settles deleted dirty topics through the production command without blocking live chunk traversal"
+                    "tests/Integration/Composition/ForumRankingLockOrderTest.php::settles deleted dirty topics through the production command without blocking live chunk traversal",
+                    "tests/Integration/Composition/ForumRankingLockOrderTest.php::persists dirty marks before commit while deferring expensive send reranking to recovery"
                 ],
                 "negative": [
                     "tests/Integration/Composition/ForumRankingLockOrderTest.php::rolls a serial-writer rescore back and refuses its expired scope without clearing dirty",
                     "tests/Integration/Composition/ForumRankingLockOrderTest.php::rolls deleted-topic settlement and live scores back if the bounded command transaction fails",
-                    "tests/Integration/Composition/ForumRankingLockOrderTest.php::keeps maintenance tombstones outside read authority and invalidates their disposition with the transaction frame"
+                    "tests/Integration/Composition/ForumRankingLockOrderTest.php::keeps maintenance tombstones outside read authority and invalidates their disposition with the transaction frame",
+                    "tests/Integration/Composition/ForumRankingLockOrderTest.php::keeps the committed dirty marker recoverable when the rerank score write fails"
                 ]
             },
             "answer_anchor": "**Q17**",
-            "verification_notes": "P2.3 proves production channel-before-topic/score ordering, competing domain writes and rerankers, current recheck after an old snapshot, rollback and preserved dirty marks. Explicitly dirty soft-deleted topics settle atomically under core maintenance tombstone locks without rewriting stored ranking data; chunk=1 traversal, aggregate-authority exclusion and scope expiry are covered. Durable asynchronous delivery remains owned by P3.5; planned until that owner and gate P3.10 complete."
+            "verification_notes": "Existing P2.3 current-read/channel-before-topic lock, rollback and maintenance-tombstone proofs remain unchanged. P3.5 adds precommit dirty marker/outer rollback and failed asynchronous score-transaction recovery cases, retaining existing D18 privacy and failed-delete recovery behavior. Focused evidence: var/quality/p3-5/ranking-final.log and ranking-privacy-regressions.log. Coordinator acceptance/review receipt and P3.10 gate remain pending.",
+            "implementation_owners": [
+                "P2.3",
+                "P3.5"
+            ],
+            "proof_owner": "P3.5",
+            "phase_gate": "P3.10",
+            "remaining_owners": []
         },
         {
             "id": "Q18",

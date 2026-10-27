@@ -206,3 +206,4 @@ create unique index "chatom_forum_outbox_deliveries_identity_unique" on "chatom_
 create index "chatom_forum_outbox_deliveries_available_idx" on "chatom_forum_outbox_deliveries" ("status", "available_at", "id");
 create index "chatom_forum_outbox_deliveries_lease_idx" on "chatom_forum_outbox_deliveries" ("status", "leased_until", "id");
 create index "chatom_forum_outbox_deliveries_source_idx" on "chatom_forum_outbox_deliveries" ("source_kind", "source_id");
+create table "chatom_forum_search_projection_state" ("message_id" varchar not null, "destination_id" varchar not null, "channel_id" varchar not null, "generation" integer not null default '1', "revision" integer not null default '0', "content_hash" varchar, "kind" varchar not null default 'delete', "source_id" varchar, primary key ("message_id", "destination_id"));

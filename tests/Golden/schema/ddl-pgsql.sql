@@ -398,3 +398,5 @@ create index "chatom_forum_outbox_deliveries_source_idx" on "chatom_forum_outbox
 alter table "chatom_forum_outbox_deliveries" add constraint "chatom_forum_outbox_deliveries_source_kind_check" check (source_kind IN ('event', 'audit'));
 alter table "chatom_forum_outbox_deliveries" add constraint "chatom_forum_outbox_deliveries_status_check" check (status IN ('pending', 'leased', 'succeeded', 'cancelled', 'dead'));
 alter table "chatom_forum_outbox_deliveries" add constraint "chatom_forum_outbox_deliveries_version_check" check (handler_version >= 1);
+create table "chatom_forum_search_projection_state" ("message_id" uuid not null, "destination_id" varchar(128) not null, "channel_id" uuid not null, "generation" bigint not null default '1', "revision" bigint not null default '0', "content_hash" varchar(64) null, "kind" varchar(16) not null default 'delete', "source_id" uuid null);
+alter table "chatom_forum_search_projection_state" add primary key ("message_id", "destination_id");

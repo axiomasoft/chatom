@@ -36,6 +36,35 @@ uses(DatabaseMigrations::class);
 
 beforeEach(fn () => ForumPortFixture::configure());
 
+it('persists dirty marks before commit while deferring expensive send reranking to recovery', function (): void {
+    $topic = ForumPortFixture::topic('Durable ranking marker');
+    $topic->refresh()->forceFill(['needs_rerank' => false, 'hot_score' => 42, 'top_score' => 43])->save();
+    $connection = $topic->getConnection();
+    $connection->beginTransaction();
+    $post = ForumPortFixture::post($topic, 'uncommitted reply');
+    expect($topic->fresh()->needs_rerank)->toBeTrue()->and((float) $topic->fresh()->hot_score)->toBe(42.0);
+    $connection->rollBack();
+    expect($topic->fresh()->needs_rerank)->toBeFalse()->and(ForumMessage::query()->whereKey($post->getKey())->exists())->toBeFalse();
+    $post = ForumPortFixture::post($topic, 'committed reply');
+    expect($topic->fresh()->needs_rerank)->toBeTrue()->and((float) $topic->fresh()->hot_score)->toBe(42.0);
+    expect(Artisan::call('chatom:forum:rerank'))->toBe(0)->and($topic->fresh()->needs_rerank)->toBeFalse();
+});
+
+it('keeps the committed dirty marker recoverable when the rerank score write fails', function (): void {
+    $topic = ForumPortFixture::topic('Failed asynchronous rerank');
+    $fail = true;
+    DB::listen(static function (QueryExecuted $query) use (&$fail): void {
+        if ($fail && str_starts_with(strtolower($query->sql), 'update') && str_contains($query->sql, 'hot_score')) {
+            $fail = false;
+
+            throw new RuntimeException('failed asynchronous score write');
+        }
+    });
+    expect(fn () => Artisan::call('chatom:forum:rerank'))->toThrow(RuntimeException::class, 'failed asynchronous score write')
+        ->and($topic->fresh()->needs_rerank)->toBeTrue();
+    expect(Artisan::call('chatom:forum:rerank'))->toBe(0)->and($topic->fresh()->needs_rerank)->toBeFalse();
+});
+
 /** @return array{Process, InputStream, string} */
 function forumRankWorker(string $action, ForumTopic $topic, ForumMessage $message, ?string $pause = null, bool $oldSnapshot = false): array
 {

@@ -629,26 +629,282 @@
                         },
                         "phase": {
                             "@e": "Chatom\\Operations\\Pipeline\\Phase",
-                            "v": "after_commit"
+                            "v": "project"
                         },
                         "handler": "Chatom\\Forum\\Internal\\Pipeline\\ProjectSearchDocument",
                         "after": {
                             "@a": []
                         },
                         "before": {
-                            "@a": [
-                                "core.dispatch-events"
-                            ]
+                            "@a": []
                         },
                         "requires": null,
                         "effects": {
                             "@e": "Chatom\\Operations\\Pipeline\\Effects",
-                            "v": "dispatch"
+                            "v": "db"
                         },
                         "channelTypes": {
                             "@a": [
                                 "forum_topic"
                             ]
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.project-owned-search",
+                        "operations": {
+                            "@a": [
+                                "forum.accept-answer",
+                                "forum.cast-vote",
+                                "forum.hide-post",
+                                "forum.restore-post"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "project"
+                        },
+                        "handler": "Chatom\\Forum\\Search\\Internal\\Services\\ProjectForumSearchChanges",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "db"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.record-integration-events",
+                        "operations": {
+                            "@a": [
+                                "forum.accept-answer",
+                                "forum.cast-vote",
+                                "forum.create-topic",
+                                "forum.delete-subscription",
+                                "forum.flag-post",
+                                "forum.hide-post",
+                                "forum.mark-read",
+                                "forum.resolve-flag",
+                                "forum.restore-post",
+                                "forum.set-subscription"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "record"
+                        },
+                        "handler": "Chatom\\Forum\\Internal\\Events\\RecordForumEvents",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "db"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.lock-post-authority",
+                        "operations": {
+                            "@a": [
+                                "forum.accept-answer",
+                                "forum.cast-vote",
+                                "forum.flag-post",
+                                "forum.hide-post",
+                                "forum.resolve-flag",
+                                "forum.restore-post"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "lock"
+                        },
+                        "handler": "Chatom\\Forum\\Internal\\Pipeline\\LockPostAuthority",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "none"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.lock-channel-authority",
+                        "operations": {
+                            "@a": [
+                                "forum.mark-read",
+                                "forum.set-subscription"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "lock"
+                        },
+                        "handler": "Chatom\\Forum\\Internal\\Pipeline\\LockForumChannel",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "none"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.reauthorize-post-moderation",
+                        "operations": {
+                            "@a": [
+                                "forum.flag-post",
+                                "forum.hide-post",
+                                "forum.resolve-flag",
+                                "forum.restore-post"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "reauthorize"
+                        },
+                        "handler": "Chatom\\Forum\\Internal\\Pipeline\\LockPostAuthority",
+                        "after": {
+                            "@a": [
+                                "forum.reauthorize-moderation"
+                            ]
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "none"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.reauthorize-post-vote",
+                        "operations": {
+                            "@a": [
+                                "forum.cast-vote"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "reauthorize"
+                        },
+                        "handler": "Chatom\\Forum\\Internal\\Pipeline\\LockPostAuthority",
+                        "after": {
+                            "@a": [
+                                "forum.reauthorize-vote"
+                            ]
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "none"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "forum.reauthorize-post-answer",
+                        "operations": {
+                            "@a": [
+                                "forum.accept-answer"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "reauthorize"
+                        },
+                        "handler": "Chatom\\Forum\\Internal\\Pipeline\\LockPostAuthority",
+                        "after": {
+                            "@a": [
+                                "forum.reauthorize-accept-answer"
+                            ]
+                        },
+                        "before": {
+                            "@a": []
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "none"
+                        },
+                        "channelTypes": {
+                            "@a": []
                         },
                         "spaces": {
                             "@a": []
@@ -1477,6 +1733,13 @@
                 "forum.mark-rerank-deleted": "chatom.forum",
                 "forum.rescore-deleted": "chatom.forum",
                 "forum.project-search": "chatom.forum",
+                "forum.project-owned-search": "chatom.forum",
+                "forum.record-integration-events": "chatom.forum",
+                "forum.lock-post-authority": "chatom.forum",
+                "forum.lock-channel-authority": "chatom.forum",
+                "forum.reauthorize-post-moderation": "chatom.forum",
+                "forum.reauthorize-post-vote": "chatom.forum",
+                "forum.reauthorize-post-answer": "chatom.forum",
                 "forum.authorize-create-topic": "chatom.forum",
                 "forum.reauthorize-create-topic": "chatom.forum",
                 "forum.validate-create-topic": "chatom.forum",
@@ -1772,6 +2035,7 @@
             "@a": [
                 "Chatom\\Attachments\\Internal\\Services\\AttachmentsSignedUrlCheck",
                 "Chatom\\Forum\\Internal\\ForumContextHealthCheck",
+                "Chatom\\Poll\\Diagnostics\\Internal\\StoredSourcesHealthCheck",
                 "Chatom\\VoiceMessage\\Internal\\FfprobeHealthCheck",
                 "Chatom\\Webhooks\\Internal\\Plugin\\WebhookBacklogDoctorSlice",
                 "Chatom\\Webhooks\\Internal\\Plugin\\WebhookWorkerDoctorSlice",
@@ -1830,7 +2094,398 @@
             }
         },
         "eventFamilies": {
-            "@a": []
+            "@a": [
+                {
+                    "@c": "Chatom\\Events\\EventFamily",
+                    "a": {
+                        "family": "chatom.forum.topic.created",
+                        "wireKey": "chatom.forum.topic.created",
+                        "kind": {
+                            "@e": "Chatom\\Events\\Enums\\EventKind",
+                            "v": "domain_fact"
+                        },
+                        "audience": {
+                            "@e": "Chatom\\Events\\Enums\\EventAudience",
+                            "v": "shared"
+                        },
+                        "schema": "chatom.forum.topic.created",
+                        "revisionScope": "channel",
+                        "recovery": "current public view",
+                        "schemaVersion": 1,
+                        "owner": "chatom.forum",
+                        "viewerFields": {
+                            "@a": [
+                                "viewer",
+                                "viewer_state",
+                                "my_vote",
+                                "voter",
+                                "actor",
+                                "body",
+                                "html",
+                                "note",
+                                "reason"
+                            ]
+                        },
+                        "wireType": "chatom.forum.topic.created",
+                        "recipientPolicy": {
+                            "@e": "Chatom\\Events\\Enums\\EventRecipientPolicy",
+                            "v": "channel-v1"
+                        },
+                        "metadataTombstone": false
+                    }
+                },
+                {
+                    "@c": "Chatom\\Events\\EventFamily",
+                    "a": {
+                        "family": "chatom.forum.answer.accepted",
+                        "wireKey": "chatom.forum.answer.accepted",
+                        "kind": {
+                            "@e": "Chatom\\Events\\Enums\\EventKind",
+                            "v": "domain_fact"
+                        },
+                        "audience": {
+                            "@e": "Chatom\\Events\\Enums\\EventAudience",
+                            "v": "shared"
+                        },
+                        "schema": "chatom.forum.answer.accepted",
+                        "revisionScope": "none",
+                        "recovery": "current public view",
+                        "schemaVersion": 1,
+                        "owner": "chatom.forum",
+                        "viewerFields": {
+                            "@a": [
+                                "viewer",
+                                "viewer_state",
+                                "my_vote",
+                                "voter",
+                                "actor",
+                                "body",
+                                "html",
+                                "note",
+                                "reason"
+                            ]
+                        },
+                        "wireType": "chatom.forum.answer.accepted",
+                        "recipientPolicy": {
+                            "@e": "Chatom\\Events\\Enums\\EventRecipientPolicy",
+                            "v": "channel-v1"
+                        },
+                        "metadataTombstone": false
+                    }
+                },
+                {
+                    "@c": "Chatom\\Events\\EventFamily",
+                    "a": {
+                        "family": "chatom.forum.vote.changed",
+                        "wireKey": "chatom.forum.vote.changed",
+                        "kind": {
+                            "@e": "Chatom\\Events\\Enums\\EventKind",
+                            "v": "domain_fact"
+                        },
+                        "audience": {
+                            "@e": "Chatom\\Events\\Enums\\EventAudience",
+                            "v": "shared"
+                        },
+                        "schema": "chatom.forum.vote.changed",
+                        "revisionScope": "none",
+                        "recovery": "current public view",
+                        "schemaVersion": 1,
+                        "owner": "chatom.forum",
+                        "viewerFields": {
+                            "@a": [
+                                "viewer",
+                                "viewer_state",
+                                "my_vote",
+                                "voter",
+                                "actor",
+                                "body",
+                                "html",
+                                "note",
+                                "reason"
+                            ]
+                        },
+                        "wireType": "chatom.forum.vote.changed",
+                        "recipientPolicy": {
+                            "@e": "Chatom\\Events\\Enums\\EventRecipientPolicy",
+                            "v": "channel-v1"
+                        },
+                        "metadataTombstone": false
+                    }
+                },
+                {
+                    "@c": "Chatom\\Events\\EventFamily",
+                    "a": {
+                        "family": "chatom.forum.post.hidden",
+                        "wireKey": "chatom.forum.post.hidden",
+                        "kind": {
+                            "@e": "Chatom\\Events\\Enums\\EventKind",
+                            "v": "domain_fact"
+                        },
+                        "audience": {
+                            "@e": "Chatom\\Events\\Enums\\EventAudience",
+                            "v": "shared"
+                        },
+                        "schema": "chatom.forum.post.hidden",
+                        "revisionScope": "message",
+                        "recovery": "current public view",
+                        "schemaVersion": 1,
+                        "owner": "chatom.forum",
+                        "viewerFields": {
+                            "@a": [
+                                "viewer",
+                                "viewer_state",
+                                "my_vote",
+                                "voter",
+                                "actor",
+                                "body",
+                                "html",
+                                "note",
+                                "reason"
+                            ]
+                        },
+                        "wireType": "chatom.forum.post.hidden",
+                        "recipientPolicy": {
+                            "@e": "Chatom\\Events\\Enums\\EventRecipientPolicy",
+                            "v": "channel-v1"
+                        },
+                        "metadataTombstone": true
+                    }
+                },
+                {
+                    "@c": "Chatom\\Events\\EventFamily",
+                    "a": {
+                        "family": "chatom.forum.post.restored",
+                        "wireKey": "chatom.forum.post.restored",
+                        "kind": {
+                            "@e": "Chatom\\Events\\Enums\\EventKind",
+                            "v": "domain_fact"
+                        },
+                        "audience": {
+                            "@e": "Chatom\\Events\\Enums\\EventAudience",
+                            "v": "shared"
+                        },
+                        "schema": "chatom.forum.post.restored",
+                        "revisionScope": "message",
+                        "recovery": "current public view",
+                        "schemaVersion": 1,
+                        "owner": "chatom.forum",
+                        "viewerFields": {
+                            "@a": [
+                                "viewer",
+                                "viewer_state",
+                                "my_vote",
+                                "voter",
+                                "actor",
+                                "body",
+                                "html",
+                                "note",
+                                "reason"
+                            ]
+                        },
+                        "wireType": "chatom.forum.post.restored",
+                        "recipientPolicy": {
+                            "@e": "Chatom\\Events\\Enums\\EventRecipientPolicy",
+                            "v": "channel-v1"
+                        },
+                        "metadataTombstone": false
+                    }
+                },
+                {
+                    "@c": "Chatom\\Events\\EventFamily",
+                    "a": {
+                        "family": "chatom.forum.flag.created",
+                        "wireKey": "chatom.forum.flag.created",
+                        "kind": {
+                            "@e": "Chatom\\Events\\Enums\\EventKind",
+                            "v": "domain_fact"
+                        },
+                        "audience": {
+                            "@e": "Chatom\\Events\\Enums\\EventAudience",
+                            "v": "process"
+                        },
+                        "schema": "chatom.forum.flag.created",
+                        "revisionScope": "none",
+                        "recovery": "current public view",
+                        "schemaVersion": 1,
+                        "owner": "chatom.forum",
+                        "viewerFields": {
+                            "@a": [
+                                "viewer",
+                                "viewer_state",
+                                "my_vote",
+                                "voter",
+                                "actor",
+                                "body",
+                                "html",
+                                "note",
+                                "reason"
+                            ]
+                        },
+                        "wireType": "chatom.forum.flag.created",
+                        "recipientPolicy": {
+                            "@e": "Chatom\\Events\\Enums\\EventRecipientPolicy",
+                            "v": "channel-moderators-v1"
+                        },
+                        "metadataTombstone": false
+                    }
+                },
+                {
+                    "@c": "Chatom\\Events\\EventFamily",
+                    "a": {
+                        "family": "chatom.forum.flag.resolved",
+                        "wireKey": "chatom.forum.flag.resolved",
+                        "kind": {
+                            "@e": "Chatom\\Events\\Enums\\EventKind",
+                            "v": "domain_fact"
+                        },
+                        "audience": {
+                            "@e": "Chatom\\Events\\Enums\\EventAudience",
+                            "v": "process"
+                        },
+                        "schema": "chatom.forum.flag.resolved",
+                        "revisionScope": "none",
+                        "recovery": "current public view",
+                        "schemaVersion": 1,
+                        "owner": "chatom.forum",
+                        "viewerFields": {
+                            "@a": [
+                                "viewer",
+                                "viewer_state",
+                                "my_vote",
+                                "voter",
+                                "actor",
+                                "body",
+                                "html",
+                                "note",
+                                "reason"
+                            ]
+                        },
+                        "wireType": "chatom.forum.flag.resolved",
+                        "recipientPolicy": {
+                            "@e": "Chatom\\Events\\Enums\\EventRecipientPolicy",
+                            "v": "channel-moderators-v1"
+                        },
+                        "metadataTombstone": false
+                    }
+                },
+                {
+                    "@c": "Chatom\\Events\\EventFamily",
+                    "a": {
+                        "family": "chatom.forum.subscription.changed",
+                        "wireKey": "chatom.forum.subscription.changed",
+                        "kind": {
+                            "@e": "Chatom\\Events\\Enums\\EventKind",
+                            "v": "domain_fact"
+                        },
+                        "audience": {
+                            "@e": "Chatom\\Events\\Enums\\EventAudience",
+                            "v": "process"
+                        },
+                        "schema": "chatom.forum.subscription.changed",
+                        "revisionScope": "none",
+                        "recovery": "current public view",
+                        "schemaVersion": 1,
+                        "owner": "chatom.forum",
+                        "viewerFields": {
+                            "@a": [
+                                "viewer",
+                                "viewer_state",
+                                "my_vote",
+                                "voter",
+                                "actor",
+                                "body",
+                                "html",
+                                "note",
+                                "reason"
+                            ]
+                        },
+                        "wireType": "chatom.forum.subscription.changed",
+                        "recipientPolicy": {
+                            "@e": "Chatom\\Events\\Enums\\EventRecipientPolicy",
+                            "v": "actor-private-v1"
+                        },
+                        "metadataTombstone": false
+                    }
+                },
+                {
+                    "@c": "Chatom\\Events\\EventFamily",
+                    "a": {
+                        "family": "chatom.forum.subscription.deleted",
+                        "wireKey": "chatom.forum.subscription.deleted",
+                        "kind": {
+                            "@e": "Chatom\\Events\\Enums\\EventKind",
+                            "v": "domain_fact"
+                        },
+                        "audience": {
+                            "@e": "Chatom\\Events\\Enums\\EventAudience",
+                            "v": "process"
+                        },
+                        "schema": "chatom.forum.subscription.deleted",
+                        "revisionScope": "none",
+                        "recovery": "current public view",
+                        "schemaVersion": 1,
+                        "owner": "chatom.forum",
+                        "viewerFields": {
+                            "@a": [
+                                "viewer",
+                                "viewer_state",
+                                "my_vote",
+                                "voter",
+                                "actor",
+                                "body",
+                                "html",
+                                "note",
+                                "reason"
+                            ]
+                        },
+                        "wireType": "chatom.forum.subscription.deleted",
+                        "recipientPolicy": {
+                            "@e": "Chatom\\Events\\Enums\\EventRecipientPolicy",
+                            "v": "actor-private-v1"
+                        },
+                        "metadataTombstone": false
+                    }
+                },
+                {
+                    "@c": "Chatom\\Events\\EventFamily",
+                    "a": {
+                        "family": "chatom.forum.read.advanced",
+                        "wireKey": "chatom.forum.read.advanced",
+                        "kind": {
+                            "@e": "Chatom\\Events\\Enums\\EventKind",
+                            "v": "domain_fact"
+                        },
+                        "audience": {
+                            "@e": "Chatom\\Events\\Enums\\EventAudience",
+                            "v": "process"
+                        },
+                        "schema": "chatom.forum.read.advanced",
+                        "revisionScope": "watermark",
+                        "recovery": "current public view",
+                        "schemaVersion": 1,
+                        "owner": "chatom.forum",
+                        "viewerFields": {
+                            "@a": [
+                                "viewer",
+                                "viewer_state",
+                                "my_vote",
+                                "voter",
+                                "actor",
+                                "body",
+                                "html",
+                                "note",
+                                "reason"
+                            ]
+                        },
+                        "wireType": "chatom.forum.read.advanced",
+                        "recipientPolicy": {
+                            "@e": "Chatom\\Events\\Enums\\EventRecipientPolicy",
+                            "v": "actor-private-v1"
+                        },
+                        "metadataTombstone": false
+                    }
+                }
+            ]
         },
         "telemetryLabels": {
             "@a": {
@@ -1881,7 +2536,8 @@
                         },
                         "handler": null,
                         "stateModel": null,
-                        "schemaComponent": null
+                        "schemaComponent": null,
+                        "stateStore": null
                     }
                 },
                 "chatom.image": {
@@ -1907,7 +2563,8 @@
                         },
                         "handler": null,
                         "stateModel": null,
-                        "schemaComponent": null
+                        "schemaComponent": null,
+                        "stateStore": null
                     }
                 },
                 "chatom.poll": {
@@ -1932,8 +2589,9 @@
                             "v": "snapshot"
                         },
                         "handler": "Chatom\\Poll\\Internal\\Handlers\\PollHandler",
-                        "stateModel": "Chatom\\Poll\\Models\\Internal\\PollExtension",
-                        "schemaComponent": "poll"
+                        "stateModel": null,
+                        "schemaComponent": "poll",
+                        "stateStore": "Chatom\\Poll\\Internal\\Persistence\\PollStateStore"
                     }
                 },
                 "chatom.voice-message": {
@@ -1959,7 +2617,8 @@
                         },
                         "handler": null,
                         "stateModel": null,
-                        "schemaComponent": null
+                        "schemaComponent": null,
+                        "stateStore": null
                     }
                 }
             }
@@ -1988,6 +2647,80 @@
             "@a": {
                 "voice": "Chatom\\VoiceMessage\\Internal\\Probes\\FfprobeMediaProbe"
             }
+        },
+        "pluginClasses": {
+            "@a": {
+                "chatom.attachments": "Chatom\\Attachments\\AttachmentsPlugin",
+                "chatom.broadcasting": "Chatom\\Broadcasting\\Internal\\BroadcastingPlugin",
+                "chatom.forum": "Chatom\\Forum\\ForumPlugin",
+                "chatom.poll": "Chatom\\Poll\\PollPlugin",
+                "chatom.presence": "Chatom\\Presence\\Internal\\PresencePlugin",
+                "chatom.search": "Chatom\\Search\\Internal\\SearchPlugin",
+                "chatom.voice-message": "Chatom\\VoiceMessage\\VoiceMessagePlugin",
+                "chatom.webhooks": "Chatom\\Webhooks\\WebhooksPlugin"
+            }
+        },
+        "deliveries": {
+            "@a": {
+                "core.broadcast": {
+                    "@c": "Chatom\\Outbox\\Data\\DeliveryDefinition",
+                    "a": {
+                        "key": "core.broadcast",
+                        "handler": "Chatom\\Broadcasting\\Internal\\Services\\BroadcastDelivery",
+                        "version": 1,
+                        "supportedVersions": {
+                            "@a": [
+                                1
+                            ]
+                        },
+                        "maxAttempts": 12,
+                        "leaseSeconds": 120,
+                        "timeoutSeconds": 60
+                    }
+                },
+                "core.search": {
+                    "@c": "Chatom\\Outbox\\Data\\DeliveryDefinition",
+                    "a": {
+                        "key": "core.search",
+                        "handler": "Chatom\\Search\\Internal\\SearchProjectionDelivery",
+                        "version": 1,
+                        "supportedVersions": {
+                            "@a": [
+                                1
+                            ]
+                        },
+                        "maxAttempts": 12,
+                        "leaseSeconds": 120,
+                        "timeoutSeconds": 60
+                    }
+                }
+            }
+        },
+        "deliveryOwners": {
+            "@a": {
+                "core.broadcast": "chatom.broadcasting",
+                "core.search": "chatom.search"
+            }
+        },
+        "eventSchemas": {
+            "@a": {
+                "chatom.forum.topic.created": "{\n    \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n    \"$id\": \"urn:chatom:event:chatom.forum.topic.created:1\",\n    \"title\": \"chatom.forum.topic.created\",\n    \"type\": \"object\",\n    \"additionalProperties\": false,\n    \"required\": [\n        \"topic_id\",\n        \"first_message_id\",\n        \"slug\",\n        \"category_id\",\n        \"forum_mode\"\n    ],\n    \"properties\": {\n        \"topic_id\": {\n            \"type\": \"string\",\n            \"minLength\": 1\n        },\n        \"first_message_id\": {\n            \"type\": \"string\",\n            \"minLength\": 1\n        },\n        \"slug\": {\n            \"type\": \"string\",\n            \"minLength\": 1\n        },\n        \"category_id\": {\n            \"type\": [\n                \"string\",\n                \"null\"\n            ],\n            \"minLength\": 1\n        },\n        \"forum_mode\": {\n            \"type\": \"string\",\n            \"minLength\": 1\n        }\n    }\n}\n\n",
+                "chatom.forum.answer.accepted": "{\n    \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n    \"$id\": \"urn:chatom:event:chatom.forum.answer.accepted:1\",\n    \"title\": \"chatom.forum.answer.accepted\",\n    \"type\": \"object\",\n    \"additionalProperties\": false,\n    \"required\": [\n        \"topic_id\",\n        \"accepted_message_id\",\n        \"previous_accepted_message_id\"\n    ],\n    \"properties\": {\n        \"topic_id\": {\n            \"type\": \"string\",\n            \"minLength\": 1\n        },\n        \"accepted_message_id\": {\n            \"type\": [\n                \"string\",\n                \"null\"\n            ],\n            \"minLength\": 1\n        },\n        \"previous_accepted_message_id\": {\n            \"type\": [\n                \"string\",\n                \"null\"\n            ],\n            \"minLength\": 1\n        }\n    }\n}\n\n",
+                "chatom.forum.vote.changed": "{\n    \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n    \"$id\": \"urn:chatom:event:chatom.forum.vote.changed:1\",\n    \"title\": \"chatom.forum.vote.changed\",\n    \"type\": \"object\",\n    \"additionalProperties\": false,\n    \"required\": [\n        \"topic_id\",\n        \"message_id\",\n        \"score\",\n        \"vote_count\"\n    ],\n    \"properties\": {\n        \"topic_id\": {\n            \"type\": \"string\",\n            \"minLength\": 1\n        },\n        \"message_id\": {\n            \"type\": \"string\",\n            \"minLength\": 1\n        },\n        \"score\": {\n            \"type\": \"integer\"\n        },\n        \"vote_count\": {\n            \"type\": \"integer\",\n            \"minimum\": 0\n        }\n    }\n}\n\n",
+                "chatom.forum.post.hidden": "{\n    \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n    \"$id\": \"urn:chatom:event:chatom.forum.post.hidden:1\",\n    \"title\": \"chatom.forum.post.hidden\",\n    \"type\": \"object\",\n    \"additionalProperties\": false,\n    \"required\": [\n        \"topic_id\",\n        \"message_id\",\n        \"status\",\n        \"revision\"\n    ],\n    \"properties\": {\n        \"topic_id\": {\n            \"type\": \"string\",\n            \"minLength\": 1\n        },\n        \"message_id\": {\n            \"type\": \"string\",\n            \"minLength\": 1\n        },\n        \"status\": {\n            \"const\": \"hidden\"\n        },\n        \"revision\": {\n            \"type\": \"integer\",\n            \"minimum\": 1\n        }\n    }\n}\n\n",
+                "chatom.forum.post.restored": "{\n    \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n    \"$id\": \"urn:chatom:event:chatom.forum.post.restored:1\",\n    \"title\": \"chatom.forum.post.restored\",\n    \"type\": \"object\",\n    \"additionalProperties\": false,\n    \"required\": [\n        \"topic_id\",\n        \"message_id\",\n        \"status\",\n        \"revision\"\n    ],\n    \"properties\": {\n        \"topic_id\": {\n            \"type\": \"string\",\n            \"minLength\": 1\n        },\n        \"message_id\": {\n            \"type\": \"string\",\n            \"minLength\": 1\n        },\n        \"status\": {\n            \"enum\": [\n                \"sending\",\n                \"sent\",\n                \"delivered\",\n                \"read\"\n            ]\n        },\n        \"revision\": {\n            \"type\": \"integer\",\n            \"minimum\": 1\n        }\n    }\n}\n\n",
+                "chatom.forum.flag.created": "{\n    \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n    \"$id\": \"urn:chatom:event:chatom.forum.flag.created:1\",\n    \"title\": \"chatom.forum.flag.created\",\n    \"type\": \"object\",\n    \"additionalProperties\": false,\n    \"required\": [\n        \"flag_id\",\n        \"topic_id\",\n        \"message_id\",\n        \"status\",\n        \"reopened\"\n    ],\n    \"properties\": {\n        \"flag_id\": {\n            \"type\": \"string\",\n            \"minLength\": 1\n        },\n        \"topic_id\": {\n            \"type\": \"string\",\n            \"minLength\": 1\n        },\n        \"message_id\": {\n            \"type\": \"string\",\n            \"minLength\": 1\n        },\n        \"status\": {\n            \"const\": \"open\"\n        },\n        \"reopened\": {\n            \"type\": \"boolean\"\n        }\n    }\n}\n\n",
+                "chatom.forum.flag.resolved": "{\n    \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n    \"$id\": \"urn:chatom:event:chatom.forum.flag.resolved:1\",\n    \"title\": \"chatom.forum.flag.resolved\",\n    \"type\": \"object\",\n    \"additionalProperties\": false,\n    \"required\": [\n        \"flag_id\",\n        \"topic_id\",\n        \"message_id\",\n        \"status\"\n    ],\n    \"properties\": {\n        \"flag_id\": {\n            \"type\": \"string\",\n            \"minLength\": 1\n        },\n        \"topic_id\": {\n            \"type\": \"string\",\n            \"minLength\": 1\n        },\n        \"message_id\": {\n            \"type\": \"string\",\n            \"minLength\": 1\n        },\n        \"status\": {\n            \"const\": \"resolved\"\n        }\n    }\n}\n\n",
+                "chatom.forum.subscription.changed": "{\n    \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n    \"$id\": \"urn:chatom:event:chatom.forum.subscription.changed:1\",\n    \"title\": \"chatom.forum.subscription.changed\",\n    \"type\": \"object\",\n    \"additionalProperties\": false,\n    \"required\": [\n        \"subscription_id\",\n        \"target_type\",\n        \"target_id\",\n        \"level\"\n    ],\n    \"properties\": {\n        \"subscription_id\": {\n            \"type\": \"string\",\n            \"minLength\": 1\n        },\n        \"target_type\": {\n            \"enum\": [\n                \"topic\",\n                \"category\",\n                \"tag\"\n            ]\n        },\n        \"target_id\": {\n            \"type\": \"string\",\n            \"minLength\": 1\n        },\n        \"level\": {\n            \"enum\": [\n                \"muted\",\n                \"normal\",\n                \"tracking\",\n                \"watching\"\n            ]\n        }\n    }\n}\n\n",
+                "chatom.forum.subscription.deleted": "{\n    \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n    \"$id\": \"urn:chatom:event:chatom.forum.subscription.deleted:1\",\n    \"title\": \"chatom.forum.subscription.deleted\",\n    \"type\": \"object\",\n    \"additionalProperties\": false,\n    \"required\": [\n        \"subscription_id\",\n        \"target_type\",\n        \"target_id\"\n    ],\n    \"properties\": {\n        \"subscription_id\": {\n            \"type\": \"string\",\n            \"minLength\": 1\n        },\n        \"target_type\": {\n            \"enum\": [\n                \"topic\",\n                \"category\",\n                \"tag\"\n            ]\n        },\n        \"target_id\": {\n            \"type\": \"string\",\n            \"minLength\": 1\n        }\n    }\n}\n\n",
+                "chatom.forum.read.advanced": "{\n    \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n    \"$id\": \"urn:chatom:event:chatom.forum.read.advanced:1\",\n    \"title\": \"chatom.forum.read.advanced\",\n    \"type\": \"object\",\n    \"additionalProperties\": false,\n    \"required\": [\n        \"topic_id\",\n        \"last_seen_post_number\"\n    ],\n    \"properties\": {\n        \"topic_id\": {\n            \"type\": \"string\",\n            \"minLength\": 1\n        },\n        \"last_seen_post_number\": {\n            \"type\": \"integer\",\n            \"minimum\": 1\n        }\n    }\n}\n\n"
+            }
+        },
+        "eventSubscriptions": {
+            "@a": []
+        },
+        "searchProjections": {
+            "@a": []
         }
     }
 }
