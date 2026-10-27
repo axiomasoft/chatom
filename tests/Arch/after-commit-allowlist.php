@@ -11,8 +11,8 @@ declare(strict_types=1);
  */
 return (static function (): array {
     $realtime = [
-        'reason' => 'publishes to the broadcast driver, a network call that cannot join the transaction; the broadcast is a hint, the database is the source of truth',
-        'recovery' => 'not replayed; a client sees a gap in the channel position and reads the authoritative state again (GET /channels/{channel}/recovery)',
+        'reason' => 'optional bounded relay wakeup; Record already captured core.broadcast delivery rows atomically with the mutation',
+        'recovery' => 'tenant-aware chatom:relay polls pending delivery rows; retries preserve the wire event ID, and clients deduplicate/reconcile via GET /channels/{channel}/recovery',
     ];
 
     return [

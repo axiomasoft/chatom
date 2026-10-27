@@ -18,7 +18,6 @@ use Chatom\Messages\Models\Message;
 use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\DriverTesting;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -26,7 +25,7 @@ use Illuminate\Support\Facades\Log;
  * document under a byte budget; over budget the content is dropped first, then the body, with
  * `partial: true`. Required fields and per-viewer data never change.
  */
-uses(RefreshDatabase::class);
+pest()->group('committed-baseline');
 
 const MPB_SENDER = '5e1f0f4c-3f5e-4c1b-9b57-6f9d3c1f7a10';
 
@@ -113,7 +112,7 @@ it('carries the canonical message-document on a small message.created', function
     mpbSend(mpbChannel(), 'hello');
 
     $data = mpbData($spy, 'message.created');
-    expect($data['content'])->toBe(MessageDocument::fromPlainText('hello')->toArray())
+    expect($data['content'])->toBeSameJson(MessageDocument::fromPlainText('hello')->toArray())
         ->and($data['body'])->toBe('hello')
         ->and($data)->not->toHaveKey('partial')
         ->and($data)->not->toHaveKey('viewer_state')
@@ -180,13 +179,20 @@ it('publishes the minimal form and logs a diagnostic when even that exceeds the 
     $fitted = app(PayloadBudget::class)->fit($envelope);
 
     expect($fitted['data'])->not->toHaveKey('content')->not->toHaveKey('body')->and($fitted['data']['partial'])->toBeTrue();
+    Log::shouldNotHaveReceived('warning');
+    app(PayloadBudget::class)->report($fitted);
     Log::shouldHaveReceived('warning')->once();
 });
 
 it('rejects a budget below the 1024 byte floor', function (): void {
-    ChatomConfig::set('chatom.broadcasting.max_payload_bytes', 512);
-
-    expect(fn () => app(BroadcastingSettings::class))->toThrow('max_payload_bytes: must be between 1024 and 1048576');
+    try {
+        expect(function (): void {
+            ChatomConfig::set('chatom.broadcasting.max_payload_bytes', 512);
+            app(BroadcastingSettings::class);
+        })->toThrow('max_payload_bytes: must be between 1024 and 1048576');
+    } finally {
+        ChatomConfig::set('chatom.broadcasting.max_payload_bytes', 8192);
+    }
 });
 
 it('keeps events without content or body untouched and only logs when over budget', function (): void {
@@ -195,6 +201,8 @@ it('keeps events without content or body untouched and only logs when over budge
     $envelope = ['id' => 'x', 'data' => ['message_id' => '1', 'data' => str_repeat('d', 3000)]];
 
     expect(app(PayloadBudget::class)->fit($envelope))->toBe($envelope);
+    Log::shouldNotHaveReceived('warning');
+    app(PayloadBudget::class)->report($envelope);
     Log::shouldHaveReceived('warning')->once();
 });
 

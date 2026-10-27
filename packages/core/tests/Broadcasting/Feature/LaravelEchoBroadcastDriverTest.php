@@ -8,6 +8,7 @@ use Chatom\Realtime\Contracts\ChannelNamer;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Contracts\Broadcasting\Broadcaster;
 use Illuminate\Support\Facades\Broadcast;
+use Illuminate\Support\Facades\Queue;
 
 /**
  * Drives the real Echo broadcast driver through Laravel's broadcasting stack with
@@ -95,6 +96,19 @@ it('broadcasts toUser on a private chatom user channel', function (): void {
     expect($captured)->toHaveCount(1)
         ->and($captured[0]['channels'])->toBe(['private-chatom.user.user:99'])
         ->and($captured[0]['event'])->toBe('message.created');
+});
+
+it('sends persistent broadcasts before returning even when the Laravel queue is asynchronous', function (): void {
+    config()->set('queue.default', 'database');
+    Queue::fake();
+    $captured = captureBroadcasts(function (): void {
+        echoDriver()->toChannel(SpaceId::from('default'), 'ch-42', 'chatom.message.created', ['id' => 'stable']);
+        echoDriver()->toUser(ActorRef::of('user', 'reader'), 'chatom.viewer.read', ['id' => 'stable-read']);
+    });
+    expect($captured)->toHaveCount(2)
+        ->and($captured[0]['payload']['id'])->toBe('stable')
+        ->and($captured[1]['payload']['id'])->toBe('stable-read');
+    Queue::assertNothingPushed();
 });
 
 it('broadcasts toPresence on a presence chatom channel', function (): void {

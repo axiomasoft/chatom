@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Plugins\Internal\Compilation;
 
+use Chatom\Broadcasting\Internal\BroadcastingPlugin;
+use Chatom\Broadcasting\Internal\Services\BroadcastDelivery;
 use Chatom\Events\Contracts\IntegrationEventHandler;
 use Chatom\Events\Enums\EventAudience;
 use Chatom\Events\Enums\EventKind;
@@ -39,6 +41,12 @@ final readonly class DeliveryCompiler
         $deliveries = $deliveryOwners = $eventSchemas = $subscriptions = [];
         foreach (self::CORE_KEYS as $key) {
             $this->checks->reserve('delivery', $key);
+        }
+
+        if (isset($enabled[BroadcastingPlugin::ID])) {
+            $deliveries['core.broadcast'] = new DeliveryDefinition('core.broadcast',
+                BroadcastDelivery::class, 1, [1]);
+            $deliveryOwners['core.broadcast'] = BroadcastingPlugin::ID;
         }
         foreach ($enabled as $id => $node) {
             $declarations = $node['declarations'];

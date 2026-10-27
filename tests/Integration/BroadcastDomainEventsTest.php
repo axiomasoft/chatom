@@ -26,7 +26,6 @@ use Chatom\ReadState\Internal\Services\ReadReceiptService;
 use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\DriverTesting;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 
 /**
@@ -43,11 +42,12 @@ use Illuminate\Support\Facades\Event;
  * NOT this subscriber's job (the BroadcastMessage pipe owns it); the last scenarios
  * pin that send() emits exactly one message.created and the subscriber never doubles it.
  */
-uses(RefreshDatabase::class);
+pest()->group('committed-baseline');
 
 beforeEach(function (): void {
     // Route the default space's broadcast fan-out into the spy registered below.
     ChatomConfig::set('chatom.drivers.broadcast', 'spy');
+    registerBroadcastSpyRecorder();
 });
 
 // ---------------------------------------------------------------------------
@@ -349,7 +349,7 @@ it('broadcasts member.removed with channel_id and actor_id when a member is remo
 // 7. message.read — only when the channel type opts into read events
 // ===========================================================================
 
-it('broadcasts message.read on a forward read when the channel type has readEvents on', function (): void {
+it('keeps a forward read off the shared channel and stages the actor-private watermark', function (): void {
     $spy = registerBroadcastSpyRecorder();
 
     // 'messaging' ships read_events => true.
@@ -360,11 +360,12 @@ it('broadcasts message.read on a forward read when the channel type has readEven
 
     $calls = bdeCallsFor($spy, 'message.read');
 
-    expect($calls)->toHaveCount(1)
-        ->and($calls[0]['channelId'])->toBe((string) $channel->getKey())
-        ->and($calls[0]['payload']['data']['channel_id'])->toBe((string) $channel->getKey())
-        ->and($calls[0]['payload']['data']['reader']['id'])->toBe('1de9b0a3-0075-ae8c-303e-b420c103c320')
-        ->and($calls[0]['payload']['data']['last_read_message_id'])->toBe((string) $target->getKey());
+    $row = app('db')->table('chatom_outbox_deliveries')->where('consumer_key', 'core.broadcast')->first();
+    $snapshot = json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR);
+    expect($calls)->toBe([])->and($row->status)->toBe('succeeded')
+        ->and($snapshot['envelope']['type'])->toBe('chatom.viewer.read')
+        ->and($snapshot['recipient'])->toEqual(['type' => 'user', 'id' => '1de9b0a3-0075-ae8c-303e-b420c103c320'])
+        ->and($snapshot['envelope']['data']['last_read_message_id'])->toBe((string) $target->getKey());
 });
 
 it('does NOT broadcast message.read when the channel type has readEvents off', function (): void {
@@ -409,7 +410,7 @@ it('fires MessagesRead exactly once on a cursor advance and stays silent on a re
     Event::assertDispatchedTimes(MessagesRead::class, 1);
 });
 
-it('broadcasts message.read exactly once on a cursor advance and not again on a re-mark', function (): void {
+it('stages one private read delivery on a cursor advance and none on a re-mark', function (): void {
     // No Event::fake here, so the real MessagesRead reaches the subscriber and the
     // spy observes the realtime fan-out: the transition broadcasts once, the
     // no-op re-mark broadcasts nothing more.
@@ -421,7 +422,8 @@ it('broadcasts message.read exactly once on a cursor advance and not again on a 
     bdeReadReceiptService()->markRead($channel, bdeActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), $target);
     bdeReadReceiptService()->markRead($channel, bdeActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), $target);
 
-    expect(bdeCallsFor($spy, 'message.read'))->toHaveCount(1);
+    expect(bdeCallsFor($spy, 'message.read'))->toBe([])
+        ->and(app('db')->table('chatom_outbox_deliveries')->where('consumer_key', 'core.broadcast')->count())->toBe(1);
 });
 
 it('neither fires MessagesRead nor broadcasts message.read when re-marking the held position from the start', function (): void {

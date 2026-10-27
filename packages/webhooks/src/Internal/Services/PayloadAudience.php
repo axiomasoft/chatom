@@ -27,6 +27,11 @@ final class PayloadAudience
         $projected = [];
 
         foreach (EventEnvelope::sharedData($family, $payload) as $key => $value) {
+            // Delivery snapshots may include actor-private projections; they are never shared event data.
+            if ($key === '__broadcast') {
+                continue;
+            }
+
             if ($allowlist !== null && ! in_array($key, $allowlist, true)) {
                 continue;
             }

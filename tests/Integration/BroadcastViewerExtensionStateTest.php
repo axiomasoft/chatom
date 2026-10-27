@@ -23,7 +23,6 @@ use Chatom\Testkit\DriverTesting;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\Internal\Services\CounterExtension;
 use Chatom\Testkit\Internal\Services\CounterExtensionFixture;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Testing\TestResponse;
 
@@ -45,7 +44,7 @@ use Illuminate\Testing\TestResponse;
  * so the SAME real-transition gate that governs `extension.updated` governs
  * `viewer.extension_state`.
  */
-uses(RefreshDatabase::class);
+pest()->group('committed-baseline');
 
 beforeEach(function (): void {
     // Route the default space's broadcast fan-out into the spy registered per test.
@@ -311,7 +310,7 @@ it('fans BOTH extension.updated and a viewer-scoped viewer.extension_state on a 
         ->and($viewer[0]['payload']['data']['idempotency_key'])->toBe('k1')
         // the per-viewer overlay the shared channel event omits — the SAME read-path
         // projectForViewer shape (voted:bool + option_ids), not handle()'s REST shape.
-        ->and($viewer[0]['payload']['data']['viewer_state'])->toBe(['voted' => true, 'option_ids' => ['A']]);
+        ->and($viewer[0]['payload']['data']['viewer_state'])->toBeSameJson(['voted' => true, 'option_ids' => ['A']]);
 });
 
 // ===========================================================================
@@ -426,7 +425,7 @@ it('carries a viewer_state equal to the handler projectForViewer for that (messa
     // exact (message, instance, actor): voted true + both chosen options. Same shape
     // the READ-path viewer_state surfaces, so a subscriber reconciles identically.
     expect($expected)->toBe(['voted' => true, 'option_ids' => ['A', 'B']])
-        ->and($carried)->toBe($expected);
+        ->and($carried)->toBeSameJson($expected);
 });
 
 // ===========================================================================

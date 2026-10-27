@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Broadcasting\Internal\Services\BroadcastDelivery;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Forum\Internal\Models\ForumMessage;
 use Chatom\Messages\Enums\MessageStatus;
@@ -9,6 +10,7 @@ use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Outbox\Contracts\OutboundEventSink;
 use Chatom\Outbox\Enums\OutboxEvent;
+use Chatom\Outbox\Internal\DeliveryRelay;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
@@ -39,6 +41,7 @@ it('publishes hide and restore to the channel without the content of the post, a
 
     $world->request('chatom.forum.messages.hide', ['id' => $post], ['revision' => $world->messageRevision($post)])->assertSuccessful();
     $world->request('chatom.forum.messages.restore', ['id' => $post], ['revision' => $world->messageRevision($post)])->assertSuccessful();
+    app(DeliveryRelay::class)->processSpace(SpaceId::from('forum'), 100);
 
     $hidden = $world->broadcast->events['chatom.message.hidden'] ?? [];
     $restored = $world->broadcast->events['chatom.message.restored'] ?? [];
@@ -102,7 +105,7 @@ it('announces nothing for a post that was already withheld before it was hidden'
 
 it('has every first-party stage that fans a sent message out ask MessageVisibility', function (): void {
     $pipeline = app(RuntimeDefinitions::class)->pipelines->get('message.send');
-    $fanOut = ['broadcasting.publish-message-created', 'core.notify-offline', 'agents.trigger'];
+    $fanOut = ['core.notify-offline', 'agents.trigger'];
     $found = [];
 
     foreach ($pipeline->phase(Phase::AfterCommit) as $stage) {
@@ -112,10 +115,13 @@ it('has every first-party stage that fans a sent message out ask MessageVisibili
         $found[] = $stage->id;
         $source = (string) file_get_contents((string) (new ReflectionClass($stage->handler))->getFileName());
 
-        expect(str_contains($source, 'MessageVisibility::'))->toBeTrue($stage->id.' fans a sent message out without asking MessageVisibility');
+        expect(str_contains($source, 'MessageVisibility::') || str_contains($source, '->status->isHiddenFromStream()'))
+            ->toBeTrue($stage->id.' fans a sent message out without checking stream visibility');
     }
 
     expect($found)->toEqualCanonicalizing($fanOut);
+    expect(app(RuntimeDefinitions::class)->plugins->deliveries['core.broadcast']->handler)
+        ->toBe(BroadcastDelivery::class);
 
     // The projections of a module (forum.*) narrow when they read; a stage that reads a sent message and calls out
     // (Effects::External) with no channel-type condition is a fan-out and must be in the list above.

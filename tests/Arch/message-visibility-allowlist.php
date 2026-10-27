@@ -68,7 +68,7 @@ return [
         // P2.6 confirmed F1: owner decisions and their exact downstream gates.
         'Chatom\\Agents\\Internal\\Pipeline\\TriggerAgents::handle' => 'P2.1 AfterCommit: withheld sends trigger no agent; only the CompletedMessage value is inspected.',
         'Chatom\\Authorization\\Internal\\Services\\LockedMessageAccess::requireVisible' => 'P2.2 canonical owner visibility decision on operation-bound locked handles and current moderator seat.',
-        'Chatom\\Broadcasting\\Internal\\Pipeline\\PublishMessageCreated::handle' => 'P2.1 AfterCommit fan-out: a withheld CompletedMessage emits no created payload.',
+        'Chatom\\Broadcasting\\Internal\\Services\\RealtimePublisher::capture' => 'P3.4 Record snapshot: withheld CompletedMessage/MessageMutation values create no full broadcast snapshot; delivery rechecks MessageVisibility::stream.',
         'Chatom\\Documents\\Internal\\Pipeline\\NodeActions::ownedContext' => 'P2.5 refuses an owner action unless the authorized locked message is in the stream.',
         'Chatom\\Forum\\Internal\\Http\\Concerns\\ResolvesForumSpace::forumMessage' => 'P2.4: viewer visibilityOf has already admitted the post; non-moderation routes also require stream status.',
         'Chatom\\Messages\\Internal\\Pipeline\\NotifyOfflineMembers::handle' => 'P2.1 AfterCommit: withheld CompletedMessage sends no notification.',

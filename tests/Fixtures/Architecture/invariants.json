@@ -117,7 +117,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "a35f6b4f1e55e580e02e52c25429ae4e09bd2308a1e4562209a95d92d1f32136",
+    "digest": "1b1700d6a926c1a2b1cb923c38c0ea20cc17f6bff3447dc52ecea9e5d5e345f4",
     "invariants": [
         {
             "id": "T01",
@@ -674,13 +674,17 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Outbox/RequiredEffectsContractTest.php::atomically stages every required destination before commit and rolls back partial fanout"
+                    "tests/Integration/Outbox/RequiredEffectsContractTest.php::atomically stages every required destination before commit and rolls back partial fanout",
+                    "tests/Integration/Outbox/DurableBroadcastTest.php::records the exact wire snapshot before commit and recovers a lost wake with stable event identity",
+                    "tests/Integration/Outbox/DurableBroadcastTest.php::stages every persistent core mutation family with one delivery per fact before the outer commit"
                 ],
                 "negative": [
-                    "tests/Integration/Outbox/RequiredEffectsContractTest.php::rejects changed canonical facts under an existing event identity without creating replacement work"
+                    "tests/Integration/Outbox/RequiredEffectsContractTest.php::rejects changed canonical facts under an existing event identity without creating replacement work",
+                    "tests/Integration/Outbox/DurableBroadcastTest.php::rolls back message event and broadcast intent together and creates no silent obligation",
+                    "tests/Integration/Outbox/DurableBroadcastTest.php::never upgrades historical settled fanned or open hints into a new broadcast obligation"
                 ]
             },
-            "notes": "Generic durable staging and relay are proved here, including draining existing debts independently of new-producer mode. Configured broadcast, push, agents, external search and audit producer integrations remain owned by their effect implementations; this generic fixture alone does not verify those integrations. Final producer proof owner and all effect-owner receipts remain pending."
+            "notes": "P3.4 adds actual configured persistent broadcast staging before commit, rollback/lost-wake/lost-ack/cutover and current privacy cases in DurableBroadcastTest. Generic canonical required-effects proofs remain at RequiredEffectsContractTest; push P3.9, external search P3.5, audit P3.6/P3.8 and agents P3.7 implementations/receipts and final proof owner P3.8 are still required. Keep planned until their proofs and P3.10 gate; no claim that the generic fixture proves all producers."
         },
         {
             "id": "T23",
@@ -2760,11 +2764,13 @@
             ],
             "proof": {
                 "positive": [
+                    "tests/Unit/Events/ExplicitWireTypeTest.php::keeps broadcast delivery metadata and viewer projections out of the shared webhook wire",
                     "tests/Unit/Events/ExplicitWireTypeTest.php::preserves all legacy names and separates explicit unsuffixed v1 from v2 with cache parity",
                     "tests/Unit/Events/ExplicitWireTypeTest.php::catalogues ten versioned Forum facts with separate revision audience and recipient semantics",
                     "packages/forum/tests/Contract/ForumIntegrationEventsContractTest.php::test_changed_noop_and_receipt_replay_have_exact_versioned_schema_and_no_private_fields"
                 ],
                 "negative": [
+                    "tests/Integration/Security/ForumEventAudienceTest.php::test_durable_broadcast_cancels_stale_body_and_emits_a_distinct_metadata_tombstone",
                     "tests/Integration/Security/ForumEventAudienceTest.php::test_published_schema_rejects_wrong_version_unknown_fields_and_invalid_aggregate_types",
                     "tests/Integration/Security/ForumEventAudienceTest.php::test_process_facts_are_refused_by_generic_broadcast_webhooks_and_shared_envelopes",
                     "tests/Integration/Security/ForumEventAudienceTest.php::test_accept_answer_sanitizes_a_withheld_previous_pointer",
@@ -2773,7 +2779,7 @@
                 ]
             },
             "answer_anchor": "**Q28–Q29**",
-            "verification_notes": "P2.3 viewer reads and P3.3 schema, sanitized producer and explicit subscriber current-authorization controls are implemented at the canonical proof paths. P3.4 still owns generic required broadcast integration; retain planned until all owner receipts and P3.10 gate.",
+            "verification_notes": "P3.4 implements configured core.broadcast staging and delivery privacy checks. Canonical ExplicitWireTypeTest proves delivery metadata/viewer-state exclusion from shared wire; ForumEventAudienceTest proves stale full broadcast cancellation with a distinct metadata tombstone. P2.3/P3.3 proofs remain. Keep planned pending P3.4 acceptance receipt and P3.10 gate; no final verification is asserted by the writer.",
             "implementation_owners": [
                 "P2.3",
                 "P3.3",
@@ -2797,11 +2803,13 @@
             ],
             "proof": {
                 "positive": [
+                    "tests/Unit/Events/ExplicitWireTypeTest.php::keeps broadcast delivery metadata and viewer projections out of the shared webhook wire",
                     "tests/Unit/Events/ExplicitWireTypeTest.php::preserves all legacy names and separates explicit unsuffixed v1 from v2 with cache parity",
                     "tests/Unit/Events/ExplicitWireTypeTest.php::catalogues ten versioned Forum facts with separate revision audience and recipient semantics",
                     "packages/forum/tests/Contract/ForumIntegrationEventsContractTest.php::test_changed_noop_and_receipt_replay_have_exact_versioned_schema_and_no_private_fields"
                 ],
                 "negative": [
+                    "tests/Integration/Security/ForumEventAudienceTest.php::test_durable_broadcast_cancels_stale_body_and_emits_a_distinct_metadata_tombstone",
                     "tests/Integration/Security/ForumEventAudienceTest.php::test_published_schema_rejects_wrong_version_unknown_fields_and_invalid_aggregate_types",
                     "tests/Integration/Security/ForumEventAudienceTest.php::test_process_facts_are_refused_by_generic_broadcast_webhooks_and_shared_envelopes",
                     "tests/Integration/Security/ForumEventAudienceTest.php::test_accept_answer_sanitizes_a_withheld_previous_pointer",
@@ -2810,7 +2818,7 @@
                 ]
             },
             "answer_anchor": "**Q28–Q29**",
-            "verification_notes": "P2.3 viewer reads and P3.3 schema, sanitized producer and explicit subscriber current-authorization controls are implemented at the canonical proof paths. P3.4 still owns generic required broadcast integration; retain planned until all owner receipts and P3.10 gate.",
+            "verification_notes": "P3.4 implements configured core.broadcast staging and delivery privacy checks. Canonical ExplicitWireTypeTest proves delivery metadata/viewer-state exclusion from shared wire; ForumEventAudienceTest proves stale full broadcast cancellation with a distinct metadata tombstone. P2.3/P3.3 proofs remain. Keep planned pending P3.4 acceptance receipt and P3.10 gate; no final verification is asserted by the writer.",
             "implementation_owners": [
                 "P2.3",
                 "P3.3",

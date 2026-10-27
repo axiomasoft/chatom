@@ -28,6 +28,7 @@ use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
+use Chatom\Webhooks\Internal\Services\PayloadAudience;
 use Error;
 use InvalidArgumentException;
 use LogicException;
@@ -190,6 +191,18 @@ it('keeps the readonly envelope deeply immutable without retaining object or ref
 });
 
 abstract class AbstractWireHandler implements IntegrationEventHandler {}
+
+it('keeps broadcast delivery metadata and viewer projections out of the shared webhook wire', function (): void {
+    $family = EventFamilyRegistry::withDefaults()->requireWire('extension.updated');
+    $projected = (new PayloadAudience)->project($family, [
+        'message_id' => 'one', 'data' => ['count' => 3],
+        'viewer_state' => ['voted' => true],
+        '__broadcast' => [['recipient' => ['type' => 'user', 'id' => 'private'],
+            'envelope' => ['data' => ['viewer_state' => ['voted' => true]]]]],
+    ], null);
+    expect($projected)->toBe(['message_id' => 'one', 'data' => ['count' => 3]])
+        ->and(json_encode($projected))->not->toContain('private')->not->toContain('voted');
+});
 
 final class ConcreteWireHandler implements IntegrationEventHandler
 {

@@ -4,6 +4,8 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ## [1.0.0] - Unreleased
 
+- Capture configured persistent broadcasts in the owning transaction and deliver through `core.broadcast` with stable wire IDs, bounded retries and current visibility/capability checks. Existing broadcast stage IDs now only wake the relay. Preserve message, member, reaction and extension payloads; read watermarks go only to the reader's `viewer.read` channel. Echo's persistent sends run synchronously inside the relay instead of handing success to another queue. Historical outbox hints are excluded by a captured snapshot cutover marker; presence/typing stay best effort. No Implement signatures, routes or schema steps change. See the durable broadcast upgrade notes.
+
 - Add IntegrationEvents::record, immutable IntegrationEvent/EventId, explicit EventFamily::wireType, recipient policy and metadata-only tombstone marker, plus EventSubscription, EventDelivery, IntegrationEventHandler and PluginRegistrar::eventSubscription. Recording requires the live owning Record stage and space transaction; registered schemas, JSON privacy, tenant/space, revision and occurrence identity fail closed. Exact subscriptions stage through the existing delivery ledger, rechecking current recipients before each send. No inbox or new ledger is added.
 - Preserve OutboundEventSink/OutboxEvent Implement ABI and all legacy wire types. EventFamily gains optional trailing arguments only. EventEnvelope retains its constructor, fields and wire shape and now defensively copies JSON data. Opis JSON Schema moves from development to runtime dependency for producer validation. Restricted new facts never fan out through legacy generic consumers.
 

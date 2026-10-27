@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Internal\Pipeline\Stages;
 
+use Chatom\Broadcasting\Internal\Services\RealtimePublisher;
 use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
 use Chatom\Operations\Internal\Pipeline\Facts\PendingProjections;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Outbox\Internal\Data\OutboundIntent;
+use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 
 /**
@@ -30,13 +32,17 @@ final readonly class RecordOutboxIntents implements Stage
         }
 
         $space = $this->spaces->get($context->space());
+        $broadcasts = isset(resolve(PluginContributions::class)->graph()->deliveries['core.broadcast'])
+            ? resolve(RealtimePublisher::class) : null;
 
         foreach ($context->get(OutboxIntents::class)->all() as $intent) {
+            $snapshots = $broadcasts?->capture($context, $intent) ?? [];
             OutboundIntent::stage(
                 space: $space,
                 event: $intent['event'],
                 eventId: $intent['eventId'],
-                payload: [...$intent['payload'], '__actor' => get_object_vars($context->actor()), '__time' => now()->toISOString()],
+                payload: [...$intent['payload'], '__actor' => get_object_vars($context->actor()), '__time' => now()->toISOString(),
+                    ...($snapshots === [] ? [] : ['__broadcast' => $snapshots])],
                 topic: $intent['topic'],
                 resourceRevision: $intent['resourceRevision'],
                 channelPosition: $intent['channelPosition'],

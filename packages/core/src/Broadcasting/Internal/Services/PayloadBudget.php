@@ -7,6 +7,7 @@ namespace Chatom\Broadcasting\Internal\Services;
 use Chatom\Broadcasting\Internal\Settings\BroadcastingSettings;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
 /**
  * Keeps one realtime envelope under the configured byte budget. Only the optional, derivable
@@ -45,14 +46,28 @@ final readonly class PayloadBudget
             }
         }
 
-        Log::warning('chatom.broadcasting.payload_over_budget', [
-            'event' => $envelope['type'] ?? null,
-            'id' => $envelope['id'] ?? null,
-            'bytes' => $this->size($envelope),
-            'budget' => $budget,
-        ]);
-
         return $envelope;
+    }
+
+    /** Report only outside Record; fitting a durable snapshot must remain free of logging I/O.
+     * @param  array<string, mixed>  $envelope
+     */
+    public function report(array $envelope): void
+    {
+        if ($this->size($envelope) <= $this->budget()) {
+            return;
+        }
+
+        try {
+            Log::warning('chatom.broadcasting.payload_over_budget', [
+                'event' => $envelope['type'] ?? null,
+                'id' => $envelope['id'] ?? null,
+                'bytes' => $this->size($envelope),
+                'budget' => $this->budget(),
+            ]);
+        } catch (Throwable) {
+            // Optional telemetry cannot consume a required transport's retry budget.
+        }
     }
 
     private function budget(): int

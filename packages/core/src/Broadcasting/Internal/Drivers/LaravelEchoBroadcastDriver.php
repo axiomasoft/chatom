@@ -36,7 +36,7 @@ final readonly class LaravelEchoBroadcastDriver implements BroadcastDriver
         Broadcast::private(channel: $this->names->channel($space, $channelId))
             ->as($event)
             ->with($payload)
-            ->send();
+            ->sendNow();
     }
 
     public function toUser(ActorRef $actor, string $event, array $payload): void
@@ -44,7 +44,7 @@ final readonly class LaravelEchoBroadcastDriver implements BroadcastDriver
         Broadcast::private(channel: $this->names->user($actor))
             ->as($event)
             ->with($payload)
-            ->send();
+            ->sendNow();
     }
 
     public function toPresence(SpaceId $space, string $channelId, string $event, array $payload): void

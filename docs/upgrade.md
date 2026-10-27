@@ -24,6 +24,57 @@ compatible (`^1.0` for Composer, `^1.0.0` for npm peers); each package uses its 
 
 ## Durable delivery storage
 
+### Durable persistent broadcasts
+
+Configured persistent changes now capture a version-1 `core.broadcast` delivery in the same
+space transaction as their outbox fact. Message create/edit/delete/hide/restore, channel
+create/update/archive, membership add/remove/role, reactions, pins and extension updates
+participate. Null transport, silent new messages, withheld full-message snapshots, receipt
+replays and no-op transitions create no broadcast obligation. Presence and typing remain
+best effort, recovered through their TTL and current reads.
+
+The existing broadcast stage IDs now provide a bounded, optional relay wakeup. Schedule
+tenant-aware `chatom:relay` polling as described below; losing a callback or restarting a
+worker does not lose captured work. Delivery is at least once. An acknowledgement lost
+after transport can repeat the identical wire envelope: clients must deduplicate its
+unchanged event ID and reconcile resource revisions/positions through the existing read API.
+The selected driver name, originating space and immutable envelope are pinned; changing
+the configured driver parks the old debt with `BROADCAST_DESTINATION_CHANGED` instead of
+redirecting it. Restore that destination and redrive the same row explicitly.
+
+The transaction's private `__broadcast` snapshot is the cutover watermark, rather than a
+wall-clock guess. Only operations recorded by the new producer receive this guarantee.
+Historical open/settled/fanned hints without a snapshot are never reconstructed or replayed,
+including old private content. Quiesce writers for the cutover, apply the existing delivery
+schema, deploy compatible producers and workers, rebuild definitions caches, and resume
+writes only after every active worker supports `core.broadcast` version 1. No new schema
+step or Implement method is introduced by this change.
+
+Wire types, event IDs, message content/partial-budget behavior and viewer extension payloads
+are retained; JSON object key order is canonicalized by durable storage. The selected
+contract deliberately narrows read notifications: `read.mark` sends the existing
+`chatom.viewer.read` payload only to the reader, with the same viewer event ID, and emits no
+shared `chatom.message.read` roster broadcast. Repeated watermarks create no new delivery.
+Self-only deletion likewise uses the actor channel. Viewer state and internal delivery
+snapshots never enter shared webhook data.
+
+Before each attempt, core rechecks the current channel policy, message stream visibility,
+feature availability and the active membership/view permission of an actor recipient.
+A changed channel type/settings/grant policy cancels the captured snapshot conservatively;
+hidden/deleted full-message and extension/reaction/pin snapshots are cancelled with
+`BROADCAST_VISIBILITY_NARROWED`. Metadata-only hide/delete facts retain their own IDs and
+never reuse an older creation ID as a tombstone. Existing private channel transport adapters
+continue to own authorization of channel subscribers, including revocation of stale
+subscriptions; host authorization must apply the current audience at transport time.
+Forum's separate versioned public facts require explicit authorized `EventSubscription`
+registration; private/moderation families never inherit generic channel broadcasting.
+
+Custom `BroadcastDriver` implementations keep their existing signatures. Persistent
+`toChannel`/`toUser` calls must return after transport acceptance and propagate failure so
+the ledger can retry. The built-in Echo adapter now uses synchronous broadcast dispatch for
+those calls even with an asynchronous Laravel queue; `toPresence` retains its old best-effort
+queue behavior. The existing host/private-channel authorization setup remains required.
+
 ### Extensible integration facts and Forum v1
 
 New package producers register an EventFamily with explicit wireType, an owner-prefixed

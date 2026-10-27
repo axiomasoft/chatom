@@ -18,7 +18,6 @@ use Chatom\ReadState\Internal\Services\ReadReceiptService;
 use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\DriverTesting;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 
 /**
  * Proves slice p3s5a: a real read-cursor advance ADDITIONALLY fans a viewer-scoped
@@ -35,7 +34,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
  * MessagesRead after-commit only on a transition — so the same advance-only gate
  * that governs `message.read` governs `viewer.read`.
  */
-uses(RefreshDatabase::class);
+pest()->group('committed-baseline');
 
 beforeEach(function (): void {
     // Route the default space's broadcast fan-out into the spy registered below.
@@ -179,7 +178,7 @@ function vrReadReceiptService(): ReadReceiptService
 // AC1: advance fans BOTH channel message.read AND viewer-scoped viewer.read
 // ===========================================================================
 
-it('fans BOTH message.read and viewer.read on a real cursor advance', function (): void {
+it('fans actor-private viewer.read without a shared message.read on a real cursor advance', function (): void {
     $spy = registerViewerSpy();
 
     $channel = vrChannel(memberIds: ['1de9b0a3-0075-ae8c-303e-b420c103c320']);
@@ -188,7 +187,7 @@ it('fans BOTH message.read and viewer.read on a real cursor advance', function (
     vrReadReceiptService()->markRead($channel, vrActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), $target);
 
     // The channel leg (shared) is unchanged.
-    expect(vrChannelCallsFor($spy, 'message.read'))->toHaveCount(1);
+    expect(vrChannelCallsFor($spy, 'message.read'))->toBe([]);
 
     // The viewer leg is scoped to the reader via toUser.
     $viewer = vrUserCallsFor($spy, 'viewer.read');
@@ -216,7 +215,7 @@ it('does NOT fan viewer.read again on a no-op re-mark of the held position', fun
     vrReadReceiptService()->markRead($channel, vrActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), $target);
 
     expect(vrUserCallsFor($spy, 'viewer.read'))->toHaveCount(1)
-        ->and(vrChannelCallsFor($spy, 'message.read'))->toHaveCount(1);
+        ->and(vrChannelCallsFor($spy, 'message.read'))->toBe([]);
 });
 
 it('fans NEITHER event when re-marking a pre-seeded held position (no transition)', function (): void {

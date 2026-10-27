@@ -24,6 +24,7 @@ use Chatom\Messages\Models\Message;
 use Chatom\Messages\Pipeline\MessageMutation;
 use Chatom\Operations\Internal\Pipeline\OperationStart;
 use Chatom\Operations\Internal\Pipeline\RunningOperation;
+use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Realtime\Internal\Services\TypingService;
 use Chatom\Spaces\Data\SpaceId;
@@ -373,12 +374,15 @@ it('stamps space on broadcast payloads and never defaults an unknown discriminat
         return $context;
     };
 
-    app(RealtimePublisher::class)->messageEdited($operation('default'));
+    $intent = ['event' => OutboxEvent::MessageUpdated, 'eventId' => 'message.updated:scope-boundary',
+        'payload' => ['id' => (string) $message->getKey(), 'channel_id' => (string) $channel->getKey(), 'body' => 'edited'],
+        'topic' => (string) $channel->getKey(), 'resourceRevision' => 1, 'channelPosition' => 1];
+    $snapshots = app(RealtimePublisher::class)->capture($operation('default'), $intent);
 
-    expect($spy->channelCalls)->toHaveCount(1)
-        ->and($spy->channelCalls[0]['payload']['chatomspace'])->toBe('default');
+    expect($snapshots)->toHaveCount(1)->and($snapshots[0]['envelope']['chatomspace'])->toBe('default')
+        ->and($spy->channelCalls)->toBe([]);
 
-    expect(fn () => app(RealtimePublisher::class)->messageEdited($operation('ghost')))
+    expect(fn () => app(RealtimePublisher::class)->capture($operation('ghost'), $intent))
         ->toThrow(UnknownSpaceException::class);
 });
 

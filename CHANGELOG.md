@@ -13,6 +13,8 @@ Release notes live with each package:
 
 ## [Unreleased]
 
+- **core / webhooks:** Persistent broadcasts capture durable intent before commit, retry through `core.broadcast` and recheck current visibility. Existing wire IDs and payload fields remain; read watermarks are actor-private. Historical hints are not replayed. See [cutover and transport requirements](docs/upgrade.md#durable-persistent-broadcasts).
+
 - Add the stage-owned extensible integration-event SPI and ten Forum v1 fact families. The existing outbox and delivery ledger retain event identities; restricted subscribers use explicit current recipient policies. No core Forum enum cases or default private notification transport are added. See the owning package changelogs and [upgrade guide](docs/upgrade.md).
 
 - **core:** Extend `chatom:relay` with DB-clock leases, token-fenced settlement/recovery, bounded retries, cancellation and audited same-row redrive. Tenant polling gains explicit context guards, fairness and heartbeat diagnostics; pruning retains required work. See [upgrade notes](docs/upgrade.md#durable-delivery-storage).

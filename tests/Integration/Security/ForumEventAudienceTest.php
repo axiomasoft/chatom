@@ -29,6 +29,7 @@ use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
 use Chatom\Forum\Tests\Support\ForumEventTestCase;
 use Chatom\Forum\Topics\Internal\Data\AcceptAnswerCommand;
 use Chatom\Messages\Contracts\Messages;
+use Chatom\Messages\Data\EditMessage;
 use Chatom\Messages\Data\SendMessage;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Outbox\Data\DeliveryId;
@@ -42,8 +43,11 @@ use Chatom\Plugins\Contracts\Plugin;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Plugins\Plugins;
+use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Testkit\DriverTesting;
 use Chatom\Webhooks\Internal\Services\PayloadAudience;
 use Chatom\Webhooks\Internal\Services\SharedIntegrationPayload;
 use Chatom\Webhooks\Internal\Services\WebhookFanout;
@@ -52,6 +56,7 @@ use Illuminate\Support\Str;
 use InvalidArgumentException;
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use stdClass;
 
 final class ForumAudienceHandler implements IntegrationEventHandler
 {
@@ -94,6 +99,48 @@ final class ForumAudiencePlugin implements Plugin
 
 final class ForumEventAudienceTest extends ForumEventTestCase
 {
+    public function test_durable_broadcast_cancels_stale_body_and_emits_a_distinct_metadata_tombstone(): void
+    {
+        $this->prepare('vote.changed');
+        $sent = new stdClass;
+        $sent->envelopes = [];
+        DriverTesting::register(app(), 'broadcast', 'privacy-spy', static fn () => new class($sent) implements BroadcastDriver
+        {
+            public function __construct(private object $sent) {}
+
+            public function toChannel(SpaceId $space, string $channelId, string $event, array $payload): void
+            {
+                $this->sent->envelopes[] = $payload;
+            }
+
+            public function toUser(ActorRef $actor, string $event, array $payload): void {}
+
+            public function toPresence(SpaceId $space, string $channelId, string $event, array $payload): void {}
+        });
+        ChatomConfig::set('chatom.drivers.broadcast', 'privacy-spy');
+        $connection = app(SpaceTransactions::class)->connection(SpaceId::from('forum'));
+        $connection->beginTransaction();
+        $message = $this->message();
+        app(Messages::class)->edit(new EditMessage($message->id,
+            ActorRef::of('user', $this->owner->getChatomId()), MessageDocument::fromPlainText('obsolete private body'),
+            $message->revision, SpaceId::from('forum')));
+        $delivery = $this->rows('outbox_deliveries')->where('consumer_key', 'core.broadcast')->first();
+        $canonical = $delivery->payload;
+        $this->perform('post.hidden');
+        expect($sent->envelopes)->toBe([]);
+        $connection->commit();
+        $this->relay();
+        $old = $this->rows('outbox_deliveries')->where('delivery_id', $delivery->delivery_id)->first();
+        expect($old->status)->toBe('cancelled')->and($old->payload)->toBe($canonical)
+            ->and($sent->envelopes)->toHaveCount(1)
+            ->and($sent->envelopes[0]['type'])->toBe('chatom.message.hidden')
+            ->and($sent->envelopes[0]['id'])->not->toBe(json_decode($canonical, true)['envelope']['id'])
+            ->and(array_keys($sent->envelopes[0]['data']))->toEqualCanonicalizing(['id', 'channel_id', 'status'])
+            ->and(json_encode($sent->envelopes))->not->toContain('obsolete private body')->not->toContain('private note');
+        // Explicit subscriptions remain necessary for the separate versioned Forum families.
+        expect($sent->envelopes[0]['type'])->not->toBe('chatom.forum.post.hidden');
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
