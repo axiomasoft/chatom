@@ -79,8 +79,9 @@ final class IntegrationEventRecorder implements IntegrationEvents
         if (array_intersect(array_keys($event->data), $family->viewerFields) !== []) {
             throw new InvalidArgumentException('INTEGRATION_EVENT_PRIVACY_INVALID');
         }
+        // Actor-owned subscriptions survive target removal; topic-scoped read watermarks still require visibility.
         $channel = $family->recipientPolicy === EventRecipientPolicy::Actor
-            ? ($event->data['topic_id'] ?? (($event->data['target_type'] ?? null) === 'topic' ? ($event->data['target_id'] ?? null) : null))
+            ? ($event->data['topic_id'] ?? null)
             : basename($event->subject);
 
         if ($channel !== null && ! is_string($channel)) {

@@ -151,12 +151,31 @@ final class ForumEventAudienceTest extends ForumEventTestCase
             ->and($authorization->recipient(SpaceId::from('default'), $metadata, ActorRef::of('user', $this->member->getChatomId())))->toBeFalse();
     }
 
-    public function test_actor_membership_revocation_cancels_an_undelivered_private_watermark(): void
+    public static function privateWatermarkRevocations(): array
+    {
+        return ['departed member' => ['left'], 'deleted topic channel' => ['deleted']];
+    }
+
+    #[DataProvider('privateWatermarkRevocations')]
+    public function test_actor_membership_revocation_cancels_an_undelivered_private_watermark(string $state): void
     {
         $this->subscribe();
         $this->prepare('read.advanced');
         $this->perform('read.advanced');
-        ForumMember::query()->where('channel_id', $this->topic->channel_id)->where('actor_id', $this->member->getChatomId())->update(['left_at' => now()]);
+        $row = $this->rows()->where('event', 'chatom.forum.read.advanced')->sole();
+        $metadata = json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR)['__integration'];
+        $actor = ActorRef::of('user', $this->member->getChatomId());
+        $authorization = app(EventAuthorization::class);
+        expect($metadata['channel_id'])->toBe((string) $this->topic->channel_id)
+            ->and($authorization->recipient(SpaceId::from('forum'), $metadata, $actor))->toBeTrue();
+
+        if ($state === 'left') {
+            ForumMember::query()->where('channel_id', $this->topic->channel_id)->where('actor_id', $this->member->getChatomId())->update(['left_at' => now()]);
+        } else {
+            $this->rows('channels')->where('id', $this->topic->channel_id)->delete();
+        }
+
+        expect($authorization->recipient(SpaceId::from('forum'), $metadata, $actor))->toBeFalse();
         $this->relay();
         expect($this->recipients('read.advanced'))->toBe([])
             ->and($this->rows('outbox_deliveries')->where('consumer_key', 'acme.audience.actor')->value('status'))->toBe('cancelled');
@@ -191,7 +210,7 @@ final class ForumEventAudienceTest extends ForumEventTestCase
         $facts = $this->facts('subscription.deleted');
         expect(ForumSubscription::query()->whereKey($subscription->getKey())->exists())->toBeFalse()
             ->and($facts)->toHaveCount(1)
-            ->and($facts[0]['data'])->toBe(['subscription_id' => (string) $subscription->getKey(), 'target_type' => 'topic', 'target_id' => $target]);
+            ->and($facts[0]['data'])->toBeSameJson(['subscription_id' => (string) $subscription->getKey(), 'target_type' => 'topic', 'target_id' => $target]);
         app(ForumOperations::class)->run(ForumPlugin::DELETE_SUBSCRIPTION, $this->member, $command);
         expect($this->facts('subscription.deleted'))->toBe($facts);
 
@@ -208,6 +227,7 @@ final class ForumEventAudienceTest extends ForumEventTestCase
 
         $this->relay();
         expect($this->recipients('subscription.deleted'))->toBe(['user:'.$this->member->getChatomId()])
+            ->and($this->recipients('subscription.changed'))->toBe(['user:'.$this->member->getChatomId()])
             ->and(ForumAudienceHandler::$received['chatom.forum.subscription.deleted'][0]->eventId->value)->toBe($facts[0]['id'])
             ->and($this->rows('outbox_deliveries')->where('source_event_id', $facts[0]['id'])->value('status'))->toBe('succeeded');
     }

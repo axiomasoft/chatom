@@ -56,7 +56,10 @@ An `EventSubscription` names exact families, a handler, its owner-prefixed desti
 key, and the matching `EventRecipientPolicy`:
 
 - Actor selects only the originating canonical actor type+ID. Topic-linked private facts
-  recheck that actor's current membership and view permission.
+  such as read watermarks recheck that actor's current membership and view permission.
+  Subscription facts address the actor's own subscription, independently of target
+  visibility: deleting it still commits and reaches that actor after leaving the topic
+  or removal of its channel. Space, tenant and canonical actor checks still apply.
 - Moderators enumerate bounded active roster pages (at most 100), under the captured
   tenant/space, and check the current `ChannelAccess` `DeleteAnyMessage` grant and view
   before **each** send. No moderator list is retained from commit.
@@ -99,6 +102,30 @@ Legacy `OutboundEventSink::dispatch(OutboxEvent, array, ?string)` and every exis
 core enum case retain their ABI and wire names. They remain the legacy core/host
 compatibility path; new package facts use the additive SPI without core enum edits.
 No removal deadline is introduced.
+
+## Shared webhook privacy evidence
+
+The anonymity contract covers shared event data and the delivered CloudEvents
+envelope. It does not promise anonymous internal persistence. The core recorder
+stores the originating canonical actor under private `__integration.actor` metadata;
+webhook fanout copies that immutable snapshot to `webhook_deliveries.payload`.
+This retains the actor who voted or hid a post in server-owned storage. Neither
+the actor nor that metadata is part of the shared wire envelope.
+
+`DeliverWebhook` passes integration snapshots through `SharedIntegrationPayload`,
+which rechecks tenant, space and current shared visibility, applies the endpoint's
+data allowlist, and returns only the original envelope. It does not serialize
+`__integration`. Thus the retained actor is not an externally visible voter or
+moderator identity, and retaining it does not violate the envelope/data anonymity
+specified above. No webhook storage schema or payload format change is needed.
+
+`ForumWebhookPrivacyTest` drives real Forum vote/hide producers, webhook fanout,
+the stored delivery row, and the delivery job with faked HTTP. For both full and
+allowlisted data it proves that the private actor remains in storage while both
+the initial failed HTTP attempt and successful retry send exactly the actor-free
+envelope with the original event identity. `ForumEventAudienceTest` separately
+proves actor-only subscription delivery after access loss and cancellation of
+private read watermarks after membership revocation or channel removal.
 
 Executable producer fixtures live in `ForumIntegrationEventsContractTest`,
 `ForumEventReplayTest` and `ForumEventAudienceTest`. `ExplicitWireTypeTest` covers
