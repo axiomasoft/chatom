@@ -13,19 +13,13 @@ use Chatom\Messages\Internal\Reads\SnapshotMapper;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
-use Illuminate\Contracts\Container\Container;
 use LogicException;
 
 /** Current authoritative repair input. Locks channel before message; returns no ORM/query objects. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class SearchProjectionSource
 {
-    private ReadStorage $storage;
-
-    public function __construct(private SpaceTransactions $transactions, Container $container)
-    {
-        $this->storage = Values::makeAs($container, ReadStorage::class, ReadStorage::class);
-    }
+    public function __construct(private ReadStorage $storage, private SpaceTransactions $transactions) {}
 
     public function find(SpaceId $space, MessageId $id): ?MessageSnapshot
     {

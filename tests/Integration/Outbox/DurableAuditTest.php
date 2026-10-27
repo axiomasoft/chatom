@@ -22,7 +22,9 @@ use Chatom\Outbox\Internal\DeliveryRelay;
 use Chatom\Plugins\Plugins;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Spaces\Data\TenantKey;
 use Chatom\Testkit\Internal\Actors\TestActor;
 use Chatom\Testkit\SchemaFixtures;
 use Chatom\Tests\Fixtures\Audit\AuditSinkPlugin;
@@ -150,4 +152,34 @@ it('creates no required rows with disabled audit and requires an active owning t
     ChatomConfig::set('chatom.audit.enabled', true);
     $intent = new AuditIntent(AuditId::generate(), SpaceId::from('forum'), AuditAction::Repair, ActorRef::of('operator', 'ops'), [], 'dry_run', new DateTimeImmutable);
     expect(fn () => app(AuditIntents::class)->record($intent))->toThrow(LogicException::class, 'DELIVERY_TRANSACTION_REQUIRED');
+});
+
+it('captures the current scoped tenant in audit payload and delivery identity after a scope reset', function (): void {
+    $tenant = TenantKey::from('audit-first');
+    $this->app->scoped(TenantContext::class, static function () use (&$tenant): TenantContext {
+        return new class($tenant) implements TenantContext
+        {
+            public function __construct(private readonly TenantKey $tenant) {}
+
+            public function current(): ?TenantKey
+            {
+                return $this->tenant;
+            }
+        };
+    });
+    $space = SpaceId::from('forum');
+    $tenantFingerprints = [];
+
+    foreach (['audit-first', 'audit-next'] as $key) {
+        $this->app->forgetScopedInstances();
+        $tenant = TenantKey::from($key);
+        $intent = new AuditIntent(AuditId::generate(), $space, AuditAction::Repair, ActorRef::of('operator', 'ops'), [], 'dry_run', new DateTimeImmutable);
+        app(SpaceTransactions::class)->run($space, fn () => app(AuditIntents::class)->record($intent));
+        $row = app(DeliveryLeases::class)->rows($space)->where('source_id', $intent->id->value)->sole();
+        $tenantFingerprints[] = json_decode($row->scope, true, flags: JSON_THROW_ON_ERROR)['tenant_fingerprint'];
+
+        expect(json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR)['tenant'])->toBe($key);
+    }
+
+    expect($tenantFingerprints[0])->not->toBe($tenantFingerprints[1]);
 });

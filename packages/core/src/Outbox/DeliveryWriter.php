@@ -17,22 +17,17 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
-use Illuminate\Contracts\Container\Container;
 
 /** Durable staging only: no handler resolution, transport, queue or filesystem work. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class DeliveryWriter
 {
-    private PluginContributions $contributions;
-
     public function __construct(
         private SpaceTransactions $transactions,
         private SpaceDefinitions $spaces,
+        private PluginContributions $contributions,
         private TenantContext $tenants,
-        Container $container,
-    ) {
-        $this->contributions = Values::makeAs($container, PluginContributions::class, PluginContributions::class);
-    }
+    ) {}
 
     /**
      * Requires an already active transaction on this space's connection, including host outer transactions.

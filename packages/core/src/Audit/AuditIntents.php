@@ -19,7 +19,6 @@ use Chatom\Outbox\DeliveryWriter;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Contracts\TenantContext;
-use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Container\Container;
 use LogicException;
 
@@ -27,19 +26,13 @@ use LogicException;
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class AuditIntents
 {
-    private AuditSettings $settings;
-
-    private PluginContributions $plugins;
-
     public function __construct(
+        private AuditSettings $settings,
         private SpaceTransactions $transactions,
         private DeliveryWriter $deliveries,
+        private PluginContributions $plugins,
         private TenantContext $tenants,
-        Container $container,
-    ) {
-        $this->settings = Values::makeAs($container, AuditSettings::class, AuditSettings::class);
-        $this->plugins = Values::makeAs($container, PluginContributions::class, PluginContributions::class);
-    }
+    ) {}
 
     public function enabled(): bool
     {

@@ -490,7 +490,8 @@ final class ChatomServiceProvider extends ServiceProvider
         $this->app->when(DatabaseAuditRecorder::class)->needs('$table')
             ->give(static fn (Application $app): string => ($app->make(CompiledSchema::class)->space('default') ?? throw new LogicException('Missing default schema space.'))->table('audit_records'));
         $this->app->singleton(Signals::class);
-        $this->app->singleton(AuditIntents::class);
+        // Audit producers capture the current tenant context; resolve them anew for each consumer.
+        $this->app->bind(AuditIntents::class);
 
         // Server-authoritative metadata enrichment for uploads (never trust the
         // client for facts like a voice message's duration). The default is an

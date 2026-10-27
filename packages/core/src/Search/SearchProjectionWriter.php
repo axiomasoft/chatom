@@ -16,26 +16,15 @@ use Chatom\Search\Internal\SearchProjectionSettings;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
-use Illuminate\Contracts\Container\Container;
 use InvalidArgumentException;
 
 /** Local intent only: never constructs a destination adapter. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class SearchProjectionWriter
 {
-    private SearchProjectionSettings $settings;
-
-    private PluginContributions $plugins;
-
-    private SearchProjectionPrivacy $privacy;
-
-    public function __construct(private DeliveryWriter $deliveries, private OutboxWriter $outbox,
-        private SpaceDefinitions $spaces, Container $container)
-    {
-        $this->settings = Values::makeAs($container, SearchProjectionSettings::class, SearchProjectionSettings::class);
-        $this->plugins = Values::makeAs($container, PluginContributions::class, PluginContributions::class);
-        $this->privacy = Values::makeAs($container, SearchProjectionPrivacy::class, SearchProjectionPrivacy::class);
-    }
+    public function __construct(private SearchProjectionSettings $settings, private PluginContributions $plugins,
+        private DeliveryWriter $deliveries, private OutboxWriter $outbox, private SpaceDefinitions $spaces,
+        private SearchProjectionPrivacy $privacy) {}
 
     public function definition(): ?SearchProjectionDefinition
     {
