@@ -44,7 +44,7 @@ final readonly class DeliveryRows
 
         try {
             $expected = hash('sha256', DeliveryJson::encode([
-                'consumer_key' => $row->consumer_key, 'version' => (int) $row->handler_version,
+                'consumer_key' => $row->consumer_key, 'version' => Values::integer($row->handler_version),
                 'destination_key' => $row->destination_key, 'destination_revision' => $payload['destination_revision'] ?? null,
                 'tenant_fingerprint' => $tenantFingerprint, 'originating_space' => $row->originating_space,
                 'audience_policy' => $payload['audience_policy'] ?? null,

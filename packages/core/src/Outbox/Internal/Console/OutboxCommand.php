@@ -19,6 +19,13 @@ use Throwable;
 /**
  * One outbox command family. `status` is read-only. `redrive` is a dry-run until `--apply`,
  * and apply requires explicit stable delivery ids.
+ *
+ * @phpstan-import-type StatusRow from OutboxStatus
+ * @phpstan-import-type RedriveRow from OutboxStatus
+ * @phpstan-import-type MissingRow from OutboxStatus
+ *
+ * @phpstan-type Report array{action: string, space: string, apply: bool, writes: bool, rows: list<StatusRow|RedriveRow>}
+ * @phpstan-type PublicRow array{delivery_id: string, event_id: ?string, consumer: string, destination_hash: string, attempt: int, status: string, lease: string, error_code: ?string, safe_action: string, handler_version: int, scope_stale: bool, outcome?: string, eligible?: bool, reason?: ?string}|MissingRow
  */
 final class OutboxCommand extends Command
 {
@@ -31,7 +38,7 @@ final class OutboxCommand extends Command
         {--json : Print JSON}
         {--id=* : Stable delivery ids, required for redrive}
         {--apply : Write the redrive; omit for a dry-run}
-        {--actor=operator : Operator actor id}
+        {--actor=operator : Operator actor-ref id}
         {--reason=OPERATOR_REDRIVE : Audit reason}';
 
     protected $description = 'Inspect delivery state or redrive explicit dead deliveries';
@@ -40,7 +47,7 @@ final class OutboxCommand extends Command
     {
         $action = $this->argument('action');
 
-        if (! is_string($action) || ! in_array($action, ['status', 'redrive'], true)) {
+        if (! in_array($action, ['status', 'redrive'], true)) {
             $this->components->error('Action must be status or redrive.');
 
             return self::INVALID;
@@ -94,18 +101,19 @@ final class OutboxCommand extends Command
         try {
             $actor = ActorRef::of(type: 'operator', id: (string) $this->option('actor'));
         } catch (Throwable) {
-            $this->components->error('Actor id is invalid.');
+            $this->components->error('Actor-ref id is invalid.');
 
             return self::INVALID;
         }
-        $rows = $action === 'status'
-            ? $status->inspect($space, $consumer, $filter, $limit, $ids)
-            : $status->plan($space, $ids, $consumer, $filter, $limit);
         $writes = false;
 
-        if ($action === 'redrive' && $apply) {
+        if ($action === 'status') {
+            $rows = $status->inspect($space, $consumer, $filter, $limit, $ids);
+        } else {
+            $rows = $status->plan($space, $ids, $consumer, $filter, $limit);
+
             foreach ($rows as $index => $row) {
-                if ($row['eligible'] !== true) {
+                if (! $apply || $row['eligible'] !== true) {
                     continue;
                 }
 
@@ -113,29 +121,30 @@ final class OutboxCommand extends Command
                     $applied = $operator->redrive(
                         $space,
                         DeliveryId::from($row['delivery_id']),
-                        (int) $row['handler_version'],
+                        $row['handler_version'],
                         $actor,
                         $reason,
                     );
                 } catch (LogicException $exception) {
-                    $rows[$index]['outcome'] = 'refused';
-                    $rows[$index]['eligible'] = false;
-                    $rows[$index]['reason'] = $exception->getMessage();
+                    $row['outcome'] = 'refused';
+                    $row['eligible'] = false;
+                    $row['reason'] = $exception->getMessage();
                     $applied = false;
                 }
 
                 if ($applied) {
                     $writes = true;
-                    $rows[$index]['outcome'] = 'applied';
-                    $rows[$index]['status'] = 'pending';
-                    $rows[$index]['attempt'] = 0;
-                    $rows[$index]['lease'] = 'none';
-                    $rows[$index]['safe_action'] = 'wait';
-                } elseif ($rows[$index]['outcome'] === 'eligible') {
-                    $rows[$index]['outcome'] = 'refused';
-                    $rows[$index]['eligible'] = false;
-                    $rows[$index]['reason'] = 'not_applied';
+                    $row['outcome'] = 'applied';
+                    $row['status'] = 'pending';
+                    $row['attempt'] = 0;
+                    $row['lease'] = 'none';
+                    $row['safe_action'] = 'wait';
+                } elseif ($row['outcome'] === 'eligible') {
+                    $row['outcome'] = 'refused';
+                    $row['eligible'] = false;
+                    $row['reason'] = 'not_applied';
                 }
+                $rows[$index] = $row;
             }
         }
         $report = [
@@ -157,11 +166,11 @@ final class OutboxCommand extends Command
 
         foreach ($public['rows'] as $row) {
             $this->line(implode(' ', [
-                (string) ($row['delivery_id'] ?? '-'),
-                (string) ($row['status'] ?? '-'),
-                (string) ($row['lease'] ?? '-'),
-                (string) ($row['safe_action'] ?? '-'),
-                (string) ($row['error_code'] ?? '-'),
+                $row['delivery_id'],
+                $row['status'] ?? '-',
+                $row['lease'] ?? '-',
+                $row['safe_action'],
+                $row['error_code'] ?? '-',
             ]));
         }
 
@@ -241,7 +250,7 @@ final class OutboxCommand extends Command
         $raw = $this->option('id');
         $ids = [];
 
-        foreach (is_array($raw) ? $raw : [] as $id) {
+        foreach ($raw as $id) {
             if (! is_string($id) || $id === '' || isset($ids[$id])) {
                 continue;
             }
@@ -266,7 +275,7 @@ final class OutboxCommand extends Command
         return $list;
     }
 
-    /** @param  array<string, mixed>  $report */
+    /** @param  Report  $report */
     private function observe(Signals $signals, array $report, bool $apply): void
     {
         $correlation = (string) Str::uuid7();
@@ -289,30 +298,30 @@ final class OutboxCommand extends Command
         }
 
         foreach ($report['rows'] as $row) {
-            if (! isset($row['destination_key'], $row['delivery_id'])) {
+            if (! isset($row['destination_key'])) {
                 continue;
             }
             $signals->deliveryState(
-                event: is_string($row['event_id'] ?? null) ? $row['event_id'] : null,
-                deliveryId: (string) $row['delivery_id'],
-                consumer: (string) ($row['consumer'] ?? 'other'),
-                destinationKey: (string) $row['destination_key'],
-                attempt: (int) ($row['attempt'] ?? 0),
-                status: (string) ($row['status'] ?? 'other'),
-                lease: (string) ($row['lease'] ?? 'none'),
+                event: $row['event_id'],
+                deliveryId: $row['delivery_id'],
+                consumer: $row['consumer'],
+                destinationKey: $row['destination_key'],
+                attempt: $row['attempt'],
+                status: $row['status'],
+                lease: $row['lease'],
                 latency: 0,
-                errorCode: is_string($row['error_code'] ?? null) ? $row['error_code'] : null,
+                errorCode: $row['error_code'],
             );
         }
     }
 
     /**
-     * @param  array<string, mixed>  $report
-     * @return array<string, mixed>
+     * @param  Report  $report
+     * @return array{action: string, space: string, apply: bool, writes: bool, rows: list<PublicRow>}
      */
     private function publish(array $report): array
     {
-        $report['rows'] = array_map(static function (array $row): array {
+        $report['rows'] = array_map(/** @param StatusRow|RedriveRow $row */ static function (array $row): array {
             unset($row['destination_key'], $row['redrive_expired']);
 
             return $row;

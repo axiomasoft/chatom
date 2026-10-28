@@ -89,6 +89,33 @@ it('rejects redrive apply without stable ids and writes nothing', function (): v
         ->and(operatorOutbox()->count())->toBe($outbox);
 });
 
+it('preserves missing delivery reports beside eligible rows in json and text', function (bool $apply): void {
+    $missing = DeliveryId::from('01932a7e-7b4a-7c3d-8e4f-0123456789ab');
+    $id = operatorSeed('mixed-report', ['status' => 'dead']);
+    $result = operatorCall('redrive', ['--id' => [$missing->value, $id->value], '--apply' => $apply]);
+
+    expect($result['exit'])->toBe(0)
+        ->and($result['json']['writes'])->toBe($apply)
+        ->and($result['json']['rows'])->toHaveCount(2)
+        ->and($result['json']['rows'][0])->toBe([
+            'delivery_id' => $missing->value,
+            'outcome' => 'missing',
+            'eligible' => false,
+            'reason' => 'missing',
+            'safe_action' => 'inspect',
+        ])
+        ->and($result['json']['rows'][1]['delivery_id'])->toBe($id->value)
+        ->and($result['json']['rows'][1]['outcome'])->toBe($apply ? 'applied' : 'eligible')
+        ->and($result['json']['rows'][1]['attempt'])->toBeInt()
+        ->and($result['json']['rows'][1]['handler_version'])->toBeInt()
+        ->and($result['json']['rows'][1])->not->toHaveKeys(['destination_key', 'redrive_expired'])
+        ->and(F::row()->count())->toBe(1)
+        ->and(F::row()->where('delivery_id', $id->value)->value('status'))->toBe($apply ? 'pending' : 'dead')
+        ->and(operatorOutbox()->where('event', 'internal.delivery.operator')->count())->toBe($apply ? 1 : 0)
+        ->and(Artisan::call('chatom:outbox', ['action' => 'redrive', '--id' => [$missing->value, $id->value]]))->toBe(0)
+        ->and(Artisan::output())->toContain($missing->value.' - - inspect -');
+})->with([false, true]);
+
 it('refuses redrive apply on a pending row and keeps its id', function (): void {
     $id = operatorSeed('pending-row');
     $before = F::row()->where('delivery_id', $id->value)->first();

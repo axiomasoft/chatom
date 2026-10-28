@@ -12,9 +12,17 @@ use Chatom\Outbox\Internal\RelayTenant;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Support\Internal\Values;
 use stdClass;
 
-/** Read-only delivery diagnosis. Payload, scope and lease tokens stay out of the report. */
+/**
+ * Read-only delivery diagnosis. Payload, scope and lease tokens stay out of the report.
+ *
+ * @phpstan-type StatusRow array{delivery_id: string, event_id: ?string, consumer: string, destination_key: string, destination_hash: string, attempt: int, status: string, lease: string, error_code: ?string, safe_action: string, handler_version: int, scope_stale: bool, redrive_expired: bool}
+ * @phpstan-type PlannedRow array{delivery_id: string, event_id: ?string, consumer: string, destination_key: string, destination_hash: string, attempt: int, status: string, lease: string, error_code: ?string, safe_action: string, handler_version: int, scope_stale: bool, redrive_expired: bool, outcome: string, eligible: bool, reason: ?string}
+ * @phpstan-type MissingRow array{delivery_id: string, outcome: 'missing', eligible: false, reason: 'missing', safe_action: 'inspect'}
+ * @phpstan-type RedriveRow PlannedRow|MissingRow
+ */
 final readonly class OutboxStatus
 {
     public const int LIMIT_CAP = 500;
@@ -29,7 +37,8 @@ final readonly class OutboxStatus
     ) {}
 
     /**
-     * @return list<array<string, mixed>>
+     * @param  list<string>  $ids
+     * @return list<StatusRow>
      */
     public function inspect(SpaceId $space, ?string $consumer, ?string $status, int $limit, array $ids = []): array
     {
@@ -50,12 +59,18 @@ final readonly class OutboxStatus
             $query->whereIn('delivery_id', $ids);
         }
 
-        return array_map(fn (stdClass $row): array => $this->present($space, $row), $query->get($this->columns())->all());
+        $rows = [];
+
+        foreach ($query->get($this->columns()) as $row) {
+            $rows[] = $this->present($space, $row);
+        }
+
+        return $rows;
     }
 
     /**
      * @param  list<string>  $ids
-     * @return list<array<string, mixed>>
+     * @return list<RedriveRow>
      */
     public function plan(SpaceId $space, array $ids, ?string $consumer = null, ?string $status = null, int $limit = self::LIMIT_CAP): array
     {
@@ -63,7 +78,7 @@ final readonly class OutboxStatus
 
         if ($this->ready($space) && $ids !== []) {
             foreach ($this->leases->rows($space)->whereIn('delivery_id', $ids)->get($this->columns()) as $row) {
-                $found[$row->delivery_id] = $row;
+                $found[Values::string($row->delivery_id)] = $row;
             }
         }
         $rows = [];
@@ -119,7 +134,7 @@ final readonly class OutboxStatus
         return $connection->getSchemaBuilder()->hasTable(DeliveryStorage::table($this->spaces, $space));
     }
 
-    /** @return array<string, mixed> */
+    /** @return StatusRow */
     private function present(SpaceId $space, stdClass $row): array
     {
         $connection = $this->transactions->connection($space);
@@ -130,17 +145,17 @@ final readonly class OutboxStatus
         $status = is_string($row->status) ? $row->status : 'other';
 
         return [
-            'delivery_id' => $row->delivery_id,
-            'event_id' => $row->source_event_id,
-            'consumer' => $row->consumer_key,
+            'delivery_id' => Values::string($row->delivery_id),
+            'event_id' => $row->source_event_id === null ? null : Values::string($row->source_event_id),
+            'consumer' => Values::string($row->consumer_key),
             'destination_key' => is_string($row->destination_key) ? $row->destination_key : '',
             'destination_hash' => hash('sha256', is_string($row->destination_key) ? $row->destination_key : ''),
-            'attempt' => (int) $row->attempts,
+            'attempt' => Values::integer($row->attempts),
             'status' => $status,
             'lease' => $lease,
             'error_code' => $this->errorCode($row->last_error_code),
             'safe_action' => $stale ? 'restore_scope' : $this->safeAction($status, $lease, $expired),
-            'handler_version' => (int) $row->handler_version,
+            'handler_version' => Values::integer($row->handler_version),
             'scope_stale' => $stale,
             'redrive_expired' => $expired,
         ];
@@ -166,7 +181,7 @@ final readonly class OutboxStatus
         };
     }
 
-    /** @param  array<string, mixed>  $row */
+    /** @param  StatusRow  $row */
     private function refusal(array $row): string
     {
         if ($row['scope_stale'] === true) {

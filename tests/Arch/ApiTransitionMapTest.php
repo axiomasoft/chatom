@@ -192,6 +192,12 @@ function apiTransitionViolations(array $map, array $baseline, array $head): arra
         $allowed[$row['type']][$row['member']] = $row['change'];
         ($changed[$row['type']][$row['member']] ?? null) === $row['change']
             || $out[] = "unfulfilled member {$row['change']} {$row['type']} {$row['member']}";
+
+        if (array_key_exists('to', $row)) {
+            $candidate = apiTransitionLines($head['types'][$row['type']] ?? [])[$row['member']] ?? null;
+            $candidate === $row['to']
+                || $out[] = "extra member value {$row['type']} {$row['member']}: differs from the pinned candidate";
+        }
     }
 
     foreach (array_keys($removed) as $fqcn) {
@@ -324,4 +330,53 @@ it('requires an explicit amendment and an exact candidate surface for P4 additio
     expect(apiTransitionViolations(apiTransitionMap(), $baseline, $head))->toBe([
         'extra surface Chatom\\Audit\\Contracts\\AuditIds: differs from the pinned candidate (regenerate only with an upgrade-map row)',
     ]);
+});
+
+it('requires every P5.2 addition and its exact member or command candidate', function (): void {
+    $baseline = apiTransitionLoad(glob(API_TRANSITION_DIR.'/baseline-1f3dd861/*.json') ?: []);
+    $head = apiTransitionLoad(glob(dirname(__DIR__, 2).'/packages/*/resources/contracts/php-api.json') ?: []);
+    $map = apiTransitionMap();
+    $members = $commands = 0;
+
+    foreach ($map['members'] as $index => $row) {
+        if (! str_starts_with($row['basis'], 'D37 / P5.2')) {
+            continue;
+        }
+        $members++;
+        $unmapped = $map;
+        unset($unmapped['members'][$index]);
+        expect(apiTransitionViolations($unmapped, $baseline, $head))
+            ->toBe(["extra added {$row['type']} {$row['member']}"]);
+
+        [$group, $member] = explode('.', $row['member'], 2);
+        $changed = $head;
+        $changed['types'][$row['type']][$group][$member] = 'unexpected-candidate';
+        expect(apiTransitionViolations($map, $baseline, $changed))
+            ->toBe(["extra member value {$row['type']} {$row['member']}: differs from the pinned candidate"]);
+    }
+
+    foreach ($map['platform'] as $index => $row) {
+        if (! str_starts_with($row['basis'], 'D37 / P5.2')) {
+            continue;
+        }
+        $commands++;
+        $unmapped = $map;
+        unset($unmapped['platform'][$index]);
+        expect(apiTransitionViolations($unmapped, $baseline, $head))
+            ->toBe(["extra platform {$row['change']} {$row['package']} {$row['key']}"]);
+
+        $changed = $head;
+        $name = substr($row['key'], strlen('command:'));
+
+        foreach ($changed['platform'][$row['package']]['commands'] as &$command) {
+            if ($command['name'] === $name) {
+                $command['signature'] = 'unexpected-candidate';
+            }
+        }
+        unset($command);
+        expect(apiTransitionViolations($map, $baseline, $changed))
+            ->toBe(["extra platform value {$row['package']} {$row['key']}: map {$row['to']}, code unexpected-candidate"]);
+    }
+
+    expect($members)->toBe(4)->and($commands)->toBe(2);
 });

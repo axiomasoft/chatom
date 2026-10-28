@@ -5423,12 +5423,12 @@
             "zone": "general"
         },
         {
-            "path": "packages/core/src/Telemetry/Internal/Enums/MetricDeliveryStatus.php",
+            "path": "packages/core/src/Telemetry/Internal/Enums/MetricDeliveryError.php",
             "package": "core",
             "zone": "general"
         },
         {
-            "path": "packages/core/src/Telemetry/Internal/Enums/MetricErrorCode.php",
+            "path": "packages/core/src/Telemetry/Internal/Enums/MetricDeliveryStatus.php",
             "package": "core",
             "zone": "general"
         },

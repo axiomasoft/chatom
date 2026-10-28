@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Telemetry\Internal\Services;
 
 use Chatom\Telemetry\Enums\SignalName;
-use Chatom\Telemetry\Internal\Enums\MetricErrorCode;
+use Chatom\Telemetry\Internal\Enums\MetricDeliveryError;
 
 /**
  * Stable operation and delivery records. Metric labels stay on the closed sets;
@@ -72,7 +72,7 @@ final class SignalFields
         ?string $errorCode,
         array $protected = [],
     ): array {
-        $bounded = MetricErrorCode::fromCode($errorCode)->value;
+        $bounded = MetricDeliveryError::fromCode($errorCode)->value;
         $labels = LabelGuard::metric(SignalName::DeliveryState, [
             'consumer' => $consumer,
             'status' => $status,
@@ -104,7 +104,7 @@ final class SignalFields
     private static function protectedFields(array $fields, array $protected): array
     {
         foreach ($protected as $key => $value) {
-            if (! is_string($key) || (! is_scalar($value) && $value !== null)) {
+            if (! is_scalar($value) && $value !== null) {
                 continue;
             }
             $name = strtolower($key);

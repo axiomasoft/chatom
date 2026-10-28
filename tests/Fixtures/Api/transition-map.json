@@ -16,7 +16,8 @@
             "D28",
             "D34",
             "D35",
-            "D33"
+            "D33",
+            "D37"
         ],
         "amendments": {
             "P2.6-F1": {
@@ -187,6 +188,20 @@
                     "chatom.route.core_enabled",
                     "chatom.route.disabled_groups",
                     "chatom-forum.http.profile"
+                ]
+            },
+            "D37": {
+                "basis": "D37 / P5.2 acceptance correction: docs/architecture/adr/0012-outbox-observability-conformance.md; bounded operator diagnosis and lifecycle telemetry, existing Implement signatures and wire identities retained.",
+                "phase": "P5.2",
+                "members": [
+                    "Chatom\\Telemetry\\Enums\\SignalName cases.Operation",
+                    "Chatom\\Telemetry\\Enums\\SignalName cases.DeliveryState",
+                    "Chatom\\Telemetry\\Signals methods.operation",
+                    "Chatom\\Telemetry\\Signals methods.deliveryState"
+                ],
+                "commands": [
+                    "chatom:outbox",
+                    "chatom:pipelines"
                 ]
             }
         }
@@ -2616,6 +2631,34 @@
             "member": "properties.disabledGroups",
             "change": "added",
             "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained."
+        },
+        {
+            "type": "Chatom\\Telemetry\\Enums\\SignalName",
+            "member": "cases.Operation",
+            "change": "added",
+            "to": "SIG-OPERATION",
+            "basis": "D37 / P5.2 acceptance correction: docs/architecture/adr/0012-outbox-observability-conformance.md; bounded operator diagnosis and lifecycle telemetry, existing Implement signatures and wire identities retained."
+        },
+        {
+            "type": "Chatom\\Telemetry\\Enums\\SignalName",
+            "member": "cases.DeliveryState",
+            "change": "added",
+            "to": "SIG-DELIVERY",
+            "basis": "D37 / P5.2 acceptance correction: docs/architecture/adr/0012-outbox-observability-conformance.md; bounded operator diagnosis and lifecycle telemetry, existing Implement signatures and wire identities retained."
+        },
+        {
+            "type": "Chatom\\Telemetry\\Signals",
+            "member": "methods.operation",
+            "change": "added",
+            "to": "operation(string $id, string $correlation, string $space, string $operation, string $plugin, string $actorKind, string $phase, string $outcome, int $duration, int $retry, string $receipt, array $protected = []): void",
+            "basis": "D37 / P5.2 acceptance correction: docs/architecture/adr/0012-outbox-observability-conformance.md; bounded operator diagnosis and lifecycle telemetry, existing Implement signatures and wire identities retained."
+        },
+        {
+            "type": "Chatom\\Telemetry\\Signals",
+            "member": "methods.deliveryState",
+            "change": "added",
+            "to": "deliveryState(?string $event, string $deliveryId, string $consumer, string $destinationKey, int $attempt, string $status, string $lease, int $latency, ?string $errorCode, array $protected = []): void",
+            "basis": "D37 / P5.2 acceptance correction: docs/architecture/adr/0012-outbox-observability-conformance.md; bounded operator diagnosis and lifecycle telemetry, existing Implement signatures and wire identities retained."
         }
     ],
     "platform": [
@@ -2912,6 +2955,20 @@
             "change": "added",
             "to": "\"standard-ui\"",
             "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained."
+        },
+        {
+            "package": "core",
+            "key": "command:chatom:outbox",
+            "change": "added",
+            "to": "chatom:outbox [options] [--] <action>",
+            "basis": "D37 / P5.2 acceptance correction: docs/architecture/adr/0012-outbox-observability-conformance.md; bounded operator diagnosis and lifecycle telemetry, existing Implement signatures and wire identities retained."
+        },
+        {
+            "package": "core",
+            "key": "command:chatom:pipelines",
+            "change": "changed",
+            "to": "chatom:pipelines [options] [--] [<operation>]",
+            "basis": "D37 / P5.2 acceptance correction: docs/architecture/adr/0012-outbox-observability-conformance.md; bounded operator diagnosis and lifecycle telemetry, existing Implement signatures and wire identities retained."
         }
     ],
     "surfaces": [

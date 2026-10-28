@@ -330,6 +330,23 @@
                 "Chatom\\Schema\\Internal\\Bootstrap\\SchemaBootstrap",
                 "Chatom\\Support\\Internal\\ReadonlyValues"
             ]
+        },
+        "D37": {
+            "basis": "D37 / P5.2 acceptance correction: docs/architecture/adr/0012-outbox-observability-conformance.md; bounded operator diagnosis and lifecycle telemetry, existing Implement signatures and wire identities retained.",
+            "phase": "P5.2",
+            "types": [
+                "Chatom\\Outbox\\Internal\\Console\\OutboxCommand",
+                "Chatom\\Outbox\\Internal\\Console\\OutboxStatus",
+                "Chatom\\Telemetry\\Internal\\Enums\\MetricActorKind",
+                "Chatom\\Telemetry\\Internal\\Enums\\MetricDeliveryError",
+                "Chatom\\Telemetry\\Internal\\Enums\\MetricDeliveryStatus",
+                "Chatom\\Telemetry\\Internal\\Enums\\MetricLease",
+                "Chatom\\Telemetry\\Internal\\Enums\\MetricPhase",
+                "Chatom\\Telemetry\\Internal\\Services\\SignalFields"
+            ],
+            "internal_rename": {
+                "Chatom\\Telemetry\\Internal\\Enums\\MetricErrorCode": "Chatom\\Telemetry\\Internal\\Enums\\MetricDeliveryError"
+            }
         }
     },
     "types": [
@@ -14335,6 +14352,86 @@
             "target_marker": "internal",
             "action": "new",
             "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Outbox\\Internal\\Console\\OutboxCommand",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Internal/Console/OutboxCommand.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P5"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Outbox\\Internal\\Console\\OutboxStatus",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Internal/Console/OutboxStatus.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P5"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Telemetry\\Internal\\Enums\\MetricActorKind",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Telemetry/Internal/Enums/MetricActorKind.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P5"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Telemetry\\Internal\\Enums\\MetricDeliveryError",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Telemetry/Internal/Enums/MetricDeliveryError.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P5"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Telemetry\\Internal\\Enums\\MetricDeliveryStatus",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Telemetry/Internal/Enums/MetricDeliveryStatus.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P5"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Telemetry\\Internal\\Enums\\MetricLease",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Telemetry/Internal/Enums/MetricLease.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P5"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Telemetry\\Internal\\Enums\\MetricPhase",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Telemetry/Internal/Enums/MetricPhase.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P5"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Telemetry\\Internal\\Services\\SignalFields",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Telemetry/Internal/Services/SignalFields.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P5"
         }
     ]
 }

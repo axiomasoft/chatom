@@ -67,16 +67,16 @@ test('feature archives declare only their real core minimum and do not path-impo
 
 test('proves each feature manifest requires only dependencies its own sources use', function (): void {
     $root = dirname(__DIR__, 2);
-    $voice = json_decode((string) file_get_contents($root.'/packages/voice-message/composer.json'), true, flags: JSON_THROW_ON_ERROR);
+    $voiceMessage = json_decode((string) file_get_contents($root.'/packages/voice-message/composer.json'), true, flags: JSON_THROW_ON_ERROR);
     $forum = json_decode((string) file_get_contents($root.'/packages/forum/composer.json'), true, flags: JSON_THROW_ON_ERROR);
     $forum['require']['predis/predis'] = '^2.0';
 
     expect(FeatureDependencyOwnership::problems($root))->toBe([])
-        ->and($voice['require'])->toHaveKey('symfony/process')
+        ->and($voiceMessage['require'])->toHaveKey('symfony/process')
         ->and(FeatureDependencyOwnership::problems($root, [
             'forum' => [
                 'manifest' => $forum,
-                'sources' => ["use Predis\\Client;"],
+                'sources' => ['use Predis\\Client;'],
             ],
         ]))->toBe([]);
 });

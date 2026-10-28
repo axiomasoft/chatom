@@ -12,8 +12,8 @@ use Chatom\Telemetry\Enums\MetricOperation;
 use Chatom\Telemetry\Enums\MetricOutcome;
 use Chatom\Telemetry\Enums\SignalName;
 use Chatom\Telemetry\Internal\Enums\MetricActorKind;
+use Chatom\Telemetry\Internal\Enums\MetricDeliveryError;
 use Chatom\Telemetry\Internal\Enums\MetricDeliveryStatus;
-use Chatom\Telemetry\Internal\Enums\MetricErrorCode;
 use Chatom\Telemetry\Internal\Enums\MetricLease;
 use Chatom\Telemetry\Internal\Enums\MetricPhase;
 use Throwable;
@@ -71,7 +71,7 @@ final class LabelGuard
             'consumer' => self::consumer($raw),
             'status' => MetricDeliveryStatus::fromStatus($raw)->value,
             'lease' => MetricLease::fromLease($raw)->value,
-            'error_code' => MetricErrorCode::fromCode($raw)->value,
+            'error_code' => MetricDeliveryError::fromCode($raw)->value,
             default => null,
         };
     }

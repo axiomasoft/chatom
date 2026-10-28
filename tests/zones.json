@@ -179,6 +179,7 @@
                 "core",
                 "testkit",
                 "forum",
+                "poll",
                 "webhooks"
             ]
         },
@@ -343,6 +344,7 @@
         "tests/Arch/FrozenIdentitiesTest.php",
         "tests/Arch/LogicalOwnershipTest.php",
         "tests/Arch/OwnershipGateTest.php",
+        "tests/Arch/ProjectionRecoveryCoverageTest.php",
         "tests/Arch/ProviderRegistrationTest.php",
         "tests/Arch/SchemaJsonColumnsTest.php",
         "tests/Consumers/Docs/CommandsReferenceTest.php",

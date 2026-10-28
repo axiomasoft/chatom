@@ -61,7 +61,7 @@
         },
         {
             "id": "actor-confusion",
-            "threat": "An overlapping actor ID of another type cannot acquire another actor's identity.",
+            "threat": "Actor-refs with the same id component but different actor-types must remain distinct identities.",
             "audit_line": 2224,
             "entrypoint": [
                 "packages/core/src/Actors/Data/ActorRef.php"

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Telemetry\Internal\Enums;
 
-/** Closed delivery-state label. `delivered` is the webhook alias of succeeded. */
+/** Closed delivery-state label. The legacy `delivered` status normalizes to succeeded. */
 enum MetricDeliveryStatus: string
 {
     case Pending = 'pending';

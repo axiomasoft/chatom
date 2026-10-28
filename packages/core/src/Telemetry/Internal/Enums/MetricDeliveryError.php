@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Telemetry\Internal\Enums;
 
 /** Closed delivery error label. Operator JSON may still show the stored diagnostic token. */
-enum MetricErrorCode: string
+enum MetricDeliveryError: string
 {
     case None = 'none';
     case HandlerException = 'handler_exception';

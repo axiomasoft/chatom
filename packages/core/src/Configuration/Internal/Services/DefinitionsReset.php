@@ -38,7 +38,7 @@ final readonly class DefinitionsReset
         // Laravel routes cache controller objects, including their old runner and
         // authority registry. A fixture reset must discard those references too.
         if ($this->app->resolved('router')) {
-            foreach ($this->app->make('router')->getRoutes() as $route) {
+            foreach ($this->app->make('router')->getRoutes()->getRoutes() as $route) {
                 $route->flushController();
             }
         }

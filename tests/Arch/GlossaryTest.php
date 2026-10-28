@@ -14,6 +14,36 @@ test('retired glossary names do not appear in code, contracts, clients or docs',
     expect(GlossaryScanner::scan(getenv('CHATOM_GLOSSARY_ROOT') ?: dirname(__DIR__, 2), glossaryGateData()))->toBe([]);
 });
 
+test('the archived P5.1 review patch exclusion leaves current files scanned', function (): void {
+    $root = sys_get_temp_dir().'/chatom-evidence-glossary-'.bin2hex(random_bytes(6));
+    $archive = 'artifacts/architecture/p5-1/candidate.diff';
+    $current = [
+        'artifacts/architecture/p5-1/current.md',
+        'artifacts/architecture/p5-1/candidate.diff.unreviewed',
+        'packages/core/src/Current.php',
+        'packages/core/resources/contracts/current.json',
+        'clients/current.ts',
+        'docs/reference/current.md',
+        'tests/Fixtures/Architecture/security-matrix.json',
+    ];
+    $term = 'actor'.' ID';
+
+    try {
+        foreach ([$archive, ...$current] as $path) {
+            $file = $root.'/'.$path;
+            (new Filesystem)->ensureDirectoryExists(dirname($file), 0700);
+            file_put_contents($file, $term);
+        }
+        $expected = array_map(static fn (string $path): string => $path.':1 G13 '.$term.' (use actor-ref)', $current);
+        sort($expected);
+
+        expect(GlossaryScanner::scan($root, glossaryGateData()))->toBe($expected)
+            ->and(file_get_contents($root.'/'.$archive))->toBe($term);
+    } finally {
+        (new Filesystem)->deleteDirectory($root);
+    }
+});
+
 test('glossary mutation: retired names in a fixture are reported', function (): void {
     expect(GlossaryScanner::scan(__DIR__.'/fixtures/glossary', glossaryGateData()))
         ->toBe([

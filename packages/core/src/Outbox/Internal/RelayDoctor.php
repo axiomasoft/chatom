@@ -69,10 +69,10 @@ final readonly class RelayDoctor
                 }
             });
             $unsupported = $query->min('created_at');
-            $pending = (int) (clone $rows)->where('status', 'pending')->count();
-            $dead = (int) (clone $rows)->where('status', 'dead')->count();
-            $leased = (int) (clone $rows)->where('status', 'leased')->count();
-            $expiredLeases = (int) (clone $rows)->where('status', 'leased')->where('leased_until', '<', DeliveryClock::now($connection))->count();
+            $pending = (clone $rows)->where('status', 'pending')->count();
+            $dead = (clone $rows)->where('status', 'dead')->count();
+            $leased = (clone $rows)->where('status', 'leased')->count();
+            $expiredLeases = (clone $rows)->where('status', 'leased')->where('leased_until', '<', DeliveryClock::now($connection))->count();
             $oldestLease = (clone $rows)->where('status', 'leased')->whereNotNull('leased_until')->min('leased_until');
             $stale = $this->staleScope($rows);
         }
@@ -131,7 +131,7 @@ final readonly class RelayDoctor
         $plugins = [];
 
         foreach ($graph->pluginClasses as $id => $class) {
-            $plugins[] = ['id' => (string) $id, 'class' => $class];
+            $plugins[] = ['id' => $id, 'class' => $class];
         }
         usort($plugins, static fn (array $left, array $right): int => $left['id'] <=> $right['id']);
         $capabilities = [];
@@ -148,7 +148,7 @@ final readonly class RelayDoctor
                 'owner' => $graph->deliveryOwners[$key] ?? 'core',
                 'handler' => $definition->handler,
                 'version' => $definition->version,
-                'supported_versions' => array_values($definition->supportedVersions),
+                'supported_versions' => $definition->supportedVersions,
             ];
         }
         usort($handlers, static fn (array $left, array $right): int => $left['consumer'] <=> $right['consumer']);

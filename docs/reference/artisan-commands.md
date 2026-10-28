@@ -119,7 +119,7 @@ php artisan chatom:outbox [--space [SPACE]] [--consumer [CONSUMER]] [--status [S
 | `--json` | Print JSON | — |
 | `--id=` | Stable delivery ids, required for redrive | — |
 | `--apply` | Write the redrive; omit for a dry-run | — |
-| `--actor=` | Operator actor id | `operator` |
+| `--actor=` | Operator actor-ref id | `operator` |
 | `--reason=` | Audit reason | `OPERATOR_REDRIVE` |
 
 ### `chatom:pipelines` {#chatom-pipelines}
