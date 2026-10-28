@@ -9,6 +9,64 @@ require_once dirname(__DIR__, 3).'/scripts/release/surface-diff.php';
 /** Necessity records explain additions; they can never waive a compatibility break. */
 final class PublicBudget
 {
+    /** A path is evidence only when its executable code refers to the addition. */
+    public static function references(string $file, array $record): bool
+    {
+        $identity = explode('/', $record['manifest_symbol']);
+        if (($identity[1] ?? '') !== 'types') {
+            return true;
+        }
+        $symbol = $identity[2];
+        $short = substr($symbol, strrpos($symbol, '\\') + 1);
+        $code = '';
+        foreach (token_get_all((string) file_get_contents($file)) as $token) {
+            if (is_array($token) && in_array($token[0], [T_COMMENT, T_DOC_COMMENT], true)) {
+                continue;
+            }
+            $code .= is_array($token) ? $token[1] : $token;
+        }
+        // An import alone does not call, implement, construct or inspect a type.
+        if (preg_match('/^use\s+'.preg_quote($symbol, '/').'\s+as\s+(\w+)\s*;/m', $code, $alias)) {
+            $short = $alias[1];
+        }
+        $code = preg_replace('/^use\s+[^;]+;/m', '', $code);
+        if (! preg_match('/(?<![a-zA-Z0-9_])'.preg_quote($short, '/').'(?![a-zA-Z0-9_])/', $code)) {
+            return false;
+        }
+        if (! isset($identity[4])) {
+            return true;
+        }
+        $member = preg_quote($identity[4], '/');
+        // Named constructor arguments, property/enum reads and calls (including data-driven calls).
+        return preg_match('/(?:->|::)\s*'.$member.'\b|\b'.$member.'\s*:|[\'\"]'.$member.'[\'\"]/', $code) === 1;
+    }
+
+    /** A fixture can carry the direct reference when the named test actually exercises that fixture. */
+    public static function supportedReference(string $file, string $support, array $record): bool
+    {
+        if (! is_file($support)) {
+            return false;
+        }
+        $source = (string) file_get_contents($support);
+        if (! self::references($support, $record)) {
+            $parts = explode('/', $record['manifest_symbol']);
+            $dynamic = isset($parts[4]) && self::references($support, ['manifest_symbol' => '/types/'.$parts[2]])
+                && preg_match('/->\$\w+\(/', $source) === 1
+                && str_contains((string) file_get_contents($file), "'".$parts[4]."'");
+            if (! $dynamic) {
+                return false;
+            }
+        }
+        preg_match('/\bnamespace\s+([^;]+);/', $source, $namespace);
+        preg_match_all('/\b(?:class|interface|trait|enum)\s+(\w+)/', $source, $types);
+        foreach ($types[1] as $type) {
+            if (self::references($file, ['manifest_symbol' => '/types/'.($namespace[1] ?? '').'\\'.$type])) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static function violations(array $base, array $candidate, array $records, string $root): array
     {
         $errors = [];
@@ -53,6 +111,11 @@ final class PublicBudget
                 $file = $root.'/'.$path;
                 if ($path === '' || str_contains($path, '..') || ! is_file($file) || ($selector !== null && ! str_contains((string) file_get_contents($file), $selector))) {
                     $errors[] = 'unresolved '.$field.': '.$key;
+                } elseif (! self::references($file, $record)) {
+                    $support = $record[$field.'_support'] ?? '';
+                    if ($support === '' || str_contains($support, '..') || ! self::supportedReference($file, $root.'/'.$support, $record)) {
+                        $errors[] = 'unproven '.$field.': '.$key;
+                    }
                 }
             }
             $source = $record['introduced_source'] ?? [];

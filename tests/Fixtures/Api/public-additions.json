@@ -156,7 +156,8 @@
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
             "compatibility_test": "tests/Integration/Outbox/DurableAgentInvocationTest.php",
-            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
+            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget",
+            "compatibility_test_support": "tests/Support/Outbox/AgentFixture.php"
         },
         {
             "package": "core",
@@ -197,14 +198,14 @@
                 "end_line": 31
             },
             "category": "spi.call",
-            "caller": "examples/echo-bot/src/EchoBotPlugin.php",
+            "caller": "tests/Support/Outbox/AgentFixture.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Agents\\Data\\AgentDefinition::durable: The durable agent protocol carries a captured invocation, stable handler revision and one durable reply slot. A synchronous AgentHandler cannot preserve retry identity or guarantee local intent before commit.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Agents\\Data\\AgentDefinition::durable across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
             "alternative_considered": "Keep the synchronous handler for best effort; it cannot satisfy the selected durable-agent contract.",
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Plugins/ContributionIdentityCompilerTest.php",
+            "compatibility_test": "tests/Unit/Api/PublicAdditionContractTest.php",
             "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
         },
         {
@@ -219,14 +220,14 @@
                 "end_line": 31
             },
             "category": "spi.call",
-            "caller": "examples/echo-bot/src/EchoBotPlugin.php",
+            "caller": "tests/Support/Outbox/AgentFixture.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Agents\\Data\\AgentDefinition::handlerKey: The durable agent protocol carries a captured invocation, stable handler revision and one durable reply slot. A synchronous AgentHandler cannot preserve retry identity or guarantee local intent before commit.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Agents\\Data\\AgentDefinition::handlerKey across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
             "alternative_considered": "Keep the synchronous handler for best effort; it cannot satisfy the selected durable-agent contract.",
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Plugins/ContributionIdentityCompilerTest.php",
+            "compatibility_test": "tests/Unit/Api/PublicAdditionContractTest.php",
             "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
         },
         {
@@ -241,14 +242,14 @@
                 "end_line": 31
             },
             "category": "spi.call",
-            "caller": "examples/echo-bot/src/EchoBotPlugin.php",
+            "caller": "tests/Support/Outbox/AgentFixture.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Agents\\Data\\AgentDefinition::supportedVersions: The durable agent protocol carries a captured invocation, stable handler revision and one durable reply slot. A synchronous AgentHandler cannot preserve retry identity or guarantee local intent before commit.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Agents\\Data\\AgentDefinition::supportedVersions across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
             "alternative_considered": "Keep the synchronous handler for best effort; it cannot satisfy the selected durable-agent contract.",
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
-            "compatibility_test": "tests/Feature/Agents/AgentGraphTest.php",
+            "compatibility_test": "tests/Unit/Api/PublicAdditionContractTest.php",
             "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
         },
         {
@@ -263,14 +264,14 @@
                 "end_line": 31
             },
             "category": "spi.call",
-            "caller": "examples/echo-bot/src/EchoBotPlugin.php",
+            "caller": "tests/Support/Outbox/AgentFixture.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Agents\\Data\\AgentDefinition::version: The durable agent protocol carries a captured invocation, stable handler revision and one durable reply slot. A synchronous AgentHandler cannot preserve retry identity or guarantee local intent before commit.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Agents\\Data\\AgentDefinition::version across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
             "alternative_considered": "Keep the synchronous handler for best effort; it cannot satisfy the selected durable-agent contract.",
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Plugins/ContributionIdentityCompilerTest.php",
+            "compatibility_test": "tests/Unit/Api/PublicAdditionContractTest.php",
             "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
         },
         {
@@ -335,7 +336,8 @@
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
             "compatibility_test": "tests/Integration/Outbox/DurableAgentInvocationTest.php",
-            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
+            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget",
+            "compatibility_test_support": "packages/core/src/Agents/Internal/Services/InvocationPayload.php"
         },
         {
             "package": "core",
@@ -409,7 +411,8 @@
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
             "compatibility_test": "tests/Integration/Outbox/IdempotentAuditSinkContractTest.php",
-            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
+            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget",
+            "compatibility_test_support": "tests/Fixtures/Audit/FaultAuditSink.php"
         },
         {
             "package": "core",
@@ -610,14 +613,14 @@
                 "end_line": 28
             },
             "category": "spi.call",
-            "caller": "packages/core/src/Configuration/Internal/Services/ConfigurationCompiler.php",
+            "caller": "packages/core/src/Http/Internal/Routing/HttpRoutePolicy.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Configuration\\Data\\RouteSettings::coreEnabled: Typed push and route settings expose the selected durable mode and independent core/group route disablement. The existing global route toggle and driver name cannot express those decisions.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Configuration\\Data\\RouteSettings::coreEnabled across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
             "alternative_considered": "Overload the global route switch or transport name; rejected because it changes the existing switch semantics.",
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
-            "compatibility_test": "tests/Integration/HttpAccessLayerTest.php",
+            "compatibility_test": "tests/Integration/Composition/TypedHttpContributionTest.php",
             "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
         },
         {
@@ -632,14 +635,14 @@
                 "end_line": 28
             },
             "category": "spi.call",
-            "caller": "packages/core/src/Configuration/Internal/Services/ConfigurationCompiler.php",
+            "caller": "packages/core/src/Http/Internal/Routing/HttpRoutePolicy.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Configuration\\Data\\RouteSettings::disabledGroups: Typed push and route settings expose the selected durable mode and independent core/group route disablement. The existing global route toggle and driver name cannot express those decisions.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Configuration\\Data\\RouteSettings::disabledGroups across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
             "alternative_considered": "Overload the global route switch or transport name; rejected because it changes the existing switch semantics.",
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
-            "compatibility_test": "tests/Integration/Contracts/RouteConformanceTest.php",
+            "compatibility_test": "tests/Integration/Composition/TypedHttpContributionTest.php",
             "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
         },
         {
@@ -661,7 +664,7 @@
             "alternative_considered": "Instantiate every probe to discover its dependencies; rejected because registration must remain declarative.",
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Plugins/ContributionIdentityCompilerTest.php",
+            "compatibility_test": "tests/Unit/Api/PublicAdditionContractTest.php",
             "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
         },
         {
@@ -710,7 +713,8 @@
             "compatibility_test": "tests/Integration/StatefulExtensionStorageTest.php::maps the reference policy onto the persisted child columns",
             "decision_reference": "runtime-design#ports; runtime-design#node-state; docs/upgrade.md#owner-state-and-purge-migration",
             "alternative_considered": "The Counter fixture must inspect its registered slug/store/component mapping through a supported registry view rather than importing core internals.",
-            "compatibility": "additive"
+            "compatibility": "additive",
+            "compatibility_test_support": "packages/testkit/src/Internal/Services/CounterStateStore.php"
         },
         {
             "package": "core",
@@ -827,14 +831,14 @@
                 "end_line": 72
             },
             "category": "spi.call",
-            "caller": "examples/acme-badge/src/BadgePlugin.php",
+            "caller": "packages/forum/src/Internal/Events/ForumEventCatalogue.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Events\\EventFamily::metadataTombstone: The integration-event protocol identifies immutable versioned facts and their declared durable subscriptions. The synchronous domain-event dispatcher does not store delivery obligations.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Events\\EventFamily::metadataTombstone across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
             "alternative_considered": "After-commit callbacks may wake the worker but cannot replace the committed integration intent.",
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Plugins/PluginGraphCompilerTest.php",
+            "compatibility_test": "tests/Unit/Events/ExplicitWireTypeTest.php",
             "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
         },
         {
@@ -849,7 +853,7 @@
                 "end_line": 72
             },
             "category": "spi.call",
-            "caller": "examples/acme-badge/src/BadgePlugin.php",
+            "caller": "packages/forum/src/Internal/Events/ForumEventCatalogue.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Events\\EventFamily::recipientPolicy: The integration-event protocol identifies immutable versioned facts and their declared durable subscriptions. The synchronous domain-event dispatcher does not store delivery obligations.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Events\\EventFamily::recipientPolicy across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
@@ -871,14 +875,14 @@
                 "end_line": 72
             },
             "category": "spi.call",
-            "caller": "examples/acme-badge/src/BadgePlugin.php",
+            "caller": "packages/forum/src/Internal/Events/ForumEventCatalogue.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Events\\EventFamily::wireType: The integration-event protocol identifies immutable versioned facts and their declared durable subscriptions. The synchronous domain-event dispatcher does not store delivery obligations.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Events\\EventFamily::wireType across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
             "alternative_considered": "After-commit callbacks may wake the worker but cannot replace the committed integration intent.",
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
-            "compatibility_test": "tests/Integration/Contracts/EmittedEventConformanceTest.php",
+            "compatibility_test": "tests/Unit/Events/ExplicitWireTypeTest.php",
             "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
         },
         {
@@ -985,7 +989,7 @@
             "alternative_considered": "Keep raw routes for the legacy host adapter; new first-party groups require compiler-validated contributions.",
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
-            "compatibility_test": "tests/Integration/Http/RouteContributionDependenciesTest.php",
+            "compatibility_test": "tests/Unit/Api/PublicAdditionContractTest.php",
             "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
         },
         {
@@ -1039,7 +1043,7 @@
             "alternative_considered": "Keep raw routes for the legacy host adapter; new first-party groups require compiler-validated contributions.",
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
-            "compatibility_test": "tests/Integration/Http/RouteContributionDependenciesTest.php",
+            "compatibility_test": "tests/Unit/Api/PublicAdditionContractTest.php",
             "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
         },
         {
@@ -1065,7 +1069,8 @@
             "compatibility_test": "tests/Integration/Composition/PurgeMemberV2ContractTest.php::passes immutable identity to members inside the core purge transaction after every veto",
             "decision_reference": "runtime-design#ports; runtime-design#node-state; docs/upgrade.md#owner-state-and-purge-migration",
             "alternative_considered": "Legacy MessagePurgeMember receives a core Model and Space. The additive member preserves the host Implement ABI while first-party cleanup receives only immutable identities.",
-            "compatibility": "additive"
+            "compatibility": "additive",
+            "compatibility_test_support": "tests/Fixtures/Composition/PurgeMembersV2.php"
         },
         {
             "package": "core",
@@ -1162,7 +1167,8 @@
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
             "compatibility_test": "tests/Integration/Outbox/OutboxConsumerContractTest.php",
-            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
+            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget",
+            "compatibility_test_support": "packages/core/src/Outbox/OutboxWriter.php"
         },
         {
             "package": "core",
@@ -1419,7 +1425,8 @@
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
             "compatibility_test": "tests/Integration/Outbox/DeliveryLedgerContractTest.php",
-            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
+            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget",
+            "compatibility_test_support": "packages/core/src/Outbox/Data/DeliverySource.php"
         },
         {
             "package": "core",
@@ -1643,14 +1650,14 @@
                 "end_line": 486
             },
             "category": "spi.call",
-            "caller": "examples/acme-badge/src/BadgePlugin.php",
+            "caller": "tests/Fixtures/Audit/AuditSinkPlugin.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Plugins\\PluginRegistrar::auditSink: Typed contribution declarations let the compiler validate owner, key, implementation and availability before runtime construction. Legacy bare class arrays cannot express this full slot contract.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Plugins\\PluginRegistrar::auditSink across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
             "alternative_considered": "A generic resolver or eager handler construction would hide the typed slot ownership and cache-safe declaration.",
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Documents/NodeDefinitionGraphTest.php",
+            "compatibility_test": "tests/Unit/Plugins/ContributionIdentityCompilerTest.php",
             "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
         },
         {
@@ -1665,14 +1672,14 @@
                 "end_line": 486
             },
             "category": "spi.call",
-            "caller": "examples/acme-badge/src/BadgePlugin.php",
+            "caller": "packages/webhooks/src/WebhooksPlugin.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Plugins\\PluginRegistrar::commandDefinitions: Typed contribution declarations let the compiler validate owner, key, implementation and availability before runtime construction. Legacy bare class arrays cannot express this full slot contract.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Plugins\\PluginRegistrar::commandDefinitions across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
             "alternative_considered": "A generic resolver or eager handler construction would hide the typed slot ownership and cache-safe declaration.",
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Documents/NodeDefinitionGraphTest.php",
+            "compatibility_test": "tests/Unit/Plugins/ContributionIdentityCompilerTest.php",
             "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
         },
         {
@@ -1687,14 +1694,14 @@
                 "end_line": 486
             },
             "category": "spi.call",
-            "caller": "examples/acme-badge/src/BadgePlugin.php",
+            "caller": "packages/voice-message/src/VoiceMessagePlugin.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Plugins\\PluginRegistrar::configDefinitions: Typed contribution declarations let the compiler validate owner, key, implementation and availability before runtime construction. Legacy bare class arrays cannot express this full slot contract.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Plugins\\PluginRegistrar::configDefinitions across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
             "alternative_considered": "A generic resolver or eager handler construction would hide the typed slot ownership and cache-safe declaration.",
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Documents/NodeDefinitionGraphTest.php",
+            "compatibility_test": "tests/Unit/Plugins/ContributionIdentityCompilerTest.php",
             "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
         },
         {
@@ -1709,14 +1716,14 @@
                 "end_line": 486
             },
             "category": "spi.call",
-            "caller": "examples/acme-badge/src/BadgePlugin.php",
+            "caller": "tests/Support/Outbox/RelayFixture.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Plugins\\PluginRegistrar::delivery: Typed contribution declarations let the compiler validate owner, key, implementation and availability before runtime construction. Legacy bare class arrays cannot express this full slot contract.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Plugins\\PluginRegistrar::delivery across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
             "alternative_considered": "A generic resolver or eager handler construction would hide the typed slot ownership and cache-safe declaration.",
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Documents/NodeDefinitionGraphTest.php",
+            "compatibility_test": "tests/Unit/Plugins/ContributionIdentityCompilerTest.php",
             "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
         },
         {
@@ -1731,14 +1738,14 @@
                 "end_line": 486
             },
             "category": "spi.call",
-            "caller": "examples/acme-badge/src/BadgePlugin.php",
+            "caller": "tests/Unit/Events/ExplicitWireTypeTest.php::WirePlugin",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Plugins\\PluginRegistrar::eventSubscription: Typed contribution declarations let the compiler validate owner, key, implementation and availability before runtime construction. Legacy bare class arrays cannot express this full slot contract.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Plugins\\PluginRegistrar::eventSubscription across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
             "alternative_considered": "A generic resolver or eager handler construction would hide the typed slot ownership and cache-safe declaration.",
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Documents/NodeDefinitionGraphTest.php",
+            "compatibility_test": "tests/Unit/Plugins/ContributionIdentityCompilerTest.php",
             "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
         },
         {
@@ -1753,14 +1760,14 @@
                 "end_line": 486
             },
             "category": "spi.call",
-            "caller": "examples/acme-badge/src/BadgePlugin.php",
+            "caller": "packages/voice-message/src/VoiceMessagePlugin.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Plugins\\PluginRegistrar::healthCheckDefinition: Typed contribution declarations let the compiler validate owner, key, implementation and availability before runtime construction. Legacy bare class arrays cannot express this full slot contract.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Plugins\\PluginRegistrar::healthCheckDefinition across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
             "alternative_considered": "A generic resolver or eager handler construction would hide the typed slot ownership and cache-safe declaration.",
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Documents/NodeDefinitionGraphTest.php",
+            "compatibility_test": "tests/Unit/Plugins/ContributionIdentityCompilerTest.php",
             "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
         },
         {
@@ -1775,14 +1782,14 @@
                 "end_line": 486
             },
             "category": "spi.call",
-            "caller": "examples/acme-badge/src/BadgePlugin.php",
+            "caller": "packages/attachments/src/AttachmentsPlugin.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Plugins\\PluginRegistrar::messageContributorDefinition: Typed contribution declarations let the compiler validate owner, key, implementation and availability before runtime construction. Legacy bare class arrays cannot express this full slot contract.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Plugins\\PluginRegistrar::messageContributorDefinition across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
             "alternative_considered": "A generic resolver or eager handler construction would hide the typed slot ownership and cache-safe declaration.",
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Documents/NodeDefinitionGraphTest.php",
+            "compatibility_test": "tests/Unit/Plugins/ContributionIdentityCompilerTest.php",
             "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
         },
         {
@@ -1797,14 +1804,14 @@
                 "end_line": 486
             },
             "category": "spi.call",
-            "caller": "examples/acme-badge/src/BadgePlugin.php",
+            "caller": "packages/forum/src/Internal/Contributions/ForumFoundationContribution.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Plugins\\PluginRegistrar::outboxConsumerDefinition: Typed contribution declarations let the compiler validate owner, key, implementation and availability before runtime construction. Legacy bare class arrays cannot express this full slot contract.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Plugins\\PluginRegistrar::outboxConsumerDefinition across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
             "alternative_considered": "A generic resolver or eager handler construction would hide the typed slot ownership and cache-safe declaration.",
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Documents/NodeDefinitionGraphTest.php",
+            "compatibility_test": "tests/Unit/Plugins/ContributionIdentityCompilerTest.php",
             "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
         },
         {
@@ -1819,14 +1826,14 @@
                 "end_line": 486
             },
             "category": "spi.call",
-            "caller": "examples/acme-badge/src/BadgePlugin.php",
+            "caller": "packages/webhooks/src/WebhooksPlugin.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Plugins\\PluginRegistrar::prunerDefinition: Typed contribution declarations let the compiler validate owner, key, implementation and availability before runtime construction. Legacy bare class arrays cannot express this full slot contract.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Plugins\\PluginRegistrar::prunerDefinition across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
             "alternative_considered": "A generic resolver or eager handler construction would hide the typed slot ownership and cache-safe declaration.",
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Plugins/PluginGraphCompilerTest.php",
+            "compatibility_test": "tests/Unit/Plugins/ContributionIdentityCompilerTest.php",
             "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
         },
         {
@@ -1841,14 +1848,14 @@
                 "end_line": 486
             },
             "category": "spi.call",
-            "caller": "examples/acme-badge/src/BadgePlugin.php",
+            "caller": "packages/webhooks/src/WebhooksPlugin.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Plugins\\PluginRegistrar::purgeMemberDefinition: Typed contribution declarations let the compiler validate owner, key, implementation and availability before runtime construction. Legacy bare class arrays cannot express this full slot contract.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Plugins\\PluginRegistrar::purgeMemberDefinition across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
             "alternative_considered": "A generic resolver or eager handler construction would hide the typed slot ownership and cache-safe declaration.",
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Documents/NodeDefinitionGraphTest.php",
+            "compatibility_test": "tests/Unit/Plugins/ContributionIdentityCompilerTest.php",
             "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
         },
         {
@@ -1863,15 +1870,17 @@
                 "end_line": 199
             },
             "category": "spi.call",
-            "caller": "packages/webhooks/src/WebhooksPlugin.php",
+            "caller": "tests/Integration/Composition/PurgeMemberV2ContractTest.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "New members need a declarative registrar slot without changing purgeMember's host-only model contract.",
             "why_internal_is_insufficient": "Independent package code needs a classified cross-package contract; internal access would reintroduce migration debt.",
             "evolution_strategy": "Additive API; legacy host model/Implement signatures and the established SemVer removal policy remain unchanged.",
-            "compatibility_test": "tests/Integration/Composition/PurgeMemberV2ContractTest.php::keeps message and owner rows when the final member vetoes before cleanup",
+            "compatibility_test": "tests/Integration/Composition/PurgeMemberV2ContractTest.php",
             "decision_reference": "runtime-design#ports; runtime-design#node-state; docs/upgrade.md#owner-state-and-purge-migration",
             "alternative_considered": "New members need a declarative registrar slot without changing purgeMember's host-only model contract.",
-            "compatibility": "additive"
+            "compatibility": "additive",
+            "caller_support": "packages/testkit/src/Internal/Plugins/FixturePlugins.php",
+            "compatibility_test_support": "packages/testkit/src/Internal/Plugins/FixturePlugins.php"
         },
         {
             "package": "core",
@@ -1885,14 +1894,14 @@
                 "end_line": 486
             },
             "category": "spi.call",
-            "caller": "examples/acme-badge/src/BadgePlugin.php",
+            "caller": "packages/poll/src/PollPlugin.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Plugins\\PluginRegistrar::rebuilderDefinition: Typed contribution declarations let the compiler validate owner, key, implementation and availability before runtime construction. Legacy bare class arrays cannot express this full slot contract.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Plugins\\PluginRegistrar::rebuilderDefinition across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
             "alternative_considered": "A generic resolver or eager handler construction would hide the typed slot ownership and cache-safe declaration.",
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Documents/NodeDefinitionGraphTest.php",
+            "compatibility_test": "tests/Unit/Plugins/ContributionIdentityCompilerTest.php",
             "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
         },
         {
@@ -1907,15 +1916,16 @@
                 "end_line": 486
             },
             "category": "spi.call",
-            "caller": "examples/acme-badge/src/BadgePlugin.php",
+            "caller": "packages/forum/src/Internal/Contributions/ForumFoundationContribution.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Plugins\\PluginRegistrar::routeGroup: Typed contribution declarations let the compiler validate owner, key, implementation and availability before runtime construction. Legacy bare class arrays cannot express this full slot contract.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Plugins\\PluginRegistrar::routeGroup across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
             "alternative_considered": "A generic resolver or eager handler construction would hide the typed slot ownership and cache-safe declaration.",
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Documents/NodeDefinitionGraphTest.php",
-            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
+            "compatibility_test": "tests/Integration/Composition/TypedHttpContributionTest.php",
+            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget",
+            "compatibility_test_support": "tests/Support/Http/HttpContributionFixture.php"
         },
         {
             "package": "core",
@@ -1929,14 +1939,14 @@
                 "end_line": 486
             },
             "category": "spi.call",
-            "caller": "examples/acme-badge/src/BadgePlugin.php",
+            "caller": "packages/poll/src/PollPlugin.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Plugins\\PluginRegistrar::schemaDefinition: Typed contribution declarations let the compiler validate owner, key, implementation and availability before runtime construction. Legacy bare class arrays cannot express this full slot contract.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Plugins\\PluginRegistrar::schemaDefinition across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
             "alternative_considered": "A generic resolver or eager handler construction would hide the typed slot ownership and cache-safe declaration.",
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Documents/NodeDefinitionGraphTest.php",
+            "compatibility_test": "tests/Unit/Plugins/ContributionIdentityCompilerTest.php",
             "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
         },
         {
@@ -1951,14 +1961,14 @@
                 "end_line": 486
             },
             "category": "spi.call",
-            "caller": "examples/acme-badge/src/BadgePlugin.php",
+            "caller": "tests/Fixtures/Search/SearchSinkPlugin.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Plugins\\PluginRegistrar::searchProjection: Typed contribution declarations let the compiler validate owner, key, implementation and availability before runtime construction. Legacy bare class arrays cannot express this full slot contract.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Plugins\\PluginRegistrar::searchProjection across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
             "alternative_considered": "A generic resolver or eager handler construction would hide the typed slot ownership and cache-safe declaration.",
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Documents/NodeDefinitionGraphTest.php",
+            "compatibility_test": "tests/Unit/Plugins/ContributionIdentityCompilerTest.php",
             "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
         },
         {
@@ -1973,14 +1983,14 @@
                 "end_line": 486
             },
             "category": "spi.call",
-            "caller": "examples/acme-badge/src/BadgePlugin.php",
+            "caller": "packages/forum/src/Internal/Contributions/ForumFoundationContribution.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Plugins\\PluginRegistrar::spaceDefinition: Typed contribution declarations let the compiler validate owner, key, implementation and availability before runtime construction. Legacy bare class arrays cannot express this full slot contract.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Plugins\\PluginRegistrar::spaceDefinition across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
             "alternative_considered": "A generic resolver or eager handler construction would hide the typed slot ownership and cache-safe declaration.",
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Documents/NodeDefinitionGraphTest.php",
+            "compatibility_test": "tests/Unit/Plugins/ContributionIdentityCompilerTest.php",
             "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
         },
         {
@@ -2031,7 +2041,8 @@
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
             "compatibility_test": "tests/Integration/Outbox/ExternalProjectionSinkContractTest.php",
-            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
+            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget",
+            "compatibility_test_support": "tests/Fixtures/Search/AtomicSearchSink.php"
         },
         {
             "package": "core",
@@ -2257,7 +2268,7 @@
                 "end_line": 62
             },
             "category": "spi.call",
-            "caller": "packages/webhooks/src/Internal/Services/WebhookDeliveryAttempt.php",
+            "caller": "packages/core/src/Telemetry/Signals.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Telemetry\\Enums\\SignalName::DeliveryState: Bounded operation and delivery-state signals identify progress without recipient identifiers or unbounded labels. Existing pipeline stage signals do not represent these state transitions.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Telemetry\\Enums\\SignalName::DeliveryState across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
@@ -2279,7 +2290,7 @@
                 "end_line": 62
             },
             "category": "spi.call",
-            "caller": "packages/testkit/src/Scenarios/AgentScenario.php",
+            "caller": "packages/core/src/Telemetry/Signals.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Telemetry\\Enums\\SignalName::Operation: Bounded operation and delivery-state signals identify progress without recipient identifiers or unbounded labels. Existing pipeline stage signals do not represent these state transitions.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Telemetry\\Enums\\SignalName::Operation across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
@@ -2301,7 +2312,7 @@
                 "end_line": 166
             },
             "category": "spi.call",
-            "caller": "packages/webhooks/src/Internal/Plugin/WebhookBacklogDoctorSlice.php",
+            "caller": "packages/core/src/Outbox/Internal/Console/OutboxCommand.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Telemetry\\Signals::deliveryState: Bounded operation and delivery-state signals identify progress without recipient identifiers or unbounded labels. Existing pipeline stage signals do not represent these state transitions.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Telemetry\\Signals::deliveryState across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
@@ -2323,7 +2334,7 @@
                 "end_line": 166
             },
             "category": "spi.call",
-            "caller": "packages/webhooks/src/Internal/Plugin/WebhookBacklogDoctorSlice.php",
+            "caller": "packages/core/src/Outbox/Internal/Console/OutboxCommand.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Telemetry\\Signals::operation: Bounded operation and delivery-state signals identify progress without recipient identifiers or unbounded labels. Existing pipeline stage signals do not represent these state transitions.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Telemetry\\Signals::operation across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
@@ -2478,12 +2489,12 @@
                 "end_line": 24
             },
             "category": "api",
-            "caller": "examples/forum/php/ForumBoard.php",
+            "caller": "packages/forum/src/Search/Internal/Services/ForumSearchReads.php",
             "owning_package": "forum",
             "why_existing_api_cannot_serve": "Existing core APIs do not represent Forum slugs, ranking/facets or viewer-safe topic/search projections; the old Forum readers are internal ORM services.",
             "why_internal_is_insufficient": "A host and an independent fake consumer need a supported HTTP-independent typed contract without importing Forum internals.",
             "evolution_strategy": "Additive dedicated read contracts and immutable value types; existing HTTP resource keys and host Implement interfaces remain. Future mandatory fields/signatures require API compatibility review.",
-            "compatibility_test": "packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_host_uses_all_three_ports_without_http_and_fakes_implement_only_public_contracts",
+            "compatibility_test": "tests/Integration/Forum/PublicReadValueContractTest.php",
             "decision_reference": "runtime-design#ports; boundary-enforcement#public-budget; docs/upgrade.md#forum-owner-ports-and-pagination",
             "alternative_considered": "Existing core APIs do not represent Forum slugs, ranking/facets or viewer-safe topic/search projections; the old Forum readers are internal ORM services.",
             "compatibility": "additive"
@@ -2609,7 +2620,7 @@
             "why_existing_api_cannot_serve": "Existing core APIs do not represent Forum slugs, ranking/facets or viewer-safe topic/search projections; the old Forum readers are internal ORM services.",
             "why_internal_is_insufficient": "A host and an independent fake consumer need a supported HTTP-independent typed contract without importing Forum internals.",
             "evolution_strategy": "Additive dedicated read contracts and immutable value types; existing HTTP resource keys and host Implement interfaces remain. Future mandatory fields/signatures require API compatibility review.",
-            "compatibility_test": "packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_host_uses_all_three_ports_without_http_and_fakes_implement_only_public_contracts",
+            "compatibility_test": "tests/Integration/Forum/PublicReadValueContractTest.php",
             "decision_reference": "runtime-design#ports; boundary-enforcement#public-budget; docs/upgrade.md#forum-owner-ports-and-pagination",
             "alternative_considered": "Existing core APIs do not represent Forum slugs, ranking/facets or viewer-safe topic/search projections; the old Forum readers are internal ORM services.",
             "compatibility": "additive"

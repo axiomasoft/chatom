@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Broadcasting\Internal\Pipeline\PublishMessageCreated;
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Operations\Contracts\Stage;
 use Chatom\Outbox\Internal\DeliveryLeases;
 use Chatom\Outbox\Internal\DeliveryRelay;
@@ -19,6 +20,8 @@ pest()->group('committed-baseline');
 
 beforeEach(function (): void {
     F::boot(['chatom.drivers.broadcast' => 'null', 'chatom.drivers.search' => 'null']);
+    expect(app(RuntimeDefinitions::class)->plugins->order)->toContain('chatom.webhooks');
+    expect(F::db()->getSchemaBuilder()->hasTable('chatom_webhook_deliveries'))->toBeTrue();
 });
 
 function requiredEffectRegistry(): array
@@ -64,6 +67,13 @@ it('bounds required send work by destinations for N=1 100 10000 with paired obse
             $broadcastWrites = count(array_filter($writes, static fn ($q): bool => in_array('core.broadcast', $q['bindings'], true)));
             $roster = array_values(array_filter($queries, static fn ($q): bool => str_starts_with(strtolower($q['query']), 'select') && str_contains($q['query'], 'chatom_members')));
             $pair[$mode] = ['queries' => count($queries), 'delivery_sql' => count($delivery), 'roster_sql' => array_column($roster, 'query'), 'send_ms' => $elapsed, 'memory_bytes' => memory_get_usage(true)];
+            $families = DeliveryBudget::families($queries, $registry, $mode === 'enabled' ? ['baseline_send', 'push', 'broadcast'] : []);
+            $pair[$mode]['families'] = $families;
+            foreach ($families as $family => $measurement) {
+                if (! $measurement['enabled']) {
+                    expect($measurement['sql'], $family.' disabled delivery SQL')->toBe($registry['families'][$family]['disabled_delivery_sql']);
+                }
+            }
             if ($mode === 'disabled') {
                 expect($delivery)->toBe([]);
             } else {
@@ -76,7 +86,7 @@ it('bounds required send work by destinations for N=1 100 10000 with paired obse
                 $claim = array_values(array_filter(app(DeliveryLeases::class)->claim(F::space(), 100), static fn ($claim): bool => $claim->record->key === 'core.push.fanout'))[0];
                 app(DeliveryRelay::class)->dispatch($claim);
                 $children = F::rows('core.push')->where('source_id', $claim->record->source->sourceId)->count();
-                $sample = ['families' => [], 'destinations' => 1, 'broadcast_rows' => $broadcast, 'broadcast_commands' => $broadcastWrites,
+                $sample = ['families' => $families, 'destinations' => 1, 'broadcast_rows' => $broadcast, 'broadcast_commands' => $broadcastWrites,
                     'push' => ['parent_intent_writes' => $pushWrites, 'transaction_roster_reads' => count($roster) - count($pair['disabled']['roster_sql']), 'transaction_presence_reads' => $presenceReads], 'worker_children' => $children, 'synchronous_recipient_calls' => count(F::$sent) + count(F::$bulk) + $transport->calls];
                 // The raw roster page can include the sender, who is excluded from push children.
                 expect(DeliveryBudget::violations($sample, $registry))->toBe([])->and($children)->toBeGreaterThan(0)->toBeLessThanOrEqual(min(100, $n));
@@ -94,6 +104,28 @@ it('bounds required send work by destinations for N=1 100 10000 with paired obse
     file_put_contents($directory.'/required-effects-'.F::db()->getDriverName().'.json', json_encode($observations, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR)."\n");
 });
 
+it('detects actual extra disabled ledger SQL during send including Webhooks', function (string $family): void {
+    ChatomConfig::override(['chatom.drivers.push' => 'null']);
+    $channel = F::channel();
+    app()->bind(PublishMessageCreated::class, static function () use ($family): Stage {
+        $query = F::db()->table($family === 'webhooks' ? 'chatom_webhook_deliveries' : 'chatom_outbox_deliveries');
+        if (! in_array($family, ['baseline_send', 'webhooks'], true)) {
+            $query->where('consumer_key', 'core.'.$family);
+        }
+        $query->count();
+        throw new RuntimeException('lost wakeup with injected disabled SQL');
+    });
+    F::db()->enableQueryLog();
+    F::db()->flushQueryLog();
+    F::send($channel);
+    $families = DeliveryBudget::families(F::db()->getQueryLog(), requiredEffectRegistry(), []);
+    F::db()->disableQueryLog();
+    $sample = ['families' => $families, 'destinations' => 1, 'broadcast_rows' => 0, 'broadcast_commands' => 0,
+        'push' => ['parent_intent_writes' => 1, 'transaction_roster_reads' => 0, 'transaction_presence_reads' => 0], 'worker_children' => 0, 'synchronous_recipient_calls' => 0];
+    expect($families[$family]['sql'])->toBeGreaterThan(0)
+        ->and(DeliveryBudget::violations($sample, requiredEffectRegistry()))->toContain($family.': disabled destination SQL');
+})->with(array_keys(requiredEffectRegistry()['families']));
+
 it('detects disabled SQL member fanout synchronous work and oversized pages', function (): void {
     $registry = requiredEffectRegistry();
     $sample = ['families' => [], 'destinations' => 1, 'broadcast_rows' => 1, 'broadcast_commands' => 1, 'push' => ['parent_intent_writes' => 1, 'transaction_roster_reads' => 0, 'transaction_presence_reads' => 0], 'worker_children' => 100, 'synchronous_recipient_calls' => 0];
@@ -104,6 +136,11 @@ it('detects disabled SQL member fanout synchronous work and oversized pages', fu
         expect(DeliveryBudget::violations($bad, $registry))->toContain($family.': disabled destination SQL');
     }
     expect(DeliveryBudget::violations($sample, $registry))->toBe([]);
+    $missing = $sample;
+    $missing['families'] = [];
+    foreach (array_keys($registry['families']) as $family) {
+        expect(DeliveryBudget::violations($missing, $registry))->toContain($family.': missing measurement');
+    }
     foreach (['broadcast_rows' => 10000, 'broadcast_commands' => 2, 'worker_children' => 101, 'synchronous_recipient_calls' => 1] as $axis => $value) {
         $bad = $sample;
         $bad[$axis] = $value;

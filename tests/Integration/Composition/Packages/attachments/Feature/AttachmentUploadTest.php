@@ -9,6 +9,8 @@ use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Internal\Persistence\EloquentAttachmentStoreRepository;
 use Chatom\Attachments\Internal\Services\AttachmentService;
 use Chatom\Attachments\Models\Attachment;
+use Chatom\Attachments\Testing\StagedAttachment;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Capabilities\Internal\Services\CapabilityCompiler;
@@ -190,6 +192,18 @@ function attachmentRegisterDefaultSpace(callable $mutate): void
 // ===========================================================================
 // 1. upload happy — a member uploads an image -> 201 AttachmentResource
 // ===========================================================================
+
+it('stages an attachment with immutable channel identity without storing binary bytes', function (): void {
+    $actor = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = attachmentChannelWithMember($actor);
+    $data = new AttachmentData(type: MediaKind::Image, url: 'fixture/image.png', sizeBytes: 12, name: 'image.png');
+    $staged = StagedAttachment::forChannel($data, attachmentActor($actor), ChannelId::from((string) $channel->getKey()));
+    $row = Attachment::query()->sole();
+    expect($staged->url)->toBe((string) $row->getKey())
+        ->and((string) $row->channel_id)->toBe((string) $channel->getKey())
+        ->and($row->message_id)->toBeNull()->and($row->state)->toBe(MediaState::Validated)
+        ->and($this->disk->allFiles())->toBe([]);
+});
 
 it('lets a member upload an image: 201 with the AttachmentResource shape', function (): void {
     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');

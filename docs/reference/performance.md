@@ -145,6 +145,12 @@ The PR smoke is advisory, not a required check, until five A/A experiments on th
 
 The exact gate constants and worked examples are executable in `bench/bin/compare.php` and `tests/Unit/Bench/CompareGateTest.php`. `composer test:perf-envelope` checks these generated tables against their saved evidence; `composer check` includes this gate. Repository owners decide whether the smoke check becomes required.
 
+The ordinary architecture tests read only the committed footprint baseline; fresh artifact enforcement runs through `measure-package-budgets.php --check`. Capture replaces each extraction directory, requires exactly one npm tarball with the current package manifest, complete build files and exports, and compares its bytes with a fresh build of the current source. It cannot reuse a removed PHP file or measure a substituted npm package.
+
+Public-addition references must use the named symbol and member in executable code. A compatibility test using a fixture records an explicit support path; the checker verifies both the symbol reference there and the test's use of that fixture. Disabled-family send measurements cover every registry entry, including the installed Webhooks ledger; runtime SQL injections prove that even constant extra reads are detected.
+
+Actual no-dev, authoritative-classmap consumer observations are recorded in `tests/Consumer/receipts/cell-php84-l13-sqlite-core.json` and `tests/Consumer/receipts/cell-php84-l13-sqlite-forum.json`, under `package_budgets`. These installed Laravel measurements are descriptive receipts, separate from the Testbench capture. They do not qualify unmatched Forum latency, lag, rerank or backlog measurements, which remain `INCONCLUSIVE`.
+
 ## Known ceilings
 
 Hot-channel sends serialize to preserve gapless committed positions. Reactions and votes retain channel/message locks and revision ordering; reducing projection work does not remove serialization. Exact unread counts scan eligible positions above a member's watermark, so work grows with unread backlog. Cached definition loading still validates configuration. A retained time-history index has no claimed owner query: available unbalanced write measurements did not justify dropping it. These findings describe measured paths and local limits, with no universal hardware ceiling.

@@ -49,6 +49,21 @@ it('accepts an optional capability with its concrete implementer', function (): 
         ->and(PublicBudget::violations($base, $base, [], dirname(__DIR__, 2)))->toBe([]);
 });
 
+it('rejects existing caller and proof paths that never use the recorded symbol or member', function (): void {
+    $root = dirname(__DIR__, 2);
+    $record = ['manifest_symbol' => '/types/Chatom\\Plugins\\PluginRegistrar/methods/auditSink'];
+    expect(PublicBudget::references($root.'/examples/acme-badge/src/BadgePlugin.php', $record))->toBeFalse()
+        ->and(PublicBudget::references($root.'/tests/Unit/Documents/NodeDefinitionGraphTest.php', $record))->toBeFalse()
+        ->and(PublicBudget::references($root.'/tests/Unit/Plugins/ContributionIdentityCompilerTest.php', $record))->toBeTrue()
+        ->and(PublicBudget::supportedReference($root.'/tests/Unit/Documents/NodeDefinitionGraphTest.php', $root.'/tests/Fixtures/Audit/AuditSinkPlugin.php', $record))->toBeFalse();
+    [$base, $candidate, $record] = publicBudgetFixture();
+    foreach (['caller', 'compatibility_test'] as $field) {
+        $bad = $record;
+        $bad[$field] = 'tests/Unit/Documents/NodeDefinitionGraphTest.php';
+        expect(PublicBudget::violations($base, $candidate, [$bad], $root))->toContain('unproven '.$field.': core|'.$record['manifest_symbol']);
+    }
+});
+
 it('detects a budget regression against the frozen base without resetting it', function (): void {
     require_once dirname(__DIR__, 2).'/scripts/measure-package-budgets.php';
     $base = json_decode(file_get_contents(dirname(__DIR__).'/Fixtures/Budgets/package-artifacts.json'), true, flags: JSON_THROW_ON_ERROR);

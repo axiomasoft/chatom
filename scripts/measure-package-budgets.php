@@ -136,6 +136,73 @@ function packageBudgetObservation(?array $base, ?array $candidate): array
     return ['verdict' => 'OBSERVED', 'reason' => 'paired fresh processes; no qualified performance threshold', 'medians' => $medians];
 }
 
+/** Bind the npm measurement to this package's complete current build, not merely a tarball hash. */
+function packageBudgetNpmArtifact(string $path, string $package): array
+{
+    $artifact = packageBudgetArchive($path);
+    $archive = new PharData($path);
+    $manifest = json_decode(file_get_contents($package.'/package.json'), true, flags: JSON_THROW_ON_ERROR);
+    $packed = isset($archive['package/package.json']) ? json_decode($archive['package/package.json']->getContent(), true, flags: JSON_THROW_ON_ERROR) : [];
+    if (packageBudgetJson($packed) !== packageBudgetJson($manifest)) {
+        throw new RuntimeException('npm package identity/manifest mismatch');
+    }
+    $expected = ['package/package.json'];
+    foreach (['LICENSE', 'README.md'] as $name) {
+        if (is_file($package.'/'.$name)) {
+            $expected[] = 'package/'.$name;
+        }
+    }
+    if (! is_file($package.'/dist/core/index.js')) {
+        throw new RuntimeException('Missing npm build; run pnpm --dir packages/core build');
+    }
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($package.'/dist', FilesystemIterator::SKIP_DOTS)) as $file) {
+        if ($file->isFile()) {
+            $expected[] = 'package/'.substr($file->getPathname(), strlen($package) + 1);
+        }
+    }
+    sort($expected);
+    if (array_keys($artifact['entries']) !== $expected) {
+        throw new RuntimeException('npm build file set mismatch');
+    }
+    foreach ($expected as $entry) {
+        if ($entry !== 'package/package.json' && hash('sha256', $archive[$entry]->getContent()) !== hash_file('sha256', $package.'/'.substr($entry, 8))) {
+            throw new RuntimeException('npm build content mismatch: '.$entry);
+        }
+    }
+    $exports = static function (mixed $value) use (&$exports, $artifact): void {
+        if (is_array($value)) {
+            foreach ($value as $target) {
+                $exports($target);
+            }
+        } elseif (is_string($value) && ! array_filter(array_keys($artifact['entries']), static fn ($entry): bool => fnmatch('package/'.substr($value, 2), $entry))) {
+            throw new RuntimeException('Missing npm export: '.$value);
+        }
+    };
+    $exports($manifest['exports']);
+
+    return $artifact;
+}
+
+/** Replace the complete extraction tree: deleted archive files must never survive a capture. */
+function packageBudgetExtract(ZipArchive $zip, string $target): void
+{
+    if (is_link($target)) {
+        unlink($target);
+    } elseif (is_dir($target)) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($target, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $file) {
+            if ($file->isDir() && ! $file->isLink()) {
+                rmdir($file->getPathname());
+            } else {
+                unlink($file->getPathname());
+            }
+        }
+        rmdir($target);
+    }
+    if (! mkdir($target, 0755, true) || ! $zip->extractTo($target)) {
+        throw new RuntimeException('Cannot extract archive to '.$target);
+    }
+}
+
 function packageBudgetVerifyArtifacts(array $receipt, string $directory, array $sources): array
 {
     $errors = [];
@@ -228,9 +295,6 @@ function packageBudgetCapture(string $directory, string $root): array
         $path = $directory.'/'.$name;
         $artifacts[$name] = packageBudgetArchive($path);
         $target = $installed.'/'.$slug;
-        if (! is_dir($target)) {
-            mkdir($target, 0755, true);
-        }
         $zip = new ZipArchive;
         $zip->open($path);
         foreach ($artifacts[$name]['entries'] as $entry => $_size) {
@@ -249,17 +313,27 @@ function packageBudgetCapture(string $directory, string $root): array
                 throw new RuntimeException('Archive source mismatch: '.$slug.'/'.$entry);
             }
         }
-        $zip->extractTo($target);
+        packageBudgetExtract($zip, $target);
         $zip->close();
         $prefixes[$slug] = $manifest['autoload']['psr-4'];
         $providers[$slug] = $manifest['extra']['laravel']['providers'];
     }
-    foreach (glob($directory.'/*.tgz') ?: [] as $path) {
-        $artifacts[basename($path)] = packageBudgetArchive($path);
+    $npm = glob($directory.'/*.tgz') ?: [];
+    if (count($npm) !== 1) {
+        throw new RuntimeException('Expected exactly one npm tarball; reuse release/build-archives.sh after pnpm build');
     }
-    if (count($artifacts) < 3) {
-        throw new RuntimeException('Missing npm tarball; reuse release/build-archives.sh after pnpm build');
+    // Reject substitutions cheaply, then bind the tarball to a fresh build of this source tree.
+    packageBudgetNpmArtifact($npm[0], $root.'/packages/core');
+    $build = proc_open(['pnpm', '--dir', $root.'/packages/core', 'build'], [1 => ['pipe', 'w'], 2 => ['redirect', 1]], $buildPipes);
+    if (! is_resource($build)) {
+        throw new RuntimeException('Cannot start npm source build');
     }
+    $buildOutput = stream_get_contents($buildPipes[1]);
+    fclose($buildPipes[1]);
+    if (proc_close($build) !== 0) {
+        throw new RuntimeException('npm source build failed: '.$buildOutput);
+    }
+    $artifacts[basename($npm[0])] = packageBudgetNpmArtifact($npm[0], $root.'/packages/core');
     $dependencyHash = hash_file('sha256', $root.'/composer.lock');
     $profiles = [];
     // Interleave the two fixed profiles; every sample is a new PHP process.

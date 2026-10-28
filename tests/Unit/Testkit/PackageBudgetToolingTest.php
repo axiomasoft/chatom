@@ -86,3 +86,68 @@ it('keeps boot and memory observational and marks missing noisy or mismatched pa
     $slow['boot_ms'] = [1000, 1001, 1002];
     expect(packageBudgetObservation($sample, $slow)['verdict'])->toBe('OBSERVED');
 });
+
+it('rejects substituted npm identities incomplete exports and changed build bytes', function (string $mutation): void {
+    $directory = dirname(__DIR__, 3).'/var/budget-npm-'.bin2hex(random_bytes(6));
+    mkdir($directory.'/dist/core', 0755, true);
+    $manifest = ['name' => '@axiomasoft/chatom', 'version' => '1.0.0', 'exports' => ['.' => './dist/core/index.js']];
+    file_put_contents($directory.'/package.json', json_encode($manifest));
+    file_put_contents($directory.'/dist/core/index.js', 'export const candidate = true;');
+    $archive = new PharData($directory.'/candidate.tar');
+    $archive['package/package.json'] = json_encode($manifest);
+    $archive['package/dist/core/index.js'] = 'export const candidate = true;';
+    if ($mutation === 'identity') {
+        $manifest['name'] = 'unrelated';
+        $archive['package/package.json'] = json_encode($manifest);
+    } elseif ($mutation === 'version') {
+        $manifest['version'] = '0.0.1';
+        $archive['package/package.json'] = json_encode($manifest);
+    } elseif ($mutation === 'missing export') {
+        unset($archive['package/dist/core/index.js']);
+    } elseif ($mutation === 'stale build') {
+        $archive['package/dist/core/index.js'] = 'export const candidate = false;';
+    } elseif ($mutation === 'extra file') {
+        $archive['package/unrelated.js'] = 'extra';
+    }
+    $archive->compress(Phar::GZ);
+    try {
+        if ($mutation === 'valid') {
+            expect(packageBudgetNpmArtifact($directory.'/candidate.tar.gz', $directory)['files'])->toBe(2);
+        } else {
+            expect(fn () => packageBudgetNpmArtifact($directory.'/candidate.tar.gz', $directory))->toThrow(RuntimeException::class);
+        }
+    } finally {
+        unset($archive);
+        (new Illuminate\Filesystem\Filesystem)->deleteDirectory($directory);
+    }
+})->with(['valid', 'identity', 'version', 'missing export', 'stale build', 'extra file']);
+
+it('removes a previously extracted provider when the next archive omits it', function (): void {
+    $directory = dirname(__DIR__, 3).'/var/budget-extract-'.bin2hex(random_bytes(6));
+    mkdir($directory, 0755, true);
+    $zip = new ZipArchive;
+    $zip->open($directory.'/first.zip', ZipArchive::CREATE);
+    $zip->addFromString('src/ChatomServiceProvider.php', '<?php // previous provider');
+    $zip->addFromString('composer.json', '{}');
+    $zip->close();
+    $zip->open($directory.'/first.zip');
+    packageBudgetExtract($zip, $directory.'/installed/core');
+    $zip->close();
+    expect(is_file($directory.'/installed/core/src/ChatomServiceProvider.php'))->toBeTrue();
+    $zip->open($directory.'/second.zip', ZipArchive::CREATE);
+    $zip->addFromString('composer.json', '{}');
+    $zip->close();
+    try {
+        $zip->open($directory.'/second.zip');
+        packageBudgetExtract($zip, $directory.'/installed/core');
+        $zip->close();
+        expect(is_file($directory.'/installed/core/src/ChatomServiceProvider.php'))->toBeFalse();
+        $zip->open($directory.'/second.zip');
+        packageBudgetExtract($zip, $directory.'/clean/core');
+        $zip->close();
+        expect(is_file($directory.'/clean/core/src/ChatomServiceProvider.php'))->toBeFalse()
+            ->and(file_get_contents($directory.'/installed/core/composer.json'))->toBe(file_get_contents($directory.'/clean/core/composer.json'));
+    } finally {
+        (new Illuminate\Filesystem\Filesystem)->deleteDirectory($directory);
+    }
+});

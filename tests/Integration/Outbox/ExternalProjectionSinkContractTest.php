@@ -15,6 +15,11 @@ use Chatom\Search\Data\SearchProjectionMutation;
 use Chatom\Search\Enums\ProjectionMutationKind;
 use Chatom\Search\Enums\ProjectionWriteResult;
 use Chatom\Search\Exceptions\ProjectionContentConflict;
+use Chatom\Search\SearchProjectionSource;
+use Chatom\Search\SearchProjectionWriter;
+use Chatom\Messages\Data\MessageId;
+use Chatom\Plugins\Plugins;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Data\TenantKey;
 use Chatom\Tests\Fixtures\Search\AtomicSearchSink;
@@ -27,6 +32,22 @@ function searchMutation(int $revision, ProjectionMutationKind $kind = Projection
     return new SearchProjectionMutation('test.search', 'document', SpaceId::from('forum'), null,
         $generation, $revision, $kind, $kind === ProjectionMutationKind::Delete ? [] : ['body' => $body], 'delivery-'.$revision);
 }
+
+it('exposes a transaction scoped projection source and explicit writer destination', function (): void {
+    ForumPortFixture::configure();
+    ChatomConfig::resetFixtures(app());
+    Plugins::add(app(), SearchSinkPlugin::class);
+    $topic = ForumPortFixture::topic();
+    $space = SpaceId::from('forum');
+    $id = MessageId::from((string) $topic->first_message_id);
+    expect(fn () => app(SearchProjectionSource::class)->find($space, $id))->toThrow(LogicException::class, 'SEARCH_PROJECTION_TRANSACTION_REQUIRED');
+    $snapshot = app(SpaceTransactions::class)->run($space, fn () => app(SearchProjectionSource::class)->find($space, $id));
+    expect($snapshot->id)->toEqual($id);
+    ChatomConfig::override(['chatom.search_projection.destination' => null]);
+    expect(app(SearchProjectionWriter::class)->definition())->toBeNull();
+    ChatomConfig::override(['chatom.search_projection.destination' => 'test.search']);
+    expect(app(SearchProjectionWriter::class)->definition()->destinationId)->toBe('test.search');
+});
 
 it('rejects a reader-only sink and rejects a configured destination without its explicit descriptor before writes', function (): void {
     $reader = new class implements SearchDriver
