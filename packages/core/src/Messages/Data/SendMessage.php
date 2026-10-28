@@ -8,9 +8,11 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Attributes\Api;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Documents\Data\MessageDocument;
+use Chatom\Documents\Internal\ImmutableJson;
 use Chatom\Errors\Exceptions\InvalidCommandException;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Support\Internal\ReadonlyValues;
 
 #[Api(since: '1.0')]
 final readonly class SendMessage
@@ -29,13 +31,22 @@ final readonly class SendMessage
         public ?MessageId $replyTo = null,
         public ?MessageId $parent = null,
         public MessageType $type = MessageType::Regular,
-        public array $extraData = [],
-        public array $contributions = [],
+        array $extraData = [],
+        array $contributions = [],
     ) {
         if ($clientMessageId !== null && ($clientMessageId === '' || strlen($clientMessageId) > 128)) {
             throw InvalidCommandException::field(self::class, 'clientMessageId', 'must be 1..128 bytes');
         }
+
+        $this->extraData = ImmutableJson::object($extraData);
+        $this->contributions = ReadonlyValues::groups($contributions);
     }
+
+    /** @var array<string, mixed> */
+    public array $extraData;
+
+    /** @var array<string, list<object>> */
+    public array $contributions;
 
     public static function text(ChannelId $channel, ActorRef $sender, string $body, ?SpaceId $space = null): self
     {

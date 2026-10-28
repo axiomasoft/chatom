@@ -9,6 +9,7 @@ use Chatom\Audit\AuditIntents;
 use Chatom\Audit\Data\AuditId;
 use Chatom\Audit\Data\AuditIntent;
 use Chatom\Audit\Enums\AuditAction;
+use Chatom\Audit\Internal\Services\AuditIdFactory;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
@@ -27,6 +28,7 @@ final class DlqRedrive
         private readonly AuditIntents $audits,
         private readonly Signals $signals,
         private readonly SpaceTransactions $transactions,
+        private readonly AuditIdFactory $auditIds,
     ) {}
 
     /**
@@ -81,7 +83,7 @@ final class DlqRedrive
      */
     private function applyOne(string $identity, ActorRef $actor): array
     {
-        $auditId = AuditId::generate();
+        $auditId = $this->auditIds->generate();
         $occurredAt = new DateTimeImmutable;
 
         // This legacy operator entry point addresses the default webhook ledger, never remote endpoint storage.
@@ -215,7 +217,7 @@ final class DlqRedrive
     ): void {
         $identity = $identities[0] ?? '';
         [$eventId, $revision] = array_pad(explode('|', $identity, 2), 2, '');
-        $auditId ??= AuditId::generate();
+        $auditId ??= $this->auditIds->generate();
         $correlation = $auditId->value;
         $intent = new AuditIntent(
             id: $auditId,

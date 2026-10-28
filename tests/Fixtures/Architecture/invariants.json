@@ -117,7 +117,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "92c2f890206d679e6cbfe80e21737d1e19c2d9d77e1756e6c19820419fa8c4ae",
+    "digest": "b87d720126bf858c5065f0740d11fcc85c19d0b0c1887df45be7a081a82a4d0c",
     "invariants": [
         {
             "id": "T01",
@@ -2030,16 +2030,20 @@
             "status": "planned",
             "security": false,
             "sources": [
-                "packages/core/src/Events/EventEnvelope.php"
+                "packages/core/src/Events/EventEnvelope.php",
+                "packages/core/src/Audit/Data/AuditRecord.php",
+                "packages/core/src/Agents/Contracts/AgentTrigger.php",
+                "tests/Arch/Support/ValueObjectPurity.php"
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Contracts/EventTaxonomyTest.php"
+                    "tests/Arch/ValueObjectPurityTest.php::accepts pure scalar and nested values and keeps EventEnvelope pure"
                 ],
                 "negative": [
-                    "tests/Integration/Contracts/EventTaxonomyRejectionTest.php"
+                    "tests/Arch/ValueObjectPurityTest.php::rejects resolve helpers, static container lookups, mutable children and first-party legacy calls"
                 ]
-            }
+            },
+            "verification_notes": "P4.4 checks the pure value catalogue, the exact deprecated host factories, and the no-first-party-call rule. Conductor acceptance and the P4.5 phase gate are still pending, so this row stays planned."
         },
         {
             "id": "A23",

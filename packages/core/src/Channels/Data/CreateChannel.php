@@ -6,6 +6,7 @@ namespace Chatom\Channels\Data;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Attributes\Api;
+use Chatom\Documents\Internal\ImmutableJson;
 use Chatom\Errors\Exceptions\InvalidCommandException;
 use Chatom\Spaces\Data\SpaceId;
 
@@ -24,8 +25,8 @@ final readonly class CreateChannel
         public ?string $name = null,
         public ?string $title = null,
         public array $members = [],
-        public array $settings = [],
-        public array $extraData = [],
+        array $settings = [],
+        array $extraData = [],
     ) {
         if ($type === '' || strlen($type) > 64) {
             throw InvalidCommandException::field(self::class, 'type', 'must be 1..64 bytes');
@@ -34,7 +35,16 @@ final readonly class CreateChannel
         foreach ($members as $member) {
             $this->assertMember($member);
         }
+
+        $this->settings = ImmutableJson::object($settings);
+        $this->extraData = ImmutableJson::object($extraData);
     }
+
+    /** @var array<string, mixed> */
+    public array $settings;
+
+    /** @var array<string, mixed> */
+    public array $extraData;
 
     private function assertMember(mixed $member): void
     {

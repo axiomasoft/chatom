@@ -382,12 +382,22 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Agents/Internal/Services/AgentInvocationFactory.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Agents/Internal/Services/AgentReplyException.php",
             "package": "core",
             "zone": "general"
         },
         {
             "path": "packages/core/src/Agents/Internal/Services/AgentReplyGuard.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Agents/Internal/Services/InvocationKeys.php",
             "package": "core",
             "zone": "general"
         },
@@ -549,6 +559,16 @@
         },
         {
             "path": "packages/core/src/Audit/Internal/RecordOperationAudit.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Audit/Internal/Services/AuditIdFactory.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Audit/Internal/Services/AuditRecordFactory.php",
             "package": "core",
             "zone": "general"
         },
@@ -5330,6 +5350,11 @@
         },
         {
             "path": "packages/core/src/Support/Internal/Models/Concerns/HasExtraData.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Support/Internal/ReadonlyValues.php",
             "package": "core",
             "zone": "general"
         },

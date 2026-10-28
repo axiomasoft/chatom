@@ -2,6 +2,8 @@
 
 ## [1.0.0] - Unreleased
 
+- `AttachmentData::$meta` is copied through `ImmutableJson` before storage. A nested mutable object is rejected. The constructor signature is unchanged.
+
 - Declare typed owned HTTP group `chatom.attachments.api`. `chatom.route.disabled_groups` can disable attachment HTTP independently; default routes and middleware are unchanged.
 
 - Declare compiler identities and combine the attachment scaffold/runtime default under one model-binding claim. Explicit host model overrides keep their precedence; no attachment payload or table changes.

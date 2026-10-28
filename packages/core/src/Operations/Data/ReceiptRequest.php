@@ -6,6 +6,7 @@ namespace Chatom\Operations\Data;
 
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
+use Chatom\Documents\Internal\ImmutableJson;
 use InvalidArgumentException;
 
 /**
@@ -23,10 +24,15 @@ final readonly class ReceiptRequest
     public function __construct(
         public string $targetKey,
         public string $clientKey,
-        public array $intent,
+        array $intent,
     ) {
         if ($targetKey === '' || $clientKey === '') {
             throw new InvalidArgumentException('A receipt request needs a non-empty target key and client key.');
         }
+
+        $this->intent = ImmutableJson::copy($intent);
     }
+
+    /** @var array<mixed> */
+    public array $intent;
 }

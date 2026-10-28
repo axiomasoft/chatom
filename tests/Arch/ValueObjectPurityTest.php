@@ -1,0 +1,232 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Actors\Enums\ActorKind;
+use Chatom\Agents\Contracts\AgentTrigger;
+use Chatom\Agents\Internal\Services\AgentInvocationFactory;
+use Chatom\Audit\Data\AuditId;
+use Chatom\Audit\Data\AuditRecord;
+use Chatom\Audit\Enums\AuditAction;
+use Chatom\Audit\Internal\Services\AuditRecordFactory;
+use Chatom\Capabilities\Internal\CapabilityRegistry;
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Documents\Data\MessageDocument;
+use Chatom\Documents\Data\ResolvedExtension;
+use Chatom\Events\EventDelivery;
+use Chatom\Events\EventEnvelope;
+use Chatom\Events\IntegrationEvent;
+use Chatom\Http\RouteContribution;
+use Chatom\Messages\Data\MessageId;
+use Chatom\Messages\Data\MessageView;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Enums\MessageType;
+use Chatom\Spaces\Contracts\TenantContext;
+use Chatom\Spaces\Data\SpaceId;
+use Chatom\Spaces\Data\TenantKey;
+use Chatom\Spaces\Internal\ScopeResolver;
+use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Tests\Arch\Support\ValueObjectPurity;
+use Illuminate\Container\Container;
+use Illuminate\Http\Request;
+
+function purityFixture(string $name): ValueObjectPurity
+{
+    return ValueObjectPurity::fixture(dirname(__DIR__).'/Arch/fixtures/value-purity/'.$name);
+}
+
+function purityTrigger(string $agentId = 'a', string $messageId = 'm-1'): AgentTrigger
+{
+    $channel = ChannelId::from('c-1');
+
+    return new AgentTrigger(
+        space: SpaceId::from('default'),
+        channel: $channel,
+        message: new MessageView(
+            id: MessageId::from($messageId), channel: $channel, sender: ActorRef::of('user', '1'), type: MessageType::Regular,
+            status: MessageStatus::Sent, content: MessageDocument::fromPlainText('hi'), body: 'hi', silent: false, replyTo: null, parent: null,
+            reactions: [], clientMessageId: null, position: 1, revision: 1, extraData: null, nodes: [], contributions: [], extra: [],
+            editedAt: null, createdAt: new DateTimeImmutable('2026-01-01T00:00:00Z'), updatedAt: new DateTimeImmutable('2026-01-01T00:00:00Z'),
+        ),
+        agent: ActorRef::of('agent', $agentId),
+    );
+}
+
+it('accepts pure scalar and nested values and keeps EventEnvelope pure', function (): void {
+    $root = dirname(__DIR__, 2);
+    $purity = ValueObjectPurity::repository($root);
+    $scanned = $purity->scanned();
+
+    expect(purityFixture('pure-scalar')->violations())->toBe([])
+        ->and(purityFixture('nested-value')->violations())->toBe([])
+        ->and($purity->violations())->toBe([])
+        ->and($scanned)->toContain(
+            EventEnvelope::class,
+            IntegrationEvent::class,
+            EventDelivery::class,
+            RouteContribution::class,
+            AuditRecord::class,
+            AgentTrigger::class,
+            MessageDocument::class,
+            ResolvedExtension::class,
+        );
+
+    foreach (ValueObjectPurity::EXCLUDED as $class => $reason) {
+        expect($reason)->not->toBe('')
+            ->and($scanned)->not->toContain($class);
+    }
+});
+
+it('rejects resolve helpers, static container lookups, mutable children and first-party legacy calls', function (): void {
+    $resolve = purityFixture('resolve-helper')->violations();
+    $container = purityFixture('static-container')->violations();
+    $mutable = purityFixture('mutable-child')->violations();
+    $legacy = purityFixture('legacy-host-factory')->violations();
+    $calls = purityFixture('first-party-legacy-call')->violations();
+    $nested = purityFixture('nested-mutable')->violations();
+    $mint = purityFixture('context-mint')->violations();
+    $unclassified = purityFixture('unclassified-value')->violations();
+    $gap = purityFixture('data-gap')->violations();
+
+    expect(array_column($resolve, 'reason'))->toContain('calls resolve() at line 11', 'calls config() at line 13', 'calls env() at line 11')
+        ->and($container[0]['code'])->toBe('static-container')
+        ->and($container[0]['reason'])->toContain('Container::getInstance()')
+        ->and(array_column($mutable, 'reason'))->each->toContain('ArrayObject')
+        ->and($legacy)->toHaveCount(1)
+        ->and($legacy[0]['subject'])->toBe('Chatom\\Audit\\Data\\UnsafeRecord::forActor')
+        ->and($legacy[0]['reason'])->toContain('resolve()')
+        ->and(array_column($calls, 'reason'))->toContain(
+            'calls Chatom\\Audit\\Data\\AuditRecord::forActor',
+            'calls AgentTrigger::withInvocation',
+        )
+        ->and(array_count_values(array_column($calls, 'reason'))['calls AgentTrigger::withInvocation'])->toBe(2)
+        ->and($calls)->toHaveCount(3)
+        ->and($nested[0]['code'])->toBe('unknown-mutable')
+        ->and($nested[0]['reason'])->toContain('mixed')
+        ->and($mint[0]['code'])->toBe('context-mint')
+        ->and($mint[0]['reason'])->toContain('uuid7')
+        ->and($unclassified[0]['code'])->toBe('unclassified-value')
+        ->and($unclassified[0]['subject'])->toBe('Fixture\\Events\\LooseValue')
+        ->and($gap[0]['code'])->toBe('unclassified-data')
+        ->and($gap[0]['subject'])->toBe('Fixture\\Data\\MissingValue');
+});
+
+it('names the deprecated host adapters exactly and keeps their replacement factories container-free', function (): void {
+    expect((string) (new ReflectionMethod(AuditRecord::class, 'forActor'))->getDocComment())
+        ->toContain('@deprecated 1.0', 'Host-only', 'AuditRecordFactory', 'No removal is scheduled')
+        ->and((string) (new ReflectionMethod(AgentTrigger::class, 'withInvocation'))->getDocComment())
+        ->toContain('@deprecated 1.0', 'Host-only', 'AgentInvocationFactory', 'No removal is scheduled')
+        ->and((string) (new ReflectionMethod(AuditId::class, 'generate'))->getDocComment())
+        ->toContain('@deprecated 1.0', 'Host-only', 'AuditIdFactory', 'No removal is scheduled')
+        ->and(ValueObjectPurity::LEGACY_HOST_FACTORIES)->toBe([
+            'Chatom\\Audit\\Data\\AuditRecord::forActor',
+            'Chatom\\Audit\\Data\\AuditId::generate',
+            'Chatom\\Agents\\Contracts\\AgentTrigger::withInvocation',
+        ]);
+
+    $root = dirname(__DIR__, 2);
+    $factory = (string) file_get_contents($root.'/packages/core/src/Audit/Internal/Services/AuditRecordFactory.php');
+    $agentFactory = (string) file_get_contents($root.'/packages/core/src/Agents/Internal/Services/AgentInvocationFactory.php');
+    $trigger = (string) file_get_contents($root.'/packages/core/src/Agents/Internal/Pipeline/TriggerAgents.php');
+    $capture = (string) file_get_contents($root.'/packages/core/src/Agents/Internal/Pipeline/CaptureAgentInvocations.php');
+
+    expect($factory)->not->toContain('resolve(')
+        ->and($agentFactory)->not->toContain('resolve(')
+        ->and($trigger)->not->toContain('withInvocation(')
+        ->and($capture)->not->toContain('withInvocation(');
+});
+
+it('rejects a nested ArrayObject stored in ResolvedExtension', function (): void {
+    $child = new ArrayObject(['n' => 1]);
+
+    expect(fn () => new ResolvedExtension('fixture', 1, 'node', null, ['child' => $child]))
+        ->toThrow(InvalidArgumentException::class);
+});
+
+it('binds the same invocation digest from the factory and builds an audit value without a static resolver', function (): void {
+    $previous = Container::getInstance();
+    $tenants = new class implements TenantContext
+    {
+        public ?TenantKey $tenant = null;
+
+        public function current(): ?TenantKey
+        {
+            return $this->tenant;
+        }
+    };
+    $spaces = new SpaceRegistry;
+    $definitions = new RuntimeDefinitions([], $spaces, new CapabilityRegistry([]), 'test', [], []);
+    $container = new Container;
+    $scopes = new ScopeResolver($spaces, $definitions, $tenants);
+    $container->instance(ScopeResolver::class, $scopes);
+    Container::setInstance($container);
+
+    try {
+        $tenants->tenant = TenantKey::from('acme');
+        $trigger = purityTrigger();
+        $factory = new AgentInvocationFactory($scopes);
+        $bound = $factory->bind($trigger, 'echo');
+
+        expect($bound)->not->toBe($trigger)
+            ->and($bound->invocationKey())->toBe($trigger->withInvocation('echo')->invocationKey())
+            ->and(fn () => $trigger->invocationKey())->toThrow(LogicException::class, 'Invocation is not bound');
+
+        $actor = new class implements Actor
+        {
+            public function getChatomAvatar(): ?string
+            {
+                return null;
+            }
+
+            public function getChatomId(): int|string
+            {
+                return '7';
+            }
+
+            public function getChatomName(): string
+            {
+                return 'Ada';
+            }
+        };
+        $directory = new class implements ActorDirectory
+        {
+            public function authenticate(Request $request): ?ActorRef
+            {
+                return null;
+            }
+
+            public function kindOf(ActorRef $ref): ActorKind
+            {
+                return ActorKind::Human;
+            }
+
+            public function refOf(Actor $actor): ActorRef
+            {
+                return ActorRef::of('user', (string) $actor->getChatomId());
+            }
+
+            public function resolve(ActorRef $ref): Actor
+            {
+                throw new LogicException('unused');
+            }
+
+            public function resolveMany(array $refs): array
+            {
+                return [];
+            }
+        };
+        $record = (new AuditRecordFactory($directory))->forActor(AuditAction::Moderate, $actor, ['note' => 'ok'], 'created', 'corr');
+
+        expect($record->actor->type)->toBe('user')
+            ->and($record->actor->id)->toBe('7')
+            ->and($record->outcome)->toBe('created')
+            ->and($record->correlationId)->toBe('corr')
+            ->and($record->occurredAt)->toBeInstanceOf(DateTimeImmutable::class);
+    } finally {
+        Container::setInstance($previous);
+    }
+});

@@ -6,6 +6,7 @@ namespace Chatom\Outbox\Data;
 
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
+use Chatom\Documents\Internal\ImmutableJson;
 
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class OutboxRecord
@@ -14,7 +15,12 @@ final readonly class OutboxRecord
     public function __construct(
         public string $eventId,
         public string $event,
-        public array $payload,
+        array $payload,
         public ?string $topic,
-    ) {}
+    ) {
+        $this->payload = ImmutableJson::object($payload);
+    }
+
+    /** @var array<string, mixed> */
+    public array $payload;
 }

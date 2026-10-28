@@ -1,0 +1,6 @@
+{
+    "types": {
+        "Fixture\\Data\\Kind": {"kind": "enum"},
+        "Fixture\\Data\\PureScalar": {"kind": "class"}
+    }
+}

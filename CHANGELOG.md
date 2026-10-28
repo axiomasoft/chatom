@@ -13,6 +13,8 @@ Release notes live with each package:
 
 ## [Unreleased]
 
+- **core:** Public value paths are checked as container-free. `AuditRecord::forActor` and `AgentTrigger::withInvocation` stay deprecated host adapters. First-party agent dispatch binds invocations through `AgentInvocationFactory`, and `AgentTrigger` accepts an optional precomputed key. `AuditId::generate()` is a deprecated host-only UUID mint; first-party callers use `AuditIdFactory`. Nested mixed payloads are copied before storage. See [upgrade notes](docs/upgrade.md#pure-value-factories).
+
 - **core / forum / attachments:** Add owned typed HTTP groups, atomic collision/context/cache checks, independent core and feature HTTP opt-outs, and explicit Forum standard UI/headless profiles. Existing default routes and the global master flag retain their behavior. See [upgrade notes](docs/upgrade.md#typed-http-contributions).
 
 - **core / companions:** Add typed contribution identities, fail-fast same-owner/cross-owner collisions and a shared model-binding namespace. Cache validation preserves constructor-free compilation. Forum audit and unconditional Persist/effects retain their behavior; webhook worker diagnostics get a separate slice. See [upgrade notes](docs/upgrade.md#typed-contribution-identities).

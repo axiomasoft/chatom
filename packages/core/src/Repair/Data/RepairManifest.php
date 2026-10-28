@@ -6,6 +6,7 @@ namespace Chatom\Repair\Data;
 
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
+use Chatom\Documents\Internal\ImmutableJson;
 use Chatom\Repair\Contracts\Projection;
 use Chatom\Repair\Enums\RepairOutcome;
 
@@ -31,8 +32,13 @@ final readonly class RepairManifest
         public RepairOutcome $outcome,
         public ?string $checkpoint = null,
         public ?string $reason = null,
-        public array $extra = [],
-    ) {}
+        array $extra = [],
+    ) {
+        $this->extra = ImmutableJson::object($extra);
+    }
+
+    /** @var array<string, mixed> */
+    public array $extra;
 
     /**
      * @param  list<string>  $ids

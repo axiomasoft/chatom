@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Storage\Data;
 
 use Chatom\Attributes\Api;
+use Chatom\Documents\Internal\ImmutableJson;
 use Chatom\Storage\Enums\MediaKind;
 
 /** A file of a message as the core knows it: what a file provider hands to MessageView hydration. */
@@ -18,8 +19,13 @@ final readonly class FileReference
         public string $url,
         public int $sizeBytes,
         public ?string $name = null,
-        public array $meta = [],
-    ) {}
+        array $meta = [],
+    ) {
+        $this->meta = ImmutableJson::object($meta);
+    }
+
+    /** @var array<string, mixed> */
+    public array $meta;
 
     /** @return array{type: string, url: string, size_bytes: int, name: string|null, meta: array<string, mixed>, index: int} */
     public function toArray(): array

@@ -1,0 +1,6 @@
+{
+    "types": {
+        "Chatom\\Audit\\Data\\AuditRecord": {"kind": "class"},
+        "Chatom\\Audit\\Data\\UnsafeRecord": {"kind": "class"}
+    }
+}

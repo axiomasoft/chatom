@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Channels\Data;
 
 use Chatom\Attributes\Api;
+use Chatom\Documents\Internal\ImmutableJson;
 use Chatom\Spaces\Data\SpaceId;
 use DateTimeImmutable;
 
@@ -24,12 +25,21 @@ final readonly class ChannelView
         public bool $frozen,
         public int $revision,
         public int $memberCount,
-        public ?array $settings,
-        public ?array $extraData,
+        ?array $settings,
+        ?array $extraData,
         public ?DateTimeImmutable $lastMessageAt,
         public ?DateTimeImmutable $archivedAt,
         public ?DateTimeImmutable $lockedAt,
         public DateTimeImmutable $createdAt,
         public DateTimeImmutable $updatedAt,
-    ) {}
+    ) {
+        $this->settings = $settings === null ? null : ImmutableJson::object($settings);
+        $this->extraData = $extraData === null ? null : ImmutableJson::object($extraData);
+    }
+
+    /** @var array<string, mixed>|null */
+    public ?array $settings;
+
+    /** @var array<string, mixed>|null */
+    public ?array $extraData;
 }

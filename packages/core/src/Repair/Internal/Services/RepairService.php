@@ -8,6 +8,7 @@ use Chatom\Audit\AuditIntents;
 use Chatom\Audit\Data\AuditId;
 use Chatom\Audit\Data\AuditIntent;
 use Chatom\Audit\Enums\AuditAction;
+use Chatom\Audit\Internal\Services\AuditIdFactory;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Repair\Contracts\EnumeratesProjectionTargets;
 use Chatom\Repair\Contracts\Projection;
@@ -40,6 +41,7 @@ final readonly class RepairService
         private ProjectionRepairRegistry $rebuilders,
         private AuditIntents $audits,
         private Signals $signals,
+        private AuditIdFactory $auditIds,
     ) {}
 
     public function dryRun(RepairScope $scope): RepairManifest
@@ -142,7 +144,7 @@ final readonly class RepairService
 
         try {
             foreach ($preview->ids as $id) {
-                $auditId = AuditId::generate();
+                $auditId = $this->auditIds->generate();
                 $occurredAt = new DateTimeImmutable;
                 $this->transactions->run($space->spaceId(), function () use ($space, $rebuilder, $id, $scope, $preview, $auditId, $occurredAt): void {
                     $rebuilder->applyOne($space, $id);
@@ -230,7 +232,7 @@ final readonly class RepairService
 
     private function audit(RepairScope $scope, RepairManifest $manifest, RepairOutcome $outcome, ?AuditId $auditId = null, ?DateTimeImmutable $occurredAt = null): void
     {
-        $auditId ??= AuditId::generate();
+        $auditId ??= $this->auditIds->generate();
         $correlation = $auditId->value;
         $intent = new AuditIntent(
             id: $auditId,

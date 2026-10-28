@@ -6,13 +6,20 @@ namespace Chatom\Storage\Data;
 
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
+use Chatom\Documents\Internal\ImmutableJson;
 
 /** The server-authoritative facts a media probe found about an upload (e.g. `duration_ms` of a voice-message file). */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class MediaProbeResult
 {
     /** @param array<string, mixed> $facts server-authoritative facts; a probe may add structured ones (e.g. a waveform's peaks) */
-    public function __construct(public array $facts = []) {}
+    public function __construct(array $facts = [])
+    {
+        $this->facts = ImmutableJson::object($facts);
+    }
+
+    /** @var array<string, mixed> */
+    public array $facts;
 
     public function with(string $key, int|float|string|bool|null $value): self
     {

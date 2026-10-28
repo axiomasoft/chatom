@@ -12,6 +12,7 @@ use Chatom\Agents\Contracts\AgentTrigger;
 use Chatom\Agents\Contracts\TriggerPolicy;
 use Chatom\Agents\Internal\Data\AgentDepth;
 use Chatom\Agents\Internal\Jobs\RunAgentHandler;
+use Chatom\Agents\Internal\Services\AgentInvocationFactory;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Messages\Pipeline\CompletedMessage;
 use Chatom\Operations\Pipeline\OperationContext;
@@ -32,6 +33,7 @@ final readonly class TriggerAgents implements Stage
         private Container $container,
         private SignalRecorder $signals,
         private ActorDirectory $actors,
+        private AgentInvocationFactory $invocations,
     ) {}
 
     public function handle(OperationContext $context): void
@@ -68,8 +70,10 @@ final readonly class TriggerAgents implements Stage
                 if (! $actor instanceof Agent) {
                     continue;
                 }
-                $trigger = new AgentTrigger($context->space(), $message->channel, $message, $agent, $context->channelType() ?? 'messaging', $depth)
-                    ->withInvocation($actor->handlerKey());
+                $trigger = $this->invocations->bind(
+                    new AgentTrigger($context->space(), $message->channel, $message, $agent, $context->channelType() ?? 'messaging', $depth),
+                    $actor->handlerKey(),
+                );
                 $policy = Values::makeAs($this->container, $definition->trigger, TriggerPolicy::class);
 
                 if ($policy->shouldTrigger($trigger)) {

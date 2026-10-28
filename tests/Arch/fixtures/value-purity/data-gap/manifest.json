@@ -1,0 +1,5 @@
+{
+    "types": {
+        "Fixture\\Data\\MissingValue": {"kind": "class"}
+    }
+}

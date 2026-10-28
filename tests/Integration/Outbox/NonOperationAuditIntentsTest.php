@@ -7,6 +7,7 @@ use Chatom\Audit\AuditIntents;
 use Chatom\Audit\Data\AuditId;
 use Chatom\Audit\Data\AuditIntent;
 use Chatom\Audit\Enums\AuditAction;
+use Chatom\Audit\Internal\Services\AuditIdFactory;
 use Chatom\Outbox\Exceptions\DeliveryIntentConflict;
 use Chatom\Outbox\Internal\DeliveryLeases;
 use Chatom\Repair\Contracts\EnumeratesProjectionTargets;
@@ -87,7 +88,7 @@ function auditProbeRepair(): array
     };
 
     return [new RepairService(app(SpaceTransactions::class), app(SpaceRegistry::class), new ProjectionRepairRegistry([$rebuilder]),
-        app(AuditIntents::class), app(Signals::class)), $rebuilder];
+        app(AuditIntents::class), app(Signals::class), new AuditIdFactory), $rebuilder];
 }
 
 it('keeps scan write-free and durably audits repair dry-run refusal and every local apply', function (): void {

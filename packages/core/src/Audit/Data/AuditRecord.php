@@ -32,6 +32,8 @@ final readonly class AuditRecord
     ) {}
 
     /**
+     * @deprecated 1.0 Host-only container adapter. First-party callers use AuditRecordFactory. No removal is scheduled; removal cannot precede 2.0 and at least one released 1.x minor.
+     *
      * @param  array<string, bool|int|float|string|null>  $target
      */
     public static function forActor(

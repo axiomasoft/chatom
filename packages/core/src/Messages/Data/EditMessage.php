@@ -7,6 +7,7 @@ namespace Chatom\Messages\Data;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Attributes\Api;
 use Chatom\Documents\Data\MessageDocument;
+use Chatom\Documents\Internal\ImmutableJson;
 use Chatom\Errors\Exceptions\InvalidCommandException;
 use Chatom\Spaces\Data\SpaceId;
 
@@ -20,10 +21,15 @@ final readonly class EditMessage
         public MessageDocument $content,
         public int $expectedRevision,
         public ?SpaceId $space = null,
-        public ?array $extraData = null,
+        ?array $extraData = null,
     ) {
         if ($expectedRevision < 1) {
             throw InvalidCommandException::field(self::class, 'expectedRevision', 'must be positive');
         }
+
+        $this->extraData = $extraData === null ? null : ImmutableJson::object($extraData);
     }
+
+    /** @var array<string, mixed>|null */
+    public ?array $extraData;
 }

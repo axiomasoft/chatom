@@ -13,6 +13,7 @@ use Chatom\Agents\Contracts\TriggerPolicy;
 use Chatom\Agents\Data\AgentInvocation;
 use Chatom\Agents\Data\AgentMessageSnapshot;
 use Chatom\Agents\Internal\Services\AgentEligibility;
+use Chatom\Agents\Internal\Services\AgentInvocationFactory;
 use Chatom\Agents\Internal\Services\InvocationPayload;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Messages\Pipeline\CompletedMessage;
@@ -31,7 +32,8 @@ final readonly class CaptureAgentInvocations
 {
     public function __construct(private PluginContributions $plugins, private ChannelRepository $channels,
         private ActorDirectory $actors, private Container $container, private TenantContext $tenants,
-        private DeliveryWriter $deliveries, private AgentEligibility $eligibility) {}
+        private DeliveryWriter $deliveries, private AgentEligibility $eligibility,
+        private AgentInvocationFactory $invocations) {}
 
     public function record(OperationContext $context): void
     {
@@ -75,7 +77,7 @@ final readonly class CaptureAgentInvocations
                 if (! $actor instanceof Agent || $actor->handlerKey() !== $definition->handlerKey) {
                     continue;
                 }
-                $trigger = new AgentTrigger($context->space(), $message->channel, $message, $agent, $context->channelType() ?? 'messaging', $depth)->withInvocation($actor->handlerKey());
+                $trigger = $this->invocations->bind(new AgentTrigger($context->space(), $message->channel, $message, $agent, $context->channelType() ?? 'messaging', $depth), $actor->handlerKey());
                 $policy = Values::makeAs($this->container, $definition->trigger, TriggerPolicy::class);
                 $invocation = new AgentInvocation($this->tenants->current(), $context->space(), $message->channel,
                     new AgentMessageSnapshot($message->id, $message->sender, $message->content, $message->position, $message->revision),

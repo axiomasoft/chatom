@@ -7,6 +7,7 @@ namespace Chatom\Documents\Events;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Attributes\Api;
 use Chatom\Channels\Data\ChannelId;
+use Chatom\Documents\Internal\ImmutableJson;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Spaces\Data\SpaceId;
 
@@ -24,9 +25,18 @@ final readonly class ExtensionUpdated
         public string $instanceId,
         public string $type,
         public int $version,
-        public array $data,
+        array $data,
         public ActorRef $actor,
         public ?string $idempotencyKey = null,
-        public ?array $viewerState = null,
-    ) {}
+        ?array $viewerState = null,
+    ) {
+        $this->data = ImmutableJson::object($data);
+        $this->viewerState = $viewerState === null ? null : ImmutableJson::object($viewerState);
+    }
+
+    /** @var array<string, mixed> */
+    public array $data;
+
+    /** @var array<string, mixed>|null */
+    public ?array $viewerState;
 }

@@ -4,6 +4,9 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ## [1.0.0] - Unreleased
 
+- Check public value paths as container-free, including nested `MessageDocument` and `ResolvedExtension` values. `AuditRecord::forActor` and `AgentTrigger::withInvocation` stay exact deprecated host adapters and are not first-party call sites. `AgentTrigger` accepts an optional precomputed `invocationKey`. `AuditRecordFactory` and `AgentInvocationFactory` resolve the actor or tenant and pass finished values into the pure constructors. Drain queued agent jobs serialized by an older binary before restarting workers. No removal is scheduled.
+- `AuditId::generate()` stays the same signature and is now a deprecated host-only mint: it reads the clock and the global UUID callback. First-party channel, repair, and webhook audit ids use injectable `AuditIdFactory`. `AuditId::derive()` and `new AuditId($uuid)` stay pure. Nested `array`/`mixed` payloads on scanned values are copied through `ImmutableJson` before storage, so a nested `ArrayObject` cannot be mutated after construction. Contributor object lists on `SendMessage` must be readonly values. No removal is scheduled.
+
 - Add `RouteContribution`, `PluginRegistrar::routeGroup()`, `EndpointGroups::CORE_API` and optional `RouteDependencyProfile` without changing existing Implement signatures. `RouteSettings` appends defaulted `coreEnabled`/`disabledGroups`; config adds `core_enabled=true` and `disabled_groups=[]`. Legacy `routes(string)` keeps its grouping and host-only filesystem compatibility. Both registration paths now reject route collisions, closure actions and mandatory context removal before atomic merge. Resolved aliases, controller exclusions and effective middleware priority are checked, including cached dispatch. Existing names, URI, actions and default middleware are unchanged.
 - Route cache stores group generation metadata; current effective definitions deny disabled routes and refuse stale fingerprints with `HTTP_ROUTE_CACHE_STALE`. Pre-metadata Chatom caches also refuse dispatch and receive the doctor recovery diagnostic. Rebuild config/definitions/routes and restart workers; raw environment/file changes do not alter cached or running config. Initialize tenant context in host mandatory middleware before actor lookup. Register the HTTP error renderer even when the framework handler was resolved before the provider.
 
@@ -70,6 +73,8 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 ### Deprecated
 
 - Host-only `Audits`/`AuditRecorder` required-effect usage is deprecated in 1.0 in favor of `AuditIntents`/`IdempotentAuditSink`. Synchronous host calls and fake implementations keep their ABI and behavior. Removal is release-owned, no earlier than 2.0 and after at least one released 1.x minor; no removal is scheduled here.
+- Host-only `AuditRecord::forActor` and `AgentTrigger::withInvocation` are deprecated in 1.0. They keep their parameter lists and container behavior. First-party code uses `AuditRecordFactory` and `AgentInvocationFactory`. Removal is not scheduled and cannot precede 2.0 after at least one released 1.x minor.
+- Host-only `AuditId::generate()` is deprecated in 1.0. The signature is unchanged and it still mints through `Str::uuid7()`. First-party code uses `AuditIdFactory`. Removal is not scheduled and cannot precede 2.0 after at least one released 1.x minor.
 
 ### Added
 

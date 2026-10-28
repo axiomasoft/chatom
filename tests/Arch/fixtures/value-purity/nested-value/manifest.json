@@ -1,0 +1,6 @@
+{
+    "types": {
+        "Fixture\\Data\\ChildValue": {"kind": "class"},
+        "Fixture\\Data\\ParentValue": {"kind": "class"}
+    }
+}

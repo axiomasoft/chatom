@@ -6,6 +6,7 @@ namespace Chatom\Channels\Data;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Attributes\Api;
+use Chatom\Documents\Internal\ImmutableJson;
 use Chatom\Errors\Exceptions\InvalidCommandException;
 use Chatom\Spaces\Data\SpaceId;
 
@@ -23,11 +24,20 @@ final readonly class UpdateChannel
         public ?SpaceId $space = null,
         public ?string $name = null,
         public ?string $title = null,
-        public ?array $settings = null,
-        public ?array $extraData = null,
+        ?array $settings = null,
+        ?array $extraData = null,
     ) {
         if ($expectedRevision < 1) {
             throw InvalidCommandException::field(self::class, 'expectedRevision', 'must be positive');
         }
+
+        $this->settings = $settings === null ? null : ImmutableJson::object($settings);
+        $this->extraData = $extraData === null ? null : ImmutableJson::object($extraData);
     }
+
+    /** @var array<string, mixed>|null */
+    public ?array $settings;
+
+    /** @var array<string, mixed>|null */
+    public ?array $extraData;
 }

@@ -2910,6 +2910,12 @@ Methods:
 - `key(): string`
 - `settingsClass(): string`
 
+### `Chatom\Diagnostics\Contracts\ConnectionIndependentHealthCheck` <Badge text="since 1.0" />
+
+interface
+
+Implements `Chatom\Diagnostics\Contracts\HealthCheck`.
+
 ### `Chatom\Diagnostics\Contracts\HealthCheck` <Badge text="since 1.0" />
 
 interface
@@ -3053,6 +3059,14 @@ Methods:
 
 - `protected isoAttribute(string $key): ?string`
 - `protected stringId(string $key): ?string`
+
+### `Chatom\Http\RouteDependencyProfile` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `requiresEndpointGroups(): bool`
 
 ### `Chatom\Members\Models\ChannelMember` <Badge text="since 1.0" />
 
@@ -3692,7 +3706,7 @@ Properties:
 
 Methods:
 
-- `__construct(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Channels\Data\ChannelId $channel, \Chatom\Messages\Data\MessageView $message, \Chatom\Actors\Data\ActorRef $agent, string $channelType = 'messaging', int $depth = 0)`
+- `__construct(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Channels\Data\ChannelId $channel, \Chatom\Messages\Data\MessageView $message, \Chatom\Actors\Data\ActorRef $agent, string $channelType = 'messaging', int $depth = 0, string $invocationKey = '')`
 - `invocationKey(): string`
 - `withInvocation(string $handlerKey): \self`
 
@@ -4285,6 +4299,8 @@ final readonly class
 
 Properties:
 
+- `readonly bool $coreEnabled`
+- `readonly array $disabledGroups`
 - `readonly bool $enabled`
 - `readonly array $endpoints`
 - `readonly array $middleware`
@@ -4292,7 +4308,7 @@ Properties:
 
 Methods:
 
-- `__construct(string $prefix, array $middleware, array $endpoints = [], bool $enabled = true)`
+- `__construct(string $prefix, array $middleware, array $endpoints = [], bool $enabled = true, bool $coreEnabled = true, array $disabledGroups = [])`
 
 ### `Chatom\Configuration\Data\StorageSettings` <Badge text="since 1.0" />
 
@@ -4360,6 +4376,19 @@ Methods:
 
 - `__construct(bool $ok, array $findings, array $slices, string $space, string $generatedAt)`
 - `toArray(): array`
+
+### `Chatom\Diagnostics\Data\HealthCheckDefinition` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $code`
+- `readonly string $handler`
+
+Methods:
+
+- `__construct(string $code, string $handler)`
 
 ### `Chatom\Diagnostics\Enums\Severity` <Badge text="since 1.0" />
 
@@ -4722,6 +4751,14 @@ Methods:
 
 - `__construct(string $familyKey, string $occurrenceKey, string $subject, array $data, ?int $resourceRevision = null)`
 
+### `Chatom\Http\EndpointGroups` <Badge text="since 1.0" />
+
+final class
+
+Constants:
+
+- `const CORE_API = 'chatom.core.api'`
+
 ### `Chatom\Http\Resources\CursorResourceCollection` <Badge text="since 1.0" />
 
 final class
@@ -4735,6 +4772,23 @@ Methods:
 - `__construct(mixed $resource, mixed $collects)`
 - `paginationInformation(mixed $request, mixed $paginated, array $default): array`
 - `static project(\Illuminate\Pagination\CursorPaginator $source, string $collects, array $views): \self`
+
+### `Chatom\Http\RouteContribution` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $file`
+- `readonly string $id`
+- `readonly array $middleware`
+- `readonly string $namePrefix`
+- `readonly array $requiresEndpointGroups`
+- `readonly string $uriPrefix`
+
+Methods:
+
+- `__construct(string $id, string $file, string $uriPrefix = '', string $namePrefix = '', array $middleware = [], array $requiresEndpointGroups = [])`
 
 ### `Chatom\Members\Pipeline\BootstrappedMembers` <Badge text="since 1.0" />
 
@@ -5343,6 +5397,19 @@ Methods:
 - `static audit(string $auditId): \self`
 - `static event(string $eventId): \self`
 
+### `Chatom\Outbox\Data\OutboxConsumerDefinition` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $handler`
+- `readonly string $key`
+
+Methods:
+
+- `__construct(string $key, string $handler)`
+
 ### `Chatom\Outbox\Data\OutboxRecord` <Badge text="since 1.0" />
 
 final readonly class
@@ -5467,6 +5534,101 @@ Methods:
 
 - `resourceRoot(string $owner): ?string`
 
+### `Chatom\Plugins\Data\CommandDefinition` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $handler`
+- `readonly string $name`
+
+Methods:
+
+- `__construct(string $name, string $handler)`
+
+### `Chatom\Plugins\Data\ConfigSectionDefinition` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $handler`
+- `readonly string $key`
+- `readonly ?string $readKey`
+
+Methods:
+
+- `__construct(string $key, string $handler, ?string $readKey = null)`
+
+### `Chatom\Plugins\Data\MessageContributorDefinition` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly array $fields`
+- `readonly string $handler`
+- `readonly string $key`
+
+Methods:
+
+- `__construct(string $key, string $handler, array $fields)`
+
+### `Chatom\Plugins\Data\PrunerDefinition` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $handler`
+- `readonly string $key`
+
+Methods:
+
+- `__construct(string $key, string $handler)`
+
+### `Chatom\Plugins\Data\PurgeMemberDefinition` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $handler`
+- `readonly string $key`
+
+Methods:
+
+- `__construct(string $key, string $handler)`
+
+### `Chatom\Plugins\Data\SchemaDefinition` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $handler`
+- `readonly string $id`
+
+Methods:
+
+- `__construct(string $id, string $handler)`
+
+### `Chatom\Plugins\Data\SpaceDefinition` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $handler`
+- `readonly string $id`
+- `readonly ?string $settingsClass`
+- `readonly ?string $settingsProperty`
+
+Methods:
+
+- `__construct(string $id, string $handler, ?string $settingsClass = null, ?string $settingsProperty = null)`
+
 ### `Chatom\Plugins\PluginManifest` <Badge text="since 1.0" />
 
 final readonly class
@@ -5502,30 +5664,41 @@ Methods:
 - `capability(\Chatom\Capabilities\Data\CapabilityDefinition $capability): \self`
 - `channelActions(string $actions): \self`
 - `channelType(string $key, \Chatom\Channels\Data\ChannelTypeDefinition $type): \self`
+- `commandDefinitions(\Chatom\Plugins\Data\CommandDefinition ...$commands): \self`
 - `commands(string ...$commands): \self`
 - `config(string ...$sections): \self`
+- `configDefinitions(\Chatom\Plugins\Data\ConfigSectionDefinition ...$sections): \self`
 - `declarations(): array`
 - `delivery(\Chatom\Outbox\Data\DeliveryDefinition $definition): \self`
 - `driver(\Chatom\Plugins\Enums\DriverKind $kind, string $name, string $factory, bool $default = false): \self`
 - `eventFamily(\Chatom\Events\EventFamily $family): \self`
 - `eventSubscription(\Chatom\Events\EventSubscription $subscription): \self`
 - `healthCheck(string $check): \self`
+- `healthCheckDefinition(\Chatom\Diagnostics\Data\HealthCheckDefinition $check): \self`
 - `mediaProbe(\Chatom\Storage\Enums\MediaKind $kind, string $probe): \self`
 - `messageContributor(string $contributor): \self`
+- `messageContributorDefinition(\Chatom\Plugins\Data\MessageContributorDefinition $contributor): \self`
 - `messageFiles(string $source): \self`
 - `model(string $key, string $model): \self`
 - `node(\Chatom\Documents\NodeDefinition $node): \self`
 - `operation(\Chatom\Operations\Pipeline\OperationDefinition $operation): \self`
 - `outboxConsumer(string $consumer): \self`
+- `outboxConsumerDefinition(\Chatom\Outbox\Data\OutboxConsumerDefinition $consumer): \self`
 - `pruner(string $pruner): \self`
+- `prunerDefinition(\Chatom\Plugins\Data\PrunerDefinition $pruner): \self`
 - `purgeMember(string $member): \self`
+- `purgeMemberDefinition(\Chatom\Plugins\Data\PurgeMemberDefinition $member): \self`
 - `purgeMemberV2(string $member): \self`
 - `rebuilder(string $rebuilder): \self`
+- `rebuilderDefinition(\Chatom\Repair\Data\RebuilderDefinition $rebuilder): \self`
+- `routeGroup(\Chatom\Http\RouteContribution $group): \self`
 - `routes(string $file): \self`
 - `schema(string $component): \self`
+- `schemaDefinition(\Chatom\Plugins\Data\SchemaDefinition $component): \self`
 - `searchProjection(\Chatom\Search\Data\SearchProjectionDefinition $definition): \self`
 - `space(string $provider): \self`
-- `spaceEntity(string $key, string $tableSuffix, string $model): \self`
+- `spaceDefinition(\Chatom\Plugins\Data\SpaceDefinition $provider): \self`
+- `spaceEntity(string $key, string $tableSuffix, string $model, ?string $defaultModel = null): \self`
 - `stage(\Chatom\Operations\Pipeline\StageDefinition $stage): \self`
 - `telemetryLabels(string $label, string ...$values): \self`
 
@@ -5577,6 +5750,19 @@ Properties:
 Methods:
 
 - `__construct(string $channelId, string $readerId, string $lastReadMessageId)`
+
+### `Chatom\Repair\Data\RebuilderDefinition` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $handler`
+- `readonly string $projection`
+
+Methods:
+
+- `__construct(string $projection, string $handler)`
 
 ### `Chatom\Repair\Data\RepairManifest` <Badge text="since 1.0" />
 
@@ -6408,7 +6594,7 @@ Constants:
 
 - `const ACCEPT_ANSWER = 'forum.accept-answer'`
 - `const CAST_VOTE = 'forum.cast-vote'`
-- `const CONFIG_SECTIONS = ['Chatom\Forum\Internal\Sections\ForumSection', 'Chatom\Forum\Internal\Sections\ForumModerationSection', 'Chatom\Forum\Internal\Sections\ForumContentLimitsSection']`
+- `const CONFIG_SECTIONS = ['Chatom\Forum\Internal\Sections\ForumSection', 'Chatom\Forum\Internal\Sections\ForumModerationSection', 'Chatom\Forum\Internal\Sections\ForumContentLimitsSection', 'Chatom\Forum\Internal\Sections\ForumHttpSection']`
 - `const CREATE_TOPIC = 'forum.create-topic'`
 - `const DELETE_SUBSCRIPTION = 'forum.delete-subscription'`
 - `const FLAG_POST = 'forum.flag-post'`
@@ -6435,7 +6621,7 @@ Extends `Illuminate\Support\ServiceProvider`.
 
 Constants:
 
-- `const CONFIG_SECTIONS = ['Chatom\Forum\Internal\Sections\ForumSection', 'Chatom\Forum\Internal\Sections\ForumModerationSection', 'Chatom\Forum\Internal\Sections\ForumContentLimitsSection']`
+- `const CONFIG_SECTIONS = ['Chatom\Forum\Internal\Sections\ForumSection', 'Chatom\Forum\Internal\Sections\ForumModerationSection', 'Chatom\Forum\Internal\Sections\ForumContentLimitsSection', 'Chatom\Forum\Internal\Sections\ForumHttpSection']`
 - `const TYPE = 'forum_topic'`
 
 Methods:

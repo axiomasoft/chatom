@@ -26,6 +26,9 @@ final readonly class AuditId implements Stringable
         }
     }
 
+    /**
+     * @deprecated 1.0 Host-only UUID mint. It reads the clock and the global UUID callback. First-party callers use AuditIdFactory. No removal is scheduled; removal cannot precede 2.0 and at least one released 1.x minor.
+     */
     public static function generate(): self
     {
         return new self((string) Str::uuid7());

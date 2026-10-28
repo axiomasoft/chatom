@@ -10,6 +10,7 @@ use Chatom\Attributes\Api;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Data\ResolvedExtension;
+use Chatom\Documents\Internal\ImmutableJson;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Reactions\Data\ReactionView;
@@ -44,10 +45,10 @@ final readonly class MessageView
         public ?string $clientMessageId,
         public int $position,
         public int $revision,
-        public ?array $extraData,
+        ?array $extraData,
         public array $nodes,
-        public array $contributions,
-        public array $extra,
+        array $contributions,
+        array $extra,
         public ?DateTimeImmutable $editedAt,
         public DateTimeImmutable $createdAt,
         public DateTimeImmutable $updatedAt,
@@ -55,5 +56,18 @@ final readonly class MessageView
         public ?ActorKind $senderKind = null,
         public ?array $attachments = null,
         public ?MessageId $threadRoot = null,
-    ) {}
+    ) {
+        $this->extraData = $extraData === null ? null : ImmutableJson::object($extraData);
+        $this->contributions = ImmutableJson::object($contributions);
+        $this->extra = ImmutableJson::object($extra);
+    }
+
+    /** @var array<string, mixed>|null */
+    public ?array $extraData;
+
+    /** @var array<string, mixed> */
+    public array $contributions;
+
+    /** @var array<string, mixed> */
+    public array $extra;
 }

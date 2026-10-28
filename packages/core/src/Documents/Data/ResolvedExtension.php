@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Documents\Data;
 
 use Chatom\Attributes\Api;
+use Chatom\Documents\Internal\ImmutableJson;
 
 /**
  * One resolved extension instance for the read surface: the document
@@ -31,10 +32,15 @@ final readonly class ResolvedExtension
         public int $version,
         public string $instanceId,
         public ?string $fallbackText,
-        public array $data,
+        array $data,
         public string $status = 'ok',
         public ?string $reason = null,
-    ) {}
+    ) {
+        $this->data = ImmutableJson::object($data);
+    }
+
+    /** @var array<string, mixed> */
+    public array $data;
 
     /**
      * @return array<string, mixed>

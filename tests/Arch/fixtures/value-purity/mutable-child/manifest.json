@@ -1,0 +1,6 @@
+{
+    "types": {
+        "Fixture\\Data\\MutableChild": {"kind": "class"},
+        "Fixture\\Data\\HoldsChild": {"kind": "class"}
+    }
+}

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Agents\Contracts;
 
-use ArrayObject;
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Agents\Internal\Services\InvocationKeys;
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
 use Chatom\Channels\Data\ChannelId;
@@ -17,9 +17,10 @@ use LogicException;
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class AgentTrigger
 {
-    /** @var ArrayObject<string, string> */
-    private ArrayObject $invocationBinding;
-
+    /**
+     * @param  string  $invocationKey  precomputed digest; empty means the invocation is not bound.
+     *                                 First-party code receives it from AgentInvocationFactory. Hosts may omit it.
+     */
     public function __construct(
         public SpaceId $space,
         public ChannelId $channel,
@@ -27,34 +28,31 @@ final readonly class AgentTrigger
         public ActorRef $agent,
         public string $channelType = 'messaging',
         public int $depth = 0,
-    ) {
-        $this->invocationBinding = new ArrayObject(['key' => '']);
-    }
+        private string $invocationKey = '',
+    ) {}
 
+    /**
+     * @deprecated 1.0 Host-only container adapter. First-party callers use AgentInvocationFactory. No removal is scheduled; removal cannot precede 2.0 and at least one released 1.x minor.
+     */
     public function withInvocation(string $handlerKey): self
     {
-        $trigger = new self($this->space, $this->channel, $this->message, $this->agent, $this->channelType, $this->depth);
-        $trigger->invocationBinding['key'] = hash('sha256', json_encode([
-            'v' => 1,
-            'tenant' => resolve(ScopeResolver::class)->tenantSegment(),
-            'space' => $this->space->value,
-            'message' => (string) $this->message->id,
-            'agent_type' => $this->agent->type,
-            'agent_id' => $this->agent->id,
-            'handler' => $handlerKey,
-        ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
-
-        return $trigger;
+        return new self(
+            $this->space,
+            $this->channel,
+            $this->message,
+            $this->agent,
+            $this->channelType,
+            $this->depth,
+            InvocationKeys::hash(resolve(ScopeResolver::class)->tenantSegment(), $this, $handlerKey),
+        );
     }
 
     public function invocationKey(): string
     {
-        $key = $this->invocationBinding['key'] ?? '';
-
-        if ($key === '') {
+        if ($this->invocationKey === '') {
             throw new LogicException('Invocation is not bound');
         }
 
-        return $key;
+        return $this->invocationKey;
     }
 }

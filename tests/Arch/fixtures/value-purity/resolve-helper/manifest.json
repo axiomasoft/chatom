@@ -1,0 +1,7 @@
+{
+    "types": {
+        "Fixture\\Data\\Resolves": {"kind": "class"},
+        "Fixture\\Data\\ReadsConfig": {"kind": "class"},
+        "Fixture\\Data\\ReadsEnv": {"kind": "class"}
+    }
+}

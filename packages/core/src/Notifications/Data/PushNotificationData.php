@@ -6,6 +6,7 @@ namespace Chatom\Notifications\Data;
 
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
+use Chatom\Documents\Internal\ImmutableJson;
 
 /**
  * Payload handed to a PushDriver for delivery to one or many recipients.
@@ -19,8 +20,13 @@ final readonly class PushNotificationData
     public function __construct(
         public string $title,
         public string $body,
-        public array $data = [],
-    ) {}
+        array $data = [],
+    ) {
+        $this->data = ImmutableJson::object($data);
+    }
+
+    /** @var array<string, mixed> */
+    public array $data;
 
     /**
      * @param  array{title: string, body: string, data?: array<string, mixed>|null, ...<string, mixed>}  $attributes

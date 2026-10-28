@@ -9,6 +9,7 @@ use Chatom\Audit\AuditIntents;
 use Chatom\Audit\Data\AuditId;
 use Chatom\Audit\Data\AuditIntent;
 use Chatom\Audit\Enums\AuditAction;
+use Chatom\Audit\Internal\Services\AuditIdFactory;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
@@ -41,6 +42,7 @@ final class EndpointAudience
         private readonly WebhookDeliveryPolicy $policy,
         private readonly EgressProfiles $profiles,
         private readonly SpaceTransactions $transactions,
+        private readonly AuditIdFactory $auditIds,
     ) {}
 
     /**
@@ -68,7 +70,7 @@ final class EndpointAudience
         $this->assertUrl(url: $url, profile: EgressProfile::public());
 
         $storageSpace = resolve(SpaceDefinitions::class)->get(SpaceId::from($space ?? 'default'));
-        $auditId = AuditId::generate();
+        $auditId = $this->auditIds->generate();
         $occurredAt = new DateTimeImmutable;
 
         return $this->transactions->run($storageSpace->spaceId(), function () use ($storageSpace, $url, $events, $secret, $scope, $space, $storageConnection, $dataAllowlist, $allowlist, $auditId, $occurredAt): WebhookEndpoint {
@@ -99,7 +101,7 @@ final class EndpointAudience
      */
     public function update(WebhookEndpoint $endpoint, array $changes): WebhookEndpoint
     {
-        $auditId = AuditId::generate();
+        $auditId = $this->auditIds->generate();
         $occurredAt = new DateTimeImmutable;
         $storageSpace = $this->storageSpace($endpoint);
 
@@ -168,7 +170,7 @@ final class EndpointAudience
     public function assignEgressProfile(WebhookEndpoint $endpoint, ?string $profile, ActorRef $by, bool $operator = false): WebhookEndpoint
     {
         $space = $this->storageSpace($endpoint);
-        $auditId = AuditId::generate();
+        $auditId = $this->auditIds->generate();
         $occurredAt = new DateTimeImmutable;
 
         return $this->transactions->run($space, function () use ($endpoint, $profile, $by, $operator, $space, $auditId, $occurredAt): WebhookEndpoint {
@@ -237,7 +239,7 @@ final class EndpointAudience
      */
     private function deactivate(WebhookEndpoint $endpoint, string $outcome, array $state): WebhookEndpoint
     {
-        $auditId = AuditId::generate();
+        $auditId = $this->auditIds->generate();
         $occurredAt = new DateTimeImmutable;
 
         return $this->transactions->run($this->storageSpace($endpoint), function () use ($endpoint, $outcome, $state, $auditId, $occurredAt): WebhookEndpoint {
@@ -256,7 +258,7 @@ final class EndpointAudience
         Secret::fromString($secret, 1);
 
         $space = $this->storageSpace($endpoint);
-        $auditId = AuditId::generate();
+        $auditId = $this->auditIds->generate();
         $occurredAt = new DateTimeImmutable;
 
         return $this->transactions->run($space, function () use ($endpoint, $secret, $space, $auditId, $occurredAt): WebhookEndpoint {

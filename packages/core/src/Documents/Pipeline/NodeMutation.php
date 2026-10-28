@@ -6,6 +6,7 @@ namespace Chatom\Documents\Pipeline;
 
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
+use Chatom\Documents\Internal\ImmutableJson;
 
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class NodeMutation
@@ -19,9 +20,18 @@ final readonly class NodeMutation
         public string $instanceId,
         public string $type,
         public int $version,
-        public array $data,
+        array $data,
         public string $actorId,
         public ?string $idempotencyKey,
-        public ?array $viewerState,
-    ) {}
+        ?array $viewerState,
+    ) {
+        $this->data = ImmutableJson::object($data);
+        $this->viewerState = $viewerState === null ? null : ImmutableJson::object($viewerState);
+    }
+
+    /** @var array<string, mixed> */
+    public array $data;
+
+    /** @var array<string, mixed>|null */
+    public ?array $viewerState;
 }

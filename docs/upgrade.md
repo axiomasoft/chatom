@@ -279,6 +279,18 @@ Forum flags use `outboxConsumer(ForumFlagAuditConsumer::class)` and existing `ke
 
 The [audit payload schema](../packages/core/resources/contracts/audit-intent.json) lists protected actor/target/provenance/tenant fields, target allowlist, access and retention. Ledger payload access belongs to tenant-scoped relay, configured system sinks and explicitly authorized operators. No reason, private note, body, viewer projection, credentials or live moderator list is copied from transient events. Keep destination deduplication for at least the configured redrive horizon (default 30 days) and while any redrivable intent remains. Keep local nonterminal/dead work until explicit recovery, cancellation or audited expiry. Historical retention and destination access remain host policy. Delivery is at-least-once with deterministic deduplication; remote insertion is eventual.
 
+## Pure value factories
+
+`AuditRecord::forActor` and `AgentTrigger::withInvocation` remain callable and keep their parameter lists. Both are deprecated host-only adapters in 1.0: each reads the container (the actor directory, or the current tenant) and then builds a pure value. Under the existing SemVer policy, removal can occur no earlier than 2.0 after at least one released 1.x minor; this change schedules no removal and moves no existing deadline.
+
+First-party code does not call them. Inject `AuditRecordFactory` when a host actor must become an `ActorRef`, and `AgentInvocationFactory` when a trigger needs its invocation digest. Those factories read the directory or the tenant and pass finished values into the value constructors. `AgentTrigger` gains an optional trailing `string $invocationKey = ''`. Omitting it preserves the previous constructor call. An empty key still means the invocation is not bound. The key is an immutable string, not an `ArrayObject`.
+
+`AuditId::generate()` keeps `generate(): self` and is deprecated host-only in 1.0. It reads the clock and the global UUID callback (`Str::uuid7()`). Inject `AuditIdFactory` and pass `new AuditId($uuid)` or `AuditId::derive()` when the id is already known; those paths do not call the callback. Under the existing SemVer policy, removal can occur no earlier than 2.0 after at least one released 1.x minor; this change schedules no removal and moves no existing deadline. Channel refusal audits, repair, webhook endpoint lifecycle, and DLQ redrive mint through the factory. A fixed UUID string passed to `new AuditId` is unchanged.
+
+Scanned value payloads typed as bare `array`, `mixed`, or `array<string, mixed>` are copied through `ImmutableJson` before they are stored. A nested `ArrayObject` is rejected at construction. `MessageDocument` and `EventEnvelope` already copied their JSON. `SendMessage` contribution groups must be readonly objects; JSON `extraData` is copied. This does not sandbox arbitrary reflection.
+
+Queued `RunAgentHandler` jobs from an older binary stored that binding as an `ArrayObject` inside the serialized trigger. Drain those jobs before restarting workers. A job serialized by this version keeps the digest without asking the worker for the tenant.
+
 This page covers the upgrade to `1.0` from `0.5.0`, the last pre-1.0 release, and from `1.0.0-rc.1`, the interim
 build of the main branch that was never tagged. Releases before `0.5.0` were internal and are not covered. The full list of changes is in the [CHANGELOG](https://github.com/axiomasoft/chatom/blob/main/CHANGELOG.md).
 
@@ -1025,6 +1037,7 @@ This section is generated from the API transition map. It lists every supported 
 | Type | Member | Change |
 | --- | --- | --- |
 | `Chatom\Actors\Data\ActorRef` | `constants.TYPE_PATTERN` | added |
+| `Chatom\Agents\Contracts\AgentTrigger` | `methods.__construct` | changed |
 | `Chatom\Agents\Contracts\AgentTrigger` | `methods.invocationKey` | added |
 | `Chatom\Agents\Contracts\AgentTrigger` | `methods.withInvocation` | added |
 | `Chatom\Agents\Data\AgentDefinition` | `methods.__construct` | changed |

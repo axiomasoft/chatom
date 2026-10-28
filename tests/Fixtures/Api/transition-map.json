@@ -2127,6 +2127,12 @@
         },
         {
             "type": "Chatom\\Agents\\Contracts\\AgentTrigger",
+            "member": "methods.__construct",
+            "change": "changed",
+            "basis": "Optional precomputed invocation key. First-party code uses AgentInvocationFactory; withInvocation remains the deprecated host adapter."
+        },
+        {
+            "type": "Chatom\\Agents\\Contracts\\AgentTrigger",
             "member": "methods.invocationKey",
             "change": "added",
             "basis": "D12: stable handler invocation key"

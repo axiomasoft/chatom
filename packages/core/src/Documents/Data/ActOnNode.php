@@ -6,6 +6,7 @@ namespace Chatom\Documents\Data;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Attributes\Api;
+use Chatom\Documents\Internal\ImmutableJson;
 use Chatom\Errors\Exceptions\InvalidCommandException;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Spaces\Data\SpaceId;
@@ -18,7 +19,7 @@ final readonly class ActOnNode
         public MessageId $message,
         public string $instanceId,
         public string $actionId,
-        public mixed $value,
+        mixed $value,
         public ActorRef $actor,
         public ?string $idempotencyKey = null,
         public ?SpaceId $space = null,
@@ -34,5 +35,10 @@ final readonly class ActOnNode
         if ($idempotencyKey !== null && ($idempotencyKey === '' || strlen($idempotencyKey) > 128)) {
             throw InvalidCommandException::field(self::class, 'idempotencyKey', 'must be 1..128 bytes');
         }
+
+        $this->value = ImmutableJson::copy($value);
     }
+
+    /** @var scalar|array<array-key, mixed>|null */
+    public mixed $value;
 }

@@ -6,6 +6,7 @@ namespace Chatom\Attachments\Data;
 
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
+use Chatom\Documents\Internal\ImmutableJson;
 use Chatom\Storage\Enums\MediaKind;
 use TypeError;
 
@@ -24,8 +25,13 @@ final readonly class AttachmentData
         public string $url,
         public int $sizeBytes,
         public ?string $name = null,
-        public array $meta = [],
-    ) {}
+        array $meta = [],
+    ) {
+        $this->meta = ImmutableJson::object($meta);
+    }
+
+    /** @var array<string, mixed> */
+    public array $meta;
 
     /**
      * @param  array<string, mixed>  $attributes

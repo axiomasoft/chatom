@@ -6,6 +6,7 @@ namespace Chatom\Diagnostics\Data;
 
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
+use Chatom\Documents\Internal\ImmutableJson;
 
 /**
  * Read-only doctor report. Never mutates state.
@@ -20,10 +21,15 @@ final readonly class DoctorReport
     public function __construct(
         public bool $ok,
         public array $findings,
-        public array $slices,
+        array $slices,
         public string $space,
         public string $generatedAt,
-    ) {}
+    ) {
+        $this->slices = ImmutableJson::object($slices);
+    }
+
+    /** @var array<string, array<string, mixed>> */
+    public array $slices;
 
     /**
      * @return array{ok: bool, space: string, generated_at: string, findings: list<array<string, string>>, slices: array<string, array<string, mixed>>}

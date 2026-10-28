@@ -7,9 +7,9 @@ namespace Chatom\Channels\Internal\Services;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Audit\AuditIntents;
-use Chatom\Audit\Data\AuditId;
 use Chatom\Audit\Data\AuditIntent;
 use Chatom\Audit\Enums\AuditAction;
+use Chatom\Audit\Internal\Services\AuditIdFactory;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Channels\Exceptions\ChannelTransitionException;
 use Chatom\Channels\Exceptions\DirectChannelsUnsupportedException;
@@ -66,6 +66,7 @@ final readonly class ChannelService
         private ChannelRepository $channels,
         private SpaceRegistry $spaces,
         private ActorDirectory $actors,
+        private AuditIdFactory $auditIds,
     ) {}
 
     /**
@@ -324,7 +325,7 @@ final readonly class ChannelService
     private function auditAttempt(Channel $channel, Actor $actor, AuditAction $action, array $target, string $outcome): void
     {
         $space = $this->space($this->spaceOf($channel))->spaceId();
-        $intent = new AuditIntent(AuditId::generate(), $space, $action,
+        $intent = new AuditIntent($this->auditIds->generate(), $space, $action,
             $this->actors->refOf($actor), $target, $outcome, new DateTimeImmutable);
         $transactions = resolve(SpaceTransactions::class);
         $work = fn () => resolve(AuditIntents::class)->record($intent);
