@@ -83,13 +83,20 @@ final class Redactor
         return $out;
     }
 
-    private static function denied(string $key): bool
+    public static function deniedKey(string $key): bool
     {
-        if (in_array($key, self::DENY_KEYS, true)) {
+        $key = strtolower($key);
+
+        if (in_array($key, self::DENY_KEYS, true) || $key === 'private' || str_ends_with($key, 'body')) {
             return true;
         }
 
         return array_any(['secret', 'token', 'password', 'authorization'], fn (string $needle): bool => str_contains($key, $needle));
+    }
+
+    private static function denied(string $key): bool
+    {
+        return self::deniedKey($key);
     }
 
     private static function looksSecret(string $value): bool

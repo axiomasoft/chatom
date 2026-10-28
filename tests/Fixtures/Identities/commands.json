@@ -53,11 +53,29 @@
                     "arguments": [],
                     "options": []
                 },
+                "chatom:outbox": {
+                    "arguments": [
+                        "action"
+                    ],
+                    "options": [
+                        "--actor",
+                        "--apply",
+                        "--consumer",
+                        "--id",
+                        "--json",
+                        "--limit",
+                        "--reason",
+                        "--space",
+                        "--status"
+                    ]
+                },
                 "chatom:pipelines": {
                     "arguments": [
                         "operation"
                     ],
-                    "options": []
+                    "options": [
+                        "--json"
+                    ]
                 },
                 "chatom:prune": {
                     "arguments": [],

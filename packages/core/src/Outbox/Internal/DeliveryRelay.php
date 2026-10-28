@@ -75,15 +75,22 @@ final readonly class DeliveryRelay
         }
 
         if (! $fanout && ! $this->leases->beforeSend($claim)) {
+            $this->observe($claim, 0, null);
+
             return false;
         }
         DeliveryTimeout::assertAvailable();
+        $started = hrtime(true);
 
         try {
             // Construction can perform host work: verify lease and cancellation again afterwards.
             $handler = $this->container->make($claim->definition->handler, in_array($claim->record->key, ['core.agent', 'core.push', 'core.push.fanout'], true) ? ['claim' => $claim] : []);
 
             if (! $handler instanceof DeliveryHandler || (! $fanout && ! $this->leases->beforeSend($claim))) {
+                if (! $fanout) {
+                    $this->observe($claim, $this->latency($started), null);
+                }
+
                 return false;
             }
             $result = DeliveryTimeout::run($claim->definition->timeoutSeconds, fn () => $handler->deliver($claim->record));
@@ -96,11 +103,53 @@ final readonly class DeliveryRelay
         }
         $settled = $this->leases->settle($claim, $result);
 
-        if ($settled && ! $fanout) {
-            $status = $this->leases->rows($claim->record->space)->where('delivery_id', $claim->record->deliveryId->value)->value('status');
-            $this->signals->delivery(Values::string($status));
+        if (! $fanout) {
+            $status = $this->observe($claim, $this->latency($started), $result);
+
+            if ($settled) {
+                $this->signals->delivery($status);
+            }
         }
 
         return $settled;
+    }
+
+    private function observe(DeliveryClaim $claim, int $latency, ?DeliveryResult $result): string
+    {
+        $row = $this->leases->rows($claim->record->space)->where('delivery_id', $claim->record->deliveryId->value)
+            ->first(['status', 'last_error_code', 'leased_until']);
+        $status = $row === null ? '' : Values::string($row->status);
+
+        if ($row === null) {
+            return $status;
+        }
+        $lease = 'none';
+
+        if ($status === 'leased' && is_string($row->leased_until) && $row->leased_until !== '') {
+            $now = DeliveryClock::read($this->transactions->connection($claim->record->space))->format('Y-m-d H:i:s');
+            $lease = $row->leased_until < $now ? 'expired' : 'active';
+        }
+        $code = is_string($row->last_error_code) && $row->last_error_code !== ''
+            ? $row->last_error_code
+            : ($result?->errorCode ?? $result?->reason);
+        $this->signals->deliveryState(
+            event: $claim->record->sourceEventId,
+            deliveryId: $claim->record->deliveryId->value,
+            consumer: $claim->record->key,
+            destinationKey: $claim->record->destinationKey,
+            attempt: $claim->record->attempt,
+            status: $status,
+            lease: $lease,
+            latency: $latency,
+            errorCode: is_string($code) ? $code : null,
+            protected: $claim->tenant === null || $claim->tenant === '' ? [] : ['tenant' => $claim->tenant],
+        );
+
+        return $status;
+    }
+
+    private function latency(int $started): int
+    {
+        return max(0, (int) ((hrtime(true) - $started) / 1_000_000));
     }
 }

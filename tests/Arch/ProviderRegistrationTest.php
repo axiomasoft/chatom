@@ -60,7 +60,7 @@ it('registers each package publish group commands sections and optimize hooks', 
     expect($commands)->toBe([
         'chatom:about', 'chatom:attachments:sweep', 'chatom:clear', 'chatom:doctor',
         'chatom:forum:rerank', 'chatom:install', 'chatom:make-space',
-        'chatom:nodes:upgrade', 'chatom:optimize', 'chatom:pipelines', 'chatom:prune', 'chatom:relay', 'chatom:repair',
+        'chatom:nodes:upgrade', 'chatom:optimize', 'chatom:outbox', 'chatom:pipelines', 'chatom:prune', 'chatom:relay', 'chatom:repair',
         'chatom:restore-rehearse', 'chatom:schema:doctor', 'chatom:schema:repair', 'chatom:schema:status', 'chatom:schema:sync',
         'chatom:schema:uninstall', 'chatom:webhooks:disable', 'chatom:webhooks:egress-profile', 'chatom:webhooks:list', 'chatom:webhooks:redrive',
         'chatom:webhooks:register', 'chatom:webhooks:retry', 'chatom:webhooks:rotate', 'chatom:webhooks:show',

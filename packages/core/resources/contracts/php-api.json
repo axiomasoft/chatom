@@ -7365,7 +7365,9 @@
                 "RecoveryFail": "SIG-RECOVERY-FAIL",
                 "Corr": "SIG-CORR",
                 "AgentsLoopStopped": "agents.loop_stopped",
-                "AfterCommitFail": "SIG-AFTER-COMMIT-FAIL"
+                "AfterCommitFail": "SIG-AFTER-COMMIT-FAIL",
+                "Operation": "SIG-OPERATION",
+                "DeliveryState": "SIG-DELIVERY"
             },
             "methods": {
                 "allowedLabels": "allowedLabels(): array",
@@ -7387,7 +7389,9 @@
                 "afterCommitFailure": "afterCommitFailure(string $operation, string $stage): void",
                 "corr": "corr(string $operationId, string $operation): void",
                 "delivery": "delivery(string $status, ?string $failureClass = null): void",
+                "deliveryState": "deliveryState(?string $event, string $deliveryId, string $consumer, string $destinationKey, int $attempt, string $status, string $lease, int $latency, ?string $errorCode, array $protected = []): void",
                 "drift": "drift(\\Chatom\\Repair\\Contracts\\Projection $projection): void",
+                "operation": "operation(string $id, string $correlation, string $space, string $operation, string $plugin, string $actorKind, string $phase, string $outcome, int $duration, int $retry, string $receipt, array $protected = []): void",
                 "outboxAge": "outboxAge(float $seconds, int $due): void",
                 "recoveryFail": "recoveryFail(string $outcome): void",
                 "sendOutcome": "sendOutcome(string $operation, string $outcome): void"
@@ -7623,8 +7627,12 @@
                 "signature": "chatom:optimize"
             },
             {
+                "name": "chatom:outbox",
+                "signature": "chatom:outbox [options] [--] <action>"
+            },
+            {
                 "name": "chatom:pipelines",
-                "signature": "chatom:pipelines [<operation>]"
+                "signature": "chatom:pipelines [options] [--] [<operation>]"
             },
             {
                 "name": "chatom:prune",

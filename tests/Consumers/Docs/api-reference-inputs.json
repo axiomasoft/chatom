@@ -189,6 +189,7 @@
             "chatom:forum:rerank",
             "chatom:install",
             "chatom:make-space",
+            "chatom:outbox",
             "chatom:prune",
             "chatom:relay",
             "chatom:repair",

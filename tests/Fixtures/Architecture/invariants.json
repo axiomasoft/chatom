@@ -117,7 +117,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "d635f9fcdf0542831c2e63b782639789d7524b6d734173600f2e7ef564b4acc9",
+    "digest": "104632f4d9e6b39c87151c74520f40e11f53d321bf991f8bc24c8779b1fafa12",
     "invariants": [
         {
             "id": "T01",
@@ -1409,17 +1409,17 @@
             "contract": "Stable field sets and bounded metric labels per operation and per delivery consumer.",
             "owner": "observability",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Telemetry"
             ],
             "proof": {
                 "positive": [
-                    "tests/Feature/Diagnostics/OperationTelemetryTest.php"
+                    "tests/Unit/Telemetry/OperationDeliverySignalsTest.php::stable operation and delivery fields"
                 ],
                 "negative": [
-                    "tests/Feature/Diagnostics/TelemetryLabelBoundTest.php"
+                    "tests/Unit/Telemetry/OperationDeliverySignalsTest.php::metric labels reject tenant user and message ids"
                 ]
             }
         },
@@ -1431,17 +1431,19 @@
             "contract": "Plugin inspect, outbox status/redrive, forum doctor and rebuild exist as generic or specific commands.",
             "owner": "observability",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "docs/reference/artisan-commands.md"
             ],
             "proof": {
                 "positive": [
-                    "tests/Feature/Diagnostics/OperationTelemetryTest.php"
+                    "tests/Unit/Telemetry/OperationDeliverySignalsTest.php::one outbox command family",
+                    "tests/Integration/Outbox/OutboxOperatorContractTest.php::redrive apply keeps the same delivery id"
                 ],
                 "negative": [
-                    "tests/Feature/Diagnostics/TelemetryLabelBoundTest.php"
+                    "tests/Unit/Telemetry/OperationDeliverySignalsTest.php::does not register a separate outbox status alias",
+                    "tests/Integration/Outbox/OutboxOperatorContractTest.php::dry-run redrive writes nothing"
                 ]
             }
         },

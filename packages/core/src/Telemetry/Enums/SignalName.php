@@ -24,6 +24,8 @@ enum SignalName: string
     case Corr = 'SIG-CORR';
     case AgentsLoopStopped = 'agents.loop_stopped';
     case AfterCommitFail = 'SIG-AFTER-COMMIT-FAIL';
+    case Operation = 'SIG-OPERATION';
+    case DeliveryState = 'SIG-DELIVERY';
 
     public function unit(): string
     {
@@ -48,6 +50,8 @@ enum SignalName: string
             self::RecoveryFail => ['outcome'],
             self::Corr, self::AgentsLoopStopped => [],
             self::AfterCommitFail => ['operation'],
+            self::Operation => ['operation', 'plugin', 'actor_kind', 'phase', 'outcome'],
+            self::DeliveryState => ['consumer', 'status', 'lease', 'error_code'],
         };
     }
 

@@ -43,6 +43,7 @@ use Chatom\Internal\Bootstrap\CoreBindings;
 use Chatom\Internal\Console\InstallCommand;
 use Chatom\Internal\Console\PruneCommand;
 use Chatom\Operations\Internal\Console\PipelinesCommand;
+use Chatom\Outbox\Internal\Console\OutboxCommand;
 use Chatom\Outbox\Internal\Console\RelayCommand;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Plugins\Plugins;
@@ -141,6 +142,7 @@ final class ChatomServiceProvider extends ServiceProvider
                 RepairCommand::class,
                 RestoreRehearseCommand::class,
                 RelayCommand::class,
+                OutboxCommand::class,
             ]);
         }
     }

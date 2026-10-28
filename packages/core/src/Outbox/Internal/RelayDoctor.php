@@ -23,6 +23,7 @@ final readonly class RelayDoctor
         private SpaceTransactions $transactions,
         private SpaceDefinitions $spaces,
         private PluginContributions $plugins,
+        private RelayTenant $tenants,
     ) {}
 
     /** @return array{0: list<DoctorFinding>, 1: array<string, mixed>} */
@@ -38,6 +39,13 @@ final readonly class RelayDoctor
         $oldest = null;
         $unsupported = null;
         $due = 0;
+        $pending = 0;
+        $dead = 0;
+        $leased = 0;
+        $expiredLeases = 0;
+        $oldestLease = null;
+        $stale = 0;
+        $compiled = $this->compiled();
 
         if ($connection->getSchemaBuilder()->hasTable($table)) {
             $rows = $connection->table($table)->where('originating_space', $space->getId());
@@ -61,6 +69,12 @@ final readonly class RelayDoctor
                 }
             });
             $unsupported = $query->min('created_at');
+            $pending = (int) (clone $rows)->where('status', 'pending')->count();
+            $dead = (int) (clone $rows)->where('status', 'dead')->count();
+            $leased = (int) (clone $rows)->where('status', 'leased')->count();
+            $expiredLeases = (int) (clone $rows)->where('status', 'leased')->where('leased_until', '<', DeliveryClock::now($connection))->count();
+            $oldestLease = (clone $rows)->where('status', 'leased')->whereNotNull('leased_until')->min('leased_until');
+            $stale = $this->staleScope($rows);
         }
 
         if ($unsupported !== null) {
@@ -68,10 +82,82 @@ final readonly class RelayDoctor
                 'Durable work has no compatible handler in this process.', 'Restore compatible supportedVersions and redrive the same dead row; do not replace the business event.');
         }
 
+        if ($expiredLeases > 0) {
+            $findings[] = new DoctorFinding('DOC-RELAY-LEASE', Severity::Warning, 'DOC-RELAY',
+                'A leased delivery is past its lease deadline.',
+                'Expired leases return to pending on the next chatom:relay run. Do not redrive a leased row.');
+        }
+
+        if ($dead > 0) {
+            $findings[] = new DoctorFinding('DOC-RELAY-DEAD', Severity::Warning, 'DOC-RELAY',
+                'Dead deliveries are waiting for an explicit operator decision.',
+                'Inspect with chatom:outbox redrive --id=<delivery-id> (dry-run), then pass --apply only for that same id.');
+        }
+
+        if ($stale > 0) {
+            $findings[] = new DoctorFinding('DELIVERY_SCOPE_STALE', Severity::Warning, 'DOC-RELAY',
+                'A delivery scope does not match the captured tenant or originating space.',
+                'Restore the captured tenant and originating space, then redrive the same delivery id. Do not substitute a destination.');
+        }
+
         $age = ! is_string($oldest) ? 0 : max(0, DeliveryClock::read($connection)->getTimestamp() - (new DateTimeImmutable($oldest, new DateTimeZone('UTC')))->getTimestamp());
         resolve(Signals::class)->outboxAge($age, $due);
 
         return [$findings, ['polling_qualified' => $qualified, 'heartbeat' => $heartbeat,
-            'oldest_required_at' => $oldest, 'oldest_required_age_seconds' => $age, 'due' => $due, 'oldest_unsupported_at' => $unsupported]];
+            'oldest_required_at' => $oldest, 'oldest_required_age_seconds' => $age, 'due' => $due, 'oldest_unsupported_at' => $unsupported,
+            'pending' => $pending, 'dead' => $dead, 'leased' => $leased, 'expired_leases' => $expiredLeases,
+            'oldest_lease_until' => is_string($oldestLease) ? $oldestLease : null, 'stale_scope' => $stale, 'compiled' => $compiled]];
+    }
+
+    /** @param  Builder  $rows */
+    private function staleScope(Builder $rows): int
+    {
+        $fingerprint = RelayTenant::fingerprint($this->tenants->current());
+        $stale = 0;
+
+        foreach ((clone $rows)->whereIn('status', ['pending', 'leased', 'dead'])->orderBy('created_at')->limit(500)->get(['scope', 'originating_space']) as $row) {
+            $scope = is_string($row->scope) ? json_decode($row->scope, true) : null;
+            $compatibility = is_array($scope) ? ($scope['compatibility_fingerprint'] ?? null) : null;
+
+            if (! is_array($scope) || ($scope['tenant_fingerprint'] ?? null) !== $fingerprint
+                || ($scope['originating_space'] ?? null) !== $row->originating_space
+                || ! is_string($compatibility) || $compatibility === '') {
+                $stale++;
+            }
+        }
+
+        return $stale;
+    }
+
+    /** @return array{plugins: list<array{id: string, class: string}>, capabilities: list<array{id: string, default_enabled: bool}>, handlers: list<array{consumer: string, owner: string, handler: string, version: int, supported_versions: list<int>}>} */
+    private function compiled(): array
+    {
+        $graph = $this->plugins->graph();
+        $plugins = [];
+
+        foreach ($graph->pluginClasses as $id => $class) {
+            $plugins[] = ['id' => (string) $id, 'class' => $class];
+        }
+        usort($plugins, static fn (array $left, array $right): int => $left['id'] <=> $right['id']);
+        $capabilities = [];
+
+        foreach ($graph->capabilities as $capability) {
+            $capabilities[] = ['id' => $capability->id, 'default_enabled' => $capability->defaultEnabled];
+        }
+        usort($capabilities, static fn (array $left, array $right): int => $left['id'] <=> $right['id']);
+        $handlers = [];
+
+        foreach ($graph->deliveries as $key => $definition) {
+            $handlers[] = [
+                'consumer' => $definition->key,
+                'owner' => $graph->deliveryOwners[$key] ?? 'core',
+                'handler' => $definition->handler,
+                'version' => $definition->version,
+                'supported_versions' => array_values($definition->supportedVersions),
+            ];
+        }
+        usort($handlers, static fn (array $left, array $right): int => $left['consumer'] <=> $right['consumer']);
+
+        return ['plugins' => $plugins, 'capabilities' => $capabilities, 'handlers' => $handlers];
     }
 }

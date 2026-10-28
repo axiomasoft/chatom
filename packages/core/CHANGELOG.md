@@ -4,6 +4,8 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ## [1.0.0] - Unreleased
 
+- Add `chatom:outbox` (`status` and `redrive`) for delivery diagnosis and explicit same-id redrive. Status is read-only. Redrive is a dry-run until `--apply`, and apply requires stable delivery ids. `chatom:doctor` reports compiled handler versions, pending and dead counts, lease expiry and stale scope. `chatom:pipelines --json` prints owner and handler. Operation and delivery telemetry use closed labels; tenant, user and message ids stay in redacted traces. No existing command, Implement signature or schema id changes.
+
 - Configuration resets in tests and tooling discard cached route controllers so subsequent HTTP operations use the current definitions and operation authority registry.
 
 - Refuse schema rollback when the physical space state belongs to a different space ID. Restore the original configured ID before operating on a populated space; changing configuration does not rename or authorize dropping its objects. Existing schema IDs, fingerprints and public signatures are unchanged.

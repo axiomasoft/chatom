@@ -299,6 +299,26 @@ The retry tick of the reliable webhook channel (`axiomasoft/chatom-webhooks`). I
 
 Schedule it next to `chatom:relay`, with `withoutOverlapping()`.
 
+### `chatom:outbox` {#chatom-outbox}
+
+```bash
+php artisan chatom:outbox status [--space=default] [--consumer=] [--status=] [--limit=100] [--json]
+php artisan chatom:outbox redrive --id=<delivery-id> [--space=default] [--json]
+php artisan chatom:outbox redrive --id=<delivery-id> --apply [--actor=operator] [--reason=OPERATOR_REDRIVE]
+```
+
+One command family for the delivery ledger. `status` is read-only and prints a safe action for each state (`wait`, `wait_lease`, `recover_lease`, `redrive`, `redrive_expired`, `restore_scope`, `none`). `redrive` without `--apply` is a dry-run and writes nothing. `--apply` requires explicit stable delivery ids, keeps that id, and records an operator audit. There is no `chatom:outbox:status` or `chatom:outbox:redrive` alias.
+
+| Option | Effect |
+| --- | --- |
+| `--space=` | Space id. Defaults to `default`. |
+| `--consumer=` | Delivery consumer key. |
+| `--status=` | `pending`, `leased`, `succeeded`, `cancelled` or `dead`. |
+| `--limit=` | Row cap. Defaults to 100 and never exceeds 500. |
+| `--id=` | Stable delivery id. Repeatable. Required for `redrive`. |
+| `--apply` | Perform the redrive. Omit for a dry-run. |
+| `--json` | Print the report as JSON. Destination keys, payloads and lease tokens are omitted. |
+
 ### `chatom:prune`
 
 ```bash

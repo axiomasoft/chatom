@@ -115,6 +115,7 @@
                     "chatom:repair",
                     "chatom:restore-rehearse",
                     "chatom:optimize",
+                    "chatom:outbox",
                     "chatom:pipelines",
                     "chatom:clear"
                 ],

@@ -9,6 +9,7 @@ use Chatom\Attributes\SpiKind;
 use Chatom\Repair\Contracts\Projection;
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\SignalName;
+use Chatom\Telemetry\Internal\Services\SignalFields;
 
 /**
  * Thin helper around the optional recorder. Callers never pass deny labels.
@@ -91,5 +92,75 @@ final readonly class Signals
             1,
             ['projection' => $projection->value],
         );
+    }
+
+    /**
+     * One operation observation. Labels are the closed set; tenant, user and message ids stay in the trace.
+     *
+     * @param  array<string, mixed>  $protected
+     */
+    public function operation(
+        string $id,
+        string $correlation,
+        string $space,
+        string $operation,
+        string $plugin,
+        string $actorKind,
+        string $phase,
+        string $outcome,
+        int $duration,
+        int $retry,
+        string $receipt,
+        array $protected = [],
+    ): void {
+        $record = SignalFields::operation(
+            id: $id,
+            correlation: $correlation,
+            space: $space,
+            operation: $operation,
+            plugin: $plugin,
+            actorKind: $actorKind,
+            phase: $phase,
+            outcome: $outcome,
+            duration: $duration,
+            retry: $retry,
+            receipt: $receipt,
+            protected: $protected,
+        );
+        $this->recorder->count(SignalName::Operation, 1, $record['labels']);
+        $this->recorder->trace(SignalName::Operation->value, $record['fields']);
+    }
+
+    /**
+     * One delivery-state observation. The destination is stored only as a hash.
+     *
+     * @param  array<string, mixed>  $protected
+     */
+    public function deliveryState(
+        ?string $event,
+        string $deliveryId,
+        string $consumer,
+        string $destinationKey,
+        int $attempt,
+        string $status,
+        string $lease,
+        int $latency,
+        ?string $errorCode,
+        array $protected = [],
+    ): void {
+        $record = SignalFields::delivery(
+            event: $event,
+            deliveryId: $deliveryId,
+            consumer: $consumer,
+            destinationKey: $destinationKey,
+            attempt: $attempt,
+            status: $status,
+            lease: $lease,
+            latency: $latency,
+            errorCode: $errorCode,
+            protected: $protected,
+        );
+        $this->recorder->count(SignalName::DeliveryState, 1, $record['labels']);
+        $this->recorder->trace(SignalName::DeliveryState->value, $record['fields']);
     }
 }

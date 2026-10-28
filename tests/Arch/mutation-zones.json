@@ -3729,6 +3729,16 @@
             "zone": "consistency"
         },
         {
+            "path": "packages/core/src/Outbox/Internal/Console/OutboxCommand.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Outbox/Internal/Console/OutboxStatus.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
             "path": "packages/core/src/Outbox/Internal/Console/RelayCommand.php",
             "package": "core",
             "zone": "consistency"
@@ -5408,6 +5418,31 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Telemetry/Internal/Enums/MetricActorKind.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Telemetry/Internal/Enums/MetricDeliveryStatus.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Telemetry/Internal/Enums/MetricErrorCode.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Telemetry/Internal/Enums/MetricLease.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Telemetry/Internal/Enums/MetricPhase.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Telemetry/Internal/NullSignalRecorder.php",
             "package": "core",
             "zone": "general"
@@ -5424,6 +5459,11 @@
         },
         {
             "path": "packages/core/src/Telemetry/Internal/Services/Redactor.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Telemetry/Internal/Services/SignalFields.php",
             "package": "core",
             "zone": "general"
         },

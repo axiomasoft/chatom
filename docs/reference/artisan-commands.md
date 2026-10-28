@@ -98,17 +98,45 @@ Compile chatom configuration into bootstrap/cache/chatom.php
 php artisan chatom:optimize
 ```
 
+### `chatom:outbox` {#chatom-outbox}
+
+Inspect delivery state or redrive explicit dead deliveries
+
+```sh
+php artisan chatom:outbox [--space [SPACE]] [--consumer [CONSUMER]] [--status [STATUS]] [--limit [LIMIT]] [--json] [--id [ID]] [--apply] [--actor [ACTOR]] [--reason [REASON]] [--] <action>
+```
+
+| Argument | Required | Description | Default |
+| --- | --- | --- | --- |
+| `action` | yes | status or redrive | — |
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--space=` | Space id | `default` |
+| `--consumer=` | Delivery consumer key | — |
+| `--status=` | pending, leased, succeeded, cancelled or dead | — |
+| `--limit=` | Row cap, at most 500 | `100` |
+| `--json` | Print JSON | — |
+| `--id=` | Stable delivery ids, required for redrive | — |
+| `--apply` | Write the redrive; omit for a dry-run | — |
+| `--actor=` | Operator actor id | `operator` |
+| `--reason=` | Audit reason | `OPERATOR_REDRIVE` |
+
 ### `chatom:pipelines` {#chatom-pipelines}
 
 List the compiled operation pipelines (phase, stage id, handler, conditions)
 
 ```sh
-php artisan chatom:pipelines [<operation>]
+php artisan chatom:pipelines [--json] [--] [<operation>]
 ```
 
 | Argument | Required | Description | Default |
 | --- | --- | --- | --- |
 | `operation` | no | e.g. message.send | — |
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--json` | Print compiled operations as JSON | — |
 
 ### `chatom:prune` {#chatom-prune}
 

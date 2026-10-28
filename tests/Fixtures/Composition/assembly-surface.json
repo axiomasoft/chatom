@@ -45,6 +45,7 @@
         "chatom:make-space",
         "chatom:nodes:upgrade",
         "chatom:optimize",
+        "chatom:outbox",
         "chatom:pipelines",
         "chatom:prune",
         "chatom:relay",

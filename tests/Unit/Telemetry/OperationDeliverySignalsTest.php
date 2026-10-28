@@ -1,0 +1,184 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Actors\Enums\ActorKind;
+use Chatom\Operations\Internal\Pipeline\SignalsOperationObserver;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Phase;
+use Chatom\Outbox\Internal\Console\OutboxCommand;
+use Chatom\Spaces\Data\SpaceId;
+use Chatom\Telemetry\Enums\SignalName;
+use Chatom\Telemetry\Internal\Services\RecordingSignalRecorder;
+use Chatom\Telemetry\Signals;
+use Illuminate\Contracts\Debug\ExceptionHandler;
+
+it('keeps stable operation and delivery fields and bounds metric labels', function (): void {
+    $recorder = new RecordingSignalRecorder;
+    $signals = new Signals($recorder);
+    $signals->operation(
+        id: 'op-1',
+        correlation: 'corr-1',
+        space: 'default',
+        operation: 'message.send',
+        plugin: 'core',
+        actorKind: 'user',
+        phase: 'record',
+        outcome: 'created',
+        duration: 12,
+        retry: 1,
+        receipt: 'created',
+        protected: ['tenant' => 'tenant-a', 'user' => 'user-a', 'message' => 'message-a'],
+    );
+    $signals->deliveryState(
+        event: 'event-1',
+        deliveryId: 'delivery-1',
+        consumer: 'core.broadcast',
+        destinationKey: 'endpoint-secret',
+        attempt: 2,
+        status: 'dead',
+        lease: 'expired',
+        latency: 40,
+        errorCode: 'DELIVERY_HANDLER_EXCEPTION',
+        protected: ['tenant' => 'tenant-a'],
+    );
+
+    expect(SignalName::Operation->allowedLabels())->toBe(['operation', 'plugin', 'actor_kind', 'phase', 'outcome'])
+        ->and(SignalName::DeliveryState->allowedLabels())->toBe(['consumer', 'status', 'lease', 'error_code'])
+        ->and($recorder->events()[0]['labels'])->toBe([
+            'operation' => 'message.send',
+            'plugin' => 'core',
+            'actor_kind' => 'human',
+            'phase' => 'record',
+            'outcome' => 'created',
+        ])
+        ->and(array_keys($recorder->events()[1]['fields']))->toBe([
+            'id', 'correlation', 'space', 'plugin', 'actor_kind', 'phase', 'outcome', 'duration', 'retry', 'receipt', 'tenant', 'user', 'message',
+        ])
+        ->and($recorder->events()[1]['fields']['tenant'])->toBe('tenant-a')
+        ->and($recorder->events()[1]['fields']['user'])->toBe('user-a')
+        ->and($recorder->events()[1]['fields']['message'])->toBe('message-a')
+        ->and($recorder->events()[2]['labels'])->toBe([
+            'consumer' => 'core.broadcast',
+            'status' => 'dead',
+            'lease' => 'expired',
+            'error_code' => 'handler_exception',
+        ])
+        ->and($recorder->events()[3]['fields']['destination_hash'])->toBe(hash('sha256', 'endpoint-secret'))
+        ->and($recorder->events()[3]['fields'])->not->toHaveKey('destination_key')
+        ->and(json_encode($recorder->events()[0]['labels']))->not->toContain('tenant-a')
+        ->and(json_encode($recorder->events()[2]['labels']))->not->toContain('tenant-a');
+});
+
+it('metric labels reject tenant user and message ids', function (): void {
+    $secret = '01932a7e-7b4a-7c3d-8e4f-0123456789ab';
+    $recorder = new RecordingSignalRecorder;
+    (new Signals($recorder))->operation(
+        id: 'op-2',
+        correlation: 'corr-2',
+        space: 'default',
+        operation: $secret,
+        plugin: $secret,
+        actorKind: $secret,
+        phase: $secret,
+        outcome: $secret,
+        duration: -5,
+        retry: -1,
+        receipt: 'sk_live_receipt',
+        protected: [
+            'tenant' => 'tenant-kept',
+            'user' => 'user-kept',
+            'message' => 'message-kept',
+            'body' => 'private body text',
+            'secret' => 'sk_live_secret',
+            'private_body' => 'hidden body',
+            'lease_token' => 'lease-token-value',
+        ],
+    );
+    (new Signals($recorder))->deliveryState(
+        event: 'event-2',
+        deliveryId: 'delivery-2',
+        consumer: $secret,
+        destinationKey: 'endpoint-secret',
+        attempt: 1,
+        status: $secret,
+        lease: $secret,
+        latency: -3,
+        errorCode: $secret,
+        protected: ['message' => 'message-kept', 'body' => 'private body text'],
+    );
+    $labels = json_encode([$recorder->events()[0]['labels'], $recorder->events()[2]['labels']]);
+    $trace = json_encode([$recorder->events()[1]['fields'], $recorder->events()[3]['fields']]);
+
+    expect($labels)->not->toContain($secret)
+        ->and($labels)->not->toContain('tenant-kept')
+        ->and($labels)->not->toContain('user-kept')
+        ->and($labels)->not->toContain('message-kept')
+        ->and($labels)->not->toContain('private body text')
+        ->and($labels)->not->toContain('sk_live')
+        ->and($recorder->events()[0]['labels']['plugin'])->toBe('other')
+        ->and($recorder->events()[0]['labels']['actor_kind'])->toBe('other')
+        ->and($recorder->events()[0]['labels']['phase'])->toBe('other')
+        ->and($recorder->events()[0]['labels']['outcome'])->toBe('rejected')
+        ->and($recorder->events()[0]['labels']['operation'])->toBe('other')
+        ->and($recorder->events()[1]['fields']['duration'])->toBe(0)
+        ->and($recorder->events()[1]['fields']['retry'])->toBe(0)
+        ->and($recorder->events()[1]['fields']['tenant'])->toBe('tenant-kept')
+        ->and($recorder->events()[1]['fields']['body'])->toBe('[redacted]')
+        ->and($recorder->events()[1]['fields']['secret'])->toBe('[redacted]')
+        ->and($recorder->events()[1]['fields']['private_body'])->toBe('[redacted]')
+        ->and($recorder->events()[1]['fields']['lease_token'])->toBe('[redacted]')
+        ->and($recorder->events()[1]['fields']['receipt'])->toBe('[redacted]')
+        ->and($recorder->events()[2]['labels']['consumer'])->toBe('other')
+        ->and($recorder->events()[2]['labels']['status'])->toBe('other')
+        ->and($recorder->events()[2]['labels']['error_code'])->toBe('other')
+        ->and($recorder->events()[3]['fields']['latency'])->toBe(0)
+        ->and($trace)->not->toContain('endpoint-secret')
+        ->and($trace)->not->toContain('private body text')
+        ->and($trace)->toContain('message-kept');
+});
+
+it('exposes one outbox command family', function (): void {
+    $signature = (new ReflectionProperty(OutboxCommand::class, 'signature'))->getDefaultValue();
+
+    expect($signature)->toContain('chatom:outbox')
+        ->and($signature)->toContain('--space')
+        ->and($signature)->toContain('--consumer')
+        ->and($signature)->toContain('--status')
+        ->and($signature)->toContain('--limit')
+        ->and($signature)->toContain('--json')
+        ->and($signature)->toContain('--id')
+        ->and($signature)->toContain('--apply')
+        ->and($signature)->not->toContain('chatom:outbox:status')
+        ->and($signature)->not->toContain('chatom:outbox:redrive');
+});
+
+it('does not register a separate outbox status alias', function (): void {
+    $root = dirname(__DIR__, 3);
+    $provider = (string) file_get_contents($root.'/packages/core/src/ChatomServiceProvider.php');
+    $console = (string) file_get_contents($root.'/packages/core/src/Outbox/Internal/Console/OutboxCommand.php');
+
+    expect($provider)->toContain('OutboxCommand::class')
+        ->and($console)->toContain("'chatom:outbox")
+        ->and($console)->not->toContain('chatom:outbox:status')
+        ->and($console)->not->toContain('chatom:outbox:redrive');
+});
+
+it('records an operation signal when a pipeline completes', function (): void {
+    $context = Mockery::mock(OperationContext::class);
+    $context->shouldReceive('operationId')->andReturn('op-1');
+    $context->shouldReceive('operation')->andReturn('message.send');
+    $context->shouldReceive('space')->andReturn(SpaceId::from('default'));
+    $context->shouldReceive('origin')->andReturn(ActorKind::Human);
+    $context->shouldReceive('phase')->andReturn(Phase::Record);
+    $context->shouldReceive('changed')->andReturn(true);
+    $recorder = new RecordingSignalRecorder;
+    (new SignalsOperationObserver(new Signals($recorder), Mockery::mock(ExceptionHandler::class)))->completed($context);
+
+    expect($recorder->events()[0]['name'])->toBe('SIG-CORR')
+        ->and($recorder->events()[1]['signal'])->toBe('SIG-OPERATION')
+        ->and($recorder->events()[1]['labels']['actor_kind'])->toBe('human')
+        ->and($recorder->events()[1]['labels']['phase'])->toBe('record')
+        ->and($recorder->events()[2]['fields']['duration'])->toBe(0)
+        ->and(json_encode($recorder->events()[1]['labels']))->not->toContain('op-1');
+});

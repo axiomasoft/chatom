@@ -90,6 +90,7 @@ final readonly class RepairService
         if ($manifest->drifted > 0) {
             $this->signals->drift($scope->projection);
         }
+        $this->observeRepair($scope, 'inspect', 'unchanged', 'scan', 'repair-scan:'.$scope->spaceId);
 
         return new RepairManifest(
             projection: $manifest->projection,
@@ -258,5 +259,29 @@ final readonly class RepairService
             $this->transactions->run($intent->space, fn () => $this->audits->record($intent));
         }
         $this->signals->corr($correlation, 'repair.'.$outcome->value);
+        [$phase, $metricOutcome] = match ($outcome) {
+            RepairOutcome::Applied, RepairOutcome::Delivered => ['apply', 'created'],
+            RepairOutcome::Refused => ['inspect', 'rejected'],
+            default => ['inspect', 'unchanged'],
+        };
+        $this->observeRepair($scope, $phase, $metricOutcome, $outcome->value, $correlation);
+    }
+
+    private function observeRepair(RepairScope $scope, string $phase, string $outcome, string $receipt, string $correlation): void
+    {
+        $this->signals->operation(
+            id: 'repair:'.$scope->projection->value,
+            correlation: $correlation,
+            space: $scope->spaceId,
+            operation: 'repair',
+            plugin: 'core',
+            actorKind: $scope->actor->type,
+            phase: $phase,
+            outcome: $outcome,
+            duration: 0,
+            retry: 0,
+            receipt: $receipt,
+            protected: in_array($scope->actor->type, ['user', 'member'], true) ? ['user' => $scope->actor->id] : [],
+        );
     }
 }

@@ -20,6 +20,20 @@ final readonly class SignalsOperationObserver implements OperationObserver
     public function completed(OperationContext $context): void
     {
         $this->signals->corr(operationId: $context->operationId(), operation: $context->operation());
+        $changed = $context->changed();
+        $this->signals->operation(
+            id: $context->operationId(),
+            correlation: $context->operationId(),
+            space: $context->space()->value,
+            operation: $context->operation(),
+            plugin: 'core',
+            actorKind: $context->origin()->value,
+            phase: $context->phase()->value,
+            outcome: $changed ? 'created' : 'unchanged',
+            duration: 0,
+            retry: 0,
+            receipt: $changed ? 'created' : 'unchanged',
+        );
     }
 
     public function afterCommitFailed(OperationContext $context, string $stage, Throwable $exception): void

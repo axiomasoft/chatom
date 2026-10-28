@@ -3883,6 +3883,14 @@ Methods:
 - `__construct(\Chatom\Audit\Contracts\AuditRecorder $recorder)`
 - `record(\Chatom\Audit\Enums\AuditAction $action, \Chatom\Actors\Data\ActorRef $actor, array $target, string $outcome, ?string $correlationId = null): void`
 
+### `Chatom\Audit\Contracts\AuditIds` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `generate(): \Chatom\Audit\Data\AuditId`
+
 ### `Chatom\Audit\Data\AuditId` <Badge text="since 1.0" />
 
 final readonly class
@@ -6195,6 +6203,8 @@ Enum cases:
 - `Corr = 'SIG-CORR'`
 - `AgentsLoopStopped = 'agents.loop_stopped'`
 - `AfterCommitFail = 'SIG-AFTER-COMMIT-FAIL'`
+- `Operation = 'SIG-OPERATION'`
+- `DeliveryState = 'SIG-DELIVERY'`
 
 ### `Chatom\Telemetry\Signals` <Badge text="since 1.0" />
 
@@ -6206,7 +6216,9 @@ Methods:
 - `afterCommitFailure(string $operation, string $stage): void`
 - `corr(string $operationId, string $operation): void`
 - `delivery(string $status, ?string $failureClass = null): void`
+- `deliveryState(?string $event, string $deliveryId, string $consumer, string $destinationKey, int $attempt, string $status, string $lease, int $latency, ?string $errorCode, array $protected = []): void`
 - `drift(\Chatom\Repair\Contracts\Projection $projection): void`
+- `operation(string $id, string $correlation, string $space, string $operation, string $plugin, string $actorKind, string $phase, string $outcome, int $duration, int $retry, string $receipt, array $protected = []): void`
 - `outboxAge(float $seconds, int $due): void`
 - `recoveryFail(string $outcome): void`
 - `sendOutcome(string $operation, string $outcome): void`
