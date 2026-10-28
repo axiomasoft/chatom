@@ -112,6 +112,28 @@ it('detects every corrupted vote statistic even when the net score is unchanged'
         fn () => ForumMessageVoteStat::query()->findOrFail($message->getKey())->only(array_keys($expected)), $expected);
 });
 
+it('compares Wilson scores independently of the PHP precision used to persist them', function (int $writerPrecision, int $readerPrecision): void {
+    [, $message] = recoveryForum();
+    ForumMessageVote::query()->create(['message_id' => $message->getKey(), 'member_type' => 'user',
+        'member_id' => fakeId('precision-voter'), 'vote' => ForumMessageVote::UP]);
+    $repair = app(RepairService::class);
+    $id = (string) $message->getKey();
+    $scope = recoveryScope(ForumProjection::Vote, 'forum', $id);
+    $original = ini_get('precision');
+
+    try {
+        ini_set('precision', (string) $writerPrecision);
+        expect($repair->apply(recoveryScope(ForumProjection::Vote, 'forum', $id, $repair->dryRun($scope)->digest))->outcome)->toBe(RepairOutcome::Applied);
+        ini_set('precision', (string) $readerPrecision);
+        expect($repair->dryRun($scope)->drifted)->toBe(0);
+        $stat = ForumMessageVoteStat::query()->findOrFail($id);
+        $stat->forceFill(['wilson' => $stat->wilson + 1.0e-10])->save();
+        expect($repair->dryRun($scope)->drifted)->toBe(1);
+    } finally {
+        ini_set('precision', $original);
+    }
+})->with([[14, 17], [17, 14]]);
+
 it('reconstructs all search document fields after corruption and deletion without changing the post', function (): void {
     [$channel, $message] = recoveryForum();
     $repair = app(RepairService::class);
@@ -205,4 +227,23 @@ it('restores deleted zero-vote option tallies from the authoritative document an
         recoverExactly(PollProjection::Tally, 'default', (string) $poll->getKey(), fn () => $poll->fresh()->data, $expected);
     }
     expect(PollVote::query()->get()->toArray())->toBe($ballots);
+});
+
+it('ignores orphan ballots after a poll option edit and agrees with the next production vote', function (): void {
+    $message = PollStateFixture::message();
+    PollStateFixture::act($message, ['B'], 'before-option-edit');
+    $row = Message::query()->findOrFail($message->id->value);
+    $document = PollStateFixture::document()->toArray();
+    $document['content'][0]['attrs']['data']['options'] = [['id' => 'A', 'label' => 'Apple'], ['id' => 'C', 'label' => 'Cherry']];
+    $row->forceFill(['content' => $document])->save();
+    $poll = PollExtension::query()->where('message_id', $message->id->value)->firstOrFail();
+    $ballots = PollVote::query()->get()->toArray();
+    recoverExactly(PollProjection::Tally, 'default', (string) $poll->getKey(), fn () => $poll->fresh()->data,
+        ['tallies' => ['A' => 0, 'C' => 0], 'totalVotes' => 0]);
+    expect(PollVote::query()->get()->toArray())->toBe($ballots)
+        ->and($row->fresh()->content)->toBeSameJson($document);
+    PollStateFixture::act($message, ['A'], 'after-option-edit', PollStateFixture::B);
+    expect($poll->fresh()->data)->toBeSameJson(['tallies' => ['A' => 1, 'C' => 0], 'totalVotes' => 1])
+        ->and(PollVote::query()->count())->toBe(2)
+        ->and(app(RepairService::class)->dryRun(recoveryScope(PollProjection::Tally, 'default', (string) $poll->getKey()))->drifted)->toBe(0);
 });

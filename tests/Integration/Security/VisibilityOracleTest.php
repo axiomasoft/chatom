@@ -26,6 +26,7 @@ use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 
@@ -496,7 +497,21 @@ it('lists polymorphic subscription text without casting unrelated or stale targe
         route('chatom.forum.subscriptions.index', ['space' => 'forum']), ['X-Chatom-Actor' => ORACLE_ALICE],
     )->assertOk()->json('data'), 'target_id');
 
-    expect($listed())->toEqualCanonicalizing([$channelId, 'legacy-category-key', '42']);
+    DB::enableQueryLog();
+    DB::flushQueryLog();
+
+    try {
+        expect($listed())->toEqualCanonicalizing([$channelId, 'legacy-category-key', '42']);
+        $queries = collect(DB::getQueryLog())->filter(static fn (array $query): bool => str_contains($query['query'], 'chatom_forum_topics'));
+        expect($queries)->toHaveCount(1);
+        $query = $queries->first();
+        // Keep the topic PK usable: only this viewer's canonical topic keys enter an indexed IN lookup.
+        expect(strtolower($query['query']))->not->toContain('cast(')
+            ->and($query['bindings'])->toContain($channelId, ORACLE_MISSING)
+            ->not->toContain('stale-non-key', 'legacy-category-key', '42', 'other-viewer-only');
+    } finally {
+        DB::disableQueryLog();
+    }
 
     ForumMember::query()->where('channel_id', $channelId)->where('actor_id', ORACLE_ALICE)->update(['left_at' => now()]);
 

@@ -7,6 +7,7 @@ use Chatom\Channels\Models\Channel;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
+use Chatom\Poll\Data\PollData;
 use Chatom\Poll\Enums\PollProjection;
 use Chatom\Poll\Internal\Models\PollVote;
 use Chatom\Poll\Internal\Repair\PollTallyRebuilder;
@@ -71,4 +72,36 @@ test('poll repair compares unordered and scalar tallies without rewriting valid 
     [['tallies' => ['A' => 1], 'totalVotes' => null], 1],
     [['tallies' => ['A' => 1], 'totalVotes' => []], 1],
     [['tallies' => ['A' => 0], 'totalVotes' => []], 1, 0],
+]);
+
+test('poll repair uses the same option decoding as the vote handler', function (array $options): void {
+    $actor = 'cccccccc-cccc-7ccc-8ccc-cccccccccccc';
+    $channel = Channel::query()->create(['type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => $actor]);
+    $message = Message::query()->create([
+        'channel_id' => $channel->getKey(), 'sender_type' => 'user', 'sender_id' => $actor,
+        'type' => MessageType::Regular, 'status' => MessageStatus::Sent, 'body' => 'poll',
+        'content' => ['type' => 'doc', 'content' => [['type' => 'extension', 'attrs' => [
+            'ext' => 'chatom.poll', 'instanceId' => 'decode-poll', 'version' => 1, 'fallbackText' => 'poll',
+            'data' => ['question' => 'Choose', 'options' => $options],
+        ]]]],
+    ]);
+    $instance = PollExtension::query()->create([
+        'message_id' => $message->getKey(), 'instance_id' => 'decode-poll', 'version' => 1,
+        'data' => ['tallies' => ['12' => 99], 'totalVotes' => 99],
+    ]);
+    PollVote::query()->create([
+        'poll_instance_id' => $instance->getKey(), 'actor_type' => 'user', 'actor_id' => $actor, 'option_id' => '12',
+    ]);
+    $space = app(SpaceDefinitions::class)->default();
+    $scope = new RepairScope('default', PollProjection::Tally, [(string) $instance->getKey()], ActorRef::of('operator', 'repair'));
+    $rebuilder = new PollTallyRebuilder;
+    $expected = ['tallies' => array_fill_keys(PollData::fromArray(['options' => $options])->optionIds(), 0), 'totalVotes' => 0];
+
+    $instance->getConnection()->transaction(fn () => $rebuilder->applyOne($space, (string) $instance->getKey()));
+    expect(pollTallyKeySorted($instance->fresh()->data))->toBe(pollTallyKeySorted($expected))
+        ->and($rebuilder->inspect($space, $scope)->drifted)->toBe(0)
+        ->and(PollVote::query()->where('poll_instance_id', $instance->getKey())->count())->toBe(1);
+})->with([
+    'non-string id' => [[['id' => 12, 'label' => 'Malformed'], ['id' => 'A', 'label' => 'Apple']]],
+    'empty authoritative option list' => [[]],
 ]);

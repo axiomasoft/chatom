@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Internal\Repair;
 
+use Chatom\Channels\Contracts\ChannelSnapshotReader;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Forum\Enums\ForumProjection;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
@@ -34,6 +36,7 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
         private ForumSettings $forumSettings,
         private SearchProjectionWriter $writer,
         private SpaceTransactions $transactions,
+        private ChannelSnapshotReader $channels,
     ) {}
 
     public function projection(): Projection
@@ -74,8 +77,10 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
         foreach ($ids as $messageId) {
             $message = $this->snapshots->find(SpaceId::from($space->getId()), MessageId::from($messageId));
             $doc = ForumSearchDocument::query()->whereKey($messageId)->first();
+            $topic = $message === null ? null : ForumTopic::query()->whereKey($message->channel->value)->first();
 
-            if (! $message instanceof MessageSnapshot) {
+            if (! $message instanceof MessageSnapshot || ! $topic instanceof ForumTopic
+                || $this->channels->find($space->spaceId(), ChannelId::from($message->channel->value)) === null) {
                 if ($doc instanceof ForumSearchDocument || $this->visibilityDrifted($space, $messageId, null)) {
                     $drifted++;
                 }
@@ -83,12 +88,10 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
                 continue;
             }
 
-            $topic = ForumTopic::query()->whereKey($message->channel->value)->first();
-
             if (! $doc instanceof ForumSearchDocument || $doc->body_text !== $message->body
                 || (string) $doc->channel_id !== $message->channel->value
-                || $doc->author_type !== $message->sender->type || (string) $doc->author_id !== $message->sender->id
-                || ($doc->category_id === null ? null : (string) $doc->category_id) !== ($topic?->category_id === null ? null : (string) $topic->category_id)
+                || $doc->author_type !== $message->sender->type || $doc->author_id !== $message->sender->id
+                || ($doc->category_id === null ? null : (string) $doc->category_id) !== ($topic->category_id === null ? null : (string) $topic->category_id)
                 || $doc->created_at?->equalTo($message->createdAt) !== true
                 || $this->visibilityDrifted($space, $messageId, $message)) {
                 $drifted++;

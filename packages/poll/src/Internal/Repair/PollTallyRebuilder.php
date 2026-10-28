@@ -6,6 +6,7 @@ namespace Chatom\Poll\Internal\Repair;
 
 use Chatom\Messages\Contracts\MessageSnapshotReader;
 use Chatom\Messages\Data\MessageId;
+use Chatom\Poll\Data\PollData;
 use Chatom\Poll\Enums\PollProjection;
 use Chatom\Poll\Internal\Models\PollVote;
 use Chatom\Poll\Internal\PollNode;
@@ -162,8 +163,10 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
         // Zero-vote choices cannot be recovered from ballots or a damaged tally map.
         // The document owns option identities; old rows without a matching node keep their legacy key set.
         $optionIds = $this->documentOptions($instance, $space)
-            ?? array_keys(is_array($instance->data['tallies'] ?? null) ? $instance->data['tallies'] : []);
-        $optionIds = array_values(array_unique([...$optionIds, ...$counts->keys()->all()]));
+            ?? array_values(array_unique([
+                ...array_keys(is_array($instance->data['tallies'] ?? null) ? $instance->data['tallies'] : []),
+                ...$counts->keys()->all(),
+            ]));
         $tallies = [];
         $totalVotes = 0;
 
@@ -182,23 +185,15 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
     /** @return list<string>|null */
     private function documentOptions(PollExtension $instance, Space $space): ?array
     {
-        $message = resolve(MessageSnapshotReader::class)->find(SpaceId::from($space->getId()), MessageId::from((string) $instance->message_id));
+        $message = resolve(MessageSnapshotReader::class)->find(SpaceId::from($space->getId()), MessageId::from($instance->message_id));
 
         foreach ($message?->content->extensionNodes() ?? [] as $node) {
             if (($node['ext'] ?? null) !== PollNode::SLUG || ($node['instanceId'] ?? null) !== $instance->instance_id) {
                 continue;
             }
             $data = is_array($node['data'] ?? null) ? $node['data'] : [];
-            $options = is_array($data['options'] ?? null) ? $data['options'] : [];
-            $ids = [];
 
-            foreach ($options as $option) {
-                if (is_array($option) && (is_string($option['id'] ?? null) || is_int($option['id'] ?? null))) {
-                    $ids[] = (string) $option['id'];
-                }
-            }
-
-            return $ids;
+            return array_values(PollData::fromArray($data)->optionIds());
         }
 
         return null;

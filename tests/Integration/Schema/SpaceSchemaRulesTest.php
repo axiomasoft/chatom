@@ -34,10 +34,10 @@ it('fails closed when a populated space changes identity without renaming any ob
         $state = DB::table('sales_space_state')->get()->all();
         $journal = DB::table('migrations')->get()->all();
         expect(fn () => $runner->up('renamed', 'notes', '2026_10_01_000301_create_notes'))
-            ->toThrow(SchemaStateException::class, 'no space_state row');
+            ->toThrow(SchemaStateException::class, 'Restore the original space id [sales]');
         // Down must also refuse: it is not authority to drop the previous identity's table.
         expect(fn () => $runner->down('renamed', 'notes', '2026_10_01_000301_create_notes'))
-            ->toThrow(SchemaStateException::class);
+            ->toThrow(SchemaStateException::class, 'Configured space [renamed] uses storage owned by stored space [sales]');
         expect(DB::table('sales_fixture')->get()->all())->toEqual($rows)
             ->and(DB::table('sales_space_state')->get()->all())->toEqual($state)
             ->and(DB::table('migrations')->get()->all())->toEqual($journal)

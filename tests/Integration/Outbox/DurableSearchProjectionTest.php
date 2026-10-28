@@ -8,6 +8,7 @@ use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Data\UpdateChannel;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
+use Chatom\Forum\Enums\ForumProjection;
 use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Internal\Models\ForumMessage;
@@ -30,6 +31,7 @@ use Chatom\Outbox\Internal\DeliveryClock;
 use Chatom\Outbox\Internal\DeliveryLeases;
 use Chatom\Outbox\Internal\DeliveryRelay;
 use Chatom\Plugins\Plugins;
+use Chatom\Repair\Data\RepairScope;
 use Chatom\Search\Data\SearchProjectionMutation;
 use Chatom\Search\Enums\ProjectionMutationKind;
 use Chatom\Search\Enums\ProjectionWriteResult;
@@ -81,6 +83,45 @@ function searchProjectionPayload(string $message, string $kind = 'upsert'): arra
 
     throw new LogicException('Missing search projection fixture.');
 }
+
+it('converges search inspection and repair when the source channel message or topic disappears', function (string $missing, bool $external): void {
+    if ($external) {
+        ChatomConfig::set('chatom.search_projection.destination', 'test.search');
+    }
+    $topic = ForumPortFixture::topic();
+    $id = (string) $topic->first_message_id;
+    $space = app(SpaceDefinitions::class)->get(SpaceId::from('forum'));
+    $db = app(SpaceTransactions::class)->connection($space->spaceId());
+    $repair = app(ForumSearchRebuilder::class);
+    $scope = new RepairScope('forum', ForumProjection::Search, [$id], ActorRef::of('operator', 'source-repair'));
+    match ($missing) {
+        'channel' => ForumChannel::query()->whereKey($topic->channel_id)->delete(),
+        'message' => ForumMessage::query()->whereKey($id)->delete(),
+        'topic' => ForumTopic::query()->whereKey($topic->channel_id)->delete(),
+    };
+    $sources = static fn (): array => [
+        $db->table((new ForumChannel)->getTable())->get()->all(),
+        $db->table((new ForumMessage)->getTable())->get()->all(),
+        $db->table((new ForumTopic)->getTable())->get()->all(),
+    ];
+    $before = $sources();
+    $pending = searchProjectionRows()->count();
+    expect($repair->inspect($space, $scope)->drifted)->toBe(1)
+        ->and(ForumSearchDocument::query()->whereKey($id)->exists())->toBeTrue()
+        ->and(searchProjectionRows()->count())->toBe($pending);
+    $repair->applyOne($space, $id);
+    $rows = searchProjectionRows()->get()->toArray();
+    expect($repair->inspect($space, $scope)->drifted)->toBe(0)
+        ->and(ForumSearchDocument::query()->whereKey($id)->exists())->toBeFalse();
+    $repair->applyOne($space, $id);
+    expect($repair->inspect($space, $scope)->drifted)->toBe(0)
+        ->and(searchProjectionRows()->get()->toArray())->toEqual($rows)
+        ->and($sources())->toEqual($before);
+
+    if ($external) {
+        expect(searchProjectionPayload($id, 'delete')['document'])->toBe([]);
+    }
+})->with(['channel', 'message', 'topic'])->with([false, true]);
 
 it('writes database search and dirty marks before the outer commit without a core search driver', function (): void {
     $space = SpaceId::from('forum');

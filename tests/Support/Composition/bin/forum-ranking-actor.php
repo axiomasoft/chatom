@@ -7,6 +7,7 @@ use Chatom\Channels\Contracts\ChannelSnapshotReader;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
+use Chatom\Forum\Enums\ForumProjection;
 use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\Internal\Services\ForumOperations;
 use Chatom\Forum\Moderation\Internal\Data\HidePostCommand;
@@ -18,6 +19,9 @@ use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Contracts\MessageSnapshotReader;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\SendMessage;
+use Chatom\Repair\Data\RepairScope;
+use Chatom\Repair\Enums\RepairOutcome;
+use Chatom\Repair\Internal\Services\RepairService;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\Internal\Actors\TestActor;
@@ -52,8 +56,14 @@ $emit = static function (array $value): void {
 };
 $emit(['session' => $identity]);
 $db->beforeExecuting(static function (string $sql) use ($payload, $emit): void {
-    if (str_contains(strtolower($sql), 'for update') && str_contains($sql, $payload['tables']['channel'])) {
-        $emit(['want' => 'channel']);
+    if (str_contains(strtolower($sql), 'for update')) {
+        foreach (['channel', 'topic', 'score', 'message'] as $kind) {
+            if (str_contains($sql, $payload['tables'][$kind])) {
+                $emit(['want' => $kind]);
+
+                break;
+            }
+        }
     }
 });
 $paused = false;
@@ -92,6 +102,16 @@ try {
     if ($payload['action'] === 'rerank') {
         $exit = Artisan::call('chatom:forum:rerank', ['--chunk' => 200]);
         $emit(['command_exit' => $exit, 'output' => Artisan::output()]);
+    } elseif ($payload['action'] === 'repair-vote') {
+        $repair = app(RepairService::class);
+        $actor = ActorRef::of('operator', 'concurrent-repair');
+        $scope = new RepairScope('forum', ForumProjection::Vote, [$payload['message']], $actor);
+        $digest = $repair->dryRun($scope)->digest;
+        $result = $repair->apply(new RepairScope('forum', ForumProjection::Vote, [$payload['message']], $actor, expectedDigest: $digest));
+
+        if ($result->outcome !== RepairOutcome::Applied) {
+            throw new RuntimeException('Vote repair refused: '.$result->reason);
+        }
     } else {
         $actor = new TestActor($payload['actor'] ?? ForumPortFixture::OWNER);
         $channel = app(ChannelSnapshotReader::class)->find($space, ChannelId::from($payload['channel']));

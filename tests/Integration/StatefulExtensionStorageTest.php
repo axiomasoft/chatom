@@ -651,6 +651,10 @@ it('writes the child row to the prefixed space table and resolves it space-scope
     // The crm space's stateful kind writes into its own prefixed child table.
     $crmTable = 'crm_chat_test_counter_extensions';
     CounterExtensionFixture::migrate(space: $space, tableName: $crmTable);
+    $counterIndex = static fn (string $table): string => collect(Schema::getIndexes($table))
+        ->first(static fn (array $index): bool => $index['unique'] && $index['columns'] === ['message_id', 'node_slug', 'instance_id'])['name'];
+    expect($counterIndex($crmTable))->not->toBe($counterIndex((new CounterExtension)->getTable()))
+        ->and(strlen($counterIndex($crmTable)))->toBeLessThanOrEqual(63);
 
     // A per-space child model bound to the crm table, registered as a distinct
     // stateful kind so PersistExtensionNodeState routes its rows there.

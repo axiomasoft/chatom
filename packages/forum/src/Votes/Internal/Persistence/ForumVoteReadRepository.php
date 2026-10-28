@@ -30,8 +30,29 @@ final readonly class ForumVoteReadRepository
      * aggregate stat is rebuilt from inside the vote transaction. One grouped query
      * for the counts plus the latest ballot timestamp.
      */
-    public function tally(string $messageId): ForumVoteTally
+    public function tally(string $messageId, bool $current = false): ForumVoteTally
     {
+        if ($current) {
+            // A repair may inherit an older MySQL snapshot. Locking reads see ballots committed before lockStats.
+            $up = $down = 0;
+            $lastVoteAt = null;
+            $rows = ForumMessageVote::query()->forMessage($messageId)->toBase()
+                ->select(['vote', 'updated_at'])->sharedLock()->cursor();
+
+            foreach ($rows as $row) {
+                $vote = StoredValue::integer($row->vote);
+                $up += (int) ($vote === ForumMessageVote::UP);
+                $down += (int) ($vote === ForumMessageVote::DOWN);
+                $at = $this->parseTimestamp($row->updated_at);
+
+                if ($at !== null && ($lastVoteAt === null || $at->greaterThan($lastVoteAt))) {
+                    $lastVoteAt = $at;
+                }
+            }
+
+            return new ForumVoteTally(upCount: $up, downCount: $down, lastVoteAt: $lastVoteAt);
+        }
+
         $counts = ForumMessageVote::query()
             ->forMessage($messageId)
             ->toBase()

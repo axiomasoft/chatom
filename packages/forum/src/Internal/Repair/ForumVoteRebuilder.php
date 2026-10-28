@@ -62,8 +62,8 @@ final readonly class ForumVoteRebuilder implements ProjectionRebuilder
             if (! $stat instanceof ForumMessageVoteStat
                 || $stat->up_count !== $tally->upCount || $stat->down_count !== $tally->downCount
                 || $stat->score !== $expectedScore
-                // Match the float's string representation used by PDO when the owner writes it.
-                || $stat->wilson !== (float) (string) $this->wilson->lowerBound(up: $tally->upCount, down: $tally->downCount)
+                // PDO stringifies floats with the writer's PHP precision, which may differ from this CLI.
+                || abs($stat->wilson - $this->wilson->lowerBound(up: $tally->upCount, down: $tally->downCount)) > 1.0e-12
                 || $stat->last_vote_at?->format('Y-m-d H:i:s.u') !== $tally->lastVoteAt?->format('Y-m-d H:i:s.u')) {
                 $drifted++;
             }
@@ -88,7 +88,9 @@ final readonly class ForumVoteRebuilder implements ProjectionRebuilder
             throw RepairRefusedException::forMessage('unknown_id');
         }
 
-        $tally = $this->reads->tally($id);
+        // Serialize with the vote path before reading ballots, not just when replacing the stats.
+        $this->store->lockStats($id);
+        $tally = $this->reads->tally($id, current: true);
         $this->store->upsertStats(
             messageId: $id,
             upCount: $tally->upCount,

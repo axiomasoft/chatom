@@ -11,8 +11,11 @@ use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
 use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
+use Chatom\Schema\Enums\IdStrategy;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Str;
 
 /**
  * Read side of the forum subscription store: the subscriber's own subscription list
@@ -22,28 +25,41 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final readonly class ForumSubscriptionReadRepository
 {
-    public function __construct(private ChannelListingScope $channels, private ForumSettings $settings) {}
+    public function __construct(private ChannelListingScope $channels, private ForumSettings $settings, private SpaceDefinitions $spaces) {}
 
     /** @return Collection<int, ForumSubscription> */
     public function forViewer(ActorRef $viewer): Collection
     {
-        $table = (new ForumSubscription)->getTable();
-        $topic = new ForumTopic;
-        $topics = $topic->newQuery()->selectRaw('1');
-        $grammar = $topics->getQuery()->getGrammar();
-        $textType = $topics->getConnection()->getDriverName() === 'mysql' ? 'char' : 'text';
-        // target_id is polymorphic text, not a space key. Compare Forum-owned text here and pass a typed topic key to core.
-        $topics->whereRaw('cast('.$grammar->wrap($topic->qualifyColumn('channel_id')).' as '.$textType.') = '.$grammar->wrap($table.'.target_id'));
-        $this->channels->constrain($topics->getQuery(), SpaceId::from($this->settings->space), $viewer, new ChannelReference($topic->getTable()));
-        $query = ForumSubscription::query()->forMember($viewer);
-        $query->where(function ($visible) use ($topics): void {
-            $visible->where('target_type', '!=', ForumSubscriptionTarget::Topic->value)
-                ->orWhere(function ($topic) use ($topics): void {
-                    $topic->where('target_type', ForumSubscriptionTarget::Topic->value)->whereExists($topics->toBase());
-                });
-        });
+        $subscriptions = $this->forMember($viewer);
+        $space = SpaceId::from($this->settings->space);
+        $strategy = IdStrategy::from($this->spaces->get($space)->idStrategyKey());
+        // Polymorphic text may contain stale non-keys. Never send those to a typed UUID/bigint predicate.
+        $ids = $subscriptions->filter(static fn (ForumSubscription $subscription): bool => $subscription->target_type === ForumSubscriptionTarget::Topic)
+            ->map(static fn (ForumSubscription $subscription): string => (string) $subscription->target_id)
+            ->filter(static fn (string $id): bool => match ($strategy) {
+                IdStrategy::Uuid7 => Str::isUuid($id),
+                IdStrategy::Ulid => Str::isUlid($id),
+                IdStrategy::Bigint => filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) !== false,
+            })->unique()->values()->all();
 
-        return $query->orderByDesc('created_at')->orderByDesc('id')->get();
+        if ($ids === []) {
+            return $subscriptions->reject(static fn (ForumSubscription $subscription): bool => $subscription->target_type === ForumSubscriptionTarget::Topic)->values();
+        }
+        $topic = new ForumTopic;
+        $visibleIds = [];
+
+        // Keep each indexed lookup bounded, including on SQLite with its limit on bound parameters.
+        foreach (array_chunk($ids, 500) as $chunk) {
+            $topics = $topic->newQuery()->whereIn($topic->qualifyColumn('channel_id'), $chunk);
+            $this->channels->constrain($topics->getQuery(), $space, $viewer, new ChannelReference($topic->getTable()));
+
+            foreach ($topics->get([$topic->qualifyColumn('channel_id')]) as $visibleTopic) {
+                $visibleIds[(string) $visibleTopic->channel_id] = true;
+            }
+        }
+
+        return $subscriptions->filter(static fn (ForumSubscription $subscription): bool => $subscription->target_type !== ForumSubscriptionTarget::Topic
+            || isset($visibleIds[(string) $subscription->target_id]))->values();
     }
 
     /**

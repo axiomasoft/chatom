@@ -122,6 +122,8 @@ The runner never repairs state on its own:
 - a step whose tables already exist but are not journalled fails with the `schema_conflict` error and names the `chatom:schema:repair` command. After a step fails halfway, PostgreSQL has rolled the whole step back; MySQL and SQLite keep the half-built tables, repair refuses them, and you drop them by hand before migrating again;
 - a step after the first fails with `space_definition_drift` when the space's id strategy, table prefix or table map changed since its first `migrate`.
 
+If the configured space id differs from the id stored in the same physical `space_state` table, upgrade and rollback refuse with `schema_conflict`. Restore the original space id in configuration and retain the tables, state row and migration journal. A configuration rename does not migrate stored identity. If a state row was lost, restore it from a verified backup before upgrading; `--accept-definition` does not recover a missing identity.
+
 # Node commands
 
 ## `chatom:nodes:upgrade`

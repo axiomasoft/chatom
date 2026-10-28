@@ -38,6 +38,8 @@ final readonly class ForumSearchProjector
         $topic = $this->topics->lockOfChannel($message->channel->value)->first();
 
         if (! $topic instanceof ForumTopic) {
+            $this->remove($message->id->value);
+
             return;
         }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Schema\Internal\Services;
 
+use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Schema\Contracts\SchemaStep;
 use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Exceptions\SchemaStateException;
@@ -88,9 +89,8 @@ final readonly class SchemaStepRunner
 
         // A populated physical space with another stored ID is not an uninstalled baseline.
         // Refuse rollback as well as upgrade; a config rename grants no authority to drop its tables.
-        if ($recorded === null && $connection->getSchemaBuilder()->hasTable($target->table('space_state'))
-            && $connection->table($target->table('space_state'))->exists()) {
-            throw SchemaStateException::unknownSpace($target->id, $planned->migration);
+        if ($recorded === null) {
+            $this->assertStoredIdentity($target, $connection);
         }
 
         // Verify a recorded definition; a space whose state was never recorded has nothing to drift from.
@@ -146,6 +146,8 @@ final readonly class SchemaStepRunner
         $recorded = $this->recordedFingerprint($space, $connection);
 
         if ($recorded === null) {
+            $this->assertStoredIdentity($space, $connection);
+
             throw SchemaStateException::coreMissing($space->id);
         }
 
@@ -165,6 +167,27 @@ final readonly class SchemaStepRunner
         $fingerprint = $connection->table($table)->where('space', $space->id)->value('fingerprint');
 
         return is_string($fingerprint) ? $fingerprint : null;
+    }
+
+    private function assertStoredIdentity(SchemaSpace $space, Connection $connection): void
+    {
+        $table = $space->table('space_state');
+
+        if (! $connection->getSchemaBuilder()->hasTable($table)) {
+            return;
+        }
+        $stored = $connection->table($table)->where('space', '!=', $space->id)->value('space');
+
+        if (is_string($stored)) {
+            throw new SchemaStateException(
+                ErrorCode::SchemaConflict->value,
+                ErrorCode::SchemaConflict->category(),
+                "Configured space [{$space->id}] uses storage owned by stored space [{$stored}]. ".
+                "Restore the original space id [{$stored}] in configuration before migrating or rolling back; ".
+                'keep the existing tables, space_state and migration journal.',
+                ['space' => $space->id, 'stored_space' => $stored],
+            );
+        }
     }
 
     /** Upserts the registry row of a step that has just been applied. */
