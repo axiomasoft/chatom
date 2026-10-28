@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Chatom\Audit\Contracts\AuditIds;
+use Chatom\Audit\Data\AuditId;
 use Chatom\Errors\Exceptions\InvalidCommandException;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Spaces\Data\SpaceId;
@@ -33,6 +35,26 @@ function endpointsApi(): WebhookEndpoints
 {
     return app(WebhookEndpoints::class);
 }
+
+it('uses the public audit identity port for endpoint lifecycle intents', function (): void {
+    $ids = new class implements AuditIds
+    {
+        public int $calls = 0;
+
+        public function generate(): AuditId
+        {
+            $this->calls++;
+
+            return new AuditId('019a0000-0000-7000-8000-000000000046');
+        }
+    };
+    app()->instance(AuditIds::class, $ids);
+
+    endpointsApi()->register(new RegisterWebhookEndpoint('https://hooks.test/receive', [WebhookEvent::MessageCreated]));
+
+    expect($ids->calls)->toBe(1)
+        ->and(DB::table('chatom_audit_records')->sole()->id)->toBe('019a0000-0000-7000-8000-000000000046');
+});
 
 it('registers an endpoint and returns the generated secret once', function (): void {
     $issued = endpointsApi()->register(new RegisterWebhookEndpoint(

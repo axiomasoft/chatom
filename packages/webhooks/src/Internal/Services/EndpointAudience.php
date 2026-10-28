@@ -6,10 +6,10 @@ namespace Chatom\Webhooks\Internal\Services;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Audit\AuditIntents;
+use Chatom\Audit\Contracts\AuditIds;
 use Chatom\Audit\Data\AuditId;
 use Chatom\Audit\Data\AuditIntent;
 use Chatom\Audit\Enums\AuditAction;
-use Chatom\Audit\Internal\Services\AuditIdFactory;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
@@ -42,7 +42,7 @@ final class EndpointAudience
         private readonly WebhookDeliveryPolicy $policy,
         private readonly EgressProfiles $profiles,
         private readonly SpaceTransactions $transactions,
-        private readonly AuditIdFactory $auditIds,
+        private readonly AuditIds $auditIds,
     ) {}
 
     /**

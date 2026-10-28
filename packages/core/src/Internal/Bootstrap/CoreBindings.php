@@ -9,8 +9,10 @@ use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Actors\Internal\Providers\EloquentUserProvider;
 use Chatom\Actors\Internal\Services\ActorRegistry;
 use Chatom\Audit\AuditIntents;
+use Chatom\Audit\Contracts\AuditIds;
 use Chatom\Audit\Internal\DatabaseAuditRecorder;
 use Chatom\Audit\Internal\LegacyHostAuditAdapter;
+use Chatom\Audit\Internal\Services\AuditIdFactory;
 use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Authorization\Contracts\ChannelAccess;
 use Chatom\Authorization\Contracts\ChannelPolicies;
@@ -305,6 +307,7 @@ final class CoreBindings
         $app->singleton(Signals::class);
         // Audit producers capture the current tenant context; resolve them anew for each consumer.
         $app->bind(AuditIntents::class);
+        $app->bind(AuditIds::class, AuditIdFactory::class);
 
         // PresenceStore / PushDriver are resolved through the ChatManager driver
         // registry; bind the contracts to the configured driver so pipes and

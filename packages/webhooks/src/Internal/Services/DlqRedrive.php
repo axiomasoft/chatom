@@ -6,10 +6,10 @@ namespace Chatom\Webhooks\Internal\Services;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Audit\AuditIntents;
+use Chatom\Audit\Contracts\AuditIds;
 use Chatom\Audit\Data\AuditId;
 use Chatom\Audit\Data\AuditIntent;
 use Chatom\Audit\Enums\AuditAction;
-use Chatom\Audit\Internal\Services\AuditIdFactory;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
@@ -28,7 +28,7 @@ final class DlqRedrive
         private readonly AuditIntents $audits,
         private readonly Signals $signals,
         private readonly SpaceTransactions $transactions,
-        private readonly AuditIdFactory $auditIds,
+        private readonly AuditIds $auditIds,
     ) {}
 
     /**

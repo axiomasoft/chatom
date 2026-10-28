@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Audit\Contracts\AuditIds;
+use Chatom\Audit\Data\AuditId;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Webhooks\Enums\Internal\SuppressionReason;
@@ -45,6 +47,27 @@ function redriveIdentity(WebhookDelivery $delivery): string
 {
     return $delivery->event_id.'|'.$delivery->destination_revision;
 }
+
+it('uses the public audit identity port for redrive intents', function (): void {
+    $ids = new class implements AuditIds
+    {
+        public int $calls = 0;
+
+        public function generate(): AuditId
+        {
+            $this->calls++;
+
+            return new AuditId('019a0000-0000-7000-8000-000000000045');
+        }
+    };
+    app()->instance(AuditIds::class, $ids);
+    $delivery = redriveDelivery(redriveEndpoint());
+
+    app(DlqRedrive::class)->apply([redriveIdentity($delivery)], ActorRef::of('operator', 'ops-redrive'));
+
+    expect($ids->calls)->toBe(1)
+        ->and(DB::table('chatom_audit_records')->sole()->id)->toBe('019a0000-0000-7000-8000-000000000045');
+});
 
 it('dry-runs dead identities without mutating attempts and audits A24', function (): void {
     $delivery = redriveDelivery(redriveEndpoint());

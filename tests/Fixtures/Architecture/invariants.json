@@ -117,7 +117,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "b87d720126bf858c5065f0740d11fcc85c19d0b0c1887df45be7a081a82a4d0c",
+    "digest": "764c99560407a9b5e09ea74f2b5370c0e24c6059fe5a97d10ea934fb6944aa65",
     "invariants": [
         {
             "id": "T01",
@@ -294,7 +294,7 @@
             "contract": "Registration is declarative and serializable; no runtime handler is built to learn a key.",
             "owner": "plugin-contributions",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "tests/Arch/PluginRegistrationTest.php"
@@ -308,7 +308,7 @@
                     "tests/Unit/Plugins/ContributionIdentityCompilerTest.php::rejects malformed cache identities instead of silently replacing a compiled handler"
                 ]
             },
-            "verification_notes": "P4.1 implements typed identity/collision, deterministic declaration/cache and pipeline-composition controls with canonical scoped proofs. Required conductor acceptance and P4.5 phase gate are pending; no verified receipt is claimed here."
+            "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/0, /receipts/1, /receipts/2; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
             "id": "T09",
@@ -318,7 +318,7 @@
             "contract": "Typed registrar kept; internal compilers per family; a bad anchor or cycle is a compile failure.",
             "owner": "plugin-contributions",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Plugins/Internal/PluginGraphCompiler.php"
@@ -331,7 +331,7 @@
                     "tests/Unit/Plugins/ContributionIdentityCompilerTest.php::composes the existing pipeline compiler for unknown capabilities missing anchors and cycles"
                 ]
             },
-            "verification_notes": "P4.1 implements typed identity/collision, deterministic declaration/cache and pipeline-composition controls with canonical scoped proofs. Required conductor acceptance and P4.5 phase gate are pending; no verified receipt is claimed here."
+            "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/3, /receipts/4; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
             "id": "T10",
@@ -341,7 +341,7 @@
             "contract": "Every slot has owner/key/type/cardinality/order/cache/required-availability; no generic ContributionResolver.",
             "owner": "plugin-contributions",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "tests/Arch/PluginRegistrarTypesTest.php"
@@ -355,7 +355,7 @@
                     "tests/Unit/Plugins/ContributionIdentityCompilerTest.php::accepts a legal declaration and rejects a duplicate for every remaining catalogue slot"
                 ]
             },
-            "verification_notes": "P4.1 implements typed identity/collision, deterministic declaration/cache and pipeline-composition controls with canonical scoped proofs. Required conductor acceptance and P4.5 phase gate are pending; no verified receipt is claimed here."
+            "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/3, /receipts/5, /receipts/6; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
             "id": "T11",
@@ -365,7 +365,7 @@
             "contract": "Command is an operation, read a bounded port, in-transaction extension an immutable fact; events replace neither query nor authorization.",
             "owner": "plugin-contributions",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "docs/architecture/adr/0005-operation-facts-at-package-seams.md"
@@ -378,7 +378,7 @@
                     "tests/Unit/Plugins/ContributionIdentityCompilerTest.php::refuses a delivery consumer used as an in-transaction stage instead of the Stage contract"
                 ]
             },
-            "verification_notes": "P4.1 implements typed identity/collision, deterministic declaration/cache and pipeline-composition controls with canonical scoped proofs. Required conductor acceptance and P4.5 phase gate are pending; no verified receipt is claimed here."
+            "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/7, /receipts/8; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
             "id": "T12",
@@ -388,7 +388,7 @@
             "contract": "Each write path is inventoried; per-phase effect restrictions are enforced and tested.",
             "owner": "operation-pipeline",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Operations/Internal/Pipeline/PipelineCompiler.php"
@@ -402,7 +402,7 @@
                     "tests/Unit/Operations/EffectPolicyTest.php::rejects declared network queue and filesystem I/O throughout Lock to Record"
                 ]
             },
-            "verification_notes": "P1.4/P2.2 implementations are retained. P4.1 adds live sole-Persist execution after typed graph/cache composition and rejects effect-policy bypass. Scoped proofs exist; conductor acceptance and P4.5 phase receipt remain pending."
+            "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/9, /receipts/10, /receipts/11; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
             "id": "T13",
@@ -412,7 +412,7 @@
             "contract": "One owner, one unconditional Persist, owner Authorize/Reauthorize; a filtered, zero, two or foreign Persist is refused.",
             "owner": "operation-pipeline",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Operations/Internal/Pipeline/PipelineCompiler.php"
@@ -428,7 +428,7 @@
                     "tests/Unit/Operations/UnconditionalPersistTest.php::rejects zero or two owner writers"
                 ]
             },
-            "verification_notes": "P1.4/P2.2 implementations are retained. P4.1 adds live sole-Persist execution after typed graph/cache composition and rejects effect-policy bypass. Scoped proofs exist; conductor acceptance and P4.5 phase receipt remain pending."
+            "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/9, /receipts/12, /receipts/13, /receipts/14, /receipts/15; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
             "id": "T14",
@@ -1093,7 +1093,7 @@
             "contract": "Typed groups carry owner, stable ID, file, prefix/name and the chatom.api middleware; core_enabled and disabled_groups switch them; no unused webhook/admin/standalone scopes.",
             "owner": "http-routes",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Plugins/PluginRegistrar.php"
@@ -1114,7 +1114,7 @@
         "tests/Integration/Http/CachedRouteDisableTest.php::refuses pre-metadata compiled routes before controller effects and diagnoses the upgrade"
                 ]
             },
-            "verification_notes": "P4.3 implements owned typed groups, atomic route merge, resolved context policy, independent HTTP flags and cached generation guards. Scoped positive/negative proofs exist. Remains planned pending conductor acceptance and the P4.5 phase gate; no verified receipt is claimed here.",
+            "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/16, /receipts/17, /receipts/18, /receipts/19, /receipts/20, /receipts/21, /receipts/22, /receipts/23, /receipts/24, /receipts/25; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor.",
             "non_goals": [
                 {
                     "what": "Webhook, admin and standalone framework route scopes",
@@ -1662,7 +1662,7 @@
             "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
             "owner": "plugin-contributions",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "tests/Arch/PluginRegistrationTest.php"
@@ -1676,7 +1676,7 @@
                     "tests/Unit/Plugins/ContributionIdentityCompilerTest.php::accepts a legal declaration and rejects a duplicate for every remaining catalogue slot"
                 ]
             },
-            "verification_notes": "P4.1 implements typed identity/collision, deterministic declaration/cache and pipeline-composition controls with canonical scoped proofs. Required conductor acceptance and P4.5 phase gate are pending; no verified receipt is claimed here."
+            "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/3, /receipts/5, /receipts/6; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
             "id": "A8",
@@ -1957,7 +1957,7 @@
             "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
             "owner": "package-boundaries",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "tests/Arch/OwnershipGateTest.php"
@@ -1970,7 +1970,7 @@
                     "tests/Arch/OwnershipNegativeControlsTest.php::a Chatom namespace or a known owner ID alone cannot impersonate a first-party manifest owner"
                 ]
             },
-            "verification_notes": "P4.1 implements typed identity/collision, deterministic declaration/cache and pipeline-composition controls with canonical scoped proofs. Required conductor acceptance and P4.5 phase gate are pending; no verified receipt is claimed here."
+            "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/26, /receipts/27; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
             "id": "A20",
@@ -1980,7 +1980,7 @@
             "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
             "owner": "plugin-contributions",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "tests/Arch/PipelineAnchorsTest.php"
@@ -1993,7 +1993,7 @@
                     "tests/Unit/Plugins/ContributionIdentityCompilerTest.php::canonicalizes shuffled declarations as well as shuffled plugin registration"
                 ]
             },
-            "verification_notes": "P4.1 implements typed identity/collision, deterministic declaration/cache and pipeline-composition controls with canonical scoped proofs. Required conductor acceptance and P4.5 phase gate are pending; no verified receipt is claimed here."
+            "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/0, /receipts/28; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
             "id": "A21",
@@ -2003,7 +2003,7 @@
             "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
             "owner": "plugin-contributions",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "tests/Arch/PluginRegistrationTest.php"
@@ -2017,7 +2017,7 @@
                     "tests/Unit/Plugins/ContributionIdentityCompilerTest.php::accepts a legal declaration and rejects a duplicate for every remaining catalogue slot"
                 ]
             },
-            "verification_notes": "P4.1 implements typed identity/collision, deterministic declaration/cache and pipeline-composition controls with canonical scoped proofs. Required conductor acceptance and P4.5 phase gate are pending; no verified receipt is claimed here."
+            "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/0, /receipts/1, /receipts/6; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
             "id": "A22",
@@ -2027,7 +2027,7 @@
             "contract": "The set of value paths is checked as pure (no container, config, clock, service); legacy host compatibility is named exactly.",
             "owner": "event-contracts",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Events/EventEnvelope.php",
@@ -2043,7 +2043,7 @@
                     "tests/Arch/ValueObjectPurityTest.php::rejects resolve helpers, static container lookups, mutable children and first-party legacy calls"
                 ]
             },
-            "verification_notes": "P4.4 checks the pure value catalogue, the exact deprecated host factories, and the no-first-party-call rule. Conductor acceptance and the P4.5 phase gate are still pending, so this row stays planned."
+            "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/29, /receipts/30; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
             "id": "A23",
@@ -2724,7 +2724,7 @@
             "contract": "A missing anchor, a cycle or an unstable order is a compile failure.",
             "owner": "plugin-contributions",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Plugins/Internal/PluginGraphCompiler.php"
@@ -2739,7 +2739,7 @@
                 ]
             },
             "answer_anchor": "**Q24**",
-            "verification_notes": "P4.1 implements typed identity/collision, deterministic declaration/cache and pipeline-composition controls with canonical scoped proofs. Required conductor acceptance and P4.5 phase gate are pending; no verified receipt is claimed here."
+            "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/0, /receipts/4, /receipts/28; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
             "id": "Q25",

@@ -439,6 +439,15 @@
                 "record": "record(\\Chatom\\Audit\\Enums\\AuditAction $action, \\Chatom\\Actors\\Data\\ActorRef $actor, array $target, string $outcome, ?string $correlationId = null): void"
             }
         },
+        "Chatom\\Audit\\Contracts\\AuditIds": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "methods": {
+                "generate": "generate(): \\Chatom\\Audit\\Data\\AuditId"
+            }
+        },
         "Chatom\\Audit\\Contracts\\AuditRecorder": {
             "kind": "interface",
             "layer": "spi",
