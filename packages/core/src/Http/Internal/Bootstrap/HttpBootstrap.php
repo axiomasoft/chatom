@@ -10,12 +10,16 @@ use Chatom\Authorization\Policies\ChannelPolicy;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\RouteSettings;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
-use Chatom\Http\Enums\EndpointGroup;
+use Chatom\Http\EndpointGroups;
+use Chatom\Http\Internal\Routing\CompiledRouteContribution;
+use Chatom\Http\Internal\Routing\HttpRoutePolicy;
+use Chatom\Http\Internal\Routing\RouteContributionLoader;
+use Chatom\Http\Internal\Routing\RouteGroupGuard;
 use Chatom\Messages\Models\Message;
 use Closure;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Routing\Events\RouteMatched;
 use Illuminate\Routing\Router;
-use Illuminate\Routing\RouteRegistrar;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -38,30 +42,32 @@ final class HttpBootstrap
         $router = $app->make('router');
 
         $router->aliasMiddleware('chatom.user', ResolveChatomUser::class);
+        $app->make('events')->listen(RouteMatched::class, RouteGroupGuard::class);
 
         $settings = $app->make(RouteSettings::class);
+        $definitions = $app->make(RuntimeDefinitions::class);
 
-        if (! $settings->enabled) {
+        if (! $settings->enabled || call_user_func([$app, 'routesAreCached'])) {
             return;
         }
 
-        $loadRoutesFrom($routesRoot.'/api.php');
+        $groups = [];
 
-        $routes = [
-            ...$app->make(RuntimeDefinitions::class)->plugins->routes,
-            ...array_map(static fn (EndpointGroup $group): string => $routesRoot.'/endpoints/'.$group->value.'.php', $settings->endpoints),
-        ];
-
-        if ($routes !== [] && ! call_user_func([$app, 'routesAreCached'])) {
-            new RouteRegistrar($router)->prefix($settings->prefix)
-                ->middleware([...$settings->middleware, 'chatom.user'])
-                ->name('chatom.')
-                ->group(static function (Router $router) use ($routes): void {
-                    foreach ($routes as $file) {
-                        $router->group([], $file);
-                    }
-                });
+        if ($settings->coreEnabled) {
+            $groups[] = new CompiledRouteContribution('core', EndpointGroups::CORE_API, $routesRoot.'/api.php');
         }
+        foreach ($definitions->plugins->routeGroups as $group) {
+            if (HttpRoutePolicy::enabled($settings, $group)) {
+                $groups[] = $group;
+            }
+        }
+
+        if ($settings->coreEnabled) {
+            foreach ($settings->endpoints as $group) {
+                $groups[] = new CompiledRouteContribution('core', 'chatom.core.endpoint.'.$group->value, $routesRoot.'/endpoints/'.$group->value.'.php');
+            }
+        }
+        (new RouteContributionLoader)->load($router, $groups, $settings, HttpRoutePolicy::fingerprint($definitions), $loadRoutesFrom);
     }
 
     /**

@@ -321,6 +321,14 @@ it('preserves the normalized core and forum graph captured before the assembly s
         ForumPlugin::MARK_READ,
     ];
     $graph = app(RuntimeDefinitions::class)->plugins;
+
+    if (getenv('UPDATE_PLUGIN_GRAPH_GOLDEN') === '1') {
+        // Explicit semantic HTTP migration: new descriptors/catalogue and the Forum HTTP settings binding.
+        file_put_contents($root.'/tests/Fixtures/Plugins/compiled-graph.json', GraphSnapshot::encode($graph));
+        file_put_contents($root.'/tests/Fixtures/Composition/core-only-graph.json', GraphSnapshot::encode($core->plugins));
+        $surface = assemblyLiveSurface();
+        file_put_contents($root.'/tests/Fixtures/Composition/assembly-surface.json', json_encode($surface, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n");
+    }
     $forumOperations = array_values(array_filter(
         array_map(static fn ($operation): string => $operation->id, $graph->operations),
         static fn (string $id): bool => str_starts_with($id, 'forum.'),

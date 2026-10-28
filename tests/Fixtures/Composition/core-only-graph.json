@@ -1045,6 +1045,264 @@
                     }
                 }
             }
+        },
+        "routeGroups": {
+            "@a": [
+                {
+                    "@c": "Chatom\\Http\\Internal\\Routing\\CompiledRouteContribution",
+                    "a": {
+                        "owner": "chatom.attachments",
+                        "id": "chatom.attachments.api",
+                        "file": "<root>/packages/attachments/routes/api.php",
+                        "uriPrefix": "",
+                        "namePrefix": "",
+                        "middleware": {
+                            "@a": []
+                        },
+                        "requiresEndpointGroups": {
+                            "@a": []
+                        },
+                        "enabled": false,
+                        "legacy": false,
+                        "fileHash": "7c395ed4e679f403f99410ad6ee853a724babbb6574303437cadcbac7a5b3cb7"
+                    }
+                },
+                {
+                    "@c": "Chatom\\Http\\Internal\\Routing\\CompiledRouteContribution",
+                    "a": {
+                        "owner": "chatom.forum",
+                        "id": "chatom.forum.api",
+                        "file": "<root>/packages/forum/routes/api.php",
+                        "uriPrefix": "",
+                        "namePrefix": "",
+                        "middleware": {
+                            "@a": []
+                        },
+                        "requiresEndpointGroups": {
+                            "@a": [
+                                "chatom.core.api"
+                            ]
+                        },
+                        "enabled": false,
+                        "legacy": false,
+                        "fileHash": "68e4adb88e9d3a62e718c6aeefa0c91d8d682e8740a4febb79db6d954a3f0c27"
+                    }
+                }
+            ]
+        },
+        "installedHttp": {
+            "@a": {
+                "chatom.attachments": {
+                    "@a": {
+                        "class": "Chatom\\Attachments\\AttachmentsPlugin",
+                        "manifest": {
+                            "@c": "Chatom\\Plugins\\PluginManifest",
+                            "a": {
+                                "id": "chatom.attachments",
+                                "resourceRoot": "<root>/packages/attachments/resources",
+                                "databases": {
+                                    "@a": []
+                                }
+                            }
+                        },
+                        "declarations": {
+                            "@a": {
+                                "routeGroups": {
+                                    "@a": [
+                                        {
+                                            "@c": "Chatom\\Http\\RouteContribution",
+                                            "a": {
+                                                "id": "chatom.attachments.api",
+                                                "file": "<root>/packages/attachments/routes/api.php",
+                                                "uriPrefix": "",
+                                                "namePrefix": "",
+                                                "middleware": {
+                                                    "@a": []
+                                                },
+                                                "requiresEndpointGroups": {
+                                                    "@a": []
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "chatom.broadcasting": {
+                    "@a": {
+                        "class": "Chatom\\Broadcasting\\Internal\\BroadcastingPlugin",
+                        "manifest": {
+                            "@c": "Chatom\\Plugins\\PluginManifest",
+                            "a": {
+                                "id": "chatom.broadcasting",
+                                "resourceRoot": null,
+                                "databases": {
+                                    "@a": []
+                                }
+                            }
+                        },
+                        "declarations": {
+                            "@a": {
+                                "routeGroups": {
+                                    "@a": []
+                                }
+                            }
+                        }
+                    }
+                },
+                "chatom.forum": {
+                    "@a": {
+                        "class": "Chatom\\Forum\\ForumPlugin",
+                        "manifest": {
+                            "@c": "Chatom\\Plugins\\PluginManifest",
+                            "a": {
+                                "id": "chatom.forum",
+                                "resourceRoot": "<root>/packages/forum/resources",
+                                "databases": {
+                                    "@a": []
+                                }
+                            }
+                        },
+                        "declarations": {
+                            "@a": {
+                                "routeGroups": {
+                                    "@a": [
+                                        {
+                                            "@c": "Chatom\\Http\\RouteContribution",
+                                            "a": {
+                                                "id": "chatom.forum.api",
+                                                "file": "<root>/packages/forum/routes/api.php",
+                                                "uriPrefix": "",
+                                                "namePrefix": "",
+                                                "middleware": {
+                                                    "@a": []
+                                                },
+                                                "requiresEndpointGroups": {
+                                                    "@a": [
+                                                        "chatom.core.api"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "chatom.poll": {
+                    "@a": {
+                        "class": "Chatom\\Poll\\PollPlugin",
+                        "manifest": {
+                            "@c": "Chatom\\Plugins\\PluginManifest",
+                            "a": {
+                                "id": "chatom.poll",
+                                "resourceRoot": "<root>/packages/poll/resources",
+                                "databases": {
+                                    "@a": []
+                                }
+                            }
+                        },
+                        "declarations": {
+                            "@a": {
+                                "routeGroups": {
+                                    "@a": []
+                                }
+                            }
+                        }
+                    }
+                },
+                "chatom.presence": {
+                    "@a": {
+                        "class": "Chatom\\Presence\\Internal\\PresencePlugin",
+                        "manifest": {
+                            "@c": "Chatom\\Plugins\\PluginManifest",
+                            "a": {
+                                "id": "chatom.presence",
+                                "resourceRoot": null,
+                                "databases": {
+                                    "@a": []
+                                }
+                            }
+                        },
+                        "declarations": {
+                            "@a": {
+                                "routeGroups": {
+                                    "@a": []
+                                }
+                            }
+                        }
+                    }
+                },
+                "chatom.search": {
+                    "@a": {
+                        "class": "Chatom\\Search\\Internal\\SearchPlugin",
+                        "manifest": {
+                            "@c": "Chatom\\Plugins\\PluginManifest",
+                            "a": {
+                                "id": "chatom.search",
+                                "resourceRoot": null,
+                                "databases": {
+                                    "@a": []
+                                }
+                            }
+                        },
+                        "declarations": {
+                            "@a": {
+                                "routeGroups": {
+                                    "@a": []
+                                }
+                            }
+                        }
+                    }
+                },
+                "chatom.voice-message": {
+                    "@a": {
+                        "class": "Chatom\\VoiceMessage\\VoiceMessagePlugin",
+                        "manifest": {
+                            "@c": "Chatom\\Plugins\\PluginManifest",
+                            "a": {
+                                "id": "chatom.voice-message",
+                                "resourceRoot": "<root>/packages/voice-message/resources",
+                                "databases": {
+                                    "@a": []
+                                }
+                            }
+                        },
+                        "declarations": {
+                            "@a": {
+                                "routeGroups": {
+                                    "@a": []
+                                }
+                            }
+                        }
+                    }
+                },
+                "chatom.webhooks": {
+                    "@a": {
+                        "class": "Chatom\\Webhooks\\WebhooksPlugin",
+                        "manifest": {
+                            "@c": "Chatom\\Plugins\\PluginManifest",
+                            "a": {
+                                "id": "chatom.webhooks",
+                                "resourceRoot": "<root>/packages/webhooks/resources",
+                                "databases": {
+                                    "@a": []
+                                }
+                            }
+                        },
+                        "declarations": {
+                            "@a": {
+                                "routeGroups": {
+                                    "@a": []
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

@@ -15,6 +15,7 @@ declare(strict_types=1);
 */
 
 return [
+    'http' => ['profile' => 'standard-ui'],
     /*
     | The chatom space this package owns and registers on chatom.spaces. The forum
     | runs on its OWN space (per-space opt-in) so its channels/messages/members

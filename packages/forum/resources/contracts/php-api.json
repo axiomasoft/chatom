@@ -231,7 +231,7 @@
             "constants": {
                 "ACCEPT_ANSWER": "'forum.accept-answer'",
                 "CAST_VOTE": "'forum.cast-vote'",
-                "CONFIG_SECTIONS": "['Chatom\\Forum\\Internal\\Sections\\ForumSection', 'Chatom\\Forum\\Internal\\Sections\\ForumModerationSection', 'Chatom\\Forum\\Internal\\Sections\\ForumContentLimitsSection']",
+                "CONFIG_SECTIONS": "['Chatom\\Forum\\Internal\\Sections\\ForumSection', 'Chatom\\Forum\\Internal\\Sections\\ForumModerationSection', 'Chatom\\Forum\\Internal\\Sections\\ForumContentLimitsSection', 'Chatom\\Forum\\Internal\\Sections\\ForumHttpSection']",
                 "CREATE_TOPIC": "'forum.create-topic'",
                 "DELETE_SUBSCRIPTION": "'forum.delete-subscription'",
                 "FLAG_POST": "'forum.flag-post'",
@@ -260,7 +260,7 @@
             ],
             "extends": "Illuminate\\Support\\ServiceProvider",
             "constants": {
-                "CONFIG_SECTIONS": "['Chatom\\Forum\\Internal\\Sections\\ForumSection', 'Chatom\\Forum\\Internal\\Sections\\ForumModerationSection', 'Chatom\\Forum\\Internal\\Sections\\ForumContentLimitsSection']",
+                "CONFIG_SECTIONS": "['Chatom\\Forum\\Internal\\Sections\\ForumSection', 'Chatom\\Forum\\Internal\\Sections\\ForumModerationSection', 'Chatom\\Forum\\Internal\\Sections\\ForumContentLimitsSection', 'Chatom\\Forum\\Internal\\Sections\\ForumHttpSection']",
                 "TYPE": "'forum_topic'"
             },
             "methods": {
@@ -309,6 +309,7 @@
                 "flat",
                 "flat_with_reply_refs"
             ],
+            "chatom-forum.http.profile": "standard-ui",
             "chatom-forum.models": [],
             "chatom-forum.moderation.content_limits.below_trust_level": 10,
             "chatom-forum.moderation.content_limits.max_links": null,

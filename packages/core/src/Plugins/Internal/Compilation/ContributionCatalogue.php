@@ -77,6 +77,7 @@ final class ContributionCatalogue
         'capabilities' => ['id', 'one', 'owner/key', 'availability only'],
         'drivers' => ['kind/name', 'one', 'owner/key', 'selected driver'],
         'routes' => ['file (legacy; HTTP tuple proof belongs to typed route groups)', 'one', 'owner/file', 'none'],
+        'routeGroups' => ['id and canonical file', 'one', 'owner/id', 'HTTP endpoint dependencies'],
         'commands' => ['name', 'one', 'owner/key', 'none'],
         'rebuilders' => ['projection', 'one', 'owner/key', 'none'],
         'healthChecks' => ['code', 'one', 'owner/key', 'none'],

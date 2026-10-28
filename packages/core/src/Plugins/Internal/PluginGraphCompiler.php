@@ -7,6 +7,7 @@ namespace Chatom\Plugins\Internal;
 use Chatom\Documents\Internal\Compatibility\FirstPartyOwners;
 use Chatom\Documents\Internal\LinkCardCodec;
 use Chatom\Documents\NodeDefinition;
+use Chatom\Http\RouteContribution;
 use Chatom\Plugins\Contracts\Plugin;
 use Chatom\Plugins\Exceptions\InvalidPluginException;
 use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
@@ -102,7 +103,7 @@ final class PluginGraphCompiler
             ...new OperationsStagesCompiler($checks)->compile($enabled),
             ...new ChannelsCompiler($checks)->compile($enabled),
             ...new CapabilitiesDriversCompiler($checks)->compile($enabled),
-            ...new HttpCompiler($checks)->compile($enabled),
+            ...new HttpCompiler($checks)->compile($enabled, $nodes),
             ...new DiagnosticsCompiler($checks)->compile($enabled),
             ...new DeliveryCompiler($checks)->compile($enabled),
             ...new ContentCompiler($checks)->compile($enabled),
@@ -122,6 +123,7 @@ final class PluginGraphCompiler
             databases: $databases,
             disabled: $disabled,
             pluginClasses: array_map(static fn (array $node) => $node['class'], $enabled),
+            installedHttp: array_map(static fn (array $node): array => ['class' => $node['class'], 'manifest' => $node['manifest'], 'declarations' => ['routeGroups' => $node['declarations']['routeGroups'] ?? []]], $nodes),
         );
 
         return $graph;
@@ -208,6 +210,11 @@ final class PluginGraphCompiler
             $manifest = $plugin->manifest();
             $registrar = new PluginRegistrar($manifest->id);
             $plugin->register($registrar);
+            $declarations = $registrar->declarations();
+
+            if (isset($declarations['routeGroups'])) {
+                usort($declarations['routeGroups'], static fn (RouteContribution $a, RouteContribution $b): int => $a->id <=> $b->id);
+            }
             $classes[$manifest->id][] = $class;
 
             if (count($classes[$manifest->id]) > 1) {
@@ -220,7 +227,7 @@ final class PluginGraphCompiler
                 $this->problems[] = "PLUGIN_RESERVED_ID {$manifest->id} ({$class})";
             }
 
-            $nodes[$manifest->id] = ['class' => $class, 'manifest' => $manifest, 'declarations' => $registrar->declarations()];
+            $nodes[$manifest->id] = ['class' => $class, 'manifest' => $manifest, 'declarations' => $declarations];
         }
 
         ksort($nodes, SORT_STRING);

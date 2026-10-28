@@ -12,6 +12,7 @@ use Chatom\Diagnostics\Data\DoctorReport;
 use Chatom\Diagnostics\Enums\Severity;
 use Chatom\Documents\Internal\Compatibility\LegacyHostNodeStateAdapter;
 use Chatom\Documents\Internal\NodeRegistry;
+use Chatom\Http\Internal\Routing\HttpRouteCacheDoctor;
 use Chatom\Outbox\Internal\RelayDoctor;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Schema\Data\SchemaSpace;
@@ -30,6 +31,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\Schema\Builder as SchemaBuilder;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Str;
 use LogicException;
 use Throwable;
@@ -132,6 +134,7 @@ final readonly class DoctorReportBuilder
             DoctorFinding::fromCapability(...),
             ConfigurationDiagnostics::collect($this->definitions),
         );
+        $findings = [...$findings, ...HttpRouteCacheDoctor::findings(resolve(Router::class), $this->definitions)];
 
         $signalClass = $this->recorders->signalRecorder;
         $auditClass = $this->recorders->auditRecorder;

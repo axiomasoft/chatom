@@ -36,62 +36,64 @@ final class ChatomExceptionRenderer
 {
     public static function register(Application $app): void
     {
-        $app->afterResolving(
-            ExceptionHandler::class,
-            static function (object $handler): void {
-                if (! is_callable([$handler, 'renderable'])) {
-                    return;
+        $register = static function (object $handler): void {
+            if (! is_callable([$handler, 'renderable'])) {
+                return;
+            }
+
+            call_user_func([$handler, 'renderable'], static function (Throwable $exception, Request $request): ?Response {
+                if (! self::isChatomHttp($request)) {
+                    return null;
                 }
 
-                call_user_func([$handler, 'renderable'], static function (Throwable $exception, Request $request): ?Response {
-                    if (! self::isChatomHttp($request)) {
-                        return null;
-                    }
+                if ($exception instanceof ChatomException) {
+                    return self::renderChatomException($exception, $request);
+                }
 
-                    if ($exception instanceof ChatomException) {
-                        return self::renderChatomException($exception, $request);
-                    }
+                $code = match (true) {
+                    $exception instanceof AuthenticationException => ErrorCode::Unauthenticated,
+                    $exception instanceof AuthorizationException, $exception instanceof AccessDeniedHttpException => ErrorCode::Unauthorized,
+                    $exception instanceof ValidationException => ErrorCode::ValidationFailed,
+                    $exception instanceof ModelNotFoundException, $exception instanceof NotFoundHttpException => ErrorCode::NotFound,
+                    $exception instanceof MethodNotAllowedHttpException => ErrorCode::MethodNotAllowed,
+                    $exception instanceof ThrottleRequestsException => ErrorCode::RateLimitExceeded,
+                    $exception instanceof HttpExceptionInterface => match ($exception->getStatusCode()) {
+                        401 => ErrorCode::Unauthenticated,
+                        403 => ErrorCode::Unauthorized,
+                        404 => ErrorCode::NotFound,
+                        405 => ErrorCode::MethodNotAllowed,
+                        413 => ErrorCode::RequestTooLarge,
+                        503 => ErrorCode::ServiceUnavailable,
+                        422 => ErrorCode::ValidationFailed,
+                        429 => ErrorCode::RateLimitExceeded,
+                        default => $exception->getStatusCode() >= 500 ? ErrorCode::InternalError : ErrorCode::RequestFailed,
+                    },
+                    default => ErrorCode::InternalError,
+                };
+                $extra = $exception instanceof ValidationException ? ['errors' => Problem::errors(self::validationErrors($exception->errors()))] : [];
+                $headers = $exception instanceof HttpExceptionInterface ? self::responseHeaders($exception->getHeaders()) : [];
 
-                    $code = match (true) {
-                        $exception instanceof AuthenticationException => ErrorCode::Unauthenticated,
-                        $exception instanceof AuthorizationException, $exception instanceof AccessDeniedHttpException => ErrorCode::Unauthorized,
-                        $exception instanceof ValidationException => ErrorCode::ValidationFailed,
-                        $exception instanceof ModelNotFoundException, $exception instanceof NotFoundHttpException => ErrorCode::NotFound,
-                        $exception instanceof MethodNotAllowedHttpException => ErrorCode::MethodNotAllowed,
-                        $exception instanceof ThrottleRequestsException => ErrorCode::RateLimitExceeded,
-                        $exception instanceof HttpExceptionInterface => match ($exception->getStatusCode()) {
-                            401 => ErrorCode::Unauthenticated,
-                            403 => ErrorCode::Unauthorized,
-                            404 => ErrorCode::NotFound,
-                            405 => ErrorCode::MethodNotAllowed,
-                            413 => ErrorCode::RequestTooLarge,
-                            503 => ErrorCode::ServiceUnavailable,
-                            422 => ErrorCode::ValidationFailed,
-                            429 => ErrorCode::RateLimitExceeded,
-                            default => $exception->getStatusCode() >= 500 ? ErrorCode::InternalError : ErrorCode::RequestFailed,
-                        },
-                        default => ErrorCode::InternalError,
-                    };
-                    $extra = $exception instanceof ValidationException ? ['errors' => Problem::errors(self::validationErrors($exception->errors()))] : [];
-                    $headers = $exception instanceof HttpExceptionInterface ? self::responseHeaders($exception->getHeaders()) : [];
+                $status = $exception instanceof HttpExceptionInterface ? $exception->getStatusCode() : ErrorStatus::http($code->category());
 
-                    $status = $exception instanceof HttpExceptionInterface ? $exception->getStatusCode() : ErrorStatus::http($code->category());
+                return Problem::json($code->value, $status, match ($code) {
+                    ErrorCode::RequestFailed => 'The request could not be completed.',
+                    ErrorCode::RequestTooLarge => 'The request payload is too large.',
+                    ErrorCode::ServiceUnavailable => 'The service is unavailable.',
+                    ErrorCode::Unauthenticated => 'Authentication is required.',
+                    ErrorCode::Unauthorized => 'This action is unauthorized.',
+                    ErrorCode::ValidationFailed => 'The given data was invalid.',
+                    ErrorCode::NotFound => 'The requested resource was not found.',
+                    ErrorCode::MethodNotAllowed => 'The request method is not allowed.',
+                    ErrorCode::RateLimitExceeded => 'Too many requests.',
+                    default => 'An internal error occurred.',
+                }, $extra, $request, $headers);
+            });
+        };
+        $app->afterResolving(ExceptionHandler::class, $register);
 
-                    return Problem::json($code->value, $status, match ($code) {
-                        ErrorCode::RequestFailed => 'The request could not be completed.',
-                        ErrorCode::RequestTooLarge => 'The request payload is too large.',
-                        ErrorCode::ServiceUnavailable => 'The service is unavailable.',
-                        ErrorCode::Unauthenticated => 'Authentication is required.',
-                        ErrorCode::Unauthorized => 'This action is unauthorized.',
-                        ErrorCode::ValidationFailed => 'The given data was invalid.',
-                        ErrorCode::NotFound => 'The requested resource was not found.',
-                        ErrorCode::MethodNotAllowed => 'The request method is not allowed.',
-                        ErrorCode::RateLimitExceeded => 'Too many requests.',
-                        default => 'An internal error occurred.',
-                    }, $extra, $request, $headers);
-                });
-            },
-        );
+        if ($app->resolved(ExceptionHandler::class)) {
+            $register($app->make(ExceptionHandler::class));
+        }
     }
 
     /**

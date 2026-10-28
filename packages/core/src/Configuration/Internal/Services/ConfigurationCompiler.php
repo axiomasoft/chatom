@@ -16,12 +16,14 @@ use Chatom\Configuration\Data\CompileContext;
 use Chatom\Configuration\Data\DriverSettings;
 use Chatom\Configuration\Data\IdStrategySettings;
 use Chatom\Configuration\Data\PushSettings;
+use Chatom\Configuration\Data\RouteSettings;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Internal\Settings\ActorSettings;
 use Chatom\Configuration\Internal\Settings\OperationRecorders;
 use Chatom\Configuration\Internal\Settings\SpaceProviders;
 use Chatom\Documents\Internal\NodeRegistry;
+use Chatom\Http\Internal\Routing\HttpRoutePolicy;
 use Chatom\Notifications\Enums\PushDeliveryMode;
 use Chatom\Operations\Internal\Pipeline\CoreOperations;
 use Chatom\Operations\Internal\Pipeline\OperationChain;
@@ -65,6 +67,7 @@ final class ConfigurationCompiler
     {
         FingerprintVersions::assertSupported(FingerprintVersions::CURRENT);
         $sections = self::withPluginContributions($sections, $plugins);
+        HttpRoutePolicy::validate($sections->get(RouteSettings::class), $plugins, $sections->settings);
         $search = $sections->settings[SearchProjectionSettings::class] ?? null;
         $audit = $sections->settings[AuditSettings::class] ?? null;
         $recorders = $sections->settings[OperationRecorders::class] ?? null;

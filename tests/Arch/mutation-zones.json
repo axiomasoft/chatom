@@ -2055,6 +2055,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Http/EndpointGroups.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Http/Enums/EndpointGroup.php",
             "package": "core",
             "zone": "general"
@@ -2137,6 +2142,36 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Http/Internal/Routing/CompiledRouteContribution.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Http/Internal/Routing/HttpRouteCacheDoctor.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Http/Internal/Routing/HttpRoutePolicy.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Http/Internal/Routing/RouteCapture.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Http/Internal/Routing/RouteContributionLoader.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Http/Internal/Routing/RouteGroupGuard.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Http/Requests/ChatomFormRequest.php",
             "package": "core",
             "zone": "general"
@@ -2153,6 +2188,16 @@
         },
         {
             "path": "packages/core/src/Http/Resources/CursorResourceCollection.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Http/RouteContribution.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Http/RouteDependencyProfile.php",
             "package": "core",
             "zone": "general"
         },
@@ -5680,6 +5725,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/forum/src/Internal/Sections/ForumHttpSection.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
             "path": "packages/forum/src/Internal/Sections/ForumModerationSection.php",
             "package": "forum",
             "zone": "general"
@@ -5706,6 +5756,11 @@
         },
         {
             "path": "packages/forum/src/Internal/Settings/ForumContentLimits.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Internal/Settings/ForumHttpSettings.php",
             "package": "forum",
             "zone": "general"
         },

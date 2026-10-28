@@ -1616,13 +1616,15 @@
                 "readonly"
             ],
             "properties": {
+                "coreEnabled": "readonly bool",
+                "disabledGroups": "readonly array",
                 "enabled": "readonly bool",
                 "endpoints": "readonly array",
                 "middleware": "readonly array",
                 "prefix": "readonly string"
             },
             "methods": {
-                "__construct": "__construct(string $prefix, array $middleware, array $endpoints = [], bool $enabled = true)"
+                "__construct": "__construct(string $prefix, array $middleware, array $endpoints = [], bool $enabled = true, bool $coreEnabled = true, array $disabledGroups = [])"
             }
         },
         "Chatom\\Configuration\\Data\\StorageSettings": {
@@ -2836,6 +2838,18 @@
                 "visibleOrFail": "protected visibleOrFail(\\Illuminate\\Http\\Request $request, ?\\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Errors\\Exceptions\\ChatomException $missing): \\Chatom\\Channels\\Models\\Channel"
             }
         },
+        "Chatom\\Http\\EndpointGroups": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "constants": {
+                "CORE_API": "'chatom.core.api'"
+            }
+        },
         "Chatom\\Http\\Enums\\EndpointGroup": {
             "kind": "enum",
             "layer": "api",
@@ -2912,6 +2926,36 @@
                 "__construct": "__construct(mixed $resource, mixed $collects)",
                 "paginationInformation": "paginationInformation(mixed $request, mixed $paginated, array $default): array",
                 "project": "static project(\\Illuminate\\Pagination\\CursorPaginator $source, string $collects, array $views): \\self"
+            }
+        },
+        "Chatom\\Http\\RouteContribution": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "file": "readonly string",
+                "id": "readonly string",
+                "middleware": "readonly array",
+                "namePrefix": "readonly string",
+                "requiresEndpointGroups": "readonly array",
+                "uriPrefix": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $id, string $file, string $uriPrefix = '', string $namePrefix = '', array $middleware = [], array $requiresEndpointGroups = [])"
+            }
+        },
+        "Chatom\\Http\\RouteDependencyProfile": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "requiresEndpointGroups": "requiresEndpointGroups(): bool"
             }
         },
         "Chatom\\Members\\Contracts\\Members": {
@@ -5638,6 +5682,7 @@
                 "purgeMemberV2": "purgeMemberV2(string $member): \\self",
                 "rebuilder": "rebuilder(string $rebuilder): \\self",
                 "rebuilderDefinition": "rebuilderDefinition(\\Chatom\\Repair\\Data\\RebuilderDefinition $rebuilder): \\self",
+                "routeGroup": "routeGroup(\\Chatom\\Http\\RouteContribution $group): \\self",
                 "routes": "routes(string $file): \\self",
                 "schema": "schema(string $component): \\self",
                 "schemaDefinition": "schemaDefinition(\\Chatom\\Plugins\\Data\\SchemaDefinition $component): \\self",
@@ -7378,6 +7423,8 @@
             "chatom.presence.typing_ttl": 5,
             "chatom.push.delivery_mode": "durable",
             "chatom.push.destination_revisions": [],
+            "chatom.route.core_enabled": true,
+            "chatom.route.disabled_groups": [],
             "chatom.route.enabled": true,
             "chatom.route.endpoints": [],
             "chatom.route.middleware": [

@@ -413,6 +413,12 @@
             "concrete": "factory"
         },
         {
+            "abstract": "Chatom\\Forum\\Internal\\Settings\\ForumHttpSettings",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
             "abstract": "Chatom\\Forum\\Internal\\Settings\\ForumModerationSettings",
             "shared": false,
             "scoped": false,

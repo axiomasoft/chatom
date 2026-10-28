@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Http\Internal\Routing;
+
+final readonly class CompiledRouteContribution
+{
+    /** @param list<string> $middleware
+     * @param  list<string>  $requiresEndpointGroups
+     */
+    public function __construct(
+        public string $owner,
+        public string $id,
+        public string $file,
+        public string $uriPrefix = '',
+        public string $namePrefix = '',
+        public array $middleware = [],
+        public array $requiresEndpointGroups = [],
+        public bool $enabled = true,
+        public bool $legacy = false,
+        public string $fileHash = '',
+    ) {}
+}

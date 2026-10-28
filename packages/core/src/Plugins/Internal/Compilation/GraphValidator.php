@@ -146,8 +146,14 @@ final class GraphValidator
                 'declarations' => $declarations];
         }
         $identities = new IdentityCompiler($checks)->compile($enabled);
-        $contributions = [];
-        foreach ([new ConfigSchemaCompiler($checks), new OperationsStagesCompiler($checks), new ChannelsCompiler($checks), new CapabilitiesDriversCompiler($checks), new HttpCompiler($checks), new DiagnosticsCompiler($checks), new DeliveryCompiler($checks), new ContentCompiler($checks)] as $compiler) {
+        foreach ($graph->installedHttp as $owner => $node) {
+            if ($node['manifest']->id !== $owner || (! in_array($owner, $graph->order, true) && ! in_array($owner, $graph->disabled, true))
+                || (isset($enabled[$owner]) && serialize($node['declarations']['routeGroups']) !== serialize($enabled[$owner]['declarations']['routeGroups'] ?? []))) {
+                throw new LogicException('PLUGIN_CACHE_GRAPH_INVALID: installed HTTP declarations');
+            }
+        }
+        $contributions = (new HttpCompiler($checks))->compile($enabled, $graph->installedHttp === [] ? null : $graph->installedHttp);
+        foreach ([new ConfigSchemaCompiler($checks), new OperationsStagesCompiler($checks), new ChannelsCompiler($checks), new CapabilitiesDriversCompiler($checks), new DiagnosticsCompiler($checks), new DeliveryCompiler($checks), new ContentCompiler($checks)] as $compiler) {
             $contributions = [...$contributions, ...$compiler->compile($enabled)];
         }
 

@@ -13,11 +13,14 @@ use Chatom\Configuration\Contracts\SettingsLookup;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Events\EventFamily;
 use Chatom\Events\EventSubscription;
+use Chatom\Http\Internal\Routing\CompiledRouteContribution;
+use Chatom\Http\RouteContribution;
 use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Data\DeliveryDefinition;
 use Chatom\Plugins\Contracts\GraphView;
 use Chatom\Plugins\Internal\Compilation\GraphValidator;
+use Chatom\Plugins\PluginManifest;
 use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Search\Data\SearchProjectionDefinition;
 use Chatom\Spaces\ChatSpaceProvider;
@@ -129,6 +132,10 @@ final readonly class CompiledPluginGraph implements GraphView
         public array $identities = [],
         /** @var array<string, Declarations> Original declarative inputs; cache validation reuses every family compiler. */
         public array $registrations = [],
+        /** @var list<CompiledRouteContribution> */
+        public array $routeGroups = [],
+        /** @var array<string, array{class: class-string, manifest: PluginManifest, declarations: array{routeGroups: list<RouteContribution>}}> */
+        public array $installedHttp = [],
     ) {
         GraphValidator::assertValid($this);
     }

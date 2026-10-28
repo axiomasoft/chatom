@@ -13,6 +13,8 @@ Release notes live with each package:
 
 ## [Unreleased]
 
+- **core / forum / attachments:** Add owned typed HTTP groups, atomic collision/context/cache checks, independent core and feature HTTP opt-outs, and explicit Forum standard UI/headless profiles. Existing default routes and the global master flag retain their behavior. See [upgrade notes](docs/upgrade.md#typed-http-contributions).
+
 - **core / companions:** Add typed contribution identities, fail-fast same-owner/cross-owner collisions and a shared model-binding namespace. Cache validation preserves constructor-free compilation. Forum audit and unconditional Persist/effects retain their behavior; webhook worker diagnostics get a separate slice. See [upgrade notes](docs/upgrade.md#typed-contribution-identities).
 
 - **core:** The required-effect catalogue records owner, guarantee, durable intent, recovery, dedup and privacy for stages, consumers, handlers, observers and hooks. Configured broadcast, push, agents, external search and audit stay durable before commit; presence, typing, telemetry and host listeners stay explicit best effort. Webhooks keep their own ledger. See [delivery guarantees](docs/concepts/delivery-guarantees.md) and [upgrade notes](docs/upgrade.md#required-effects).

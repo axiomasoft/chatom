@@ -20,6 +20,8 @@ return [
     |--------------------------------------------------------------------------
     */
     'route' => [
+        'core_enabled' => true,
+        'disabled_groups' => [],
         // Disable all core and plugin REST routes for a headless host.
         'enabled' => env('CHATOM_ROUTES', true),
         'prefix' => env('CHATOM_ROUTE_PREFIX', 'api/v1/chatom'),

@@ -18,6 +18,7 @@ use Chatom\Documents\NodeDefinition;
 use Chatom\Events\EventFamily;
 use Chatom\Events\EventSubscription;
 use Chatom\Events\Internal\IntegrationSubscriptionDelivery;
+use Chatom\Http\RouteContribution;
 use Chatom\Messages\Contracts\MessageContributor;
 use Chatom\Messages\Contracts\MessagePurgeMember;
 use Chatom\Messages\Contracts\MessagePurgeMemberV2;
@@ -57,7 +58,7 @@ use Illuminate\Database\Eloquent\Model;
  * stages?: list<StageDefinition>, operations?: list<OperationDefinition>,
  * channelTypes?: list<array{string, ChannelTypeDefinition}>, channelActions?: list<class-string<GrantableAction>>, spaces?: list<SpaceDefinition|class-string<ChatSpaceProvider>>,
  * capabilities?: list<CapabilityDefinition>, drivers?: list<array{string, string, class-string<DriverFactory>, bool}>,
- * routes?: list<string>, commands?: list<CommandDefinition|class-string<Command>>, rebuilders?: list<RebuilderDefinition|class-string<ProjectionRebuilder>>,
+ * routes?: list<string>, routeGroups?: list<RouteContribution>, commands?: list<CommandDefinition|class-string<Command>>, rebuilders?: list<RebuilderDefinition|class-string<ProjectionRebuilder>>,
  * healthChecks?: list<HealthCheckDefinition|class-string<HealthCheck>>, pruners?: list<PrunerDefinition|class-string<RetentionPruner>>,
  * purgeMembers?: list<PurgeMemberDefinition|class-string>, outboxConsumers?: list<OutboxConsumerDefinition|class-string<OutboxConsumer>>, deliveries?: list<DeliveryDefinition>, searchProjections?: list<\Chatom\Search\Data\SearchProjectionDefinition>, auditSinks?: list<\Chatom\Audit\Data\AuditSinkDefinition>,
  * messageContributors?: list<MessageContributorDefinition|class-string<MessageContributor>|class-string<MessageViewContributor>>, messageFiles?: list<class-string<MessageFileSource>>, mediaProbes?: list<array{string, class-string<MediaProbe>}>, spaceEntities?: list<array{string, string, class-string<Model>, class-string<Model>}>,
@@ -69,7 +70,7 @@ use Illuminate\Database\Eloquent\Model;
  * stages?: list<StageDefinition>, operations?: list<OperationDefinition>,
  * channelTypes?: list<array{string, ChannelTypeDefinition}>, channelActions?: list<class-string<GrantableAction>>, spaces?: list<class-string<ChatSpaceProvider>>,
  * capabilities?: list<CapabilityDefinition>, drivers?: list<array{string, string, class-string<DriverFactory>, bool}>,
- * routes?: list<string>, commands?: list<class-string<Command>>, rebuilders?: list<class-string<ProjectionRebuilder>>,
+ * routes?: list<string>, routeGroups?: list<RouteContribution>, commands?: list<class-string<Command>>, rebuilders?: list<class-string<ProjectionRebuilder>>,
  * healthChecks?: list<class-string<HealthCheck>>, pruners?: list<class-string<RetentionPruner>>,
  * purgeMembers?: list<class-string>, outboxConsumers?: list<class-string<OutboxConsumer>>, deliveries?: list<DeliveryDefinition>, searchProjections?: list<\Chatom\Search\Data\SearchProjectionDefinition>, auditSinks?: list<\Chatom\Audit\Data\AuditSinkDefinition>,
  * messageContributors?: list<class-string<MessageContributor>|class-string<MessageViewContributor>>, messageFiles?: list<class-string<MessageFileSource>>, mediaProbes?: list<array{string, class-string<MediaProbe>}>, spaceEntities?: list<array{string, string, class-string<Model>, class-string<Model>}>,
@@ -177,6 +178,14 @@ final class PluginRegistrar
     public function routes(string $file): self
     {
         $this->declarations['routes'][] = $file;
+
+        return $this;
+    }
+
+    /** Owner is assigned by the compiler from this plugin's manifest, never supplied by a caller. */
+    public function routeGroup(RouteContribution $group): self
+    {
+        $this->declarations['routeGroups'][] = $group;
 
         return $this;
     }

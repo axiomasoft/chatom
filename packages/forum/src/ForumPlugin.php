@@ -10,6 +10,7 @@ use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Forum\Internal\Contributions\ForumContributions;
 use Chatom\Forum\Internal\Contributions\ForumFoundationContribution;
 use Chatom\Forum\Internal\Sections\ForumContentLimitsSection;
+use Chatom\Forum\Internal\Sections\ForumHttpSection;
 use Chatom\Forum\Internal\Sections\ForumModerationSection;
 use Chatom\Forum\Internal\Sections\ForumSection;
 use Chatom\Operations\Pipeline\StageDefinition;
@@ -30,7 +31,7 @@ final class ForumPlugin implements Plugin
     /** The channel-type name this package owns. */
     public const string TYPE = 'forum_topic';
 
-    public const array CONFIG_SECTIONS = [ForumSection::class, ForumModerationSection::class, ForumContentLimitsSection::class];
+    public const array CONFIG_SECTIONS = [ForumSection::class, ForumModerationSection::class, ForumContentLimitsSection::class, ForumHttpSection::class];
 
     public const string CREATE_TOPIC = 'forum.create-topic';
 

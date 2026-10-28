@@ -15,11 +15,14 @@ final readonly class RouteSettings
     /**
      * @param  list<string>  $middleware
      * @param  list<EndpointGroup>  $endpoints  optional endpoint groups the host enables (`chatom.route.endpoints`)
+     * @param  list<string>  $disabledGroups  known installed typed group IDs
      */
     public function __construct(
         public string $prefix,
         public array $middleware,
         public array $endpoints = [],
         public bool $enabled = true,
+        public bool $coreEnabled = true,
+        public array $disabledGroups = [],
     ) {}
 }

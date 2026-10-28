@@ -117,7 +117,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "178c0826a7e7b3727aa17fefc3c67818237de1ea49a18381427b9112997bb294",
+    "digest": "92c2f890206d679e6cbfe80e21737d1e19c2d9d77e1756e6c19820419fa8c4ae",
     "invariants": [
         {
             "id": "T01",
@@ -1100,12 +1100,21 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Feature/Api/RouteGroupContractTest.php"
+                    "tests/Integration/Composition/TypedHttpContributionTest.php::preserves original route defaults and the names URIs actions and middleware baseline",
+                    "tests/Integration/Composition/TypedHttpContributionTest.php::switches core feature and master HTTP independently in a real host",
+                    "tests/Integration/Http/RouteContributionDependenciesTest.php::validates disabled groups against all installed declarations including disabled plugins",
+                    "tests/Integration/Composition/HttpContributionContextTest.php::reads the same subject and actor IDs only from the initialized host tenant database",
+                    "tests/Integration/Composition/HttpContributionContextTest.php::keeps Forum owner operations available when only its HTTP group is disabled"
                 ],
                 "negative": [
-                    "tests/Feature/Api/RouteGroupRejectionTest.php"
+                    "tests/Integration/Composition/HttpContributionNegativeTest.php::rejects route collisions including overlapping methods and host domains",
+                    "tests/Integration/Composition/HttpContributionNegativeTest.php::rejects Laravel controller attribute exclusions of a resolved mandatory alias",
+                    "tests/Integration/Composition/HttpContributionNegativeTest.php::rejects unsafe typed files",
+        "tests/Integration/Composition/HttpContributionCacheTest.php::preserves actual tenant-before-actor dispatch and rejects unsafe host priority cold and cached",
+        "tests/Integration/Http/CachedRouteDisableTest.php::refuses pre-metadata compiled routes before controller effects and diagnoses the upgrade"
                 ]
             },
+            "verification_notes": "P4.3 implements owned typed groups, atomic route merge, resolved context policy, independent HTTP flags and cached generation guards. Scoped positive/negative proofs exist. Remains planned pending conductor acceptance and the P4.5 phase gate; no verified receipt is claimed here.",
             "non_goals": [
                 {
                     "what": "Webhook, admin and standalone framework route scopes",
@@ -1128,12 +1137,17 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Feature/Api/RouteGroupContractTest.php"
+                    "tests/Integration/Composition/TypedHttpContributionTest.php::preserves original route defaults and the names URIs actions and middleware baseline",
+                    "tests/Integration/Composition/HttpContributionCacheTest.php::keeps cold cached routes middleware and dispatch equivalent under provider permutations",
+                    "tests/Integration/Composition/HttpContributionCacheTest.php::never executes contribution files at cached boot and detects a stale uninstalled group"
                 ],
                 "negative": [
-                    "tests/Feature/Api/RouteGroupRejectionTest.php"
+                    "tests/Integration/Composition/HttpContributionNegativeTest.php::rejects closure route actions and restores collection after a thrown declaration",
+        "tests/Integration/Http/CachedRouteDisableTest.php::refuses stale route fingerprints until route cache rebuild",
+        "tests/Integration/Http/CachedRouteDisableTest.php::refuses pre-metadata compiled routes before controller effects and diagnoses the upgrade"
                 ]
-            }
+            },
+            "verification_notes": "P4.3 preserves default HTTP names/URIs/actions/middleware, rejects closure actions and proves cold/cached/permutation dispatch plus disabled/stale guards. Upgrade notes document trusted declarations and config-cache/restart limits. Remains planned: P6.1 owns final HTTP/OpenAPI documentation proof and P6.4 is the final gate."
         },
         {
             "id": "T41",
@@ -1857,14 +1871,17 @@
             "proof": {
                 "positive": [
                     "tests/Arch/ContributionCatalogueCoverageTest.php::omits disabled owner contributions from every compiled family",
+                    "tests/Integration/Composition/TypedHttpContributionTest.php::switches core feature and master HTTP independently in a real host",
+                    "tests/Integration/Http/RouteContributionDependenciesTest.php::validates disabled groups against all installed declarations including disabled plugins",
                     "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php"
                 ],
                 "negative": [
                     "tests/Unit/Plugins/ContributionIdentityCompilerTest.php::rejects a cached graph that reintroduces an explicitly disabled owner",
+                    "tests/Integration/Http/CachedRouteDisableTest.php::denies a route-cached disabled feature before its controller executes",
                     "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php"
                 ]
             },
-            "verification_notes": "P4.1 proves disabled contribution omission and rejects cached enabled/disabled overlap. P4.3 still owns typed HTTP tuple/group proof; P5.4 owns installed physical-data preservation and ConsumerLifecycleHarnessTest. Remains planned until those owners and P5.5 gate complete."
+            "verification_notes": "P4.1 proves disabled contribution omission and rejects cached enabled/disabled overlap. P4.3 adds TypedHttpContributionTest::switches core feature and master HTTP independently in a real host, RouteContributionDependenciesTest::validates disabled groups against all installed declarations including disabled plugins and CachedRouteDisableTest::denies a route-cached disabled feature before its controller executes. P5.4 still owns installed physical-data preservation and ConsumerLifecycleHarnessTest. Remains planned until every owner, conductor acceptance and P5.5 gate complete."
         },
         {
             "id": "A16",

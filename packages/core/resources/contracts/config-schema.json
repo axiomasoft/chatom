@@ -246,6 +246,18 @@
             "doc": "Driver key to semantic destination revision. Bump when the destination changes; exclude credentials and operational settings. Default revision is 1."
         },
         {
+            "path": "chatom.route.core_enabled",
+            "type": "bool",
+            "default": true,
+            "doc": "Expose core REST and optional core endpoints. Feature routes remain independent. Rebuild config, definitions and routes and restart workers after changes."
+        },
+        {
+            "path": "chatom.route.disabled_groups",
+            "type": "list<string>",
+            "default": [],
+            "doc": "Installed typed feature route group IDs to disable; disabled plugins remain valid catalog entries. Remove entries when uninstalling packages. Rebuild caches and restart workers."
+        },
+        {
             "path": "chatom.route.enabled",
             "type": "bool",
             "default": true,

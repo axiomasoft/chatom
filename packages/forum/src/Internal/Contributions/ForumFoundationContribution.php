@@ -19,10 +19,13 @@ use Chatom\Forum\Internal\Pipeline\LockPostAuthority;
 use Chatom\Forum\Internal\Pipeline\RecordForumAudit;
 use Chatom\Forum\Internal\Schema\ForumSchemaComponent;
 use Chatom\Forum\Internal\Sections\ForumContentLimitsSection;
+use Chatom\Forum\Internal\Sections\ForumHttpSection;
 use Chatom\Forum\Internal\Sections\ForumModerationSection;
 use Chatom\Forum\Internal\Sections\ForumSection;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Topics\Enums\ForumAction;
+use Chatom\Http\EndpointGroups;
+use Chatom\Http\RouteContribution;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
@@ -43,14 +46,14 @@ final class ForumFoundationContribution
         }
 
         $registrar
+            ->configDefinitions(new ConfigSectionDefinition('chatom-forum.http', ForumHttpSection::class))
             ->outboxConsumerDefinition(new OutboxConsumerDefinition('chatom.forum.flag-audit', ForumFlagAuditConsumer::class))
             ->configDefinitions(new ConfigSectionDefinition('chatom-forum', ForumSection::class), new ConfigSectionDefinition('chatom-forum.moderation', ForumModerationSection::class), new ConfigSectionDefinition('chatom-forum.moderation.content_limits', ForumContentLimitsSection::class))
             ->schemaDefinition(new SchemaDefinition('forum', ForumSchemaComponent::class))
             ->channelType(ForumPlugin::TYPE, self::channelType())
             ->channelActions(ForumAction::class)
             ->spaceDefinition(new SpaceDefinition('forum', ForumSpaceProvider::class, ForumSettings::class, 'space'))
-            // Keep the historical `src/../routes` string: the compiled graph stores that path, not a normalized one.
-            ->routes($packageRoot.'/src/../routes/api.php')
+            ->routeGroup(new RouteContribution('chatom.forum.api', $packageRoot.'/routes/api.php', requiresEndpointGroups: [EndpointGroups::CORE_API]))
             ->healthCheckDefinition(new HealthCheckDefinition('forum.context', ForumContextHealthCheck::class));
 
         foreach (self::messageStages() as $stage) {

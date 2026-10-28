@@ -22,6 +22,7 @@ use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
 use Chatom\Capabilities\Data\CapabilityDefinition;
 use Chatom\Diagnostics\Data\HealthCheckDefinition;
+use Chatom\Http\RouteContribution;
 use Chatom\Operations\Pipeline\CoreStages;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
@@ -71,7 +72,7 @@ final class AttachmentsPlugin implements Plugin
                 ->after(CoreStages::PERSIST_MENTIONS)->before(CoreStages::ATTACH_NODES)->requires('attachments')->handledBy(PersistAttachments::class))
             ->node(ImageNode::definition())
             ->driver(DriverKind::Storage, 'flysystem', FlysystemDriverFactory::class, default: true)
-            ->routes(__DIR__.'/../routes/api.php')
+            ->routeGroup(new RouteContribution('chatom.attachments.api', dirname(__DIR__).'/routes/api.php'))
             ->healthCheckDefinition(new HealthCheckDefinition('attachments.signed-url', AttachmentsSignedUrlCheck::class))
             ->commandDefinitions(new CommandDefinition('chatom:attachments:sweep', SweepAttachmentsCommand::class));
     }

@@ -57,6 +57,16 @@
             ]
         },
         {
+            "path": "chatom-forum.http.profile",
+            "type": "enum",
+            "default": "standard-ui",
+            "doc": "standard-ui requires core message/read/reaction endpoints. Explicit headless profile requires host-owned protected post adapters.",
+            "allowed": [
+                "standard-ui",
+                "headless"
+            ]
+        },
+        {
             "path": "chatom-forum.models",
             "type": "map<string,string>",
             "default": [],
