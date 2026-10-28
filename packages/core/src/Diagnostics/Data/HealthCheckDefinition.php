@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Diagnostics\Data;
+
+use Chatom\Attributes\Spi;
+use Chatom\Attributes\SpiKind;
+use Chatom\Diagnostics\Contracts\HealthCheck;
+use InvalidArgumentException;
+
+/** Declarative identity. The registrar supplies the owner; compilation never constructs the handler. */
+#[Spi(kind: SpiKind::Call, since: '1.0')]
+final readonly class HealthCheckDefinition
+{
+    /** @param class-string<HealthCheck> $handler */
+    public function __construct(
+        public string $code,
+        public string $handler,
+    ) {
+        if ($code === '' || trim($code) !== $code || strlen($code) > 255) {
+            throw new InvalidArgumentException('CONTRIBUTION_IDENTITY_INVALID');
+        }
+    }
+}

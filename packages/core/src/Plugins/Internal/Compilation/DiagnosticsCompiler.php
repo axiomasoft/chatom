@@ -12,13 +12,13 @@ use Chatom\Plugins\PluginRegistrar;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
 use Chatom\Retention\Contracts\RetentionPruner;
 
-/** @phpstan-import-type Declarations from PluginRegistrar */
+/** @phpstan-import-type NormalizedDeclarations from PluginRegistrar */
 final readonly class DiagnosticsCompiler
 {
     public function __construct(private ContributionChecks $checks) {}
 
     /**
-     * @param  array<string, array{class: string, manifest: PluginManifest, declarations: Declarations}>  $enabled
+     * @param  array<string, array{class: string, manifest: PluginManifest, declarations: NormalizedDeclarations}>  $enabled
      * @return array{rebuilders: list<class-string>, healthChecks: list<class-string>, pruners: list<class-string>, purgeMembers: list<class-string>}
      */
     public function compile(array $enabled): array

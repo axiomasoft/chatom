@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Internal\Plugin;
 
-use Chatom\Diagnostics\Contracts\HealthCheck;
+use Chatom\Diagnostics\Contracts\ConnectionIndependentHealthCheck;
 use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Diagnostics\Enums\Severity;
 use Chatom\Spaces\Space;
 use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
 
 /** Webhook worker settings check; reads configuration only, so it also runs when the space connection fails. */
-final readonly class WebhookWorkerDoctorSlice implements HealthCheck
+final readonly class WebhookWorkerDoctorSlice implements ConnectionIndependentHealthCheck
 {
     public function __construct(private WebhookDeliveryPolicy $policy) {}
 
     public function code(): string
     {
-        return 'DOC-WORKER';
+        return 'chatom.webhooks.worker';
     }
 
     public function slice(Space $space): array

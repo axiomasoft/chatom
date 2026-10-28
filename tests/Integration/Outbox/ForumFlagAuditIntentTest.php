@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Tests\Audit;
 
 use Chatom\Audit\Data\AuditId;
+use Chatom\Configuration\Internal\Services\DefinitionsCodec;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Forum\Audit\Internal\ForumFlagAuditConsumer;
 use Chatom\Forum\Internal\Models\ForumMember;
@@ -35,6 +36,22 @@ use RuntimeException;
 
 final class ForumFlagAuditIntentTest extends ForumEventTestCase
 {
+    public function test_typed_consumer_cold_and_cached_graph_stage_exactly_one_audit_intent(): void
+    {
+        $this->prepare('flag.created');
+        $graph = app(PluginContributions::class)->graph();
+        $codec = new DefinitionsCodec;
+        $cached = $codec->decode($codec->encode($graph));
+        foreach ([$graph, $cached] as $candidate) {
+            expect($candidate->identities['outboxConsumers']['chatom.forum.flag-audit'])->toMatchArray([
+                'owner' => 'chatom.forum', 'handler' => ForumFlagAuditConsumer::class,
+            ])->and(array_count_values($candidate->outboxConsumers)[ForumFlagAuditConsumer::class])->toBe(1);
+        }
+        $this->perform('flag.created');
+        $this->replay('flag.created');
+        expect($this->auditRows()->count())->toBe(1);
+    }
+
     private function auditRows(): Builder
     {
         return $this->rows('outbox_deliveries')->where('consumer_key', 'core.audit');

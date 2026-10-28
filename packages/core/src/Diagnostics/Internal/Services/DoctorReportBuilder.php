@@ -6,6 +6,7 @@ namespace Chatom\Diagnostics\Internal\Services;
 
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Internal\Settings\OperationRecorders;
+use Chatom\Diagnostics\Contracts\ConnectionIndependentHealthCheck;
 use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Diagnostics\Data\DoctorReport;
 use Chatom\Diagnostics\Enums\Severity;
@@ -30,6 +31,7 @@ use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\Schema\Builder as SchemaBuilder;
 use Illuminate\Support\Str;
+use LogicException;
 use Throwable;
 
 /**
@@ -97,14 +99,18 @@ final readonly class DoctorReportBuilder
         foreach (resolve(PluginContributions::class)->healthChecks() as $contributor) {
             $code = $contributor->code();
 
-            if ($connectionFailed && $code !== 'DOC-WORKER') {
+            if ($connectionFailed && ! $contributor instanceof ConnectionIndependentHealthCheck) {
                 $slices[$code] = ['status' => 'skipped_connection_failed'];
 
                 continue;
             }
             [$extraFindings, $payload] = $contributor->slice($space);
             $findings = [...$findings, ...$extraFindings];
-            $slices[$code] = [...($slices[$code] ?? []), ...$payload];
+
+            if (array_key_exists($code, $slices)) {
+                throw new LogicException('HEALTH_CHECK_KEY_DUPLICATE: '.$code);
+            }
+            $slices[$code] = $payload;
         }
         $ok = array_all($findings, fn (DoctorFinding $finding): bool => $finding->severity !== Severity::Error);
 

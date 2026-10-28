@@ -2,6 +2,8 @@
 
 ## [1.0.0] - Unreleased
 
+- Declare configuration and ffprobe health identities without constructing runtime handlers during graph compilation. Existing diagnostic codes and upload behavior are preserved.
+
 - Версия пакета управляется независимо; Composer и npm используют одну версию, тег монорепозитория — `voice-message/vX.Y.Z`. Проверки совместимости используют предыдущий тег этого пакета.
 
 - JavaScript now ships as `@axiomasoft/chatom-voice-message` with its own framework and CSS exports, build output and a peer dependency on `@axiomasoft/chatom ^1.0.0`. Replace `@axiomasoft/chatom/voice-message` imports with `@axiomasoft/chatom-voice-message`.

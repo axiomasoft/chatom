@@ -13,13 +13,13 @@ use Chatom\Plugins\Enums\DriverKind;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 
-/** @phpstan-import-type Declarations from PluginRegistrar */
+/** @phpstan-import-type NormalizedDeclarations from PluginRegistrar */
 final readonly class CapabilitiesDriversCompiler
 {
     public function __construct(private ContributionChecks $checks) {}
 
     /**
-     * @param  array<string, array{class: string, manifest: PluginManifest, declarations: Declarations}>  $enabled
+     * @param  array<string, array{class: string, manifest: PluginManifest, declarations: NormalizedDeclarations}>  $enabled
      * @return array{capabilities: list<CapabilityDefinition>, drivers: array<string, array<string, class-string>>, driverDefaults: array<string, string>}
      */
     public function compile(array $enabled): array
@@ -89,6 +89,9 @@ final readonly class CapabilitiesDriversCompiler
         }
 
         ksort($drivers, SORT_STRING);
+        foreach ($drivers as &$byName) {
+            ksort($byName, SORT_STRING);
+        }
         ksort($driverDefaults, SORT_STRING);
 
         return [

@@ -21,11 +21,17 @@ use Chatom\Attachments\Models\Attachment;
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
 use Chatom\Capabilities\Data\CapabilityDefinition;
+use Chatom\Diagnostics\Data\HealthCheckDefinition;
 use Chatom\Operations\Pipeline\CoreStages;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\Contracts\Plugin;
+use Chatom\Plugins\Data\CommandDefinition;
+use Chatom\Plugins\Data\ConfigSectionDefinition;
+use Chatom\Plugins\Data\MessageContributorDefinition;
+use Chatom\Plugins\Data\PurgeMemberDefinition;
+use Chatom\Plugins\Data\SchemaDefinition;
 use Chatom\Plugins\Enums\DriverKind;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
@@ -46,8 +52,8 @@ final class AttachmentsPlugin implements Plugin
     public function register(PluginRegistrar $registrar): void
     {
         $registrar
-            ->config(...self::CONFIG_SECTIONS)
-            ->schema(AttachmentsSchemaComponent::class)
+            ->configDefinitions(new ConfigSectionDefinition('chatom-attachments', AttachmentsSection::class))
+            ->schemaDefinition(new SchemaDefinition('attachments', AttachmentsSchemaComponent::class))
             ->capability(new CapabilityDefinition(
                 'attachments',
                 AttachmentsCapabilityEvaluator::class,
@@ -55,11 +61,10 @@ final class AttachmentsPlugin implements Plugin
                 diagnosticCode: 'CAP-ATT-001',
                 remediation: 'Set chatom.models.attachment to an existing model class or disable attachments on the space.',
             ))
-            ->model('attachment', DefaultAttachment::class)
-            ->spaceEntity('attachment', 'Attachment', Attachment::class)
-            ->messageContributor(AttachmentMessageContribution::class)
+            ->spaceEntity('attachment', 'Attachment', Attachment::class, defaultModel: DefaultAttachment::class)
+            ->messageContributorDefinition(new MessageContributorDefinition('attachments', AttachmentMessageContribution::class, fields: []))
             ->messageFiles(AttachmentFileSource::class)
-            ->purgeMemberV2(AttachmentPurgeMember::class)
+            ->purgeMemberDefinition(new PurgeMemberDefinition('chatom.attachments.purge', AttachmentPurgeMember::class))
             ->stage(StageDefinition::make('attachments.validate')->for('message.send')->in(Phase::Validate)
                 ->after(CoreStages::PARSE_MENTIONS)->before(CoreStages::CONTENT_FILTERS)->handledBy(ValidateAttachments::class))
             ->stage(StageDefinition::make('attachments.persist')->for('message.send')->in(Phase::Project)->effects(Effects::Db)
@@ -67,7 +72,7 @@ final class AttachmentsPlugin implements Plugin
             ->node(ImageNode::definition())
             ->driver(DriverKind::Storage, 'flysystem', FlysystemDriverFactory::class, default: true)
             ->routes(__DIR__.'/../routes/api.php')
-            ->healthCheck(AttachmentsSignedUrlCheck::class)
-            ->commands(SweepAttachmentsCommand::class);
+            ->healthCheckDefinition(new HealthCheckDefinition('attachments.signed-url', AttachmentsSignedUrlCheck::class))
+            ->commandDefinitions(new CommandDefinition('chatom:attachments:sweep', SweepAttachmentsCommand::class));
     }
 }

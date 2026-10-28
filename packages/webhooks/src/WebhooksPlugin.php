@@ -7,7 +7,14 @@ namespace Chatom\Webhooks;
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
 use Chatom\Capabilities\Data\CapabilityDefinition;
+use Chatom\Diagnostics\Data\HealthCheckDefinition;
+use Chatom\Outbox\Data\OutboxConsumerDefinition;
 use Chatom\Plugins\Contracts\Plugin;
+use Chatom\Plugins\Data\CommandDefinition;
+use Chatom\Plugins\Data\ConfigSectionDefinition;
+use Chatom\Plugins\Data\PrunerDefinition;
+use Chatom\Plugins\Data\PurgeMemberDefinition;
+use Chatom\Plugins\Data\SchemaDefinition;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Webhooks\Enums\Internal\SuppressionReason;
@@ -46,27 +53,18 @@ final class WebhooksPlugin implements Plugin
     public function register(PluginRegistrar $registrar): void
     {
         $registrar
-            ->config(...self::CONFIG_SECTIONS)
-            ->schema(WebhooksSchemaComponent::class)
+            ->configDefinitions(new ConfigSectionDefinition('chatom-webhooks', WebhooksSection::class), new ConfigSectionDefinition('chatom-webhooks.storage', WebhookStorageSection::class, readKey: 'chatom-webhooks'), new ConfigSectionDefinition('chatom-webhooks.egress', EgressProfilesSection::class))
+            ->schemaDefinition(new SchemaDefinition('webhooks', WebhooksSchemaComponent::class))
             ->capability(new CapabilityDefinition('webhooks', defaultEnabled: true))
             ->spaceEntity('webhook_endpoint', 'WebhookEndpoint', WebhookStorageSection::MODEL_DEFAULTS['webhook_endpoint'])
             ->spaceEntity('webhook_delivery', 'WebhookDelivery', WebhookStorageSection::MODEL_DEFAULTS['webhook_delivery'])
-            ->outboxConsumer(WebhookFanout::class)
-            ->purgeMemberV2(WebhookPurgeGuard::class)
-            ->pruner(WebhookDeliveryPruner::class)
-            ->healthCheck(WebhookBacklogDoctorSlice::class)
-            ->healthCheck(WebhookWorkerDoctorSlice::class)
-            ->healthCheck(EgressProfileDoctorSlice::class)
+            ->outboxConsumerDefinition(new OutboxConsumerDefinition('webhooks', WebhookFanout::class))
+            ->purgeMemberDefinition(new PurgeMemberDefinition('chatom.webhooks.purge', WebhookPurgeGuard::class))
+            ->prunerDefinition(new PrunerDefinition('chatom.webhooks.deliveries', WebhookDeliveryPruner::class))
+            ->healthCheckDefinition(new HealthCheckDefinition('DOC-BACKLOG', WebhookBacklogDoctorSlice::class))
+            ->healthCheckDefinition(new HealthCheckDefinition('chatom.webhooks.worker', WebhookWorkerDoctorSlice::class))
+            ->healthCheckDefinition(new HealthCheckDefinition('DOC-EGRESS', EgressProfileDoctorSlice::class))
             ->telemetryLabels('failure_class', ...array_column(SuppressionReason::cases(), 'value'))
-            ->commands(
-                RetryDeliveriesCommand::class,
-                RedriveCommand::class,
-                EgressProfileCommand::class,
-                RegisterEndpointCommand::class,
-                ListEndpointsCommand::class,
-                ShowEndpointCommand::class,
-                RotateEndpointCommand::class,
-                DisableEndpointCommand::class,
-            );
+            ->commandDefinitions(new CommandDefinition('chatom:webhooks:retry', RetryDeliveriesCommand::class), new CommandDefinition('chatom:webhooks:redrive', RedriveCommand::class), new CommandDefinition('chatom:webhooks:egress-profile', EgressProfileCommand::class), new CommandDefinition('chatom:webhooks:register', RegisterEndpointCommand::class), new CommandDefinition('chatom:webhooks:list', ListEndpointsCommand::class), new CommandDefinition('chatom:webhooks:show', ShowEndpointCommand::class), new CommandDefinition('chatom:webhooks:rotate', RotateEndpointCommand::class), new CommandDefinition('chatom:webhooks:disable', DisableEndpointCommand::class));
     }
 }

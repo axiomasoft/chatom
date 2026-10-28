@@ -8,13 +8,13 @@ use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use Illuminate\Console\Command;
 
-/** @phpstan-import-type Declarations from PluginRegistrar */
+/** @phpstan-import-type NormalizedDeclarations from PluginRegistrar */
 final readonly class HttpCompiler
 {
     public function __construct(private ContributionChecks $checks) {}
 
     /**
-     * @param  array<string, array{class: string, manifest: PluginManifest, declarations: Declarations}>  $enabled
+     * @param  array<string, array{class: string, manifest: PluginManifest, declarations: NormalizedDeclarations}>  $enabled
      * @return array{routes: list<string>, commands: list<class-string>}
      */
     public function compile(array $enabled): array
@@ -50,7 +50,7 @@ final readonly class HttpCompiler
             }
 
             foreach ($declarations['routes'] ?? [] as $route) {
-                if (! in_array($route, $routes, true)) {
+                if ($this->checks->claim('route file', $route, $id, $node['class'].'::routes '.$route)) {
                     $routes[] = $route;
                 }
             }

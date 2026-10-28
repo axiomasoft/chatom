@@ -170,7 +170,7 @@ it('reports NODE_CHILD_STATE for child state above version 1 or with upgraders, 
 it('reports a slug declared twice by one plugin instead of keeping the first silently', function (): void {
     $a = nodePlugin([NodeDefinition::make('acme.badge'), NodeDefinition::make('acme.badge')->version(2)->upgraders(Up1::class)]);
 
-    expect(nodeProblems([$a]))->toBe(['PLUGIN_DUPLICATE_CONTRIBUTION node acme.badge (acme.a, acme.a)']);
+    expect(nodeProblems([$a]))->toBe(['PLUGIN_DUPLICATE_CONTRIBUTION node acme.badge (acme.a, acme.a) declarations [Acme\\A\\APlugin::node[acme.badge]#1, Acme\\A\\APlugin::node[acme.badge]#2]']);
 });
 
 it('reports NODE_HANDLER for a handler that is not an ExtensionHandler', function (): void {
@@ -192,13 +192,13 @@ it('reports a slug contributed by two plugins', function (): void {
         $registrar->node(NodeDefinition::make('acme.badge'));
     });
 
-    expect(nodeProblems([$a, $b]))->toBe(['PLUGIN_DUPLICATE_CONTRIBUTION node acme.badge (acme.a, acme.b)']);
+    expect(nodeProblems([$a, $b]))->toBe(['PLUGIN_DUPLICATE_CONTRIBUTION node acme.badge (acme.a, acme.b) declarations [Acme\\A\\APlugin::node[acme.badge]#1, Acme\\B\\BPlugin::node[acme.badge]#1]']);
 });
 
 it('reports a slug that collides with a built-in node', function (): void {
     $a = nodePlugin([NodeDefinition::make('chatom.link-card')]);
 
-    expect(nodeProblems([$a]))->toBe(['PLUGIN_DUPLICATE_CONTRIBUTION node chatom.link-card (core, acme.a)']);
+    expect(nodeProblems([$a]))->toBe(['PLUGIN_DUPLICATE_CONTRIBUTION node chatom.link-card (core, acme.a) declarations [core reserved node chatom.link-card, Acme\\A\\APlugin::node[chatom.link-card]#1]']);
 });
 
 it('reports a malformed slug, a version below one and a codec that is not usable', function (): void {

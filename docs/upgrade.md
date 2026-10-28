@@ -5,6 +5,24 @@ description: Upgrading to chatom 1.0 from 0.5, and the upgrade policy within 1.x
 
 # Upgrading
 
+## Typed contribution identities
+
+Use readonly definitions with the additive registrar methods `configDefinitions`, `schemaDefinition`, `commandDefinitions`, `spaceDefinition`, `rebuilderDefinition`, `healthCheckDefinition`, `prunerDefinition`, `purgeMemberDefinition`, `outboxConsumerDefinition` and `messageContributorDefinition`: `ConfigSectionDefinition`, `SchemaDefinition`, `CommandDefinition`, `SpaceDefinition`, `RebuilderDefinition`, `HealthCheckDefinition`, `PrunerDefinition`, `PurgeMemberDefinition`, `OutboxConsumerDefinition` and `MessageContributorDefinition`. Repair/health/outbox definitions live in their owning module's `Data` namespace; the others live in `Chatom\Plugins\Data`. The registrar supplies the owner. Runtime handlers may retain constructor dependencies; compilation never resolves them to discover an identity. Existing Implement interfaces receive no new required methods.
+
+For example, use `outboxConsumerDefinition(new OutboxConsumerDefinition('host.example.audit', ExampleConsumer::class))`. A repeated claim fails with both owners and locations, including the same owner and identical values. Core health, projection and consumer identities are reserved. Message contributors declare their output fields and cannot overwrite core or another contributor's fields. Runtime registries also reject collisions and descriptor/handler disagreement. Forum uses `chatom.forum.flag-audit`; Poll and Counter retain their named stored-source slices and unchanged `DOC-STORED-001` Info findings.
+
+The original class-string identity methods keep their signatures and remain callable as deprecated host-only compatibility, announced in 1.0. It has no compile-time logical-key proof: identity is checked when materialized. Prefer the corresponding typed definition method. Under the existing SemVer policy, removal cannot precede 2.0 and requires at least one released 1.x minor; this change schedules no removal and moves no deadline. `purgeMember()` retains its existing deprecated model-hook ABI. Legacy `routes(string)` retains its file behavior; typed HTTP group/route-tuple guarantees are a separate migration.
+
+`model()` and `spaceEntity()` now claim the same final `chatom.models` namespace. Both registration orders fail on a duplicate key, even with the same owner or model. Table suffixes have a separate unique namespace. When scaffold and runtime models differ, use the additive fourth argument, for example `spaceEntity('attachment', 'Attachment', Attachment::class, defaultModel: DefaultAttachment::class)`. Explicit host `chatom.models` overrides still win.
+
+A config definition's `key` identifies the section; optional `readKey` selects its existing config subtree. Webhooks storage therefore has identity `chatom-webhooks.storage` while reading the unchanged `chatom-webhooks` root. A space definition may identify its configurable ID through a compiled settings class/property; Forum still follows `chatom-forum.space`. Factories must agree with these declared sources when materialized.
+
+Webhook worker facts move from the merged `DOC-WORKER` slice to `chatom.webhooks.worker`. Update scripts reading webhook-specific worker facts to use that slice; core facts remain under `DOC-WORKER`. No finding codes, severities, tables, operation IDs, stage IDs or event families change.
+
+Health checks that can run without the space database may implement the optional `Chatom\Diagnostics\Contracts\ConnectionIndependentHealthCheck` marker, which extends the unchanged `HealthCheck` interface. Doctor runs these checks after `DOC-CONNECT-001`; other plugin checks receive `status=skipped_connection_failed`. Webhook worker configuration diagnostics opt in and retain their timeout and lease facts when the connection is unavailable.
+
+Compiled graphs include canonical declarative inputs and identity metadata. Cache decode checks every family against these inputs and retains the existing pipeline checks for capabilities, anchors, cycles, owner authorization, unconditional Persist and effect phases. Rebuild definitions caches with `php artisan chatom:optimize` when deploying this change.
+
 ## Required effects
 
 Configured broadcast, new-message push, durable agents, external search and enabled audit record a local durable intent before commit. `AfterCommit` and `SpaceTransactions::afterCommit()` only wake work that is already stored. A reason string on an after-commit stage is not recovery. The checked catalogue is `tests/Fixtures/Architecture/effects.json`.

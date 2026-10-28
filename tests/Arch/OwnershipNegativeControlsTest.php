@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 use Chatom\Documents\Enums\NodeStorage;
 use Chatom\Documents\NodeDefinition;
+use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Plugins\Internal\Compilation\ContentCompiler;
 use Chatom\Plugins\Internal\Compilation\ContributionChecks;
+use Chatom\Plugins\Internal\PluginGraphCompiler;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Poll\PollPlugin;
 use Chatom\Tests\Arch\Support\ApiSurface;
@@ -14,6 +16,7 @@ use Chatom\Tests\Arch\Support\OwnershipGuards;
 use Chatom\Tests\Arch\Support\PackageGraph;
 use Chatom\Tests\Arch\Support\ReadBoundary;
 use Chatom\Tests\Arch\Support\WriteOwnership;
+use Chatom\Tests\Unit\Plugins\Support\ChatomNamedPlugin;
 use ChatomTooling\Quality\MutationPlan;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Filesystem\Filesystem;
@@ -33,6 +36,13 @@ require_once dirname(__DIR__, 2).'/scripts/quality/MutationPlan.php';
  * the test zones and the catalogue generators cover exactly the source roots the ownership catalogue declares.
  */
 const OWNERSHIP_VIOLATIONS = __DIR__.'/fixtures/ownership-violations';
+
+test('a Chatom namespace or a known owner ID alone cannot impersonate a first-party manifest owner', function (): void {
+    require_once dirname(__DIR__).'/Unit/Plugins/Support/plugins.php';
+    $class = ChatomNamedPlugin::define(new PluginManifest('chatom.poll'));
+    expect(fn () => (new PluginGraphCompiler)->compile([$class]))
+        ->toThrow(InvalidPluginGraphException::class, 'PLUGIN_RESERVED_ID chatom.poll');
+});
 
 /** @return array<string, string> */
 function ownershipOverlay(string $case): array

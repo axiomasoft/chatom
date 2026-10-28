@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Events\EventFamilyRegistry;
+use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Tests\Arch\Support\OwnershipRegistry;
 use Chatom\Tests\Arch\Support\OwnershipTestCase;
 use Illuminate\Support\Facades\Artisan;
@@ -10,6 +11,22 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 
 uses(OwnershipTestCase::class);
+
+test('compiled contribution and schema identities retain their exact manifest owners', function (): void {
+    $graph = app(PluginContributions::class)->graph();
+    $catalogue = OwnershipRegistry::fromRoot(dirname(__DIR__, 2))->catalogue();
+    foreach ($graph->identities as $claims) {
+        foreach ($claims as $claim) {
+            $file = (new ReflectionClass($graph->pluginClasses[$claim['owner']]))->getFileName();
+            $package = $catalogue->ownerOfPath($file);
+            expect($catalogue->category($package, 'plugin-ids'))->toContain($claim['owner']);
+        }
+    }
+    foreach ($graph->schemaOwners as $class => $owner) {
+        $package = $catalogue->ownerOfPath((new ReflectionClass($class))->getFileName());
+        expect($catalogue->category($package, 'plugin-ids'))->toContain($owner);
+    }
+});
 
 test('ownership gate: live surfaces have strict ownership', function (): void {
     $root = dirname(__DIR__, 2);

@@ -25,6 +25,7 @@ use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Illuminate\Database\Eloquent\Model;
+use ReflectionClass;
 
 final class HostPlugin implements Plugin
 {
@@ -169,15 +170,18 @@ final class HostEnvironment
     public static function make(array $changes = [], ?NodeDefinition $definition = null): array
     {
         $base = app(RuntimeDefinitions::class);
-        $host = (new PluginGraphCompiler)->compile([HostPlugin::class]);
-        $definition ??= $host->nodes['acme.counter'];
-        $graph = new CompiledPluginGraph(...array_replace(get_object_vars($base->plugins), [
-            'nodes' => [...$base->plugins->nodes, 'acme.counter' => $definition],
-            'nodeOwners' => [...$base->plugins->nodeOwners, ...$host->nodeOwners],
-            'schemaComponents' => array_values(array_unique([...$base->plugins->schemaComponents, ...$host->schemaComponents])),
-            'schemaOwners' => [...$base->plugins->schemaOwners, ...$host->schemaOwners],
-            'pluginClasses' => [...$base->plugins->pluginClasses, ...$host->pluginClasses],
-        ], $changes));
+        $graph = (new PluginGraphCompiler)->compile([...array_values($base->plugins->pluginClasses), HostPlugin::class]);
+        $definition ??= $graph->nodes['acme.counter'];
+
+        if ($changes !== [] || $definition !== $graph->nodes['acme.counter']) {
+            // Deliberately forge runtime inputs for adversarial legacy-adapter tests. They do not claim cache/compile proof.
+            $reflection = new ReflectionClass(CompiledPluginGraph::class);
+            $forged = $reflection->newInstanceWithoutConstructor();
+            foreach (array_replace(get_object_vars($graph), ['nodes' => [...$graph->nodes, 'acme.counter' => $definition]], $changes) as $property => $value) {
+                $reflection->getProperty($property)->setValue($forged, $value);
+            }
+            $graph = $forged;
+        }
         $schema = new CompiledSchema([...$base->compiledSchema->components,
             'hoststate' => ['tables' => ['host_node_states'], 'depends_on' => ['core'], 'steps' => []]],
             $base->compiledSchema->spaces,

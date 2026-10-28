@@ -1458,6 +1458,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Diagnostics/Contracts/ConnectionIndependentHealthCheck.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Diagnostics/Contracts/HealthCheck.php",
             "package": "core",
             "zone": "general",
@@ -1476,6 +1481,11 @@
         },
         {
             "path": "packages/core/src/Diagnostics/Data/DoctorReport.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Diagnostics/Data/HealthCheckDefinition.php",
             "package": "core",
             "zone": "general"
         },
@@ -3582,6 +3592,11 @@
             "zone": "consistency"
         },
         {
+            "path": "packages/core/src/Outbox/Data/OutboxConsumerDefinition.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
             "path": "packages/core/src/Outbox/Data/OutboxRecord.php",
             "package": "core",
             "zone": "consistency"
@@ -3869,6 +3884,41 @@
             "sha256": "f8a9b8fa6169df5b11050c807fa6c21eefce3a6208dd784fb72915129420ae75"
         },
         {
+            "path": "packages/core/src/Plugins/Data/CommandDefinition.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Plugins/Data/ConfigSectionDefinition.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Plugins/Data/MessageContributorDefinition.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Plugins/Data/PrunerDefinition.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Plugins/Data/PurgeMemberDefinition.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Plugins/Data/SchemaDefinition.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Plugins/Data/SpaceDefinition.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
             "path": "packages/core/src/Plugins/Enums/DriverKind.php",
             "package": "core",
             "zone": "consistency",
@@ -3906,6 +3956,11 @@
             "zone": "consistency"
         },
         {
+            "path": "packages/core/src/Plugins/Internal/Compilation/ContributionCatalogue.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
             "path": "packages/core/src/Plugins/Internal/Compilation/ContributionChecks.php",
             "package": "core",
             "zone": "consistency"
@@ -3921,7 +3976,17 @@
             "zone": "consistency"
         },
         {
+            "path": "packages/core/src/Plugins/Internal/Compilation/GraphValidator.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
             "path": "packages/core/src/Plugins/Internal/Compilation/HttpCompiler.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Plugins/Internal/Compilation/IdentityCompiler.php",
             "package": "core",
             "zone": "consistency"
         },
@@ -4381,6 +4446,11 @@
             "zone": "consistency",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "3a6c31521fa21beefacc4e3c468d3abf9478c6787a0df1b0b475feb2a43e80ad"
+        },
+        {
+            "path": "packages/core/src/Repair/Data/RebuilderDefinition.php",
+            "package": "core",
+            "zone": "consistency"
         },
         {
             "path": "packages/core/src/Repair/Data/RepairManifest.php",

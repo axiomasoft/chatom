@@ -2,6 +2,8 @@
 
 ## [1.0.0] - Unreleased
 
+- Migrate compiler registrations to explicit identities, including outbox consumer `chatom.forum.flag-audit`. Preserve one durable audit intent, configurable space IDs, projection codes, commands and events across cold/cache registration.
+
 - Correct the audit matrix: `forum.record-audit` commits a local audit intent in Record. Cross-database destination rows stay eventual and retryable; they are not an unrecovered after-commit copy.
 
 - Move existing moderation audit to Record. Register `ForumFlagAuditConsumer` through the current class-only outbox SPI (`chatom.forum.flag-audit`): fresh/reopened/resolved flag facts capture authenticated actor and sanitized identifiers in the original transaction. Replay deduplicates; missing actor/scope or changed-content replay fails. Disabled audit creates no obligation; historical system audit survives later moderator revocation. No private reason/note/body, recipient snapshot or outbound transport is added.

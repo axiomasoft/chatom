@@ -143,6 +143,7 @@ final readonly class DefinitionsLoader
         foreach ($graph->schemaComponents as $class) {
             // The component factory only receives the compiled sections; its result is codec-safe pure data.
             $component = Values::makeAs($this->app, $class, SchemaComponent::class, ['sections' => $compiled]);
+            $graph->assertMaterializedIdentity('schema', $class, $component->id());
 
             $copy = $codec->decode($codec->encode($component, 'schema-components.'.$class));
 
@@ -193,6 +194,9 @@ final readonly class DefinitionsLoader
             ...array_map(static fn (string $class): ConfigSection => new $class, $graph->sections),
         ];
         $config = $this->app->make('config');
+        foreach ($sections as $section) {
+            $graph->assertMaterializedIdentity('config', $section::class, $section->key());
+        }
         $roots = [];
         foreach ($sections as $section) {
             $root = explode('.', $section->key())[0];

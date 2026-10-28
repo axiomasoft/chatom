@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Internal\Services;
 
+use Chatom\Diagnostics\Data\HealthCheckDefinition;
 use Chatom\Documents\Enums\ReferencePolicy;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Documents\Testing\DocumentTesting;
@@ -39,7 +40,7 @@ final class CounterExtensionFixture
     public static function install(): void
     {
         FixturePlugins::add(app(), __NAMESPACE__, [
-            ['healthCheck', [CounterStoredSourcesHealthCheck::class]],
+            ['healthCheckDefinition', [new HealthCheckDefinition('chatom.testkit.stored-sources', CounterStoredSourcesHealthCheck::class)]],
         ], 'counter-health');
         self::register();
         self::migrate();

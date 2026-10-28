@@ -117,7 +117,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "e3fc37205607ed93d479cbe292465eff29fecffe2e9ef148943b35dc570547a6",
+    "digest": "89af0b5192cf5a77abeef921f6cea83fef37a77e50faad4b22bc48e03bcbaab5",
     "invariants": [
         {
             "id": "T01",
@@ -301,12 +301,14 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Unit/Plugins/ContributionContractTest.php"
+                    "tests/Arch/ContributionCatalogueCoverageTest.php::derives exact first-party owners from package manifests and preserves every declaration through the cache"
                 ],
                 "negative": [
-                    "tests/Unit/Plugins/ContributionConflictTest.php"
+                    "tests/Unit/Plugins/ContributionIdentityCompilerTest.php::compiles every typed identity without constructor effects and roundtrips its owner key and handler",
+                    "tests/Unit/Plugins/ContributionIdentityCompilerTest.php::rejects malformed cache identities instead of silently replacing a compiled handler"
                 ]
-            }
+            },
+            "verification_notes": "P4.1 implements typed identity/collision, deterministic declaration/cache and pipeline-composition controls with canonical scoped proofs. Required conductor acceptance and P4.5 phase gate are pending; no verified receipt is claimed here."
         },
         {
             "id": "T09",
@@ -323,12 +325,13 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Unit/Plugins/ContributionContractTest.php"
+                    "tests/Arch/ContributionCatalogueCoverageTest.php::covers every registrar slot with identity cardinality ordering availability type and cache controls"
                 ],
                 "negative": [
-                    "tests/Unit/Plugins/ContributionConflictTest.php"
+                    "tests/Unit/Plugins/ContributionIdentityCompilerTest.php::composes the existing pipeline compiler for unknown capabilities missing anchors and cycles"
                 ]
-            }
+            },
+            "verification_notes": "P4.1 implements typed identity/collision, deterministic declaration/cache and pipeline-composition controls with canonical scoped proofs. Required conductor acceptance and P4.5 phase gate are pending; no verified receipt is claimed here."
         },
         {
             "id": "T10",
@@ -345,12 +348,14 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Unit/Plugins/ContributionContractTest.php"
+                    "tests/Arch/ContributionCatalogueCoverageTest.php::covers every registrar slot with identity cardinality ordering availability type and cache controls"
                 ],
                 "negative": [
-                    "tests/Unit/Plugins/ContributionConflictTest.php"
+                    "tests/Unit/Plugins/ContributionIdentityCompilerTest.php::rejects duplicate declarations of every typed identity even from the same owner",
+                    "tests/Unit/Plugins/ContributionIdentityCompilerTest.php::accepts a legal declaration and rejects a duplicate for every remaining catalogue slot"
                 ]
-            }
+            },
+            "verification_notes": "P4.1 implements typed identity/collision, deterministic declaration/cache and pipeline-composition controls with canonical scoped proofs. Required conductor acceptance and P4.5 phase gate are pending; no verified receipt is claimed here."
         },
         {
             "id": "T11",
@@ -367,12 +372,13 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Unit/Plugins/ContributionContractTest.php"
+                    "tests/Arch/ContributionCatalogueCoverageTest.php::keeps operation commands bounded query ports and delivery handlers in their typed mechanisms"
                 ],
                 "negative": [
-                    "tests/Unit/Plugins/ContributionConflictTest.php"
+                    "tests/Unit/Plugins/ContributionIdentityCompilerTest.php::refuses a delivery consumer used as an in-transaction stage instead of the Stage contract"
                 ]
-            }
+            },
+            "verification_notes": "P4.1 implements typed identity/collision, deterministic declaration/cache and pipeline-composition controls with canonical scoped proofs. Required conductor acceptance and P4.5 phase gate are pending; no verified receipt is claimed here."
         },
         {
             "id": "T12",
@@ -389,17 +395,14 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Unit/Operations/UnconditionalPersistTest.php::preserves unconditional owner Authorize Reauthorize and sole Persist without constructing handlers"
+                    "tests/Unit/Operations/UnconditionalPersistTest.php::executes the sole writer after typed graph composition and cache roundtrip for nonmatching filters"
                 ],
                 "negative": [
-                    "tests/Unit/Operations/EffectPolicyTest.php::rejects a foreign sole writer or missing owner authorization despite legal database effects",
-                    "tests/Unit/Operations/UnconditionalPersistTest.php::rejects zero or two owner writers",
-                    "tests/Unit/Operations/UnconditionalPersistTest.php::rejects every conditional sole Persist even with a known capability",
-                    "tests/Unit/Operations/EffectPolicyTest.php::keeps contributed database writes in Project and Record and core locks intact",
+                    "tests/Unit/Operations/EffectPolicyTest.php::retains effect rejection through typed contribution graph composition",
                     "tests/Unit/Operations/EffectPolicyTest.php::rejects declared network queue and filesystem I/O throughout Lock to Record"
                 ]
             },
-            "verification_notes": "P1.4 compiler controls and P2.2 live-operation/atomic typed-port integration have scoped positive and negative proofs. P4.1 still owns final write inventory and composition/cache proof; planned until all owner receipts."
+            "verification_notes": "P1.4/P2.2 implementations are retained. P4.1 adds live sole-Persist execution after typed graph/cache composition and rejects effect-policy bypass. Scoped proofs exist; conductor acceptance and P4.5 phase receipt remain pending."
         },
         {
             "id": "T13",
@@ -416,15 +419,16 @@
             ],
             "proof": {
                 "positive": [
+                    "tests/Unit/Operations/UnconditionalPersistTest.php::executes the sole writer after typed graph composition and cache roundtrip for nonmatching filters",
                     "tests/Unit/Operations/UnconditionalPersistTest.php::preserves unconditional owner Authorize Reauthorize and sole Persist without constructing handlers"
                 ],
                 "negative": [
                     "tests/Unit/Operations/EffectPolicyTest.php::rejects a foreign sole writer or missing owner authorization despite legal database effects",
-                    "tests/Unit/Operations/UnconditionalPersistTest.php::rejects zero or two owner writers",
-                    "tests/Unit/Operations/UnconditionalPersistTest.php::rejects every conditional sole Persist even with a known capability"
+                    "tests/Unit/Operations/UnconditionalPersistTest.php::rejects every conditional sole Persist even with a known capability",
+                    "tests/Unit/Operations/UnconditionalPersistTest.php::rejects zero or two owner writers"
                 ]
             },
-            "verification_notes": "P1.4 compiler controls and P2.2 live-operation/atomic typed-port integration have scoped positive and negative proofs. P4.1 still owns final write inventory and composition/cache proof; planned until all owner receipts."
+            "verification_notes": "P1.4/P2.2 implementations are retained. P4.1 adds live sole-Persist execution after typed graph/cache composition and rejects effect-policy bypass. Scoped proofs exist; conductor acceptance and P4.5 phase receipt remain pending."
         },
         {
             "id": "T14",
@@ -689,10 +693,10 @@
                     "tests/Integration/Outbox/DurableBroadcastTest.php::records the exact wire snapshot before commit and recovers a lost wake with stable event identity",
                     "tests/Integration/Outbox/DurableBroadcastTest.php::stages every persistent core mutation family with one delivery per fact before the outer commit",
                     "tests/Integration/Outbox/DurableSearchProjectionTest.php::records external intent atomically and delivers only after commit with stable document identity",
-        "tests/Integration/Outbox/DurableAuditTest.php::captures sanitized moderation audit in Record before commit and survives a lost wake",
-        "tests/Integration/Outbox/DurableAgentInvocationTest.php::records selected invocation before commit and recovers a lost wake with the existing identity",
-        "tests/Integration/Outbox/DurableAgentReplySlotsTest.php::replays the first reply after a crash between two replies despite changed LLM text",
-        "tests/Integration/Outbox/DurableAgentReplySlotsTest.php::resumes stable streaming checkpoints and ignores changed replayed chunks",
+                    "tests/Integration/Outbox/DurableAuditTest.php::captures sanitized moderation audit in Record before commit and survives a lost wake",
+                    "tests/Integration/Outbox/DurableAgentInvocationTest.php::records selected invocation before commit and recovers a lost wake with the existing identity",
+                    "tests/Integration/Outbox/DurableAgentReplySlotsTest.php::replays the first reply after a crash between two replies despite changed LLM text",
+                    "tests/Integration/Outbox/DurableAgentReplySlotsTest.php::resumes stable streaming checkpoints and ignores changed replayed chunks",
                     "tests/Integration/Outbox/RequiredEffectsContractTest.php::records configured published push before commit and recovers its bounded recipients without a wake"
                 ],
                 "negative": [
@@ -700,10 +704,10 @@
                     "tests/Integration/Outbox/DurableBroadcastTest.php::rolls back message event and broadcast intent together and creates no silent obligation",
                     "tests/Integration/Outbox/DurableBroadcastTest.php::never upgrades historical settled fanned or open hints into a new broadcast obligation",
                     "tests/Integration/Outbox/DurableSearchProjectionTest.php::rolls back external intents source sequence search and dirty markers together",
-        "tests/Integration/Outbox/DurableAuditTest.php::rolls back the mutation event and audit intent together when Record fails",
-        "tests/Integration/Outbox/DurableAgentInvocationTest.php::rolls back the message event and invocation when local agent staging fails",
-        "tests/Integration/Outbox/DurableAgentReplySlotsTest.php::does not overwrite a manual edit with a new streaming checkpoint",
-        "tests/Integration/Outbox/DurableAgentReplySlotsTest.php::fences a stale worker from starting another reply after lease expiry and reclamation",
+                    "tests/Integration/Outbox/DurableAuditTest.php::rolls back the mutation event and audit intent together when Record fails",
+                    "tests/Integration/Outbox/DurableAgentInvocationTest.php::rolls back the message event and invocation when local agent staging fails",
+                    "tests/Integration/Outbox/DurableAgentReplySlotsTest.php::does not overwrite a manual edit with a new streaming checkpoint",
+                    "tests/Integration/Outbox/DurableAgentReplySlotsTest.php::fences a stale worker from starting another reply after lease expiry and reclamation",
                     "tests/Integration/Outbox/RequiredEffectsContractTest.php::rolls back the accepted message when its configured required push intent cannot persist",
                     "tests/Arch/RequiredEffectsCatalogueTest.php::rejects a required effect whose producer does not write durable storage and an unlisted after-commit callback"
                 ]
@@ -1642,12 +1646,14 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Unit/Plugins/ContributionContractTest.php"
+                    "tests/Arch/ContributionCatalogueCoverageTest.php::covers every registrar slot with identity cardinality ordering availability type and cache controls"
                 ],
                 "negative": [
-                    "tests/Unit/Plugins/ContributionConflictTest.php"
+                    "tests/Unit/Plugins/ContributionIdentityCompilerTest.php::rejects duplicate declarations of every typed identity even from the same owner",
+                    "tests/Unit/Plugins/ContributionIdentityCompilerTest.php::accepts a legal declaration and rejects a duplicate for every remaining catalogue slot"
                 ]
-            }
+            },
+            "verification_notes": "P4.1 implements typed identity/collision, deterministic declaration/cache and pipeline-composition controls with canonical scoped proofs. Required conductor acceptance and P4.5 phase gate are pending; no verified receipt is claimed here."
         },
         {
             "id": "A8",
@@ -1841,12 +1847,15 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Unit/Plugins/ContributionContractTest.php"
+                    "tests/Arch/ContributionCatalogueCoverageTest.php::omits disabled owner contributions from every compiled family",
+                    "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php"
                 ],
                 "negative": [
-                    "tests/Unit/Plugins/ContributionConflictTest.php"
+                    "tests/Unit/Plugins/ContributionIdentityCompilerTest.php::rejects a cached graph that reintroduces an explicitly disabled owner",
+                    "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php"
                 ]
-            }
+            },
+            "verification_notes": "P4.1 proves disabled contribution omission and rejects cached enabled/disabled overlap. P4.3 still owns typed HTTP tuple/group proof; P5.4 owns installed physical-data preservation and ConsumerLifecycleHarnessTest. Remains planned until those owners and P5.5 gate complete."
         },
         {
             "id": "A16",
@@ -1929,12 +1938,13 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/PackageBoundaryTest.php"
+                    "tests/Arch/OwnershipGateTest.php::compiled contribution and schema identities retain their exact manifest owners"
                 ],
                 "negative": [
-                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                    "tests/Arch/OwnershipNegativeControlsTest.php::a Chatom namespace or a known owner ID alone cannot impersonate a first-party manifest owner"
                 ]
-            }
+            },
+            "verification_notes": "P4.1 implements typed identity/collision, deterministic declaration/cache and pipeline-composition controls with canonical scoped proofs. Required conductor acceptance and P4.5 phase gate are pending; no verified receipt is claimed here."
         },
         {
             "id": "A20",
@@ -1951,12 +1961,13 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Unit/Plugins/ContributionContractTest.php"
+                    "tests/Arch/ContributionCatalogueCoverageTest.php::derives exact first-party owners from package manifests and preserves every declaration through the cache"
                 ],
                 "negative": [
-                    "tests/Unit/Plugins/ContributionConflictTest.php"
+                    "tests/Unit/Plugins/ContributionIdentityCompilerTest.php::canonicalizes shuffled declarations as well as shuffled plugin registration"
                 ]
-            }
+            },
+            "verification_notes": "P4.1 implements typed identity/collision, deterministic declaration/cache and pipeline-composition controls with canonical scoped proofs. Required conductor acceptance and P4.5 phase gate are pending; no verified receipt is claimed here."
         },
         {
             "id": "A21",
@@ -1973,12 +1984,14 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Unit/Plugins/ContributionContractTest.php"
+                    "tests/Arch/ContributionCatalogueCoverageTest.php::derives exact first-party owners from package manifests and preserves every declaration through the cache"
                 ],
                 "negative": [
-                    "tests/Unit/Plugins/ContributionConflictTest.php"
+                    "tests/Unit/Plugins/ContributionIdentityCompilerTest.php::compiles every typed identity without constructor effects and roundtrips its owner key and handler",
+                    "tests/Unit/Plugins/ContributionIdentityCompilerTest.php::accepts a legal declaration and rejects a duplicate for every remaining catalogue slot"
                 ]
-            }
+            },
+            "verification_notes": "P4.1 implements typed identity/collision, deterministic declaration/cache and pipeline-composition controls with canonical scoped proofs. Required conductor acceptance and P4.5 phase gate are pending; no verified receipt is claimed here."
         },
         {
             "id": "A22",
@@ -2688,13 +2701,15 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Unit/Plugins/ContributionContractTest.php"
+                    "tests/Arch/ContributionCatalogueCoverageTest.php::derives exact first-party owners from package manifests and preserves every declaration through the cache"
                 ],
                 "negative": [
-                    "tests/Unit/Plugins/ContributionConflictTest.php"
+                    "tests/Unit/Plugins/ContributionIdentityCompilerTest.php::composes the existing pipeline compiler for unknown capabilities missing anchors and cycles",
+                    "tests/Unit/Plugins/ContributionIdentityCompilerTest.php::canonicalizes shuffled declarations as well as shuffled plugin registration"
                 ]
             },
-            "answer_anchor": "**Q24**"
+            "answer_anchor": "**Q24**",
+            "verification_notes": "P4.1 implements typed identity/collision, deterministic declaration/cache and pipeline-composition controls with canonical scoped proofs. Required conductor acceptance and P4.5 phase gate are pending; no verified receipt is claimed here."
         },
         {
             "id": "Q25",

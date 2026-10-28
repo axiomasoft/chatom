@@ -9,6 +9,7 @@ use Chatom\Audit\Data\AuditSinkDefinition;
 use Chatom\Capabilities\Data\CapabilityDefinition;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Configuration\Contracts\ConfigSection;
+use Chatom\Configuration\Contracts\SettingsLookup;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Events\EventFamily;
 use Chatom\Events\EventSubscription;
@@ -16,17 +17,24 @@ use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Data\DeliveryDefinition;
 use Chatom\Plugins\Contracts\GraphView;
+use Chatom\Plugins\Internal\Compilation\GraphValidator;
 use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Search\Data\SearchProjectionDefinition;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Storage\Contracts\MediaProbe;
 use Chatom\Storage\Contracts\MessageFileSource;
 use Illuminate\Database\Eloquent\Model;
+use LogicException;
 
 /**
  * The compiled plugin graph: the merged contributions of the enabled plugins in topological order (ties by id).
  * A promoted field of RuntimeDefinitions, so it is read from the chatom:optimize cache without instantiating a plugin.
  * Every field is a list of class names, scalars or readonly value objects (DefinitionsCodec round trip).
+ *
+ * @phpstan-type IdentityClaim array{owner: string, handler: class-string, fields: list<string>, readKey?: string, settingsClass?: class-string|null, settingsProperty?: string|null}
+ * @phpstan-type IdentityClaims array<string, array<string, IdentityClaim>>
+ *
+ * @phpstan-import-type Declarations from \Chatom\Plugins\PluginRegistrar
  */
 final readonly class CompiledPluginGraph implements GraphView
 {
@@ -117,7 +125,13 @@ final readonly class CompiledPluginGraph implements GraphView
         public array $searchProjections = [],
         /** @var array<string, AuditSinkDefinition> */
         public array $auditSinks = [],
-    ) {}
+        /** @var IdentityClaims */
+        public array $identities = [],
+        /** @var array<string, Declarations> Original declarative inputs; cache validation reuses every family compiler. */
+        public array $registrations = [],
+    ) {
+        GraphValidator::assertValid($this);
+    }
 
     /** @return list<string> capability ids contributed by the enabled plugins */
     public function capabilityIds(): array
@@ -146,5 +160,27 @@ final readonly class CompiledPluginGraph implements GraphView
     public function driver(string $type, string $name): ?string
     {
         return $this->drivers[$type][$name] ?? null;
+    }
+
+    /** Runtime materialization cannot silently disagree with a declarative identity.
+     */
+    public function assertMaterializedIdentity(string $slot, string $class, string $actual, ?SettingsLookup $settings = null): void
+    {
+        foreach ($this->identities[$slot] ?? [] as $key => $claim) {
+            if ($claim['handler'] !== $class) {
+                continue;
+            }
+            $expected = $slot === 'config' ? ($claim['readKey'] ?? $key) : $key;
+
+            if ($slot === 'spaces' && ($claim['settingsClass'] ?? null) !== null) {
+                $object = $settings?->get($claim['settingsClass']);
+                $properties = $object === null ? [] : get_object_vars($object);
+                $expected = $properties[$claim['settingsProperty'] ?? ''] ?? null;
+            }
+
+            if ($actual !== $expected) {
+                throw new LogicException('PLUGIN_RUNTIME_IDENTITY_MISMATCH: '.$slot.' '.$key.' '.$class);
+            }
+        }
     }
 }

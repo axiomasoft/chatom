@@ -6,7 +6,9 @@ namespace Chatom\VoiceMessage;
 
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
+use Chatom\Diagnostics\Data\HealthCheckDefinition;
 use Chatom\Plugins\Contracts\Plugin;
+use Chatom\Plugins\Data\ConfigSectionDefinition;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Storage\Enums\MediaKind;
@@ -32,9 +34,9 @@ final class VoiceMessagePlugin implements Plugin
     public function register(PluginRegistrar $registrar): void
     {
         $registrar
-            ->config(...self::CONFIG_SECTIONS)
+            ->configDefinitions(new ConfigSectionDefinition('chatom-voice-message.probe', VoiceProbeSection::class), new ConfigSectionDefinition('chatom-voice-message.waveform', VoiceWaveformSection::class))
             ->mediaProbe(MediaKind::Voice, FfprobeMediaProbe::class)
             ->node(VoiceMessageNode::definition())
-            ->healthCheck(FfprobeHealthCheck::class);
+            ->healthCheckDefinition(new HealthCheckDefinition('voice-message.ffprobe', FfprobeHealthCheck::class));
     }
 }

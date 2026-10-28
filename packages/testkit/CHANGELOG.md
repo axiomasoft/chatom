@@ -4,6 +4,8 @@ All notable changes to `axiomasoft/chatom-testkit` are documented here. The form
 
 ## [1.0.0] - Unreleased
 
+- Register the Counter stored-source check through `HealthCheckDefinition` with its existing `chatom.testkit.stored-sources` identity and unchanged finding code/severity.
+
 - Counter fixtures use the owner store/action contracts, composite message/slug/instance keys and namespaced `chatom.testkit.stored-sources` diagnostics. Snapshot/Reference/Both policies retain their create/edit semantics; fixture schema includes its node slug for isolation.
 
 - Версия пакета управляется независимо; Composer и npm используют одну версию, тег монорепозитория — `testkit/vX.Y.Z`. Проверки совместимости используют предыдущий тег этого пакета.

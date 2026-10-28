@@ -1692,6 +1692,15 @@
                 "set": "static set(string $key, mixed $value): void"
             }
         },
+        "Chatom\\Diagnostics\\Contracts\\ConnectionIndependentHealthCheck": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "implements": [
+                "Chatom\\Diagnostics\\Contracts\\HealthCheck"
+            ]
+        },
         "Chatom\\Diagnostics\\Contracts\\HealthCheck": {
             "kind": "interface",
             "layer": "spi",
@@ -1764,6 +1773,23 @@
             "methods": {
                 "__construct": "__construct(bool $ok, array $findings, array $slices, string $space, string $generatedAt)",
                 "toArray": "toArray(): array"
+            }
+        },
+        "Chatom\\Diagnostics\\Data\\HealthCheckDefinition": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "code": "readonly string",
+                "handler": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $code, string $handler)"
             }
         },
         "Chatom\\Diagnostics\\Enums\\Severity": {
@@ -5003,6 +5029,23 @@
                 "event": "static event(string $eventId): \\self"
             }
         },
+        "Chatom\\Outbox\\Data\\OutboxConsumerDefinition": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "handler": "readonly string",
+                "key": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $key, string $handler)"
+            }
+        },
         "Chatom\\Outbox\\Data\\OutboxRecord": {
             "kind": "class",
             "layer": "spi",
@@ -5356,6 +5399,129 @@
                 "register": "register(\\Chatom\\Plugins\\PluginRegistrar $registrar): void"
             }
         },
+        "Chatom\\Plugins\\Data\\CommandDefinition": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "handler": "readonly string",
+                "name": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $name, string $handler)"
+            }
+        },
+        "Chatom\\Plugins\\Data\\ConfigSectionDefinition": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "handler": "readonly string",
+                "key": "readonly string",
+                "readKey": "readonly ?string"
+            },
+            "methods": {
+                "__construct": "__construct(string $key, string $handler, ?string $readKey = null)"
+            }
+        },
+        "Chatom\\Plugins\\Data\\MessageContributorDefinition": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "fields": "readonly array",
+                "handler": "readonly string",
+                "key": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $key, string $handler, array $fields)"
+            }
+        },
+        "Chatom\\Plugins\\Data\\PrunerDefinition": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "handler": "readonly string",
+                "key": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $key, string $handler)"
+            }
+        },
+        "Chatom\\Plugins\\Data\\PurgeMemberDefinition": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "handler": "readonly string",
+                "key": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $key, string $handler)"
+            }
+        },
+        "Chatom\\Plugins\\Data\\SchemaDefinition": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "handler": "readonly string",
+                "id": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $id, string $handler)"
+            }
+        },
+        "Chatom\\Plugins\\Data\\SpaceDefinition": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "handler": "readonly string",
+                "id": "readonly string",
+                "settingsClass": "readonly ?string",
+                "settingsProperty": "readonly ?string"
+            },
+            "methods": {
+                "__construct": "__construct(string $id, string $handler, ?string $settingsClass = null, ?string $settingsProperty = null)"
+            }
+        },
         "Chatom\\Plugins\\Enums\\DriverKind": {
             "kind": "enum",
             "layer": "api",
@@ -5445,30 +5611,40 @@
                 "capability": "capability(\\Chatom\\Capabilities\\Data\\CapabilityDefinition $capability): \\self",
                 "channelActions": "channelActions(string $actions): \\self",
                 "channelType": "channelType(string $key, \\Chatom\\Channels\\Data\\ChannelTypeDefinition $type): \\self",
+                "commandDefinitions": "commandDefinitions(\\Chatom\\Plugins\\Data\\CommandDefinition ...$commands): \\self",
                 "commands": "commands(string ...$commands): \\self",
                 "config": "config(string ...$sections): \\self",
+                "configDefinitions": "configDefinitions(\\Chatom\\Plugins\\Data\\ConfigSectionDefinition ...$sections): \\self",
                 "declarations": "declarations(): array",
                 "delivery": "delivery(\\Chatom\\Outbox\\Data\\DeliveryDefinition $definition): \\self",
                 "driver": "driver(\\Chatom\\Plugins\\Enums\\DriverKind $kind, string $name, string $factory, bool $default = false): \\self",
                 "eventFamily": "eventFamily(\\Chatom\\Events\\EventFamily $family): \\self",
                 "eventSubscription": "eventSubscription(\\Chatom\\Events\\EventSubscription $subscription): \\self",
                 "healthCheck": "healthCheck(string $check): \\self",
+                "healthCheckDefinition": "healthCheckDefinition(\\Chatom\\Diagnostics\\Data\\HealthCheckDefinition $check): \\self",
                 "mediaProbe": "mediaProbe(\\Chatom\\Storage\\Enums\\MediaKind $kind, string $probe): \\self",
                 "messageContributor": "messageContributor(string $contributor): \\self",
+                "messageContributorDefinition": "messageContributorDefinition(\\Chatom\\Plugins\\Data\\MessageContributorDefinition $contributor): \\self",
                 "messageFiles": "messageFiles(string $source): \\self",
                 "model": "model(string $key, string $model): \\self",
                 "node": "node(\\Chatom\\Documents\\NodeDefinition $node): \\self",
                 "operation": "operation(\\Chatom\\Operations\\Pipeline\\OperationDefinition $operation): \\self",
                 "outboxConsumer": "outboxConsumer(string $consumer): \\self",
+                "outboxConsumerDefinition": "outboxConsumerDefinition(\\Chatom\\Outbox\\Data\\OutboxConsumerDefinition $consumer): \\self",
                 "pruner": "pruner(string $pruner): \\self",
+                "prunerDefinition": "prunerDefinition(\\Chatom\\Plugins\\Data\\PrunerDefinition $pruner): \\self",
                 "purgeMember": "purgeMember(string $member): \\self",
+                "purgeMemberDefinition": "purgeMemberDefinition(\\Chatom\\Plugins\\Data\\PurgeMemberDefinition $member): \\self",
                 "purgeMemberV2": "purgeMemberV2(string $member): \\self",
                 "rebuilder": "rebuilder(string $rebuilder): \\self",
+                "rebuilderDefinition": "rebuilderDefinition(\\Chatom\\Repair\\Data\\RebuilderDefinition $rebuilder): \\self",
                 "routes": "routes(string $file): \\self",
                 "schema": "schema(string $component): \\self",
+                "schemaDefinition": "schemaDefinition(\\Chatom\\Plugins\\Data\\SchemaDefinition $component): \\self",
                 "searchProjection": "searchProjection(\\Chatom\\Search\\Data\\SearchProjectionDefinition $definition): \\self",
                 "space": "space(string $provider): \\self",
-                "spaceEntity": "spaceEntity(string $key, string $tableSuffix, string $model): \\self",
+                "spaceDefinition": "spaceDefinition(\\Chatom\\Plugins\\Data\\SpaceDefinition $provider): \\self",
+                "spaceEntity": "spaceEntity(string $key, string $tableSuffix, string $model, ?string $defaultModel = null): \\self",
                 "stage": "stage(\\Chatom\\Operations\\Pipeline\\StageDefinition $stage): \\self",
                 "telemetryLabels": "telemetryLabels(string $label, string ...$values): \\self"
             }
@@ -6090,6 +6266,23 @@
                 "inspect": "inspect(\\Chatom\\Spaces\\Space $space, \\Chatom\\Repair\\Data\\RepairScope $scope): \\Chatom\\Repair\\Data\\RepairManifest",
                 "projection": "projection(): \\Chatom\\Repair\\Contracts\\Projection",
                 "rebuildable": "rebuildable(): bool"
+            }
+        },
+        "Chatom\\Repair\\Data\\RebuilderDefinition": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "handler": "readonly string",
+                "projection": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $projection, string $handler)"
             }
         },
         "Chatom\\Repair\\Data\\RepairManifest": {

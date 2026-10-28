@@ -17,7 +17,6 @@ use Chatom\Documents\Internal\Compatibility\LegacyHostExtensionAdapter;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Messages\Contracts\MessageContributor;
 use Chatom\Messages\Contracts\MessageViewContributor;
-use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
@@ -27,17 +26,23 @@ use Chatom\Storage\Enums\MediaKind;
 use Illuminate\Database\Eloquent\Model;
 use ReflectionClass;
 
-/** @phpstan-import-type Declarations from PluginRegistrar */
+/** @phpstan-import-type NormalizedDeclarations from PluginRegistrar */
 final readonly class ContentCompiler
 {
     public function __construct(private ContributionChecks $checks) {}
 
     /**
-     * @param  array<string, array{class: string, manifest: PluginManifest, declarations: Declarations}>  $enabled
+     * @param  array<string, array{class: string, manifest: PluginManifest, declarations: NormalizedDeclarations}>  $enabled
      * @return array{messageContributors: list<class-string>, messageFiles: class-string<MessageFileSource>|null, mediaProbes: array<string, class-string<MediaProbe>>, spaceEntities: array<string, array{0: string, 1: class-string<Model>}>, models: array<string, class-string<Model>>, agents: array<string, AgentDefinition>, nodes: array<string, NodeDefinition>, nodeOwners: array<string, string>}
      */
     public function compile(array $enabled): array
     {
+        foreach (['channel', 'member', 'message', 'reaction', 'pin', 'mention', 'receipt', 'outbox'] as $key) {
+            $this->checks->reserve('model binding', $key);
+        }
+        foreach (['Channel', 'Member', 'Message', 'Reaction', 'Pin', 'Mention'] as $suffix) {
+            $this->checks->reserve('table suffix', $suffix);
+        }
         foreach ($enabled as $id => $node) {
             $declarations = $node['declarations'];
 
@@ -52,10 +57,6 @@ final readonly class ContentCompiler
 
             $agents = [];
             foreach ($declarations['agents'] ?? [] as $definition) {
-                if (isset($agents[$definition->actorType])) {
-                    $this->checks->problems[] = "PLUGIN_DUPLICATE_CONTRIBUTION agent {$definition->actorType} ({$id}, {$id})";
-                }
-                $agents[$definition->actorType] = true;
 
                 if (preg_match('/^[a-z][a-z0-9_-]{0,31}$/', $definition->actorType) !== 1 || $definition->maxDepth < 1 || $definition->maxDepth > 100) {
                     $this->checks->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} agent type or maxDepth";
@@ -85,17 +86,16 @@ final readonly class ContentCompiler
                 }
             }
 
-            $slugs = [];
             foreach ($declarations['nodes'] ?? [] as $definition) {
-                if (isset($slugs[$definition->slug])) {
-                    $this->checks->problems[] = "PLUGIN_DUPLICATE_CONTRIBUTION node {$definition->slug} ({$id}, {$id})";
-                }
-                $slugs[$definition->slug] = true;
                 $this->checkNode($id, $node, $definition);
             }
 
-            foreach ($declarations['spaceEntities'] ?? [] as [, , $model]) {
+            foreach ($declarations['spaceEntities'] ?? [] as [, , $model, $default]) {
                 $this->checks->checkClass($id, $node, 'spaceEntity', $model, Model::class);
+
+                if ($default !== $model) {
+                    $this->checks->checkClass($id, $node, 'model', $default, Model::class);
+                }
             }
 
             foreach ($declarations['models'] ?? [] as [$key, $model]) {
@@ -116,7 +116,7 @@ final readonly class ContentCompiler
         $nodes = [];
         $nodeOwners = [];
         $messageFiles = null;
-        $ownMediaProbes = $ownMessageFiles = $contributorKeys = [];
+        $ownMediaProbes = $ownMessageFiles = [];
 
         foreach (PluginGraphCompiler::coreNodes() as $core) {
             $this->checks->reserve('node', $core->slug);
@@ -134,11 +134,13 @@ final readonly class ContentCompiler
 
                 if (class_exists($value)) {
                     $messageContributors[] = $value;
-                    $this->checkContributorKey($id, $value, $contributorKeys);
+
                 }
             }
 
             foreach ($declarations['mediaProbes'] ?? [] as [$kind, $probe]) {
+                $this->checks->checkNamespace($id, $node, 'media probe', $probe);
+
                 if (MediaKind::tryFrom($kind) === null || ! is_subclass_of($probe, MediaProbe::class)) {
                     $this->checks->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} media probe {$kind}";
 
@@ -172,16 +174,20 @@ final readonly class ContentCompiler
                 }
             }
 
-            foreach ($declarations['spaceEntities'] ?? [] as [$entity, $suffix, $model]) {
-                if ($this->checks->claim('space entity', $entity, $id)) {
+            foreach ($declarations['spaceEntities'] ?? [] as $index => [$entity, $suffix, $model, $default]) {
+                $location = $node['class'].'::spaceEntity['.$index.'] '.$model;
+                $binding = $this->checks->claim('model binding', $entity, $id, $location);
+                $suffixClaim = $this->checks->claim('table suffix', $suffix, $id, $location);
+
+                if ($binding && $suffixClaim) {
                     $spaceEntities[$entity] = [$suffix, $model];
 
-                    $models[$entity] = $model;
+                    $models[$entity] = $default;
                 }
             }
 
-            foreach ($declarations['models'] ?? [] as [$entity, $model]) {
-                if ($this->checks->claim('model', $entity, $id)) {
+            foreach ($declarations['models'] ?? [] as $index => [$entity, $model]) {
+                if ($this->checks->claim('model binding', $entity, $id, $node['class'].'::model['.$index.'] '.$model)) {
                     $models[$entity] = $model;
                 }
             }
@@ -198,6 +204,10 @@ final readonly class ContentCompiler
                     $nodeOwners[$definition->slug] = $id;
                 }
             }
+        }
+
+        foreach ([&$mediaProbes, &$spaceEntities, &$models, &$agents] as &$map) {
+            ksort($map, SORT_STRING);
         }
 
         return [
@@ -219,7 +229,7 @@ final readonly class ContentCompiler
      * One node definition: slug and version, codec, upgrade chain (NODE_UPGRADE_CHAIN), child state
      * (NODE_CHILD_STATE) and handler (NODE_HANDLER).
      *
-     * @param  array{class: string, manifest: PluginManifest, declarations: Declarations}  $node
+     * @param  array{class: string, manifest: PluginManifest, declarations: NormalizedDeclarations}  $node
      */
     private function checkNode(string $id, array $node, NodeDefinition $definition): void
     {
@@ -253,7 +263,7 @@ final readonly class ContentCompiler
      * and upgraders, which are created with `new` — instantiable without arguments. Takes mixed because a plugin may
      * pass anything at runtime. Returns whether the class is usable.
      *
-     * @param  array{class: string, manifest: PluginManifest, declarations: Declarations}  $node
+     * @param  array{class: string, manifest: PluginManifest, declarations: NormalizedDeclarations}  $node
      * @param  class-string  $parent
      */
     private function checkNodeClass(string $id, array $node, string $code, string $label, string $kind, mixed $class, string $parent, bool $instantiable): bool
@@ -277,7 +287,7 @@ final readonly class ContentCompiler
     /**
      * NODE_UPGRADE_CHAIN: the upgraders cover exactly 1 … version-1, one step each, in order.
      *
-     * @param  array{class: string, manifest: PluginManifest, declarations: Declarations}  $node
+     * @param  array{class: string, manifest: PluginManifest, declarations: NormalizedDeclarations}  $node
      */
     private function checkUpgraders(string $id, array $node, NodeDefinition $definition): void
     {
@@ -305,7 +315,7 @@ final readonly class ContentCompiler
      * proves the id exists once the components are built) and stays at version 1, because an upgrade chain rewrites the
      * node data only, never the child rows; no other storage may declare either.
      *
-     * @param  array{class: string, manifest: PluginManifest, declarations: Declarations}  $node
+     * @param  array{class: string, manifest: PluginManifest, declarations: NormalizedDeclarations}  $node
      */
     private function checkChildState(string $id, array $node, NodeDefinition $definition): void
     {
@@ -341,33 +351,6 @@ final readonly class ContentCompiler
         if ($definition->schemaComponent === null || preg_match('/^[a-z][a-z0-9_]{0,23}$/', $definition->schemaComponent) !== 1) {
             $this->checks->problems[] = "NODE_CHILD_STATE {$id} node {$slug} child_state storage requires the schemaComponent id of a schema component of the same plugin";
         }
-    }
-
-    /**
-     * The key of a message contributor is unique and never a core field name of the message wire. A contributor that
-     * needs constructor arguments cannot be asked here: it is checked when it is first hydrated.
-     *
-     * @param  array<string, string>  $keys  key => plugin id
-     */
-    private function checkContributorKey(string $id, string $class, array &$keys): void
-    {
-        if (! $this->checks->instantiable($class) || (! is_a($class, MessageContributor::class, true) && ! is_a($class, MessageViewContributor::class, true))) {
-            return;
-        }
-        $key = new $class()->key();
-
-        if (in_array($key, PluginContributions::RESERVED_MESSAGE_FIELDS, true)) {
-            $this->checks->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} message contributor {$class} key {$key} is a reserved core field";
-
-            return;
-        }
-
-        if (isset($keys[$key])) {
-            $this->checks->problems[] = "PLUGIN_DUPLICATE_CONTRIBUTION message contributor key {$key} ({$keys[$key]}, {$id})";
-
-            return;
-        }
-        $keys[$key] = $id;
     }
 
     private static function validAgentVersions(mixed $versions, int $producer): bool

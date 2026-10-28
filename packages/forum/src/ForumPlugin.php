@@ -8,6 +8,7 @@ use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Enums\ChannelAction;
+use Chatom\Diagnostics\Data\HealthCheckDefinition;
 use Chatom\Forum\Audit\Internal\ForumFlagAuditConsumer;
 use Chatom\Forum\Internal\Console\RerankTopicsCommand;
 use Chatom\Forum\Internal\Events\ForumEventCatalogue;
@@ -26,6 +27,7 @@ use Chatom\Forum\Internal\Schema\ForumSchemaComponent;
 use Chatom\Forum\Internal\Sections\ForumContentLimitsSection;
 use Chatom\Forum\Internal\Sections\ForumModerationSection;
 use Chatom\Forum\Internal\Sections\ForumSection;
+use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Moderation\Internal\Data\FlagPostCommand;
 use Chatom\Forum\Moderation\Internal\Data\HidePostCommand;
 use Chatom\Forum\Moderation\Internal\Data\ResolveFlagCommand;
@@ -64,9 +66,15 @@ use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Outbox\Data\OutboxConsumerDefinition;
 use Chatom\Plugins\Contracts\Plugin;
+use Chatom\Plugins\Data\CommandDefinition;
+use Chatom\Plugins\Data\ConfigSectionDefinition;
+use Chatom\Plugins\Data\SchemaDefinition;
+use Chatom\Plugins\Data\SpaceDefinition;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
+use Chatom\Repair\Data\RebuilderDefinition;
 
 /**
  * Forum topics over the chat core: the `forum_topic` channel type and its space, the forum tables, ranking, search and
@@ -114,18 +122,18 @@ final class ForumPlugin implements Plugin
             $registrar->eventFamily($family);
         }
         $registrar
-            ->outboxConsumer(ForumFlagAuditConsumer::class)
-            ->config(...self::CONFIG_SECTIONS)
-            ->schema(ForumSchemaComponent::class)
+            ->outboxConsumerDefinition(new OutboxConsumerDefinition('chatom.forum.flag-audit', ForumFlagAuditConsumer::class))
+            ->configDefinitions(new ConfigSectionDefinition('chatom-forum', ForumSection::class), new ConfigSectionDefinition('chatom-forum.moderation', ForumModerationSection::class), new ConfigSectionDefinition('chatom-forum.moderation.content_limits', ForumContentLimitsSection::class))
+            ->schemaDefinition(new SchemaDefinition('forum', ForumSchemaComponent::class))
             ->channelType(self::TYPE, self::channelType())
             ->channelActions(ForumAction::class)
-            ->space(ForumSpaceProvider::class)
-            ->rebuilder(ForumVoteRebuilder::class)
-            ->rebuilder(ForumRankRebuilder::class)
-            ->rebuilder(ForumSearchRebuilder::class)
+            ->spaceDefinition(new SpaceDefinition('forum', ForumSpaceProvider::class, ForumSettings::class, 'space'))
+            ->rebuilderDefinition(new RebuilderDefinition('PRJ-FORUM-VOTE', ForumVoteRebuilder::class))
+            ->rebuilderDefinition(new RebuilderDefinition('PRJ-FORUM-RANK', ForumRankRebuilder::class))
+            ->rebuilderDefinition(new RebuilderDefinition('PRJ-FORUM-SEARCH', ForumSearchRebuilder::class))
             ->routes(__DIR__.'/../routes/api.php')
-            ->commands(RerankTopicsCommand::class)
-            ->healthCheck(ForumContextHealthCheck::class);
+            ->commandDefinitions(new CommandDefinition('chatom:forum:rerank', RerankTopicsCommand::class))
+            ->healthCheckDefinition(new HealthCheckDefinition('forum.context', ForumContextHealthCheck::class));
 
         foreach (self::stages() as $stage) {
             $registrar->stage($stage);

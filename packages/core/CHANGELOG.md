@@ -4,6 +4,9 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ## [1.0.0] - Unreleased
 
+- Add declarative config, schema, command, space, repair, health, retention, purge, outbox and message-contributor identities. Separate typed registration methods preserve existing Implement and class-string registrar signatures; the original identity methods are deprecated host-only in 1.0. Same-owner and cross-owner collisions include both declarations. Model/space-entity bindings share one namespace; optional `spaceEntity(..., defaultModel:)` preserves differing scaffold/runtime models. Cache validation reuses the family compilers without constructing runtime handlers. See the typed contribution upgrade notes.
+- Add optional `ConnectionIndependentHealthCheck` so explicitly independent plugin diagnostics still run after a space connection failure. The existing `HealthCheck` methods and database-dependent skip behavior are unchanged.
+
 - Record the required-effect guarantee matrix in the checked catalogue: configured broadcast, push, durable agents, external search and audit have local intent before commit. After-commit stages only wake that work, except the named migration-only legacy push path. Presence, typing, telemetry and host listeners are explicit best effort. No public Implement signature changes.
 
 - Configured new published non-silent messages now commit one `core.push.fanout` intent before commit. The existing ledger expands raw pages of at most 100 members and retains strict cursor/failure-budget progress even when a page stages no children. Recipient deliveries recheck current membership, notification preference, message visibility and presence outside transactions; stable event/delivery IDs live in the existing notification data array.

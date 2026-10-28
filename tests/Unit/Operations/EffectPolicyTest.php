@@ -19,11 +19,30 @@ use Chatom\Operations\Internal\Pipeline\RunningOperation;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Outbox\Data\OutboxConsumerDefinition;
+use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
+use Chatom\Plugins\Internal\PluginGraphCompiler;
+use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Tests\Fixtures\Operations\NormalizedHandleCommand;
 use Chatom\Tests\Fixtures\Plugins\Ops\OpsPlugin;
 use Chatom\Tests\Fixtures\Plugins\Ops\PersistTouch;
+use Chatom\Tests\Unit\Plugins\Identity\Handler;
+use Chatom\Tests\Unit\Plugins\Identity\OwnerPlugin;
+use Chatom\Tests\Unit\Plugins\Identity\RuntimeStage;
+
+it('retains effect rejection through typed contribution graph composition', function (): void {
+    require_once dirname(__DIR__).'/Plugins/Support/plugins.php';
+    require_once dirname(__DIR__).'/Plugins/Support/identities.php';
+    $plugin = OwnerPlugin::define(new PluginManifest('fixture.identity'), static function (PluginRegistrar $r): void {
+        \Chatom\Tests\Unit\Plugins\Identity\registerOperation($r);
+        $r->outboxConsumerDefinition(new OutboxConsumerDefinition('fixture.handler', Handler::class));
+        $r->stage(StageDefinition::make('fixture.delivery')->for('identity.write')->in(Phase::Validate)->effects(Effects::Dispatch)->handledBy(RuntimeStage::class));
+    });
+    expect(fn () => (new PluginGraphCompiler)->compile([$plugin]))
+        ->toThrow(InvalidPluginGraphException::class, 'effects [dispatch] are not allowed in phase [validate]');
+});
 
 function compileEffectPolicy(StageDefinition $stage, bool $plugin = true): CompiledPipelines
 {

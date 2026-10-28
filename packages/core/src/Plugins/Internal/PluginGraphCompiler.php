@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Plugins\Internal;
 
+use Chatom\Documents\Internal\Compatibility\FirstPartyOwners;
 use Chatom\Documents\Internal\LinkCardCodec;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Plugins\Contracts\Plugin;
@@ -17,6 +18,7 @@ use Chatom\Plugins\Internal\Compilation\ContributionChecks;
 use Chatom\Plugins\Internal\Compilation\DeliveryCompiler;
 use Chatom\Plugins\Internal\Compilation\DiagnosticsCompiler;
 use Chatom\Plugins\Internal\Compilation\HttpCompiler;
+use Chatom\Plugins\Internal\Compilation\IdentityCompiler;
 use Chatom\Plugins\Internal\Compilation\OperationsStagesCompiler;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
@@ -39,6 +41,7 @@ use ReflectionClass;
  * The registration order never matters.
  *
  * @phpstan-import-type Declarations from PluginRegistrar
+ * @phpstan-import-type NormalizedDeclarations from PluginRegistrar
  */
 final class PluginGraphCompiler
 {
@@ -88,7 +91,12 @@ final class PluginGraphCompiler
             $databases[$id] = $node['manifest']->databases;
         }
 
+        $registrations = [];
         $checks = new ContributionChecks($this->problems);
+        foreach ($enabled as $owner => $node) {
+            $checks->registerOwner($owner, $node['class']);
+        }
+        $identities = new IdentityCompiler($checks)->compile($enabled, $registrations);
         $contributions = [
             ...new ConfigSchemaCompiler($checks)->compile($enabled),
             ...new OperationsStagesCompiler($checks)->compile($enabled),
@@ -99,8 +107,15 @@ final class PluginGraphCompiler
             ...new DeliveryCompiler($checks)->compile($enabled),
             ...new ContentCompiler($checks)->compile($enabled),
         ];
+
+        if ($this->problems !== []) {
+            throw InvalidPluginGraphException::fromProblems($this->problems);
+        }
+
         $graph = new CompiledPluginGraph(
             ...$contributions,
+            registrations: $registrations,
+            identities: $identities,
             key: $key,
             order: $order,
             resourceRoots: $resourceRoots,
@@ -108,10 +123,6 @@ final class PluginGraphCompiler
             disabled: $disabled,
             pluginClasses: array_map(static fn (array $node) => $node['class'], $enabled),
         );
-
-        if ($this->problems !== []) {
-            throw InvalidPluginGraphException::fromProblems($this->problems);
-        }
 
         return $graph;
     }
@@ -205,7 +216,7 @@ final class PluginGraphCompiler
                 continue;
             }
 
-            if ($this->reserved($manifest->id) && ! str_starts_with($class, 'Chatom\\')) {
+            if ($this->reserved($manifest->id) && ! $this->ownsReservedId($manifest->id, $class)) {
                 $this->problems[] = "PLUGIN_RESERVED_ID {$manifest->id} ({$class})";
             }
 
@@ -220,6 +231,27 @@ final class PluginGraphCompiler
     private function reserved(string $id): bool
     {
         return str_starts_with($id, 'chatom.') || str_starts_with($id, 'core') || str_starts_with($id, 'legacy.');
+    }
+
+    /** The namespace policy alone does not establish a first-party owner. */
+    /** @param class-string $class */
+    private function ownsReservedId(string $id, string $class): bool
+    {
+        if (! str_starts_with($class, 'Chatom\\') || ! in_array($id, FirstPartyOwners::ids(), true)) {
+            return false;
+        }
+        $directory = dirname((string) new ReflectionClass($class)->getFileName());
+        while ($directory !== dirname($directory)) {
+            if (is_file($file = $directory.'/composer.json')) {
+                /** @var array{extra?: array{chatom?: array{owns?: array{'plugin-ids'?: list<string>}}}} $manifest */
+                $manifest = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
+
+                return in_array($id, $manifest['extra']['chatom']['owns']['plugin-ids'] ?? [], true);
+            }
+            $directory = dirname($directory);
+        }
+
+        return false;
     }
 
     /** @param class-string $class */

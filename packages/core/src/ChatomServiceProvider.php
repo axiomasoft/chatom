@@ -559,7 +559,7 @@ final class ChatomServiceProvider extends ServiceProvider
                 __DIR__.'/../config/chatom.php' => $this->app->configPath('chatom.php'),
             ], 'chatom-config');
 
-            $this->commands($this->app->make(RuntimeDefinitions::class)->plugins->commands);
+            $this->commands($this->app->make(PluginContributions::class)->commands());
             AboutCommand::add('Chatom', fn (): array => $this->app->make(AboutReport::class)->summary());
             $this->commands([
                 InstallCommand::class,

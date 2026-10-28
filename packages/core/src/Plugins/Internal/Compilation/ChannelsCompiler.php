@@ -12,13 +12,13 @@ use Chatom\Plugins\PluginRegistrar;
 use Chatom\Spaces\ChatSpaceProvider;
 use ReflectionEnum;
 
-/** @phpstan-import-type Declarations from PluginRegistrar */
+/** @phpstan-import-type NormalizedDeclarations from PluginRegistrar */
 final readonly class ChannelsCompiler
 {
     public function __construct(private ContributionChecks $checks) {}
 
     /**
-     * @param  array<string, array{class: string, manifest: PluginManifest, declarations: Declarations}>  $enabled
+     * @param  array<string, array{class: string, manifest: PluginManifest, declarations: NormalizedDeclarations}>  $enabled
      * @return array{channelTypes: array<string, ChannelTypeDefinition>, channelActions: array<string, string>, spaces: list<class-string<ChatSpaceProvider>>}
      */
     public function compile(array $enabled): array

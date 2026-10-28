@@ -4,12 +4,18 @@ declare(strict_types=1);
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
+use Chatom\Configuration\Internal\Services\DefinitionsCodec;
+use Chatom\Diagnostics\Data\HealthCheckDefinition;
+use Chatom\Messages\Internal\Services\RejectionReasons;
 use Chatom\Operations\Data\ReceiptReplay;
 use Chatom\Operations\Data\ReceiptResource;
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Exceptions\InvalidPipelineException;
 use Chatom\Operations\Internal\Pipeline\CompiledPipelines;
+use Chatom\Operations\Internal\Pipeline\Contracts\OperationObserver;
+use Chatom\Operations\Internal\Pipeline\Contracts\StageResolver;
 use Chatom\Operations\Internal\Pipeline\OperationChain;
+use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Internal\Pipeline\OperationStart;
 use Chatom\Operations\Internal\Pipeline\PipelineCompiler;
 use Chatom\Operations\Internal\Pipeline\RunningOperation;
@@ -18,8 +24,58 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Plugins\Internal\PluginGraphCompiler;
+use Chatom\Plugins\PluginManifest;
+use Chatom\Plugins\PluginRegistrar;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Tests\Fixtures\Operations\NormalizedHandleCommand;
+use Chatom\Tests\Unit\Operations\Pipeline\Support\FakeDb;
+use Chatom\Tests\Unit\Plugins\Identity\Handler;
+use Chatom\Tests\Unit\Plugins\Identity\OwnerPlugin;
+use Chatom\Tests\Unit\Plugins\Identity\RuntimeStage;
+use Chatom\Tests\Unit\Plugins\Identity\WriteCommand;
+
+require_once dirname(__DIR__).'/Plugins/Support/plugins.php';
+require_once dirname(__DIR__).'/Plugins/Support/identities.php';
+require_once __DIR__.'/Pipeline/Support/fixtures.php';
+
+it('executes the sole writer after typed graph composition and cache roundtrip for nonmatching filters', function (bool $cached): void {
+    $plugin = OwnerPlugin::define(new PluginManifest('fixture.identity'), static function (PluginRegistrar $r): void {
+        \Chatom\Tests\Unit\Plugins\Identity\registerOperation($r);
+        $r->healthCheckDefinition(new HealthCheckDefinition('fixture.health', Handler::class));
+    });
+    $graph = (new PluginGraphCompiler)->compile([$plugin]);
+    $codec = new DefinitionsCodec;
+
+    if ($cached) {
+        $graph = $codec->decode($codec->encode($graph));
+    }
+    $pipelines = (new PipelineCompiler)->compile([OperationChain::forPlugin('identity.write', 'fixture.identity', null)], $graph->stages, [], stageOwners: $graph->stageOwners);
+    $resolver = new class implements StageResolver
+    {
+        public function make(string $class): object
+        {
+            return $class === RuntimeStage::class ? new $class : new class implements Stage
+            {
+                public function handle(OperationContext $context): void {}
+            };
+        }
+    };
+    $observer = new class implements OperationObserver
+    {
+        public function completed(OperationContext $context): void {}
+
+        public function afterCommitFailed(OperationContext $context, string $stage, Throwable $exception): void
+        {
+            throw $exception;
+        }
+    };
+    $runner = new OperationRunner($pipelines, $resolver, new FakeDb, null, $observer, new RejectionReasons([]), static fn (Closure $work): mixed => $work());
+    RuntimeStage::$forbidden = false;
+    RuntimeStage::$phases = [];
+    \Chatom\Tests\Unit\Operations\Pipeline\Support\trace(fn () => $runner->run(new OperationStart('identity.write', 'typed-composition', SpaceId::from('different-space'), 'main', ActorRef::of('user', 'reader'), ActorKind::Human, new WriteCommand, channelType: 'different-channel', capabilities: [])));
+    expect(RuntimeStage::$phases)->toBe([Phase::Authorize, Phase::Reauthorize, Phase::Persist]);
+})->with([false, true]);
 
 /** A pure compiler probe must never construct or run a handler. */
 final class UnconditionalPersistProbe implements Stage

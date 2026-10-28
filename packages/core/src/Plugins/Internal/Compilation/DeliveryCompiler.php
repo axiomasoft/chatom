@@ -35,7 +35,7 @@ use InvalidArgumentException;
 use ReflectionClass;
 use Throwable;
 
-/** @phpstan-import-type Declarations from PluginRegistrar */
+/** @phpstan-import-type NormalizedDeclarations from PluginRegistrar */
 final readonly class DeliveryCompiler
 {
     /** Reserved now; owning core effect modules add their actual definitions when implemented. */
@@ -44,7 +44,7 @@ final readonly class DeliveryCompiler
     public function __construct(private ContributionChecks $checks) {}
 
     /**
-     * @param  array<string, array{class: string, manifest: PluginManifest, declarations: Declarations}>  $enabled
+     * @param  array<string, array{class: string, manifest: PluginManifest, declarations: NormalizedDeclarations}>  $enabled
      * @return array{outboxConsumers: list<class-string>, eventFamilies: list<EventFamily>, telemetryLabels: array<string, list<string>>, deliveries: array<string, DeliveryDefinition>, deliveryOwners: array<string, string>, eventSchemas: array<string, string>, eventSubscriptions: array<string, EventSubscription>, searchProjections: array<string, SearchProjectionDefinition>, auditSinks: array<string, AuditSinkDefinition>}
      */
     public function compile(array $enabled): array
@@ -58,6 +58,7 @@ final readonly class DeliveryCompiler
         $deliveries['core.push.fanout'] = new DeliveryDefinition('core.push.fanout', PushFanout::class, 1, [1]);
         $deliveryOwners['core.push'] = $deliveryOwners['core.push.fanout'] = 'core';
         $agentVersions = $agentSupported = [];
+        $this->checks->reserve('audit sink', 'core.database');
         foreach ($enabled as $node) {
             foreach ($node['declarations']['agents'] ?? [] as $agent) {
                 if ($agent->durable) {
@@ -92,9 +93,7 @@ final readonly class DeliveryCompiler
             foreach ($declarations['auditSinks'] ?? [] as $definition) {
                 $this->checks->checkClass($id, $node, 'auditSinks', $definition->handler, IdempotentAuditSink::class);
 
-                if (isset($auditSinks[$definition->destinationId])) {
-                    $this->checks->problems[] = "PLUGIN_DUPLICATE_CONTRIBUTION audit sink {$definition->destinationId}";
-                } else {
+                if ($this->checks->claim('audit sink', $definition->destinationId, $id, $node['class'].'::auditSink '.$definition->handler)) {
                     $auditSinks[$definition->destinationId] = $definition;
                 }
             }
@@ -102,9 +101,7 @@ final readonly class DeliveryCompiler
             foreach ($declarations['searchProjections'] ?? [] as $definition) {
                 $this->checks->checkClass($id, $node, 'searchProjections', $definition->handler, SearchProjectionSink::class);
 
-                if (isset($searchProjections[$definition->destinationId])) {
-                    $this->checks->problems[] = "PLUGIN_DUPLICATE_CONTRIBUTION search projection {$definition->destinationId}";
-                } else {
+                if ($this->checks->claim('search projection', $definition->destinationId, $id, $node['class'].'::searchProjection '.$definition->handler)) {
                     $searchProjections[$definition->destinationId] = $definition;
                 }
             }
@@ -123,9 +120,7 @@ final readonly class DeliveryCompiler
                     $this->checks->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} delivery handler must be concrete";
                 }
 
-                if (isset($deliveries[$definition->key])) {
-                    $this->checks->problems[] = "PLUGIN_DUPLICATE_CONTRIBUTION delivery {$definition->key} ({$id})";
-                } elseif ($this->checks->claim('delivery', $definition->key, $id)) {
+                if ($this->checks->claim('delivery', $definition->key, $id, $node['class'].'::delivery '.$definition->handler)) {
                     $deliveries[$definition->key] = $definition;
                     $deliveryOwners[$definition->key] = $id;
                 }
@@ -210,7 +205,11 @@ final readonly class DeliveryCompiler
             }
 
             foreach ($declarations['telemetryLabels'] ?? [] as [$label, $values]) {
-                $telemetry[$label] = array_values(array_unique([...($telemetry[$label] ?? []), ...$values]));
+                foreach ($values as $value) {
+                    if ($this->checks->claim('telemetry label/value', $label.':'.$value, $id, $node['class'].'::telemetryLabels')) {
+                        $telemetry[$label][] = $value;
+                    }
+                }
             }
         }
 
@@ -230,14 +229,16 @@ final readonly class DeliveryCompiler
                     }
                 }
 
-                if (isset($subscriptions[$subscription->key])) {
-                    $this->checks->problems[] = "PLUGIN_DUPLICATE_CONTRIBUTION event subscription {$subscription->key}";
+                if ($this->checks->claim('event subscription', $subscription->key, $id, $node['class'].'::eventSubscription '.$subscription->handler)) {
+                    $subscriptions[$subscription->key] = $subscription;
                 }
-                $subscriptions[$subscription->key] = $subscription;
             }
         }
 
         ksort($telemetry, SORT_STRING);
+        foreach ($telemetry as &$values) {
+            sort($values, SORT_STRING);
+        }
         ksort($deliveries, SORT_STRING);
         ksort($deliveryOwners, SORT_STRING);
 

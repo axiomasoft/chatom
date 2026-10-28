@@ -6,6 +6,7 @@ namespace Chatom\Repair\Internal\Services;
 
 use Chatom\Repair\Contracts\Projection;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
+use LogicException;
 
 /**
  * Projection value → rebuilder: core rebuilders plus those of the enabled plugins. It is also the list of projections
@@ -24,7 +25,12 @@ final class ProjectionRepairRegistry
     public function __construct(iterable $rebuilders)
     {
         foreach ($rebuilders as $rebuilder) {
-            $this->rebuilders[$rebuilder->projection()->value] = $rebuilder;
+            $key = $rebuilder->projection()->value;
+
+            if (isset($this->rebuilders[$key])) {
+                throw new LogicException('PROJECTION_REBUILDER_KEY_DUPLICATE: '.$key);
+            }
+            $this->rebuilders[$key] = $rebuilder;
         }
     }
 

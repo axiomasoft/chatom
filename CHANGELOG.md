@@ -13,6 +13,8 @@ Release notes live with each package:
 
 ## [Unreleased]
 
+- **core / companions:** Add typed contribution identities, fail-fast same-owner/cross-owner collisions and a shared model-binding namespace. Cache validation preserves constructor-free compilation. Forum audit and unconditional Persist/effects retain their behavior; webhook worker diagnostics get a separate slice. See [upgrade notes](docs/upgrade.md#typed-contribution-identities).
+
 - **core:** The required-effect catalogue records owner, guarantee, durable intent, recovery, dedup and privacy for stages, consumers, handlers, observers and hooks. Configured broadcast, push, agents, external search and audit stay durable before commit; presence, typing, telemetry and host listeners stay explicit best effort. Webhooks keep their own ledger. See [delivery guarantees](docs/concepts/delivery-guarantees.md) and [upgrade notes](docs/upgrade.md#required-effects).
 
 - **core:** Configured offline push defaults to durable intent, bounded membership-position fanout and current per-recipient authorization/offline checks. Add an optional idempotent driver interface without changing PushDriver or notification ABI. Explicit migration-only legacy mode and strict doctor guard the documented deployment cutover. See [upgrade notes](docs/upgrade.md#durable-offline-push).

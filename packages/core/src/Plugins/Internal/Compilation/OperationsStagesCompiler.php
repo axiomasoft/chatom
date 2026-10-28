@@ -5,23 +5,30 @@ declare(strict_types=1);
 namespace Chatom\Plugins\Internal\Compilation;
 
 use Chatom\Operations\Contracts\ReceiptPolicy;
+use Chatom\Operations\Internal\Pipeline\CoreOperations;
 use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 
-/** @phpstan-import-type Declarations from PluginRegistrar */
+/** @phpstan-import-type NormalizedDeclarations from PluginRegistrar */
 final readonly class OperationsStagesCompiler
 {
     public function __construct(private ContributionChecks $checks) {}
 
     /**
-     * @param  array<string, array{class: string, manifest: PluginManifest, declarations: Declarations}>  $enabled
+     * @param  array<string, array{class: string, manifest: PluginManifest, declarations: NormalizedDeclarations}>  $enabled
      * @return array{stages: list<StageDefinition>, stageOwners: array<string, string>, operations: list<OperationDefinition>, operationOwners: array<string, string>}
      */
     public function compile(array $enabled): array
     {
+        foreach (CoreOperations::definitions() as $operation) {
+            $this->checks->reserve('operation', $operation->id);
+            foreach ($operation->stages as $stage) {
+                $this->checks->reserve('stage', $stage->id);
+            }
+        }
         foreach ($enabled as $id => $node) {
             $declarations = $node['declarations'];
 

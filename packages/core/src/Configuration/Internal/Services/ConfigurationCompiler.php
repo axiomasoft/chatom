@@ -257,11 +257,12 @@ final class ConfigurationCompiler
         $providerClasses = $providers->providers;
         $builders = [];
         $instances = [];
-        $register = static function (string $class) use (&$builders, &$instances, $sections): void {
+        $register = static function (string $class) use (&$builders, &$instances, $sections, $plugins): void {
             /** @var class-string<ChatSpaceProvider> $class */
             $provider = new $class;
             $built = $provider->resolve($sections);
             $id = $built->getId();
+            $plugins->assertMaterializedIdentity('spaces', $class, $id, $sections);
 
             if ($id === '') {
                 throw InvalidConfigurationException::forMessage("Space provider [{$class}] did not set an id.");

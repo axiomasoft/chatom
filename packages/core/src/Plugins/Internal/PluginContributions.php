@@ -16,12 +16,15 @@ use Chatom\Messages\Internal\Reads\SnapshotMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Outbox\Contracts\OutboxConsumer;
 use Chatom\Outbox\DeliveryWriter;
+use Chatom\Plugins\Internal\Compilation\ContributionCatalogue;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
 use Chatom\Retention\Contracts\RetentionPruner;
 use Chatom\Spaces\Space;
 use Chatom\Storage\Contracts\MessageFileSource;
 use Chatom\Storage\Internal\MediaProbes;
 use Chatom\Support\Internal\Values;
+use Chatom\Telemetry\Enums\ProjectionCode;
+use Illuminate\Console\Command;
 use Illuminate\Contracts\Container\Container;
 use LogicException;
 
@@ -37,6 +40,9 @@ final readonly class PluginContributions
         'parent_id', 'thread_root_id', 'reaction_summary', 'client_message_id', 'position', 'revision', 'extra_data', 'edited_at',
         'created_at', 'updated_at', 'viewer_state', 'extra',
     ];
+
+    /** The file-source slot owns attachments output; its historical input contributor keeps its key. */
+    public const array RESERVED_MESSAGE_OUTPUT_FIELDS = [...self::RESERVED_MESSAGE_FIELDS, 'attachments'];
 
     public function __construct(private Container $container) {}
 
@@ -76,6 +82,7 @@ final readonly class PluginContributions
                 throw new LogicException("Invalid message contributor {$class}.");
             }
             $key = $contributor->key();
+            $this->assertIdentity('messageContributors', $class, $key);
 
             if ($key === '' || isset($keys[$key]) || in_array($key, self::RESERVED_MESSAGE_FIELDS, true)) {
                 throw new LogicException("Invalid or duplicate message contributor key {$key}.");
@@ -97,7 +104,13 @@ final readonly class PluginContributions
                     $owned = ImmutableJson::object($owned);
                 }
                 foreach ($owned as $name => $value) {
-                    if (in_array($name, self::RESERVED_MESSAGE_FIELDS, true)) {
+                    $claim = $this->graph()->identities['messageContributors'][$key] ?? null;
+
+                    if ($claim !== null && ! in_array($name, $claim['fields'], true)) {
+                        throw new LogicException("Message contributor {$key} returned undeclared field {$name}.");
+                    }
+
+                    if (in_array($name, self::RESERVED_MESSAGE_OUTPUT_FIELDS, true)) {
                         throw new LogicException("Message contributor {$contributor->key()} hydrates the reserved core field {$name}.");
                     }
 
@@ -154,9 +167,8 @@ final readonly class PluginContributions
     /** @return list<OutboxConsumer> */
     public function outboxConsumers(): array
     {
-        $consumers = [new IntegrationEventFanout($this, $this->container->make(DeliveryWriter::class)),
-            ...$this->make($this->graph()->outboxConsumers, OutboxConsumer::class)];
-        $keys = [];
+        $consumers = $this->make($this->graph()->outboxConsumers, OutboxConsumer::class);
+        $keys = ['core.integration' => true];
         foreach ($consumers as $consumer) {
             $key = $consumer->key();
 
@@ -166,7 +178,7 @@ final readonly class PluginContributions
             $keys[$key] = true;
         }
 
-        return $consumers;
+        return [new IntegrationEventFanout($this, $this->container->make(DeliveryWriter::class)), ...$consumers];
     }
 
     /** @return list<RetentionPruner> */
@@ -187,6 +199,25 @@ final readonly class PluginContributions
         return $this->make($this->graph()->rebuilders, ProjectionRebuilder::class);
     }
 
+    /** @return list<Command> */
+    public function commands(): array
+    {
+        $commands = $this->make($this->graph()->commands, Command::class);
+        $keys = array_fill_keys(ContributionCatalogue::coreCommands(), true);
+        foreach ($commands as $command) {
+            $name = $command->getName() ?? '';
+            $this->graph()->assertMaterializedIdentity('commands', $command::class, $name);
+            foreach ([$name, ...$command->getAliases()] as $key) {
+                if (! is_string($key) || $key === '' || isset($keys[$key])) {
+                    throw new LogicException('COMMAND_KEY_DUPLICATE: '.(is_string($key) ? $key : get_debug_type($key)));
+                }
+                $keys[$key] = true;
+            }
+        }
+
+        return $commands;
+    }
+
     /** @return list<string> allowed values of a telemetry label contributed by plugins */
     public function telemetryLabels(string $label): array
     {
@@ -199,6 +230,15 @@ final readonly class PluginContributions
         return $this->graph()->spaceEntities;
     }
 
+    private function assertIdentity(string $slot, string $class, string $key): void
+    {
+        foreach ($this->graph()->identities[$slot] ?? [] as $expected => $claim) {
+            if ($claim['handler'] === $class && $expected !== $key) {
+                throw new LogicException('PLUGIN_RUNTIME_IDENTITY_MISMATCH: '.$slot.' '.$expected.' != '.$key);
+            }
+        }
+    }
+
     /**
      * @template T of object
      *
@@ -209,11 +249,36 @@ final readonly class PluginContributions
     private function make(array $classes, string $type): array
     {
         $instances = [];
+        $keys = [];
         foreach ($classes as $class) {
             $instance = $this->container->make($class);
 
             if (! $instance instanceof $type) {
                 throw new LogicException("Plugin contribution {$class} does not implement {$type}.");
+            }
+            $slot = match ($type) {
+                HealthCheck::class => 'healthChecks', ProjectionRebuilder::class => 'rebuilders',
+                OutboxConsumer::class => 'outboxConsumers', default => null,
+            };
+
+            if ($slot !== null) {
+                $key = match (true) {
+                    $slot === 'healthChecks' && $instance instanceof HealthCheck => $instance->code(),
+                    $slot === 'rebuilders' && $instance instanceof ProjectionRebuilder => $instance->projection()->value,
+                    $slot === 'outboxConsumers' && $instance instanceof OutboxConsumer => $instance->key(),
+                    default => throw new LogicException('Invalid identity-bearing contribution.'),
+                };
+                $this->assertIdentity($slot, $class, $key);
+                $reserved = match ($slot) {
+                    'healthChecks' => ContributionCatalogue::CORE_HEALTH,
+                    'rebuilders' => array_column(ProjectionCode::cases(), 'value'),
+                    'outboxConsumers' => ['core.integration'],
+                };
+
+                if ($key === '' || isset($keys[$key]) || in_array($key, $reserved, true)) {
+                    throw new LogicException($slot === 'outboxConsumers' ? 'OUTBOX_CONSUMER_KEY_DUPLICATE: '.$key : 'PLUGIN_RUNTIME_IDENTITY_DUPLICATE: '.$slot.' '.$key);
+                }
+                $keys[$key] = true;
             }
             $instances[] = $instance;
         }

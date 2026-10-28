@@ -13,6 +13,7 @@ use Chatom\Operations\Pipeline\CoreStages;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Outbox\Data\OutboxConsumerDefinition;
 use Chatom\Plugins\Contracts\Plugin;
 use Chatom\Plugins\Enums\DriverKind;
 use Chatom\Plugins\PluginManifest;
@@ -33,7 +34,7 @@ final class BroadcastingPlugin implements Plugin
         $registrar
             ->driver(DriverKind::Broadcast, 'echo', EchoDriverFactory::class)
             ->driver(DriverKind::Broadcast, 'redis', RedisDriverFactory::class)
-            ->outboxConsumer(RealtimeOutboxFanout::class);
+            ->outboxConsumerDefinition(new OutboxConsumerDefinition('realtime', RealtimeOutboxFanout::class));
 
         foreach (self::stages() as $stage) {
             $registrar->stage($stage);

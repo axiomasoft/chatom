@@ -111,7 +111,7 @@ it('reports the same stage contributed by two plugins', function (): void {
     $a = APlugin::define(new PluginManifest('acme.a'), validateStage(AValidateStage::class));
     $b = BPlugin::define(new PluginManifest('acme.b'), validateStage(BValidateStage::class));
 
-    expect(graphProblems([$a, $b]))->toBe(['PLUGIN_DUPLICATE_CONTRIBUTION stage acme.validate (acme.a, acme.b)']);
+    expect(graphProblems([$a, $b]))->toBe(['PLUGIN_DUPLICATE_CONTRIBUTION stage acme.validate (acme.a, acme.b) declarations [Acme\\A\\APlugin::stage[acme.validate]#1, Acme\\B\\BPlugin::stage[acme.validate]#1]']);
 });
 
 it('reports a disabled id that no plugin registers', function (): void {
@@ -174,7 +174,7 @@ it('prefixes plugin operation ids with the last plugin id segment', function ():
 it('rejects a plugin capability that redefines a core capability', function (): void {
     $a = APlugin::define(new PluginManifest('acme.a'), static fn (PluginRegistrar $r) => $r->capability(new CapabilityDefinition('reactions')));
 
-    expect(graphProblems([$a]))->toBe(['PLUGIN_DUPLICATE_CONTRIBUTION capability reactions (core, acme.a)']);
+    expect(graphProblems([$a]))->toBe(['PLUGIN_DUPLICATE_CONTRIBUTION capability reactions (core, acme.a) declarations [core reserved capability reactions, Acme\\A\\APlugin::capability[reactions]#1]']);
 });
 
 it('compiles the channel actions a plugin registers as grant keys it owns', function (): void {
@@ -186,12 +186,12 @@ it('compiles the channel actions a plugin registers as grant keys it owns', func
 it('rejects a channel action that repeats a core action or another plugin action', function (): void {
     $clash = APlugin::define(new PluginManifest('acme.a'), static fn (PluginRegistrar $r) => $r->channelActions(CoreClash::class));
 
-    expect(graphProblems([$clash]))->toBe(['PLUGIN_DUPLICATE_CONTRIBUTION channel action send_message (core, acme.a)']);
+    expect(graphProblems([$clash]))->toBe(['PLUGIN_DUPLICATE_CONTRIBUTION channel action send_message (core, acme.a) declarations [core reserved channel action send_message, Acme\\A\\APlugin::channel action[send_message]#1]']);
 
     $a = APlugin::define(new PluginManifest('acme.a'), static fn (PluginRegistrar $r) => $r->channelActions(AActions::class));
     $b = BPlugin::define(new PluginManifest('acme.b'), static fn (PluginRegistrar $r) => $r->channelActions(BActions::class));
 
-    expect(graphProblems([$a, $b]))->toBe(['PLUGIN_DUPLICATE_CONTRIBUTION channel action approve (acme.a, acme.b)']);
+    expect(graphProblems([$a, $b]))->toBe(['PLUGIN_DUPLICATE_CONTRIBUTION channel action approve (acme.a, acme.b) declarations [Acme\\A\\APlugin::channel action[approve]#1, Acme\\B\\BPlugin::channel action[approve]#1]']);
 });
 
 it('rejects channel actions that are not a GrantableAction enum', function (): void {
@@ -220,7 +220,7 @@ it('refuses malformed plugins and manifests before compiling', function (): void
 
 it('builds the core schema components into every graph and merges contributions in order', function (): void {
     $a = APlugin::define(new PluginManifest('acme.a'), static fn (PluginRegistrar $r) => $r->telemetryLabels('kind', 'x')->capability(new CapabilityDefinition('a_cap', defaultEnabled: true)));
-    $b = BPlugin::define(new PluginManifest('acme.b'), static fn (PluginRegistrar $r) => $r->telemetryLabels('kind', 'y', 'x'));
+    $b = BPlugin::define(new PluginManifest('acme.b'), static fn (PluginRegistrar $r) => $r->telemetryLabels('kind', 'y'));
     $graph = graphOf([$b, $a]);
 
     expect($graph->schemaComponents)->toBe([CoreSchemaComponent::class, AuditSchemaComponent::class, RegistrySchemaComponent::class])

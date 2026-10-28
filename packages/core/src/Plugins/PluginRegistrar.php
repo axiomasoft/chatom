@@ -13,6 +13,7 @@ use Chatom\Channels\Contracts\GrantableAction;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Diagnostics\Contracts\HealthCheck;
+use Chatom\Diagnostics\Data\HealthCheckDefinition;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Events\EventFamily;
 use Chatom\Events\EventSubscription;
@@ -25,9 +26,18 @@ use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Contracts\OutboxConsumer;
 use Chatom\Outbox\Data\DeliveryDefinition;
+use Chatom\Outbox\Data\OutboxConsumerDefinition;
 use Chatom\Plugins\Contracts\DriverFactory;
+use Chatom\Plugins\Data\CommandDefinition;
+use Chatom\Plugins\Data\ConfigSectionDefinition;
+use Chatom\Plugins\Data\MessageContributorDefinition;
+use Chatom\Plugins\Data\PrunerDefinition;
+use Chatom\Plugins\Data\PurgeMemberDefinition;
+use Chatom\Plugins\Data\SchemaDefinition;
+use Chatom\Plugins\Data\SpaceDefinition;
 use Chatom\Plugins\Enums\DriverKind;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
+use Chatom\Repair\Data\RebuilderDefinition;
 use Chatom\Retention\Contracts\RetentionPruner;
 use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Search\Data\SearchProjectionDefinition;
@@ -43,6 +53,18 @@ use Illuminate\Database\Eloquent\Model;
  * compiled graph survives the definitions cache round trip. The graph compiler validates everything at once.
  *
  * @phpstan-type Declarations array{
+ * config?: list<ConfigSectionDefinition|class-string<ConfigSection>>, schema?: list<SchemaDefinition|class-string<SchemaComponent>>,
+ * stages?: list<StageDefinition>, operations?: list<OperationDefinition>,
+ * channelTypes?: list<array{string, ChannelTypeDefinition}>, channelActions?: list<class-string<GrantableAction>>, spaces?: list<SpaceDefinition|class-string<ChatSpaceProvider>>,
+ * capabilities?: list<CapabilityDefinition>, drivers?: list<array{string, string, class-string<DriverFactory>, bool}>,
+ * routes?: list<string>, commands?: list<CommandDefinition|class-string<Command>>, rebuilders?: list<RebuilderDefinition|class-string<ProjectionRebuilder>>,
+ * healthChecks?: list<HealthCheckDefinition|class-string<HealthCheck>>, pruners?: list<PrunerDefinition|class-string<RetentionPruner>>,
+ * purgeMembers?: list<PurgeMemberDefinition|class-string>, outboxConsumers?: list<OutboxConsumerDefinition|class-string<OutboxConsumer>>, deliveries?: list<DeliveryDefinition>, searchProjections?: list<\Chatom\Search\Data\SearchProjectionDefinition>, auditSinks?: list<\Chatom\Audit\Data\AuditSinkDefinition>,
+ * messageContributors?: list<MessageContributorDefinition|class-string<MessageContributor>|class-string<MessageViewContributor>>, messageFiles?: list<class-string<MessageFileSource>>, mediaProbes?: list<array{string, class-string<MediaProbe>}>, spaceEntities?: list<array{string, string, class-string<Model>, class-string<Model>}>,
+ * models?: list<array{string, class-string<Model>}>, agents?: list<AgentDefinition>, nodes?: list<NodeDefinition>,
+ * eventFamilies?: list<EventFamily>, eventSubscriptions?: list<EventSubscription>, telemetryLabels?: list<array{string, list<string>}>
+ * }
+ * @phpstan-type NormalizedDeclarations array{
  * config?: list<class-string<ConfigSection>>, schema?: list<class-string<SchemaComponent>>,
  * stages?: list<StageDefinition>, operations?: list<OperationDefinition>,
  * channelTypes?: list<array{string, ChannelTypeDefinition}>, channelActions?: list<class-string<GrantableAction>>, spaces?: list<class-string<ChatSpaceProvider>>,
@@ -50,7 +72,7 @@ use Illuminate\Database\Eloquent\Model;
  * routes?: list<string>, commands?: list<class-string<Command>>, rebuilders?: list<class-string<ProjectionRebuilder>>,
  * healthChecks?: list<class-string<HealthCheck>>, pruners?: list<class-string<RetentionPruner>>,
  * purgeMembers?: list<class-string>, outboxConsumers?: list<class-string<OutboxConsumer>>, deliveries?: list<DeliveryDefinition>, searchProjections?: list<\Chatom\Search\Data\SearchProjectionDefinition>, auditSinks?: list<\Chatom\Audit\Data\AuditSinkDefinition>,
- * messageContributors?: list<class-string<MessageContributor>|class-string<MessageViewContributor>>, messageFiles?: list<class-string<MessageFileSource>>, mediaProbes?: list<array{string, class-string<MediaProbe>}>, spaceEntities?: list<array{string, string, class-string<Model>}>,
+ * messageContributors?: list<class-string<MessageContributor>|class-string<MessageViewContributor>>, messageFiles?: list<class-string<MessageFileSource>>, mediaProbes?: list<array{string, class-string<MediaProbe>}>, spaceEntities?: list<array{string, string, class-string<Model>, class-string<Model>}>,
  * models?: list<array{string, class-string<Model>}>, agents?: list<AgentDefinition>, nodes?: list<NodeDefinition>,
  * eventFamilies?: list<EventFamily>, eventSubscriptions?: list<EventSubscription>, telemetryLabels?: list<array{string, list<string>}>
  * }
@@ -63,7 +85,9 @@ final class PluginRegistrar
 
     public function __construct(public readonly string $plugin) {}
 
-    /** @param class-string<ConfigSection> ...$sections */
+    /** @param class-string<ConfigSection> ...$sections *
+     * @deprecated 1.0 Host-only class-string adapter; use configDefinitions(). No removal is scheduled.
+     */
     public function config(string ...$sections): self
     {
         foreach ($sections as $value) {
@@ -73,7 +97,9 @@ final class PluginRegistrar
         return $this;
     }
 
-    /** @param class-string<SchemaComponent> $component  built with the compiled config sections (`sections` argument) */
+    /** @param class-string<SchemaComponent> $component  built with the compiled config sections (`sections` argument) *
+     * @deprecated 1.0 Host-only class-string adapter; use schemaDefinition(). No removal is scheduled.
+     */
     public function schema(string $component): self
     {
         $this->declarations['schema'][] = $component;
@@ -116,7 +142,9 @@ final class PluginRegistrar
         return $this;
     }
 
-    /** @param class-string<ChatSpaceProvider> $provider */
+    /** @param class-string<ChatSpaceProvider> $provider *
+     * @deprecated 1.0 Host-only class-string adapter; use spaceDefinition(). No removal is scheduled.
+     */
     public function space(string $provider): self
     {
         $this->declarations['spaces'][] = $provider;
@@ -153,7 +181,9 @@ final class PluginRegistrar
         return $this;
     }
 
-    /** @param class-string<Command> ...$commands */
+    /** @param class-string<Command> ...$commands *
+     * @deprecated 1.0 Host-only class-string adapter; use commandDefinitions(). No removal is scheduled.
+     */
     public function commands(string ...$commands): self
     {
         foreach ($commands as $value) {
@@ -163,7 +193,9 @@ final class PluginRegistrar
         return $this;
     }
 
-    /** @param class-string<ProjectionRebuilder> $rebuilder */
+    /** @param class-string<ProjectionRebuilder> $rebuilder *
+     * @deprecated 1.0 Host-only class-string adapter; use rebuilderDefinition(). No removal is scheduled.
+     */
     public function rebuilder(string $rebuilder): self
     {
         $this->declarations['rebuilders'][] = $rebuilder;
@@ -171,7 +203,9 @@ final class PluginRegistrar
         return $this;
     }
 
-    /** @param class-string<HealthCheck> $check */
+    /** @param class-string<HealthCheck> $check *
+     * @deprecated 1.0 Host-only class-string adapter; use healthCheckDefinition(). No removal is scheduled.
+     */
     public function healthCheck(string $check): self
     {
         $this->declarations['healthChecks'][] = $check;
@@ -179,7 +213,9 @@ final class PluginRegistrar
         return $this;
     }
 
-    /** @param class-string<RetentionPruner> $pruner */
+    /** @param class-string<RetentionPruner> $pruner *
+     * @deprecated 1.0 Host-only class-string adapter; use prunerDefinition(). No removal is scheduled.
+     */
     public function pruner(string $pruner): self
     {
         $this->declarations['pruners'][] = $pruner;
@@ -187,7 +223,7 @@ final class PluginRegistrar
         return $this;
     }
 
-    /** @deprecated Host-only model hook. Owners use purgeMemberV2().
+    /** @deprecated Host-only model hook. Owners use purgeMemberDefinition().
      * @param  class-string<MessagePurgeMember>  $member
      */
     public function purgeMember(string $member): self
@@ -198,7 +234,10 @@ final class PluginRegistrar
     }
 
     /**
-     * @param class-string<MessagePurgeMemberV2> $member */
+     * @param  class-string<MessagePurgeMemberV2>  $member  *
+     *
+     * @deprecated 1.0 Host-only class-string adapter; use purgeMemberDefinition(). No removal is scheduled.
+     */
     public function purgeMemberV2(string $member): self
     {
         $this->declarations['purgeMembers'][] = $member;
@@ -206,7 +245,9 @@ final class PluginRegistrar
         return $this;
     }
 
-    /** @param class-string<OutboxConsumer> $consumer */
+    /** @param class-string<OutboxConsumer> $consumer *
+     * @deprecated 1.0 Host-only class-string adapter; use outboxConsumerDefinition(). No removal is scheduled.
+     */
     public function outboxConsumer(string $consumer): self
     {
         $this->declarations['outboxConsumers'][] = $consumer;
@@ -263,7 +304,9 @@ final class PluginRegistrar
         return $this;
     }
 
-    /** @param class-string<MessageContributor>|class-string<MessageViewContributor> $contributor */
+    /** @param class-string<MessageContributor>|class-string<MessageViewContributor> $contributor *
+     * @deprecated 1.0 Host-only class-string adapter; use messageContributorDefinition(). No removal is scheduled.
+     */
     public function messageContributor(string $contributor): self
     {
         $this->declarations['messageContributors'][] = $contributor;
@@ -276,10 +319,11 @@ final class PluginRegistrar
      * "<Space><tableSuffix>"; an explicit `chatom.models.<key>` of the host wins.
      *
      * @param  class-string<Model>  $model
+     * @param  class-string<Model>|null  $defaultModel  Runtime default when the scaffold base differs.
      */
-    public function spaceEntity(string $key, string $tableSuffix, string $model): self
+    public function spaceEntity(string $key, string $tableSuffix, string $model, ?string $defaultModel = null): self
     {
-        $this->declarations['spaceEntities'][] = [$key, $tableSuffix, $model];
+        $this->declarations['spaceEntities'][] = [$key, $tableSuffix, $model, $defaultModel ?? $model];
 
         return $this;
     }
@@ -331,6 +375,90 @@ final class PluginRegistrar
     public function telemetryLabels(string $label, string ...$values): self
     {
         $this->declarations['telemetryLabels'][] = [$label, array_values($values)];
+
+        return $this;
+    }
+
+    /** Explicit identity; the handler is resolved only when used at runtime. */
+    public function configDefinitions(ConfigSectionDefinition ...$sections): self
+    {
+        foreach ($sections as $definition) {
+            $this->declarations['config'][] = $definition;
+        }
+
+        return $this;
+    }
+
+    /** Explicit identity; the handler is resolved only when used at runtime. */
+    public function schemaDefinition(SchemaDefinition $component): self
+    {
+        $this->declarations['schema'][] = $component;
+
+        return $this;
+    }
+
+    /** Explicit identity; the handler is resolved only when used at runtime. */
+    public function commandDefinitions(CommandDefinition ...$commands): self
+    {
+        foreach ($commands as $definition) {
+            $this->declarations['commands'][] = $definition;
+        }
+
+        return $this;
+    }
+
+    /** Explicit identity; the handler is resolved only when used at runtime. */
+    public function spaceDefinition(SpaceDefinition $provider): self
+    {
+        $this->declarations['spaces'][] = $provider;
+
+        return $this;
+    }
+
+    /** Explicit identity; the handler is resolved only when used at runtime. */
+    public function rebuilderDefinition(RebuilderDefinition $rebuilder): self
+    {
+        $this->declarations['rebuilders'][] = $rebuilder;
+
+        return $this;
+    }
+
+    /** Explicit identity; the handler is resolved only when used at runtime. */
+    public function healthCheckDefinition(HealthCheckDefinition $check): self
+    {
+        $this->declarations['healthChecks'][] = $check;
+
+        return $this;
+    }
+
+    /** Explicit identity; the handler is resolved only when used at runtime. */
+    public function prunerDefinition(PrunerDefinition $pruner): self
+    {
+        $this->declarations['pruners'][] = $pruner;
+
+        return $this;
+    }
+
+    /** Explicit identity; the handler is resolved only when used at runtime. */
+    public function purgeMemberDefinition(PurgeMemberDefinition $member): self
+    {
+        $this->declarations['purgeMembers'][] = $member;
+
+        return $this;
+    }
+
+    /** Explicit identity; the handler is resolved only when used at runtime. */
+    public function outboxConsumerDefinition(OutboxConsumerDefinition $consumer): self
+    {
+        $this->declarations['outboxConsumers'][] = $consumer;
+
+        return $this;
+    }
+
+    /** Explicit identity; the handler is resolved only when used at runtime. */
+    public function messageContributorDefinition(MessageContributorDefinition $contributor): self
+    {
+        $this->declarations['messageContributors'][] = $contributor;
 
         return $this;
     }

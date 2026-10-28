@@ -10,11 +10,22 @@ use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use ReflectionClass;
 
-/** @phpstan-import-type Declarations from PluginRegistrar */
+/** @phpstan-import-type NormalizedDeclarations from PluginRegistrar */
 final class ContributionChecks
 {
     /** @var array<string, array<string, string>> */
     private array $owners = [];
+
+    /** @var array<string, string> */
+    private array $origins = [];
+
+    /** @var array<string, int> */
+    private array $ordinals = [];
+
+    public function registerOwner(string $owner, string $class): void
+    {
+        $this->origins[$owner] = $class;
+    }
 
     /** @var list<string> */
     public array $problems;
@@ -28,21 +39,31 @@ final class ContributionChecks
     public function reserve(string $kind, string $contribution): void
     {
         $this->owners[$kind][$contribution] = 'core';
+        $this->locations[$kind][$contribution] = 'core reserved '.$kind.' '.$contribution;
     }
 
-    public function claim(string $kind, string $contribution, string $id): bool
+    public function claim(string $kind, string $contribution, string $id, string $location = ''): bool
     {
+        if ($location === '' && isset($this->origins[$id])) {
+            $identity = $id.':'.$kind.':'.$contribution;
+            $ordinal = $this->ordinals[$identity] = ($this->ordinals[$identity] ?? 0) + 1;
+            $location = $this->origins[$id].'::'.$kind.'['.$contribution.']#'.$ordinal;
+        }
         $existing = $this->owners[$kind][$contribution] ?? null;
 
-        if ($existing !== null && $existing !== $id) {
-            $this->problems[] = "PLUGIN_DUPLICATE_CONTRIBUTION {$kind} {$contribution} ({$existing}, {$id})";
+        if ($existing !== null) {
+            $this->problems[] = "PLUGIN_DUPLICATE_CONTRIBUTION {$kind} {$contribution} ({$existing}, {$id})".($location === '' ? '' : " declarations [{$this->locations[$kind][$contribution]}, {$location}]");
 
             return false;
         }
         $this->owners[$kind][$contribution] = $id;
+        $this->locations[$kind][$contribution] = $location;
 
-        return $existing === null;
+        return true;
     }
+
+    /** @var array<string, array<string, string>> */
+    private array $locations = [];
 
     /** @param ReflectionClass<object> $class */
     private function isCoreSpi(ReflectionClass $class): bool
@@ -64,7 +85,7 @@ final class ContributionChecks
         return $reflection->isInstantiable() && ($reflection->getConstructor()?->getNumberOfRequiredParameters() ?? 0) === 0;
     }
 
-    /** @param  array{class: string, manifest: PluginManifest, declarations: Declarations}  $node */
+    /** @param  array{class: string, manifest: PluginManifest, declarations: NormalizedDeclarations}  $node */
     public function checkClass(string $id, array $node, string $kind, mixed $class, string $parent): void
     {
         if (! is_string($class) || ! is_a($class, $parent, true)) {
@@ -80,7 +101,7 @@ final class ContributionChecks
      * A contributed class lives under the plugin's namespace root (its first two segments) or is a core
      * #[Spi] class.
      *
-     * @param  array{class: string, manifest: PluginManifest, declarations: Declarations}  $node
+     * @param  array{class: string, manifest: PluginManifest, declarations: NormalizedDeclarations}  $node
      */
     public function checkNamespace(string $id, array $node, string $kind, string $class): void
     {
