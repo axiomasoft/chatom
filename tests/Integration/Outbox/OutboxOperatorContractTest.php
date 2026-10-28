@@ -213,12 +213,12 @@ it('gives every delivery state one safe action', function (): void {
     $pending = operatorSeed('state-pending');
     $leased = operatorSeed('state-leased', [
         'status' => 'leased',
-        'lease_token' => 'lease-active',
+        'lease_token' => '01932a7e-7b4a-7c3d-8e4f-012345678901',
         'leased_until' => DeliveryClock::offset($connection, 120),
     ]);
     $expired = operatorSeed('state-expired', [
         'status' => 'leased',
-        'lease_token' => 'lease-expired',
+        'lease_token' => '01932a7e-7b4a-7c3d-8e4f-012345678902',
         'leased_until' => DeliveryClock::offset($connection, -5),
     ]);
     $succeeded = operatorSeed('state-succeeded', ['status' => 'succeeded']);
@@ -248,10 +248,11 @@ it('gives every delivery state one safe action', function (): void {
 });
 
 it('omits payload secrets and lease tokens from status output', function (): void {
+    $leaseToken = '01932a7e-7b4a-7c3d-8e4f-012345678903';
     $id = operatorSeed('secret-row', [
         'payload' => json_encode(['secret' => 'payload-secret-do-not-print'], JSON_THROW_ON_ERROR),
         'destination_key' => 'super-secret-destination',
-        'lease_token' => 'lease-token-do-not-print',
+        'lease_token' => $leaseToken,
         'status' => 'leased',
         'leased_until' => DeliveryClock::offset(app(SpaceTransactions::class)->connection(operatorSpace()), 60),
     ]);
@@ -261,7 +262,7 @@ it('omits payload secrets and lease tokens from status output', function (): voi
     expect($result['exit'])->toBe(0)
         ->and($encoded)->not->toContain('payload-secret-do-not-print')
         ->and($encoded)->not->toContain('super-secret-destination')
-        ->and($encoded)->not->toContain('lease-token-do-not-print')
+        ->and($encoded)->not->toContain($leaseToken)
         ->and($result['json']['rows'][0]['destination_hash'])->toBe(hash('sha256', 'super-secret-destination'));
 });
 
@@ -269,7 +270,7 @@ it('doctor reports compiled handlers lag dead leases missing handler and stale s
     operatorSeed('doctor-dead', ['status' => 'dead', 'attempts' => 2, 'last_error_code' => 'DELIVERY_HANDLER_EXCEPTION']);
     operatorSeed('doctor-lease', [
         'status' => 'leased',
-        'lease_token' => 'lease-doctor',
+        'lease_token' => '01932a7e-7b4a-7c3d-8e4f-012345678904',
         'leased_until' => DeliveryClock::offset(app(SpaceTransactions::class)->connection(operatorSpace()), -5),
     ]);
     operatorSeed('doctor-missing', ['handler_version' => 99]);
