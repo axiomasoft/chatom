@@ -37,6 +37,8 @@ A feature belongs in core when **K1**, **K2** or **K3** applies:
 
 This criterion decides future boundaries. Reopening the modules-versus-packages discussion requires a new fact that changes its result.
 
+The base chat domain is an explicit retained boundary, rather than a kernel-only distribution promise: Actors, Channels, Members, Messages, Documents and ReadState, with Reactions, Pins and Mentions, remain in core. They share message/access lifecycle and add no separate dependency or security surface. Their tables, events and code count toward the measured core budget. An off switch alone does not require a separate package. This clarification supersedes the ambiguous application of A/B/K to these existing chat modules.
+
 | Feature | A | B1 | B2 | B3 | Result |
 | --- | --- | --- | --- | --- | --- |
 | Forum | Yes | Tables, routes, command, config, JS | — | — | Package |
@@ -70,6 +72,8 @@ Core owns the base actor, space, channel, member, message and document vocabular
 Future comments, Filament integrations, agent-provider packages and search-engine packages must be possible without changing core's public API. Their implementation is outside this extraction. Dependencies follow [ADR-0007](/architecture/adr/0007-package-dependency-graph), data ownership follows [ADR-0008](/architecture/adr/0008-data-extension-and-component-lifecycle), and releases follow [ADR-0009](/architecture/adr/0009-versioning-and-publishing).
 
 ## Consequences
+
+The earlier audit D7/D20/D21 delivery/extension interpretations are superseded by the selected contract in ADR-0011 and the [current layering rules](/architecture/layering-rules): configured persistent broadcasts, configured new-message offline push, durable agents, external search and enabled audit require local durable intent before commit. Capability governs availability; typed contributions provide implementations. Process events and AfterCommit callbacks are best effort. The legacy push mode is an explicit migration exception, never a durable qualification. These decisions do not rename public IDs or create a general contribution resolver.
 
 Consumers install optional products independently. Package boundaries express dependencies and versions, while modules continue to organize code inside each package. Core must work alone and must not know which optional products exist. Architecture, ownership and package-boundary tests enforce this separation.
 

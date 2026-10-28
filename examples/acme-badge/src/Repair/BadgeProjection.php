@@ -9,6 +9,6 @@ use Chatom\Repair\Contracts\Projection;
 /** The projections acme.badge owns. */
 enum BadgeProjection: string implements Projection
 {
-    /** Badge award rows: each title is non-empty, as the badge.reject-empty stage guarantees on write. */
+    /** Read projection of authoritative badge awards; repairing it never repeats a notification. */
     case Awards = 'PRJ-ACME-BADGE-AWARDS';
 }

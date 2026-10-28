@@ -842,7 +842,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "35b0f67e4b2444465e51860690ea4b7ea94277193e25e8ea5e03dc437c691313"
+            "sha256": "6418be7d8f6ba6af106168c0c55729d5af307908c23942e1908807409aaa34bb"
         },
         {
             "path": "packages/core/src/Channels/Contracts/ChannelSnapshotReader.php",
@@ -2501,7 +2501,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "6bf40e6ed44614132bd2a6ce018c0be1d8639d78f65997cb788a598fb21a8658"
+            "sha256": "9ff90b5d75af2e8020fb08f5e50a3071c6bf4e81241700436015c513bd35dd0e"
         },
         {
             "path": "packages/core/src/Messages/Contracts/MessageListingScope.php",
@@ -2513,7 +2513,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "f96b8ff62092f74386f0d7de9d28b26b73dae16759478aa8f977f1febfdffcb3"
+            "sha256": "68e476bf23f195f589fecee314f2429d6157b0901c541e267841799a4fb896ed"
         },
         {
             "path": "packages/core/src/Messages/Contracts/MessagePipeData.php",

@@ -7,6 +7,11 @@ description: Upgrading to chatom 1.0 from 0.5, and the upgrade policy within 1.x
 
 ## Typed HTTP contributions
 
+The executable API route contract lives in `TypedHttpContributionTest` and `HttpContributionNegativeTest`:
+typed declarations preserve default names/URIs/actions/middleware, reject collision/closure/context-removal fixtures
+and restore the route collection on failure. The OpenAPI contract describes the default enabled core routes;
+headless/disabled groups are deployment profiles, not a second set of renamed endpoints.
+
 Use the additive `PluginRegistrar::routeGroup(new Chatom\Http\RouteContribution('acme.badge.api', $packageRoot.'/routes/api.php'))`. The compiler assigns ownership from the manifest. Group IDs start with the owner's plugin ID plus a dot. Supply an absolute real file inside the package root (the parent of its `resourceRoot`); traversal and symlink escapes fail. Optional `uriPrefix`, `namePrefix` and `middleware` extend the existing host API group. `requiresEndpointGroups` declares required installed HTTP adapters; `Chatom\Http\EndpointGroups::CORE_API` is the stable core identity. Owner config settings may implement the new optional `RouteDependencyProfile` contract to explicitly select custom HTTP. No existing Implement signature changes.
 
 Forum and Attachments migrate to `chatom.forum.api` and `chatom.attachments.api`. Existing default URI, names, actions and middleware remain unchanged. Legacy `routes(string)` retains its signature, grouping and existing absolute-file behavior, including hosts without a `resourceRoot`; it does **not** prove filesystem ownership. Prefer typed groups for new declarations. This change schedules no legacy removal or deprecation deadline beyond the existing SemVer policy.
@@ -50,6 +55,20 @@ Configured broadcast, new-message push, durable agents, external search and enab
 Webhooks keep `webhook_deliveries` as their only ledger. Core handlers do not stage a second webhook row. Presence, typing, telemetry and host domain listeners are best effort and may be lost; their catalogue rows say so. Push membership cutoff, parent/child continuation, the rollout fence and notification-preference timing are in [Durable offline push](#durable-offline-push). Per-family SQL bounds are in `tests/Fixtures/Architecture/effect-budgets.json`: a send with the optional integrations disabled adds no delivery SQL; one configured channel broadcast adds at most one bulk delivery write and one identity-conflict read, however many subscribers it has.
 
 ## Durable offline push
+
+Keep the existing scheduling command; there is no separate badge or push worker:
+
+```php
+use Illuminate\Support\Facades\Schedule;
+
+Schedule::command('chatom:relay --central')->everyMinute()->withoutOverlapping();
+```
+
+For a tenant host, initialize the tenant before invoking
+`php artisan chatom:relay --expect-tenant=<tenant-id>` for each tenant instead of `--central`.
+Both flags validate the already established context; they do not choose or initialize a tenant.
+Rebuild definitions with `php artisan chatom:optimize`, rebuild config caches and restart serving
+processes at the cutover below. Keep polling committed durable rows even during a temporary legacy interval.
 
 `chatom.push.delivery_mode` defaults to `durable` (`CHATOM_PUSH_DELIVERY_MODE`).
 The only other value, `legacy_after_commit`, is migration-only best effort and
@@ -295,6 +314,28 @@ This page covers the upgrade to `1.0` from `0.5.0`, the last pre-1.0 release, an
 build of the main branch that was never tagged. Releases before `0.5.0` were internal and are not covered. The full list of changes is in the [CHANGELOG](https://github.com/axiomasoft/chatom/blob/main/CHANGELOG.md).
 
 ## Within 1.x
+
+### Host-only model compatibility announcements
+
+The `1.0.0` core changelog is **Unreleased**. Its PHP `@deprecated 1.0` markers and the
+following entries stage the announcement; they do not assert that a release has shipped.
+Removal is **not scheduled**. The existing policy still requires a released 1.x minor
+announcement and removal no earlier than `2.0.0`, with at least one minor separating them.
+No deadline is moved by this documentation.
+
+| Retained callable surface | Successor |
+| --- | --- |
+| `MessageLookup` | `MessageSnapshotReader` for trusted bounded state; `ViewerMessageReader` for viewer reads |
+| `ChannelLookup` | `ChannelSnapshotReader` or `Channels` |
+| `MessageVisibility` | `ViewerMessageReader` / `MessageListingScope` |
+| `ViewerProjection` | `MessageViewerProjection` |
+| `MessageContributor::hydrate` | Separate `MessageViewContributor::hydrate(SpaceId, array<MessageSnapshot>)` |
+| `ResolvesChatomHttp::viewableChannelIds` | `ChannelListingScope` with an explicit `ChannelListingPolicy` |
+
+No required Implement method changes. Keep the old host adapter callable while migrating
+the host; feature packages use the separate immutable SPI. For a custom view policy, migrate
+the listing predicate as shown in [the listing policy example](#transaction-handles-and-message-pipeline-facts);
+missing SQL adapters fail closed with `CHANNEL_LISTING_POLICY_REQUIRED`.
 
 A minor or patch release needs no code, config, schema or wire change. After every update of any chatom package:
 

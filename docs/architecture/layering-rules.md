@@ -41,10 +41,10 @@ A future `forum → comments → core` graph is valid. Forum adds a real comment
 | Declare availability in a space | `CapabilityDefinition` | Attachments available in a forum space |
 | Supply an extension implementation | Typed `PluginRegistrar` method | `messageFiles()`, `mediaProbe()` |
 | Required reaction after commit | Outbox consumer with durable state recorded in its own table in the originating operation's transaction, before commit | Webhook deliveries |
-| Best-effort reaction after commit | Allowlisted AfterCommit stage | Broadcasting |
+| Best-effort reaction after commit | Declared AfterCommit stage | Local process listeners, typing/presence refresh |
 | Add serialized content | Document node | Poll or voice-message |
 | Extend core entity data | Owned companion table | Forum topics keyed by `channel_id` |
-| Add HTTP endpoints | `PluginRegistrar::routes()` within `chatom.api` | Forum routes |
+| Add HTTP endpoints | Typed `routeGroup(RouteContribution)` within mandatory `chatom.api` policy | Forum routes; legacy `routes(string)` remains callable |
 | Rebuild a projection | `ProjectionRebuilder` | Forum ranking/search |
 
 Capabilities express space availability; typed registrar methods connect implementations. No service locator is introduced. State changes retain the fixed operation phases, receipts, outbox and reauthorization under lock. Required work after commit is recorded before commit; AfterCommit alone cannot guarantee it.
@@ -58,7 +58,11 @@ Capabilities express space availability; typed registrar methods connect impleme
 - Cross-space foreign keys or transactions.
 - Passing another package's Eloquent model as a substitute for a public port.
 
-The model-backed core facts in [ADR-0005](/architecture/adr/0005-operation-facts-at-package-seams) are retained: `SentMessage`, `MessageTransition` and `MessageMutation` allow stages to read core `Message` attributes in the same transaction. Foreign-package `save()`/`update()` calls and lazy relation loading are forbidden. Outside the pipeline, read through ports returning views such as `MessageView`.
+The immutable facts in [ADR-0005](/architecture/adr/0005-operation-facts-at-package-seams) replace model-backed first-party paths. `PersistedMessage` carries a `MessageSnapshot` and `CompletedMessage` supplies the completed value. Retained model-valued adapters are host-only deprecated compatibility. Foreign ORM reads, hydration and writes are forbidden throughout feature runtime paths, including Project.
+
+Required configured effects use `IntegrationEvents`/`DeliveryWriter` or the established owner ledger (Webhooks). The atomic promise is local intent; cross-DB/network delivery is eventual, at least once, with stable deduplication identity. Projection repair reconstructs owned derived state and does not redeliver remote effects. Audit decisions D7, D20 and D21 are superseded to this extent; no event supplies command/query authorization.
+
+The documentation detector (A18) checks Chatom FQCN imports/class references in PHP fences and inline code, plus Markdown source links in package docs and author guides. It rejects core and sibling Internal references with a document/line diagnostic. Namespace labels and text output of inspection commands are not executable examples. It does not infer short names, dynamic PHP or dependencies from arbitrary prose.
 
 Data ownership, globally unique logical table names, component dependencies and registry-backed uninstall are specified in [ADR-0008](/architecture/adr/0008-data-extension-and-component-lifecycle). A package can extend another required package with its own companion tables; it cannot modify that package's schema.
 

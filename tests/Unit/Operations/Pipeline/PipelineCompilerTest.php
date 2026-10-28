@@ -20,6 +20,18 @@ use function Chatom\Tests\Unit\Operations\Pipeline\Support\stageClass;
 
 require_once __DIR__.'/Support/fixtures.php';
 
+it('accepts a namespaced operation ID and still rejects empty or uppercase segments', function (): void {
+    $base = CoreOperations::definitions()[1];
+    foreach (['acme.badge.award', 'badge.award'] as $id) {
+        $compiled = (new PipelineCompiler)->compile([new OperationChain($id, $base->stages, $base->receipts, $base->terminal)], [], []);
+        expect($compiled->get($id)->operation)->toBe($id);
+    }
+    foreach (['acme..award', 'acme.Badge.award', '.badge.award'] as $id) {
+        expect(fn () => (new PipelineCompiler)->compile([new OperationChain($id, $base->stages)], [], []))
+            ->toThrow(InvalidPipelineException::class, 'operation id must be');
+    }
+});
+
 it('keeps contributed Record stages before the contiguous durable push terminal pair', function (bool $anchored): void {
     $stage = StageDefinition::make('test.record')->for('message.send')->in(Phase::Record)->effects(Effects::Db)->handledBy(stageClass('x.y'));
 

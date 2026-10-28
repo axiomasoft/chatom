@@ -520,6 +520,104 @@ function conformanceCloseReview(array $registry, ?array $bundle, string $reviewP
     return $findings;
 }
 
+/**
+ * Bounded authoring gate: fenced/inline code FQCNs and Markdown source links only.
+ * It does not infer dependencies from arbitrary prose, short class names or dynamic PHP.
+ *
+ * @param  array<string, bool>  $publicTypes  Types in the per-package API manifests.
+ * @return list<string> Stable diagnostics with document and line.
+ */
+function conformanceDocumentationBoundary(string $markdown, string $path, array $publicTypes): array
+{
+    $findings = [];
+    $fenced = false;
+    $php = false;
+    $codeLines = [];
+    foreach (explode("\n", $markdown) as $index => $line) {
+        if (preg_match('/^\s*(```|~~~)/', $line) === 1) {
+            $fenced = ! $fenced;
+            $php = $fenced && preg_match('/php(?:\s|$)/', trim($line)) === 1;
+            $codeLines[] = '';
+
+            continue;
+        }
+        $code = $php ? $line : '';
+
+        if (! $fenced) {
+            preg_match_all('/`([^`]+)`/', $line, $inline);
+            $code = implode(' ', $inline[1]);
+        }
+        $codeLines[] = $code;
+        preg_match_all('~\]\(([^)]+)\)~', $line, $links);
+        foreach ($links[1] as $link) {
+            $target = rawurldecode(explode('#', $link)[0]);
+
+            if (preg_match('~(?:^|/)(?:packages/)?([^/]+)/src/(.+)\.php$~', $target, $source) !== 1) {
+                continue;
+            }
+
+            if (preg_match('~(?:^|/)Internal/~', $source[2]) === 1) {
+                $findings[] = 'DOC_INTERNAL_LINK '.$path.':'.($index + 1).' '.$link;
+            }
+        }
+    }
+
+    $code = str_replace('\\\\', '\\', implode("\n", $codeLines));
+    $code = (string) preg_replace_callback('~use\s+(Chatom\\\\[A-Za-z0-9_\\\\]+)\\\\\{([^}]+)\}~', static function (array $group): string {
+        // Expand the entire import, keeping every newline so member diagnostics retain their document line.
+        return str_repeat("\n", substr_count($group[0], "\n") - substr_count($group[2], "\n"))
+            .implode(',', array_map(static fn (string $member): string => (string) preg_replace_callback(
+                '/^(\s*)(?=\S)/',
+                static fn (array $whitespace): string => $whitespace[1].$group[1].'\\',
+                $member,
+            ), explode(',', $group[2])));
+    }, $code);
+    preg_match_all('~\bChatom\\\\[A-Za-z_][A-Za-z0-9_]*(?:\\\\[A-Za-z_][A-Za-z0-9_]*)+~', $code, $types, PREG_OFFSET_CAPTURE);
+    foreach ($types[0] as [$type, $offset]) {
+        // App\Chatom\... is a host namespace, not a Chatom package reference.
+        if ($offset > 1 && $code[$offset - 1] === '\\' && preg_match('/[A-Za-z0-9_]/', $code[$offset - 2]) === 1) {
+            continue;
+        }
+        $namespace = false;
+        foreach (array_keys($publicTypes) as $published) {
+            $namespace = $namespace || str_starts_with($published, $type.'\\');
+        }
+        $diagnostic = str_contains($type, '\\Internal\\') ? 'DOC_INTERNAL_TYPE' : (! isset($publicTypes[$type]) && ! $namespace ? 'DOC_UNCLASSIFIED_TYPE' : null);
+
+        if ($diagnostic !== null) {
+            $findings[] = $diagnostic.' '.$path.':'.(substr_count($code, "\n", 0, $offset) + 1).' '.$type;
+        }
+    }
+
+    return array_values(array_unique($findings));
+}
+
+/** @return list<string> */
+function conformanceDocumentationFindings(string $root): array
+{
+    $types = [];
+    foreach (glob($root.'/packages/*/resources/contracts/php-api.json') ?: [] as $manifest) {
+        foreach (array_keys((array) (conformanceReadJson($manifest)['types'] ?? [])) as $type) {
+            $types[$type] = true;
+        }
+    }
+    $findings = [];
+    $directories = [...(glob($root.'/packages/*/docs') ?: []), $root.'/docs/advanced', $root.'/docs/guides'];
+    foreach ($directories as $directory) {
+        if (! is_dir($directory)) {
+            continue;
+        }
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS)) as $file) {
+            if ($file->isFile() && $file->getExtension() === 'md') {
+                $findings = [...$findings, ...conformanceDocumentationBoundary((string) file_get_contents($file->getPathname()), substr($file->getPathname(), strlen($root) + 1), $types)];
+            }
+        }
+    }
+    sort($findings);
+
+    return $findings;
+}
+
 function conformanceHead(string $root): ?string
 {
     $head = trim((string) @shell_exec('git -C '.escapeshellarg($root).' rev-parse HEAD 2>/dev/null'));

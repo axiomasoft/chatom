@@ -8,7 +8,7 @@ use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
 use Chatom\Messages\Models\Message;
 
-/** Deprecated host-only model compatibility. First-party readers use MessageSnapshotReader or viewer read ports. */
+/** @deprecated 1.0 MessageSnapshotReader or ViewerMessageReader. Host-only compatibility; unreleased announcement, no removal scheduled. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 interface MessageLookup
 {

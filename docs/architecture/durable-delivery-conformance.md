@@ -28,6 +28,20 @@ The message visibility inventory records only snapshot capture, repair retractio
 
 ## Type ownership additions
 
+The independent `examples/acme-badge` lifecycle uses the same ledger: `acme.badge.award`
+records the closed-schema `acme.badge.awarded.integration` event and `acme.badge.notify` intent
+inside its space transaction. There is no badge-specific delivery scanner. The process family
+`acme.badge.awarded` remains best effort. Executable contracts distinguish no wakeup,
+receiver acceptance followed by lost response, and an expired unacknowledged lease after
+the handler effect; each repeats the same stable key. This is deterministic crash-state
+replay, not a claim that every OS/process fault was injected.
+
+Projection repair reconstructs `badge_award_projection` from authoritative awards and changes
+neither awards nor delivery rows. The receiver owns deduplication; a legacy transport that
+does not honor the key may apply a repeated external effect. Local intent atomicity does not
+extend to the receiver database. See [HTTP contributions](/reference/http-contributions)
+and the [upgrade runbook](/upgrade#durable-offline-push) for deployment/context limits.
+
 | Type | Package owner | Marker | Source |
 | --- | --- | --- | --- |
 | `Chatom\Agents\Contracts\DurableAgentHandler` | core | SpiI | `packages/core/src/Agents/Contracts/DurableAgentHandler.php` |

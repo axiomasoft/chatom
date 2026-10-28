@@ -22,12 +22,12 @@ For a bot, read [Building a bot](/advanced/agents) after this page. For tests, r
 | You want to | Contribute | Registrar method |
 | --- | --- | --- |
 | Add a new kind of content to a message | A document node with a codec and upgraders | `node()` |
-| Store your own data per space | A schema component | `schema()` |
+| Store your own data per space | A typed schema definition | `schemaDefinition()` |
 | Change what happens when a message is sent, edited or reacted to | A pipeline stage | `stage()` |
 | Add a write that chatom does not have | An operation, with its own stages | `operation()` |
 | Announce something to listeners | An event family | `eventFamily()` |
-| Add an HTTP endpoint | A routes file | `routes()` |
-| Add settings | A config section | `config()` |
+| Add an HTTP endpoint | A typed protected route group | `routeGroup()` |
+| Add settings | Typed config definitions | `configDefinitions()` |
 | Plug in a storage, push, search, presence or broadcast backend | A driver factory | `driver()` |
 | Add a bot | An agent definition | `agent()` |
 | Add operator tooling | Commands, a health check, a pruner, a rebuilder | `commands()`, `healthCheck()`, `pruner()`, `rebuilder()` |
@@ -42,254 +42,56 @@ Five rules hold for every plugin:
 
 ## Walkthrough: the acme-badge plugin
 
-[`examples/acme-badge`](https://github.com/axiomasoft/chatom/tree/main/examples/acme-badge) is an unpublished package outside the first-party set. Its Composer name is `acme/chatom-badge`, its namespace `Acme\ChatomBadge\` and its npm name `@acme/chatom-badge`. It adds an inline badge node, a v1→v2 upgrade, a table of awards, validation and projection stages, an in-process event, a protected read route and a Vue renderer. It depends on core and testkit, and is never part of `chatom-full`.
+The unpublished [external package](../../examples/acme-badge/README.md) depends only on core and the public testkit. Its manifest ID remains `acme.badge`. The inline node and original process family keep their IDs; the new operation/family/route are additive.
 
-Every step below names the real file and quotes the part that matters. Read the files in the checkout beside this page.
+### Run the isolated contracts
 
-### Step 0 — Run it first
-
-```bash
+```sh
 cd examples/acme-badge
 COMPOSER_ROOT_VERSION=1.0.0 composer install
-composer test
-cd ../..
-pnpm install
-pnpm --filter @acme/chatom-badge test
+/usr/bin/php8.4 vendor/bin/pest tests/BadgeDurableOperationTest.php
+/usr/bin/php8.4 vendor/bin/pest tests/BadgeRepairContractTest.php
 ```
 
-The PHP suites pass and the renderer tests pass before you change anything. The consumer row `CONSUMER_ROW_ID=cell-php84-l13-sqlite-acme-badge bash scripts/test-consumer-install.sh` goes further: it creates a disposable Laravel 13 application, installs core and the example through Composer path repositories with `options.symlink: false`, checks discovery and optimize/clear, synchronizes and migrates the external schema, sends and replays a v1 badge through a frozen v1 fixture, then restores the v2 plugin in a new PHP process. It proves lazy read upgrades, eager `chatom:nodes:upgrade`, the authorized and denied route, and that opaque data survives a disable.
+### Follow the implementation
 
-### Step 1 — The package: `composer.json`
+| Step | File under `examples/acme-badge/` | Contract |
+| --- | --- | --- |
+| Installation | `composer.json`, `src/BadgeServiceProvider.php` | Composer dependencies; provider declares the plugin without runtime I/O |
+| Compilation | `src/BadgePlugin.php` | Typed schema, operation, stages, event family, delivery, rebuilder, driver and protected route group |
+| Transport | `routes/api.php`, `src/Http/BadgeController.php` | POST `badges/{id}` validates title/instance and a nonempty `Idempotency-Key`, resolves actor/space via server contracts, calls `Operations::run` |
+| Input | `src/Operations/AwardBadgeCommand.php` | Readonly scalar IDs/title/key; no Request, model, container or lazy collection |
+| Safety/write | `src/Operations/AwardBadgeStages.php` | Authorize → Lock → Reauthorize → single Persist; bounded public owner ports; writes only badge tables |
+| Fact | `src/Operations/BadgeAwardedFact.php` | Write-once final readonly award/message/instance/title/space/time/revision; explicit shared allowlist |
+| Replay | `src/Operations/BadgeReceiptPolicy.php` | Canonical delimiter-safe JSON target; normalized intent; core adds space/actor/operation framing; same key replays, changed intent conflicts |
+| Event and intent | `src/Operations/RecordBadgeAward.php` | `IntegrationEvents::record` then `DeliveryWriter::stage` inside Record/space transaction |
+| Delivery | `src/Delivery/BadgeNotificationHandler.php` | Common relay; version 1; stable receiver key; HTTP outside transaction |
+| Schema | `src/Schema/BadgeSchemaComponent.php`, `src/Schema/Steps/` | Original awards step retained; append-only projection step; dependency on core |
+| Read/repair | `src/Messages/BadgeContributor.php`, `src/Repair/BadgeAwardsRebuilder.php` | Snapshot page hydration; inspect is read-only; apply reconstructs only owned projection |
+| Node/client | `src/Nodes/`, `js/` | Inline v2 payload, v1 label→title upgrader, Vue renderer |
+| Legacy content path | `src/Stages/RejectEmptyBadge.php`, `RecordBadges.php`, `AnnounceBadges.php` | Validated node awards consume immutable `PersistedMessage`; process announcement is best effort |
 
-```json
-{
-    "name": "acme/chatom-badge",
-    "require": { "php": "^8.4", "axiomasoft/chatom": "^1.0@RC" },
-    "require-dev": { "axiomasoft/chatom-testkit": "1.0.0" },
-    "autoload": { "psr-4": { "Acme\\ChatomBadge\\": "src/" } },
-    "extra": { "laravel": { "providers": ["Acme\\ChatomBadge\\BadgeServiceProvider"] } }
-}
-```
+The operation ID is `acme.badge.award`. The compiler accepts a full owner prefix alongside the existing short prefix (`badge.*`); neither spelling authorizes another owner. A matching repeat cannot create a second award/event/delivery. Every failure before commit rolls back all local rows. A receipt replay returns its outcome; it does not manufacture a new execution fact.
 
-Declare `axiomasoft/chatom` in `require`, `axiomasoft/chatom-testkit` in `require-dev`, your PSR-4 namespace in `autoload` and your provider in `extra.laravel.providers`. Composer package versions and dependencies are SemVer surfaces. The example's local path repositories belong to development; an application that installs an unpublished plugin needs the same repository configuration in its own `composer.json`.
+The original `acme.badge.awarded` family is process-only. The new explicit wire type `acme.badge.awarded.integration`, schema version 1, is registered separately with a closed JSON schema and channel recipient policy. Shared payloads omit viewer state; actor metadata is server-derived. Events report facts and do not replace authorization or query ports.
 
-### Step 2 — The provider: `src/BadgeServiceProvider.php`
+Configure the trusted host-owned notification service before awarding:
 
 ```php
-final class BadgeServiceProvider extends ServiceProvider
-{
-    public function register(): void
-    {
-        Plugins::add($this->app, BadgePlugin::class);
-    }
-}
+// config/services.php
+'acme_badge' => [
+    'url' => 'https://badges.example.test/notifications',
+    'revision' => 'badge-notifications-v1',
+],
 ```
 
-The provider does one thing: it hands the plugin class to `Chatom\Plugins\Plugins`. Registration must happen in `register()`, before the definitions are resolved, and `Plugins::add()` is idempotent per class.
+The service must deduplicate `Idempotency-Key`. This sample destination receives the immutable award allowlist; it is not a per-viewer push subscription. Changing destination semantics requires a new revision; a mismatched pending destination fails explicitly, never silently retargets. Credentials belong in host transport configuration, never in persisted payloads. Use an audited same-ID redrive after restoring a compatible destination.
 
-### Step 3 — The plugin and its manifest: `src/BadgePlugin.php`
+Schedule the existing `chatom:relay --central` command (or initialize each tenant and use `--expect-tenant`). No badge worker/lease scanner or second delivery ledger exists. A lost wake is recovered by polling; a lost acknowledgement can repeat transport with the same key. The sample test receiver proves deduplication, not exactly-once transport.
 
-```php
-final class BadgePlugin implements Plugin
-{
-    public function manifest(): PluginManifest
-    {
-        return new PluginManifest(id: 'acme.badge', resourceRoot: dirname(__DIR__).'/resources');
-    }
+The rebuilder copies authoritative `badge_awards` to `badge_award_projection`. It never deletes authoritative awards or repeats external delivery. Plugin disable/removal retains physical data and pending work; use component lifecycle commands for deliberate uninstall. The SQL constraints and schema helpers follow the selected space ID strategy.
 
-    public function register(PluginRegistrar $registrar): void
-    {
-        $registrar->node(self::node())
-            ->schema(BadgeSchemaComponent::class)
-            ->stage(self::validationStage())
-            ->stage(StageDefinition::make('badge.record')->for('message.send')->in(Phase::Project)
-                ->effects(Effects::Db)->handledBy(RecordBadges::class))
-            ->stage(StageDefinition::make('badge.announce')->for('message.send')->in(Phase::AfterCommit)
-                ->after('core.dispatch-events')->effects(Effects::External)->handledBy(AnnounceBadges::class))
-            ->eventFamily(/* … */)
-            ->routes(__DIR__.'/../routes/api.php');
-    }
-}
-```
-
-The manifest carries the plugin id and the directory of the plugin's resources, and no version: Composer is the version authority. Resources are found through `resourceRoot`, never through the Composer package name, so a package can move without breaking its contracts. The id is dot-separated lowercase kebab-case. `register()` lists every contribution; the rest of the steps explain them in the order they appear.
-
-### Step 4 — The node and its codec: `src/BadgePlugin.php`, `src/Nodes/`
-
-```php
-public static function node(): NodeDefinition
-{
-    return NodeDefinition::make('acme.badge')->kind(NodeKind::Inline)
-        ->version(2)->codec(BadgeCodec::class)->upgraders(V1ToV2::class);
-}
-```
-
-The node is inline (`NodeKind::Inline`) and its payload stays in the message document (`NodeStorage::Inline`, the default). `src/Nodes/BadgePayload.php` is the typed payload; `src/Nodes/BadgeCodec.php` decodes and encodes it and throws `NodePayloadException` for anything it does not accept:
-
-```php
-public function decode(array $data): BadgePayload
-{
-    if (array_keys($data) !== ['title'] || ! is_string($data['title']) || mb_strlen($data['title']) > 80) {
-        throw new NodePayloadException(reason: 'badge_payload_invalid', path: 'title');
-    }
-
-    return BadgePayload::fromArray($data);
-}
-```
-
-`BadgePayload::rules()` returns the Laravel validation rules of the node's `data` (`['title' => ['present', 'string', 'max:80']]`). A codec is created with `new`, so it takes no constructor arguments and has no container.
-
-### Step 5 — Version the node: `src/Nodes/V1ToV2.php`
-
-Version 1 of the node stored `label`; version 2 stores `title`. The upgrader maps one to the other:
-
-```php
-final class V1ToV2 implements NodeUpgrader
-{
-    public function from(): int
-    {
-        return 1;
-    }
-
-    public function upgrade(array $data): array
-    {
-        if (array_keys($data) !== ['label'] || ! is_string($data['label'])) {
-            throw new NodePayloadException(reason: 'badge_payload_invalid', path: 'label');
-        }
-
-        return ['title' => $data['label']];
-    }
-}
-```
-
-Old data is upgraded lazily when it is read or edited, and eagerly by `chatom:nodes:upgrade`, so an upgrader must be pure and deterministic. The upgrade chain must cover every past version exactly once (`NODE_UPGRADE_CHAIN`). The whole version policy is in [Nodes](#nodes).
-
-### Step 6 — The schema: `src/Schema/`
-
-The plugin stores one row per award. `src/Schema/BadgeSchemaComponent.php` names the component, its logical table and its dependency on core; `src/Schema/Steps/V1_CreateBadgeAwards.php` creates the table:
-
-```php
-public function steps(): array
-{
-    return ['2026_10_02_000001_create_badge_awards' => V1_CreateBadgeAwards::class];
-}
-
-public function dependsOn(): array
-{
-    return ['core'];
-}
-```
-
-```php
-$schema->create('badge_awards', static function (Blueprint $table) use ($schema): void {
-    $schema->reference($table, 'message_id');
-    $table->string('instance_id', 64);
-    $table->string('title', 80);
-    $schema->time($table, 'awarded_at', nullable: false);
-    $table->primary(['message_id', 'instance_id']);
-    $schema->foreign($table, 'message_id', 'messages', 'message_id_fk');
-});
-```
-
-`SpaceSchema` helpers follow the space's id strategy, so the plugin never assumes that a message id is a UUID. The foreign key reads core's `messages` table; the plugin never writes a core table. Released steps are immutable: to change the schema, append a new step. Every space gets its own award table.
-
-```bash
-php artisan chatom:schema:sync
-php artisan migrate
-php artisan chatom:schema:doctor
-```
-
-### Step 7 — Stages on `message.send`
-
-A stage is a small class run by the operation pipeline. The example adds three, in three phases. Inspect the result with `php artisan chatom:pipelines message.send`.
-
-`badge.reject-empty` (`src/Stages/RejectEmptyBadge.php`) runs in `Phase::Validate`, after `core.validate-content`. It reads the document, upgrades a v1 node on the fly, rejects a blank title and puts a typed fact on the context. The reason is the plugin's own string-backed enum implementing `RejectionReason`; its code starts with the plugin id (`acme.badge.empty`), and a code without the prefix of an enabled plugin, or one equal to a core `RejectionCode`, is a pipeline violation instead of a rejection:
-
-```php
-if (trim($title) === '') {
-    throw new MessageRejectedException(reason: BadgeRejection::Empty); // 'acme.badge.empty'
-}
-$titles[$attrs['instanceId']] = $title;
-// …
-$context->put(new ValidatedBadges($titles));
-```
-
-`badge.record` (`src/Stages/RecordBadges.php`) runs in `Phase::Project` with `Effects::Db`, inside the transaction. It resolves the table through `SpaceDefinitions` and writes on the operation's connection:
-
-```php
-$space = $this->spaces->get($context->space());
-$message = $context->get(SentMessage::class)->message;
-foreach ($context->get(ValidatedBadges::class)->titles as $instance => $title) {
-    $this->database->connection($context->connection())->table($space->table('badge_awards'))->insert([
-        'message_id' => $message->getKey(), 'instance_id' => $instance,
-        'title' => $title, 'awarded_at' => $message->getAttribute('created_at'),
-    ]);
-}
-```
-
-`badge.announce` (`src/Stages/AnnounceBadges.php`) runs in `Phase::AfterCommit` with `Effects::External`, after `core.dispatch-events`. It dispatches a Laravel event once per award. A failure here cannot roll back the message or the award, which are already committed.
-
-Facts on the context are typed and write-once. A stage definition stores class names and scalars; the resolved stage may receive dependencies through its constructor. Authorization, the transaction, receipts and persistence stay in core and cannot be removed. A receipt replay skips the projection, so a retried send never writes a second award.
-
-### Step 8 — The event family: `src/BadgePlugin.php`, `src/Events/BadgeAwarded.php`
-
-```php
-->eventFamily(new EventFamily(
-    family: BadgeAwarded::FAMILY, wireKey: BadgeAwarded::FAMILY,
-    kind: EventKind::InProcess, audience: EventAudience::Process,
-    schema: BadgeAwarded::FAMILY,
-    revisionScope: 'message', recovery: 'none', owner: 'acme.badge',
-))
-```
-
-The family is `acme.badge.awarded`, an in-process event: its audience is `Process`, so it is neither sent to clients nor offered to webhook endpoints (only a `Shared` family is). Its schema is `resources/contracts/events/acme.badge.awarded.json`. Registering a family describes its contract; it does not enqueue the event or send it to clients. The example has no durable delivery for badge events. If you need it, implement an explicitly supported outbox integration.
-
-### Step 9 — The route: `routes/api.php`, `src/Http/BadgeController.php`
-
-```php
-Route::get('badges/{id}', BadgeController::class)->name('badges.show');
-```
-
-`PluginRegistrar::routes()` loads the file inside the configured chatom API prefix with the base middleware and `chatom.user`. The controller authenticates through `ActorDirectory` and then checks membership of the message's channel before it returns the awards:
-
-```php
-$actor = $this->actors->authenticate($request);
-abort_if($actor === null, 401);
-// …
-abort_if($this->authorizer->memberOf($message->channel, $actor, $definition->spaceId()) === null, 403);
-```
-
-Authentication alone does not grant access to channel data, so the example tests an authenticated outsider as well as the allowed viewer. Every query goes through the selected space and its connection.
-
-### Step 10 — The client: `js/`
-
-The JavaScript side is a factory that declares the node, and a renderer:
-
-```ts
-export function badge(): ChatomPlugin<Component> {
-  return { ...declaration(), renderers: { "acme.badge": BadgeRenderer } };
-}
-```
-
-`js/index.ts` holds the headless declaration (`id`, node slugs and versions, no framework). `js/vue/index.ts` adds the Vue component `js/vue/BadgeRenderer.vue`. An application installs it with `createChatom({ chat, plugins: [badge()] })`; see [Frontend](#frontend). `resources/contracts/nodes.json` records the node version that the PHP definition and the JavaScript declaration must agree on, and a test compares the two.
-
-### Step 11 — Test it
-
-The tests extend the public contract suites of the testkit: `BadgePluginTest`, `BadgeNodeTest`, `BadgeStageTest` and `BadgeOperationTest` in `examples/acme-badge/tests/`, and `js/badge.test.ts` for the renderer. [Testing plugins](/advanced/testing-plugins) explains each suite and what it proves.
-
-### Step 12 — Check the installed result
-
-```bash
-php artisan chatom:pipelines message.send   # the three badge stages are listed
-php artisan chatom:schema:status            # the acme_badge component is applied
-php artisan chatom:doctor                   # no structural findings
-```
-
-To switch the plugin off, add `acme.badge` to `chatom.plugins.disabled` ([Disabling plugins](#disabling-plugins)).
-
-### Make it your own
-
-Replace the names, keep the structure: a Composer package, a provider that calls `Plugins::add()`, a plugin class, and one directory per kind of contribution. Publish compiled JavaScript and declaration files with explicit exports when you turn the private workspace package into a distributable one; its exports here point at source.
+`tests/BadgeDurableOperationTest.php` proves commit/replay/conflict, rollback after Persist/Record, no queue/network inside the producer transaction, recovery without wakeup, repeated-key transport after receiver acceptance, immutable payload and shared-schema privacy rejection. `tests/BadgeRepairContractTest.php` proves read-only inspect, deleted/stale repair, repeated apply, unchanged delivery rows and declared classified core imports in an independently installed package.
 
 ## Reference
 
@@ -391,7 +193,7 @@ $registrar
     ->stage(StageDefinition::make('badge.persist')->for('badge.award')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistAward::class));
 ```
 
-The operation id starts with the last segment of the plugin id (`acme.badge` → `badge.`). Core wraps the operation in
+The operation id starts with the last segment or the full plugin ID (`acme.badge` → `badge.` or `acme.badge.`). Core wraps the operation in
 the same envelope as `message.send`: Prepare → Authorize → Validate, then Lock … Record in the space transaction with
 the idempotency receipt, `core.record-outbox`, and `core.dispatch-events` after commit. A plugin operation needs an
 unconditional Authorize stage of its own plugin (`PIPELINE_UNAUTHORIZED_OPERATION`), an unconditional Reauthorize stage of
@@ -411,19 +213,20 @@ rejects whitespace-only titles with `MessageRejectedException(BadgeRejection::Em
 `ValidatedBadges` fact on the context. Facts are typed and write-once. The definition stores class
 names and scalars; the resolved stage may receive dependencies through its constructor.
 
-`badge.record` runs in `Phase::Project` with `Effects::Db`. It reads the public `SentMessage` fact,
-resolves the table through `SpaceDefinitions`, and writes only its `badge_awards` table on
+`badge.record` runs in `Phase::Project` with `Effects::Db`. It reads the immutable `PersistedMessage` fact,
+resolves tables through `SpaceDefinitions`, and writes only its `badge_awards` and `badge_award_projection` tables on
 `OperationContext::connection()`. Core authorization, transaction, receipts and persistence remain
 mandatory. Receipt replay skips the projection and prevents a second award row.
 
-`badge.announce` runs after `core.dispatch-events` in `Phase::AfterCommit`, with `Effects::External`.
+`badge.announce` runs after `core.dispatch-events` in `Phase::AfterCommit`, with `Effects::Dispatch`.
 It dispatches `BadgeAwarded` to Laravel listeners once per award. Its registered event family is
 `acme.badge.awarded`, `EventKind::InProcess`, `EventAudience::Process`.
 The declaration sets `owner: 'acme.badge'` and `schema: BadgeAwarded::FAMILY`;
 its schema lives at `resources/contracts/events/acme.badge.awarded.json` in the plugin package.
 Registering a family describes its contract; it does not enqueue it or send it to clients. This
-example has no durable badge event delivery. For durable delivery, implement an explicitly supported
-outbox integration. A listener failure after commit cannot roll back the message or award.
+process observation is best effort. The separate `acme.badge.award` operation above records
+`acme.badge.awarded.integration` and `acme.badge.notify` before commit using the public recording/delivery SPI.
+A listener failure after commit cannot roll back the message or award.
 
 Inspect the actual compiled order with `php artisan chatom:pipelines message.send`. Custom Validate
 stages can reject before database writes; contributed database effects belong in Project or Record,

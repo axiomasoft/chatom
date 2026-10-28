@@ -13,6 +13,8 @@ Release notes live with each package:
 
 ## [Unreleased]
 
+- Complete the external acme-badge typed award lifecycle with receipt replay/conflict, immutable facts, registered integration events, common durable delivery and projection repair. Publish executable documentation-boundary controls, immutable-seam/delivery/HTTP limits and formal unreleased host-adapter deprecation migration notes. Existing PHP ABI and shipped identities are retained.
+
 - **core:** Public value paths are checked as container-free. `AuditRecord::forActor` and `AgentTrigger::withInvocation` stay deprecated host adapters. First-party agent dispatch binds invocations through `AgentInvocationFactory`, and `AgentTrigger` accepts an optional precomputed key. `AuditId::generate()` is a deprecated host-only UUID mint; first-party callers use `AuditIdFactory`. Nested mixed payloads are copied before storage. See [upgrade notes](docs/upgrade.md#pure-value-factories).
 
 - **core / forum / attachments:** Add owned typed HTTP groups, atomic collision/context/cache checks, independent core and feature HTTP opt-outs, and explicit Forum standard UI/headless profiles. Existing default routes and the global master flag retain their behavior. See [upgrade notes](docs/upgrade.md#typed-http-contributions).

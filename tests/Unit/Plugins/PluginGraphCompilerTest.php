@@ -168,8 +168,42 @@ it('prefixes plugin operation ids with the last plugin id segment', function ():
         $registrar->operation(OperationDefinition::make('other.touch')->command(AValidateStage::class));
     });
 
-    expect(graphProblems([$a]))->toBe(['PLUGIN_FOREIGN_OPERATION acme.a operation other.touch must start with "a."']);
+    expect(graphProblems([$a]))->toBe(['PLUGIN_FOREIGN_OPERATION acme.a operation other.touch must start with "a." or "acme.a."']);
 });
+
+it('accepts a complete owner prefix and rejects a sibling masquerading as that owner', function (): void {
+    foreach (['a.touch', 'acme.a.touch'] as $operation) {
+        $a = APlugin::define(new PluginManifest('acme.a'), static function (PluginRegistrar $r) use ($operation): void {
+            $r->operation(OperationDefinition::make($operation)->command(AValidateStage::class));
+            foreach ([Phase::Authorize, Phase::Reauthorize, Phase::Persist] as $phase) {
+                $r->stage(StageDefinition::make('a.'.$phase->value)->for($operation)->in($phase)->handledBy(AValidateStage::class));
+            }
+        });
+        expect(graphProblems([$a]))->toBe([]);
+    }
+    $a = APlugin::define(new PluginManifest('acme.a'), static function (PluginRegistrar $r): void {
+        $r->operation(OperationDefinition::make('acme.ab.touch')->command(AValidateStage::class));
+    });
+    expect(implode("\n", graphProblems([$a])))->toContain('PLUGIN_FOREIGN_OPERATION');
+});
+
+it('limits short operation prefixes to segment verb while retaining complete owner prefixes', function (string $owner, string $operation, bool $foreign): void {
+    $plugin = APlugin::define(new PluginManifest($owner), static function (PluginRegistrar $registrar) use ($operation): void {
+        $registrar->operation(OperationDefinition::make($operation)->command(AValidateStage::class));
+        foreach ([Phase::Authorize, Phase::Reauthorize, Phase::Persist] as $phase) {
+            $registrar->stage(StageDefinition::make('acme.'.$phase->value)->for($operation)->in($phase)->handledBy(AValidateStage::class));
+        }
+    });
+
+    expect(graphProblems([$plugin]))->toBe($foreign
+        ? ['PLUGIN_FOREIGN_OPERATION vendor.acme operation acme.badge.award must start with "acme." or "vendor.acme."']
+        : []);
+})->with([
+    'legacy short ID' => ['vendor.acme', 'acme.award', false],
+    'complete owner ID' => ['vendor.acme', 'vendor.acme.award', false],
+    'actual badge owner' => ['acme.badge', 'acme.badge.award', false],
+    'foreign complete ID through short prefix' => ['vendor.acme', 'acme.badge.award', true],
+]);
 
 it('rejects a plugin capability that redefines a core capability', function (): void {
     $a = APlugin::define(new PluginManifest('acme.a'), static fn (PluginRegistrar $r) => $r->capability(new CapabilityDefinition('reactions')));

@@ -51,7 +51,9 @@ Every business-state change uses an operation pipeline with fixed phases from Pr
 
 Required work after commit is recorded before commit, either by Project/Record in the transaction or through a durable outbox consumer. AfterCommit is best-effort. Queries use ports, writes use operations and events report facts; an event is not a substitute for a command or query.
 
-[ADR-0005](/architecture/adr/0005-operation-facts-at-package-seams) remains valid. `SentMessage`, `MessageTransition` and `MessageMutation` expose core's model-backed facts so stages can read `Message` attributes in the same transaction. Another package may not call `save()`/`update()` or lazy-load relations through that model. Outside the pipeline, reads use ports and views such as `Messages::find()` → `MessageView`.
+[ADR-0005](/architecture/adr/0005-operation-facts-at-package-seams) now requires immutable seams: `PersistedMessage`/`CompletedMessage`, bounded snapshot/view ports and typed owner operations. Model-valued legacy facts are host-only deprecated compatibility. First-party extensions neither hydrate nor query through foreign ORM models. The closed query exceptions (`ChannelListingScope`, `MessageListingScope`, `MessageStreamAggregates`) accept a caller-owned framework query for bounded owner predicates/aggregates; they return no foreign rows/models or unbounded ID lists.
+
+Reactions, Pins and Mentions remain measured parts of the base chat domain. Core is a small protocol kernel plus that agreed domain in one distribution, not a promise to ship only a physically minimal kernel.
 
 ## Data and lifecycle boundaries
 

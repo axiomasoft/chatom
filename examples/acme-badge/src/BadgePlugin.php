@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace Acme\ChatomBadge;
 
+use Acme\ChatomBadge\Delivery\BadgeNotificationHandler;
 use Acme\ChatomBadge\Drivers\BadgeDriverFactory;
 use Acme\ChatomBadge\Events\BadgeAwarded;
 use Acme\ChatomBadge\Messages\BadgeContributor;
 use Acme\ChatomBadge\Nodes\BadgeCodec;
 use Acme\ChatomBadge\Nodes\V1ToV2;
+use Acme\ChatomBadge\Operations\AwardBadgeCommand;
+use Acme\ChatomBadge\Operations\AwardBadgeStages;
+use Acme\ChatomBadge\Operations\BadgeReceiptPolicy;
+use Acme\ChatomBadge\Operations\RecordBadgeAward;
 use Acme\ChatomBadge\Repair\BadgeAwardsRebuilder;
 use Acme\ChatomBadge\Schema\BadgeSchemaComponent;
 use Acme\ChatomBadge\Stages\AnnounceBadges;
@@ -18,15 +23,22 @@ use Chatom\Documents\Enums\NodeKind;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Events\Enums\EventAudience;
 use Chatom\Events\Enums\EventKind;
+use Chatom\Events\Enums\EventRecipientPolicy;
 use Chatom\Events\EventFamily;
+use Chatom\Http\RouteContribution;
 use Chatom\Operations\Pipeline\CoreStages;
 use Chatom\Operations\Pipeline\Effects;
+use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Outbox\Data\DeliveryDefinition;
 use Chatom\Plugins\Contracts\Plugin;
+use Chatom\Plugins\Data\MessageContributorDefinition;
+use Chatom\Plugins\Data\SchemaDefinition;
 use Chatom\Plugins\Enums\DriverKind;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
+use Chatom\Repair\Data\RebuilderDefinition;
 
 final class BadgePlugin implements Plugin
 {
@@ -50,23 +62,41 @@ final class BadgePlugin implements Plugin
     public function register(PluginRegistrar $registrar): void
     {
         $registrar->node(self::node())
-            ->schema(BadgeSchemaComponent::class)
+            ->schemaDefinition(new SchemaDefinition('acme_badge', BadgeSchemaComponent::class))
             ->stage(self::validationStage())
             ->stage(StageDefinition::make('badge.record')->for('message.send')->in(Phase::Project)
                 ->effects(Effects::Db)->handledBy(RecordBadges::class))
             ->stage(StageDefinition::make('badge.announce')->for('message.send')->in(Phase::AfterCommit)
-                ->after(CoreStages::DISPATCH_EVENTS)->effects(Effects::External)->handledBy(AnnounceBadges::class))
+                ->after(CoreStages::DISPATCH_EVENTS)->effects(Effects::Dispatch)->handledBy(AnnounceBadges::class))
             ->eventFamily(new EventFamily(
                 family: BadgeAwarded::FAMILY, wireKey: BadgeAwarded::FAMILY,
                 kind: EventKind::InProcess, audience: EventAudience::Process,
                 schema: BadgeAwarded::FAMILY,
                 revisionScope: 'message', recovery: 'none', owner: 'acme.badge',
             ))
-            ->messageContributor(BadgeContributor::class)
-            ->rebuilder(BadgeAwardsRebuilder::class)
+            ->messageContributorDefinition(new MessageContributorDefinition('acme_badges', BadgeContributor::class, ['acme_badges']))
+            ->rebuilderDefinition(new RebuilderDefinition('PRJ-ACME-BADGE-AWARDS', BadgeAwardsRebuilder::class))
             ->driver(DriverKind::Search, 'acme', BadgeDriverFactory::class)
             ->driver(DriverKind::Broadcast, 'acme', BadgeDriverFactory::class)
             ->driver(DriverKind::Push, 'acme', BadgeDriverFactory::class)
-            ->routes(__DIR__.'/../routes/api.php');
+            ->routeGroup(new RouteContribution('acme.badge.api', dirname(__DIR__).'/routes/api.php'))
+            ->operation(OperationDefinition::make('acme.badge.award')->command(AwardBadgeCommand::class)->receipts(BadgeReceiptPolicy::class))
+            ->eventFamily(new EventFamily(
+                family: RecordBadgeAward::FAMILY, wireKey: RecordBadgeAward::FAMILY,
+                kind: EventKind::DomainFact, audience: EventAudience::Shared,
+                schema: RecordBadgeAward::FAMILY, revisionScope: 'award', recovery: 'projection-rebuild',
+                owner: 'acme.badge', viewerFields: ['viewer', 'unread_count', 'permissions'],
+                wireType: RecordBadgeAward::FAMILY,
+                recipientPolicy: EventRecipientPolicy::Channel,
+            ))
+            ->delivery(new DeliveryDefinition('acme.badge.notify', BadgeNotificationHandler::class, 1, [1]));
+
+        foreach ([Phase::Authorize, Phase::Lock, Phase::Reauthorize, Phase::Persist, Phase::Project] as $phase) {
+            $registrar->stage(StageDefinition::make('acme.badge.'.$phase->value)->for('acme.badge.award')->in($phase)
+                ->effects(in_array($phase, [Phase::Persist, Phase::Project], true) ? Effects::Db : Effects::None)
+                ->handledBy(AwardBadgeStages::class));
+        }
+        $registrar->stage(StageDefinition::make('acme.badge.record')->for('acme.badge.award')->in(Phase::Record)
+            ->effects(Effects::Db)->handledBy(RecordBadgeAward::class));
     }
 }

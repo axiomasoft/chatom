@@ -4,6 +4,8 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ## [1.0.0] - Unreleased
 
+- Accept fully qualified plugin-owned operation IDs (for example `acme.badge.award`) alongside existing short owner IDs (`badge.award`); preserve all existing operation IDs and reject foreign owner prefixes.
+
 - Add `chatom:outbox` (`status` and `redrive`) for delivery diagnosis and explicit same-id redrive. Status is read-only. Redrive is a dry-run until `--apply`, and apply requires stable delivery ids. `chatom:doctor` reports compiled handler versions, pending and dead counts, lease expiry and stale scope. `chatom:pipelines --json` prints owner and handler. Operation and delivery telemetry use closed labels; tenant, user and message ids stay in redacted traces. No existing command, Implement signature or schema id changes.
 
 - Configuration resets in tests and tooling discard cached route controllers so subsequent HTTP operations use the current definitions and operation authority registry.
@@ -77,6 +79,8 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 - The forum now ships as `axiomasoft/chatom-forum`; core can be installed without the forum package.
 
 ### Deprecated
+
+- Formalize the unreleased 1.0 host-only announcements: `MessageLookup` → `MessageSnapshotReader`/`ViewerMessageReader`; `ChannelLookup` → `ChannelSnapshotReader`/`Channels`; `MessageVisibility` → `ViewerMessageReader`/`MessageListingScope`; `ViewerProjection` → `MessageViewerProjection`; `MessageContributor::hydrate` → `MessageViewContributor::hydrate`; `ResolvesChatomHttp::viewableChannelIds` → `ChannelListingScope` with `ChannelListingPolicy`. Callable signatures are retained. These entries do not establish a released minor: removal is unscheduled, cannot precede 2.0 and requires at least one released 1.x minor announcement under the SemVer policy. See the upgrade guide.
 
 - Host-only `Audits`/`AuditRecorder` required-effect usage is deprecated in 1.0 in favor of `AuditIntents`/`IdempotentAuditSink`. Synchronous host calls and fake implementations keep their ABI and behavior. Removal is release-owned, no earlier than 2.0 and after at least one released 1.x minor; no removal is scheduled here.
 - Host-only `AuditRecord::forActor` and `AgentTrigger::withInvocation` are deprecated in 1.0. They keep their parameter lists and container behavior. First-party code uses `AuditRecordFactory` and `AgentInvocationFactory`. Removal is not scheduled and cannot precede 2.0 after at least one released 1.x minor.

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:chatom:event:acme.badge.awarded.integration:1",
+  "type": "object",
+  "required": ["award_id", "message_id", "instance_id", "title", "space_id", "occurred_at", "revision"],
+  "properties": {
+    "award_id": {"type": "string"},
+    "message_id": {"type": "string"},
+    "instance_id": {"type": "string"},
+    "title": {"type": "string"},
+    "space_id": {"type": "string"},
+    "occurred_at": {"type": "string"},
+    "revision": {"type": "integer"}
+  },
+  "additionalProperties": false
+}

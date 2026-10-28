@@ -145,7 +145,7 @@ trait ResolvesChatomHttp
      * whose policy overrides view() decides each of those channels with that policy. A listing never reaches beyond
      * the actor's seats.
      *
-     * Deprecated host-only compatibility. First-party listings use ChannelListingScope; custom view policies require an explicit SQL adapter.
+     * @deprecated 1.0 ChannelListingScope with ChannelListingPolicy. Host-only compatibility; unreleased announcement, no removal scheduled.
      *
      * @return Builder<ChannelMember>|list<string> a channel id set whereIn() accepts
      */

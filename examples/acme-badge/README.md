@@ -5,6 +5,37 @@ with an inline `acme.badge` v2 node (v1 `label` upgrades to `title`), a per-spac
 validation/project/after-commit stages, an in-process `BadgeAwarded` event, a protected read route
 and a Vue renderer. Award rows record the send-time title; editing the document does not re-award it.
 
+The complete new extension path is `acme.badge.award`: protected POST `badges/{id}` →
+readonly `AwardBadgeCommand` → Authorize/Lock/Reauthorize/Persist → `BadgeAwardedFact` →
+Project → Record (`IntegrationEvents` + `DeliveryWriter`) → common relay →
+`BadgeNotificationHandler`. The integration family `acme.badge.awarded.integration` is
+separate from the unchanged process event. A required receipt policy replays identical
+commands and rejects changed intent; there is no core Internal import.
+
+Set `services.acme_badge.url` to a trusted HTTPS notification endpoint and
+`services.acme_badge.revision=badge-notifications-v1`. The endpoint must deduplicate
+`Idempotency-Key`. No badge worker or delivery table exists: schedule the existing
+`php artisan chatom:relay --central` (initialize tenants and use `--expect-tenant` for tenant hosts).
+Delivery is at least once; an accepted HTTP request followed by a lost acknowledgement may repeat.
+
+The append-only `2026_10_29_000002_create_badge_projection` step adds the owned read
+projection. `BadgeAwardsRebuilder` inspects without writes and reconstructs deleted/stale
+`badge_award_projection` rows from authoritative `badge_awards`. Repeated repair does not
+alter awards/delivery rows or repeat notifications. Disabling/removing the plugin retains
+physical data; deliberate uninstall follows the component registry lifecycle.
+
+Focused executable contracts (from this directory, after `composer install`):
+
+```sh
+/usr/bin/php8.4 vendor/bin/pest tests/BadgeDurableOperationTest.php
+/usr/bin/php8.4 vendor/bin/pest tests/BadgeRepairContractTest.php
+```
+
+These cover rollback after Persist/Record, shared-event privacy, receipt conflict/replay,
+lost wake/ack, stable receiver deduplication, no network in the producer transaction,
+repair idempotence and an installed consumer's declared public dependencies. The original
+node path remains as a smaller process-observation example; mandatory notification uses the new operation.
+
 It also implements the driver and data contracts a third party may supply, each with parameter names
 of its own (core calls Implement methods positionally): an `acme_badges` message contributor, the
 `acme` search/broadcast/push drivers (`chatom.drivers.<kind> = acme`) and the `PRJ-ACME-BADGE-AWARDS`

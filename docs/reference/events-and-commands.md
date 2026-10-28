@@ -8,12 +8,12 @@ Chatom emits typed PHP domain facts and provides Artisan commands for setup and 
 
 ## Domain events
 
-Domain events are plain, `final`, immutable value objects. They use Laravel's event dispatcher but **do not** implement `ShouldBroadcast` — chatom never couples its facts to a transport. The optional broadcasting package publishes realtime payloads from operation `AfterCommit` stages. See [Realtime broadcasting](/packages/core/broadcasting).
+Domain events are plain, `final`, immutable values dispatched for local observation. They do not implement `ShouldBroadcast`. Broadcasting is a core driver integration: configured persistent-change publications have durable delivery intents recorded before commit. See [Realtime broadcasting](/packages/core/broadcasting).
 
 These events are facts: they announce completed work. Returning a value from a fact listener does not cancel the mutation. Payloads contain immutable views, typed ids, and `ActorRef` identities, rather than live Eloquent models.
 
 ::: tip After-commit semantics
-Operation facts are dispatched in `AfterCommit`, after the outermost space transaction commits. Broadcasting stages run in that phase too, so a rolled-back mutation is not published. With the `null` broadcast driver, fan-out is silent.
+Process/domain events are dispatched in `AfterCommit` after the outermost space transaction commits and may be lost at a crash. Required integrations consume persisted versioned events/delivery intents instead. AfterCommit may wake the relay; periodic `chatom:relay` polling recovers a lost wake. A null transport creates no obligation. Transport is at least once, never exactly once.
 :::
 
 ### Idempotent / change-only firing
@@ -33,7 +33,7 @@ Several facts fire **only when state actually changed**, so listeners never see 
 
 | Event | Kind | Constructor payload | When it fires |
 | --- | --- | --- | --- |
-| `MessageSent` | Fact | `SpaceId $space`, `MessageView $message`, `?string $clientMessageId` | After the message was persisted and the full pipeline ran. The canonical hook for side-effect listeners (agents, integrations). |
+| `MessageSent` | Fact | `SpaceId $space`, `MessageView $message`, `?string $clientMessageId` | After the message was persisted and the full pipeline ran. Best-effort local observation; required agents/integrations use durable intents. |
 | `MessageEdited` | Fact | `SpaceId $space`, `MessageView $message` | After an edit persisted (`edited_at` stamped). Original body is **not** retained in core — only `edited_at` marks the change. |
 | `MessageDeleted` | Fact | `SpaceId $space`, `MessageView $message`, `ActorRef $actor`, `DeleteScope $scope` | After a soft-delete. `$scope` (`Self` vs `Everyone`) lets listeners fan the removal out to the right audience. |
 

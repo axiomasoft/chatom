@@ -76,6 +76,10 @@ The author category is a separate fact: REST and recovery message projections ex
 
 ## Audiences and delivery
 
+Plugin integration events use a registered `EventFamily` with an explicit owned `wireType`, version, recipient policy and closed published JSON schema. `IntegrationEvents::record` accepts immutable JSON only in the owner's live Record transaction. Shared payloads use an allowlist and reject private fields; current resource visibility is separate from a captured actor identity. Process events keep their existing wire keys and do not acquire durability by registration. The badge example keeps `acme.badge.awarded` (process) distinct from `acme.badge.awarded.integration` (persisted).
+
+Event identity and delivery identity are separate. `DeliveryWriter` records versioned immutable payload and stable destination metadata before commit; the common relay leases/retries/redrives the same delivery ID/idempotency key. The receiver must deduplicate a repeated key. Neither a successful callback nor a queue enqueue proves remote completion, and a crash after remote acceptance before acknowledgement can repeat transport.
+
 Shared domain facts go to the channel audience and eligible webhook destinations. Shared payloads exclude viewer-only state. Viewer projections go only to the addressed actor's private `chatom.user.<type>:<id>` channel and never to webhooks. Presence and typing are ephemeral presence-channel publications, also excluded from webhooks.
 
 The generated [AsyncAPI contract](./contracts/asyncapi.json) describes the current families and their audience/recovery metadata. Delivery receipts are not published by the current registry.

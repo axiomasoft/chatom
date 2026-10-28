@@ -3,10 +3,17 @@
 declare(strict_types=1);
 
 use Chatom\Authorization\Data\AuthorizedChannel;
+use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Channels\Contracts\GrantableAction;
 use Chatom\Documents\Data\NodeStateWrite;
 use Chatom\Documents\Enums\ReferencePolicy;
+use Chatom\Http\Concerns\ResolvesChatomHttp;
+use Chatom\Messages\Contracts\MessageContributor;
+use Chatom\Messages\Contracts\MessageLookup;
+use Chatom\Messages\MessageVisibility;
+use Chatom\Messages\ViewerProjection;
 use Chatom\Tests\Arch\Support\ApiSurface;
+use Chatom\Tests\Arch\Support\PublicBudget;
 use PHPUnit\Framework\Assert;
 
 require_once __DIR__.'/Support/PublicBudget.php';
@@ -16,18 +23,37 @@ it('rejects missing necessity unresolved evidence duplicates stale records and c
     [$base, $candidate, $record] = \Chatom\Tests\Fixtures\Api\publicBudgetFixture();
     $records = [$record];
     switch ($case) {
-        case 'missing rationale': $records[0]['why_existing_api_cannot_serve'] = ''; break;
-        case 'missing caller': $records[0]['caller'] = 'missing/caller.php'; break;
-        case 'missing test': $records[0]['compatibility_test'] = 'missing/test.php'; break;
-        case 'missing selector': $records[0]['compatibility_test'] .= ' nonexistent selector'; break;
-        case 'duplicate': $records[] = $record; break;
-        case 'stale': $candidate = $base; break;
-        case 'unrecorded': $records = []; break;
-        case 'wrong package': $records[0]['package'] = 'forum'; break;
-        case 'category downgrade': $records[0]['category'] = 'api'; break;
+        case 'missing rationale': $records[0]['why_existing_api_cannot_serve'] = '';
+
+            break;
+        case 'missing caller': $records[0]['caller'] = 'missing/caller.php';
+
+            break;
+        case 'missing test': $records[0]['compatibility_test'] = 'missing/test.php';
+
+            break;
+        case 'missing selector': $records[0]['compatibility_test'] .= ' nonexistent selector';
+
+            break;
+        case 'duplicate': $records[] = $record;
+
+            break;
+        case 'stale': $candidate = $base;
+
+            break;
+        case 'unrecorded': $records = [];
+
+            break;
+        case 'wrong package': $records[0]['package'] = 'forum';
+
+            break;
+        case 'category downgrade': $records[0]['category'] = 'api';
+
+            break;
         case 'annotation reclassification':
             $type = array_key_first($base['core']['types']);
             $candidate['core']['types'][$type]['layer'] = 'api';
+
             break;
         case 'required method disguised as optional':
             $type = array_key_first($base['core']['types']);
@@ -36,9 +62,10 @@ it('rejects missing necessity unresolved evidence duplicates stale records and c
             $records[0]['symbol'] = $type.'::extra';
             $records[0]['manifest_symbol'] = '/types/'.$type.'/methods/extra';
             $records[0]['members'] = [];
+
             break;
     }
-    expect(\Chatom\Tests\Arch\Support\PublicBudget::violations($base, $candidate, $records, dirname(__DIR__, 2)))->not->toBeEmpty();
+    expect(PublicBudget::violations($base, $candidate, $records, dirname(__DIR__, 2)))->not->toBeEmpty();
 })->with(['missing rationale', 'missing caller', 'missing test', 'missing selector', 'duplicate', 'stale', 'unrecorded', 'wrong package', 'category downgrade', 'annotation reclassification', 'required method disguised as optional']);
 
 /** @param array<string, array{signature: string, internal_types: list<string>, compatibility: string}> $retainedConstructors */
@@ -210,4 +237,28 @@ it('covers the testkit surface with marked types and a published manifest', func
 
     Assert::assertNotSame([], $types);
     Assert::assertFileExists($root.'/packages/testkit/resources/contracts/php-api.json');
+});
+
+it('announces retained host model adapters with versioned markers and migration successors', function (): void {
+    $root = dirname(__DIR__, 2);
+    $changelog = (string) file_get_contents($root.'/packages/core/CHANGELOG.md');
+    $upgrade = (string) file_get_contents($root.'/docs/upgrade.md');
+    $surfaces = [
+        [MessageLookup::class, null, 'MessageSnapshotReader'],
+        [ChannelLookup::class, null, 'ChannelSnapshotReader'],
+        [MessageVisibility::class, null, 'ViewerMessageReader'],
+        [ViewerProjection::class, null, 'MessageViewerProjection'],
+        [MessageContributor::class, 'hydrate', 'MessageViewContributor'],
+        [ResolvesChatomHttp::class, 'viewableChannelIds', 'ChannelListingScope'],
+    ];
+    foreach ($surfaces as [$type, $method, $successor]) {
+        $reflection = $method === null ? new ReflectionClass($type) : new ReflectionMethod($type, $method);
+        Assert::assertStringContainsString('@deprecated 1.0 '.$successor, (string) $reflection->getDocComment());
+        Assert::assertStringContainsString($successor, $changelog);
+        Assert::assertStringContainsString($successor, $upgrade);
+        Assert::assertStringContainsString((new ReflectionClass($type))->getShortName(), $changelog);
+    }
+    Assert::assertStringContainsString('[1.0.0] - Unreleased', $changelog);
+    Assert::assertStringContainsString('Removal is **not scheduled**', $upgrade);
+    Assert::assertStringContainsString('released 1.x minor', $upgrade);
 });

@@ -117,7 +117,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "84a73ef9f512fa017a1d2e2ce766802a4fbd21667015fb1c6b1c819c48dfe8d4",
+    "digest": "89730f0421b433fe66a773df1ce49abd73f6336675b752cd11bd00ae1c396311",
     "invariants": [
         {
             "id": "T01",
@@ -867,7 +867,9 @@
                 ]
             },
             "status_reason": "P5.4 binds one detector to real feature manifests and source-usage evidence. Current manifests and a referenced owning-package dependency pass; an unused Forum predis/predis requirement fails. The row stays planned because token scans do not prove every dynamic or transitive dependency.",
-            "remaining_owners": ["P5.4"]
+            "remaining_owners": [
+                "P5.4"
+            ]
         },
         {
             "id": "T29",
@@ -1066,7 +1068,7 @@
             "contract": "Call/Implement/Wire/Testing/Internal classification with per-package manifests; new SPI instead of changing Implement methods.",
             "owner": "public-surface",
             "disposition": "preserve_adapted",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "scripts/release/surface-diff.php",
@@ -1083,9 +1085,7 @@
                     "tests/Arch/PublicBudgetTest.php::reports a required Implement method as breaking even when it is called optional"
                 ]
             },
-            "remaining_owners": [
-                "P6.1"
-            ]
+            "verification_notes": "P5.3 public-surface work retained. P6.1.F-budget and P6.1.F-api-classification prove optional separate SPI versus required Implement methods; P6.1.F-api-manifest has zero ABI delta after generation. Unreleased host-adapter announcement is checked explicitly."
         },
         {
             "id": "T37",
@@ -1124,16 +1124,23 @@
             "status": "planned",
             "security": false,
             "sources": [
-                "tests/Arch/ArchitectureGatesTest.php"
+                "scripts/architecture-conformance.php",
+                "tests/Arch/ArchitectureConformanceTest.php"
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/ArchitectureConformanceTest.php::positive"
+                    "tests/Arch/ArchitectureConformanceTest.php::the real registry is cross-checked: every row has an owner, both proofs, a disposition and an ADR answer"
                 ],
                 "negative": [
-                    "tests/Arch/ArchitectureConformanceTest.php::negative"
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects stale and missing proof, sources, owners and dispositions"
                 ]
-            }
+            },
+            "status_reason": "Catalogue controls are executable; complete gate closure still requires the remaining A25 owner P6.3 and independent final P6.4 evidence.",
+            "remaining_owners": [
+                "P6.3",
+                "P6.4"
+            ],
+            "verification_notes": "P6.1.F-registry checks all 138 dispositions and synthetic missing/stale controls. This is structural proof, not a substitute for remaining gate implementation/receipts."
         },
         {
             "id": "T39",
@@ -1180,7 +1187,7 @@
             "contract": "Existing contracts are retained and every Chatom route is cache-safe, checked by a negative fixture.",
             "owner": "http-routes",
             "disposition": "preserve_adapted",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "docs/reference/rest-api.md"
@@ -1197,7 +1204,7 @@
                     "tests/Integration/Http/CachedRouteDisableTest.php::refuses pre-metadata compiled routes before controller effects and diagnoses the upgrade"
                 ]
             },
-            "verification_notes": "P4.3 preserves default HTTP names/URIs/actions/middleware, rejects closure actions and proves cold/cached/permutation dispatch plus disabled/stale guards. Upgrade notes document trusted declarations and config-cache/restart limits. Remains planned: P6.1 owns final HTTP/OpenAPI documentation proof and P6.4 is the final gate."
+            "verification_notes": "P4.3 implementation/cache/context proofs retained. P6.1.F-http-typed and P6.1.F-http-negative prove default route parity and executable rejected declarations. docs/reference/http-contributions.md and upgrade.md describe compiled-config/restart limits; OpenAPI remains the default enabled profile."
         },
         {
             "id": "T41",
@@ -1517,7 +1524,7 @@
             "contract": "Every compatibility surface, including CSS and routes, has a baseline diff.",
             "owner": "release-compat",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "scripts/bc-check.php"
@@ -1530,9 +1537,7 @@
                     "tests/Arch/SupportMatrixTest.php"
                 ]
             },
-            "remaining_owners": [
-                "P6.1"
-            ]
+            "verification_notes": "P5.3 baseline tools retained. P6.1.F-release-baseline and P6.1.F-support-matrix prove baseline selection, owned compatibility surfaces and negative support cells. The initial source catalogue binds the current candidate; it makes no historical-release claim."
         },
         {
             "id": "T53",
@@ -2076,22 +2081,30 @@
             "kind": "A",
             "title": "Docs name no sibling internals",
             "audit_lines": "1957-1989",
-            "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
+            "contract": "Bounded package-doc/author-guide detector checks PHP/inline class/import/FQCN references and Markdown source links; public API/SPI pass, core/sibling Internal references fail with concrete diagnostics. No arbitrary-prose analysis is promised.",
             "owner": "package-boundaries",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
-                "tests/Arch/PackageDocsTest.php"
+                "scripts/architecture-conformance.php",
+                "tests/Arch/DocumentationBoundaryTest.php",
+                "docs/architecture/layering-rules.md"
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/PackageBoundaryTest.php"
+                    "tests/Arch/DocumentationBoundaryTest.php::documentation boundary accepts classified API SPI and package owned examples",
+                    "tests/Arch/DocumentationBoundaryTest.php::documentation boundary accepts multiline classified API SPI grouped imports",
+                    "tests/Arch/DocumentationBoundaryTest.php::package docs and author guides use classified extension boundaries"
                 ],
                 "negative": [
-                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                    "tests/Arch/DocumentationBoundaryTest.php::documentation boundary rejects core and sibling Internal FQCN imports and source links",
+                    "tests/Arch/DocumentationBoundaryTest.php::documentation boundary rejects multiline core and sibling Internal grouped imports at their source line",
+                    "tests/Arch/DocumentationBoundaryTest.php::documentation boundary rejects an unpublished class instead of blessing a plausible name"
                 ]
-            }
+            },
+            "verification_notes": "P6.1.F-documentation-boundary: actual package docs/author guides plus legal API/SPI examples pass; imports, class/FQCN references, grouped imports and source links to synthetic core/sibling Internal fail with document/line diagnostics. P6.1 correction F3 adds multiline classified API/SPI grouped imports and core/sibling Internal negative controls with exact source-line diagnostics. The detector does not infer arbitrary prose or dynamic PHP.",
+            "detector": "scripts/architecture-conformance.php::conformanceDocumentationBoundary"
         },
         {
             "id": "A19",
@@ -3604,24 +3617,22 @@
             "contract": "Public enums, operation IDs, routes and errors are a versioned compatibility surface.",
             "owner": "public-surface",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "tests/Arch/FrozenIdentitiesTest.php"
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/FrozenIdentitiesTest.php",
-                    "tests/Arch/ApiManifestTest.php"
+                    "tests/Arch/FrozenIdentitiesTest.php::keeps every frozen identity identical to the code",
+                    "tests/Arch/ApiManifestTest.php::keeps every php-api.json manifest in sync with the code"
                 ],
                 "negative": [
-                    "tests/Arch/FrozenIdentitiesTest.php"
+                    "tests/Arch/FrozenIdentitiesTest.php::reports a mutated fixture as a divergence"
                 ]
             },
             "answer_anchor": "**Q47–Q50**",
-            "remaining_owners": [
-                "P6.1"
-            ]
+            "verification_notes": "P5.3 identities/baselines retained; P6.1.F-frozen-identities and P6.1.F-api-manifest prove actual identities and mutated fixture rejection. No existing IDs or callable ABI removed."
         },
         {
             "id": "Q48",
@@ -3631,24 +3642,22 @@
             "contract": "Public enums, operation IDs, routes and errors are a versioned compatibility surface.",
             "owner": "public-surface",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "tests/Arch/FrozenIdentitiesTest.php"
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/FrozenIdentitiesTest.php",
-                    "tests/Arch/ApiManifestTest.php"
+                    "tests/Arch/FrozenIdentitiesTest.php::keeps every frozen identity identical to the code",
+                    "tests/Arch/ApiManifestTest.php::keeps every php-api.json manifest in sync with the code"
                 ],
                 "negative": [
-                    "tests/Arch/FrozenIdentitiesTest.php"
+                    "tests/Arch/FrozenIdentitiesTest.php::reports a mutated fixture as a divergence"
                 ]
             },
             "answer_anchor": "**Q47–Q50**",
-            "remaining_owners": [
-                "P6.1"
-            ]
+            "verification_notes": "P5.3 identities/baselines retained; P6.1.F-frozen-identities and P6.1.F-api-manifest prove actual identities and mutated fixture rejection. No existing IDs or callable ABI removed."
         },
         {
             "id": "Q49",
@@ -3658,24 +3667,22 @@
             "contract": "Public enums, operation IDs, routes and errors are a versioned compatibility surface.",
             "owner": "public-surface",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "tests/Arch/FrozenIdentitiesTest.php"
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/FrozenIdentitiesTest.php",
-                    "tests/Arch/ApiManifestTest.php"
+                    "tests/Arch/FrozenIdentitiesTest.php::keeps every frozen identity identical to the code",
+                    "tests/Arch/ApiManifestTest.php::keeps every php-api.json manifest in sync with the code"
                 ],
                 "negative": [
-                    "tests/Arch/FrozenIdentitiesTest.php"
+                    "tests/Arch/FrozenIdentitiesTest.php::reports a mutated fixture as a divergence"
                 ]
             },
             "answer_anchor": "**Q47–Q50**",
-            "remaining_owners": [
-                "P6.1"
-            ]
+            "verification_notes": "P5.3 identities/baselines retained; P6.1.F-frozen-identities and P6.1.F-api-manifest prove actual identities and mutated fixture rejection. No existing IDs or callable ABI removed."
         },
         {
             "id": "Q50",
@@ -3685,24 +3692,22 @@
             "contract": "Public enums, operation IDs, routes and errors are a versioned compatibility surface.",
             "owner": "public-surface",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "tests/Arch/FrozenIdentitiesTest.php"
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/FrozenIdentitiesTest.php",
-                    "tests/Arch/ApiManifestTest.php"
+                    "tests/Arch/FrozenIdentitiesTest.php::keeps every frozen identity identical to the code",
+                    "tests/Arch/ApiManifestTest.php::keeps every php-api.json manifest in sync with the code"
                 ],
                 "negative": [
-                    "tests/Arch/FrozenIdentitiesTest.php"
+                    "tests/Arch/FrozenIdentitiesTest.php::reports a mutated fixture as a divergence"
                 ]
             },
             "answer_anchor": "**Q47–Q50**",
-            "remaining_owners": [
-                "P6.1"
-            ]
+            "verification_notes": "P5.3 identities/baselines retained; P6.1.F-frozen-identities and P6.1.F-api-manifest prove actual identities and mutated fixture rejection. No existing IDs or callable ABI removed."
         },
         {
             "id": "Q51",
@@ -3857,7 +3862,8 @@
                     "what": "A new calendar support SLA",
                     "rationale": "The published SECURITY and semver policy is the promise; inventing a duration would create an unowned obligation."
                 }
-            ]
+            ],
+            "verification_notes": "P6.1.F-support-matrix retains minimum/current dependency cells and rejects missing cells; no new calendar SLA is announced."
         },
         {
             "id": "Q57",
@@ -3875,13 +3881,15 @@
             "proof": {
                 "positive": [
                     "docs/architecture/adr/0011-core-conformance-contract.md::**Q57**",
-                    "docs/reference/semver-policy.md"
+                    "docs/reference/semver-policy.md",
+                    "tests/Arch/ApiClassificationTest.php::announces retained host model adapters with versioned markers and migration successors"
                 ],
                 "negative": [
                     "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
                 ]
             },
-            "answer_anchor": "**Q57**"
+            "answer_anchor": "**Q57**",
+            "verification_notes": "P6.1.F-api-classification checks six retained host-adapter versioned markers, core Deprecated changelog and migration successors. 1.0.0 is Unreleased; removal remains unscheduled and requires the existing released-minor/next-major policy."
         }
     ]
 }

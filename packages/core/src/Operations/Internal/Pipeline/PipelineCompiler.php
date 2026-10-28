@@ -17,7 +17,7 @@ use Chatom\Operations\Pipeline\StageDefinition;
  */
 final class PipelineCompiler
 {
-    private const string OPERATION_ID = '/^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$/';
+    private const string OPERATION_ID = '/^[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)+$/';
 
     private const string STAGE_ID = '/^[a-z][a-z0-9-]*(\.[a-z0-9][a-z0-9-]*)+$/';
 

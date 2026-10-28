@@ -17,7 +17,7 @@ use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\DatabaseManager;
 
 /**
- * PRJ-ACME-BADGE-AWARDS: a message drifts when one of its award rows has a blank title; apply drops those rows.
+ * PRJ-ACME-BADGE-AWARDS: reconstruct the owned projection from authoritative awards.
  * The scan lists the messages with awards in id order; its cursor is "<high water>|<last id>", so a message whose
  * first award is written after the scan started never joins it.
  */
@@ -43,8 +43,14 @@ final readonly class BadgeAwardsRebuilder implements EnumeratesProjectionTargets
     public function inspect(Space $chatSpace, RepairScope $request): RepairManifest
     {
         $ids = $request->remainingIds();
-        $drifted = $ids === [] ? 0 : $this->connection($chatSpace)->table($chatSpace->table('badge_awards'))
-            ->whereIn('message_id', $ids)->whereRaw("trim(title) = ''")->distinct()->count('message_id');
+        $drifted = 0;
+        foreach ($ids as $id) {
+            $expected = $this->connection($chatSpace)->table($chatSpace->table('badge_awards'))
+                ->where('message_id', $id)->orderBy('instance_id')->get(['instance_id', 'title'])->all();
+            $actual = $this->connection($chatSpace)->table($chatSpace->table('badge_award_projection'))
+                ->where('message_id', $id)->orderBy('instance_id')->get(['instance_id', 'title'])->all();
+            $drifted += $expected == $actual ? 0 : 1;
+        }
 
         return new RepairManifest(
             projection: BadgeProjection::Awards,
@@ -65,7 +71,14 @@ final readonly class BadgeAwardsRebuilder implements EnumeratesProjectionTargets
             throw RepairRefusedException::forMessage('unknown_id');
         }
 
-        $awards->whereRaw("trim(title) = ''")->delete();
+        $connection = $this->connection($chatSpace);
+        $connection->transaction(function () use ($connection, $chatSpace, $messageId, $awards): void {
+            $rows = (clone $awards)->orderBy('instance_id')->lockForUpdate()->get(['message_id', 'instance_id', 'title'])
+                ->map(static fn (object $row): array => (array) $row)->all();
+            $projection = $connection->table($chatSpace->table('badge_award_projection'));
+            (clone $projection)->where('message_id', $messageId)->delete();
+            $projection->insert($rows);
+        });
     }
 
     public function scan(Space $chatSpace, RepairScope $request, int $pageSize, ?string $after): ScanPage

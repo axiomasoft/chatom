@@ -40,9 +40,10 @@ final readonly class OperationsStagesCompiler
 
             foreach ($declarations['operations'] ?? [] as $operation) {
                 $segment = PluginGraphCompiler::operationSegment($id);
+                $shortId = substr_count($operation->id, '.') === 1 && str_starts_with($operation->id, $segment.'.');
 
-                if (! str_starts_with($operation->id, $segment.'.')) {
-                    $this->checks->problems[] = "PLUGIN_FOREIGN_OPERATION {$id} operation {$operation->id} must start with \"{$segment}.\"";
+                if (! $shortId && ! str_starts_with($operation->id, $id.'.')) {
+                    $this->checks->problems[] = "PLUGIN_FOREIGN_OPERATION {$id} operation {$operation->id} must start with \"{$segment}.\" or \"{$id}.\"";
                 }
 
                 if ($operation->command === null || ! class_exists($operation->command)) {

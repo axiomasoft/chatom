@@ -49,7 +49,6 @@ use Chatom\Storage\Data\MediaProbeResult;
 use Chatom\Storage\Enums\MediaKind;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Http\Middleware\TrimStrings;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Event;
@@ -64,8 +63,6 @@ use ReflectionClass;
  */
 final class ImplementersTest extends PackageTestCase
 {
-    use RefreshDatabase;
-
     private const string OWNER = 'owner';
 
     private const string PLAIN = 'plain';
@@ -198,7 +195,7 @@ final class ImplementersTest extends PackageTestCase
         $frames = $this->frames();
         $realtime = array_map(
             static fn (string $frame): string => explode(' #', $frame)[0],
-            array_filter($frames, static fn (string $frame): bool => preg_match('/ #chatom\.(member|message)\./', $frame) !== 1),
+            array_filter($frames, static fn (string $frame): bool => preg_match('/ #chatom\.(channel|member|message)\./', $frame) !== 1),
         );
         $namer = $this->app->make(ChannelNamer::class);
         $inDefault = 'broadcast '.$namer->presence(SpaceId::from('default'), $default->value);
@@ -221,6 +218,7 @@ final class ImplementersTest extends PackageTestCase
         $this->sendBadge($other, 'Gold', SpaceId::from(AcmeSpace::ID));
 
         self::assertSame([
+            'broadcast acme-rt.acme_two.'.$other->value.' #chatom.channel.created',
             'broadcast acme-rt.acme_two.'.$other->value.' #chatom.member.added',
             'broadcast acme-rt.acme_two.'.$other->value.' #chatom.member.added',
             'broadcast acme-rt-presence.acme_two.'.$other->value.' #chatom.typing.started',
@@ -240,6 +238,7 @@ final class ImplementersTest extends PackageTestCase
 
         $tenant = 'chatom.tenant.'.TenantKey::from('tenant a')->segment().'.';
         self::assertSame([
+            'broadcast '.$tenant.'chatom.channel.'.$channel->value.' #chatom.channel.created',
             'broadcast '.$tenant.'chatom.channel.'.$channel->value.' #chatom.member.added',
             'broadcast '.$tenant.'chatom.channel.'.$channel->value.' #chatom.member.added',
             'broadcast '.$tenant.'chatom.channel.'.$channel->value.' #chatom.typing.started',
@@ -279,8 +278,8 @@ final class ImplementersTest extends PackageTestCase
         $first = $this->sendBadge($channel, 'Gold');
         $second = $this->sendBadge($channel, 'Silver');
         $space = $this->app->make(SpaceDefinitions::class)->default();
-        $awards = $this->app['db']->connection($space->connectionName())->table($space->table('badge_awards'));
-        (clone $awards)->insert(['message_id' => $second, 'instance_id' => 'badge-blank', 'title' => ' ', 'awarded_at' => now()]);
+        $awards = $this->app['db']->connection($space->connectionName())->table($space->table('badge_award_projection'));
+        (clone $awards)->insert(['message_id' => $second, 'instance_id' => 'badge-blank', 'title' => ' ']);
         $before = (clone $awards)->count();
         $ids = [$first, $second];
         sort($ids);
