@@ -22,7 +22,7 @@ it('registers each package publish group commands sections and optimize hooks', 
         AttachmentsServiceProvider::class => ['attachments', ['config'], 'Chatom\\Attachments\\Internal\\Sections\\', ['Attachments']],
         WebhooksServiceProvider::class => ['webhooks', ['config'], 'Chatom\\Webhooks\\Internal\\Sections\\', ['Webhooks', 'WebhookStorage', 'EgressProfiles']],
         VoiceMessageServiceProvider::class => ['voice-message', ['config'], 'Chatom\\VoiceMessage\\Internal\\Sections\\', ['VoiceProbe', 'VoiceWaveform']],
-        ForumServiceProvider::class => ['forum', ['config'], 'Chatom\\Forum\\Internal\\Sections\\', ['Forum', 'ForumModeration', 'ForumContentLimits']],
+        ForumServiceProvider::class => ['forum', ['config'], 'Chatom\\Forum\\Internal\\Sections\\', ['Forum', 'ForumModeration', 'ForumContentLimits', 'ForumHttp']],
         PollServiceProvider::class => ['poll', [], '', []],
     ];
     $expectedGroups = [];

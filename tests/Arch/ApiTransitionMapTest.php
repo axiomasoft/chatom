@@ -272,12 +272,12 @@ it('describes the baseline it diffs against', function (): void {
         ->and(array_map(basename(...), $files))->toBe($baselineFiles);
 
     foreach ($map['types'] as $row) {
-        expect($row['phase'])->toBeIn(['P1', 'P2', 'P3'])
+        expect($row['phase'])->toBeIn(['P1', 'P2', 'P3', 'P4'])
             ->and($row['basis'])->not->toBe('');
     }
 
     foreach ($map['surfaces'] as $row) {
-        expect($row['verify'])->not->toBe('')->and($row['phase'])->toBeIn(['P1', 'P2', 'P3']);
+        expect($row['verify'])->not->toBe('')->and($row['phase'])->toBeIn(['P1', 'P2', 'P3', 'P4']);
     }
 });
 
@@ -309,5 +309,19 @@ it('negative control: an unmapped member, a lost row and a wrong marker each fai
         'extra surface Chatom\Messages\Contracts\MessageContributor: differs from the pinned candidate (regenerate only with an upgrade-map row)',
         'extra surface Chatom\Messages\Data\SearchQuery: differs from the pinned candidate (regenerate only with an upgrade-map row)',
         'unfulfilled new ∅ -> Chatom\Storage\Data\FileReference: type missing',
+    ]);
+});
+
+it('requires an explicit amendment and an exact candidate surface for P4 additions', function (): void {
+    $baseline = apiTransitionLoad(glob(API_TRANSITION_DIR.'/baseline-1f3dd861/*.json') ?: []);
+    $head = apiTransitionLoad(glob(dirname(__DIR__, 2).'/packages/*/resources/contracts/php-api.json') ?: []);
+    $map = apiTransitionMap();
+    $map['types'] = array_values(array_filter($map['types'], static fn (array $row): bool => $row['target'] !== 'Chatom\\Audit\\Contracts\\AuditIds'));
+
+    expect(apiTransitionViolations($map, $baseline, $head))->toBe(['extra added Chatom\\Audit\\Contracts\\AuditIds']);
+
+    $head['types']['Chatom\\Audit\\Contracts\\AuditIds']['methods']['sneaky'] = 'sneaky(): void';
+    expect(apiTransitionViolations(apiTransitionMap(), $baseline, $head))->toBe([
+        'extra surface Chatom\\Audit\\Contracts\\AuditIds: differs from the pinned candidate (regenerate only with an upgrade-map row)',
     ]);
 });

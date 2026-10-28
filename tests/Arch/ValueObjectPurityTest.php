@@ -15,6 +15,8 @@ use Chatom\Audit\Internal\Services\AuditRecordFactory;
 use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Diagnostics\Data\DoctorReport;
+use Chatom\Documents\Data\ActOnNode;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Data\ResolvedExtension;
 use Chatom\Events\EventDelivery;
@@ -25,11 +27,13 @@ use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageView;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
+use Chatom\Operations\Data\ReceiptRequest;
 use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Data\TenantKey;
 use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Support\Internal\ReadonlyValues;
 use Chatom\Tests\Arch\Support\ValueObjectPurity;
 use Illuminate\Container\Container;
 use Illuminate\Http\Request;
@@ -145,6 +149,33 @@ it('rejects a nested ArrayObject stored in ResolvedExtension', function (): void
 
     expect(fn () => new ResolvedExtension('fixture', 1, 'node', null, ['child' => $child]))
         ->toThrow(InvalidArgumentException::class);
+});
+
+it('copies typed diagnostic slices and operation intent without retaining nested references', function (): void {
+    $count = 1;
+    $data = ['nested' => ['count' => &$count]];
+    $report = new DoctorReport(true, [], ['DOC-CONFIG' => $data], 'default', '2026-10-28T00:00:00Z');
+    $receipt = new ReceiptRequest('target', 'key', [$data, null, true]);
+    $action = new ActOnNode(MessageId::from('m-1'), 'node', 'act', $data, ActorRef::of('user', '1'));
+    $count = 2;
+
+    expect($report->slices)->toBe(['DOC-CONFIG' => ['nested' => ['count' => 1]]])
+        ->and($report->toArray()['slices'])->toBe($report->slices)
+        ->and($receipt->intent)->toBe([['nested' => ['count' => 1]], null, true])
+        ->and($action->value)->toBe(['nested' => ['count' => 1]])
+        ->and(fn () => new DoctorReport(true, [], ['DOC-CONFIG' => ['child' => new ArrayObject]], 'default', 'now'))->toThrow(InvalidArgumentException::class)
+        ->and(fn () => new ReceiptRequest('target', 'key', ['child' => new ArrayObject]))->toThrow(InvalidArgumentException::class)
+        ->and(fn () => new ActOnNode(MessageId::from('m-1'), 'node', 'act', ['child' => new ArrayObject], ActorRef::of('user', '1')))->toThrow(InvalidArgumentException::class);
+});
+
+it('keeps readonly group validation at the runtime boundary', function (): void {
+    $actor = ActorRef::of('user', '1');
+
+    expect(ReadonlyValues::groups(['members' => [$actor]]))->toBe(['members' => [$actor]])
+        ->and(fn () => ReadonlyValues::groups([[$actor]]))->toThrow(InvalidArgumentException::class, 'CONTRIBUTION_GROUP_INVALID')
+        ->and(fn () => ReadonlyValues::groups(['members' => 'invalid']))->toThrow(InvalidArgumentException::class, 'CONTRIBUTION_GROUP_INVALID')
+        ->and(fn () => ReadonlyValues::groups(['members' => [new ArrayObject]]))->toThrow(InvalidArgumentException::class, 'CONTRIBUTION_MUTABLE')
+        ->and(fn () => ReadonlyValues::groups(['members' => ['invalid']]))->toThrow(InvalidArgumentException::class, 'CONTRIBUTION_MUTABLE');
 });
 
 it('binds the same invocation digest from the factory and builds an audit value without a static resolver', function (): void {

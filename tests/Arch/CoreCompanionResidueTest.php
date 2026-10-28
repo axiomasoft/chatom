@@ -45,6 +45,15 @@ function coreCompanionResidueFileVocabulary(): array
     ];
 }
 
+/** The reserved output field is core wire vocabulary; no other companion references are admitted here. */
+function coreCompanionResidueReservedOutput(string $path, string $line): bool
+{
+    return $path === 'packages/core/src/Plugins/Internal/PluginContributions.php' && in_array(trim($line), [
+        '/** The file-source slot owns attachments output; its historical input contributor keeps its key. */',
+        "public const array RESERVED_MESSAGE_OUTPUT_FIELDS = [...self::RESERVED_MESSAGE_FIELDS, 'attachments'];",
+    ], true);
+}
+
 /** @return list<string> */
 function coreCompanionResidueProblems(string $root, string $manifest, ?string $base = null): array
 {
@@ -74,6 +83,10 @@ function coreCompanionResidueProblems(string $root, string $manifest, ?string $b
         }
         $path = substr($file->getPathname(), strlen($root) + 1);
         foreach (file($file->getPathname(), FILE_IGNORE_NEW_LINES) ?: [] as $number => $line) {
+            if (coreCompanionResidueReservedOutput($path, $line)) {
+                continue;
+            }
+
             if (preg_match(in_array($path, coreCompanionResidueFileVocabulary(), true) ? '/webhook/i' : '/attachment|webhook/i', $line) !== 1) {
                 continue;
             }
@@ -118,6 +131,16 @@ function coreCompanionResidueProblems(string $root, string $manifest, ?string $b
 
     return $problems;
 }
+
+test('reserved output vocabulary preserves only the exact core field declaration at its owning path', function (): void {
+    $path = 'packages/core/src/Plugins/Internal/PluginContributions.php';
+    $line = "public const array RESERVED_MESSAGE_OUTPUT_FIELDS = [...self::RESERVED_MESSAGE_FIELDS, 'attachments'];";
+
+    expect(coreCompanionResidueReservedOutput($path, $line))->toBeTrue()
+        ->and(coreCompanionResidueReservedOutput($path, $line.' // attachments'))->toBeFalse()
+        ->and(coreCompanionResidueReservedOutput($path, str_replace("'attachments'", "'attachments', 'webhook'", $line)))->toBeFalse()
+        ->and(coreCompanionResidueReservedOutput($path.'.other', $line))->toBeFalse();
+});
 
 test('core companion residue matches the shrink-only inventory', function (): void {
     $root = getenv('CHATOM_CORE_RESIDUE_ROOT') ?: dirname(__DIR__, 2);

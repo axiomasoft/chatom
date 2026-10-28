@@ -50,6 +50,7 @@
             ],
             "unfrozen": {
                 "chatom-forum.features": "new P2: feature switches of the forum space (D10)",
+        "chatom-forum.http": "new P4: explicit Forum HTTP dependency profile; P4.5 cumulative correction",
                 "chatom-forum.models": "new P2: host models of the forum space (D10)",
                 "chatom.broadcasting": "new P3: broadcasting settings of the core adapter, max_payload_bytes (D9)",
                 "chatom.http": "new P2: SpaceSelector class of HTTP requests (D15)",

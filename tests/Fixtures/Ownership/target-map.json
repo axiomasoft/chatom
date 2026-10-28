@@ -277,7 +277,60 @@
             "Chatom\\Spaces\\Internal\\Services\\ConnectionWork",
             "Chatom\\Testkit\\Internal\\Compatibility\\LegacyAgentHandler",
             "Chatom\\Webhooks\\Internal\\Services\\SharedIntegrationPayload"
-        ]
+        ],
+        "P4.5": {
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
+            "types": [
+                "Chatom\\Agents\\Internal\\Services\\AgentInvocationFactory",
+                "Chatom\\Agents\\Internal\\Services\\InvocationKeys",
+                "Chatom\\Attachments\\Internal\\Support\\ImmutableJson",
+                "Chatom\\Audit\\Contracts\\AuditIds",
+                "Chatom\\Audit\\Internal\\Services\\AuditIdFactory",
+                "Chatom\\Audit\\Internal\\Services\\AuditRecordFactory",
+                "Chatom\\Diagnostics\\Contracts\\ConnectionIndependentHealthCheck",
+                "Chatom\\Diagnostics\\Data\\HealthCheckDefinition",
+                "Chatom\\Forum\\Internal\\Contributions\\ForumContributions",
+                "Chatom\\Forum\\Internal\\Contributions\\ForumFoundationContribution",
+                "Chatom\\Forum\\Internal\\Contributions\\ForumOperationStages",
+                "Chatom\\Forum\\Internal\\Sections\\ForumHttpSection",
+                "Chatom\\Forum\\Internal\\Settings\\ForumHttpSettings",
+                "Chatom\\Forum\\Moderation\\Internal\\Contributions\\ForumModerationContribution",
+                "Chatom\\Forum\\Ranking\\Internal\\Contributions\\ForumRankingContribution",
+                "Chatom\\Forum\\ReadState\\Internal\\Contributions\\ForumReadStateContribution",
+                "Chatom\\Forum\\Search\\Internal\\Contributions\\ForumSearchContribution",
+                "Chatom\\Forum\\Subscriptions\\Internal\\Contributions\\ForumSubscriptionContribution",
+                "Chatom\\Forum\\Topics\\Internal\\Contributions\\ForumTopicContribution",
+                "Chatom\\Forum\\Votes\\Internal\\Contributions\\ForumVoteContribution",
+                "Chatom\\Http\\EndpointGroups",
+                "Chatom\\Http\\Internal\\Bootstrap\\HttpBootstrap",
+                "Chatom\\Http\\Internal\\Rendering\\ChatomExceptionRenderer",
+                "Chatom\\Http\\Internal\\Routing\\CompiledRouteContribution",
+                "Chatom\\Http\\Internal\\Routing\\HttpRouteCacheDoctor",
+                "Chatom\\Http\\Internal\\Routing\\HttpRoutePolicy",
+                "Chatom\\Http\\Internal\\Routing\\RouteCapture",
+                "Chatom\\Http\\Internal\\Routing\\RouteContributionLoader",
+                "Chatom\\Http\\Internal\\Routing\\RouteGroupGuard",
+                "Chatom\\Http\\RouteContribution",
+                "Chatom\\Http\\RouteDependencyProfile",
+                "Chatom\\Internal\\Bootstrap\\CoreBindings",
+                "Chatom\\Operations\\Internal\\Bootstrap\\OperationBindings",
+                "Chatom\\Outbox\\Data\\OutboxConsumerDefinition",
+                "Chatom\\Plugins\\Data\\CommandDefinition",
+                "Chatom\\Plugins\\Data\\ConfigSectionDefinition",
+                "Chatom\\Plugins\\Data\\MessageContributorDefinition",
+                "Chatom\\Plugins\\Data\\PrunerDefinition",
+                "Chatom\\Plugins\\Data\\PurgeMemberDefinition",
+                "Chatom\\Plugins\\Data\\SchemaDefinition",
+                "Chatom\\Plugins\\Data\\SpaceDefinition",
+                "Chatom\\Plugins\\Internal\\Compilation\\ContributionCatalogue",
+                "Chatom\\Plugins\\Internal\\Compilation\\GraphValidator",
+                "Chatom\\Plugins\\Internal\\Compilation\\IdentityCompiler",
+                "Chatom\\Repair\\Data\\RebuilderDefinition",
+                "Chatom\\Repair\\Internal\\Bootstrap\\RepairBindings",
+                "Chatom\\Schema\\Internal\\Bootstrap\\SchemaBootstrap",
+                "Chatom\\Support\\Internal\\ReadonlyValues"
+            ]
+        }
     },
     "types": [
         {
@@ -13802,6 +13855,486 @@
             "target_marker": "SpiC",
             "action": "change",
             "phase": "P2"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Agents\\Internal\\Services\\AgentInvocationFactory",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Agents/Internal/Services/AgentInvocationFactory.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Agents\\Internal\\Services\\InvocationKeys",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Agents/Internal/Services/InvocationKeys.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Attachments\\Internal\\Support\\ImmutableJson",
+            "target_owner": "attachments",
+            "target_path": "packages/attachments/src/Internal/Support/ImmutableJson.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Audit\\Contracts\\AuditIds",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Audit/Contracts/AuditIds.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Audit\\Internal\\Services\\AuditIdFactory",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Audit/Internal/Services/AuditIdFactory.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Audit\\Internal\\Services\\AuditRecordFactory",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Audit/Internal/Services/AuditRecordFactory.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Diagnostics\\Contracts\\ConnectionIndependentHealthCheck",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Diagnostics/Contracts/ConnectionIndependentHealthCheck.php",
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Diagnostics\\Data\\HealthCheckDefinition",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Diagnostics/Data/HealthCheckDefinition.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Forum\\Internal\\Contributions\\ForumContributions",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Internal/Contributions/ForumContributions.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Forum\\Internal\\Contributions\\ForumFoundationContribution",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Internal/Contributions/ForumFoundationContribution.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Forum\\Internal\\Contributions\\ForumOperationStages",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Internal/Contributions/ForumOperationStages.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Forum\\Internal\\Sections\\ForumHttpSection",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Internal/Sections/ForumHttpSection.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Forum\\Internal\\Settings\\ForumHttpSettings",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Internal/Settings/ForumHttpSettings.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Forum\\Moderation\\Internal\\Contributions\\ForumModerationContribution",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Moderation/Internal/Contributions/ForumModerationContribution.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Forum\\Ranking\\Internal\\Contributions\\ForumRankingContribution",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Ranking/Internal/Contributions/ForumRankingContribution.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Forum\\ReadState\\Internal\\Contributions\\ForumReadStateContribution",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/ReadState/Internal/Contributions/ForumReadStateContribution.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Forum\\Search\\Internal\\Contributions\\ForumSearchContribution",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Search/Internal/Contributions/ForumSearchContribution.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Forum\\Subscriptions\\Internal\\Contributions\\ForumSubscriptionContribution",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Subscriptions/Internal/Contributions/ForumSubscriptionContribution.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Forum\\Topics\\Internal\\Contributions\\ForumTopicContribution",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Topics/Internal/Contributions/ForumTopicContribution.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Forum\\Votes\\Internal\\Contributions\\ForumVoteContribution",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Votes/Internal/Contributions/ForumVoteContribution.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Http\\EndpointGroups",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Http/EndpointGroups.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Http\\Internal\\Bootstrap\\HttpBootstrap",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Http/Internal/Bootstrap/HttpBootstrap.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Http\\Internal\\Rendering\\ChatomExceptionRenderer",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Http/Internal/Rendering/ChatomExceptionRenderer.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Http\\Internal\\Routing\\CompiledRouteContribution",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Http/Internal/Routing/CompiledRouteContribution.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Http\\Internal\\Routing\\HttpRouteCacheDoctor",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Http/Internal/Routing/HttpRouteCacheDoctor.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Http\\Internal\\Routing\\HttpRoutePolicy",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Http/Internal/Routing/HttpRoutePolicy.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Http\\Internal\\Routing\\RouteCapture",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Http/Internal/Routing/RouteCapture.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Http\\Internal\\Routing\\RouteContributionLoader",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Http/Internal/Routing/RouteContributionLoader.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Http\\Internal\\Routing\\RouteGroupGuard",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Http/Internal/Routing/RouteGroupGuard.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Http\\RouteContribution",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Http/RouteContribution.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Http\\RouteDependencyProfile",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Http/RouteDependencyProfile.php",
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Internal\\Bootstrap\\CoreBindings",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Internal/Bootstrap/CoreBindings.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Operations\\Internal\\Bootstrap\\OperationBindings",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Operations/Internal/Bootstrap/OperationBindings.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Outbox\\Data\\OutboxConsumerDefinition",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Data/OutboxConsumerDefinition.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Plugins\\Data\\CommandDefinition",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Data/CommandDefinition.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Plugins\\Data\\ConfigSectionDefinition",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Data/ConfigSectionDefinition.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Plugins\\Data\\MessageContributorDefinition",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Data/MessageContributorDefinition.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Plugins\\Data\\PrunerDefinition",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Data/PrunerDefinition.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Plugins\\Data\\PurgeMemberDefinition",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Data/PurgeMemberDefinition.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Plugins\\Data\\SchemaDefinition",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Data/SchemaDefinition.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Plugins\\Data\\SpaceDefinition",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Data/SpaceDefinition.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Plugins\\Internal\\Compilation\\ContributionCatalogue",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Internal/Compilation/ContributionCatalogue.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Plugins\\Internal\\Compilation\\GraphValidator",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Internal/Compilation/GraphValidator.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Plugins\\Internal\\Compilation\\IdentityCompiler",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Internal/Compilation/IdentityCompiler.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Repair\\Data\\RebuilderDefinition",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Repair/Data/RebuilderDefinition.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Repair\\Internal\\Bootstrap\\RepairBindings",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Repair/Internal/Bootstrap/RepairBindings.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Schema\\Internal\\Bootstrap\\SchemaBootstrap",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Schema/Internal/Bootstrap/SchemaBootstrap.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Support\\Internal\\ReadonlyValues",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Support/Internal/ReadonlyValues.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
         }
     ]
 }

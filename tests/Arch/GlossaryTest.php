@@ -88,6 +88,31 @@ test('parity evidence preserves only reviewed text at its reviewed path', functi
     }
 });
 
+test('serialized media-kind preservation is confined to the exact graph fixture spelling', function (): void {
+    $data = glossaryGateData();
+    $entries = array_values(array_filter($data['preserve'], static fn (array $entry): bool => $entry['path'] === 'tests/Fixtures/Plugins/compiled-graph.json'
+        && str_ends_with($entry['contains'], '",')));
+    expect($entries)->toHaveCount(1);
+    $entry = $entries[0];
+    $root = sys_get_temp_dir().'/chatom-graph-glossary-'.bin2hex(random_bytes(6));
+    $file = $root.'/'.$entry['path'];
+    mkdir(dirname($file), 0700, true);
+
+    try {
+        file_put_contents($file, $entry['contains']);
+        expect(GlossaryScanner::scan($root, $data))->toBe([]);
+        file_put_contents($file, $entry['contains'].' '.$entry['term']);
+        expect(GlossaryScanner::scan($root, $data))->toHaveCount(1);
+        file_put_contents($file, $entry['contains'].' Chat'.'able');
+        expect(GlossaryScanner::scan($root, $data))->toHaveCount(1);
+        file_put_contents($file, $entry['contains']);
+        rename($file, $file.'.unreviewed');
+        expect(GlossaryScanner::scan($root, $data))->toHaveCount(1);
+    } finally {
+        new Filesystem()->deleteDirectory($root);
+    }
+});
+
 test('custom-prefix agent reply schema names preserve only their exact golden identifiers', function (): void {
     $data = glossaryGateData();
     $entries = array_values(array_filter($data['preserve'], static fn (array $entry): bool => $entry['rule'] === 'A02'

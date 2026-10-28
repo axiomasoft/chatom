@@ -45,7 +45,7 @@ final class ContributionCatalogue
         'rebuilders' => [RebuilderDefinition::class, 'projection', 'projection'],
         'healthChecks' => [HealthCheckDefinition::class, 'code', 'health slice'],
         'pruners' => [PrunerDefinition::class, 'key', 'pruner key'],
-        'purgeMembers' => [PurgeMemberDefinition::class, 'key', 'purge participant'],
+        'purgeMembers' => [PurgeMemberDefinition::class, 'key', 'purge member'],
         'outboxConsumers' => [OutboxConsumerDefinition::class, 'key', 'outbox consumer'],
         'messageContributors' => [MessageContributorDefinition::class, 'key', 'message contributor key'],
     ];

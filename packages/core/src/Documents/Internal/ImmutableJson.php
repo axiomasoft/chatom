@@ -10,6 +10,7 @@ use InvalidArgumentException;
 /** Copies JSON values without retaining PHP references or mutable objects. */
 final class ImmutableJson
 {
+    /** @return ($value is array ? array<array-key, mixed> : scalar|null) */
     public static function copy(mixed $value, int $depth = 0): mixed
     {
         if (is_string($value) && preg_match('//u', $value) !== 1) {

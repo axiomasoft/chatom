@@ -10,7 +10,7 @@ use InvalidArgumentException;
 final class ImmutableJson
 {
     /**
-     * @param  array<string, mixed>  $metadata
+     * @param  array<array-key, mixed>  $metadata
      * @return array<string, mixed>
      */
     public static function object(array $metadata): array
@@ -22,7 +22,7 @@ final class ImmutableJson
         $copy = [];
         foreach ($metadata as $key => $value) {
             self::validateKey($key);
-            $copy[$key] = self::copyValue($value);
+            $copy[(string) $key] = self::copyValue($value);
         }
 
         return $copy;

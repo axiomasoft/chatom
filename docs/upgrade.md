@@ -847,6 +847,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Agents\Triggers\TextMentionTrigger` |
 | `Chatom\Attributes\SpiKind` |
 | `Chatom\Audit\AuditIntents` |
+| `Chatom\Audit\Contracts\AuditIds` |
 | `Chatom\Audit\Contracts\IdempotentAuditSink` |
 | `Chatom\Audit\Data\AuditId` |
 | `Chatom\Audit\Data\AuditIntent` |
@@ -867,6 +868,8 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Channels\Data\ChannelSnapshot` |
 | `Chatom\Channels\Data\OwnedTimestampReference` |
 | `Chatom\Configuration\Data\PushSettings` |
+| `Chatom\Diagnostics\Contracts\ConnectionIndependentHealthCheck` |
+| `Chatom\Diagnostics\Data\HealthCheckDefinition` |
 | `Chatom\Documents\Contracts\ExtensionHandlerV2` |
 | `Chatom\Documents\Contracts\NodeStateStore` |
 | `Chatom\Documents\Data\ExtensionActionResult` |
@@ -900,7 +903,10 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Forum\Data\ForumTopicViewerState` |
 | `Chatom\Forum\Enums\ForumFeedOrder` |
 | `Chatom\Forum\Enums\ForumSearchOrder` |
+| `Chatom\Http\EndpointGroups` |
 | `Chatom\Http\Enums\EndpointGroup` |
+| `Chatom\Http\RouteContribution` |
+| `Chatom\Http\RouteDependencyProfile` |
 | `Chatom\Messages\Contracts\MessageListingScope` |
 | `Chatom\Messages\Contracts\MessagePurgeMemberV2` |
 | `Chatom\Messages\Contracts\MessageReadLocks` |
@@ -942,15 +948,24 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Outbox\Data\DeliveryRecord` |
 | `Chatom\Outbox\Data\DeliveryResult` |
 | `Chatom\Outbox\Data\DeliverySource` |
+| `Chatom\Outbox\Data\OutboxConsumerDefinition` |
 | `Chatom\Outbox\DeliveryWriter` |
 | `Chatom\Outbox\Enums\DeliveryOutcome` |
 | `Chatom\Outbox\Enums\DeliverySourceKind` |
 | `Chatom\Outbox\Exceptions\DeliveryIntentConflict` |
 | `Chatom\Plugins\Contracts\GraphView` |
+| `Chatom\Plugins\Data\CommandDefinition` |
+| `Chatom\Plugins\Data\ConfigSectionDefinition` |
+| `Chatom\Plugins\Data\MessageContributorDefinition` |
+| `Chatom\Plugins\Data\PrunerDefinition` |
+| `Chatom\Plugins\Data\PurgeMemberDefinition` |
+| `Chatom\Plugins\Data\SchemaDefinition` |
+| `Chatom\Plugins\Data\SpaceDefinition` |
 | `Chatom\Plugins\Enums\DriverKind` |
 | `Chatom\Plugins\Testing\PluginTesting` |
 | `Chatom\Realtime\Contracts\ChannelNamer` |
 | `Chatom\Repair\Contracts\EnumeratesProjectionTargets` |
+| `Chatom\Repair\Data\RebuilderDefinition` |
 | `Chatom\Repair\Data\ScanPage` |
 | `Chatom\Schema\Testing\SchemaTesting` |
 | `Chatom\Search\Contracts\SearchProjectionSink` |
@@ -1047,6 +1062,8 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Agents\Data\AgentDefinition` | `properties.version` | added |
 | `Chatom\ChatomServiceProvider` | `constants.CONFIG_SECTIONS` | changed |
 | `Chatom\Configuration\Data\RouteSettings` | `methods.__construct` | changed |
+| `Chatom\Configuration\Data\RouteSettings` | `properties.coreEnabled` | added |
+| `Chatom\Configuration\Data\RouteSettings` | `properties.disabledGroups` | added |
 | `Chatom\Configuration\Data\RouteSettings` | `properties.enabled` | added |
 | `Chatom\Configuration\Data\RouteSettings` | `properties.endpoints` | added |
 | `Chatom\Configuration\Testing\ChatomConfig` | `methods.actorProviders` | added |
@@ -1116,10 +1133,13 @@ This section is generated from the API transition map. It lists every supported 
 | `core` | `chatom.http.space_selector` | added | `null` |
 | `core` | `chatom.push.delivery_mode` | added | `durable` |
 | `core` | `chatom.push.destination_revisions` | added |  |
+| `core` | `chatom.route.core_enabled` | added | `1` |
+| `core` | `chatom.route.disabled_groups` | added |  |
 | `core` | `chatom.route.enabled` | added | `1` |
 | `core` | `chatom.route.endpoints` | added |  |
 | `core` | `chatom.tenancy.context` | added | `null` |
 | `forum` | `chatom-forum.features` | added |  |
+| `forum` | `chatom-forum.http.profile` | added | `standard-ui` |
 | `forum` | `chatom-forum.models` | added |  |
 | `webhooks` | `chatom-webhooks.enabled` | removed |  |
 | `webhooks` | `chatom-webhooks.max_redirects` | changed | `0` |

@@ -155,6 +155,39 @@
                     "chatom.push.delivery_mode",
                     "chatom.push.destination_revisions"
                 ]
+            },
+            "P4.5": {
+                "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
+                "new": [
+                    "Chatom\\Audit\\Contracts\\AuditIds",
+                    "Chatom\\Diagnostics\\Contracts\\ConnectionIndependentHealthCheck",
+                    "Chatom\\Diagnostics\\Data\\HealthCheckDefinition",
+                    "Chatom\\Http\\EndpointGroups",
+                    "Chatom\\Http\\RouteContribution",
+                    "Chatom\\Http\\RouteDependencyProfile",
+                    "Chatom\\Outbox\\Data\\OutboxConsumerDefinition",
+                    "Chatom\\Plugins\\Data\\CommandDefinition",
+                    "Chatom\\Plugins\\Data\\ConfigSectionDefinition",
+                    "Chatom\\Plugins\\Data\\MessageContributorDefinition",
+                    "Chatom\\Plugins\\Data\\PrunerDefinition",
+                    "Chatom\\Plugins\\Data\\PurgeMemberDefinition",
+                    "Chatom\\Plugins\\Data\\SchemaDefinition",
+                    "Chatom\\Plugins\\Data\\SpaceDefinition",
+                    "Chatom\\Repair\\Data\\RebuilderDefinition"
+                ],
+                "repinned": [
+                    "Chatom\\Plugins\\PluginRegistrar",
+                    "Chatom\\Forum\\ForumPlugin",
+                    "Chatom\\Forum\\ForumServiceProvider"
+                ],
+                "members": [
+                    "Chatom\\Configuration\\Data\\RouteSettings"
+                ],
+                "config": [
+                    "chatom.route.core_enabled",
+                    "chatom.route.disabled_groups",
+                    "chatom-forum.http.profile"
+                ]
             }
         }
     },
@@ -793,9 +826,9 @@
             "target_marker": "SpiC",
             "action": "change",
             "phase": "P2",
-            "surface": "semantic",
-            "basis": "type-map; no requires (PluginManifest shape changed, the plugin class did not)",
-            "target_sha256": null
+            "surface": "members",
+            "basis": "type-map; no requires (PluginManifest shape changed, the plugin class did not); P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
+            "target_sha256": "bb857cb560dafd9b9334a06c130a058cd50bdc12425006fa1bc93afe5024c88f"
         },
         {
             "baseline": "Chatom\\Forum\\ForumServiceProvider",
@@ -804,9 +837,9 @@
             "target_marker": "SpiC",
             "action": "change",
             "phase": "P2",
-            "surface": "semantic",
-            "basis": "type-map; registered via Plugins::add (D5)",
-            "target_sha256": null
+            "surface": "members",
+            "basis": "type-map; registered via Plugins::add (D5); P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
+            "target_sha256": "3cb923a466cac45d26d36c6fe3c07689680fb29d068a5a3fdfb7b77a97f06347"
         },
         {
             "baseline": "Chatom\\Forum\\ForumSpaceProvider",
@@ -1311,8 +1344,8 @@
             "action": "change",
             "phase": "P2",
             "surface": "members",
-            "basis": "type-map; P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.; P3.1 additive delivery(DeliveryDefinition), retaining all existing methods.; P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "bcb2519f0814ca1e18602723707a5e21d79974ac7563d44eade440b919aa3ca3"
+            "basis": "type-map; P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.; P3.1 additive delivery(DeliveryDefinition), retaining all existing methods.; P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.; P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
+            "target_sha256": "54cd2e58a27d4e587a6c8911194c58faafac5f4cfa60c163c93d10daceba4d19"
         },
         {
             "baseline": null,
@@ -2116,6 +2149,171 @@
             "surface": null,
             "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
             "target_sha256": "ad265543539e92fd9ccab6b38676622be38d06a7236403a3eaf627c54e8665d7"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Audit\\Contracts\\AuditIds",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4",
+            "surface": null,
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
+            "target_sha256": "6ff08b8be02aae6c4da1187b5b032cdbd10ffe98ff7e066e586aa942b4eef8ec"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Diagnostics\\Contracts\\ConnectionIndependentHealthCheck",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P4",
+            "surface": null,
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
+            "target_sha256": "938684705c6069eb3148adc28dd6341a9e8f15509a783fe86ddd424690ff9ee2"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Diagnostics\\Data\\HealthCheckDefinition",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4",
+            "surface": null,
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
+            "target_sha256": "99ca7964aa66ce9c43282c105b53c384bfd5d8ac8d78bec27b3950bdf76fae9e"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Http\\EndpointGroups",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4",
+            "surface": null,
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
+            "target_sha256": "b7ac1852bbb29c0d0a8e4477f7274c8861f4862c4d7d574cd45d95ee38f69501"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Http\\RouteContribution",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4",
+            "surface": null,
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
+            "target_sha256": "6cc7de91e4113a573ea7394859a9a999d4ec50740a5a5308dc6a90bf39185d3c"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Http\\RouteDependencyProfile",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P4",
+            "surface": null,
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
+            "target_sha256": "a4cdeace09a13f4afbdb56eb62a101eb3e3e74a7f4d6a3eadd2407974bc956d0"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Outbox\\Data\\OutboxConsumerDefinition",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4",
+            "surface": null,
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
+            "target_sha256": "731967c68bcf4fc77c9714382fb4821d5dc692e55d0c00ddf6a9b557ffa21c0e"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Plugins\\Data\\CommandDefinition",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4",
+            "surface": null,
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
+            "target_sha256": "6b319c718b6d91cd98a30035c266202fe93c4d3438f3cc372055c0df9505d8f1"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Plugins\\Data\\ConfigSectionDefinition",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4",
+            "surface": null,
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
+            "target_sha256": "c4e35218e8b3e169888a08a53cbae5a2db6f8090cf7a54d8773bb97ec0aa231b"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Plugins\\Data\\MessageContributorDefinition",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4",
+            "surface": null,
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
+            "target_sha256": "89699b687bc48abfcab97fc0a49976e296f9d25325d133e4a53bd4ee89591b4e"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Plugins\\Data\\PrunerDefinition",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4",
+            "surface": null,
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
+            "target_sha256": "731967c68bcf4fc77c9714382fb4821d5dc692e55d0c00ddf6a9b557ffa21c0e"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Plugins\\Data\\PurgeMemberDefinition",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4",
+            "surface": null,
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
+            "target_sha256": "731967c68bcf4fc77c9714382fb4821d5dc692e55d0c00ddf6a9b557ffa21c0e"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Plugins\\Data\\SchemaDefinition",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4",
+            "surface": null,
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
+            "target_sha256": "e5c80577dfc6c204af50bc81173e35a413484a465ea513313dd2bd760d2d8536"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Plugins\\Data\\SpaceDefinition",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4",
+            "surface": null,
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
+            "target_sha256": "bdc6439036e1bb26d61de5cc2ab06e9d66bded0e0b6a66888b156a3006180771"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Repair\\Data\\RebuilderDefinition",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4",
+            "surface": null,
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
+            "target_sha256": "8962dcec385f662859274378d332a15150ce965f25007dd46f95ee5fca906370"
         }
     ],
     "members": [
@@ -2406,6 +2604,18 @@
             "member": "methods.__construct",
             "change": "changed",
             "basis": "P3.7 appends optional durable handler metadata; existing host arguments/defaults retained. P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs."
+        },
+        {
+            "type": "Chatom\\Configuration\\Data\\RouteSettings",
+            "member": "properties.coreEnabled",
+            "change": "added",
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained."
+        },
+        {
+            "type": "Chatom\\Configuration\\Data\\RouteSettings",
+            "member": "properties.disabledGroups",
+            "change": "added",
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained."
         }
     ],
     "platform": [
@@ -2681,6 +2891,27 @@
             "change": "added",
             "to": "[]",
             "basis": "P3.9 durable push opt-in; P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs."
+        },
+        {
+            "package": "core",
+            "key": "config:chatom.route.core_enabled",
+            "change": "added",
+            "to": "true",
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained."
+        },
+        {
+            "package": "core",
+            "key": "config:chatom.route.disabled_groups",
+            "change": "added",
+            "to": "[]",
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained."
+        },
+        {
+            "package": "forum",
+            "key": "config:chatom-forum.http.profile",
+            "change": "added",
+            "to": "\"standard-ui\"",
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained."
         }
     ],
     "surfaces": [

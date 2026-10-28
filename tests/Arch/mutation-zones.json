@@ -211,6 +211,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/attachments/src/Internal/Support/ImmutableJson.php",
+            "package": "attachments",
+            "zone": "general"
+        },
+        {
             "path": "packages/attachments/src/Internal/Support/StoredValue.php",
             "package": "attachments",
             "zone": "general"
@@ -475,6 +480,11 @@
         },
         {
             "path": "packages/core/src/Audit/Audits.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Audit/Contracts/AuditIds.php",
             "package": "core",
             "zone": "general"
         },

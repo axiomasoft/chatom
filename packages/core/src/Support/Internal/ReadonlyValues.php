@@ -11,7 +11,7 @@ use ReflectionClass;
 final class ReadonlyValues
 {
     /**
-     * @param  array<string, list<object>>  $groups
+     * @param  array<array-key, mixed>  $groups
      * @return array<string, list<object>>
      */
     public static function groups(array $groups): array
