@@ -1,0 +1,914 @@
+{
+    "config_sections": [
+        "Chatom\\Configuration\\Internal\\Sections\\UnsafeSection",
+        "Chatom\\Configuration\\Internal\\Sections\\RouteSection",
+        "Chatom\\Configuration\\Internal\\Sections\\ActorsSection",
+        "Chatom\\Configuration\\Internal\\Sections\\StorageSection",
+        "Chatom\\Configuration\\Internal\\Sections\\IdsSection",
+        "Chatom\\Configuration\\Internal\\Sections\\DriversSection",
+        "Chatom\\Configuration\\Internal\\Sections\\PushSection",
+        "Chatom\\Search\\Internal\\SearchProjectionSection",
+        "Chatom\\Audit\\Internal\\AuditSection",
+        "Chatom\\Configuration\\Internal\\Sections\\PresenceSection",
+        "Chatom\\Broadcasting\\Internal\\Sections\\BroadcastingSection",
+        "Chatom\\Configuration\\Internal\\Sections\\WireSection",
+        "Chatom\\Configuration\\Internal\\Sections\\PaginationSection",
+        "Chatom\\Configuration\\Internal\\Sections\\ExtraDataSection",
+        "Chatom\\Configuration\\Internal\\Sections\\MigrationsSection",
+        "Chatom\\Configuration\\Internal\\Sections\\SpacesSection",
+        "Chatom\\Configuration\\Internal\\Sections\\MessagesSection",
+        "Chatom\\Configuration\\Internal\\Sections\\ContentFiltersSection",
+        "Chatom\\Configuration\\Internal\\Sections\\ChannelTypesSection",
+        "Chatom\\Configuration\\Internal\\Sections\\OperationsSection",
+        "Chatom\\Configuration\\Internal\\Sections\\PluginsSection",
+        "Chatom\\Configuration\\Internal\\Sections\\TenancySection",
+        "Chatom\\Configuration\\Internal\\Sections\\HttpSection"
+    ],
+    "publish_groups": [
+        "chatom-attachments-config",
+        "chatom-config",
+        "chatom-forum-config",
+        "chatom-voice-message-config",
+        "chatom-webhooks-config",
+        "laravel-errors",
+        "laravel-mail",
+        "laravel-notifications",
+        "laravel-pagination"
+    ],
+    "commands": [
+        "chatom:about",
+        "chatom:attachments:sweep",
+        "chatom:clear",
+        "chatom:doctor",
+        "chatom:forum:rerank",
+        "chatom:install",
+        "chatom:make-space",
+        "chatom:nodes:upgrade",
+        "chatom:optimize",
+        "chatom:pipelines",
+        "chatom:prune",
+        "chatom:relay",
+        "chatom:repair",
+        "chatom:restore-rehearse",
+        "chatom:schema:doctor",
+        "chatom:schema:repair",
+        "chatom:schema:status",
+        "chatom:schema:sync",
+        "chatom:schema:uninstall",
+        "chatom:webhooks:disable",
+        "chatom:webhooks:egress-profile",
+        "chatom:webhooks:list",
+        "chatom:webhooks:redrive",
+        "chatom:webhooks:register",
+        "chatom:webhooks:retry",
+        "chatom:webhooks:rotate",
+        "chatom:webhooks:show"
+    ],
+    "providers": [
+        "Chatom\\ChatomServiceProvider"
+    ],
+    "plugins": [
+        "Chatom\\Broadcasting\\Internal\\BroadcastingPlugin",
+        "Chatom\\Presence\\Internal\\PresencePlugin",
+        "Chatom\\Search\\Internal\\SearchPlugin",
+        "Chatom\\Webhooks\\WebhooksPlugin",
+        "Chatom\\Attachments\\AttachmentsPlugin",
+        "Chatom\\Poll\\PollPlugin",
+        "Chatom\\Forum\\ForumPlugin",
+        "Chatom\\VoiceMessage\\VoiceMessagePlugin"
+    ],
+    "aliases": {
+        "Chatom\\Operations\\Internal\\Contracts\\OperationTransactions": "Chatom\\Spaces\\Contracts\\SpaceTransactions",
+        "chatom": "Chatom\\Chatom"
+    },
+    "bindings": [
+        {
+            "abstract": "Chatom\\Actors\\Contracts\\ActorDirectory",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Attachments\\Contracts\\Internal\\AttachmentStoreRepository",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Attachments\\Internal\\Persistence\\EloquentAttachmentStoreRepository"
+        },
+        {
+            "abstract": "Chatom\\Attachments\\Internal\\Settings\\AttachmentSettings",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Audit\\AuditIntents",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Audit\\AuditIntents"
+        },
+        {
+            "abstract": "Chatom\\Audit\\Audits",
+            "shared": true,
+            "scoped": false,
+            "concrete": "Chatom\\Audit\\Audits"
+        },
+        {
+            "abstract": "Chatom\\Audit\\Contracts\\AuditRecorder",
+            "shared": true,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Audit\\Internal\\AuditSettings",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Authorization\\Contracts\\Authorizer",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Authorization\\Internal\\Services\\MemberAuthorizer"
+        },
+        {
+            "abstract": "Chatom\\Authorization\\Contracts\\ChannelAccess",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Authorization\\Internal\\Services\\ReadChannelAccess"
+        },
+        {
+            "abstract": "Chatom\\Authorization\\Contracts\\ChannelPolicies",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Authorization\\Internal\\Services\\ResolvingChannelPolicies"
+        },
+        {
+            "abstract": "Chatom\\Authorization\\Contracts\\MessageAccess",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Authorization\\Internal\\Services\\LockedMessageAccess"
+        },
+        {
+            "abstract": "Chatom\\Authorization\\Internal\\SenderAuthorization",
+            "shared": true,
+            "scoped": true,
+            "concrete": "Chatom\\Authorization\\Internal\\SenderAuthorization"
+        },
+        {
+            "abstract": "Chatom\\Broadcasting\\Internal\\Settings\\BroadcastingSettings",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Capabilities\\Contracts\\Capabilities",
+            "shared": true,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Capabilities\\Internal\\CapabilityRegistry",
+            "shared": true,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Channels\\ChannelTypeRegistry",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Channels\\Contracts\\ChannelListingScope",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Channels\\Internal\\Reads\\SqlChannelListing"
+        },
+        {
+            "abstract": "Chatom\\Channels\\Contracts\\ChannelLookup",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Channels\\Internal\\Services\\RepositoryChannelLookup"
+        },
+        {
+            "abstract": "Chatom\\Channels\\Contracts\\ChannelSnapshotReader",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Channels\\Internal\\Reads\\SqlChannelSnapshots"
+        },
+        {
+            "abstract": "Chatom\\Channels\\Contracts\\Channels",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Channels\\Internal\\Services\\ChannelsApi"
+        },
+        {
+            "abstract": "Chatom\\Channels\\Internal\\Contracts\\ChannelRepository",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Channels\\Internal\\Persistence\\EloquentChannelRepository"
+        },
+        {
+            "abstract": "Chatom\\ChatManager",
+            "shared": true,
+            "scoped": true,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Chatom",
+            "shared": true,
+            "scoped": true,
+            "concrete": "Chatom\\Chatom"
+        },
+        {
+            "abstract": "Chatom\\Configuration\\Data\\DriverSettings",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Configuration\\Data\\IdStrategySettings",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Configuration\\Data\\PaginationLimits",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Configuration\\Data\\PushSettings",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Configuration\\Data\\RouteSettings",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Configuration\\Data\\StorageSettings",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Configuration\\Internal\\Services\\DefinitionsLoader",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Configuration\\Internal\\Services\\DefinitionsLoader"
+        },
+        {
+            "abstract": "Chatom\\Configuration\\Internal\\Services\\RuntimeDefinitions",
+            "shared": true,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Configuration\\Internal\\Settings\\ActorSettings",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Configuration\\Internal\\Settings\\ContentFilterSettings",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Configuration\\Internal\\Settings\\ExtraDataSettings",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Configuration\\Internal\\Settings\\HttpSettings",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Configuration\\Internal\\Settings\\MessageLimits",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Configuration\\Internal\\Settings\\MigrationSettings",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Configuration\\Internal\\Settings\\OperationRecorders",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Configuration\\Internal\\Settings\\PluginSettings",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Configuration\\Internal\\Settings\\PresenceSettings",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Configuration\\Internal\\Settings\\SpaceProviders",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Configuration\\Internal\\Settings\\TenancySettings",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Configuration\\Internal\\Settings\\UnsafeSettings",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Configuration\\Internal\\Settings\\WireSettings",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Documents\\Contracts\\Documents",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Documents\\Internal\\Services\\DocumentsApi"
+        },
+        {
+            "abstract": "Chatom\\Documents\\Internal\\NodeRegistry",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Documents\\Testing\\NodeRegistryView",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Events\\Contracts\\EventEnvelopeFactory",
+            "shared": true,
+            "scoped": false,
+            "concrete": "Chatom\\Events\\Internal\\ContainerEventEnvelopeFactory"
+        },
+        {
+            "abstract": "Chatom\\Events\\Contracts\\IntegrationEvents",
+            "shared": true,
+            "scoped": true,
+            "concrete": "Chatom\\Events\\Internal\\IntegrationEventRecorder"
+        },
+        {
+            "abstract": "Chatom\\Events\\EventFamilyRegistry",
+            "shared": true,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Forum\\Contracts\\ForumFeedReader",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Forum\\Topics\\Internal\\Services\\ForumTopicReads"
+        },
+        {
+            "abstract": "Chatom\\Forum\\Contracts\\ForumSearch",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Forum\\Search\\Internal\\Services\\ForumSearchReads"
+        },
+        {
+            "abstract": "Chatom\\Forum\\Contracts\\ForumTopicReader",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Forum\\Topics\\Internal\\Services\\ForumTopicReads"
+        },
+        {
+            "abstract": "Chatom\\Forum\\Internal\\Schema\\ForumSchemaComponent",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Forum\\Internal\\Settings\\ForumContentLimits",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Forum\\Internal\\Settings\\ForumModerationSettings",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Forum\\Internal\\Settings\\ForumSettings",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Members\\Contracts\\Members",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Members\\Internal\\Services\\MembersApi"
+        },
+        {
+            "abstract": "Chatom\\Mentions\\Contracts\\Mentions",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Mentions\\Internal\\Services\\MentionsApi"
+        },
+        {
+            "abstract": "Chatom\\Mentions\\Internal\\Contracts\\MentionRepository",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Mentions\\Internal\\Persistence\\EloquentMentionRepository"
+        },
+        {
+            "abstract": "Chatom\\Messages\\Contracts\\MessageListingScope",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Messages\\Internal\\Reads\\SqlMessageListing"
+        },
+        {
+            "abstract": "Chatom\\Messages\\Contracts\\MessageLookup",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Messages\\Internal\\Services\\RepositoryMessageLookup"
+        },
+        {
+            "abstract": "Chatom\\Messages\\Contracts\\MessageReadLocks",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Messages\\Internal\\Reads\\TransactionReadLocks"
+        },
+        {
+            "abstract": "Chatom\\Messages\\Contracts\\MessageSnapshotReader",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Messages\\Internal\\Reads\\SqlMessageSnapshots"
+        },
+        {
+            "abstract": "Chatom\\Messages\\Contracts\\MessageStreamAggregates",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Messages\\Internal\\Reads\\SqlStreamAggregates"
+        },
+        {
+            "abstract": "Chatom\\Messages\\Contracts\\MessageTransitions",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Messages\\Internal\\Services\\RepositoryMessageTransitions"
+        },
+        {
+            "abstract": "Chatom\\Messages\\Contracts\\MessageTransitionsV2",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Messages\\Internal\\Services\\OperationMessageTransitions"
+        },
+        {
+            "abstract": "Chatom\\Messages\\Contracts\\MessageViewerProjection",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Messages\\Internal\\Reads\\SnapshotViewerProjection"
+        },
+        {
+            "abstract": "Chatom\\Messages\\Contracts\\Messages",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Messages\\Internal\\Services\\MessagesApi"
+        },
+        {
+            "abstract": "Chatom\\Messages\\Contracts\\ViewerMessageReader",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Messages\\Internal\\Reads\\SqlViewerMessages"
+        },
+        {
+            "abstract": "Chatom\\Messages\\Internal\\Contracts\\MessageRepository",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository"
+        },
+        {
+            "abstract": "Chatom\\Messages\\Internal\\Contracts\\RecoveryReader",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Messages\\Internal\\Persistence\\EloquentRecoveryReader"
+        },
+        {
+            "abstract": "Chatom\\Messages\\Internal\\Reads\\TransactionEpochs",
+            "shared": true,
+            "scoped": false,
+            "concrete": "Chatom\\Messages\\Internal\\Reads\\TransactionEpochs"
+        },
+        {
+            "abstract": "Chatom\\Messages\\Internal\\Services\\RejectionReasons",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Messages\\Internal\\Views\\FilelessMessages",
+            "shared": true,
+            "scoped": false,
+            "concrete": "Chatom\\Messages\\Internal\\Views\\FilelessMessages"
+        },
+        {
+            "abstract": "Chatom\\Notifications\\Contracts\\PushDriver",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Operations\\Contracts\\Operations",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Operations\\Internal\\Services\\PipelineOperations"
+        },
+        {
+            "abstract": "Chatom\\Operations\\Internal\\Contracts\\IdempotencyReceiptStore",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Operations\\Internal\\Persistence\\ConnectionIdempotencyReceiptStore"
+        },
+        {
+            "abstract": "Chatom\\Operations\\Internal\\OperationHandles",
+            "shared": true,
+            "scoped": true,
+            "concrete": "Chatom\\Operations\\Internal\\OperationHandles"
+        },
+        {
+            "abstract": "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\ReceiptGate",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Operations\\Internal\\Pipeline\\OperationRunner",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Operations\\Internal\\ReceiptChannelReads",
+            "shared": true,
+            "scoped": true,
+            "concrete": "Chatom\\Operations\\Internal\\ReceiptChannelReads"
+        },
+        {
+            "abstract": "Chatom\\Outbox\\Contracts\\OutboundEventSink",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Outbox\\OutboxWriter"
+        },
+        {
+            "abstract": "Chatom\\Pins\\Contracts\\Pins",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Pins\\Internal\\Services\\PinsApi"
+        },
+        {
+            "abstract": "Chatom\\Pins\\Internal\\Contracts\\PinRepository",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Pins\\Internal\\Persistence\\EloquentPinRepository"
+        },
+        {
+            "abstract": "Chatom\\Plugins\\Contracts\\GraphView",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Plugins\\Internal\\PluginContributions",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Reactions\\Contracts\\Reactions",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Reactions\\Internal\\Services\\ReactionsApi"
+        },
+        {
+            "abstract": "Chatom\\Reactions\\Internal\\Contracts\\ReactionRepository",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Reactions\\Internal\\Persistence\\EloquentReactionRepository"
+        },
+        {
+            "abstract": "Chatom\\ReadState\\Contracts\\ReadState",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\ReadState\\Internal\\Services\\ReadStateApi"
+        },
+        {
+            "abstract": "Chatom\\Realtime\\Contracts\\ChannelNamer",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Realtime\\Internal\\DefaultChannelNamer"
+        },
+        {
+            "abstract": "Chatom\\Realtime\\Contracts\\PresenceStore",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Realtime\\Contracts\\Realtime",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Realtime\\Internal\\Services\\RealtimeApi"
+        },
+        {
+            "abstract": "Chatom\\Repair\\Internal\\Services\\ProjectionRepairRegistry",
+            "shared": true,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Schema\\Contracts\\SchemaSpaceResolver",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Schema\\Internal\\Services\\CompiledSchemaSpaceResolver"
+        },
+        {
+            "abstract": "Chatom\\Schema\\Internal\\Console\\MigrationJournal",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Schema\\Internal\\Data\\CompiledSchema",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Schema\\Internal\\Data\\SchemaPaths",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Schema\\Internal\\Services\\SchemaStepRunner",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Search\\Internal\\SearchProjectionSettings",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Spaces\\Contracts\\SpaceDefinitions",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Spaces\\Contracts\\SpaceSelector",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Spaces\\Contracts\\SpaceTransactions",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Spaces\\Contracts\\Spaces",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Spaces\\Internal\\Services\\SpacesApi"
+        },
+        {
+            "abstract": "Chatom\\Spaces\\Contracts\\TenantContext",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Spaces\\Internal\\SpaceRegistry",
+            "shared": true,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Spaces\\Testing\\SpaceRegistryView",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Storage\\Contracts\\MediaProbe",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Storage\\Internal\\MediaProbes",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Support\\Contracts\\ScopedCursorCodec",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Support\\Internal\\HmacScopedCursorCodec"
+        },
+        {
+            "abstract": "Chatom\\Telemetry\\Contracts\\SignalRecorder",
+            "shared": true,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Telemetry\\Signals",
+            "shared": true,
+            "scoped": false,
+            "concrete": "Chatom\\Telemetry\\Signals"
+        },
+        {
+            "abstract": "Chatom\\VoiceMessage\\Internal\\Settings\\VoiceProbeSettings",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\VoiceMessage\\Internal\\Settings\\VoiceWaveformSettings",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Webhooks\\Contracts\\Internal\\DnsResolver",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Webhooks\\Internal\\Services\\SystemDnsResolver"
+        },
+        {
+            "abstract": "Chatom\\Webhooks\\Contracts\\WebhookEndpoints",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Webhooks\\Internal\\Services\\WebhookEndpointsApi"
+        },
+        {
+            "abstract": "Chatom\\Webhooks\\Contracts\\WebhookSecretStore",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Webhooks\\Internal\\Services\\EncryptedColumnSecretStore"
+        },
+        {
+            "abstract": "Chatom\\Webhooks\\Internal\\Settings\\EgressProfiles",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Webhooks\\Internal\\Settings\\WebhookDeliveryPolicy",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Webhooks\\Internal\\Settings\\WebhookStorage",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "chatom.repair.verify.PRJ-ATTEMPT",
+            "shared": true,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "chatom.repair.verify.PRJ-POSITION",
+            "shared": true,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "chatom.repair.verify.PRJ-RECEIPT",
+            "shared": true,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "chatom.repair.verify.PRJ-REVISION",
+            "shared": true,
+            "scoped": false,
+            "concrete": "factory"
+        }
+    ],
+    "contextual": [
+        "Chatom\\Audit\\Internal\\DatabaseAuditRecorder needs $table",
+        "Chatom\\Audit\\Internal\\DatabaseAuditRecorder needs db.connection"
+    ],
+    "tags": {
+        "chatom.config-sections": [
+            "Chatom\\Configuration\\Internal\\Sections\\UnsafeSection",
+            "Chatom\\Configuration\\Internal\\Sections\\RouteSection",
+            "Chatom\\Configuration\\Internal\\Sections\\ActorsSection",
+            "Chatom\\Configuration\\Internal\\Sections\\StorageSection",
+            "Chatom\\Configuration\\Internal\\Sections\\IdsSection",
+            "Chatom\\Configuration\\Internal\\Sections\\DriversSection",
+            "Chatom\\Configuration\\Internal\\Sections\\PushSection",
+            "Chatom\\Search\\Internal\\SearchProjectionSection",
+            "Chatom\\Audit\\Internal\\AuditSection",
+            "Chatom\\Configuration\\Internal\\Sections\\PresenceSection",
+            "Chatom\\Broadcasting\\Internal\\Sections\\BroadcastingSection",
+            "Chatom\\Configuration\\Internal\\Sections\\WireSection",
+            "Chatom\\Configuration\\Internal\\Sections\\PaginationSection",
+            "Chatom\\Configuration\\Internal\\Sections\\ExtraDataSection",
+            "Chatom\\Configuration\\Internal\\Sections\\MigrationsSection",
+            "Chatom\\Configuration\\Internal\\Sections\\SpacesSection",
+            "Chatom\\Configuration\\Internal\\Sections\\MessagesSection",
+            "Chatom\\Configuration\\Internal\\Sections\\ContentFiltersSection",
+            "Chatom\\Configuration\\Internal\\Sections\\ChannelTypesSection",
+            "Chatom\\Configuration\\Internal\\Sections\\OperationsSection",
+            "Chatom\\Configuration\\Internal\\Sections\\PluginsSection",
+            "Chatom\\Configuration\\Internal\\Sections\\TenancySection",
+            "Chatom\\Configuration\\Internal\\Sections\\HttpSection"
+        ],
+        "chatom.repair.rebuilders": [
+            "Chatom\\Repair\\Internal\\Services\\MemberCountRebuilder",
+            "Chatom\\Repair\\Internal\\Services\\ActivityRebuilder",
+            "Chatom\\Repair\\Internal\\Services\\ReactionRebuilder",
+            "Chatom\\Repair\\Internal\\Services\\PublicReadRebuilder",
+            "Chatom\\Repair\\Internal\\Services\\ThreadRootRebuilder",
+            "chatom.repair.verify.PRJ-POSITION",
+            "chatom.repair.verify.PRJ-REVISION",
+            "chatom.repair.verify.PRJ-RECEIPT",
+            "chatom.repair.verify.PRJ-ATTEMPT"
+        ]
+    },
+    "errors": {
+        "not_found": {
+            "status": 404,
+            "body": "{\"type\":\"urn:chatom:problem:not_found\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"The requested resource was not found.\",\"code\":\"not_found\",\"instance\":\"\\/capture\"}",
+            "headers": {
+                "content-type": "application/problem+json",
+                "retry-after": null
+            }
+        },
+        "foreign": {
+            "status": 404,
+            "body": "html",
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "retry-after": null
+            }
+        },
+        "unauthenticated": {
+            "status": 401,
+            "body": "{\"type\":\"urn:chatom:problem:unauthenticated\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Authentication is required.\",\"code\":\"unauthenticated\",\"instance\":\"\\/capture\"}",
+            "headers": {
+                "content-type": "application/problem+json",
+                "retry-after": null
+            }
+        },
+        "validation": {
+            "status": 422,
+            "body": "{\"errors\":[{\"pointer\":\"#\\/title\",\"detail\":\"required\"}],\"type\":\"urn:chatom:problem:validation_failed\",\"title\":\"Unprocessable Content\",\"status\":422,\"detail\":\"The given data was invalid.\",\"code\":\"validation_failed\",\"instance\":\"\\/capture\"}",
+            "headers": {
+                "content-type": "application/problem+json",
+                "retry-after": null
+            }
+        },
+        "rate_limit": {
+            "status": 429,
+            "body": "{\"type\":\"urn:chatom:problem:rate_limit_exceeded\",\"title\":\"Too Many Requests\",\"status\":429,\"detail\":\"Rate limit exceeded, retry after 7s.\",\"code\":\"rate_limit_exceeded\",\"instance\":\"\\/capture\"}",
+            "headers": {
+                "content-type": "application/problem+json",
+                "retry-after": "7"
+            }
+        }
+    }
+}

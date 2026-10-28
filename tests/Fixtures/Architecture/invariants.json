@@ -117,7 +117,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "89af0b5192cf5a77abeef921f6cea83fef37a77e50faad4b22bc48e03bcbaab5",
+    "digest": "178c0826a7e7b3727aa17fefc3c67818237de1ea49a18381427b9112997bb294",
     "invariants": [
         {
             "id": "T01",
@@ -768,19 +768,22 @@
             "contract": "Internal assembly helpers redistribute existing responsibilities; the old graph is compared with the new one.",
             "owner": "internal-structure",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
-                "packages/core/src/ChatomServiceProvider.php"
+                "packages/core/src/ChatomServiceProvider.php",
+                "packages/core/src/Internal/Bootstrap/CoreBindings.php"
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/AssemblyParityTest.php"
+                    "tests/Integration/Composition/BootstrapAssemblyParityTest.php::preserves the normalized core and forum graph captured before the assembly split",
+                    "tests/Integration/Composition/ProviderLifecycleContractTest.php::keeps one node registry for a definitions snapshot and replaces it when that snapshot is forgotten"
                 ],
                 "negative": [
-                    "tests/Arch/AssemblyParityNegativeTest.php"
+                    "tests/Integration/Composition/BootstrapAssemblyParityTest.php::rejects a second auto-discovered core provider"
                 ]
-            }
+            },
+            "verification_notes": "P4.2 compares the normalized graph, bindings, routes and error output with the surface captured before the split. The NodeRegistry factory is locked by identity for one definitions snapshot and by a new object after that snapshot is forgotten. Gate P4.5."
         },
         {
             "id": "T26",
@@ -790,19 +793,21 @@
             "contract": "Ownership and layering are enforced by gates, not by copying the audit directory names.",
             "owner": "internal-structure",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
-                "packages/forum/src/ForumPlugin.php"
+                "packages/forum/src/ForumPlugin.php",
+                "packages/forum/src/Internal/Contributions/ForumContributions.php"
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/AssemblyParityTest.php"
+                    "tests/Integration/Composition/BootstrapAssemblyParityTest.php::keeps forum contributions in their owning modules"
                 ],
                 "negative": [
-                    "tests/Arch/AssemblyParityNegativeTest.php"
+                    "tests/Integration/Composition/BootstrapAssemblyParityTest.php::rejects a forum contribution outside the fixed module list"
                 ]
             },
+            "verification_notes": "P4.2 proofs check declaration ownership: each concrete contribution register() is invoked on its own registrar and the assertions read operation and stage ids from declarations(). Gate P4.5.",
             "non_goals": [
                 {
                     "what": "Rename Forum directories to the audit layout",
@@ -818,19 +823,21 @@
             "contract": "ForumPlugin::register is split into internal contribution classes; facade and IDs unchanged.",
             "owner": "internal-structure",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
-                "packages/forum/src/ForumPlugin.php"
+                "packages/forum/src/ForumPlugin.php",
+                "packages/forum/src/Internal/Contributions/ForumContributions.php"
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/AssemblyParityTest.php"
+                    "tests/Integration/Composition/BootstrapAssemblyParityTest.php::keeps forum facade ids and delegates registration to the fixed contributions"
                 ],
                 "negative": [
-                    "tests/Arch/AssemblyParityNegativeTest.php"
+                    "tests/Integration/Composition/BootstrapAssemblyParityTest.php::rejects a second shared moderation authorize stage"
                 ]
-            }
+            },
+            "verification_notes": "P4.2 delegates ForumPlugin::register to the fixed contributions and keeps the public ids. Gate P4.5."
         },
         {
             "id": "T28",
@@ -996,19 +1003,21 @@
             "contract": "Registration builds no graph, touches no DB and no routes; boot wires; packages add through Plugins::add.",
             "owner": "internal-structure",
             "disposition": "preserve_adapted",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
-                "packages/core/src/ChatomServiceProvider.php"
+                "packages/core/src/ChatomServiceProvider.php",
+                "packages/core/src/Internal/Bootstrap/CoreBindings.php"
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/AssemblyParityTest.php"
+                    "tests/Integration/Composition/ProviderLifecycleContractTest.php::registers without compiling definitions, opening a database, or loading routes"
                 ],
                 "negative": [
-                    "tests/Arch/AssemblyParityNegativeTest.php"
+                    "tests/Integration/Composition/ProviderLifecycleContractTest.php::detects a register method that compiles definitions"
                 ]
-            }
+            },
+            "verification_notes": "P4.2 proves register-only stays free of definitions, SQL and routes, and that scoped services still reset. Gate P4.5."
         },
         {
             "id": "T36",

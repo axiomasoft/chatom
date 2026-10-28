@@ -2060,6 +2060,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Http/Internal/Bootstrap/HttpBootstrap.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Http/Internal/Contract/ContractFiles.php",
             "package": "core",
             "zone": "general"
@@ -2107,6 +2112,11 @@
             "sha256": "04bf1ac521abd28d545ef311b01e17ba22f53e0fafac0ff21ea6a7bd503ee739"
         },
         {
+            "path": "packages/core/src/Http/Internal/Rendering/ChatomExceptionRenderer.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Http/Internal/Requests/BodylessRequest.php",
             "package": "core",
             "zone": "general"
@@ -2143,6 +2153,11 @@
         },
         {
             "path": "packages/core/src/Http/Resources/CursorResourceCollection.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Internal/Bootstrap/CoreBindings.php",
             "package": "core",
             "zone": "general"
         },
@@ -3244,6 +3259,11 @@
         },
         {
             "path": "packages/core/src/Operations/Exceptions/UnknownFingerprintVersionException.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Operations/Internal/Bootstrap/OperationBindings.php",
             "package": "core",
             "zone": "consistency"
         },
@@ -4480,6 +4500,11 @@
             "zone": "consistency"
         },
         {
+            "path": "packages/core/src/Repair/Internal/Bootstrap/RepairBindings.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
             "path": "packages/core/src/Repair/Internal/Console/RepairCommand.php",
             "package": "core",
             "zone": "consistency"
@@ -4586,6 +4611,11 @@
         },
         {
             "path": "packages/core/src/Schema/Exceptions/SchemaStateException.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Schema/Internal/Bootstrap/SchemaBootstrap.php",
             "package": "core",
             "zone": "consistency"
         },
@@ -5420,6 +5450,21 @@
             "zone": "general"
         },
         {
+            "path": "packages/forum/src/Internal/Contributions/ForumContributions.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Internal/Contributions/ForumFoundationContribution.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Internal/Contributions/ForumOperationStages.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
             "path": "packages/forum/src/Internal/Events/ForumEventCatalogue.php",
             "package": "forum",
             "zone": "general"
@@ -5680,6 +5725,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/forum/src/Moderation/Internal/Contributions/ForumModerationContribution.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
             "path": "packages/forum/src/Moderation/Internal/Data/FlagPostCommand.php",
             "package": "forum",
             "zone": "general"
@@ -5825,6 +5875,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/forum/src/Ranking/Internal/Contributions/ForumRankingContribution.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
             "path": "packages/forum/src/Ranking/Internal/Data/TopicSignal.php",
             "package": "forum",
             "zone": "general"
@@ -5856,6 +5911,11 @@
         },
         {
             "path": "packages/forum/src/Ranking/Internal/Services/RecomputeTopicScoresService.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/ReadState/Internal/Contributions/ForumReadStateContribution.php",
             "package": "forum",
             "zone": "general"
         },
@@ -5913,6 +5973,11 @@
             "path": "packages/forum/src/ReadState/Internal/Services/ForumReadStateAuthorization.php",
             "package": "forum",
             "zone": "security"
+        },
+        {
+            "path": "packages/forum/src/Search/Internal/Contributions/ForumSearchContribution.php",
+            "package": "forum",
+            "zone": "general"
         },
         {
             "path": "packages/forum/src/Search/Internal/Data/ForumSearchQuery.php",
@@ -5986,6 +6051,11 @@
         },
         {
             "path": "packages/forum/src/Search/Internal/Services/RetractPrivateChannelSearch.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Subscriptions/Internal/Contributions/ForumSubscriptionContribution.php",
             "package": "forum",
             "zone": "general"
         },
@@ -6154,6 +6224,11 @@
             "sha256": "bb542be38fff317729b94148c471bb6ba8657f2220a8095406c908ea6cd166a7"
         },
         {
+            "path": "packages/forum/src/Topics/Internal/Contributions/ForumTopicContribution.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
             "path": "packages/forum/src/Topics/Internal/Data/AcceptAnswerCommand.php",
             "package": "forum",
             "zone": "general"
@@ -6255,6 +6330,11 @@
         },
         {
             "path": "packages/forum/src/Topics/Internal/Services/ForumTopicWithheldPointers.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Votes/Internal/Contributions/ForumVoteContribution.php",
             "package": "forum",
             "zone": "general"
         },
