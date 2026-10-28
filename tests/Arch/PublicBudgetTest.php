@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+require_once dirname(__DIR__, 2).'/scripts/release/surface-diff.php';
+require_once __DIR__.'/Support/PublicBudget.php';
+require_once dirname(__DIR__).'/Fixtures/Api/PublicBudgetFixture.php';
+
+use Chatom\Tests\Arch\Support\PublicBudget;
+use Chatom\Tests\Fixtures\Api\BudgetCapabilityCaller;
+use Chatom\Tests\Fixtures\Api\OptionalBudgetCapability;
+
+use function Chatom\Tests\Fixtures\Api\publicBudgetFixture;
+
+it('reports a required Implement method as breaking even when it is called optional', function (): void {
+    $path = 'packages/core/resources/contracts/php-api.json';
+    $old = ['types' => ['Probe' => ['kind' => 'interface', 'layer' => 'spi', 'spiKind' => 'implement', 'methods' => []]]];
+    $new = $old;
+    $new['types']['Probe']['methods']['required'] = 'required(): void';
+    $report = sdCompare([$path => json_encode($old)], [$path => json_encode($new)]);
+    expect($report->breaking)->not->toBeEmpty();
+});
+
+it('requires an exact live necessity record for every real addition', function (): void {
+    $root = dirname(__DIR__, 2);
+    $ledger = json_decode(file_get_contents($root.'/tests/Fixtures/Api/public-additions.json'), true, flags: JSON_THROW_ON_ERROR);
+    expect($ledger['comparison_base'])->toBe('7490e2c2e65ab5e87ddd00c8588874670cf63e6a');
+    $base = $candidate = $counts = [];
+    foreach (glob($root.'/packages/*/resources/contracts/php-api.json') as $path) {
+        $package = basename(dirname($path, 3));
+        $fixture = $root.'/tests/Fixtures/Api/baseline-7490e2c2/'.$package.'.json';
+        $base[$package] = json_decode(file_get_contents($fixture), true, flags: JSON_THROW_ON_ERROR);
+        expect(file_get_contents($fixture))->toBe(sdShow($root, $ledger['comparison_base'], 'packages/'.$package.'/resources/contracts/php-api.json'));
+        $candidate[$package] = json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+        $counts[$package] = ['base' => sdPublicCounts($base[$package]), 'candidate' => sdPublicCounts($candidate[$package])];
+    }
+    expect(PublicBudget::violations($base, $candidate, $ledger['additions'], $root))->toBe([]);
+    $directory = $root.'/var/quality/p5-3';
+    if (! is_dir($directory)) {
+        mkdir($directory, 0755, true);
+    }
+    file_put_contents($directory.'/public-counts.json', json_encode($counts, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR)."\n");
+});
+
+it('accepts an optional capability with its concrete implementer', function (): void {
+    [$base, $candidate, $record] = publicBudgetFixture();
+    expect(new BudgetCapabilityCaller)->toBeInstanceOf(OptionalBudgetCapability::class)
+        ->and(PublicBudget::violations($base, $candidate, [$record], dirname(__DIR__, 2)))->toBe([])
+        ->and(PublicBudget::violations($base, $base, [], dirname(__DIR__, 2)))->toBe([]);
+});
+
+it('detects a budget regression against the frozen base without resetting it', function (): void {
+    require_once dirname(__DIR__, 2).'/scripts/measure-package-budgets.php';
+    $base = json_decode(file_get_contents(dirname(__DIR__).'/Fixtures/Budgets/package-artifacts.json'), true, flags: JSON_THROW_ON_ERROR);
+    $candidate = $base;
+    $candidate['profiles']['core-only']['deterministic']['php_core_files']++;
+    expect(packageBudgetCompare($base, $candidate, []))->toContain('core-only: unreviewed delta php_core_files');
+    $candidate = $base;
+    $candidate['profiles']['forum']['deterministic']['route_count']++;
+    expect(packageBudgetCompare($base, $candidate, []))->toContain('forum: unreviewed delta route_count');
+});

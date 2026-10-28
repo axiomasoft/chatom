@@ -9,6 +9,38 @@ use Chatom\Documents\Enums\ReferencePolicy;
 use Chatom\Tests\Arch\Support\ApiSurface;
 use PHPUnit\Framework\Assert;
 
+require_once __DIR__.'/Support/PublicBudget.php';
+require_once dirname(__DIR__).'/Fixtures/Api/PublicBudgetFixture.php';
+
+it('rejects missing necessity unresolved evidence duplicates stale records and category evasion', function (string $case): void {
+    [$base, $candidate, $record] = \Chatom\Tests\Fixtures\Api\publicBudgetFixture();
+    $records = [$record];
+    switch ($case) {
+        case 'missing rationale': $records[0]['why_existing_api_cannot_serve'] = ''; break;
+        case 'missing caller': $records[0]['caller'] = 'missing/caller.php'; break;
+        case 'missing test': $records[0]['compatibility_test'] = 'missing/test.php'; break;
+        case 'missing selector': $records[0]['compatibility_test'] .= ' nonexistent selector'; break;
+        case 'duplicate': $records[] = $record; break;
+        case 'stale': $candidate = $base; break;
+        case 'unrecorded': $records = []; break;
+        case 'wrong package': $records[0]['package'] = 'forum'; break;
+        case 'category downgrade': $records[0]['category'] = 'api'; break;
+        case 'annotation reclassification':
+            $type = array_key_first($base['core']['types']);
+            $candidate['core']['types'][$type]['layer'] = 'api';
+            break;
+        case 'required method disguised as optional':
+            $type = array_key_first($base['core']['types']);
+            $candidate = $base;
+            $candidate['core']['types'][$type]['methods']['extra'] = 'extra(): void';
+            $records[0]['symbol'] = $type.'::extra';
+            $records[0]['manifest_symbol'] = '/types/'.$type.'/methods/extra';
+            $records[0]['members'] = [];
+            break;
+    }
+    expect(\Chatom\Tests\Arch\Support\PublicBudget::violations($base, $candidate, $records, dirname(__DIR__, 2)))->not->toBeEmpty();
+})->with(['missing rationale', 'missing caller', 'missing test', 'missing selector', 'duplicate', 'stale', 'unrecorded', 'wrong package', 'category downgrade', 'annotation reclassification', 'required method disguised as optional']);
+
 /** @param array<string, array{signature: string, internal_types: list<string>, compatibility: string}> $retainedConstructors */
 function apiFixtureSurface(array $retainedConstructors = []): ApiSurface
 {

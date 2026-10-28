@@ -278,6 +278,8 @@ install_and_smoke() {
   php artisan migrate:status --no-interaction > /dev/null
   php smoke.php > smoke-uncached.txt
   check_smoke_output smoke-uncached.txt "$packages"
+  # Measure in the actual installed no-dev consumer before caches are enabled.
+  php "$ROOT/scripts/observe-installed-package.php" "$app_dir" > package-budgets.json
   php artisan optimize --no-interaction
   test -f bootstrap/cache/chatom.php || die "chatom:optimize did not run under optimize"
   php smoke.php > smoke-optimized.txt

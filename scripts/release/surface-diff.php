@@ -527,7 +527,22 @@ function sdCompare(array $old, array $new): SdReport
 
             continue;
         }
-        sdWalk($report, $surface, '/'.$path, sdDecode($surface, $path, $old[$path]), sdDecode($surface, $path, $new[$path]));
+        $before = sdDecode($surface, $path, $old[$path]);
+        $after = sdDecode($surface, $path, $new[$path]);
+        sdWalk($report, $surface, '/'.$path, $before, $after);
+
+        if ($surface === 'php-api') {
+            foreach ($before['types'] ?? [] as $symbol => $type) {
+                if (($type['kind'] ?? '') !== 'interface' || ($type['spiKind'] ?? '') !== 'implement') {
+                    continue;
+                }
+                foreach (array_diff_key($after['types'][$symbol]['methods'] ?? [], $type['methods'] ?? []) as $method => $_signature) {
+                    $pointer = sdPointer(sdPointer('/'.$path.'/types', $symbol).'/methods', $method);
+                    $report->breaking($surface, $pointer, 'required SPI Implement method added');
+                    $report->added = array_values(array_filter($report->added, static fn (array $entry): bool => $entry['path'] !== $pointer));
+                }
+            }
+        }
     }
 
     return $report;
@@ -707,7 +722,80 @@ function sdRun(string $repo, string $from, string $to, string $package = 'core')
     $headMajor = sdMajorOf($version);
     $major = $baselineMajor !== null && $headMajor !== null && $headMajor > $baselineMajor;
 
-    return ['package' => $package, 'version' => $version, 'from' => $from, 'to' => $toLabel, 'breaking' => $report->breaking, 'added' => $report->added, 'major' => $major];
+    $manifestPath = 'packages/'.$package.'/resources/contracts/php-api.json';
+    $before = json_decode(sdRead($repo, $from, $manifestPath) ?? '{}', true, flags: JSON_THROW_ON_ERROR);
+    $after = json_decode(sdRead($repo, $to, $manifestPath) ?? '{}', true, flags: JSON_THROW_ON_ERROR);
+
+    return ['package' => $package, 'version' => $version, 'from' => $from, 'to' => $toLabel, 'breaking' => $report->breaking, 'added' => $report->added, 'major' => $major,
+        'public_additions' => sdPublicAdditions($before, $after), 'public_counts' => ['base' => sdPublicCounts($before), 'candidate' => sdPublicCounts($after)]];
+}
+
+/** Stable manifest identities, shared with the public necessity gate. A new type lists its members explicitly. */
+function sdPublicAdditions(array $before, array $after): array
+{
+    $added = [];
+    foreach ($after['types'] ?? [] as $symbol => $type) {
+        $category = sdPublicCategory($symbol, $type);
+        $members = [];
+        foreach (['methods', 'properties', 'constants', 'cases'] as $family) {
+            foreach (array_keys($type[$family] ?? []) as $member) {
+                if (! isset($before['types'][$symbol]) || ! array_key_exists($member, $before['types'][$symbol][$family] ?? [])) {
+                    $members[] = $family.'/'.$member;
+                }
+            }
+        }
+        sort($members);
+        if (! isset($before['types'][$symbol])) {
+            $added[sdPointer('/types', $symbol)] = ['symbol' => $symbol, 'category' => $category, 'members' => $members, 'compatibility' => 'additive'];
+        } else {
+            foreach ($members as $member) {
+                $required = str_starts_with($member, 'methods/') && ($before['types'][$symbol]['kind'] ?? '') === 'interface' && ($before['types'][$symbol]['spiKind'] ?? '') === 'implement';
+                $added[sdPointer('/types', $symbol).'/'.$member] = ['symbol' => $symbol.'::'.substr($member, strpos($member, '/') + 1), 'category' => $category, 'members' => [], 'compatibility' => $required ? 'breaking' : 'additive'];
+            }
+        }
+    }
+    // Non-PHP host surfaces already owned by each package's authoritative manifest.
+    foreach (['config', 'routes', 'commands', 'providers'] as $family) {
+        $index = static function (array $values) use ($family): array {
+            if ($family === 'config') {
+                return $values;
+            }
+            $out = [];
+            foreach ($values as $value) {
+                $out[is_array($value) ? ($value['name'] ?? json_encode($value)) : $value] = $value;
+            }
+            return $out;
+        };
+        $old = $index($before['platform'][$family] ?? []);
+        foreach (array_diff_key($index($after['platform'][$family] ?? []), $old) as $key => $_value) {
+            $pointer = sdPointer('/platform/'.$family, $key);
+            $added[$pointer] = ['symbol' => $pointer, 'category' => 'wire', 'members' => [], 'compatibility' => 'additive'];
+        }
+    }
+    ksort($added);
+    return $added;
+}
+
+function sdPublicCategory(string $symbol, array $type): string
+{
+    return match (true) {
+        str_contains($symbol, '\\Testing\\'), str_starts_with($symbol, 'Chatom\\Testkit\\') => 'testing',
+        ($type['layer'] ?? '') === 'spi' => 'spi.'.($type['spiKind'] ?? 'invalid'),
+        default => $type['layer'] ?? 'invalid',
+    };
+}
+
+function sdPublicCounts(array $manifest): array
+{
+    $counts = array_fill_keys(['api', 'spi.call', 'spi.implement', 'wire', 'testing'], 0);
+    foreach ($manifest['types'] ?? [] as $symbol => $type) {
+        $category = sdPublicCategory($symbol, $type);
+        $counts[$category] = ($counts[$category] ?? 0) + 1;
+    }
+    foreach (['config', 'routes', 'commands', 'providers'] as $family) {
+        $counts['wire'] += count($manifest['platform'][$family] ?? []);
+    }
+    return $counts;
 }
 
 /** @param array<string, mixed> $options */

@@ -91,6 +91,25 @@ The table shows the primary operation of each profile. If any operation remains 
 
 ## Regression budgets
 
+The package footprint gate is separate from the historical load observations below. `tests/Fixtures/Budgets/package-artifacts.json` freezes the measured audit source (`17168c71`), its package source hashes, release archive hashes, tool hashes and dependency lock. The audit archives and accepted implementation (`82af55d5`) were built and loaded on the same PHP/Laravel/dependency lock; this is an artifact-code comparison on that recorded environment, not a historical boot-time claim. The existing five core surface axes remain binding. PHP ZIP and npm tarball compressed bytes, unpacked bytes and file counts are separate axes; routes, graph bytes/contribution counts and actually loaded Chatom classes are measured from the installed archive code. Reflection verifies each counted type's owner path. The core+Forum profile uses the same dependencies, runtime and configuration as core-only, adding only Forum. Reactions, Pins and Mentions remain explicitly included in core's logical tables and footprint.
+
+To reproduce the data, use the existing release builder, then capture a candidate:
+
+```sh
+pnpm --dir packages/core build
+bash scripts/release/build-archives.sh var/package-budgets/archives
+/usr/bin/php8.4 scripts/measure-package-budgets.php --capture=var/package-budgets/archives --output=var/package-budgets/candidate.json
+/usr/bin/php8.4 scripts/measure-package-budgets.php --check
+```
+
+Capture never updates the committed baseline. Exact semantic surfaces compare as sets/maps; integer bounds start at measured integers without a guessed allowance. A necessary increase requires a named entry in `tests/Fixtures/Budgets/changes.json` binding the immutable base/candidate source fingerprints, profile, axis, before/after values, rationale and review evidence. An entry for Forum cannot authorize core growth. Source/archive hashes and actual archive contents are validated; neither a workspace directory size nor a fabricated receipt is a measurement. The explicit measured deltas from the audit source to the accepted implementation are inputs to the required P5.3 independent review; the executor does not claim that pending review has run. This item adds no shipped PHP surface. Future source pairs cannot reuse those deltas. Decreases do not regenerate or reset the baseline.
+
+The capture interleaves three cold fresh PHP processes for each profile. It records boot milliseconds and peak memory samples separately from deterministic limits. Same-host/runtime/dependency/cache/repeat mismatches or sample dispersion produce `INCONCLUSIVE`; matched samples produce `OBSERVED`. Neither verdict is a performance regression pass. The dispersion check diagnoses noise and is not a latency ceiling. These lightweight bootstrap observations do not claim a Forum latency, backlog, lag or rerank SLA; existing query-count and durability tests continue to bind those runtime paths. Qualification still needs matching owner receipts before the whole T48 obligation can be verified.
+
+`effect-budgets.json` records each delivery family's disabled SQL budget (zero). `RequiredEffectQueryBudgetTest` compares disabled/enabled send at N=1/100/10000, bounds broadcast intents by destination, requires one push parent write, compares roster reads with the disabled path, traps synchronous presence/transport calls and verifies the worker stages at most 100 children. Its send timing/memory pairs are descriptive same-process observations, separately labelled from the fresh-process boot samples. Existing push page/query and hot-path query-count tests remain gates.
+
+Public necessity uses the authoritative per-package `php-api.json` manifests and their frozen accepted `7490e2c2` base. `public-additions.json` covers exact new types, explicit grouped members and new manifest config/route/command/provider identities with caller, owner, alternative, source range and compatibility-test references. API, Call SPI, Implement SPI, Wire and Testing have separate counts. The surface-diff JSON now also exposes `public_additions` and `public_counts`; adding a mandatory method to an existing Implement interface is reported as breaking even if a rationale calls it optional. This tooling change adds no shipped PHP type or member and requires no PHP manifest regeneration.
+
 These derived historical budgets illustrate the nightly rule; they are neither an SLO nor an SLA. Live gates measure an accepted base revision and the candidate on the **same runner, host profile, dataset and runtime configuration**. Cross-host comparisons fail before a verdict. Hosted runners do not regress against the historical table.
 
 <!-- generated:performance-budgets -->

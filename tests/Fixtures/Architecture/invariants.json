@@ -117,7 +117,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "104632f4d9e6b39c87151c74520f40e11f53d321bf991f8bc24c8779b1fafa12",
+    "digest": "d141809febc8ded2212cb1ad9736b9fd3689c2de8b4decf242e6a6624208fcf8",
     "invariants": [
         {
             "id": "T01",
@@ -250,7 +250,7 @@
             "proof": {
                 "positive": [
                     "docs/architecture/adr/0011-core-conformance-contract.md::### Core chat domain",
-                    "tests/Arch/CoreBudgetTest.php"
+                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact and cold bootstrap budgets"
                 ],
                 "negative": [
                     "tests/Arch/ArchitectureConformanceTest.php::rejects a removed invariant row"
@@ -1069,16 +1069,23 @@
             "status": "planned",
             "security": false,
             "sources": [
-                "tests/Arch/ApiClassificationTest.php"
+                "scripts/release/surface-diff.php",
+                "tests/Arch/Support/PublicBudget.php",
+                "tests/Fixtures/Api/public-additions.json"
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/PublicBudgetTest.php"
+                    "tests/Arch/PublicBudgetTest.php::requires an exact live necessity record for every real addition",
+                    "tests/Arch/PublicBudgetTest.php::accepts an optional capability with its concrete implementer"
                 ],
                 "negative": [
-                    "tests/Arch/ApiClassificationTest.php"
+                    "tests/Arch/ApiClassificationTest.php::rejects missing necessity unresolved evidence duplicates stale records and category evasion",
+                    "tests/Arch/PublicBudgetTest.php::reports a required Implement method as breaking even when it is called optional"
                 ]
-            }
+            },
+            "remaining_owners": [
+                "P6.1"
+            ]
         },
         {
             "id": "T37",
@@ -1088,17 +1095,21 @@
             "contract": "A new public type states caller, owner, reason, compatibility and alternative; the budget is measured.",
             "owner": "public-surface",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
-                "tests/Arch/ApiManifestTest.php"
+                "scripts/release/surface-diff.php",
+                "tests/Arch/Support/PublicBudget.php",
+                "tests/Fixtures/Api/public-additions.json"
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/PublicBudgetTest.php"
+                    "tests/Arch/PublicBudgetTest.php::requires an exact live necessity record for every real addition",
+                    "tests/Arch/PublicBudgetTest.php::accepts an optional capability with its concrete implementer"
                 ],
                 "negative": [
-                    "tests/Arch/ApiClassificationTest.php"
+                    "tests/Arch/ApiClassificationTest.php::rejects missing necessity unresolved evidence duplicates stale records and category evasion",
+                    "tests/Arch/PublicBudgetTest.php::reports a required Implement method as breaking even when it is called optional"
                 ]
             }
         },
@@ -1365,17 +1376,22 @@
             "contract": "Measured budgets beyond the five recorded axes: routes, archives, autoload, graph, boot, memory, send queries.",
             "owner": "performance-budgets",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
-                "tests/Arch/CoreBudgetTest.php"
+                "scripts/measure-package-budgets.php",
+                "tests/Fixtures/Budgets/package-artifacts.json",
+                "tests/Fixtures/Architecture/effect-budgets.json"
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/CoreBudgetTest.php"
+                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact and cold bootstrap budgets",
+                    "tests/Integration/Outbox/RequiredEffectQueryBudgetTest.php::bounds required send work by destinations for N=1 100 10000 with paired observations"
                 ],
                 "negative": [
-                    "tests/Arch/PublicBudgetTest.php"
+                    "tests/Arch/PublicBudgetTest.php::detects a budget regression against the frozen base without resetting it",
+                    "tests/Unit/Testkit/PackageBudgetToolingTest.php::keeps boot and memory observational and marks missing noisy or mismatched pairs inconclusive",
+                    "tests/Integration/Outbox/RequiredEffectQueryBudgetTest.php::detects disabled SQL member fanout synchronous work and oversized pages"
                 ]
             }
         },
@@ -1390,16 +1406,25 @@
             "status": "planned",
             "security": false,
             "sources": [
-                "docs/reference/performance.md"
+                "scripts/measure-package-budgets.php",
+                "tests/Fixtures/Budgets/package-artifacts.json",
+                "tests/Fixtures/Architecture/effect-budgets.json",
+                "tests/Fixtures/Budgets/forum-observations.json"
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/CoreBudgetTest.php"
+                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact and cold bootstrap budgets",
+                    "tests/Integration/Outbox/RequiredEffectQueryBudgetTest.php::bounds required send work by destinations for N=1 100 10000 with paired observations"
                 ],
                 "negative": [
-                    "tests/Arch/PublicBudgetTest.php"
+                    "tests/Arch/PublicBudgetTest.php::detects a budget regression against the frozen base without resetting it",
+                    "tests/Unit/Testkit/PackageBudgetToolingTest.php::keeps boot and memory observational and marks missing noisy or mismatched pairs inconclusive",
+                    "tests/Integration/Outbox/RequiredEffectQueryBudgetTest.php::detects disabled SQL member fanout synchronous work and oversized pages"
                 ]
-            }
+            },
+            "remaining_owners": [
+                "P5.3: qualification of matched Forum query/latency/lag/rerank/backlog observations. Audit/candidate deterministic archives and cold bootstrap are measured; missing observations are explicitly INCONCLUSIVE, without invented limits."
+            ]
         },
         {
             "id": "T49",
@@ -1489,7 +1514,10 @@
                 "negative": [
                     "tests/Arch/SupportMatrixTest.php"
                 ]
-            }
+            },
+            "remaining_owners": [
+                "P6.1"
+            ]
         },
         {
             "id": "T53",
@@ -1687,17 +1715,21 @@
             "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
             "owner": "public-surface",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
-                "tests/Arch/ApiClassificationTest.php"
+                "scripts/release/surface-diff.php",
+                "tests/Arch/Support/PublicBudget.php",
+                "tests/Fixtures/Api/public-additions.json"
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/PublicBudgetTest.php"
+                    "tests/Arch/PublicBudgetTest.php::requires an exact live necessity record for every real addition",
+                    "tests/Arch/PublicBudgetTest.php::accepts an optional capability with its concrete implementer"
                 ],
                 "negative": [
-                    "tests/Arch/ApiClassificationTest.php"
+                    "tests/Arch/ApiClassificationTest.php::rejects missing necessity unresolved evidence duplicates stale records and category evasion",
+                    "tests/Arch/PublicBudgetTest.php::reports a required Implement method as breaking even when it is called optional"
                 ]
             }
         },
@@ -2210,12 +2242,17 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/ArchitectureConformanceTest.php::positive"
+                    "tests/Arch/PackageGraphTest.php",
+                    "tests/Arch/ArchitectureConformanceTest.php"
                 ],
                 "negative": [
-                    "tests/Arch/ArchitectureConformanceTest.php::negative"
+                    "tests/Arch/PackageGraphTest.php",
+                    "tests/Arch/ArchitectureConformanceTest.php"
                 ]
-            }
+            },
+            "remaining_owners": [
+                "P6.3"
+            ]
         },
         {
             "id": "Q1",
@@ -2333,7 +2370,7 @@
             "proof": {
                 "positive": [
                     "docs/architecture/adr/0011-core-conformance-contract.md::**Q5–Q9**",
-                    "tests/Arch/CoreBudgetTest.php"
+                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact and cold bootstrap budgets"
                 ],
                 "negative": [
                     "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
@@ -2357,7 +2394,7 @@
             "proof": {
                 "positive": [
                     "docs/architecture/adr/0011-core-conformance-contract.md::**Q5–Q9**",
-                    "tests/Arch/CoreBudgetTest.php"
+                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact and cold bootstrap budgets"
                 ],
                 "negative": [
                     "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
@@ -2381,7 +2418,7 @@
             "proof": {
                 "positive": [
                     "docs/architecture/adr/0011-core-conformance-contract.md::**Q5–Q9**",
-                    "tests/Arch/CoreBudgetTest.php"
+                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact and cold bootstrap budgets"
                 ],
                 "negative": [
                     "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
@@ -2405,7 +2442,7 @@
             "proof": {
                 "positive": [
                     "docs/architecture/adr/0011-core-conformance-contract.md::**Q5–Q9**",
-                    "tests/Arch/CoreBudgetTest.php"
+                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact and cold bootstrap budgets"
                 ],
                 "negative": [
                     "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
@@ -2429,7 +2466,7 @@
             "proof": {
                 "positive": [
                     "docs/architecture/adr/0011-core-conformance-contract.md::**Q5–Q9**",
-                    "tests/Arch/CoreBudgetTest.php"
+                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact and cold bootstrap budgets"
                 ],
                 "negative": [
                     "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
@@ -3567,13 +3604,17 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/PublicBudgetTest.php"
+                    "tests/Arch/FrozenIdentitiesTest.php",
+                    "tests/Arch/ApiManifestTest.php"
                 ],
                 "negative": [
-                    "tests/Arch/ApiClassificationTest.php"
+                    "tests/Arch/FrozenIdentitiesTest.php"
                 ]
             },
-            "answer_anchor": "**Q47–Q50**"
+            "answer_anchor": "**Q47–Q50**",
+            "remaining_owners": [
+                "P6.1"
+            ]
         },
         {
             "id": "Q48",
@@ -3590,13 +3631,17 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/PublicBudgetTest.php"
+                    "tests/Arch/FrozenIdentitiesTest.php",
+                    "tests/Arch/ApiManifestTest.php"
                 ],
                 "negative": [
-                    "tests/Arch/ApiClassificationTest.php"
+                    "tests/Arch/FrozenIdentitiesTest.php"
                 ]
             },
-            "answer_anchor": "**Q47–Q50**"
+            "answer_anchor": "**Q47–Q50**",
+            "remaining_owners": [
+                "P6.1"
+            ]
         },
         {
             "id": "Q49",
@@ -3613,13 +3658,17 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/PublicBudgetTest.php"
+                    "tests/Arch/FrozenIdentitiesTest.php",
+                    "tests/Arch/ApiManifestTest.php"
                 ],
                 "negative": [
-                    "tests/Arch/ApiClassificationTest.php"
+                    "tests/Arch/FrozenIdentitiesTest.php"
                 ]
             },
-            "answer_anchor": "**Q47–Q50**"
+            "answer_anchor": "**Q47–Q50**",
+            "remaining_owners": [
+                "P6.1"
+            ]
         },
         {
             "id": "Q50",
@@ -3636,13 +3685,17 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/PublicBudgetTest.php"
+                    "tests/Arch/FrozenIdentitiesTest.php",
+                    "tests/Arch/ApiManifestTest.php"
                 ],
                 "negative": [
-                    "tests/Arch/ApiClassificationTest.php"
+                    "tests/Arch/FrozenIdentitiesTest.php"
                 ]
             },
-            "answer_anchor": "**Q47–Q50**"
+            "answer_anchor": "**Q47–Q50**",
+            "remaining_owners": [
+                "P6.1"
+            ]
         },
         {
             "id": "Q51",

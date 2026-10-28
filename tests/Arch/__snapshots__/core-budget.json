@@ -95,5 +95,11 @@
             "unsafe",
             "wire"
         ]
+    },
+    "artifact_budget": {
+        "receipt": "tests/Fixtures/Budgets/package-artifacts.json",
+        "input_sha": "17168c71241ac8c9724748117a4cb78b5f6cd15b",
+        "source_tree": "1e838892e05e90c904bf48ae0907f45e306f729fcd1370b09f923154aa112ebf",
+        "changes": "tests/Fixtures/Budgets/changes.json"
     }
 }

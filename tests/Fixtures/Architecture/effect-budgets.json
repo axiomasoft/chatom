@@ -10,7 +10,11 @@
             "transaction_roster_reads": 0,
             "transaction_presence_reads": 0,
             "null_driver_delivery_sql": 0,
-            "roster_sizes": [1, 100, 10000]
+            "roster_sizes": [
+                1,
+                100,
+                10000
+            ]
         },
         "fanout_after_claim": {
             "raw_select_limit": 101,
@@ -38,33 +42,57 @@
     "families": {
         "baseline_send": {
             "added_delivery_sql": 0,
-            "when": "null broadcast, null push, no external search, no durable agent, audit disabled"
+            "when": "null broadcast, null push, no external search, no durable agent, audit disabled",
+            "disabled_delivery_sql": 0,
+            "proof": "tests/Integration/Outbox/RequiredEffectQueryBudgetTest.php"
         },
         "broadcast": {
             "bulk_delivery_commands_max": 1,
             "identity_conflict_reads_max": 1,
-            "independent_of_subscriber_count": true
+            "independent_of_subscriber_count": true,
+            "disabled_delivery_sql": 0,
+            "proof": "tests/Integration/Outbox/RequiredEffectQueryBudgetTest.php"
         },
         "push": {
             "parent_intent_writes": 1,
             "transaction_roster_reads": 0,
             "transaction_presence_reads": 0,
-            "detail": "push"
+            "detail": "push",
+            "disabled_delivery_sql": 0,
+            "proof": "tests/Integration/Outbox/RequiredEffectQueryBudgetTest.php"
         },
         "agent": {
             "staging": "bounded by selected durable recipients",
-            "roster_page_max": 100
+            "roster_page_max": 100,
+            "disabled_delivery_sql": 0,
+            "proof": "tests/Integration/Outbox/RequiredEffectQueryBudgetTest.php"
         },
         "audit": {
-            "staging": "bounded by selected destinations"
+            "staging": "bounded by selected destinations",
+            "disabled_delivery_sql": 0,
+            "proof": "tests/Integration/Outbox/RequiredEffectQueryBudgetTest.php"
         },
         "search": {
             "external_intents_per_destination": 1,
-            "local_index": "same-connection upsert or delete"
+            "local_index": "same-connection upsert or delete",
+            "disabled_delivery_sql": 0,
+            "proof": "tests/Integration/Outbox/RequiredEffectQueryBudgetTest.php"
         },
         "webhooks": {
             "core_delivery_rows": 0,
-            "ledger": "webhook_deliveries"
+            "ledger": "webhook_deliveries",
+            "disabled_delivery_sql": 0,
+            "proof": "tests/Integration/Outbox/RequiredEffectQueryBudgetTest.php"
         }
+    },
+    "observations": {
+        "send_rosters": [
+            1,
+            100,
+            10000
+        ],
+        "send_pairs": "disabled/enabled, same isolated database and process; OBSERVED only",
+        "boot_pairs": "three interleaved fresh processes per archive profile, same host and dependency lock; INCONCLUSIVE on mismatch or noise",
+        "threshold": null
     }
 }

@@ -5393,7 +5393,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "e3c6bdb47214383d32d96cf475c330c99868509a78948168e72f57446c639b3b"
+            "sha256": "d6342357d53ec961e453a0a33f43fa7d19c5c1c1a094e720ac1ce24a6a25870f"
         },
         {
             "path": "packages/core/src/Telemetry/Enums/MetricOperation.php",

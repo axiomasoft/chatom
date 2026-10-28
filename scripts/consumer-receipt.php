@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__.'/package-source-hash.php';
+require_once __DIR__.'/measure-package-budgets.php';
 
 $rowFile = $argv[1] ?? '';
 $appDir = $argv[2] ?? '';
@@ -17,8 +18,10 @@ if ($rowFile === '' || $appDir === '' || $status === '' || $artifactsDir === '' 
 
 $row = json_decode(file_get_contents($rowFile), true, 512, JSON_THROW_ON_ERROR);
 $artifactHashes = [];
+$artifactMetrics = [];
 foreach (glob($artifactsDir.'/*.zip') ?: [] as $zip) {
     $artifactHashes[basename($zip)] = hash_file('sha256', $zip);
+    $artifactMetrics[basename($zip)] = packageBudgetArchive($zip);
 }
 
 $receipt = [
@@ -32,6 +35,9 @@ $receipt = [
     'php_cli' => PHP_VERSION,
     'composer' => trim((string) shell_exec('composer --version 2>/dev/null')),
     'artifact_sha256' => $artifactHashes,
+    'artifact_metrics' => $artifactMetrics,
+    'input_sha' => trim((string) shell_exec('git -C '.escapeshellarg(dirname(__DIR__)).' rev-parse HEAD')),
+    'dependency_lock_sha256' => is_file($appDir.'/composer.lock') ? hash_file('sha256', $appDir.'/composer.lock') : null,
     'source_sha256' => [
         'axiomasoft/chatom' => chatomPackageSourceHash(dirname(__DIR__).'/packages/core'),
     ],
@@ -62,6 +68,8 @@ if ($status === 'red') {
         'laravel/framework' => trim((string) shell_exec('cd '.escapeshellarg($appDir).' && composer show laravel/framework 2>/dev/null | grep versions')),
         'axiomasoft/chatom' => trim((string) shell_exec('cd '.escapeshellarg($appDir).' && composer show axiomasoft/chatom 2>/dev/null | grep versions')),
     ];
+    $budget = $appDir.'/package-budgets.json';
+    $receipt['package_budgets'] = is_file($budget) ? json_decode((string) file_get_contents($budget), true, flags: JSON_THROW_ON_ERROR) : null;
 }
 
 $out = rtrim($receiptsDir, '/').'/'.$row['id'].'.json';

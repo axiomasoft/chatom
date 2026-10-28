@@ -1,0 +1,28 @@
+{
+    "schema": "chatom.forum-observations/v1",
+    "source_sha": "82af55d5be9928b2a8f4a4775c161b43b4fb90ad",
+    "core_and_forum_boot": "package-artifacts.json and fresh candidate receipt; OBSERVED or INCONCLUSIVE only",
+    "binding_query_proof": "packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_feed_hydration_is_batched_and_does_not_lazy_load_as_page_size_grows",
+    "binding_read_batch_proof": "packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_approved_channel_batch_reads_once_in_caller_order_and_rejects_unbounded_input",
+    "binding_rerank_recovery_proof": "tests/Integration/Forum/ForumRerankDurabilityTest.php",
+    "latency": {
+        "verdict": "INCONCLUSIVE",
+        "samples": [],
+        "reason": "No matched base/candidate Forum request samples; boot is recorded separately."
+    },
+    "lag": {
+        "verdict": "INCONCLUSIVE",
+        "samples": [],
+        "reason": "No matched current host/source durable lag samples."
+    },
+    "rerank": {
+        "verdict": "INCONCLUSIVE",
+        "samples": [],
+        "reason": "Durable recovery proof remains binding; no matched rerank timing samples."
+    },
+    "backlog": {
+        "verdict": "INCONCLUSIVE",
+        "samples": [],
+        "reason": "No matched queue backlog observations; no fabricated throughput or latency ceiling."
+    }
+}
