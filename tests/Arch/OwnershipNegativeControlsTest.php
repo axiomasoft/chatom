@@ -420,6 +420,34 @@ test('N17: package graph rejects foreign internals while immutable ports stay le
     expect(implode("\n", $violations))->toContain('PKG-GRAPH-2')->toContain('InjectedDependency.php')->toContain('foreign Internal');
 });
 
+test('rejects an unused forum predis dependency through the shared detector', function (): void {
+    $root = dirname(__DIR__, 2);
+    $forum = json_decode((string) file_get_contents($root.'/packages/forum/composer.json'), true, flags: JSON_THROW_ON_ERROR);
+    $forum['require']['predis/predis'] = '^2.0';
+    $forum['repositories'][] = ['type' => 'path', 'url' => '../../packages/core'];
+    $problems = \Chatom\Tests\Arch\Support\FeatureDependencyOwnership::problems($root, [
+        'forum' => ['manifest' => $forum],
+    ]);
+
+    expect($problems)->toContain('forum requires unused predis/predis')
+        ->and($problems)->toContain('forum path-imports the monorepo');
+});
+
+test('rejects a core manifest that requires a module-only dependency', function (): void {
+    $root = dirname(__DIR__, 2);
+    $manifest = json_decode((string) file_get_contents($root.'/packages/core/composer.json'), true, flags: JSON_THROW_ON_ERROR);
+    $manifest['require']['ext-redis'] = '*';
+    $manifest['require']['predis/predis'] = '^2.0';
+    $manifest['require']['symfony/process'] = '^7.0';
+    $problems = \Chatom\Tests\Arch\Support\FeatureDependencyOwnership::problems($root, [
+        'core' => ['manifest' => $manifest],
+    ]);
+
+    expect($problems)->toContain('core requires unused ext-redis')
+        ->and($problems)->toContain('core requires unused predis/predis')
+        ->and($problems)->toContain('core requires unused symfony/process');
+});
+
 test('N18: readonly owner replay cannot write even its own table', function (): void {
     $path = 'packages/poll/src/Internal/Handlers/PollHandler.php';
     $source = (string) file_get_contents(ownershipRoot().'/'.$path);

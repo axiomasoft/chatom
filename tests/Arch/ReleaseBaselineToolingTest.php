@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Tests\Arch\Support\ReleasePackageIdentity;
 use ChatomTooling\Quality\BcSnapshots;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
@@ -92,6 +93,21 @@ it('maps the baseline gate G10 to the bc job', function (): void {
 
 require_once BASELINE_TOOLING_ROOT.'/scripts/release/baseline-ref.php';
 require_once BASELINE_TOOLING_ROOT.'/scripts/release/surface-diff.php';
+
+it('records the initial core minimum as the candidate source baseline and not as a historical release', function (): void {
+    require_once BASELINE_TOOLING_ROOT.'/scripts/package-source-hash.php';
+    require_once BASELINE_TOOLING_ROOT.'/scripts/consumer-matrix-rows.php';
+    $catalogue = json_decode((string) file_get_contents(BASELINE_TOOLING_ROOT.'/tests/Consumer/core-minimum-catalogue.json'), true, flags: JSON_THROW_ON_ERROR);
+    $hash = chatomPackageSourceHash(BASELINE_TOOLING_ROOT.'/packages/core');
+    $selected = consumerMinimumSelect($catalogue, ['^1.0', '1.0.0'], $hash, '1.0.0');
+
+    expect($catalogue['historical_compatibility'])->toBeFalse()
+        ->and($selected['kind'])->toBe('initial-source-baseline')
+        ->and($selected['version'])->toBe('1.0.0')
+        ->and($selected['claims_historical_release'])->toBeFalse()
+        ->and($selected['package_sha256'])->toBe($hash)
+        ->and($selected['source_ref'])->toBe('workspace:packages/core');
+});
 
 it('selects package tags by SemVer and never uses the release at HEAD', function (): void {
     $repo = sys_get_temp_dir().'/chatom-package-baseline-'.bin2hex(random_bytes(6));
@@ -336,6 +352,75 @@ it('checks tags and builds Composer archives with each package version after a p
         $badRepository->run();
         expect($badRepository->getExitCode())->toBe(1)
             ->and($badRepository->getErrorOutput())->toContain('packages/forum/composer.json repositories[0] version of axiomasoft/chatom-poll');
+    } finally {
+        $files->remove($repo);
+    }
+});
+
+it('accepts independent package versions, tags, splits, changelogs and archives', function (): void {
+    $root = BASELINE_TOOLING_ROOT;
+    $matching = ReleasePackageIdentity::problems($root, [
+        'archives' => ['forum' => ['name' => 'axiomasoft/chatom-forum', 'version' => '1.0.0']],
+    ]);
+
+    expect($matching)->toBe([])
+        ->and(is_file($root.'/split.json'))->toBeTrue()
+        ->and(is_file($root.'/packages/forum/CHANGELOG.md'))->toBeTrue();
+});
+
+it('rejects a broken forum split identity', function (): void {
+    $problems = ReleasePackageIdentity::problems(BASELINE_TOOLING_ROOT, [
+        'split' => ['packages/forum' => ['repo' => 'axiomasoft/wrong', 'name' => 'axiomasoft/wrong']],
+    ]);
+
+    expect($problems)->toContain('packages/forum split identity does not match the package slug')
+        ->and($problems)->toContain('packages/forum composer name does not match split.json');
+});
+
+it('rejects a forum changelog that does not contain its package version', function (): void {
+    $problems = ReleasePackageIdentity::problems(BASELINE_TOOLING_ROOT, [
+        'changelogs' => ['forum' => "# Changelog\n\n## [9.9.9] - Unreleased\n"],
+    ]);
+
+    expect($problems)->toContain('forum changelog has no section for 1.0.0');
+});
+
+it('rejects an invalid independent package version', function (): void {
+    $problems = ReleasePackageIdentity::problems(BASELINE_TOOLING_ROOT, [
+        'versions' => ['forum' => '1.0.0-01'],
+    ]);
+
+    expect($problems)->toContain('forum version is not an independent SemVer');
+});
+
+it('rejects an archive whose manifest version is not the package version', function (): void {
+    $problems = ReleasePackageIdentity::problems(BASELINE_TOOLING_ROOT, [
+        'archives' => ['forum' => ['name' => 'axiomasoft/chatom-forum', 'version' => '9.9.9']],
+    ]);
+
+    expect($problems)->toContain('forum archive manifest does not match the package version');
+});
+
+it('rejects a package tag that is not an ancestor of HEAD', function (): void {
+    $repo = sys_get_temp_dir().'/chatom-package-tag-'.bin2hex(random_bytes(4));
+    $files = new Filesystem;
+    mkdir($repo, 0700);
+
+    try {
+        brGit($repo, ['init', '--quiet', '--initial-branch=main']);
+        brGit($repo, ['config', 'user.name', 'package tag fixture']);
+        brGit($repo, ['config', 'user.email', 'fixture@localhost']);
+        brGit($repo, ['config', 'commit.gpgsign', 'false']);
+        brGit($repo, ['config', 'tag.gpgsign', 'false']);
+        brGit($repo, ['config', 'core.hooksPath', '/dev/null']);
+        brGit($repo, ['commit', '--quiet', '--allow-empty', '-m', 'base']);
+        brGit($repo, ['checkout', '--quiet', '-b', 'side']);
+        brGit($repo, ['commit', '--quiet', '--allow-empty', '-m', 'side']);
+        brGit($repo, ['tag', 'forum/v1.0.0']);
+        brGit($repo, ['checkout', '--quiet', 'main']);
+
+        expect(fn () => brPackageResolve($repo, 'forum', 'HEAD'))
+            ->toThrow(RuntimeException::class, 'Package tags exist but no earlier reachable baseline');
     } finally {
         $files->remove($repo);
     }

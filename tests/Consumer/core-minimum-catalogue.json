@@ -1,0 +1,16 @@
+{
+    "schema": "chatom-core-minimum-catalogue/v1",
+    "historical_compatibility": false,
+    "statement": "No older published core release exists. The initial minimum is the candidate 1.0.0 source archive. This entry proves that declared minimum and does not claim historical 1.x compatibility.",
+    "entries": [
+        {
+            "package": "axiomasoft/chatom",
+            "version": "1.0.0",
+            "stability": "stable",
+            "kind": "initial-source-baseline",
+            "claims_historical_release": false,
+            "source_ref": "workspace:packages/core",
+            "package_sha256": "b46b4ab7c5bf74be812706e49c0b1df16eb1d22656d7011d7cba82e4a7fa5407"
+        }
+    ]
+}

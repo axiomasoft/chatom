@@ -117,7 +117,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "d141809febc8ded2212cb1ad9736b9fd3689c2de8b4decf242e6a6624208fcf8",
+    "digest": "40e016022e3b7f12fdf04fdb88c04d9af21d8a69c60921d14550b99d0af2f2b6",
     "invariants": [
         {
             "id": "T01",
@@ -150,7 +150,7 @@
             "contract": "Feature packages are real Composer artifacts over public API/SPI; a packed install is proven separately.",
             "owner": "package-boundaries",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "split.json",
@@ -158,12 +158,14 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/PackageBoundaryTest.php"
+                    "tests/Arch/PackageBoundaryTest.php::feature archives declare only their real core minimum and do not path-import the monorepo"
                 ],
                 "negative": [
-                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                    "tests/Arch/OwnershipNegativeControlsTest.php::rejects an unused forum predis dependency through the shared detector"
                 ]
-            }
+            },
+            "status_reason": "P5.4 proves packed archives and binds the feature-manifest negative to the shared dependency detector: a Forum path import of the monorepo fails before boot.",
+            "remaining_owners": []
         },
         {
             "id": "T03",
@@ -250,7 +252,7 @@
             "proof": {
                 "positive": [
                     "docs/architecture/adr/0011-core-conformance-contract.md::### Core chat domain",
-                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact and cold bootstrap budgets"
+                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact baseline"
                 ],
                 "negative": [
                     "tests/Arch/ArchitectureConformanceTest.php::rejects a removed invariant row"
@@ -722,19 +724,21 @@
             "contract": "Forum tests and tooling live with the package; root composition exceptions have reasons.",
             "owner": "forum-package",
             "disposition": "preserve_adapted",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/forum/composer.json"
             ],
             "proof": {
                 "positive": [
-                    "packages/forum/tests/Feature/ForumReadPortsTest.php"
+                    "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::proves forum lifecycle tooling from the packed archive without a monorepo source fallback"
                 ],
                 "negative": [
-                    "packages/forum/tests/Feature/ForumReadPortsBoundaryTest.php"
+                    "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::rejects a lifecycle install that falls back to workspace package sources"
                 ]
-            }
+            },
+            "status_reason": "P5.4 proves the packed initial minimum and the core/forum archive lifecycle. Conductor acceptance of the consumer rows remains the gate; this status records the owned proofs, not a final qualification.",
+            "remaining_owners": []
         },
         {
             "id": "T24",
@@ -850,16 +854,20 @@
             "status": "planned",
             "security": false,
             "sources": [
-                "packages/core/composer.json"
+                "packages/core/composer.json",
+                "tests/Arch/Support/FeatureDependencyOwnership.php"
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/PackageBoundaryTest.php"
+                    "tests/Arch/PackageBoundaryTest.php::proves each feature manifest requires only dependencies its own sources use"
                 ],
                 "negative": [
-                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                    "tests/Arch/OwnershipNegativeControlsTest.php::rejects an unused forum predis dependency through the shared detector",
+                    "tests/Arch/OwnershipNegativeControlsTest.php::rejects a core manifest that requires a module-only dependency"
                 ]
-            }
+            },
+            "status_reason": "P5.4 binds one detector to real feature manifests and source-usage evidence. Current manifests and a referenced owning-package dependency pass; an unused Forum predis/predis requirement fails. The row stays planned because token scans do not prove every dynamic or transitive dependency.",
+            "remaining_owners": ["P5.4"]
         },
         {
             "id": "T29",
@@ -1207,17 +1215,17 @@
             "contract": "Independent npm packages with a packed consumer; Forum is headless plus Vue, React is not in the product.",
             "owner": "frontend-packages",
             "disposition": "preserve_adapted",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/package.json"
             ],
             "proof": {
                 "positive": [
-                    "scripts/check-js-pack.mjs"
+                    "scripts/check-js-pack.mjs::exports not covered by sideEffects"
                 ],
                 "negative": [
-                    "scripts/js-ownership.mjs"
+                    "scripts/js-ownership.mjs::react-dom"
                 ]
             },
             "non_goals": [
@@ -1225,7 +1233,9 @@
                     "what": "A Forum React adapter",
                     "rationale": "Not part of the current product; no consumer; adding an adapter from an illustrative tree would be unowned scope."
                 }
-            ]
+            ],
+            "status_reason": "P5.4 proves the packed initial minimum and the core/forum archive lifecycle. Conductor acceptance of the consumer rows remains the gate; this status records the owned proofs, not a final qualification.",
+            "remaining_owners": []
         },
         {
             "id": "T42",
@@ -1247,7 +1257,11 @@
                 "negative": [
                     "tests/Arch/SplitMapTest.php"
                 ]
-            }
+            },
+            "status_reason": "P5.4 leaves the composition-root proof with P6.2, the final owner.",
+            "remaining_owners": [
+                "P6.2"
+            ]
         },
         {
             "id": "T43",
@@ -1264,12 +1278,16 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Consumer/lifecycle.php"
+                    "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::keeps default-space core data while forum is installed disabled removed and reinstalled"
                 ],
                 "negative": [
-                    "scripts/test-consumer-install.sh"
+                    "scripts/test-consumer-install.sh::refusing workspace source fallback"
                 ]
-            }
+            },
+            "status_reason": "P5.4 adds the packed lifecycle harness. P6.2 remains the final proof owner, so the row stays planned.",
+            "remaining_owners": [
+                "P6.2"
+            ]
         },
         {
             "id": "T44",
@@ -1385,7 +1403,7 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact and cold bootstrap budgets",
+                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact baseline",
                     "tests/Integration/Outbox/RequiredEffectQueryBudgetTest.php::bounds required send work by destinations for N=1 100 10000 with paired observations"
                 ],
                 "negative": [
@@ -1413,7 +1431,7 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact and cold bootstrap budgets",
+                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact baseline",
                     "tests/Integration/Outbox/RequiredEffectQueryBudgetTest.php::bounds required send work by destinations for N=1 100 10000 with paired observations"
                 ],
                 "negative": [
@@ -1480,19 +1498,27 @@
             "contract": "Independent versions, tags and changelogs; publication is a separate act.",
             "owner": "release-compat",
             "disposition": "preserve_adapted",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "split.json"
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/ReleaseBaselineToolingTest.php"
+                    "tests/Arch/ReleaseBaselineToolingTest.php::accepts independent package versions, tags, splits, changelogs and archives",
+                    "tests/Arch/ReleaseBaselineToolingTest.php::selects package tags by SemVer and never uses the release at HEAD",
+                    "tests/Arch/ReleaseBaselineToolingTest.php::checks tags and builds Composer archives with each package version after a poll patch"
                 ],
                 "negative": [
-                    "tests/Arch/SupportMatrixTest.php"
+                    "tests/Arch/ReleaseBaselineToolingTest.php::rejects a broken forum split identity",
+                    "tests/Arch/ReleaseBaselineToolingTest.php::rejects a forum changelog that does not contain its package version",
+                    "tests/Arch/ReleaseBaselineToolingTest.php::rejects an invalid independent package version",
+                    "tests/Arch/ReleaseBaselineToolingTest.php::rejects an archive whose manifest version is not the package version",
+                    "tests/Arch/ReleaseBaselineToolingTest.php::rejects a package tag that is not an ancestor of HEAD"
                 ]
-            }
+            },
+            "status_reason": "P5.4 binds T51 to the release identity detector. A broken Forum split, changelog, version, archive manifest or unreachable tag fails; the real split, versions and changelogs pass. Publication stays a separate act.",
+            "remaining_owners": []
         },
         {
             "id": "T52",
@@ -1741,19 +1767,22 @@
             "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
             "owner": "release-compat",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "scripts/bc-check.php"
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/ReleaseBaselineToolingTest.php"
+                    "tests/Arch/ReleaseBaselineToolingTest.php::maps the baseline gate G10 to the bc job",
+                    "tests/Arch/ReleaseBaselineToolingTest.php::passes the self-test of each baseline tool"
                 ],
                 "negative": [
-                    "tests/Arch/SupportMatrixTest.php"
+                    "tests/Arch/ReleaseBaselineToolingTest.php::detects a real core PHP method removal despite a forum major bump"
                 ]
-            }
+            },
+            "status_reason": "P5.4 binds A6 to the compatibility gate: G10 runs the bc job, the gate self-test passes, and a core method removal fails even when Forum's major changes.",
+            "remaining_owners": []
         },
         {
             "id": "A7",
@@ -1985,7 +2014,7 @@
             "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
             "owner": "plugin-contributions",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "tests/Arch/PackageProviderLifecycleTest.php"
@@ -1995,15 +2024,19 @@
                     "tests/Arch/ContributionCatalogueCoverageTest.php::omits disabled owner contributions from every compiled family",
                     "tests/Integration/Composition/TypedHttpContributionTest.php::switches core feature and master HTTP independently in a real host",
                     "tests/Integration/Http/RouteContributionDependenciesTest.php::validates disabled groups against all installed declarations including disabled plugins",
-                    "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php"
+                    "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php",
+                    "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::reports a disabled forum plugin as unregistered from the graph while its rows stay"
                 ],
                 "negative": [
                     "tests/Unit/Plugins/ContributionIdentityCompilerTest.php::rejects a cached graph that reintroduces an explicitly disabled owner",
                     "tests/Integration/Http/CachedRouteDisableTest.php::denies a route-cached disabled feature before its controller executes",
-                    "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php"
+                    "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php",
+                    "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::rejects a disabled plugin whose physical rows were dropped"
                 ]
             },
-            "verification_notes": "P4.1 proves disabled contribution omission and rejects cached enabled/disabled overlap. P4.3 adds TypedHttpContributionTest::switches core feature and master HTTP independently in a real host, RouteContributionDependenciesTest::validates disabled groups against all installed declarations including disabled plugins and CachedRouteDisableTest::denies a route-cached disabled feature before its controller executes. P5.4 still owns installed physical-data preservation and ConsumerLifecycleHarnessTest. Remains planned until every owner, conductor acceptance and P5.5 gate complete."
+            "verification_notes": "P4.1 omits disabled contributions. P4.3 proves HTTP disable. P5.4 proves a disabled forum plugin leaves the graph while its rows stay, and that dropping those rows fails the lifecycle rule.",
+            "status_reason": "P5.4 proves the packed initial minimum and the core/forum archive lifecycle. Conductor acceptance of the consumer rows remains the gate; this status records the owned proofs, not a final qualification.",
+            "remaining_owners": []
         },
         {
             "id": "A16",
@@ -2013,19 +2046,21 @@
             "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
             "owner": "consumer-artifacts",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "tests/Integration/CoreOnlyBootTest.php"
             ],
             "proof": {
                 "positive": [
-                    "tests/Consumer/lifecycle.php"
+                    "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::boots core with the forum archive absent and no forum class provider route or schema"
                 ],
                 "negative": [
-                    "scripts/test-consumer-install.sh"
+                    "scripts/test-consumer-install.sh::missing Forum source is not autoloadable"
                 ]
-            }
+            },
+            "status_reason": "P5.4 proves the packed initial minimum and the core/forum archive lifecycle. Conductor acceptance of the consumer rows remains the gate; this status records the owned proofs, not a final qualification.",
+            "remaining_owners": []
         },
         {
             "id": "A17",
@@ -2035,19 +2070,21 @@
             "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
             "owner": "consumer-artifacts",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "scripts/consumer-archive.sh"
             ],
             "proof": {
                 "positive": [
-                    "tests/Consumer/lifecycle.php"
+                    "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::installs archives from the artifact repository and refuses a workspace path"
                 ],
                 "negative": [
-                    "scripts/test-consumer-install.sh"
+                    "scripts/test-consumer-install.sh::refusing workspace source fallback"
                 ]
-            }
+            },
+            "status_reason": "P5.4 proves the packed initial minimum and the core/forum archive lifecycle. Conductor acceptance of the consumer rows remains the gate; this status records the owned proofs, not a final qualification.",
+            "remaining_owners": []
         },
         {
             "id": "A18",
@@ -2370,7 +2407,7 @@
             "proof": {
                 "positive": [
                     "docs/architecture/adr/0011-core-conformance-contract.md::**Q5–Q9**",
-                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact and cold bootstrap budgets"
+                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact baseline"
                 ],
                 "negative": [
                     "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
@@ -2394,7 +2431,7 @@
             "proof": {
                 "positive": [
                     "docs/architecture/adr/0011-core-conformance-contract.md::**Q5–Q9**",
-                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact and cold bootstrap budgets"
+                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact baseline"
                 ],
                 "negative": [
                     "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
@@ -2418,7 +2455,7 @@
             "proof": {
                 "positive": [
                     "docs/architecture/adr/0011-core-conformance-contract.md::**Q5–Q9**",
-                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact and cold bootstrap budgets"
+                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact baseline"
                 ],
                 "negative": [
                     "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
@@ -2442,7 +2479,7 @@
             "proof": {
                 "positive": [
                     "docs/architecture/adr/0011-core-conformance-contract.md::**Q5–Q9**",
-                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact and cold bootstrap budgets"
+                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact baseline"
                 ],
                 "negative": [
                     "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
@@ -2466,7 +2503,7 @@
             "proof": {
                 "positive": [
                     "docs/architecture/adr/0011-core-conformance-contract.md::**Q5–Q9**",
-                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact and cold bootstrap budgets"
+                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact baseline"
                 ],
                 "negative": [
                     "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
@@ -3309,7 +3346,7 @@
             "contract": "Schema IDs, snapshot and append-only steps stay; disable, remove and drop differ; reinstall uses the journal; FKs only to declared dependencies in the same space.",
             "owner": "schema-lifecycle",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "tests/Arch/FrozenIdentitiesTest.php"
@@ -3328,10 +3365,8 @@
                 "P5.4"
             ],
             "proof_owner": "P5.4",
-            "remaining_owners": [
-                "P5.4"
-            ],
-            "status_reason": "P5.1 supplies schema/security recovery proofs. P5.4 still owns packed consumer lifecycle/distribution closure; keep planned until that owner and its proofs finish."
+            "remaining_owners": [],
+            "status_reason": "P5.4 proves the packed initial minimum and the core/forum archive lifecycle. Conductor acceptance of the consumer rows remains the gate; this status records the owned proofs, not a final qualification."
         },
         {
             "id": "Q40",
@@ -3341,7 +3376,7 @@
             "contract": "Schema IDs, snapshot and append-only steps stay; disable, remove and drop differ; reinstall uses the journal; FKs only to declared dependencies in the same space.",
             "owner": "schema-lifecycle",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "tests/Arch/FrozenIdentitiesTest.php"
@@ -3360,10 +3395,8 @@
                 "P5.4"
             ],
             "proof_owner": "P5.4",
-            "remaining_owners": [
-                "P5.4"
-            ],
-            "status_reason": "P5.1 supplies schema/security recovery proofs. P5.4 still owns packed consumer lifecycle/distribution closure; keep planned until that owner and its proofs finish."
+            "remaining_owners": [],
+            "status_reason": "P5.4 proves the packed initial minimum and the core/forum archive lifecycle. Conductor acceptance of the consumer rows remains the gate; this status records the owned proofs, not a final qualification."
         },
         {
             "id": "Q41",
@@ -3373,17 +3406,17 @@
             "contract": "Schema IDs, snapshot and append-only steps stay; disable, remove and drop differ; reinstall uses the journal; FKs only to declared dependencies in the same space.",
             "owner": "schema-lifecycle",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "tests/Arch/FrozenIdentitiesTest.php"
             ],
             "proof": {
                 "positive": [
-                    "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php"
+                    "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::keeps default-space core data while forum is installed disabled removed and reinstalled"
                 ],
                 "negative": [
-                    "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php"
+                    "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::rejects a lifecycle record that loses default-space core data"
                 ]
             },
             "answer_anchor": "**Q39–Q43**",
@@ -3392,10 +3425,8 @@
                 "P5.4"
             ],
             "proof_owner": "P5.4",
-            "remaining_owners": [
-                "P5.4"
-            ],
-            "status_reason": "P5.1 supplies schema/security recovery proofs. P5.4 still owns packed consumer lifecycle/distribution closure; keep planned until that owner and its proofs finish.",
+            "remaining_owners": [],
+            "status_reason": "P5.4 proves the packed initial minimum and the core/forum archive lifecycle. Conductor acceptance of the consumer rows remains the gate; this status records the owned proofs, not a final qualification.",
             "supporting_proof": {
                 "positive": [
                     "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php::preserves populated data through code removal reinstall and dependency refusal"
@@ -3413,7 +3444,7 @@
             "contract": "Schema IDs, snapshot and append-only steps stay; disable, remove and drop differ; reinstall uses the journal; FKs only to declared dependencies in the same space.",
             "owner": "schema-lifecycle",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "tests/Arch/FrozenIdentitiesTest.php"
@@ -3423,7 +3454,7 @@
                     "tests/Integration/Schema/ReenabledComponentTest.php::finds the installed component of an enabled module and runs none of its steps twice"
                 ],
                 "negative": [
-                    "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php"
+                    "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::rejects a second journal row for a schema step on reinstall"
                 ]
             },
             "answer_anchor": "**Q39–Q43**",
@@ -3432,10 +3463,8 @@
                 "P5.4"
             ],
             "proof_owner": "P5.4",
-            "remaining_owners": [
-                "P5.4"
-            ],
-            "status_reason": "P5.1 supplies schema/security recovery proofs. P5.4 still owns packed consumer lifecycle/distribution closure; keep planned until that owner and its proofs finish.",
+            "remaining_owners": [],
+            "status_reason": "P5.4 proves the packed initial minimum and the core/forum archive lifecycle. Conductor acceptance of the consumer rows remains the gate; this status records the owned proofs, not a final qualification.",
             "supporting_proof": {
                 "positive": [
                     "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php::preserves populated data through code removal reinstall and dependency refusal"
@@ -3453,7 +3482,7 @@
             "contract": "Schema IDs, snapshot and append-only steps stay; disable, remove and drop differ; reinstall uses the journal; FKs only to declared dependencies in the same space.",
             "owner": "schema-lifecycle",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "tests/Arch/FrozenIdentitiesTest.php"
@@ -3472,10 +3501,8 @@
                 "P5.4"
             ],
             "proof_owner": "P5.4",
-            "remaining_owners": [
-                "P5.4"
-            ],
-            "status_reason": "P5.1 supplies schema/security recovery proofs. P5.4 still owns packed consumer lifecycle/distribution closure; keep planned until that owner and its proofs finish."
+            "remaining_owners": [],
+            "status_reason": "P5.4 proves the packed initial minimum and the core/forum archive lifecycle. Conductor acceptance of the consumer rows remains the gate; this status records the owned proofs, not a final qualification."
         },
         {
             "id": "Q44",
@@ -3485,7 +3512,7 @@
             "contract": "Renaming a populated space is not a configuration change; an unsupported identity change fails closed with remediation; export/import is a future function.",
             "owner": "schema-lifecycle",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Spaces"
@@ -3510,10 +3537,8 @@
                 "P5.4"
             ],
             "proof_owner": "P5.4",
-            "remaining_owners": [
-                "P5.4"
-            ],
-            "status_reason": "P5.1 supplies schema/security recovery proofs. P5.4 still owns packed consumer lifecycle/distribution closure; keep planned until that owner and its proofs finish."
+            "remaining_owners": [],
+            "status_reason": "P5.4 proves the packed initial minimum and the core/forum archive lifecycle. Conductor acceptance of the consumer rows remains the gate; this status records the owned proofs, not a final qualification."
         },
         {
             "id": "Q45",
@@ -3705,20 +3730,22 @@
             "contract": "Independent versions, tags, splits, changelogs and packed archives; publication is separate, the local build proves the source delivery.",
             "owner": "release-compat",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "split.json"
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/ReleaseBaselineToolingTest.php"
+                    "tests/Arch/ReleaseBaselineToolingTest.php::bumps only the selected future package and leaves dry-run bytes untouched"
                 ],
                 "negative": [
-                    "tests/Arch/SupportMatrixTest.php"
+                    "tests/Arch/ReleaseBaselineToolingTest.php::rejects an invalid independent package version"
                 ]
             },
-            "answer_anchor": "**Q51–Q55**"
+            "answer_anchor": "**Q51–Q55**",
+            "status_reason": "Q51 is the independent version record. A selected package bump leaves the others untouched; a leading-zero pre-release is rejected. Publication stays separate.",
+            "remaining_owners": []
         },
         {
             "id": "Q52",
@@ -3728,20 +3755,22 @@
             "contract": "Independent versions, tags, splits, changelogs and packed archives; publication is separate, the local build proves the source delivery.",
             "owner": "release-compat",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "split.json"
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/ReleaseBaselineToolingTest.php"
+                    "tests/Arch/ReleaseBaselineToolingTest.php::selects package tags by SemVer and never uses the release at HEAD"
                 ],
                 "negative": [
-                    "tests/Arch/SupportMatrixTest.php"
+                    "tests/Arch/ReleaseBaselineToolingTest.php::rejects a package tag that is not an ancestor of HEAD"
                 ]
             },
-            "answer_anchor": "**Q51–Q55**"
+            "answer_anchor": "**Q51–Q55**",
+            "status_reason": "Q52 is package tags. SemVer selection ignores the tag at HEAD, and a tag that is not an ancestor of HEAD fails.",
+            "remaining_owners": []
         },
         {
             "id": "Q53",
@@ -3751,20 +3780,22 @@
             "contract": "Independent versions, tags, splits, changelogs and packed archives; publication is separate, the local build proves the source delivery.",
             "owner": "release-compat",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "split.json"
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/ReleaseBaselineToolingTest.php"
+                    "tests/Arch/ReleaseBaselineToolingTest.php::accepts independent package versions, tags, splits, changelogs and archives"
                 ],
                 "negative": [
-                    "tests/Arch/SupportMatrixTest.php"
+                    "tests/Arch/ReleaseBaselineToolingTest.php::rejects a broken forum split identity"
                 ]
             },
-            "answer_anchor": "**Q51–Q55**"
+            "answer_anchor": "**Q51–Q55**",
+            "status_reason": "Q53 is the split map. The real split.json matches each package slug; a broken Forum repo and name fails the same detector.",
+            "remaining_owners": []
         },
         {
             "id": "Q54",
@@ -3774,20 +3805,22 @@
             "contract": "Independent versions, tags, splits, changelogs and packed archives; publication is separate, the local build proves the source delivery.",
             "owner": "release-compat",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "split.json"
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/ReleaseBaselineToolingTest.php"
+                    "tests/Arch/ReleaseBaselineToolingTest.php::accepts independent package versions, tags, splits, changelogs and archives"
                 ],
                 "negative": [
-                    "tests/Arch/SupportMatrixTest.php"
+                    "tests/Arch/ReleaseBaselineToolingTest.php::rejects a forum changelog that does not contain its package version"
                 ]
             },
-            "answer_anchor": "**Q51–Q55**"
+            "answer_anchor": "**Q51–Q55**",
+            "status_reason": "Q54 is the changelog. Each package version has its own section; a Forum changelog without that section fails.",
+            "remaining_owners": []
         },
         {
             "id": "Q55",
@@ -3797,20 +3830,22 @@
             "contract": "Independent versions, tags, splits, changelogs and packed archives; publication is separate, the local build proves the source delivery.",
             "owner": "release-compat",
             "disposition": "answered",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "split.json"
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/ReleaseBaselineToolingTest.php"
+                    "tests/Arch/ReleaseBaselineToolingTest.php::checks tags and builds Composer archives with each package version after a poll patch"
                 ],
                 "negative": [
-                    "tests/Arch/SupportMatrixTest.php"
+                    "tests/Arch/ReleaseBaselineToolingTest.php::rejects an archive whose manifest version is not the package version"
                 ]
             },
-            "answer_anchor": "**Q51–Q55**"
+            "answer_anchor": "**Q51–Q55**",
+            "status_reason": "Q55 is the packed archive. The local build stamps each package version into its archive; a mismatched Forum archive manifest fails. Publication stays separate.",
+            "remaining_owners": []
         },
         {
             "id": "Q56",

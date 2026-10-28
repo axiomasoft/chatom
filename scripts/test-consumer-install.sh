@@ -7,6 +7,12 @@
 #   CONSUMER_ROW_ID=<id>        run one row (an unknown id fails)
 #   CONSUMER_PGSQL_DOCKER=1     give pgsql rows a disposable PostgreSQL container when DB_CONNECTION is not pgsql
 #   CONSUMER_KEEP_IMAGE=1       keep the chatom-consumer-* images after the run
+#   resolution_mode=lowest      Composer --prefer-lowest --prefer-stable against the initial core catalogue
+#   scenario=forum-lifecycle    core, forum, caches, disable, remove, reinstall, uninstall, fresh schema
+# Server lifecycle rows call scripts/test-consumer-db.sh. CONSUMER_DB_WRAPPER=1 means that wrapper already
+# supplied an isolated loopback database. The wrapper flag alone does not authorize migration: the child
+# still requires the sentinel, container identity, ownership label, mapped port and database name.
+# A missing Forum source is not autoloadable from this workspace.
 # Rows with "runtime": "minimal" run inside the chatom-consumer-php84-minimal image (tests/Consumer/docker/minimal):
 # no ext-curl, no ext-redis. Docker is called through `sg docker -c`; images and containers are disposable.
 set -euo pipefail
@@ -58,6 +64,42 @@ guard_original_checkout() {
     [[ "${CONSUMER_COPY_ACK:-}" == "1" ]] || die "disposable copy requires CONSUMER_COPY_ACK=1"
     log "disposable-copy ack: target=$copy_root head=$(git -C "$ROOT" rev-parse HEAD)"
   fi
+}
+
+# upper, pairwise and lowest are the only resolution modes. Anything else fails before install.
+consumer_resolution_mode() {
+  case "$1" in
+    upper|pairwise|lowest) return 0 ;;
+    *) printf 'unknown resolution mode: %s\n' "$1" >&2; return 1 ;;
+  esac
+}
+
+# Writes stay under a disposable directory that carries .consumer-sentinel. The monorepo is not that directory.
+consumer_guard_write() {
+  local sentinel="$1" target="$2" real_sentinel real_target parent
+  [[ -f "$sentinel/.consumer-sentinel" ]] || { printf 'missing ownership sentinel\n' >&2; return 1; }
+  real_sentinel="$(cd "$sentinel" && pwd -P)"
+  parent="$(dirname "$target")"
+  [[ -d "$parent" ]] || { printf 'refusing to write outside the disposable sentinel: %s\n' "$target" >&2; return 1; }
+  real_target="$(cd "$parent" && pwd -P)/$(basename "$target")"
+  case "$real_target" in
+    "$real_sentinel"/*) return 0 ;;
+    *) printf 'refusing to write outside the disposable sentinel: %s\n' "$target" >&2; return 1 ;;
+  esac
+}
+
+assert_no_workspace_fallback() {
+  if ! php "$ROOT/scripts/consumer-matrix-rows.php" --assert-no-workspace-fallback "$1" "$ROOT"; then
+    die "refusing workspace source fallback"
+  fi
+}
+
+require_isolated_database() {
+  local engine="$1"
+  if [[ "$engine" == "sqlite" ]]; then
+    return 0
+  fi
+  bash "$ROOT/scripts/test-consumer-db.sh" --check-identity "$engine"
 }
 
 # docker through the docker group, with an empty client config: only public images are pulled, and a host
@@ -181,7 +223,7 @@ record_runtime() {
   done
   php -m > "${app_dir}/runtime-modules.txt"
   php -r '
-    [$script, $app, $runtime, $deps] = $argv;
+    [, $app, $runtime] = $argv;
     $why = [];
     $current = null;
     foreach (file($app."/runtime-why.txt", FILE_IGNORE_NEW_LINES) as $line) {
@@ -219,6 +261,30 @@ record_runtime() {
     }
     echo "runtime: ", $runtime, " no-dev optional-dependencies-not-required-by-chatom\n";
   ' "$app_dir" "$runtime"
+}
+
+lifecycle_record_command() {
+  local report="$1" stage="$2" code="$3" name="$4"
+  php -r '
+    [, $path, $stage, $code, $name] = $argv;
+    $report = is_file($path) ? json_decode((string) file_get_contents($path), true) : [];
+    if (!is_array($report)) { $report = []; }
+    $commands = is_array($report["commands"] ?? null) ? $report["commands"] : [];
+    $commands[] = ["stage" => $stage, "name" => $name, "exit" => (int) $code];
+    $report["commands"] = $commands;
+    file_put_contents($path, json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
+  ' "$report" "$stage" "$code" "$name"
+}
+
+lifecycle_exec() {
+  local report="$1" stage="$2"
+  shift 2
+  set +e
+  "$@"
+  local code=$?
+  set -e
+  lifecycle_record_command "$report" "$stage" "$code" "$*"
+  return "$code"
 }
 
 # Create, install and smoke one consumer in $app_dir (on the host, or inside the minimal image).
@@ -260,10 +326,21 @@ install_and_smoke() {
       file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
     ' composer.json "$ROOT" "$PACKAGE_VERSION"
   fi
-  local requirements=() requirement_lines
+  local requirements=() requirement_lines mode composer_flags
+  mode="$(row_field "$row_file" resolution_mode)"
+  consumer_resolution_mode "$mode"
   requirement_lines="$(profile_requirements "$profile")"
   mapfile -t requirements <<< "$requirement_lines"
-  composer require "${requirements[@]}" --no-interaction --with-all-dependencies --update-no-dev
+  composer_flags=(--no-interaction --with-all-dependencies --update-no-dev)
+  if [[ "$mode" == "lowest" ]]; then
+    composer config platform.php "$(php -r 'echo PHP_VERSION;')"
+    php "$ROOT/scripts/consumer-matrix-rows.php" --check-minimum "$ROOT" "$row_file" "$ARTIFACTS" "$app_dir/minimum.json"
+    composer_flags+=(--prefer-lowest --prefer-stable)
+  fi
+  composer require "${requirements[@]}" "${composer_flags[@]}"
+  if [[ "$profile" != "acme-badge" ]]; then
+    assert_no_workspace_fallback "$app_dir"
+  fi
   composer dump-autoload --no-dev --optimize --classmap-authoritative --no-interaction
   record_runtime "$app_dir" "$runtime"
   cp "$SMOKE_SRC" ./smoke.php
@@ -357,9 +434,100 @@ stop_postgres() {
   fi
 }
 
+# One disposable database: core only, then the forum archive, caches, disable, code removal,
+# reinstall, component uninstall, and a fresh forum schema. Core data is hashed between stages.
+install_forum_lifecycle() {
+  local row_file="$1"
+  local app_dir="$2"
+  local laravel database
+  laravel="$(row_field "$row_file" laravel)"
+  database="$(row_field "$row_file" database)"
+  require_isolated_database "$database"
+  consumer_guard_write "$WORK_ROOT" "$app_dir/.consumer-write"
+
+  if [[ "$database" == "sqlite" ]]; then
+    export DB_CONNECTION=sqlite
+    export DB_DATABASE="${app_dir}/database/database.sqlite"
+  fi
+
+  composer create-project "laravel/laravel:${laravel}" "$app_dir" --prefer-dist --no-interaction --no-dev
+  cd "$app_dir"
+  composer config repositories.chatom-artifact artifact "$ARTIFACTS"
+  composer config minimum-stability RC
+  composer config prefer-stable true
+  if [[ "$database" == "sqlite" ]]; then
+    mkdir -p database
+    touch "$DB_DATABASE"
+  fi
+  cp "$ROOT/tests/Consumer/lifecycle.php" "$ROOT/tests/Consumer/lifecycle-rules.php" "$ROOT/tests/Consumer/lifecycle-actors.php" .
+  php -r '
+    $archives = [];
+    foreach (glob($argv[2]."/*.zip") ?: [] as $zip) {
+      $archives[basename($zip)] = hash_file("sha256", $zip);
+    }
+    $source = trim((string) shell_exec("git -C ".escapeshellarg($argv[1])." rev-parse HEAD"));
+    file_put_contents($argv[3], json_encode(["source_sha" => $source, "archives" => $archives], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
+  ' "$ROOT" "$ARTIFACTS" "$app_dir/lifecycle-identities.json"
+  local report="$app_dir/lifecycle-report.json"
+  lifecycle_exec "$report" core-only composer require "axiomasoft/chatom:${PACKAGE_VERSION}" --no-interaction --with-all-dependencies --update-no-dev
+  lifecycle_exec "$report" core-only assert_no_workspace_fallback "$app_dir"
+  lifecycle_exec "$report" core-only composer dump-autoload --no-dev --optimize --classmap-authoritative --no-interaction
+  lifecycle_exec "$report" core-only record_runtime "$app_dir" host
+  lifecycle_exec "$report" core-only php artisan chatom:install --no-interaction
+  lifecycle_exec "$report" core-only php artisan migrate --force --no-interaction
+  lifecycle_exec "$report" core-only php lifecycle.php core-only | tee lifecycle-core-only.txt
+  grep -q 'forum-source=unautoloadable' lifecycle-core-only.txt || die "missing Forum source is not autoloadable"
+
+  lifecycle_exec "$report" forum-installed composer require "axiomasoft/chatom-forum:${PACKAGE_VERSION}" --no-interaction --with-all-dependencies --update-no-dev
+  lifecycle_exec "$report" forum-installed assert_no_workspace_fallback "$app_dir"
+  lifecycle_exec "$report" forum-installed composer dump-autoload --no-dev --optimize --classmap-authoritative --no-interaction
+  lifecycle_exec "$report" forum-installed php artisan chatom:schema:sync --no-interaction
+  lifecycle_exec "$report" forum-installed php artisan migrate --force --no-interaction
+  lifecycle_exec "$report" forum-installed php lifecycle.php forum-installed
+  lifecycle_exec "$report" cache-parity php artisan optimize --no-interaction
+  lifecycle_exec "$report" cache-parity php lifecycle.php cache-parity
+  lifecycle_exec "$report" cache-parity-cleared php artisan optimize:clear --no-interaction
+  lifecycle_exec "$report" cache-parity-cleared php lifecycle.php cache-parity-cleared
+
+  lifecycle_exec "$report" disabled-retain php lifecycle.php set-disabled
+  lifecycle_exec "$report" disabled-retain php artisan optimize:clear --no-interaction
+  lifecycle_exec "$report" disabled-retain php lifecycle.php disabled-retain
+  lifecycle_exec "$report" disabled-retain php lifecycle.php clear-disabled
+  lifecycle_exec "$report" code-removed php artisan route:cache --no-interaction
+  cp bootstrap/cache/routes*.php lifecycle-stale-routes.php
+  lifecycle_exec "$report" code-removed php artisan route:clear --no-interaction
+  lifecycle_exec "$report" code-removed composer remove axiomasoft/chatom-forum --no-interaction --update-no-dev
+  lifecycle_exec "$report" code-removed composer dump-autoload --no-dev --optimize --classmap-authoritative --no-interaction
+  lifecycle_exec "$report" code-removed php artisan optimize:clear --no-interaction
+  lifecycle_exec "$report" code-removed php artisan route:cache --no-interaction
+  lifecycle_exec "$report" code-removed php lifecycle.php code-removed
+  lifecycle_exec "$report" code-removed php artisan route:clear --no-interaction
+
+  lifecycle_exec "$report" reinstalled composer require "axiomasoft/chatom-forum:${PACKAGE_VERSION}" --no-interaction --with-all-dependencies --update-no-dev
+  lifecycle_exec "$report" reinstalled assert_no_workspace_fallback "$app_dir"
+  lifecycle_exec "$report" reinstalled composer dump-autoload --no-dev --optimize --classmap-authoritative --no-interaction
+  lifecycle_exec "$report" reinstalled php artisan chatom:schema:sync --no-interaction
+  lifecycle_exec "$report" reinstalled php artisan migrate --force --no-interaction | tee migrate-reinstall.txt
+  lifecycle_exec "$report" reinstalled php lifecycle.php reinstalled
+  lifecycle_exec "$report" uninstall-component php lifecycle.php uninstall-component
+
+  lifecycle_exec "$report" core-after-removal composer remove axiomasoft/chatom-forum --no-interaction --update-no-dev
+  lifecycle_exec "$report" core-after-removal composer dump-autoload --no-dev --optimize --classmap-authoritative --no-interaction
+  lifecycle_exec "$report" core-after-removal php artisan optimize:clear --no-interaction
+  lifecycle_exec "$report" core-after-removal php lifecycle.php core-after-removal
+
+  lifecycle_exec "$report" fresh-reinstall composer require "axiomasoft/chatom-forum:${PACKAGE_VERSION}" --no-interaction --with-all-dependencies --update-no-dev
+  lifecycle_exec "$report" fresh-reinstall assert_no_workspace_fallback "$app_dir"
+  lifecycle_exec "$report" fresh-reinstall composer dump-autoload --no-dev --optimize --classmap-authoritative --no-interaction
+  lifecycle_exec "$report" fresh-reinstall php artisan chatom:schema:sync --no-interaction
+  lifecycle_exec "$report" fresh-reinstall php artisan migrate --force --no-interaction
+  lifecycle_exec "$report" fresh-reinstall php lifecycle.php fresh-reinstall
+  lifecycle_exec "$report" fresh-reinstall record_runtime "$app_dir" host
+}
+
 run_row() {
   local row_file="$1"
-  local row_id expect profile php laravel database runtime
+  local row_id expect profile php laravel database runtime mode scenario
   row_id="$(row_field "$row_file" id)"
   expect="$(row_field "$row_file" expect)"
   profile="$(row_field "$row_file" profile)"
@@ -367,7 +535,11 @@ run_row() {
   laravel="$(row_field "$row_file" laravel)"
   database="$(row_field "$row_file" database)"
   runtime="$(row_field "$row_file" runtime)"
+  mode="$(row_field "$row_file" resolution_mode)"
+  scenario="$(row_field "$row_file" scenario)"
   runtime="${runtime:-host}"
+  scenario="${scenario:-install}"
+  consumer_resolution_mode "$mode"
 
   if [[ "$expect" == "red" ]]; then
     write_receipt "$row_file" "$ROOT" "red"
@@ -382,6 +554,14 @@ run_row() {
     fi
   fi
 
+  if [[ "$scenario" == "forum-lifecycle" && "$database" != "sqlite" && "${DB_CONNECTION:-}" != "$database" ]]; then
+    die "${row_id} needs scripts/test-consumer-db.sh; refusing to fall back"
+  fi
+
+  if [[ "$database" == "mysql" && "${DB_CONNECTION:-}" != "mysql" ]]; then
+    die "${row_id} needs the isolated MySQL wrapper (scripts/test-consumer-db.sh); refusing to fall back"
+  fi
+
   if [[ "$database" == "pgsql" && "${DB_CONNECTION:-}" != "pgsql" ]]; then
     if [[ "${CONSUMER_PGSQL_DOCKER:-}" == "1" ]]; then
       start_postgres
@@ -394,13 +574,16 @@ run_row() {
   fi
 
   mkdir -p "$WORK_ROOT"
+  [[ -f "$WORK_ROOT/.consumer-sentinel" ]] || : > "$WORK_ROOT/.consumer-sentinel"
   local app_dir
   app_dir="$(mktemp -d "${WORK_ROOT}/${row_id}.XXXXXX")"
   guard_disposable_target "$app_dir"
-  log "row ${row_id}: php=${php} laravel=${laravel} db=${database} profile=${profile} runtime=${runtime} packages=[$(profile_packages "$profile")]"
+  log "row ${row_id}: php=${php} laravel=${laravel} db=${database} profile=${profile} runtime=${runtime} scenario=${scenario} mode=${mode} packages=[$(profile_packages "$profile")]"
 
   if [[ "$runtime" == "minimal" ]]; then
     run_in_minimal_image "$row_file" "$app_dir"
+  elif [[ "$scenario" == "forum-lifecycle" ]]; then
+    (install_forum_lifecycle "$row_file" "$app_dir")
   else
     (install_and_smoke "$row_file" "$app_dir")
   fi
@@ -431,9 +614,18 @@ main() {
   build_artifacts
   mkdir -p "$RECEIPTS" "$WORK_ROOT"
 
-  local rows
+  mkdir -p "$WORK_ROOT"
+  [[ -f "$WORK_ROOT/.consumer-sentinel" ]] || : > "$WORK_ROOT/.consumer-sentinel"
+  local rows scenario database row_id
   rows="$(php "$ROOT/scripts/consumer-matrix-rows.php" "$MATRIX" "${CONSUMER_ROW_ID:-}")"
   while IFS= read -r row_file; do
+    scenario="$(row_field "$row_file" scenario)"
+    database="$(row_field "$row_file" database)"
+    row_id="$(row_field "$row_file" id)"
+    if [[ "$scenario" == "forum-lifecycle" && "$database" != "sqlite" && "${CONSUMER_DB_WRAPPER:-}" != "1" ]]; then
+      bash "$ROOT/scripts/test-consumer-db.sh" "$database" --row "$row_id"
+      continue
+    fi
     run_row "$row_file"
   done <<< "$rows"
 

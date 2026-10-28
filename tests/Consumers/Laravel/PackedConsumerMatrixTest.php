@@ -119,9 +119,27 @@ test('every row has a green receipt with the packed-install evidence', function 
         ->and($receipt['profile'] ?? null)->toBe($row['profile'])
         ->and((string) ($evidence['archive_check'] ?? ''))->toStartWith('archive-check: ok')
         ->and($evidence['runtime']['no_dev'] ?? null)->toBeTrue()
-        ->and($evidence['runtime']['classmap_authoritative'] ?? null)->toBeTrue()
-        ->and($smoke)->toContain('core: send=ok history=ok read=ok', 'doctor: errors=0')
+        ->and($evidence['runtime']['classmap_authoritative'] ?? null)->toBeTrue();
+
+    if (($row['scenario'] ?? 'install') === 'forum-lifecycle') {
+        expect($receipt['lifecycle']['stages']['core-only'] ?? null)->toBe('ok')
+            ->and($receipt['lifecycle']['stages']['fresh-reinstall'] ?? null)->toBe('ok')
+            ->and($receipt['lifecycle']['core_digest_stable'] ?? null)->toBeTrue()
+            ->and($receipt['lifecycle']['historical_compatibility'] ?? null)->toBeFalse()
+            ->and(json_encode($receipt))->not->toContain('DB_PASSWORD');
+
+        return;
+    }
+
+    expect($smoke)->toContain('core: send=ok history=ok read=ok', 'doctor: errors=0')
         ->and($smoke)->toContain(in_array('chatom.webhooks', $modules, true) ? 'webhooks: register=ok relay=ok delivered=ok' : 'core: relay=ok');
+
+    if (($row['resolution_mode'] ?? '') === 'lowest') {
+        expect($receipt['minimum']['kind'] ?? null)->toBe('initial-source-baseline')
+            ->and($receipt['minimum']['claims_historical_release'] ?? null)->toBeFalse()
+            ->and($receipt['minimum']['historical_compatibility'] ?? null)->toBeFalse()
+            ->and($receipt['minimum']['version'] ?? null)->toBe('1.0.0');
+    }
 
     foreach ($evidence['runtime']['optional_dependencies'] ?? [] as $dependency => $requiredBy) {
         expect($requiredBy)->not->toContain('axiomasoft/chatom', "axiomasoft/chatom requires {$dependency}");

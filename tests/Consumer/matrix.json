@@ -1,7 +1,7 @@
 {
     "$schema": "urn:chatom:consumer-matrix:v1",
-    "schema_version": "1.1.0",
-    "pairwise_rationale": "Packed no-dev consumers of the single axiomasoft/chatom archive (O3.5): core-only, each module and all modules on PHP 8.4 × Laravel 13 SQLite; core-only and all-modules also on PostgreSQL; core-only once more in the minimal runtime image without ext-curl/ext-redis (G1); the independent acme-badge implementer. A profile's modules come from tests/Consumer/projects/<profile>/composer.json.",
+    "schema_version": "1.2.0",
+    "pairwise_rationale": "Packed no-dev consumers of the single axiomasoft/chatom archive (O3.5): core-only, each module and all modules on PHP 8.4 × Laravel 13 SQLite; core-only and all-modules also on PostgreSQL; core-only once more in the minimal runtime image without ext-curl/ext-redis (G1); the independent acme-badge implementer. Lowest rows resolve --prefer-lowest --prefer-stable against tests/Consumer/core-minimum-catalogue.json (the candidate 1.0.0 source archive, not a historical release). Forum lifecycle rows run core→install→caches→disable→remove→reinstall→uninstall→fresh on SQLite in CI; PostgreSQL and MySQL use scripts/test-consumer-db.sh on an isolated loopback container and are omitted from remote CI. A profile's modules come from tests/Consumer/projects/<profile>/composer.json.",
     "rows": [
         {"id": "cell-php84-l13-sqlite-acme-badge", "baseline": "B-EXT-acme-badge", "php": "8.4", "laravel": "13.*", "database": "sqlite", "profile": "acme-badge", "resolution_mode": "upper", "expect": "green"},
         {"id": "cell-php84-l13-sqlite-core", "baseline": "B-SUPPORT-laravel-13", "php": "8.4", "laravel": "13.*", "database": "sqlite", "profile": "core-only", "resolution_mode": "upper", "expect": "green"},
@@ -13,6 +13,11 @@
         {"id": "cell-php84-l13-sqlite-voice", "baseline": "B-PKG-php-voice", "php": "8.4", "laravel": "13.*", "database": "sqlite", "profile": "voice-message", "resolution_mode": "pairwise", "expect": "green"},
         {"id": "cell-php84-l13-sqlite-poll", "baseline": "B-PKG-php-poll", "php": "8.4", "laravel": "13.*", "database": "sqlite", "profile": "poll", "resolution_mode": "pairwise", "expect": "green"},
         {"id": "cell-php84-l13-sqlite-webhooks", "baseline": "B-PKG-php-webhooks", "php": "8.4", "laravel": "13.*", "database": "sqlite", "profile": "webhooks", "resolution_mode": "pairwise", "expect": "green"},
-        {"id": "cell-php84-l13-sqlite-forum", "baseline": "B-PKG-php-forum", "php": "8.4", "laravel": "13.*", "database": "sqlite", "profile": "forum", "resolution_mode": "pairwise", "expect": "green"}
+        {"id": "cell-php84-l13-sqlite-forum", "baseline": "B-PKG-php-forum", "php": "8.4", "laravel": "13.*", "database": "sqlite", "profile": "forum", "resolution_mode": "pairwise", "expect": "green"},
+        {"id": "cell-php84-l13-sqlite-core-lowest", "baseline": "B-SUPPORT-laravel-13", "php": "8.4", "laravel": "13.*", "database": "sqlite", "profile": "core-only", "resolution_mode": "lowest", "expect": "green"},
+        {"id": "cell-php84-l13-sqlite-forum-lowest", "baseline": "B-PKG-php-forum", "php": "8.4", "laravel": "13.*", "database": "sqlite", "profile": "forum", "resolution_mode": "lowest", "expect": "green"},
+        {"id": "cell-php84-l13-sqlite-forum-lifecycle", "baseline": "B-PKG-php-forum", "php": "8.4", "laravel": "13.*", "database": "sqlite", "profile": "forum", "resolution_mode": "upper", "scenario": "forum-lifecycle", "expect": "green"},
+        {"id": "cell-php84-l13-pgsql-forum-lifecycle", "baseline": "B-SUPPORT-db-postgresql", "php": "8.4", "laravel": "13.*", "database": "pgsql", "profile": "forum", "resolution_mode": "upper", "scenario": "forum-lifecycle", "expect": "green", "requires_service": "postgres", "omission_rationale": "Isolated local proof via scripts/test-consumer-db.sh; not a remote CI job."},
+        {"id": "cell-php84-l13-mysql-forum-lifecycle", "baseline": "B-SUPPORT-db-mysql", "php": "8.4", "laravel": "13.*", "database": "mysql", "profile": "forum", "resolution_mode": "upper", "scenario": "forum-lifecycle", "expect": "green", "requires_service": "mysql", "omission_rationale": "Isolated local proof via scripts/test-consumer-db.sh; not a remote CI job."}
     ]
 }
