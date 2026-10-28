@@ -117,7 +117,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "40e016022e3b7f12fdf04fdb88c04d9af21d8a69c60921d14550b99d0af2f2b6",
+    "digest": "84a73ef9f512fa017a1d2e2ce766802a4fbd21667015fb1c6b1c819c48dfe8d4",
     "invariants": [
         {
             "id": "T01",
@@ -923,7 +923,7 @@
             "contract": "One connection per space, no cross-space transaction or FK; model map and provider validated at compile.",
             "owner": "schema-lifecycle",
             "disposition": "preserve_adapted",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Spaces"
@@ -940,10 +940,8 @@
                 "P5.1"
             ],
             "proof_owner": "P5.1",
-            "remaining_owners": [
-                "P5.1"
-            ],
-            "status_reason": "P5.1 binds concrete behavioral positive/negative cases and focused SQLite/PostgreSQL/MySQL receipts. Conductor acceptance and the owning final proof gate remain pending; no final qualification is claimed."
+            "remaining_owners": [],
+            "verification_notes": "P5.5 F1 correction against reviewed source 2d71f1d30cfe2275c448b34b322768f6286e635a. P5.1 V1-V5 receipts in plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/registrations/P5.1/checks/ bind clean SHA 229b47584642377bea63194421bbab836ad86aa4; all exit 0 and all log SHA-256 values match. V2.json runs WriteOwnershipSpaceMappingTest on SQLite/PostgreSQL/MySQL: named and separate spaces use the selected engine, aliases share only their owner storage, and rolling back one space leaves the other unchanged. V5.json proves the compiler rejects colliding physical table ownership before SQL. Later OwnershipNegativeControlsTest proof: plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/autopilot/optimization-20261027/p5-4-final/V7.json, 187 passed/1567 assertions on SQLite; recorded candidate.head 90b0532797094e37449e88d66adbed2697c24674, without a dirty digest, for the corrected source committed as 2d71f1d30cfe2275c448b34b322768f6286e635a per plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/autopilot/optimization-20261027/p5-4-final/manifest.json. V7.log SHA-256 2835d795785cf434a7fbbb0b449c04c3fabbc260e2f7cc91f6a7d959a8c30c45. This is deterministic evidence, not another model approval."
         },
         {
             "id": "T32",
@@ -953,7 +951,7 @@
             "contract": "A package writes only its own tables; every projection has one writer and a rebuilder; uninstall is explicit.",
             "owner": "schema-lifecycle",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "tests/Fixtures/Schema/logical-ownership.json"
@@ -973,10 +971,8 @@
                 "P5.1"
             ],
             "proof_owner": "P5.1",
-            "remaining_owners": [
-                "P5.1"
-            ],
-            "status_reason": "P5.1 binds concrete behavioral positive/negative cases and focused SQLite/PostgreSQL/MySQL receipts. Conductor acceptance and the owning final proof gate remain pending; no final qualification is claimed."
+            "remaining_owners": [],
+            "verification_notes": "P5.5 F1 correction against reviewed source 2d71f1d30cfe2275c448b34b322768f6286e635a. P5.1 V1-V5 receipts in plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/registrations/P5.1/checks/ bind clean SHA 229b47584642377bea63194421bbab836ad86aa4; all exit 0 and all log SHA-256 values match. Owners P1.2 and P5.1 are complete. V2.json proves logical-to-physical table ownership on SQLite/PostgreSQL/MySQL. V1.json runs ProjectionRecoveryCoverageTest (4 passed/313 assertions), mapping live schema/contribution projections to their owning writer and rebuilder and rejecting a missing projection, foreign writer, invented field and absent negative control. V2.json also runs the exact corruption/deletion/repeated-rebuild cases in ProjectionRecoveryTest. V5.json proves N13 detects the real foreign core UPDATE missed by import/table/classmap guards. Later OwnershipNegativeControlsTest proof: plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/autopilot/optimization-20261027/p5-4-final/V7.json, 187 passed/1567 assertions on SQLite; recorded candidate.head 90b0532797094e37449e88d66adbed2697c24674, without a dirty digest, for the corrected source committed as 2d71f1d30cfe2275c448b34b322768f6286e635a per plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/autopilot/optimization-20261027/p5-4-final/manifest.json. V7.log SHA-256 2835d795785cf434a7fbbb0b449c04c3fabbc260e2f7cc91f6a7d959a8c30c45. This is deterministic evidence, not another model approval."
         },
         {
             "id": "T33",
@@ -986,7 +982,7 @@
             "contract": "Schema IDs, logical tables, keys, FKs, JSON, indexes, models and uninstall stay frozen; steps are append-only.",
             "owner": "schema-lifecycle",
             "disposition": "preserve_adapted",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "tests/Arch/FrozenIdentitiesTest.php"
@@ -1006,10 +1002,8 @@
                 "P5.1"
             ],
             "proof_owner": "P5.1",
-            "remaining_owners": [
-                "P5.1"
-            ],
-            "status_reason": "P5.1 binds concrete behavioral positive/negative cases and focused SQLite/PostgreSQL/MySQL receipts. Conductor acceptance and the owning final proof gate remain pending; no final qualification is claimed."
+            "remaining_owners": [],
+            "verification_notes": "P5.5 F1 correction against reviewed source 2d71f1d30cfe2275c448b34b322768f6286e635a. P5.1 V1-V5 receipts in plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/registrations/P5.1/checks/ bind clean SHA 229b47584642377bea63194421bbab836ad86aa4; all exit 0 and all log SHA-256 values match. V2.json runs WriteOwnershipSpaceMappingTest, StepMigrationTest and FreshMigrationOrderTest on SQLite/PostgreSQL/MySQL: append-upgrade preserves populated rows, existing migration file hashes and journal identities; early and timestamp-colliding dependent steps fail before emission. V5.json runs FrozenIdentitiesTest against extracted current identities and detects foreign DDL injected into the actual Poll schema writer. Later OwnershipNegativeControlsTest proof: plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/autopilot/optimization-20261027/p5-4-final/V7.json, 187 passed/1567 assertions on SQLite; recorded candidate.head 90b0532797094e37449e88d66adbed2697c24674, without a dirty digest, for the corrected source committed as 2d71f1d30cfe2275c448b34b322768f6286e635a per plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/autopilot/optimization-20261027/p5-4-final/manifest.json. V7.log SHA-256 2835d795785cf434a7fbbb0b449c04c3fabbc260e2f7cc91f6a7d959a8c30c45. This is deterministic evidence, not another model approval."
         },
         {
             "id": "T34",
@@ -1019,7 +1013,7 @@
             "contract": "Disable, remove code and drop data are different actions; reinstall uses the journal.",
             "owner": "schema-lifecycle",
             "disposition": "preserve_adapted",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/src/Schema"
@@ -1037,10 +1031,8 @@
                 "P5.1"
             ],
             "proof_owner": "P5.1",
-            "remaining_owners": [
-                "P5.1"
-            ],
-            "status_reason": "P5.1 binds concrete behavioral positive/negative cases and focused SQLite/PostgreSQL/MySQL receipts. Conductor acceptance and the owning final proof gate remain pending; no final qualification is claimed."
+            "remaining_owners": [],
+            "verification_notes": "P5.5 F1 correction against reviewed source 2d71f1d30cfe2275c448b34b322768f6286e635a. P5.1 V1-V5 receipts in plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/registrations/P5.1/checks/ bind clean SHA 229b47584642377bea63194421bbab836ad86aa4; all exit 0 and all log SHA-256 values match. V2.json runs WriteOwnershipSpaceMappingTest on SQLite/PostgreSQL/MySQL: disabling Poll removes contributions while preserving rows/journal; removed component up/down calls fail, reinstall keeps populated data/journal, dependency uninstall is refused, and explicit feature uninstall removes only its own table. V5.json separately proves removed migration calls fail before opening any connection. Later OwnershipNegativeControlsTest proof: plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/autopilot/optimization-20261027/p5-4-final/V7.json, 187 passed/1567 assertions on SQLite; recorded candidate.head 90b0532797094e37449e88d66adbed2697c24674, without a dirty digest, for the corrected source committed as 2d71f1d30cfe2275c448b34b322768f6286e635a per plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/autopilot/optimization-20261027/p5-4-final/manifest.json. V7.log SHA-256 2835d795785cf434a7fbbb0b449c04c3fabbc260e2f7cc91f6a7d959a8c30c45. This is deterministic evidence, not another model approval."
         },
         {
             "id": "T35",
@@ -1330,7 +1322,7 @@
             "contract": "Reauthorize on mutable permission state in core and plugin paths, shown by a negative control.",
             "owner": "security-evidence",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": true,
             "sources": [
                 "packages/core/src/Authorization"
@@ -1344,16 +1336,13 @@
                     "tests/Integration/Security/AuthorizationMatrixSensitivityTest.php::AuthorizationMatrix detects authorization removed from each gated operation"
                 ]
             },
-            "verification_notes": "P2.2 proves current locked authority and fail-before-owner-SQL controls. P5.1 owns the final authorization matrix, negative control and DB race proof; planned until those proofs and all owner receipts.",
+            "verification_notes": "P5.5 F1 correction against reviewed source 2d71f1d30cfe2275c448b34b322768f6286e635a. P5.1 V1-V5 receipts in plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/registrations/P5.1/checks/ bind clean SHA 229b47584642377bea63194421bbab836ad86aa4; all exit 0 and all log SHA-256 values match. Owners P2.2 and P5.1 are complete. V3.json runs AuthorizationMatrixCoverageTest and AuthorizationMatrixSensitivityTest on SQLite/PostgreSQL/MySQL (1171 passed/3644 assertions per engine, zero skips): cached core HTTP authority is reset and revoked membership denied without new effects; Forum membership changed at the actual transactional channel-read boundary is denied, while the unrevoked control mutates; removing each gated authorization decision causes a real unauthorized transition and fails the expected deny control. V2.json runs LockedMessageHandleTest on all three engines, including refusal of forged/rollback-invalidated authority before message SQL and independent physical channel-lock contention on both server engines. V4.json is the structural security-matrix check, not a substitute for these runtime cases.",
             "implementation_owners": [
                 "P2.2",
                 "P5.1"
             ],
             "proof_owner": "P5.1",
-            "remaining_owners": [
-                "P5.1"
-            ],
-            "status_reason": "P5.1 binds concrete behavioral positive/negative cases and focused SQLite/PostgreSQL/MySQL receipts. Conductor acceptance and the owning final proof gate remain pending; no final qualification is claimed."
+            "remaining_owners": []
         },
         {
             "id": "T46",
@@ -1918,7 +1907,7 @@
             "contract": "A projection registry maps every projection to one writer and one rebuilder, with a positive and a negative control.",
             "owner": "schema-lifecycle",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "tests/Arch/LifecycleWritersTest.php"
@@ -1940,10 +1929,8 @@
                 "P5.1"
             ],
             "proof_owner": "P5.1",
-            "remaining_owners": [
-                "P5.1"
-            ],
-            "status_reason": "P5.1 binds concrete behavioral positive/negative cases and focused SQLite/PostgreSQL/MySQL receipts. Conductor acceptance and the owning final proof gate remain pending; no final qualification is claimed."
+            "remaining_owners": [],
+            "verification_notes": "P5.5 F1 correction against reviewed source 2d71f1d30cfe2275c448b34b322768f6286e635a. P5.1 V1-V5 receipts in plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/registrations/P5.1/checks/ bind clean SHA 229b47584642377bea63194421bbab836ad86aa4; all exit 0 and all log SHA-256 values match. V1.json runs ProjectionRecoveryCoverageTest (4 passed/313 assertions), checking the live schema/contribution projection catalogue against owning writers/rebuilders and rejecting a missing projection, foreign writer, wrong field and missing recovery control. V2.json runs ProjectionRecoveryTest on SQLite/PostgreSQL/MySQL: exact repeated core rebuilds retain authoritative rows/effects, deleted/corrupted search rows are restored, unchanged-net-score vote corruption is detected, and missing zero-vote Poll options/invented tally keys are repaired. Its ServerRecoveryMatrixTest passes on both server engines with distinct sessions, observed lock contention and exact final vote/accept/repair state, including an older MySQL host snapshot. SQLite single-writer concurrency skips are explicitly not_applicable and are not counted as server proof."
         },
         {
             "id": "A13",
@@ -1984,7 +1971,7 @@
             "contract": "The gate has a detector, a positive control and a negative control, each reproducible.",
             "owner": "schema-lifecycle",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "tests/Arch/FrozenIdentitiesTest.php"
@@ -2001,10 +1988,8 @@
                 "P5.1"
             ],
             "proof_owner": "P5.1",
-            "remaining_owners": [
-                "P5.1"
-            ],
-            "status_reason": "P5.1 binds concrete behavioral positive/negative cases and focused SQLite/PostgreSQL/MySQL receipts. Conductor acceptance and the owning final proof gate remain pending; no final qualification is claimed."
+            "remaining_owners": [],
+            "verification_notes": "P5.5 F1 correction against reviewed source 2d71f1d30cfe2275c448b34b322768f6286e635a. P5.1 V1-V5 receipts in plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/registrations/P5.1/checks/ bind clean SHA 229b47584642377bea63194421bbab836ad86aa4; all exit 0 and all log SHA-256 values match. V2.json runs StepMigrationTest and FreshMigrationOrderTest on SQLite/PostgreSQL/MySQL: appending to a populated prefix preserves existing migration file hashes, rows and exact journal identities; early and timestamp-colliding dependent steps are rejected by the compiler before migration emission. Those files are unchanged since the P5.1 SHA. The same cases also pass in plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/autopilot/optimization-20261027/p5-4-final/V7.json (187 passed/1567 assertions on SQLite; recorded base SHA 90b0532797094e37449e88d66adbed2697c24674, no dirty digest; corrected source committed as 2d71f1d30cfe2275c448b34b322768f6286e635a per manifest.json)."
         },
         {
             "id": "A15",
@@ -2236,7 +2221,7 @@
             "contract": "A row schema rule separates protocol IDs (plugin, owner) from deployment package names.",
             "owner": "schema-lifecycle",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": true,
             "sources": [
                 "tests/Arch/FrozenIdentitiesTest.php"
@@ -2253,16 +2238,13 @@
                     "tests/Integration/Security/StoredIdentityConventionTest.php::stores protocol source aliases but refuses new package deployment and class identities through the actual owner writer"
                 ]
             },
-            "verification_notes": "P2.5 retains protocol owner/node identities and adds no deployment package identity to production rows. Canonical frozen identity positive/negative proofs are retained. The complete row-schema rule remains owned by P5.1; keep planned until that implementation and its proofs are accepted.",
+            "verification_notes": "P5.5 F1 correction against reviewed source 2d71f1d30cfe2275c448b34b322768f6286e635a. P5.1 V1-V5 receipts in plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/registrations/P5.1/checks/ bind clean SHA 229b47584642377bea63194421bbab836ad86aa4; all exit 0 and all log SHA-256 values match. Owners P2.5 and P5.1 are complete. V5.json runs FrozenIdentitiesTest: live first-party schema/writers and protocol aliases pass; actual Poll writer/schema overlays reject FQCN, package and deployment identities/columns. V3.json runs StoredIdentityConventionTest on SQLite/PostgreSQL/MySQL (1171 passed/3644 assertions per engine, zero skips): real owner writes retain protocol source aliases, invalid new identities fail without row changes, and existing legacy pointers remain unchanged through health diagnosis and an owner action. The retained external-host compatibility selector is separately covered by P2.5 V5: .swissknifeman/orch-artifacts/cnd-20261027T015055Z-13327a/P2.5/evidence/V5.json, scripts/t all tests/Integration/Documents/LegacyHostNodeCompatibilityTest.php, exit 0; recorded head 1e26a421bedfac28af4af92d77a4d16e911070a1 with dirty digest 8db24eb05da46f350f2c0b35bc5ef51f09c022ab2a8217025022aa8043c41861, accepted in a3a60440c6dcd88ad98b31cfb0c42ef738608180. That compatibility test is unchanged through the reviewed source.",
             "implementation_owners": [
                 "P2.5",
                 "P5.1"
             ],
             "proof_owner": "P5.1",
-            "remaining_owners": [
-                "P5.1"
-            ],
-            "status_reason": "P5.1 binds concrete behavioral positive/negative cases and focused SQLite/PostgreSQL/MySQL receipts. Conductor acceptance and the owning final proof gate remain pending; no final qualification is claimed."
+            "remaining_owners": []
         },
         {
             "id": "A25",
