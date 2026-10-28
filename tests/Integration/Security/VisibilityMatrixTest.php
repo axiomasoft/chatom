@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use Chatom\Forum\Internal\Models\ForumChannel;
+use Chatom\Forum\Internal\Models\ForumMessage;
+use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
@@ -38,6 +41,26 @@ beforeEach(function (): void {
 it('answers a reader the target is not shown to exactly as if it never existed', function (string $route, string $space, string $status): void {
     visibilityMatrixCheck($route, $space, $status);
 })->with(MatrixRows::shard(iterator_to_array(visibilityMatrixCases()), 0, 4));
+
+it('lists only open flags of the selected topic whose messages the moderator can see', function (string $status): void {
+    $world = visibilityMatrixWorld('forum', $status);
+    $otherChannel = ForumChannel::query()->create(['type' => 'forum_topic', 'created_by_type' => 'user', 'created_by_id' => MATRIX_MODERATOR]);
+    $otherMessage = ForumMessage::query()->create([
+        'channel_id' => $otherChannel->getKey(), 'sender_type' => 'user', 'sender_id' => MATRIX_AUTHOR,
+        'type' => MessageType::Regular, 'status' => MessageStatus::Sent, 'body' => 'other topic',
+    ]);
+    ForumFlag::query()->create([
+        'message_id' => $otherMessage->getKey(), 'flagger_member_type' => 'user', 'flagger_member_id' => MATRIX_MEMBER, 'reason' => 'Other topic',
+    ]);
+    ForumFlag::query()->create([
+        'message_id' => $world['target'], 'flagger_member_type' => 'user', 'flagger_member_id' => MATRIX_MODERATOR,
+        'reason' => 'Resolved', 'resolved_at' => now(),
+    ]);
+
+    $response = test()->getJson(route('chatom.forum.topics.flags', ['slug' => $world['slug'], 'space' => 'forum']), ['X-Chatom-Actor' => MATRIX_MODERATOR])->assertOk();
+
+    expect(array_column($response->json('data'), 'id'))->toBe($status === 'deleted' ? [] : [$world['flag']]);
+})->with(['visible', 'hidden', 'pending', 'deleted']);
 
 it('scopes solved search to the accepted answer visibility of the exact viewer', function (string $status): void {
     $world = visibilityMatrixWorld('forum', $status);

@@ -1,0 +1,772 @@
+{
+    "schema": "chatom-projections/v1",
+    "discovery": [
+        "compiled schema logical ownership",
+        "core tagged ProjectionRebuilder catalogue",
+        "compiled plugin RebuilderDefinition contributions",
+        "ForumSearchProjector and production ranking producers"
+    ],
+    "projections": [
+        {
+            "id": "PRJ-ACTIVITY",
+            "owner": "core",
+            "tables": {
+                "channels": [
+                    "last_message_id",
+                    "last_message_at"
+                ]
+            },
+            "authoritative": [
+                "messages.position",
+                "messages.status",
+                "messages.created_at",
+                "channels.created_at"
+            ],
+            "writer": "packages/core/src/Messages/Internal/Persistence/EloquentMessageRepository.php",
+            "rebuilder": "Chatom\\Repair\\Internal\\Services\\ActivityRebuilder",
+            "mode": "stored",
+            "check": "inspect",
+            "drift": "dryRun.drifted (authoritative journals are verify-only)",
+            "idempotent_apply": "tests/Integration/Schema/ProjectionRecoveryTest.php::rebuilds core projections exactly and repeatedly while retaining authoritative rows and effects",
+            "positive": [
+                "tests/Integration/Schema/ProjectionRecoveryTest.php::rebuilds core projections exactly and repeatedly while retaining authoritative rows and effects"
+            ],
+            "negative": [
+                "tests/Integration/Schema/ProjectionRecoveryTest.php::rebuilds core projections exactly and repeatedly while retaining authoritative rows and effects"
+            ]
+        },
+        {
+            "id": "PRJ-MEMBER-COUNT",
+            "owner": "core",
+            "tables": {
+                "channels": [
+                    "member_count"
+                ]
+            },
+            "authoritative": [
+                "members.channel_id",
+                "members.left_at"
+            ],
+            "writer": "packages/core/src/Channels/Internal/Persistence/EloquentChannelRepository.php",
+            "rebuilder": "Chatom\\Repair\\Internal\\Services\\MemberCountRebuilder",
+            "mode": "stored",
+            "check": "inspect",
+            "drift": "dryRun.drifted (authoritative journals are verify-only)",
+            "idempotent_apply": "tests/Integration/Schema/ProjectionRecoveryTest.php::rebuilds core projections exactly and repeatedly while retaining authoritative rows and effects",
+            "positive": [
+                "tests/Integration/Schema/ProjectionRecoveryTest.php::rebuilds core projections exactly and repeatedly while retaining authoritative rows and effects"
+            ],
+            "negative": [
+                "tests/Integration/Schema/ProjectionRecoveryTest.php::rebuilds core projections exactly and repeatedly while retaining authoritative rows and effects"
+            ]
+        },
+        {
+            "id": "PRJ-REACTION",
+            "owner": "core",
+            "tables": {
+                "messages": [
+                    "reaction_summary"
+                ]
+            },
+            "authoritative": [
+                "reactions.message_id",
+                "reactions.emoji"
+            ],
+            "writer": "packages/core/src/Reactions/Internal/Persistence/EloquentReactionRepository.php",
+            "rebuilder": "Chatom\\Repair\\Internal\\Services\\ReactionRebuilder",
+            "mode": "stored",
+            "check": "inspect",
+            "drift": "dryRun.drifted (authoritative journals are verify-only)",
+            "idempotent_apply": "tests/Integration/Schema/ProjectionRecoveryTest.php::rebuilds core projections exactly and repeatedly while retaining authoritative rows and effects",
+            "positive": [
+                "tests/Integration/Schema/ProjectionRecoveryTest.php::rebuilds core projections exactly and repeatedly while retaining authoritative rows and effects"
+            ],
+            "negative": [
+                "tests/Integration/Schema/ProjectionRecoveryTest.php::rebuilds core projections exactly and repeatedly while retaining authoritative rows and effects"
+            ]
+        },
+        {
+            "id": "PRJ-THREAD-ROOT",
+            "owner": "core",
+            "tables": {
+                "messages": [
+                    "thread_root_id"
+                ]
+            },
+            "authoritative": [
+                "messages.parent_id",
+                "messages.channel_id"
+            ],
+            "writer": "packages/core/src/Messages/Internal/Persistence/EloquentMessageRepository.php",
+            "rebuilder": "Chatom\\Repair\\Internal\\Services\\ThreadRootRebuilder",
+            "mode": "stored",
+            "check": "inspect",
+            "drift": "dryRun.drifted (authoritative journals are verify-only)",
+            "idempotent_apply": "tests/Integration/Schema/ProjectionRecoveryTest.php::rebuilds core projections exactly and repeatedly while retaining authoritative rows and effects",
+            "positive": [
+                "tests/Integration/Schema/ProjectionRecoveryTest.php::rebuilds core projections exactly and repeatedly while retaining authoritative rows and effects"
+            ],
+            "negative": [
+                "tests/Integration/Schema/ProjectionRecoveryTest.php::rebuilds core projections exactly and repeatedly while retaining authoritative rows and effects"
+            ],
+            "limitation": "Purged ancestors or cycles cannot be invented: repair refuses unresolved chains."
+        },
+        {
+            "id": "PRJ-PUBLIC-READ",
+            "owner": "core",
+            "tables": {
+                "members": [
+                    "last_read_position"
+                ]
+            },
+            "authoritative": [
+                "members.last_read_position",
+                "messages.position"
+            ],
+            "writer": "packages/core/src/ReadState/Internal/Services/ReadReceiptService.php",
+            "rebuilder": "Chatom\\Repair\\Internal\\Services\\PublicReadRebuilder",
+            "mode": "on-demand",
+            "check": "inspect",
+            "drift": "dryRun.drifted (authoritative journals are verify-only)",
+            "idempotent_apply": "tests/Integration/Schema/ProjectionRecoveryTest.php::rebuilds core projections exactly and repeatedly while retaining authoritative rows and effects",
+            "positive": [
+                "tests/Integration/Schema/ProjectionRecoveryTest.php::rebuilds core projections exactly and repeatedly while retaining authoritative rows and effects"
+            ],
+            "negative": [
+                "tests/Integration/Schema/ProjectionRecoveryTest.php::rebuilds core projections exactly and repeatedly while retaining authoritative rows and effects"
+            ],
+            "limitation": "Display is derived on read; apply only locks the authoritative mark, never moves it."
+        },
+        {
+            "id": "PRJ-POSITION",
+            "owner": "core",
+            "tables": {
+                "messages": [
+                    "position"
+                ],
+                "channels": [
+                    "next_message_position"
+                ]
+            },
+            "authoritative": [
+                "commit ordering; not reconstructible from surviving rows"
+            ],
+            "writer": "packages/core/src/Messages/Internal/Persistence/EloquentMessageRepository.php",
+            "rebuilder": "Chatom\\Repair\\Internal\\Services\\VerifyOnlyRebuilder",
+            "mode": "authoritative",
+            "check": "inspect",
+            "drift": "dryRun.drifted (authoritative journals are verify-only)",
+            "idempotent_apply": "tests/Integration/Schema/ProjectionRecoveryTest.php::refuses to regenerate authoritative position revision receipt and attempt identities",
+            "positive": [
+                "tests/Integration/Schema/ProjectionRecoveryTest.php::refuses to regenerate authoritative position revision receipt and attempt identities"
+            ],
+            "negative": [
+                "tests/Integration/Schema/ProjectionRecoveryTest.php::refuses to regenerate authoritative position revision receipt and attempt identities"
+            ],
+            "limitation": "Position allocation is authoritative history; deletion is not permission to renumber."
+        },
+        {
+            "id": "PRJ-REVISION",
+            "owner": "core",
+            "tables": {
+                "messages": [
+                    "revision"
+                ],
+                "channels": [
+                    "revision"
+                ],
+                "members": [
+                    "revision"
+                ]
+            },
+            "authoritative": [
+                "protected resource mutation history"
+            ],
+            "writer": "packages/core/src/Messages/Internal/Persistence/EloquentMessageRepository.php",
+            "rebuilder": "Chatom\\Repair\\Internal\\Services\\VerifyOnlyRebuilder",
+            "mode": "authoritative",
+            "check": "inspect",
+            "drift": "dryRun.drifted (authoritative journals are verify-only)",
+            "idempotent_apply": "tests/Integration/Schema/ProjectionRecoveryTest.php::refuses to regenerate authoritative position revision receipt and attempt identities",
+            "positive": [
+                "tests/Integration/Schema/ProjectionRecoveryTest.php::refuses to regenerate authoritative position revision receipt and attempt identities"
+            ],
+            "negative": [
+                "tests/Integration/Schema/ProjectionRecoveryTest.php::refuses to regenerate authoritative position revision receipt and attempt identities"
+            ],
+            "limitation": "Optimistic concurrency tokens cannot be synthesized by repair."
+        },
+        {
+            "id": "PRJ-RECEIPT",
+            "owner": "core",
+            "tables": {
+                "receipts": [
+                    "fingerprint",
+                    "state",
+                    "attempt"
+                ]
+            },
+            "authoritative": [
+                "committed idempotency outcomes"
+            ],
+            "writer": "packages/core/src/Operations/Internal/Persistence/ConnectionIdempotencyReceiptStore.php",
+            "rebuilder": "Chatom\\Repair\\Internal\\Services\\VerifyOnlyRebuilder",
+            "mode": "authoritative",
+            "check": "inspect",
+            "drift": "dryRun.drifted (authoritative journals are verify-only)",
+            "idempotent_apply": "tests/Integration/Schema/ProjectionRecoveryTest.php::refuses to regenerate authoritative position revision receipt and attempt identities",
+            "positive": [
+                "tests/Integration/Schema/ProjectionRecoveryTest.php::refuses to regenerate authoritative position revision receipt and attempt identities"
+            ],
+            "negative": [
+                "tests/Integration/Schema/ProjectionRecoveryTest.php::refuses to regenerate authoritative position revision receipt and attempt identities"
+            ],
+            "limitation": "Receipts are durable outcomes, not a cache to recreate by replaying commands."
+        },
+        {
+            "id": "PRJ-ATTEMPT",
+            "owner": "core",
+            "tables": {
+                "outbox": [
+                    "attempts"
+                ],
+                "outbox_deliveries": [
+                    "attempts",
+                    "lease_token"
+                ]
+            },
+            "authoritative": [
+                "delivery and lease state history"
+            ],
+            "writer": "packages/core/src/Outbox/Internal/DeliveryLeases.php",
+            "rebuilder": "Chatom\\Repair\\Internal\\Services\\VerifyOnlyRebuilder",
+            "mode": "authoritative",
+            "check": "inspect",
+            "drift": "dryRun.drifted (authoritative journals are verify-only)",
+            "idempotent_apply": "tests/Integration/Schema/ProjectionRecoveryTest.php::refuses to regenerate authoritative position revision receipt and attempt identities",
+            "positive": [
+                "tests/Integration/Schema/ProjectionRecoveryTest.php::refuses to regenerate authoritative position revision receipt and attempt identities"
+            ],
+            "negative": [
+                "tests/Integration/Schema/ProjectionRecoveryTest.php::refuses to regenerate authoritative position revision receipt and attempt identities"
+            ],
+            "limitation": "Recover through lease CAS/redrive, never repeat effects to reconstruct attempts."
+        },
+        {
+            "id": "PRJ-FORUM-VOTE",
+            "owner": "forum",
+            "tables": {
+                "message_vote_stats": [
+                    "up_count",
+                    "down_count",
+                    "score",
+                    "wilson",
+                    "last_vote_at"
+                ]
+            },
+            "authoritative": [
+                "message_votes.member_type",
+                "message_votes.member_id",
+                "message_votes.vote",
+                "message_votes.updated_at"
+            ],
+            "writer": "packages/forum/src/Votes/Internal/Persistence/ForumVoteStoreRepository.php",
+            "rebuilder": "Chatom\\Forum\\Internal\\Repair\\ForumVoteRebuilder",
+            "mode": "stored",
+            "check": "inspect",
+            "drift": "dryRun.drifted (authoritative journals are verify-only)",
+            "idempotent_apply": "tests/Integration/Schema/ProjectionRecoveryTest.php::detects every corrupted vote statistic even when the net score is unchanged",
+            "positive": [
+                "tests/Integration/Schema/ProjectionRecoveryTest.php::detects every corrupted vote statistic even when the net score is unchanged"
+            ],
+            "negative": [
+                "tests/Integration/Schema/ProjectionRecoveryTest.php::detects every corrupted vote statistic even when the net score is unchanged"
+            ]
+        },
+        {
+            "id": "PRJ-FORUM-RANK",
+            "owner": "forum",
+            "tables": {
+                "topics": [
+                    "hot_rank_key",
+                    "top_rank_key"
+                ]
+            },
+            "authoritative": [
+                "topics.hot_score",
+                "topics.top_score"
+            ],
+            "writer": "packages/forum/src/Ranking/Internal/Persistence/ForumRankingStoreRepository.php",
+            "rebuilder": "Chatom\\Forum\\Internal\\Repair\\ForumRankRebuilder",
+            "mode": "stored",
+            "check": "inspect",
+            "drift": "dryRun.drifted (authoritative journals are verify-only)",
+            "idempotent_apply": "tests/Integration/Schema/ProjectionRecoveryTest.php::rebuilds rank keys and poll tallies repeatedly without altering their authoritative choices",
+            "positive": [
+                "tests/Integration/Schema/ProjectionRecoveryTest.php::rebuilds rank keys and poll tallies repeatedly without altering their authoritative choices"
+            ],
+            "negative": [
+                "tests/Integration/Schema/ProjectionRecoveryTest.php::rebuilds rank keys and poll tallies repeatedly without altering their authoritative choices"
+            ],
+            "limitation": "Scores remain authoritative inputs to key repair; production rescore is separately bound below."
+        },
+        {
+            "id": "PRJ-FORUM-SEARCH",
+            "owner": "forum",
+            "tables": {
+                "search_document": [
+                    "message_id",
+                    "channel_id",
+                    "category_id",
+                    "author_type",
+                    "author_id",
+                    "body_text",
+                    "created_at"
+                ]
+            },
+            "authoritative": [
+                "message snapshots",
+                "topics.category_id"
+            ],
+            "writer": "packages/forum/src/Search/Internal/Persistence/ForumSearchStoreRepository.php",
+            "rebuilder": "Chatom\\Forum\\Internal\\Repair\\ForumSearchRebuilder",
+            "mode": "stored",
+            "check": "inspect",
+            "drift": "dryRun.drifted (authoritative journals are verify-only)",
+            "idempotent_apply": "tests/Integration/Schema/ProjectionRecoveryTest.php::reconstructs all search document fields after corruption and deletion without changing the post",
+            "positive": [
+                "tests/Integration/Schema/ProjectionRecoveryTest.php::reconstructs all search document fields after corruption and deletion without changing the post"
+            ],
+            "negative": [
+                "tests/Integration/Schema/ProjectionRecoveryTest.php::reconstructs all search document fields after corruption and deletion without changing the post"
+            ]
+        },
+        {
+            "id": "PRJ-POLL-TALLY",
+            "owner": "poll",
+            "tables": {
+                "polls": [
+                    "data"
+                ]
+            },
+            "authoritative": [
+                "poll_votes.option_id",
+                "poll_votes.actor_type",
+                "poll_votes.actor_id",
+                "polls.data.closed",
+                "message document options for this Poll instance (legacy rows without a matching node retain their keys)"
+            ],
+            "writer": "packages/poll/src/Internal/Persistence/PollStateStore.php",
+            "rebuilder": "Chatom\\Poll\\Internal\\Repair\\PollTallyRebuilder",
+            "mode": "stored",
+            "check": "inspect",
+            "drift": "dryRun.drifted (authoritative journals are verify-only)",
+            "idempotent_apply": "tests/Integration/Schema/ProjectionRecoveryTest.php::restores deleted zero-vote option tallies from the authoritative document and removes invented projection keys",
+            "positive": [
+                "tests/Integration/Schema/ProjectionRecoveryTest.php::restores deleted zero-vote option tallies from the authoritative document and removes invented projection keys"
+            ],
+            "negative": [
+                "tests/Integration/Schema/ProjectionRecoveryTest.php::restores deleted zero-vote option tallies from the authoritative document and removes invented projection keys"
+            ],
+            "limitation": "Only derived tally/count fields are rebuilt. Document options and authored closed state are authoritative; deleting a whole node is not a projection deletion."
+        }
+    ],
+    "derived": [
+        {
+            "id": "forum.ranking-scores",
+            "owner": "forum",
+            "authoritative": [
+                "message vote ballots",
+                "visible message snapshots",
+                "topic creation time"
+            ],
+            "writer": "packages/forum/src/Ranking/Internal/Persistence/ForumRankingStoreRepository.php",
+            "rebuilder": "packages/forum/src/Internal/Console/RerankTopicsCommand.php",
+            "positive": [
+                "tests/Integration/Composition/ForumRankingLockOrderTest.php::persists dirty marks before commit while deferring expensive send reranking to recovery"
+            ],
+            "negative": [
+                "tests/Integration/Composition/ForumRankingLockOrderTest.php::keeps the committed dirty marker recoverable when the rerank score write fails"
+            ]
+        },
+        {
+            "id": "forum.external-search",
+            "owner": "forum",
+            "authoritative": [
+                "authoritative post/topic/vote snapshots",
+                "search_projection_state retained revision and tombstone history"
+            ],
+            "writer": "packages/forum/src/Search/Internal/Services/ForumSearchProjector.php",
+            "rebuilder": "Chatom\\Forum\\Internal\\Repair\\ForumSearchRebuilder",
+            "positive": [
+                "tests/Integration/Outbox/DurableSearchProjectionTest.php::repairs from authoritative rows without publishing hidden bodies or creating repeated delivery debt"
+            ],
+            "negative": [
+                "tests/Integration/Outbox/DurableSearchProjectionTest.php::repairs deleted and newly private sources to stable tombstones without republishing their bodies"
+            ]
+        },
+        {
+            "id": "core.unread",
+            "owner": "core",
+            "authoritative": [
+                "member read mark",
+                "current visible message positions"
+            ],
+            "writer": "packages/core/src/ReadState/Internal/Services/ReadReceiptService.php",
+            "rebuilder": "on-demand query from authoritative mark; no persisted unread counter",
+            "positive": [
+                "tests/Integration/HttpAccessLayerTest.php::reports the unread count via the unread route"
+            ],
+            "negative": [
+                "tests/Integration/HttpAccessLayerTest.php::404s marking read in a private channel the actor is not in"
+            ]
+        }
+    ],
+    "database_matrix": [
+        {
+            "id": "fresh-install",
+            "proof": "tests/Integration/Schema/FreshUpgradedTest.php::gives the same schema when everything is installed at once and when components are added later",
+            "engines": {
+                "sqlite": {
+                    "requirement": "required"
+                },
+                "pgsql": {
+                    "requirement": "required"
+                },
+                "mysql": {
+                    "requirement": "required"
+                }
+            }
+        },
+        {
+            "id": "append-upgrade",
+            "proof": "tests/Integration/Schema/StepMigrationTest.php::appends an upgrade to a populated prefix without changing previous steps rows or journal identities",
+            "engines": {
+                "sqlite": {
+                    "requirement": "required"
+                },
+                "pgsql": {
+                    "requirement": "required"
+                },
+                "mysql": {
+                    "requirement": "required"
+                }
+            }
+        },
+        {
+            "id": "disable",
+            "proof": "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php::keeps disabled Poll contributions absent while preserving installed data and journal",
+            "engines": {
+                "sqlite": {
+                    "requirement": "required"
+                },
+                "pgsql": {
+                    "requirement": "required"
+                },
+                "mysql": {
+                    "requirement": "required"
+                }
+            }
+        },
+        {
+            "id": "remove-code-reinstall",
+            "proof": "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php::preserves populated data through code removal reinstall and dependency refusal",
+            "engines": {
+                "sqlite": {
+                    "requirement": "required"
+                },
+                "pgsql": {
+                    "requirement": "required"
+                },
+                "mysql": {
+                    "requirement": "required"
+                }
+            }
+        },
+        {
+            "id": "uninstall-dependency",
+            "proof": "tests/Integration/Schema/SchemaRegistryTest.php::refuses to uninstall a component whose dependent is no longer registered",
+            "engines": {
+                "sqlite": {
+                    "requirement": "required"
+                },
+                "pgsql": {
+                    "requirement": "required"
+                },
+                "mysql": {
+                    "requirement": "required"
+                }
+            }
+        },
+        {
+            "id": "uninstall-dry-run",
+            "proof": "tests/Integration/Schema/UninstallTest.php::refuses without --force when the run is not interactive",
+            "engines": {
+                "sqlite": {
+                    "requirement": "required"
+                },
+                "pgsql": {
+                    "requirement": "required"
+                },
+                "mysql": {
+                    "requirement": "required"
+                }
+            }
+        },
+        {
+            "id": "named-separate-alias-space",
+            "proof": "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php::isolates named separate and alias spaces on the selected database engine",
+            "engines": {
+                "sqlite": {
+                    "requirement": "required"
+                },
+                "pgsql": {
+                    "requirement": "required"
+                },
+                "mysql": {
+                    "requirement": "required"
+                }
+            }
+        },
+        {
+            "id": "populated-identity-change",
+            "proof": "tests/Integration/Schema/SpaceSchemaRulesTest.php::fails closed when a populated space changes identity without renaming any objects",
+            "engines": {
+                "sqlite": {
+                    "requirement": "required"
+                },
+                "pgsql": {
+                    "requirement": "required"
+                },
+                "mysql": {
+                    "requirement": "required"
+                }
+            }
+        },
+        {
+            "id": "projection-rebuild",
+            "proof": "tests/Integration/Schema/ProjectionRecoveryTest.php::reconstructs all search document fields after corruption and deletion without changing the post",
+            "engines": {
+                "sqlite": {
+                    "requirement": "required"
+                },
+                "pgsql": {
+                    "requirement": "required"
+                },
+                "mysql": {
+                    "requirement": "required"
+                }
+            }
+        },
+        {
+            "id": "delivery-leases",
+            "proof": "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php::fences every stale lease transition including retry dead cancel continuation renewal and success",
+            "engines": {
+                "sqlite": {
+                    "requirement": "required"
+                },
+                "pgsql": {
+                    "requirement": "required"
+                },
+                "mysql": {
+                    "requirement": "required"
+                }
+            }
+        },
+        {
+            "id": "lost-wake-send-ack",
+            "proof": "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php::recovers a committed lost wake and repeats an unacknowledged send with the same stable key",
+            "engines": {
+                "sqlite": {
+                    "requirement": "required"
+                },
+                "pgsql": {
+                    "requirement": "required"
+                },
+                "mysql": {
+                    "requirement": "required"
+                }
+            }
+        },
+        {
+            "id": "locked-oldest-row",
+            "proof": "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php::skips a locked oldest server row and resumes it after release while SQLite enforces a serial claim",
+            "engines": {
+                "sqlite": {
+                    "requirement": "required"
+                },
+                "pgsql": {
+                    "requirement": "required"
+                },
+                "mysql": {
+                    "requirement": "required"
+                }
+            }
+        },
+        {
+            "id": "production-ranking-locks",
+            "proof": "tests/Integration/Composition/ForumRankingLockOrderTest.php::serializes the production reranker before competing send vote hide and restore without a reversed wait cycle",
+            "engines": {
+                "sqlite": {
+                    "requirement": "not_applicable",
+                    "reason": "SQLite has one writer and cannot prove independent server row-lock wait ordering; the serial dirty-marker and repair cases still run."
+                },
+                "pgsql": {
+                    "requirement": "required"
+                },
+                "mysql": {
+                    "requirement": "required"
+                }
+            }
+        },
+        {
+            "id": "current-snapshot-revocation",
+            "proof": "tests/Integration/Pipelines/EnclosingSnapshotReauthorizeTest.php::refuses a contributed operation of an actor revoked after the host transaction read the seat",
+            "engines": {
+                "sqlite": {
+                    "requirement": "not_applicable",
+                    "reason": "Needs independent server sessions and a host repeatable-read snapshot; SQLite cannot supply that semantics."
+                },
+                "pgsql": {
+                    "requirement": "required"
+                },
+                "mysql": {
+                    "requirement": "required"
+                }
+            }
+        },
+        {
+            "id": "node-current-read",
+            "proof": "tests/Integration/Documents/OwnedNodeStateStoreTest.php::uses live current owner reads and rejects stale scope authority before owner SQL",
+            "engines": {
+                "sqlite": {
+                    "requirement": "required"
+                },
+                "pgsql": {
+                    "requirement": "required"
+                },
+                "mysql": {
+                    "requirement": "required"
+                }
+            }
+        },
+        {
+            "id": "node-replay",
+            "proof": "tests/Integration/Documents/OwnedNodeStateReadReplayTest.php::replays multiselect receipts with current state and no ballot mutation or new event",
+            "engines": {
+                "sqlite": {
+                    "requirement": "required"
+                },
+                "pgsql": {
+                    "requirement": "required"
+                },
+                "mysql": {
+                    "requirement": "required"
+                }
+            }
+        },
+        {
+            "id": "push-activation",
+            "proof": "tests/Integration/Outbox/PushActivationModeTest.php::qualifies an explicitly drained old-new process deployment and rejects premature durable activation",
+            "engines": {
+                "sqlite": {
+                    "requirement": "required"
+                },
+                "pgsql": {
+                    "requirement": "required"
+                },
+                "mysql": {
+                    "requirement": "required"
+                }
+            }
+        },
+        {
+            "id": "push-readiness",
+            "proof": "tests/Integration/Diagnostics/PushReadinessTest.php::qualifies configured default durable push only for the current process",
+            "engines": {
+                "sqlite": {
+                    "requirement": "required"
+                },
+                "pgsql": {
+                    "requirement": "required"
+                },
+                "mysql": {
+                    "requirement": "required"
+                }
+            }
+        },
+        {
+            "id": "push-kill-recovery",
+            "proof": "tests/Integration/Outbox/PushFanoutRecoveryTest.php::atomically rolls back children and checkpoint before commit and resumes after a lost settlement",
+            "engines": {
+                "sqlite": {
+                    "requirement": "required"
+                },
+                "pgsql": {
+                    "requirement": "required"
+                },
+                "mysql": {
+                    "requirement": "required"
+                }
+            }
+        }
+    ],
+    "additional_server_scenarios": [
+        {
+            "id": "concurrent-vote-accept",
+            "proof": "tests/Integration/Schema/ServerRecoveryMatrixTest.php::serializes concurrent production votes and accepted answers with independent server sessions",
+            "engines": {
+                "sqlite": {
+                    "requirement": "not_applicable",
+                    "reason": "Independent PostgreSQL/MySQL sessions are required for row-lock contention; SQLite's single writer cannot supply it."
+                },
+                "pgsql": {
+                    "requirement": "required"
+                },
+                "mysql": {
+                    "requirement": "required"
+                }
+            }
+        },
+        {
+            "id": "moderation-race",
+            "proof": "tests/Integration/Composition/Packages/forum/Feature/ForumReauthorizeRaceTest.php::holds an operation behind a revoke in flight, then refuses it once the revoke commits",
+            "engines": {
+                "sqlite": {
+                    "requirement": "not_applicable",
+                    "reason": "Independent PostgreSQL/MySQL sessions are required for row-lock contention; SQLite's single writer cannot supply it."
+                },
+                "pgsql": {
+                    "requirement": "required"
+                },
+                "mysql": {
+                    "requirement": "required"
+                }
+            }
+        },
+        {
+            "id": "deadlock-retry",
+            "proof": "tests/Integration/Operations/LockedMessageHandleTest.php::invalidates a failed deadlock attempt and allows only fresh handles on retry",
+            "engines": {
+                "sqlite": {
+                    "requirement": "required"
+                },
+                "pgsql": {
+                    "requirement": "required"
+                },
+                "mysql": {
+                    "requirement": "required"
+                }
+            }
+        }
+    ],
+    "qualification": {
+        "required_skip": "skipped_required",
+        "missing_receipt": "not_proven",
+        "null_push_driver": "negative control only",
+        "legacy_push_mode": "compatibility control only",
+        "durable_push": "non-null probe driver + strict doctor + activation/drain fixture + durable kill/recovery",
+        "status": "planned",
+        "remaining_owner": "Integrated acceptance receipts and final qualification belong to the coordinator/P6.2."
+    }
+}

@@ -1,0 +1,208 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Channels\Models\Channel;
+use Chatom\Forum\Enums\ForumProjection;
+use Chatom\Forum\Internal\Models\ForumChannel;
+use Chatom\Forum\Internal\Models\ForumMember;
+use Chatom\Forum\Internal\Models\ForumMessage;
+use Chatom\Forum\Ranking\Internal\Services\ForumRankKey;
+use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
+use Chatom\Forum\Topics\Internal\Models\ForumTopic;
+use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
+use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Models\Message;
+use Chatom\Poll\Enums\PollProjection;
+use Chatom\Poll\Internal\Models\PollVote;
+use Chatom\Poll\Models\Internal\PollExtension;
+use Chatom\Repair\Contracts\Projection;
+use Chatom\Repair\Data\RepairScope;
+use Chatom\Repair\Enums\RepairOutcome;
+use Chatom\Repair\Internal\Services\RepairService;
+use Chatom\Telemetry\Enums\ProjectionCode;
+use Chatom\Tests\Support\Composition\PollStateFixture;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+
+uses(RefreshDatabase::class);
+
+function recoveryScope(Projection $projection, string $space, string $id, ?string $digest = null): RepairScope
+{
+    return new RepairScope($space, $projection, [$id], ActorRef::of('operator', 'projection-recovery'), expectedDigest: $digest);
+}
+
+/** @return array{ForumChannel, ForumMessage, ForumTopic} */
+function recoveryForum(): array
+{
+    $actor = fakeId('recovery-author');
+    $channel = ForumChannel::query()->create(['type' => 'forum_topic', 'created_by_type' => 'user', 'created_by_id' => $actor]);
+    ForumMember::query()->create(['channel_id' => $channel->getKey(), 'actor_type' => 'user', 'actor_id' => $actor,
+        'channel_role' => 'owner', 'joined_at' => now(), 'notifications' => true]);
+    $message = ForumMessage::query()->create(['channel_id' => $channel->getKey(), 'sender_type' => 'user', 'sender_id' => $actor,
+        'type' => MessageType::Regular, 'status' => MessageStatus::Sent, 'body' => 'authoritative post',
+        'position' => 1, 'position_source' => 'commit', 'revision' => 1]);
+    $topic = ForumTopic::query()->create(['channel_id' => $channel->getKey(), 'slug' => 'recovery-topic',
+        'first_message_id' => $message->getKey(), 'forum_mode' => 'flat', 'hot_score' => 12.5, 'top_score' => 3.25,
+        'hot_rank_key' => ForumRankKey::zero(), 'top_rank_key' => ForumRankKey::zero()]);
+
+    return [$channel, $message, $topic];
+}
+
+/** Ignore audit intents: repair itself is audited, but it must never stage another business effect. */
+function recoveryEffects(): array
+{
+    $result = [];
+    foreach (['chatom', 'chatom_forum'] as $prefix) {
+        foreach (['outbox', 'outbox_deliveries'] as $logical) {
+            $query = DB::table($prefix.'_'.$logical)->orderBy('id');
+
+            if ($logical === 'outbox_deliveries') {
+                $query->where('consumer_key', '!=', 'core.audit');
+            }
+            $result[$prefix.'.'.$logical] = $query->get()->all();
+        }
+    }
+
+    return $result;
+}
+
+/** Assert drift before repair, exact semantic output afterwards and stable repeated application. */
+function recoverExactly(Projection $projection, string $space, string $id, Closure $snapshot, mixed $expected): void
+{
+    Http::preventStrayRequests();
+    $repair = app(RepairService::class);
+    $effects = recoveryEffects();
+    $preview = $repair->dryRun(recoveryScope($projection, $space, $id));
+    expect($preview->drifted)->toBe(1);
+    $scope = recoveryScope($projection, $space, $id, $preview->digest);
+    expect($repair->apply($scope)->outcome)->toBe(RepairOutcome::Applied)
+        ->and($snapshot())->toEqual($expected)
+        ->and($repair->dryRun(recoveryScope($projection, $space, $id))->drifted)->toBe(0);
+    expect($repair->apply($scope)->outcome)->toBe(RepairOutcome::Applied)
+        ->and($snapshot())->toEqual($expected)
+        ->and(recoveryEffects())->toEqual($effects);
+}
+
+it('detects every corrupted vote statistic even when the net score is unchanged', function (): void {
+    [, $message] = recoveryForum();
+    ForumMessageVote::query()->create(['message_id' => $message->getKey(), 'member_type' => 'user',
+        'member_id' => fakeId('recovery-voter'), 'vote' => ForumMessageVote::UP]);
+    $repair = app(RepairService::class);
+    $scope = recoveryScope(ForumProjection::Vote, 'forum', (string) $message->getKey());
+    $repair->apply(recoveryScope(ForumProjection::Vote, 'forum', (string) $message->getKey(), $repair->dryRun($scope)->digest));
+    $stat = ForumMessageVoteStat::query()->findOrFail($message->getKey());
+    $expected = $stat->only(['up_count', 'down_count', 'score', 'wilson', 'last_vote_at']);
+    $ballots = ForumMessageVote::query()->get()->toArray();
+    // Net score stays +1; checking only score used to miss all this damage.
+    foreach ([['up_count' => 8, 'down_count' => 7], ['wilson' => $expected['wilson'] + 0.0000000001], ['last_vote_at' => null]] as $corruption) {
+        $stat->forceFill($corruption)->save();
+        recoverExactly(ForumProjection::Vote, 'forum', (string) $message->getKey(),
+            fn () => $stat->fresh()->only(array_keys($expected)), $expected);
+        $stat->refresh();
+    }
+    expect(ForumMessageVote::query()->get()->toArray())->toBe($ballots);
+    $stat->delete();
+    recoverExactly(ForumProjection::Vote, 'forum', (string) $message->getKey(),
+        fn () => ForumMessageVoteStat::query()->findOrFail($message->getKey())->only(array_keys($expected)), $expected);
+});
+
+it('reconstructs all search document fields after corruption and deletion without changing the post', function (): void {
+    [$channel, $message] = recoveryForum();
+    $repair = app(RepairService::class);
+    $id = (string) $message->getKey();
+    $preview = $repair->dryRun(recoveryScope(ForumProjection::Search, 'forum', $id));
+    $repair->apply(recoveryScope(ForumProjection::Search, 'forum', $id, $preview->digest));
+    $doc = ForumSearchDocument::query()->findOrFail($id);
+    $expected = $doc->getAttributes();
+    $authoritative = $message->fresh()->getAttributes();
+    $doc->forceFill(['author_id' => fakeId('wrong-search-author')])->save();
+    recoverExactly(ForumProjection::Search, 'forum', $id, fn () => $doc->fresh()->getAttributes(), $expected);
+    $doc->delete();
+    recoverExactly(ForumProjection::Search, 'forum', $id, fn () => ForumSearchDocument::query()->findOrFail($id)->getAttributes(), $expected);
+    expect($message->fresh()->getAttributes())->toBe($authoritative)
+        ->and((string) ForumSearchDocument::query()->findOrFail($id)->channel_id)->toBe((string) $channel->getKey());
+});
+
+it('rebuilds core projections exactly and repeatedly while retaining authoritative rows and effects', function (string $damage): void {
+    $actor = fakeId('recovery-member');
+    $channel = Channel::query()->create(['type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => $actor, 'member_count' => 1]);
+    $member = ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'actor_type' => 'user', 'actor_id' => $actor,
+        'channel_role' => 'owner', 'joined_at' => now(), 'last_read_position' => 1]);
+    $root = Message::query()->create(['channel_id' => $channel->getKey(), 'sender_type' => 'user', 'sender_id' => $actor,
+        'type' => MessageType::Regular, 'status' => MessageStatus::Sent, 'body' => 'root', 'position' => 1, 'position_source' => 'commit', 'revision' => 1]);
+    $reply = Message::query()->create(['channel_id' => $channel->getKey(), 'sender_type' => 'user', 'sender_id' => $actor,
+        'type' => MessageType::Regular, 'status' => MessageStatus::Sent, 'body' => 'reply', 'position' => 2, 'position_source' => 'commit',
+        'revision' => 1, 'parent_id' => $root->getKey(), 'thread_root_id' => $root->getKey()]);
+    DB::table('chatom_reactions')->insert(['id' => fakeId('recovery-reaction'), 'message_id' => $reply->getKey(),
+        'actor_type' => 'user', 'actor_id' => $actor, 'emoji' => 'x', 'created_at' => now()]);
+    $memberBefore = $member->fresh()->getAttributes();
+    $rootBefore = $root->fresh()->getAttributes();
+    $replyBefore = $reply->fresh()->only(['body', 'content', 'sender_type', 'sender_id', 'revision', 'position', 'parent_id']);
+    $broken = $damage === 'deleted' ? null : 'corrupt';
+    DB::table('chatom_channels')->where('id', $channel->getKey())->update(['member_count' => $damage === 'deleted' ? 0 : 99,
+        'last_message_id' => null, 'last_message_at' => null]);
+    DB::table('chatom_messages')->where('id', $reply->getKey())->update(['reaction_summary' => $broken === null ? null : '{"bogus":99}',
+        'thread_root_id' => $broken === null ? null : $reply->getKey()]);
+    recoverExactly(ProjectionCode::MemberCount, 'default', (string) $channel->getKey(), fn () => (int) $channel->fresh()->member_count, 1);
+    recoverExactly(ProjectionCode::Activity, 'default', (string) $channel->getKey(),
+        fn () => $channel->fresh()->only(['last_message_id', 'last_message_at']),
+        ['last_message_id' => (string) $reply->getKey(), 'last_message_at' => $reply->created_at]);
+    recoverExactly(ProjectionCode::Reaction, 'default', (string) $reply->getKey(), fn () => $reply->fresh()->reaction_summary, ['x' => 1]);
+    recoverExactly(ProjectionCode::ThreadRoot, 'default', (string) $reply->getKey(), fn () => (string) $reply->fresh()->thread_root_id, (string) $root->getKey());
+    $repair = app(RepairService::class);
+    $scope = recoveryScope(ProjectionCode::PublicRead, 'default', (string) $channel->getKey());
+    $digest = $repair->dryRun($scope)->digest;
+    foreach (range(1, 2) as $_) {
+        expect($repair->apply(recoveryScope(ProjectionCode::PublicRead, 'default', (string) $channel->getKey(), $digest))->outcome)->toBe(RepairOutcome::Applied);
+    }
+    expect($member->fresh()->getAttributes())->toBe($memberBefore)
+        ->and($root->fresh()->getAttributes())->toBe($rootBefore)
+        ->and($reply->fresh()->only(['body', 'content', 'sender_type', 'sender_id', 'revision', 'position', 'parent_id']))
+        ->toBe($replyBefore);
+})->with(['corrupted', 'deleted']);
+
+it('refuses to regenerate authoritative position revision receipt and attempt identities', function (ProjectionCode $projection): void {
+    $id = fakeId('authoritative-row');
+    $before = recoveryEffects();
+    $repair = app(RepairService::class);
+    $preview = $repair->dryRun(recoveryScope($projection, 'default', $id));
+    $result = $repair->apply(recoveryScope($projection, 'default', $id, $preview->digest));
+    expect($result->outcome)->toBe(RepairOutcome::Refused)->and($result->reason)->toBe('verify_only')
+        ->and(recoveryEffects())->toEqual($before);
+})->with([ProjectionCode::Position, ProjectionCode::Revision, ProjectionCode::Receipt, ProjectionCode::Attempt]);
+
+it('rebuilds rank keys and poll tallies repeatedly without altering their authoritative choices', function (): void {
+    [$channel, $message, $topic] = recoveryForum();
+    recoverExactly(ForumProjection::Rank, 'forum', (string) $channel->getKey(), fn () => $topic->fresh()->only(['hot_rank_key', 'top_rank_key']),
+        ['hot_rank_key' => ForumRankKey::fromFloat(12.5), 'top_rank_key' => ForumRankKey::fromFloat(3.25)]);
+    expect($topic->fresh()->hot_score)->toBe(12.5)->and($topic->fresh()->top_score)->toBe(3.25);
+    $core = Channel::query()->create(['type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => fakeId('poll-owner')]);
+    $post = Message::query()->create(['channel_id' => $core->getKey(), 'sender_type' => 'user', 'sender_id' => fakeId('poll-owner'),
+        'type' => MessageType::Regular, 'status' => MessageStatus::Sent, 'body' => 'poll']);
+    $poll = PollExtension::query()->create(['message_id' => $post->getKey(), 'instance_id' => 'recovery-poll', 'version' => 1,
+        'data' => ['tallies' => ['A' => 99, 'B' => 5], 'totalVotes' => 104, 'closed' => true]]);
+    PollVote::query()->create(['poll_instance_id' => $poll->getKey(), 'actor_type' => 'user', 'actor_id' => fakeId('poll-voter'), 'option_id' => 'A']);
+    $ballots = PollVote::query()->get()->toArray();
+    recoverExactly(PollProjection::Tally, 'default', (string) $poll->getKey(), fn () => $poll->fresh()->data,
+        ['tallies' => ['A' => 1, 'B' => 0], 'totalVotes' => 1, 'closed' => true]);
+    expect(PollVote::query()->get()->toArray())->toBe($ballots)->and($message->fresh()->body)->toBe('authoritative post');
+});
+
+it('restores deleted zero-vote option tallies from the authoritative document and removes invented projection keys', function (): void {
+    $message = PollStateFixture::message();
+    PollStateFixture::act($message, ['A'], 'recovery-vote');
+    $poll = PollExtension::query()->where('message_id', $message->id->value)->firstOrFail();
+    $expected = ['tallies' => ['A' => 1, 'B' => 0], 'totalVotes' => 1, 'closed' => true];
+    $ballots = PollVote::query()->get()->toArray();
+    foreach ([['closed' => true], ['closed' => true, 'tallies' => ['A' => 99, 'invented' => 7], 'totalVotes' => 106]] as $damage) {
+        $poll->forceFill(['data' => $damage])->save();
+        recoverExactly(PollProjection::Tally, 'default', (string) $poll->getKey(), fn () => $poll->fresh()->data, $expected);
+    }
+    expect(PollVote::query()->get()->toArray())->toBe($ballots);
+});

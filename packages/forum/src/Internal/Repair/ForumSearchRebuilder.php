@@ -8,6 +8,7 @@ use Chatom\Forum\Enums\ForumProjection;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
 use Chatom\Forum\Search\Internal\Services\ForumSearchProjector;
+use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Messages\Contracts\MessageSnapshotReader;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageSnapshot;
@@ -82,9 +83,14 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
                 continue;
             }
 
-            $body = $message->body;
+            $topic = ForumTopic::query()->whereKey($message->channel->value)->first();
 
-            if (! $doc instanceof ForumSearchDocument || $doc->body_text !== $body || $this->visibilityDrifted($space, $messageId, $message)) {
+            if (! $doc instanceof ForumSearchDocument || $doc->body_text !== $message->body
+                || (string) $doc->channel_id !== $message->channel->value
+                || $doc->author_type !== $message->sender->type || (string) $doc->author_id !== $message->sender->id
+                || ($doc->category_id === null ? null : (string) $doc->category_id) !== ($topic?->category_id === null ? null : (string) $topic->category_id)
+                || $doc->created_at?->equalTo($message->createdAt) !== true
+                || $this->visibilityDrifted($space, $messageId, $message)) {
                 $drifted++;
             }
         }

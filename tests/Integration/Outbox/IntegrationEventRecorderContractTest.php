@@ -204,7 +204,6 @@ beforeEach(function (): void {
     Handler::$received = [];
     Handler::$constructed = 0;
     RecordingTenants::$tenant = null;
-    app()->instance(TenantContext::class, new RecordingTenants);
     LegacyConsumer::$received = false;
     Record::$captured = null;
     Record::$id = null;
@@ -216,6 +215,10 @@ beforeEach(function (): void {
             'properties' => ['channel_id' => ['type' => 'string']]], JSON_THROW_ON_ERROR));
     ChatomConfig::resetFixtures(app());
     Plugins::add(app(), RecordingPlugin::class);
+    // The booted registry may already have been resolved by an earlier fixture.
+    // Recompile its dependants as well as RuntimeDefinitions after registration.
+    ChatomConfig::override([]);
+    app()->instance(TenantContext::class, new RecordingTenants);
 });
 
 afterEach(function (): void {

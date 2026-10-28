@@ -87,7 +87,7 @@ final class CounterExtensionFixture
             $table->dateTime('created_at', 6)->nullable();
             $table->dateTime('updated_at', 6)->nullable();
             $table->foreign('message_id')->references('id')->on($space->table('messages'))->cascadeOnDelete();
-            $table->unique(['message_id', 'node_slug', 'instance_id']);
+            $table->unique(['message_id', 'node_slug', 'instance_id'], 'test_counter_message_node_instance_unique');
         }));
     }
 

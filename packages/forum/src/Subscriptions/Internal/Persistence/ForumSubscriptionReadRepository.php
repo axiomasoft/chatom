@@ -10,6 +10,7 @@ use Chatom\Channels\Data\ChannelReference;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
 use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
+use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -27,12 +28,18 @@ final readonly class ForumSubscriptionReadRepository
     public function forViewer(ActorRef $viewer): Collection
     {
         $table = (new ForumSubscription)->getTable();
+        $topic = new ForumTopic;
+        $topics = $topic->newQuery()->selectRaw('1');
+        $grammar = $topics->getQuery()->getGrammar();
+        $textType = $topics->getConnection()->getDriverName() === 'mysql' ? 'char' : 'text';
+        // target_id is polymorphic text, not a space key. Compare Forum-owned text here and pass a typed topic key to core.
+        $topics->whereRaw('cast('.$grammar->wrap($topic->qualifyColumn('channel_id')).' as '.$textType.') = '.$grammar->wrap($table.'.target_id'));
+        $this->channels->constrain($topics->getQuery(), SpaceId::from($this->settings->space), $viewer, new ChannelReference($topic->getTable()));
         $query = ForumSubscription::query()->forMember($viewer);
-        $query->where(function ($visible) use ($viewer, $table): void {
+        $query->where(function ($visible) use ($topics): void {
             $visible->where('target_type', '!=', ForumSubscriptionTarget::Topic->value)
-                ->orWhere(function ($topic) use ($viewer, $table): void {
-                    $topic->where('target_type', ForumSubscriptionTarget::Topic->value);
-                    $this->channels->constrain($topic->getQuery(), SpaceId::from($this->settings->space), $viewer, new ChannelReference($table, 'target_id'));
+                ->orWhere(function ($topic) use ($topics): void {
+                    $topic->where('target_type', ForumSubscriptionTarget::Topic->value)->whereExists($topics->toBase());
                 });
         });
 

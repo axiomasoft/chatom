@@ -1,0 +1,259 @@
+{
+    "schema": "chatom-security-matrix/v1",
+    "audit": "audits/2026-10-19-perplexity-primary.md",
+    "audit_lines": "2190-2237",
+    "threats": [
+        {
+            "id": "idor",
+            "threat": "Topic slugs and message IDs must not grant access to another resource.",
+            "audit_line": 2220,
+            "entrypoint": [
+                "packages/forum/src/Moderation/Internal/Persistence/ForumPostReadRepository.php"
+            ],
+            "positive": [
+                "tests/Integration/Composition/Packages/forum/Feature/ForumModerationTest.php::records a forum_flags row when a seated member flags a post"
+            ],
+            "negative": [
+                "tests/Integration/Composition/Packages/forum/Feature/ForumModerationTest.php::404s a flag from a non-member of the topic channel, like an unknown post"
+            ]
+        },
+        {
+            "id": "space",
+            "threat": "Queries and driver hits must remain inside the originating storage space.",
+            "audit_line": 2221,
+            "entrypoint": [
+                "packages/core/src/Search/Internal/Services/SearchService.php"
+            ],
+            "positive": [
+                "tests/Integration/Security/SearchSpaceIsolationTest.php::finds only the messages of the space of the channel, whatever the ids of the other space"
+            ],
+            "negative": [
+                "tests/Integration/Security/SearchSpaceIsolationTest.php::reveals nothing of another space when a driver answers with its ids"
+            ]
+        },
+        {
+            "id": "hidden",
+            "threat": "Hidden, pending and deleted content is withheld from unauthorized viewers.",
+            "audit_line": 2222,
+            "entrypoint": [
+                "packages/core/src/Messages/MessageVisibility.php"
+            ],
+            "positive": [
+                "tests/Integration/Security/WithheldEventSurfaceTest.php::performs the same content operation on the message while it is shown (control)"
+            ],
+            "negative": [
+                "tests/Integration/Security/VisibilityMatrixTest.php::answers a reader the target is not shown to exactly as if it never existed"
+            ]
+        },
+        {
+            "id": "moderator-fields",
+            "threat": "Only moderators may read the flag queue and private moderation fields.",
+            "audit_line": 2223,
+            "entrypoint": [
+                "packages/forum/src/Moderation/Internal/Services/ForumModerationAuthorization.php"
+            ],
+            "positive": [
+                "tests/Integration/Composition/Packages/forum/Feature/ForumModerationTest.php::lists only open flags in the topic queue for a moderator"
+            ],
+            "negative": [
+                "tests/Integration/Composition/Packages/forum/Feature/ForumModerationTest.php::403s the flag queue for a non-moderator member"
+            ]
+        },
+        {
+            "id": "actor-confusion",
+            "threat": "An overlapping actor ID of another type cannot acquire another actor's identity.",
+            "audit_line": 2224,
+            "entrypoint": [
+                "packages/core/src/Actors/Data/ActorRef.php"
+            ],
+            "positive": [
+                "tests/Feature/Api/ActorRefTypesTest.php::keeps overlapping ids distinct across actor types"
+            ],
+            "negative": [
+                "tests/Feature/Api/ActorRefTypesTest.php::rejects actors that no configured provider recognizes"
+            ]
+        },
+        {
+            "id": "mass-assignment",
+            "threat": "HTTP input cannot assign undeclared or privileged persisted fields.",
+            "audit_line": 2225,
+            "entrypoint": [
+                "packages/core/src/Http/Requests/ChatomFormRequest.php"
+            ],
+            "positive": [
+                "tests/Integration/Http/UnknownFieldsTest.php::keeps accepting the space selector and query parameters"
+            ],
+            "negative": [
+                "tests/Integration/Http/UnknownFieldsTest.php::rejects unknown fields on every body-carrying core write the same way"
+            ]
+        },
+        {
+            "id": "middleware",
+            "threat": "Protected package routes inherit the API actor policy.",
+            "audit_line": 2226,
+            "entrypoint": [
+                "packages/core/src/Actors/Internal/Http/Middleware/ResolveChatomUser.php"
+            ],
+            "positive": [
+                "tests/Integration/HttpAccessLayerTest.php::responds on a protected route for a resolved actor (channels index)"
+            ],
+            "negative": [
+                "tests/Integration/HttpAccessLayerTest.php::401s a write route too when no actor can be resolved"
+            ]
+        },
+        {
+            "id": "upload-mime",
+            "threat": "Client MIME cannot override server-identified upload bytes.",
+            "audit_line": 2227,
+            "entrypoint": [
+                "packages/attachments/src/Internal/Http/Requests/UploadAttachmentRequest.php"
+            ],
+            "positive": [
+                "tests/Integration/Composition/Packages/attachments/Feature/AttachmentUploadTest.php::infers the MediaKind from server-identified bytes"
+            ],
+            "negative": [
+                "tests/Integration/Composition/Packages/attachments/Feature/AttachmentUploadTest.php::rejects a client image MIME when the bytes are not an image"
+            ]
+        },
+        {
+            "id": "file-model",
+            "threat": "Enabled files require a compiled independent provider and the space's file model.",
+            "audit_line": 2228,
+            "entrypoint": [
+                "packages/forum/src/ForumPlugin.php"
+            ],
+            "positive": [
+                "packages/forum/tests/Feature/AttachmentProviderRequirementTest.php::enables files in the forum space with an independent provider of files"
+            ],
+            "negative": [
+                "packages/forum/tests/Feature/AttachmentProviderRequirementTest.php::reports CAP-FILES-002 when the forum space enables files and no provider of files is registered"
+            ]
+        },
+        {
+            "id": "search",
+            "threat": "Search results cannot reveal hidden content or another space's content.",
+            "audit_line": 2229,
+            "entrypoint": [
+                "packages/core/src/Search/Internal/Services/SearchService.php"
+            ],
+            "positive": [
+                "tests/Integration/Security/SearchSpaceIsolationTest.php::finds only the messages of the space of the channel, whatever the ids of the other space"
+            ],
+            "negative": [
+                "tests/Integration/Security/SearchSpaceIsolationTest.php::hides withheld, hidden and deleted hits from a viewer who does not moderate the channel"
+            ]
+        },
+        {
+            "id": "events",
+            "threat": "Event fanout never publishes withheld content or viewer-private fields.",
+            "audit_line": 2230,
+            "entrypoint": [
+                "packages/core/src/Events/Internal/EventAuthorization.php"
+            ],
+            "positive": [
+                "tests/Integration/Security/WithheldEventSurfaceTest.php::performs the same content operation on the message while it is shown (control)"
+            ],
+            "negative": [
+                "tests/Integration/Security/WithheldEventSurfaceTest.php::refuses a content operation on a withheld message for its status, fanning out nothing"
+            ]
+        },
+        {
+            "id": "ssrf",
+            "threat": "DNS rebinding, private/metadata destinations and unsafe redirects must be denied before transport.",
+            "audit_line": 2231,
+            "entrypoint": [
+                "packages/webhooks/src/Internal/Services/WebhookEgress.php"
+            ],
+            "positive": [
+                "packages/webhooks/tests/Feature/WebhookEndpointSecurityTest.php::allows a trusted-global endpoint onto a private address only after profile assignment"
+            ],
+            "negative": [
+                "packages/webhooks/tests/Feature/WebhookEndpointSecurityTest.php::suppresses a destination that rebinds between resolutions"
+            ]
+        },
+        {
+            "id": "ffprobe",
+            "threat": "Media probing must refuse protocol/path injection and bound subprocess resources.",
+            "audit_line": 2232,
+            "entrypoint": [
+                "packages/voice-message/src/Internal/Probes/FfprobeMediaProbe.php"
+            ],
+            "positive": [
+                "packages/voice-message/tests/Unit/FfprobeMediaProbeTest.php::measures real audio and bounds a forged two-hour silence duration"
+            ],
+            "negative": [
+                "packages/voice-message/tests/Unit/FfprobeMediaProbeTest.php::rejects unsafe inputs before discovering or executing a binary"
+            ]
+        },
+        {
+            "id": "rate-limit",
+            "threat": "Slow mode refuses a second send without a domain mutation.",
+            "audit_line": 2233,
+            "entrypoint": [
+                "packages/core/src/Messages/Internal/Pipeline/AuthorizeSender.php"
+            ],
+            "positive": [
+                "tests/Integration/HttpAccessLayerTest.php::lets a member post a message: 201 with the MessageResource shape"
+            ],
+            "negative": [
+                "tests/Integration/HttpAccessLayerTest.php::429s a too-soon second send under slow mode, with a Retry-After header"
+            ]
+        },
+        {
+            "id": "cursor",
+            "threat": "Signed pagination is bound to viewer, endpoint, filters and storage.",
+            "audit_line": 2234,
+            "entrypoint": [
+                "packages/core/src/Support/Internal/HmacScopedCursorCodec.php"
+            ],
+            "positive": [
+                "tests/Integration/Http/HistoryCursorTest.php::accepts the signed next_cursor echoed back from a history page"
+            ],
+            "negative": [
+                "tests/Integration/Forum/ForumCursorContractTest.php::rejects history scope reuse across storage and detects a modified signed seek payload"
+            ]
+        },
+        {
+            "id": "revision",
+            "threat": "A stale revision cannot overwrite a newer update or repeat audit effects.",
+            "audit_line": 2235,
+            "entrypoint": [
+                "packages/core/src/Http/Internal/Requests/Concerns/ReadsExpectedRevision.php"
+            ],
+            "positive": [
+                "tests/Integration/Composition/Packages/forum/Feature/ForumModerationTest.php::restores a hidden post to its prior visible status and appends an audit row"
+            ],
+            "negative": [
+                "tests/Integration/Composition/Packages/forum/Feature/ForumModerationTest.php::rejects a stale restore revision without changing the post or its audit trail"
+            ]
+        },
+        {
+            "id": "replay",
+            "threat": "Stable intent keys replay the current authorized result without repeating writes or effects.",
+            "audit_line": 2236,
+            "entrypoint": [
+                "packages/core/src/Operations/Internal/Pipeline/Contracts/ReceiptGate.php"
+            ],
+            "positive": [
+                "tests/Integration/Composition/Packages/core/Feature/OperationReplayAuthorizationTest.php::returns the same message when the sender may still see it"
+            ],
+            "negative": [
+                "tests/Integration/Composition/Packages/core/Feature/OperationReplayAuthorizationTest.php::does not return the body after membership is revoked and does not write again"
+            ]
+        },
+        {
+            "id": "lock-revocation",
+            "threat": "Mutable permissions are rechecked under row locks and receipt replay uses current seat state.",
+            "audit_line": 2237,
+            "entrypoint": [
+                "packages/core/src/Authorization/Internal/SenderAuthorization.php"
+            ],
+            "positive": [
+                "tests/Integration/Pipelines/ReceiptReplayCurrentSeatTest.php::replays a send key in a decision frame of the receipt gate, reading the seat with a lock"
+            ],
+            "negative": [
+                "tests/Integration/Pipelines/EnclosingSnapshotReauthorizeTest.php::refuses a contributed operation of an actor revoked after the host transaction read the seat"
+            ]
+        }
+    ]
+}

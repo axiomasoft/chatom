@@ -2,18 +2,42 @@
 
 declare(strict_types=1);
 
+use Chatom\Schema\Exceptions\InvalidSchemaException;
 use Chatom\Schema\Internal\Data\CompiledSchema;
+use Chatom\Schema\Internal\Services\SchemaCompiler;
+use Chatom\Tests\Fixtures\Schema\ChildStep;
+use Chatom\Tests\Fixtures\Schema\FixtureComponent;
+use Chatom\Tests\Fixtures\Schema\StateStep;
 
 it('orders default baseline files before the forum companion steps', function (): void {
     $root = dirname(__DIR__, 3);
     $files = app('migrator')->getMigrationFiles(app('migrator')->paths());
     $default = array_filter($files, static fn (string $path): bool => str_starts_with($path, $root.'/packages/'));
-    expect($default)->toHaveCount(16);
+    // The four append-only durable delivery/agent/push steps follow the frozen sixteen-file baseline.
+    expect($default)->toHaveCount(20);
     $expected = array_map(static fn ($step): string => $step->migration, app(CompiledSchema::class)->plan('default'));
     expect(array_keys($default))->toBe($expected);
     $forum = array_filter(app(CompiledSchema::class)->plan('forum'), static fn ($step): bool => $step->component === 'forum');
-    expect($forum)->toHaveCount(15);
+    expect($forum)->toHaveCount(16); // The external search projection sequence is append-only as well.
     foreach ($forum as $step) {
         expect(substr($step->step, 11, 6))->toBeGreaterThan('000302');
     }
+    expect(array_values(array_intersect(array_column(app(CompiledSchema::class)->plan('default'), 'step'), [
+        '2026_10_24_000001_create_outbox_deliveries',
+        '2026_10_24_000010_create_agent_reply_slots',
+        '2026_10_24_000011_create_agent_reply_changes',
+        '2026_10_24_000020_add_notification_join_position',
+    ])))->toBe([
+        '2026_10_24_000001_create_outbox_deliveries',
+        '2026_10_24_000010_create_agent_reply_slots',
+        '2026_10_24_000011_create_agent_reply_changes',
+        '2026_10_24_000020_add_notification_join_position',
+    ]);
 });
+
+it('rejects an early or timestamp-colliding dependent step before migrations can be emitted', function (string $step): void {
+    $core = new FixtureComponent('core', ['space_state'], ['2026_10_01_000002_create_space_state' => StateStep::class]);
+    $child = new FixtureComponent('notes', ['notes'], [$step => ChildStep::class], ['core']);
+    expect(fn () => (new SchemaCompiler)->compile([$core, $child], [], []))
+        ->toThrow(InvalidSchemaException::class, 'dependency [core]');
+})->with(['2026_10_01_000001_create_notes', '2026_10_01_000002_create_notes']);

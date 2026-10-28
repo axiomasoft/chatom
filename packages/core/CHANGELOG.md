@@ -4,6 +4,10 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ## [1.0.0] - Unreleased
 
+- Configuration resets in tests and tooling discard cached route controllers so subsequent HTTP operations use the current definitions and operation authority registry.
+
+- Refuse schema rollback when the physical space state belongs to a different space ID. Restore the original configured ID before operating on a populated space; changing configuration does not rename or authorize dropping its objects. Existing schema IDs, fingerprints and public signatures are unchanged.
+
 - Check public value paths as container-free, including nested `MessageDocument` and `ResolvedExtension` values. `AuditRecord::forActor` and `AgentTrigger::withInvocation` stay exact deprecated host adapters and are not first-party call sites. `AgentTrigger` accepts an optional precomputed `invocationKey`. `AuditRecordFactory` and `AgentInvocationFactory` resolve the actor or tenant and pass finished values into the pure constructors. Drain queued agent jobs serialized by an older binary before restarting workers. No removal is scheduled.
 - `AuditId::generate()` stays the same signature and is now a deprecated host-only mint: it reads the clock and the global UUID callback. First-party channel, repair, and webhook audit ids use injectable `AuditIdFactory`. `AuditId::derive()` and `new AuditId($uuid)` stay pure. Nested `array`/`mixed` payloads on scanned values are copied through `ImmutableJson` before storage, so a nested `ArrayObject` cannot be mutated after construction. Contributor object lists on `SendMessage` must be readonly values. No removal is scheduled.
 

@@ -137,3 +137,27 @@ it('reads the compiled schema through the container', function (): void {
         ->and(app(SchemaStepRunner::class)->connectionFor('sales'))->toBe('testing')
         ->and(app(SchemaStepRunner::class)->connectionFor('ghost'))->toBeNull();
 });
+
+it('appends an upgrade to a populated prefix without changing previous steps rows or journal identities', function (): void {
+    $full = $this->schema;
+    $prefix = new CompiledSchema(['core' => $full->components['core']], $full->spaces, ['sales' => ['core']]);
+    app()->instance(CompiledSchema::class, $prefix);
+    $this->files->sync($prefix, $this->directory, [], false, 'sales');
+    stepMigrate($this->directory);
+    DB::table('sales_fixture')->insert(['id' => str_repeat('E', 26), 'label' => 'populated prefix']);
+    $before = DB::table('sales_fixture')->get()->all();
+    $hashes = [];
+    foreach (glob($this->directory.'/*.php') ?: [] as $file) {
+        $hashes[$file] = hash_file('sha256', $file);
+    }
+    app()->instance(CompiledSchema::class, $full);
+    $existing = app('migrator')->getMigrationFiles([$this->directory]);
+    $this->files->sync($full, $this->directory, $existing, false, 'sales');
+    stepMigrate($this->directory);
+    expect(chatomJournal())->toBe(SALES_MIGRATIONS)
+        ->and(DB::table('sales_fixture')->get()->all())->toEqual($before)
+        ->and(Schema::hasTable('sales_notes'))->toBeTrue();
+    foreach ($hashes as $file => $hash) {
+        expect(hash_file('sha256', $file))->toBe($hash);
+    }
+});

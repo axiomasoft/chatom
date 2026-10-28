@@ -11,6 +11,8 @@ use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\Internal\Services\ForumOperations;
 use Chatom\Forum\Moderation\Internal\Data\HidePostCommand;
 use Chatom\Forum\Moderation\Internal\Data\RestorePostCommand;
+use Chatom\Forum\Topics\Internal\Data\AcceptAnswerCommand;
+use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Votes\Internal\Data\CastVoteCommand;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Contracts\MessageSnapshotReader;
@@ -91,12 +93,13 @@ try {
         $exit = Artisan::call('chatom:forum:rerank', ['--chunk' => 200]);
         $emit(['command_exit' => $exit, 'output' => Artisan::output()]);
     } else {
-        $actor = new TestActor(ForumPortFixture::OWNER);
+        $actor = new TestActor($payload['actor'] ?? ForumPortFixture::OWNER);
         $channel = app(ChannelSnapshotReader::class)->find($space, ChannelId::from($payload['channel']));
         $message = app(MessageSnapshotReader::class)->find($space, MessageId::from($payload['message']));
         match ($payload['action']) {
             'send' => app(Messages::class)->send(new SendMessage($channel->id, ActorRef::of('user', ForumPortFixture::OWNER), MessageDocument::fromPlainText('competing send'), space: $space)),
-            'vote' => app(ForumOperations::class)->run(ForumPlugin::CAST_VOTE, $actor, new CastVoteCommand($message, $channel, $actor, 1)),
+            'vote' => app(ForumOperations::class)->run(ForumPlugin::CAST_VOTE, $actor, new CastVoteCommand($message, $channel, $actor, $payload['vote'] ?? 1)),
+            'accept' => app(ForumOperations::class)->run(ForumPlugin::ACCEPT_ANSWER, $actor, new AcceptAnswerCommand(ForumTopic::query()->findOrFail($payload['channel']), $channel, $payload['message'], $actor)),
             'hide' => app(ForumOperations::class)->run(ForumPlugin::HIDE_POST, $actor, new HidePostCommand($message, $channel, $actor, $message->revision)),
             'restore' => app(ForumOperations::class)->run(ForumPlugin::RESTORE_POST, $actor, new RestorePostCommand($message, $channel, $actor, $message->revision)),
         };

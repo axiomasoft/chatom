@@ -2,6 +2,10 @@
 
 ## [1.0.0] - Unreleased
 
+- Keep flag queues and subscription listings type-correct on PostgreSQL by passing Forum topic channel keys to the core visibility predicates. Polymorphic subscription targets remain text; existing schema, route and wire identities are unchanged.
+
+- Projection inspection now detects corrupted vote counts, Wilson score and vote time even when the net score matches, and checks every stored search document field against authoritative post/topic data. Repair restores those fields and repeated application preserves business event/delivery identities.
+
 - Declare the owned `chatom.forum.api` HTTP group and its dependency on `EndpointGroups::CORE_API`. New `chatom-forum.http.profile=standard-ui` preserves defaults and rejects missing core adapters; explicitly select `headless` for protected host-owned post/read adapters with core HTTP disabled. Forum operations remain available when its HTTP group is disabled. `CONFIG_SECTIONS` adds the HTTP profile section; route names, URI and middleware stay unchanged.
 
 - Migrate compiler registrations to explicit identities, including outbox consumer `chatom.forum.flag-audit`. Preserve one durable audit intent, configurable space IDs, projection codes, commands and events across cold/cache registration.

@@ -117,7 +117,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "764c99560407a9b5e09ea74f2b5370c0e24c6059fe5a97d10ea934fb6944aa65",
+    "digest": "d635f9fcdf0542831c2e63b782639789d7524b6d734173600f2e7ef564b4acc9",
     "invariants": [
         {
             "id": "T01",
@@ -922,12 +922,20 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php"
+                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php::isolates named separate and alias spaces on the selected database engine"
                 ],
                 "negative": [
-                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                    "tests/Arch/OwnershipNegativeControlsTest.php::rejects different space owners claiming the same physical table on one connection"
                 ]
-            }
+            },
+            "implementation_owners": [
+                "P5.1"
+            ],
+            "proof_owner": "P5.1",
+            "remaining_owners": [
+                "P5.1"
+            ],
+            "status_reason": "P5.1 binds concrete behavioral positive/negative cases and focused SQLite/PostgreSQL/MySQL receipts. Conductor acceptance and the owning final proof gate remain pending; no final qualification is claimed."
         },
         {
             "id": "T32",
@@ -944,12 +952,23 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php"
+                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php::attributes every physical table of every compiled space to the owner of its logical component",
+                    "tests/Arch/ProjectionRecoveryCoverageTest.php::maps the live schema and contribution projection catalogue to owning writers rebuilders and exact cases"
                 ],
                 "negative": [
-                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                    "tests/Arch/OwnershipNegativeControlsTest.php::N13: the audited feature to core UPDATE passes the import, table and classmap guards and is caught by the write gate",
+                    "tests/Arch/ProjectionRecoveryCoverageTest.php::detects a missing projection foreign writer wrong schema field and absent recovery control"
                 ]
-            }
+            },
+            "implementation_owners": [
+                "P1.2",
+                "P5.1"
+            ],
+            "proof_owner": "P5.1",
+            "remaining_owners": [
+                "P5.1"
+            ],
+            "status_reason": "P5.1 binds concrete behavioral positive/negative cases and focused SQLite/PostgreSQL/MySQL receipts. Conductor acceptance and the owning final proof gate remain pending; no final qualification is claimed."
         },
         {
             "id": "T33",
@@ -966,12 +985,23 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php"
+                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php::attributes every physical table of every compiled space to the owner of its logical component",
+                    "tests/Integration/Schema/StepMigrationTest.php::appends an upgrade to a populated prefix without changing previous steps rows or journal identities",
+                    "tests/Arch/FrozenIdentitiesTest.php::keeps every frozen identity identical to the code"
                 ],
                 "negative": [
-                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                    "tests/Arch/OwnershipNegativeControlsTest.php::detects foreign DDL injected into the real Poll schema writer",
+                    "tests/Integration/Schema/FreshMigrationOrderTest.php::rejects an early or timestamp-colliding dependent step before migrations can be emitted"
                 ]
-            }
+            },
+            "implementation_owners": [
+                "P5.1"
+            ],
+            "proof_owner": "P5.1",
+            "remaining_owners": [
+                "P5.1"
+            ],
+            "status_reason": "P5.1 binds concrete behavioral positive/negative cases and focused SQLite/PostgreSQL/MySQL receipts. Conductor acceptance and the owning final proof gate remain pending; no final qualification is claimed."
         },
         {
             "id": "T34",
@@ -988,12 +1018,21 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php"
+                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php::keeps disabled Poll contributions absent while preserving installed data and journal",
+                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php::preserves populated data through code removal reinstall and dependency refusal"
                 ],
                 "negative": [
-                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                    "tests/Arch/OwnershipNegativeControlsTest.php::refuses removed component migration calls before opening a connection"
                 ]
-            }
+            },
+            "implementation_owners": [
+                "P5.1"
+            ],
+            "proof_owner": "P5.1",
+            "remaining_owners": [
+                "P5.1"
+            ],
+            "status_reason": "P5.1 binds concrete behavioral positive/negative cases and focused SQLite/PostgreSQL/MySQL receipts. Conductor acceptance and the owning final proof gate remain pending; no final qualification is claimed."
         },
         {
             "id": "T35",
@@ -1110,8 +1149,8 @@
                     "tests/Integration/Composition/HttpContributionNegativeTest.php::rejects route collisions including overlapping methods and host domains",
                     "tests/Integration/Composition/HttpContributionNegativeTest.php::rejects Laravel controller attribute exclusions of a resolved mandatory alias",
                     "tests/Integration/Composition/HttpContributionNegativeTest.php::rejects unsafe typed files",
-        "tests/Integration/Composition/HttpContributionCacheTest.php::preserves actual tenant-before-actor dispatch and rejects unsafe host priority cold and cached",
-        "tests/Integration/Http/CachedRouteDisableTest.php::refuses pre-metadata compiled routes before controller effects and diagnoses the upgrade"
+                    "tests/Integration/Composition/HttpContributionCacheTest.php::preserves actual tenant-before-actor dispatch and rejects unsafe host priority cold and cached",
+                    "tests/Integration/Http/CachedRouteDisableTest.php::refuses pre-metadata compiled routes before controller effects and diagnoses the upgrade"
                 ]
             },
             "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/16, /receipts/17, /receipts/18, /receipts/19, /receipts/20, /receipts/21, /receipts/22, /receipts/23, /receipts/24, /receipts/25; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor.",
@@ -1143,8 +1182,8 @@
                 ],
                 "negative": [
                     "tests/Integration/Composition/HttpContributionNegativeTest.php::rejects closure route actions and restores collection after a thrown declaration",
-        "tests/Integration/Http/CachedRouteDisableTest.php::refuses stale route fingerprints until route cache rebuild",
-        "tests/Integration/Http/CachedRouteDisableTest.php::refuses pre-metadata compiled routes before controller effects and diagnoses the upgrade"
+                    "tests/Integration/Http/CachedRouteDisableTest.php::refuses stale route fingerprints until route cache rebuild",
+                    "tests/Integration/Http/CachedRouteDisableTest.php::refuses pre-metadata compiled routes before controller effects and diagnoses the upgrade"
                 ]
             },
             "verification_notes": "P4.3 preserves default HTTP names/URIs/actions/middleware, rejects closure actions and proves cold/cached/permutation dispatch plus disabled/stale guards. Upgrade notes document trusted declarations and config-cache/restart limits. Remains planned: P6.1 owns final HTTP/OpenAPI documentation proof and P6.4 is the final gate."
@@ -1236,12 +1275,23 @@
             ],
             "proof": {
                 "positive": [
-                    "scripts/test-db.sh"
+                    "scripts/test-db.sh",
+                    "tests/Arch/ProjectionRecoveryCoverageTest.php::requires exact lifecycle lock replay and configured durable push cases on every applicable engine"
                 ],
                 "negative": [
-                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php"
+                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php::isolates named separate and alias spaces on the selected database engine",
+                    "tests/Arch/ProjectionRecoveryCoverageTest.php::never counts a required server skip or a missing receipt as recovery proof"
                 ]
-            }
+            },
+            "implementation_owners": [
+                "P5.1",
+                "P6.2"
+            ],
+            "proof_owner": "P6.2",
+            "remaining_owners": [
+                "P6.2"
+            ],
+            "status_reason": "P5.1 supplies executable threat and recovery matrices. P6.2 still owns complete integrated qualification, required engine receipts and skip accounting; keep planned."
         },
         {
             "id": "T45",
@@ -1258,15 +1308,23 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Operations/LockedMessageHandleTest.php::denies a revoked seat and preserves null-action muted archived reads while refusing archived writes",
-                    "tests/Integration/Security/AuthorizationMatrixCoverageTest.php"
+                    "tests/Integration/Security/AuthorizationMatrixCoverageTest.php::rechecks mutable membership at the actual lock boundary before a Forum mutation",
+                    "tests/Integration/Security/AuthorizationMatrixCoverageTest.php::uses current operation authority after resetting a cached HTTP controller and still refuses revoked membership"
                 ],
                 "negative": [
-                    "tests/Integration/Documents/NodeActionContextContractTest.php::rejects missing authorization wrong phase and stale frames before any owner SQL",
-                    "tests/Integration/Security/AuthorizationMatrixSensitivityTest.php"
+                    "tests/Integration/Security/AuthorizationMatrixSensitivityTest.php::AuthorizationMatrix detects authorization removed from each gated operation"
                 ]
             },
-            "verification_notes": "P2.2 proves current locked authority and fail-before-owner-SQL controls. P5.1 owns the final authorization matrix, negative control and DB race proof; planned until those proofs and all owner receipts."
+            "verification_notes": "P2.2 proves current locked authority and fail-before-owner-SQL controls. P5.1 owns the final authorization matrix, negative control and DB race proof; planned until those proofs and all owner receipts.",
+            "implementation_owners": [
+                "P2.2",
+                "P5.1"
+            ],
+            "proof_owner": "P5.1",
+            "remaining_owners": [
+                "P5.1"
+            ],
+            "status_reason": "P5.1 binds concrete behavioral positive/negative cases and focused SQLite/PostgreSQL/MySQL receipts. Conductor acceptance and the owning final proof gate remain pending; no final qualification is claimed."
         },
         {
             "id": "T46",
@@ -1283,12 +1341,21 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Feature/Security/SecurityMatrixTest.php"
+                    "tests/Integration/Security/AuthorizationMatrixCoverageTest.php::binds all primary threats to exact positive and negative entrypoint cases"
                 ],
                 "negative": [
-                    "tests/Feature/Security/SecurityMatrixNegativeTest.php"
+                    "tests/Integration/Security/AuthorizationMatrixSensitivityTest.php::detects omitted threats empty controls and invented case selectors"
                 ]
-            }
+            },
+            "implementation_owners": [
+                "P5.1",
+                "P6.2"
+            ],
+            "proof_owner": "P6.2",
+            "remaining_owners": [
+                "P6.2"
+            ],
+            "status_reason": "P5.1 supplies executable threat and recovery matrices. P6.2 still owns complete integrated qualification, required engine receipts and skip accounting; keep planned."
         },
         {
             "id": "T47",
@@ -1795,12 +1862,25 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php"
+                    "tests/Arch/ProjectionRecoveryCoverageTest.php::maps the live schema and contribution projection catalogue to owning writers rebuilders and exact cases",
+                    "tests/Integration/Schema/ProjectionRecoveryTest.php::rebuilds core projections exactly and repeatedly while retaining authoritative rows and effects",
+                    "tests/Integration/Schema/ProjectionRecoveryTest.php::reconstructs all search document fields after corruption and deletion without changing the post",
+                    "tests/Integration/Schema/ProjectionRecoveryTest.php::restores deleted zero-vote option tallies from the authoritative document and removes invented projection keys"
                 ],
                 "negative": [
-                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                    "tests/Arch/ProjectionRecoveryCoverageTest.php::detects a missing projection foreign writer wrong schema field and absent recovery control",
+                    "tests/Integration/Schema/ProjectionRecoveryTest.php::detects every corrupted vote statistic even when the net score is unchanged",
+                    "tests/Integration/Schema/ProjectionRecoveryTest.php::restores deleted zero-vote option tallies from the authoritative document and removes invented projection keys"
                 ]
-            }
+            },
+            "implementation_owners": [
+                "P5.1"
+            ],
+            "proof_owner": "P5.1",
+            "remaining_owners": [
+                "P5.1"
+            ],
+            "status_reason": "P5.1 binds concrete behavioral positive/negative cases and focused SQLite/PostgreSQL/MySQL receipts. Conductor acceptance and the owning final proof gate remain pending; no final qualification is claimed."
         },
         {
             "id": "A13",
@@ -1848,12 +1928,20 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php"
+                    "tests/Integration/Schema/StepMigrationTest.php::appends an upgrade to a populated prefix without changing previous steps rows or journal identities"
                 ],
                 "negative": [
-                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                    "tests/Integration/Schema/FreshMigrationOrderTest.php::rejects an early or timestamp-colliding dependent step before migrations can be emitted"
                 ]
-            }
+            },
+            "implementation_owners": [
+                "P5.1"
+            ],
+            "proof_owner": "P5.1",
+            "remaining_owners": [
+                "P5.1"
+            ],
+            "status_reason": "P5.1 binds concrete behavioral positive/negative cases and focused SQLite/PostgreSQL/MySQL receipts. Conductor acceptance and the owning final proof gate remain pending; no final qualification is claimed."
         },
         {
             "id": "A15",
@@ -2084,13 +2172,26 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/FrozenIdentitiesTest.php::keeps every frozen identity identical to the code"
+                    "tests/Arch/FrozenIdentitiesTest.php::keeps first-party row writers and schema free of deployment identities",
+                    "tests/Arch/FrozenIdentitiesTest.php::accepts protocol aliases in the actual Poll writer and rejects FQCN package and deployment pointers",
+                    "tests/Integration/Security/StoredIdentityConventionTest.php::reads existing legacy pointers without rewriting them and diagnoses their owning health slice",
+                    "tests/Integration/Documents/LegacyHostNodeCompatibilityTest.php::retains external-host own-schema writes reads reconciliation source health and readonly action replay"
                 ],
                 "negative": [
-                    "tests/Arch/FrozenIdentitiesTest.php::reports a mutated fixture as a divergence"
+                    "tests/Arch/FrozenIdentitiesTest.php::detects deployment columns and class defaults in an actual first-party schema step",
+                    "tests/Integration/Security/StoredIdentityConventionTest.php::stores protocol source aliases but refuses new package deployment and class identities through the actual owner writer"
                 ]
             },
-            "verification_notes": "P2.5 retains protocol owner/node identities and adds no deployment package identity to production rows. Canonical frozen identity positive/negative proofs are retained. The complete row-schema rule remains owned by P5.1; keep planned until that implementation and its proofs are accepted."
+            "verification_notes": "P2.5 retains protocol owner/node identities and adds no deployment package identity to production rows. Canonical frozen identity positive/negative proofs are retained. The complete row-schema rule remains owned by P5.1; keep planned until that implementation and its proofs are accepted.",
+            "implementation_owners": [
+                "P2.5",
+                "P5.1"
+            ],
+            "proof_owner": "P5.1",
+            "remaining_owners": [
+                "P5.1"
+            ],
+            "status_reason": "P5.1 binds concrete behavioral positive/negative cases and focused SQLite/PostgreSQL/MySQL receipts. Conductor acceptance and the owning final proof gate remain pending; no final qualification is claimed."
         },
         {
             "id": "A25",
@@ -3176,13 +3277,22 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php"
+                    "tests/Integration/Schema/StepMigrationTest.php::appends an upgrade to a populated prefix without changing previous steps rows or journal identities"
                 ],
                 "negative": [
-                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                    "tests/Integration/Schema/FreshMigrationOrderTest.php::rejects an early or timestamp-colliding dependent step before migrations can be emitted"
                 ]
             },
-            "answer_anchor": "**Q39–Q43**"
+            "answer_anchor": "**Q39–Q43**",
+            "implementation_owners": [
+                "P5.1",
+                "P5.4"
+            ],
+            "proof_owner": "P5.4",
+            "remaining_owners": [
+                "P5.4"
+            ],
+            "status_reason": "P5.1 supplies schema/security recovery proofs. P5.4 still owns packed consumer lifecycle/distribution closure; keep planned until that owner and its proofs finish."
         },
         {
             "id": "Q40",
@@ -3199,13 +3309,22 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php"
+                    "tests/Integration/Schema/FreshUpgradedTest.php::gives the same schema when everything is installed at once and when components are added later"
                 ],
                 "negative": [
-                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                    "tests/Integration/Schema/SchemaRegistryTest.php::refuses to uninstall a component whose dependent is no longer registered"
                 ]
             },
-            "answer_anchor": "**Q39–Q43**"
+            "answer_anchor": "**Q39–Q43**",
+            "implementation_owners": [
+                "P5.1",
+                "P5.4"
+            ],
+            "proof_owner": "P5.4",
+            "remaining_owners": [
+                "P5.4"
+            ],
+            "status_reason": "P5.1 supplies schema/security recovery proofs. P5.4 still owns packed consumer lifecycle/distribution closure; keep planned until that owner and its proofs finish."
         },
         {
             "id": "Q41",
@@ -3222,13 +3341,30 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php"
+                    "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php"
                 ],
                 "negative": [
-                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                    "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php"
                 ]
             },
-            "answer_anchor": "**Q39–Q43**"
+            "answer_anchor": "**Q39–Q43**",
+            "implementation_owners": [
+                "P5.1",
+                "P5.4"
+            ],
+            "proof_owner": "P5.4",
+            "remaining_owners": [
+                "P5.4"
+            ],
+            "status_reason": "P5.1 supplies schema/security recovery proofs. P5.4 still owns packed consumer lifecycle/distribution closure; keep planned until that owner and its proofs finish.",
+            "supporting_proof": {
+                "positive": [
+                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php::preserves populated data through code removal reinstall and dependency refusal"
+                ],
+                "negative": [
+                    "tests/Arch/OwnershipNegativeControlsTest.php::refuses removed component migration calls before opening a connection"
+                ]
+            }
         },
         {
             "id": "Q42",
@@ -3245,13 +3381,30 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php"
+                    "tests/Integration/Schema/ReenabledComponentTest.php::finds the installed component of an enabled module and runs none of its steps twice"
                 ],
                 "negative": [
-                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                    "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php"
                 ]
             },
-            "answer_anchor": "**Q39–Q43**"
+            "answer_anchor": "**Q39–Q43**",
+            "implementation_owners": [
+                "P5.1",
+                "P5.4"
+            ],
+            "proof_owner": "P5.4",
+            "remaining_owners": [
+                "P5.4"
+            ],
+            "status_reason": "P5.1 supplies schema/security recovery proofs. P5.4 still owns packed consumer lifecycle/distribution closure; keep planned until that owner and its proofs finish.",
+            "supporting_proof": {
+                "positive": [
+                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php::preserves populated data through code removal reinstall and dependency refusal"
+                ],
+                "negative": [
+                    "tests/Arch/OwnershipNegativeControlsTest.php::refuses removed component migration calls before opening a connection"
+                ]
+            }
         },
         {
             "id": "Q43",
@@ -3268,13 +3421,22 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php"
+                    "tests/Integration/Schema/SpaceSchemaRulesTest.php::allows a declared same-space dependency and enforces its foreign key on real rows"
                 ],
                 "negative": [
-                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                    "tests/Integration/Schema/SpaceSchemaRulesTest.php::rejects a foreign key to a table outside the dependencies"
                 ]
             },
-            "answer_anchor": "**Q39–Q43**"
+            "answer_anchor": "**Q39–Q43**",
+            "implementation_owners": [
+                "P5.1",
+                "P5.4"
+            ],
+            "proof_owner": "P5.4",
+            "remaining_owners": [
+                "P5.4"
+            ],
+            "status_reason": "P5.1 supplies schema/security recovery proofs. P5.4 still owns packed consumer lifecycle/distribution closure; keep planned until that owner and its proofs finish."
         },
         {
             "id": "Q44",
@@ -3291,10 +3453,10 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php"
+                    "tests/Integration/Schema/SpaceSchemaRulesTest.php::fails closed when a populated space changes identity without renaming any objects"
                 ],
                 "negative": [
-                    "tests/Arch/OwnershipNegativeControlsTest.php"
+                    "tests/Integration/Schema/SpaceSchemaRulesTest.php::fails closed when a populated space changes identity without renaming any objects"
                 ]
             },
             "answer_anchor": "**Q44**",
@@ -3303,7 +3465,16 @@
                     "what": "Automatic migration of a populated space to another identity",
                     "rationale": "Moving physical data is an export/import feature, not a configuration change, and is not hidden behind a rename."
                 }
-            ]
+            ],
+            "implementation_owners": [
+                "P5.1",
+                "P5.4"
+            ],
+            "proof_owner": "P5.4",
+            "remaining_owners": [
+                "P5.4"
+            ],
+            "status_reason": "P5.1 supplies schema/security recovery proofs. P5.4 still owns packed consumer lifecycle/distribution closure; keep planned until that owner and its proofs finish."
         },
         {
             "id": "Q45",

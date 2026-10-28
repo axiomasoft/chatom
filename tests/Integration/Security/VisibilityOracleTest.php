@@ -12,6 +12,7 @@ use Chatom\Forum\Internal\Models\ForumMention;
 use Chatom\Forum\Internal\Models\ForumMessage;
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
 use Chatom\Forum\Ranking\Internal\Services\ForumRankKey;
+use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -467,4 +468,37 @@ it('lists no subscription to a topic its member may no longer open', function ()
     ForumChannel::query()->whereKey($channelId)->delete();
 
     expect($listed())->toBe([]);
+});
+
+it('lists polymorphic subscription text without casting unrelated or stale targets to channel keys', function (): void {
+    ['slug' => $slug] = oracleForum();
+    $channelId = (string) ForumTopic::query()->where('slug', $slug)->value('channel_id');
+    $targets = [
+        ['topic', $channelId],
+        ['category', 'legacy-category-key'],
+        ['tag', '42'],
+        ['topic', ORACLE_MISSING],
+        ['topic', 'stale-non-key'],
+    ];
+
+    // The frozen schema stores every target as text and has no target FK; stale rows must also fail closed.
+    foreach ($targets as [$type, $id]) {
+        ForumSubscription::query()->create([
+            'member_type' => 'user', 'member_id' => ORACLE_ALICE,
+            'target_type' => $type, 'target_id' => $id, 'level' => 'watching',
+        ]);
+    }
+    ForumSubscription::query()->create([
+        'member_type' => 'user', 'member_id' => ORACLE_MALLORY,
+        'target_type' => 'tag', 'target_id' => 'other-viewer-only', 'level' => 'watching',
+    ]);
+    $listed = static fn (): array => array_column(test()->getJson(
+        route('chatom.forum.subscriptions.index', ['space' => 'forum']), ['X-Chatom-Actor' => ORACLE_ALICE],
+    )->assertOk()->json('data'), 'target_id');
+
+    expect($listed())->toEqualCanonicalizing([$channelId, 'legacy-category-key', '42']);
+
+    ForumMember::query()->where('channel_id', $channelId)->where('actor_id', ORACLE_ALICE)->update(['left_at' => now()]);
+
+    expect($listed())->toEqualCanonicalizing(['legacy-category-key', '42']);
 });

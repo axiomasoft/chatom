@@ -8,6 +8,7 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
+use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Messages\Contracts\MessageListingScope;
 use Chatom\Messages\Data\MessageReference;
 use Chatom\Spaces\Data\SpaceId;
@@ -47,8 +48,10 @@ final readonly class ForumFlagReadRepository
             ->select("{$flagsTable}.*")
             ->open();
 
-        // The derived channel reference is a bound constant on Forum-owned rows; core owns the correlated message predicate.
-        $source = ForumFlag::query()->select($flagsTable.'.*')->selectRaw('? as channel_id', [$channelId])->toBase();
+        // Take the reference's SQL type from the owning topic. A derived bound string is not a UUID on PostgreSQL.
+        $source = ForumFlag::query()->select($flagsTable.'.*')
+            ->crossJoinSub(ForumTopic::query()->select('channel_id')->whereKey($channelId), 'forum_flag_topic')
+            ->addSelect('forum_flag_topic.channel_id')->toBase();
         $query->fromSub($source, $flagsTable);
         $this->messages->constrain($query->getQuery(), SpaceId::from($this->forumSettings->space), $viewer,
             new MessageReference($flagsTable, 'message_id', 'channel_id'));

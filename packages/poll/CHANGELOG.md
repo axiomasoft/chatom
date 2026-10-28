@@ -2,6 +2,8 @@
 
 ## [1.0.0] - Unreleased
 
+- Tally repair restores zero-vote option IDs from the authoritative message document and removes invented tally keys. Ballots and the authored closed state are preserved; legacy rows without a matching document node retain their existing option keys.
+
 - Declare schema, projection and `chatom.poll.stored-sources` health identities explicitly. Stored-source findings retain `DOC-STORED-001`, Info severity and owner-only counts.
 
 - Migrate Poll persistence, batch reads, actions and receipt projection to `NodeStateStore`/`ExtensionHandlerV2`. Configuration comes from `MessageSnapshot.content`; accumulated tallies survive edits and replay reads current state without repeating a vote. Tables, node IDs and wire shapes are unchanged.

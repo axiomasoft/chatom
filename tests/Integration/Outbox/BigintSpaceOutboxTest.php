@@ -3,9 +3,11 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
@@ -27,6 +29,16 @@ uses(RefreshDatabase::class, WithAcmeOutbox::class);
 
 const BSO_CONNECTION = 'bso_alpha';
 
+final class BigintOutboxSpaceProvider extends ChatSpaceProvider
+{
+    public function space(Space $space): Space
+    {
+        return $space->id('alpha')->idStrategy('bigint')->tablePrefix('alpha_chat')->connection(BSO_CONNECTION)
+            ->channelType('messaging')->features(['attachments' => false])
+            ->models(['channel' => AlphaChannel::class, 'member' => AlphaMember::class, 'message' => AlphaMessage::class]);
+    }
+}
+
 beforeEach(function (): void {
     $this->bootedSpaces = app(SpaceRegistry::class);
     AcmeOutboxConsumer::$consumed = [];
@@ -42,10 +54,8 @@ function bsoSpace(): Space
 {
     IsolatedSpaceDatabase::register(BSO_CONNECTION);
 
-    $alpha = (new Space)->id('alpha')->idStrategy('bigint')->tablePrefix('alpha_chat')->connection(BSO_CONNECTION)
-        ->channelType('messaging')->features(['attachments' => false])
-        ->models(['channel' => AlphaChannel::class, 'member' => AlphaMember::class, 'message' => AlphaMessage::class]);
-    $space = spaceRegistryFixture(app(SpaceRegistry::class), $alpha)->get('alpha');
+    ChatomConfig::set('chatom.spaces', [...config('chatom.spaces', []), BigintOutboxSpaceProvider::class]);
+    $space = app(SpaceRegistry::class)->get('alpha');
     (new SchemaFixtures)->migrate($space);
 
     AlphaChannel::query()->create(['id' => 1, 'type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => 1]);

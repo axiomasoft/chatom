@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Poll\Internal\Repair;
 
+use Chatom\Messages\Contracts\MessageSnapshotReader;
+use Chatom\Messages\Data\MessageId;
 use Chatom\Poll\Enums\PollProjection;
 use Chatom\Poll\Internal\Models\PollVote;
+use Chatom\Poll\Internal\PollNode;
 use Chatom\Poll\Models\Internal\PollExtension;
 use Chatom\Repair\Contracts\Projection;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
@@ -13,6 +16,7 @@ use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Illuminate\Support\Collection;
 
@@ -65,7 +69,7 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
                 continue;
             }
 
-            $expected = $this->aggregate($instance);
+            $expected = $this->aggregate($instance, $space);
             $current = is_array($instance->data) ? $instance->data : [];
 
             if (! $this->matchesAggregate($current, $expected)) {
@@ -98,7 +102,7 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
             throw RepairRefusedException::forMessage('unknown_id');
         }
 
-        $aggregate = $this->aggregate($instance);
+        $aggregate = $this->aggregate($instance, $space);
         $current = is_array($instance->data) ? $instance->data : [];
 
         if (($current['closed'] ?? false) === true) {
@@ -144,7 +148,7 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
     /**
      * @return array{tallies: array<string, int>, totalVotes: int}
      */
-    private function aggregate(PollExtension $instance): array
+    private function aggregate(PollExtension $instance, Space $space): array
     {
         /** @var int|string|null $key Eloquent primary key. */
         $key = $instance->getKey();
@@ -155,7 +159,10 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
             ->groupBy('option_id')
             ->pluck('aggregate', 'option_id');
 
-        $optionIds = array_keys(is_array($instance->data['tallies'] ?? null) ? $instance->data['tallies'] : []);
+        // Zero-vote choices cannot be recovered from ballots or a damaged tally map.
+        // The document owns option identities; old rows without a matching node keep their legacy key set.
+        $optionIds = $this->documentOptions($instance, $space)
+            ?? array_keys(is_array($instance->data['tallies'] ?? null) ? $instance->data['tallies'] : []);
         $optionIds = array_values(array_unique([...$optionIds, ...$counts->keys()->all()]));
         $tallies = [];
         $totalVotes = 0;
@@ -170,5 +177,30 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
             'tallies' => $tallies,
             'totalVotes' => $totalVotes,
         ];
+    }
+
+    /** @return list<string>|null */
+    private function documentOptions(PollExtension $instance, Space $space): ?array
+    {
+        $message = resolve(MessageSnapshotReader::class)->find(SpaceId::from($space->getId()), MessageId::from((string) $instance->message_id));
+
+        foreach ($message?->content->extensionNodes() ?? [] as $node) {
+            if (($node['ext'] ?? null) !== PollNode::SLUG || ($node['instanceId'] ?? null) !== $instance->instance_id) {
+                continue;
+            }
+            $data = is_array($node['data'] ?? null) ? $node['data'] : [];
+            $options = is_array($data['options'] ?? null) ? $data['options'] : [];
+            $ids = [];
+
+            foreach ($options as $option) {
+                if (is_array($option) && (is_string($option['id'] ?? null) || is_int($option['id'] ?? null))) {
+                    $ids[] = (string) $option['id'];
+                }
+            }
+
+            return $ids;
+        }
+
+        return null;
     }
 }

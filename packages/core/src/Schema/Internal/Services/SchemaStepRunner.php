@@ -86,6 +86,13 @@ final readonly class SchemaStepRunner
         $connection = $this->connection($target);
         $recorded = $this->recordedFingerprint($target, $connection);
 
+        // A populated physical space with another stored ID is not an uninstalled baseline.
+        // Refuse rollback as well as upgrade; a config rename grants no authority to drop its tables.
+        if ($recorded === null && $connection->getSchemaBuilder()->hasTable($target->table('space_state'))
+            && $connection->table($target->table('space_state'))->exists()) {
+            throw SchemaStateException::unknownSpace($target->id, $planned->migration);
+        }
+
         // Verify a recorded definition; a space whose state was never recorded has nothing to drift from.
         if ($recorded !== null && $recorded !== $target->fingerprint()) {
             throw SchemaStateException::drift($target->id, $recorded, $target->fingerprint());

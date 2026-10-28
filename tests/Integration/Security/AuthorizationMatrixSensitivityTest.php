@@ -5,6 +5,8 @@ declare(strict_types=1);
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Authorization\Contracts\ChannelAccess;
+use Chatom\Authorization\Contracts\MessageAccess;
+use Chatom\Authorization\Data\AuthorizedChannel;
 use Chatom\Authorization\Data\LockedChannel;
 use Chatom\Authorization\Enums\ChannelAccessIntent;
 use Chatom\Authorization\Internal\SenderAuthorization;
@@ -15,11 +17,14 @@ use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Forum\Internal\Pipeline\LockPostAuthority;
 use Chatom\Members\Internal\Views\MemberViewMapper;
 use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Data\LockedMessage;
+use Chatom\Messages\Enums\MessageVisibilityRequirement;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Services\RejectionReasons;
 use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Pipeline\CompletedMessage;
 use Chatom\Messages\Pipeline\PersistedMessage;
+use Chatom\Notifications\Internal\CapturePushDispatchPolicy;
 use Chatom\Operations\Internal\Contracts\OperationTransactions;
 use Chatom\Operations\Internal\OperationHandles;
 use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptGate;
@@ -34,10 +39,27 @@ use Chatom\Tests\Support\Security\MatrixEntries;
 use Chatom\Tests\Support\Security\MatrixFixture;
 use Chatom\Tests\Support\Security\MatrixPolicyCheck;
 use Chatom\Tests\Support\Security\MatrixRows;
+use Chatom\Tests\Support\Security\ThreatMatrix;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\AssertionFailedError;
 
 uses(RefreshDatabase::class)->group('security');
+
+it('detects omitted threats empty controls and invented case selectors', function (): void {
+    $matrix = ThreatMatrix::load();
+    expect(ThreatMatrix::errors($matrix))->toBe([]);
+    $missing = $matrix;
+    $missing['threats'] = array_values(array_filter($missing['threats'], static fn ($row) => $row['id'] !== 'idor'));
+    expect(ThreatMatrix::errors($missing))->toContain('missing or duplicate threat: idor');
+    $empty = $matrix;
+    $empty['threats'][0]['negative'] = [];
+    expect(ThreatMatrix::errors($empty))->toContain('idor: missing negative');
+    $fake = $matrix;
+    $fake['threats'][0]['positive'] = ['tests/Integration/Security/AuthorizationMatrixCoverageTest.php::invented proof'];
+    expect(ThreatMatrix::errors($fake))->toContain('idor: missing positive case '.$fake['threats'][0]['positive'][0]);
+    // A directory of tests and a name written in a comment are not executable proof bindings.
+    expect(ThreatMatrix::hasCase('tests/Integration/Security::invented proof'))->toBeFalse();
+});
 
 $cases = [];
 foreach (MatrixRows::all() as $row) {
@@ -73,7 +95,7 @@ it('AuthorizationMatrix detects authorization removed from each gated operation'
     $permissive->shouldReceive('memberOf')->andReturn($view);
     app()->instance(Authorizer::class, $permissive);
 
-    if (in_array($row['op'], ['forum.flag-post', 'message.send'], true)) {
+    if (in_array($row['op'], ['forum.flag-post', 'message.send', 'node.act'], true)) {
         // Mutate the actual membership/mute decision input, retaining real row
         // locks and live handle issuance. No fixture row is changed in the DB.
         $operation = $row['op'];
@@ -83,7 +105,7 @@ it('AuthorizationMatrix detects authorization removed from each gated operation'
             static function (string $channelId, ActorRef $userId, ?string $space = null) use ($channels, $operation): ?ChannelMember {
                 $member = $channels->lockActiveMember($channelId, $operation === 'forum.flag-post' ? ActorRef::of('user', MatrixFixture::OWNER) : $userId, $space);
 
-                if ($member !== null && $operation === 'message.send') {
+                if ($member !== null && in_array($operation, ['message.send', 'node.act'], true)) {
                     $member = clone $member;
                     $member->setAttribute('muted_until', null);
                 }
@@ -109,7 +131,7 @@ it('AuthorizationMatrix detects authorization removed from each gated operation'
 
                 public function make(string $class): object
                 {
-                    return in_array($class, $this->classes, true) && $class !== LockPostAuthority::class ? new class implements Stage
+                    return in_array($class, $this->classes, true) && ! in_array($class, [LockPostAuthority::class, CapturePushDispatchPolicy::class], true) ? new class implements Stage
                     {
                         public function handle(OperationContext $context): void
                         {
@@ -118,13 +140,19 @@ it('AuthorizationMatrix detects authorization removed from each gated operation'
                             $action = match ($context->operation()) {
                                 'message.send' => ChannelAction::SendMessage,
                                 'message.edit' => ChannelAction::EditOwnMessage,
+                                'node.act' => ChannelAction::InteractWithExtension,
                                 default => null,
                             };
 
-                            if ($context->phase() === Phase::Reauthorize && $action !== null) {
-                                $context->put(app(ChannelAccess::class)->reauthorize(
+                            if ($context->phase() === Phase::Reauthorize && $action !== null && ! $context->has(AuthorizedChannel::class)) {
+                                $authorized = app(ChannelAccess::class)->reauthorize(
                                     $context, $context->get(LockedChannel::class), $action, ChannelAccessIntent::Write,
-                                ));
+                                );
+
+                                if ($action === ChannelAction::InteractWithExtension) {
+                                    app(MessageAccess::class)->requireVisible($context, $authorized, $context->get(LockedMessage::class), MessageVisibilityRequirement::Stream);
+                                }
+                                $context->put($authorized);
                             }
                         }
                     } : app($class);

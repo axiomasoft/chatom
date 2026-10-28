@@ -10,14 +10,24 @@ use Chatom\Plugins\Internal\Compilation\ContributionChecks;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Poll\PollPlugin;
+use Chatom\Schema\Data\SchemaSpace;
+use Chatom\Schema\Enums\IdStrategy;
+use Chatom\Schema\Exceptions\InvalidSchemaException;
+use Chatom\Schema\Exceptions\SchemaStateException;
+use Chatom\Schema\Internal\Data\CompiledSchema;
+use Chatom\Schema\Internal\Services\ConnectionIdentity;
+use Chatom\Schema\Internal\Services\SchemaCompiler;
+use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Chatom\Tests\Arch\Support\ApiSurface;
 use Chatom\Tests\Arch\Support\OwnersCatalogue;
 use Chatom\Tests\Arch\Support\OwnershipGuards;
 use Chatom\Tests\Arch\Support\PackageGraph;
 use Chatom\Tests\Arch\Support\ReadBoundary;
 use Chatom\Tests\Arch\Support\WriteOwnership;
+use Chatom\Tests\Fixtures\Schema\FixtureComponent;
 use Chatom\Tests\Unit\Plugins\Support\ChatomNamedPlugin;
 use ChatomTooling\Quality\MutationPlan;
+use Illuminate\Database\ConnectionResolverInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Filesystem\Filesystem;
 use Nette\Neon\Neon;
@@ -42,6 +52,39 @@ test('a Chatom namespace or a known owner ID alone cannot impersonate a first-pa
     $class = ChatomNamedPlugin::define(new PluginManifest('chatom.poll'));
     expect(fn () => (new PluginGraphCompiler)->compile([$class]))
         ->toThrow(InvalidPluginGraphException::class, 'PLUGIN_RESERVED_ID chatom.poll');
+});
+
+test('refuses removed component migration calls before opening a connection', function (): void {
+    $space = new SchemaSpace('disabled', false, 'unopened', '', IdStrategy::Uuid7, 'kept');
+    $schema = new CompiledSchema([], ['disabled' => $space], ['disabled' => []]);
+    $connections = Mockery::mock(ConnectionResolverInterface::class);
+    $connections->shouldNotReceive('connection');
+    $runner = new SchemaStepRunner($schema, $connections);
+    foreach (['up', 'down'] as $direction) {
+        expect(fn () => $runner->{$direction}('disabled', 'poll', '2026_10_01_000201_create_polls'))
+            ->toThrow(SchemaStateException::class, 'Register the package');
+    }
+});
+
+test('detects foreign DDL injected into the real Poll schema writer', function (): void {
+    $catalogue = OwnersCatalogue::repository();
+    $file = 'packages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php';
+    $source = (string) file_get_contents($catalogue->root.'/'.$file);
+    $original = "\$schema->create('polls',";
+    expect(substr_count($source, $original))->toBe(1);
+    $legal = array_values(array_filter(OwnershipGuards::scan($catalogue), static fn ($hit) => $hit['file'] === $file));
+    expect($legal)->toBe([]);
+    $hits = OwnershipGuards::scan($catalogue, [$file => str_replace($original, "\$schema->create('messages',", $source)]);
+    $mine = array_values(array_filter($hits, static fn ($hit) => $hit['file'] === $file && $hit['guard'] === 'table'));
+    expect($mine)->not->toBeEmpty()->and($mine[0]['detail'])->toContain('schema step changes table messages');
+});
+
+test('rejects different space owners claiming the same physical table on one connection', function (): void {
+    $component = new FixtureComponent;
+    $spaces = array_map(static fn ($id) => new SchemaSpace($id, false, 'test', '', IdStrategy::Uuid7, 'same'), ['first', 'second']);
+    $identity = ConnectionIdentity::of('test', ['driver' => 'sqlite', 'database' => ':memory:']);
+    expect(fn () => (new SchemaCompiler)->compile([$component], $spaces, ['test' => $identity]))
+        ->toThrow(InvalidSchemaException::class, 'same_fixture');
 });
 
 /** @return array<string, string> */

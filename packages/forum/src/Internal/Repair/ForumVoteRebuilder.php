@@ -59,7 +59,12 @@ final readonly class ForumVoteRebuilder implements ProjectionRebuilder
             $stat = ForumMessageVoteStat::query()->whereKey($messageId)->first();
             $expectedScore = $tally->score();
 
-            if (! $stat instanceof ForumMessageVoteStat || $stat->score !== $expectedScore) {
+            if (! $stat instanceof ForumMessageVoteStat
+                || $stat->up_count !== $tally->upCount || $stat->down_count !== $tally->downCount
+                || $stat->score !== $expectedScore
+                // Match the float's string representation used by PDO when the owner writes it.
+                || $stat->wilson !== (float) (string) $this->wilson->lowerBound(up: $tally->upCount, down: $tally->downCount)
+                || $stat->last_vote_at?->format('Y-m-d H:i:s.u') !== $tally->lastVoteAt?->format('Y-m-d H:i:s.u')) {
                 $drifted++;
             }
         }

@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Chatom\Tests\Arch\Support\IdentityExtractor;
+use Chatom\Tests\Arch\Support\OwnersCatalogue;
+use Chatom\Tests\Arch\Support\StoredIdentities;
 use Chatom\Tests\TestCase;
 
 uses(TestCase::class);
@@ -93,4 +95,40 @@ it('keeps HEAD only where Laravel did not derive it from GET', function (): void
 
     expect($routes['chatom.channels.store'])->toBe('POST|HEAD channels')
         ->and($routes['chatom.channels.index'])->toBe('GET channels');
+});
+
+it('keeps first-party row writers and schema free of deployment identities', function (): void {
+    $sources = [];
+    foreach (OwnersCatalogue::repository()->sourceRoots() as $root) {
+        foreach (OwnersCatalogue::phpFiles($root) as $file) {
+            $sources[substr($file, strlen(dirname(__DIR__, 2)) + 1)] = (string) file_get_contents($file);
+        }
+    }
+    expect(StoredIdentities::errors($sources))->toBe([]);
+});
+
+it('accepts protocol aliases in the actual Poll writer and rejects FQCN package and deployment pointers', function (): void {
+    $root = dirname(__DIR__, 2);
+    $file = 'packages/poll/src/Internal/Persistence/PollStateStore.php';
+    $source = (string) file_get_contents($root.'/'.$file);
+    $original = "'source_type' => \$type === '' ? null : \$type";
+    expect(substr_count($source, $original))->toBe(1);
+    foreach (["'chatom.poll'", "'user'", "'core'"] as $valid) {
+        expect(StoredIdentities::errors([$file => str_replace($original, "'source_type' => ".$valid, $source)]))->toBe([]);
+    }
+    foreach (['PollExtension::class', "'Chatom\\\\Poll\\\\Models\\\\Internal\\\\PollExtension'", "'axiomasoft/chatom-poll'", "'release/2026-10-28'"] as $invalid) {
+        $errors = StoredIdentities::errors([$file => str_replace($original, "'source_type' => ".$invalid, $source)]);
+        expect($errors)->toHaveCount(1)->and($errors[0])->toContain($file.':')->toContain('non-protocol stored source_type');
+    }
+});
+
+it('detects deployment columns and class defaults in an actual first-party schema step', function (): void {
+    $file = 'packages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php';
+    $source = (string) file_get_contents(dirname(__DIR__, 2).'/'.$file);
+    $original = "\$table->string('source_type', 64)->nullable();";
+    expect(substr_count($source, $original))->toBe(1);
+    expect(StoredIdentities::errors([$file => str_replace($original, "\$table->string('source_type', 64)->default('chatom.poll');", $source)]))->toBe([]);
+    foreach (["\$table->string('source_type', 64)->default(PollExtension::class);", "\$table->string('package_name', 64);", "\$table->string('deployment_id', 64);"] as $invalid) {
+        expect(StoredIdentities::errors([$file => str_replace($original, $invalid, $source)]))->toHaveCount(1);
+    }
 });
