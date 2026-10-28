@@ -3,11 +3,13 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Enums\ActorKind;
+use Chatom\Operations\Internal\Pipeline\ReceiptVerdict;
 use Chatom\Operations\Internal\Pipeline\SignalsOperationObserver;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Outbox\Internal\Console\OutboxCommand;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\SignalName;
 use Chatom\Telemetry\Internal\Services\RecordingSignalRecorder;
 use Chatom\Telemetry\Signals;
@@ -138,6 +140,28 @@ it('metric labels reject tenant user and message ids', function (): void {
         ->and($trace)->toContain('message-kept');
 });
 
+it('redacts operation and delivery fields before calling a host recorder', function (): void {
+    $traces = [];
+    $recorder = Mockery::mock(SignalRecorder::class);
+    $recorder->shouldReceive('count')->twice();
+    $recorder->shouldReceive('trace')->twice()->andReturnUsing(function (string $name, array $fields) use (&$traces): void {
+        $traces[$name] = $fields;
+    });
+    $signals = new Signals($recorder);
+    $protected = ['tenant' => 'tenant-kept', 'body' => 'private body', 'secret' => 'private secret', 'lease_token' => 'private token'];
+    $signals->operation('op', 'corr', 'default', 'message.send', 'core', 'human', 'record', 'created', 1, 0, 'sk_private_receipt', $protected);
+    $signals->deliveryState('event', 'delivery', 'core.push.fanout', 'private-destination', 1, 'dead', 'none', 1, 'DELIVERY_HANDLER_EXCEPTION', $protected);
+
+    foreach ($traces as $fields) {
+        expect($fields['tenant'])->toBe('tenant-kept')
+            ->and($fields['body'])->toBe('[redacted]')
+            ->and($fields['secret'])->toBe('[redacted]')
+            ->and($fields['lease_token'])->toBe('[redacted]');
+    }
+    expect($traces['SIG-OPERATION']['receipt'])->toBe('[redacted]')
+        ->and(json_encode($traces))->not->toContain('private body', 'private secret', 'private token', 'private-destination', 'sk_private_receipt');
+});
+
 it('exposes one outbox command family', function (): void {
     $signature = (new ReflectionProperty(OutboxCommand::class, 'signature'))->getDefaultValue();
 
@@ -172,6 +196,7 @@ it('records an operation signal when a pipeline completes', function (): void {
     $context->shouldReceive('origin')->andReturn(ActorKind::Human);
     $context->shouldReceive('phase')->andReturn(Phase::Record);
     $context->shouldReceive('changed')->andReturn(true);
+    $context->shouldReceive('has')->with(ReceiptVerdict::class)->andReturn(false);
     $recorder = new RecordingSignalRecorder;
     (new SignalsOperationObserver(new Signals($recorder), Mockery::mock(ExceptionHandler::class)))->completed($context);
 

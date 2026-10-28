@@ -18,6 +18,7 @@ use Chatom\Support\Internal\Values;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use LogicException;
+use stdClass;
 
 /** Internal canonical row preparation and bounded push bulk staging; no transport. */
 final readonly class DeliveryRows
@@ -28,6 +29,32 @@ final readonly class DeliveryRows
         private PluginContributions $contributions,
         private TenantContext $tenants,
     ) {}
+
+    /** Diagnose the same captured compatibility contract checked when the relay claims a row. */
+    public static function scopeStale(stdClass $row, string $tenantFingerprint): bool
+    {
+        $scope = is_string($row->scope) ? json_decode($row->scope, true) : null;
+        $payload = is_string($row->payload) ? json_decode($row->payload, true) : null;
+
+        if (! is_array($scope) || ! is_array($payload)
+            || ($scope['tenant_fingerprint'] ?? null) !== $tenantFingerprint
+            || ($scope['originating_space'] ?? null) !== $row->originating_space) {
+            return true;
+        }
+
+        try {
+            $expected = hash('sha256', DeliveryJson::encode([
+                'consumer_key' => $row->consumer_key, 'version' => (int) $row->handler_version,
+                'destination_key' => $row->destination_key, 'destination_revision' => $payload['destination_revision'] ?? null,
+                'tenant_fingerprint' => $tenantFingerprint, 'originating_space' => $row->originating_space,
+                'audience_policy' => $payload['audience_policy'] ?? null,
+            ]));
+        } catch (InvalidArgumentException) {
+            return true;
+        }
+
+        return ($scope['compatibility_fingerprint'] ?? null) !== $expected;
+    }
 
     /**
      * Internal bounded push page: one insert and at most one identity consistency read.

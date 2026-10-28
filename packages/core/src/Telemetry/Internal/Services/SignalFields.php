@@ -122,6 +122,6 @@ final class SignalFields
             }
         }
 
-        return $fields;
+        return Redactor::fields($fields);
     }
 }

@@ -28,6 +28,7 @@ interface SignalRecorder
     /**
      * Protected log/trace fields. Bodies, secrets, tokens, and viewer projections
      * are redacted. Correlation ids are allowed and carry no authority.
+     * Signals redacts operation and delivery fields before handing them to the recorder.
      *
      * @param  array<string, mixed>  $fields
      */

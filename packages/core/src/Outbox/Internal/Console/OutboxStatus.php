@@ -6,6 +6,7 @@ namespace Chatom\Outbox\Internal\Console;
 
 use Chatom\Outbox\Internal\DeliveryClock;
 use Chatom\Outbox\Internal\DeliveryLeases;
+use Chatom\Outbox\Internal\DeliveryRows;
 use Chatom\Outbox\Internal\DeliveryStorage;
 use Chatom\Outbox\Internal\RelayTenant;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
@@ -56,7 +57,7 @@ final readonly class OutboxStatus
      * @param  list<string>  $ids
      * @return list<array<string, mixed>>
      */
-    public function plan(SpaceId $space, array $ids): array
+    public function plan(SpaceId $space, array $ids, ?string $consumer = null, ?string $status = null, int $limit = self::LIMIT_CAP): array
     {
         $found = [];
 
@@ -68,7 +69,15 @@ final readonly class OutboxStatus
         $rows = [];
 
         foreach ($ids as $id) {
+            if (count($rows) >= max(1, min($limit, self::LIMIT_CAP))) {
+                break;
+            }
             $row = $found[$id] ?? null;
+
+            if ($row instanceof stdClass && (($consumer !== null && $row->consumer_key !== $consumer)
+                || ($status !== null && $row->status !== $status))) {
+                continue;
+            }
 
             if (! $row instanceof stdClass) {
                 $rows[] = [
@@ -99,7 +108,7 @@ final readonly class OutboxStatus
     {
         return [
             'delivery_id', 'source_event_id', 'consumer_key', 'destination_key', 'attempts', 'status',
-            'leased_until', 'last_error_code', 'created_at', 'handler_version', 'scope', 'originating_space',
+            'leased_until', 'last_error_code', 'created_at', 'handler_version', 'scope', 'originating_space', 'payload',
         ];
     }
 
@@ -117,7 +126,7 @@ final readonly class OutboxStatus
         $now = DeliveryClock::read($connection)->format('Y-m-d H:i:s');
         $lease = $this->lease($row, $now);
         $expired = is_string($row->created_at) && $row->created_at < DeliveryClock::offset($connection, -self::REDRIVE_HORIZON_SECONDS);
-        $stale = $this->scopeStale($row->scope, $row->originating_space, RelayTenant::fingerprint($this->tenants->current()));
+        $stale = DeliveryRows::scopeStale($row, RelayTenant::fingerprint($this->tenants->current()));
         $status = is_string($row->status) ? $row->status : 'other';
 
         return [
@@ -169,20 +178,6 @@ final readonly class OutboxStatus
         }
 
         return 'not_dead';
-    }
-
-    private function scopeStale(mixed $scope, mixed $origin, string $fingerprint): bool
-    {
-        $decoded = is_string($scope) ? json_decode($scope, true) : null;
-
-        if (! is_array($decoded)) {
-            return true;
-        }
-        $compatibility = $decoded['compatibility_fingerprint'] ?? null;
-
-        return ($decoded['tenant_fingerprint'] ?? null) !== $fingerprint
-            || ($decoded['originating_space'] ?? null) !== $origin
-            || ! is_string($compatibility) || $compatibility === '';
     }
 
     private function errorCode(mixed $code): ?string

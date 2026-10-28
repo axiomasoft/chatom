@@ -11,6 +11,8 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
+use Chatom\Telemetry\Contracts\SignalRecorder;
+use Chatom\Telemetry\Internal\NullSignalRecorder;
 use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Container\Container;
 use LogicException;
@@ -25,6 +27,7 @@ final readonly class DeliveryRelay
         private SpaceDefinitions $spaces,
         private Container $container,
         private Signals $signals,
+        private SignalRecorder $recorder,
         private RelayTenant $tenants,
         private RelayHeartbeat $heartbeat,
         private PluginContributions $plugins,
@@ -87,9 +90,7 @@ final readonly class DeliveryRelay
             $handler = $this->container->make($claim->definition->handler, in_array($claim->record->key, ['core.agent', 'core.push', 'core.push.fanout'], true) ? ['claim' => $claim] : []);
 
             if (! $handler instanceof DeliveryHandler || (! $fanout && ! $this->leases->beforeSend($claim))) {
-                if (! $fanout) {
-                    $this->observe($claim, $this->latency($started), null);
-                }
+                $this->observe($claim, $this->latency($started), null);
 
                 return false;
             }
@@ -103,12 +104,10 @@ final readonly class DeliveryRelay
         }
         $settled = $this->leases->settle($claim, $result);
 
-        if (! $fanout) {
-            $status = $this->observe($claim, $this->latency($started), $result);
+        $status = $this->observe($claim, $this->latency($started), $result);
 
-            if ($settled) {
-                $this->signals->delivery($status);
-            }
+        if ($settled) {
+            $this->signals->delivery($status);
         }
 
         return $settled;
@@ -116,6 +115,10 @@ final readonly class DeliveryRelay
 
     private function observe(DeliveryClaim $claim, int $latency, ?DeliveryResult $result): string
     {
+        // Disabled telemetry must not spend a fanout SQL command on an unused observation.
+        if ($this->recorder instanceof NullSignalRecorder) {
+            return '';
+        }
         $row = $this->leases->rows($claim->record->space)->where('delivery_id', $claim->record->deliveryId->value)
             ->first(['status', 'last_error_code', 'leased_until']);
         $status = $row === null ? '' : Values::string($row->status);

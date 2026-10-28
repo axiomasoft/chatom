@@ -96,8 +96,8 @@ final readonly class RelayDoctor
 
         if ($stale > 0) {
             $findings[] = new DoctorFinding('DELIVERY_SCOPE_STALE', Severity::Warning, 'DOC-RELAY',
-                'A delivery scope does not match the captured tenant or originating space.',
-                'Restore the captured tenant and originating space, then redrive the same delivery id. Do not substitute a destination.');
+                'A delivery scope does not match the captured tenant, originating space or compatibility contract.',
+                'Restore the captured tenant, originating space and compatibility contract, then redrive the same delivery id. Do not substitute a destination.');
         }
 
         $age = ! is_string($oldest) ? 0 : max(0, DeliveryClock::read($connection)->getTimestamp() - (new DateTimeImmutable($oldest, new DateTimeZone('UTC')))->getTimestamp());
@@ -109,19 +109,14 @@ final readonly class RelayDoctor
             'oldest_lease_until' => is_string($oldestLease) ? $oldestLease : null, 'stale_scope' => $stale, 'compiled' => $compiled]];
     }
 
-    /** @param  Builder  $rows */
     private function staleScope(Builder $rows): int
     {
         $fingerprint = RelayTenant::fingerprint($this->tenants->current());
         $stale = 0;
 
-        foreach ((clone $rows)->whereIn('status', ['pending', 'leased', 'dead'])->orderBy('created_at')->limit(500)->get(['scope', 'originating_space']) as $row) {
-            $scope = is_string($row->scope) ? json_decode($row->scope, true) : null;
-            $compatibility = is_array($scope) ? ($scope['compatibility_fingerprint'] ?? null) : null;
-
-            if (! is_array($scope) || ($scope['tenant_fingerprint'] ?? null) !== $fingerprint
-                || ($scope['originating_space'] ?? null) !== $row->originating_space
-                || ! is_string($compatibility) || $compatibility === '') {
+        foreach ((clone $rows)->whereIn('status', ['pending', 'leased', 'dead'])->orderBy('created_at')->limit(500)
+            ->get(['scope', 'originating_space', 'consumer_key', 'handler_version', 'destination_key', 'payload']) as $row) {
+            if (DeliveryRows::scopeStale($row, $fingerprint)) {
                 $stale++;
             }
         }

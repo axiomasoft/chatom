@@ -100,7 +100,7 @@ final class OutboxCommand extends Command
         }
         $rows = $action === 'status'
             ? $status->inspect($space, $consumer, $filter, $limit, $ids)
-            : $status->plan($space, $ids);
+            : $status->plan($space, $ids, $consumer, $filter, $limit);
         $writes = false;
 
         if ($action === 'redrive' && $apply) {

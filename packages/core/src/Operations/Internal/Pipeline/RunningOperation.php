@@ -47,6 +47,10 @@ final class RunningOperation implements OperationContext
 
     private bool $changed = true;
 
+    private readonly int $started;
+
+    private ?int $duration = null;
+
     private bool $finished = false;
 
     private bool $mayReplace = true;
@@ -61,6 +65,7 @@ final class RunningOperation implements OperationContext
 
     public function __construct(private readonly OperationStart $start, private readonly ?string $tenant = null)
     {
+        $this->started = hrtime(true);
         $this->command = $start->command;
         $this->baseline = $this->identityOf($start->command);
     }
@@ -247,7 +252,14 @@ final class RunningOperation implements OperationContext
     /** @internal runner bookkeeping: the command and the change flag are frozen from here on */
     public function finish(): void
     {
+        $this->duration ??= max(0, (int) ((hrtime(true) - $this->started) / 1_000_000));
         $this->finished = true;
+    }
+
+    /** @internal Monotonic elapsed pipeline time, frozen at completion. */
+    public function durationMilliseconds(): int
+    {
+        return $this->duration ?? max(0, (int) ((hrtime(true) - $this->started) / 1_000_000));
     }
 
     /**

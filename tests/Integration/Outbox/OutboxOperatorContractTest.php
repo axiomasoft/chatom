@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Outbox\Data\DeliveryId;
+use Chatom\Outbox\Data\DeliverySource;
+use Chatom\Outbox\DeliveryWriter;
 use Chatom\Outbox\Internal\DeliveryClock;
 use Chatom\Outbox\Internal\DeliveryRelay;
 use Chatom\Outbox\Internal\DeliveryStorage;
@@ -18,6 +20,7 @@ use Chatom\Telemetry\Enums\SignalName;
 use Chatom\Telemetry\Internal\Services\RecordingSignalRecorder;
 use Chatom\Telemetry\Signals;
 use Chatom\Tests\Support\Outbox\RelayFixture as F;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Artisan;
 
 pest()->group('committed-baseline');
@@ -37,7 +40,7 @@ function operatorCall(string $action, array $options = []): array
     return ['exit' => $exit, 'json' => is_array($decoded) ? $decoded : null];
 }
 
-function operatorOutbox(): Illuminate\Database\Query\Builder
+function operatorOutbox(): Builder
 {
     $space = operatorSpace();
 
@@ -122,6 +125,60 @@ it('redrive apply keeps the same delivery id', function (): void {
         ->and($audit)->not->toBeNull()
         ->and($audit->payload)->toContain($id->value)
         ->and($audit->payload)->toContain('AUD-REDRIVE');
+});
+
+it('honours redrive filters and limit in dry-run and apply', function (array $filters, int $expected, bool $apply): void {
+    $other = app(SpaceTransactions::class)->run(operatorSpace(), fn () => app(DeliveryWriter::class)->stage(
+        operatorSpace(), DeliverySource::event('filtered-other'), 'core.broadcast', 'dest-other', F::payload(),
+    ));
+    F::row()->where('delivery_id', $other->value)->update(['status' => 'dead']);
+    $first = operatorSeed('filtered-first', ['status' => 'dead']);
+    $second = operatorSeed('filtered-second', ['status' => 'dead']);
+    $ids = [$other->value, $first->value, $second->value];
+    $result = operatorCall('redrive', ['--id' => $ids, '--apply' => $apply, ...$filters]);
+    $selected = array_column($result['json']['rows'], 'delivery_id');
+
+    expect($result['exit'])->toBe(0)
+        ->and($selected)->toHaveCount($expected)
+        ->and($result['json']['writes'])->toBe($apply && $expected > 0)
+        ->and(operatorOutbox()->where('event', 'internal.delivery.operator')->count())->toBe($apply ? $expected : 0);
+
+    foreach ($ids as $id) {
+        expect(F::row()->where('delivery_id', $id)->value('status'))
+            ->toBe($apply && in_array($id, $selected, true) ? 'pending' : 'dead');
+    }
+})->with([
+    'consumer' => [['--consumer' => 'test.relay.send'], 2],
+    'status' => [['--status' => 'pending'], 0],
+    'limit' => [['--limit' => 1], 1],
+    'combined' => [['--consumer' => 'test.relay.send', '--status' => 'dead', '--limit' => 1], 1],
+])->with([false, true]);
+
+it('refuses a stale compatibility fingerprint until the captured scope is restored', function (): void {
+    $id = operatorSeed('stale-compatibility', ['status' => 'dead']);
+    $original = F::row()->where('delivery_id', $id->value)->value('scope');
+    $scope = json_decode($original, true, flags: JSON_THROW_ON_ERROR);
+    $scope['compatibility_fingerprint'] = str_repeat('0', 64);
+    F::row()->where('delivery_id', $id->value)->update(['scope' => json_encode($scope, JSON_THROW_ON_ERROR)]);
+    $doctorExit = Artisan::call('chatom:doctor', ['--json' => true, '--space' => 'default']);
+    $doctor = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
+    $status = operatorCall('status', ['--id' => [$id->value]]);
+    $redrive = operatorCall('redrive', ['--id' => [$id->value], '--apply' => true]);
+
+    expect($doctorExit)->toBe(0)
+        ->and(array_column($doctor['findings'], 'code'))->toContain('DELIVERY_SCOPE_STALE')
+        ->and($doctor['slices']['DOC-RELAY']['stale_scope'])->toBe(1)
+        ->and($status['json']['rows'][0]['scope_stale'])->toBeTrue()
+        ->and($status['json']['rows'][0]['safe_action'])->toBe('restore_scope')
+        ->and($redrive['json']['writes'])->toBeFalse()
+        ->and($redrive['json']['rows'][0]['reason'])->toBe('scope_stale')
+        ->and(F::row()->where('delivery_id', $id->value)->value('status'))->toBe('dead')
+        ->and(operatorOutbox()->where('event', 'internal.delivery.operator')->count())->toBe(0);
+
+    F::row()->where('delivery_id', $id->value)->update(['scope' => $original]);
+    expect(operatorCall('redrive', ['--id' => [$id->value], '--apply' => true])['json']['writes'])->toBeTrue();
+    app(DeliveryRelay::class)->processSpace(operatorSpace(), 1);
+    expect(F::row()->where('delivery_id', $id->value)->value('status'))->toBe('succeeded');
 });
 
 it('gives every delivery state one safe action', function (): void {

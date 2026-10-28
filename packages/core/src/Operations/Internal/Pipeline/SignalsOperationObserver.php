@@ -20,7 +20,14 @@ final readonly class SignalsOperationObserver implements OperationObserver
     public function completed(OperationContext $context): void
     {
         $this->signals->corr(operationId: $context->operationId(), operation: $context->operation());
-        $changed = $context->changed();
+        $outcome = $context->changed() ? 'created' : 'unchanged';
+        $receipt = $outcome;
+
+        if ($context->has(ReceiptVerdict::class)) {
+            $verdict = $context->get(ReceiptVerdict::class);
+            $receipt = $verdict->code->value;
+            $outcome = $verdict->ranNow ? $receipt : 'replayed';
+        }
         $this->signals->operation(
             id: $context->operationId(),
             correlation: $context->operationId(),
@@ -29,10 +36,10 @@ final readonly class SignalsOperationObserver implements OperationObserver
             plugin: 'core',
             actorKind: $context->origin()->value,
             phase: $context->phase()->value,
-            outcome: $changed ? 'created' : 'unchanged',
-            duration: 0,
+            outcome: $outcome,
+            duration: $context instanceof RunningOperation ? $context->durationMilliseconds() : 0,
             retry: 0,
-            receipt: $changed ? 'created' : 'unchanged',
+            receipt: $receipt,
         );
     }
 
