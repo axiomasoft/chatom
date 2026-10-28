@@ -1094,6 +1094,10 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Schema\Data\SchemaSpace` | `properties.features` | added |
 | `Chatom\Schema\Exceptions\SchemaStateException` | `methods.componentUnavailable` | added |
 | `Chatom\Telemetry\Enums\ProjectionCode` | `cases.ThreadRoot` | added |
+| `Chatom\Telemetry\Enums\SignalName` | `cases.DeliveryState` | added |
+| `Chatom\Telemetry\Enums\SignalName` | `cases.Operation` | added |
+| `Chatom\Telemetry\Signals` | `methods.deliveryState` | added |
+| `Chatom\Telemetry\Signals` | `methods.operation` | added |
 | `Chatom\Testkit\Contracts\HandlerContractTestCase` | `methods.unauthorizedCallerCanViewChannel` | added |
 | `Chatom\Testkit\Contracts\PluginContractTestCase` | `methods.graph` | changed |
 | `Chatom\Testkit\PackageTestCase` | `methods.tearDownInteractsWithMigrations` | added |
@@ -1148,6 +1152,8 @@ This section is generated from the API transition map. It lists every supported 
 
 | Owner | Key | Change | Value in 1.0 |
 | --- | --- | --- | --- |
+| `core` | `chatom:outbox` | added | `chatom:outbox [options] [--] <action>` |
+| `core` | `chatom:pipelines` | changed | `chatom:pipelines [options] [--] [<operation>]` |
 | `core` | `chatom:relay` | added | `chatom:relay [options]` |
 | `webhooks` | `chatom:redrive` | removed |  |
 | `webhooks` | `chatom:relay` | removed |  |
