@@ -57,6 +57,54 @@ function lifecycleForumContent(): array
     ];
 }
 
+/** @return array<string, array<string, mixed>> */
+function lifecycleSequenceObservations(): array
+{
+    $core = lifecycleCoreObservation();
+    $installed = array_merge($core, [
+        'forum_class' => true,
+        'topic_slug' => 'lifecycle-topic',
+        'forum_space' => 'forum',
+        'definitions_digest' => str_repeat('d', 64),
+        'route_contract_sha256' => str_repeat('e', 64),
+        'journal' => ['2026_10_01_000405_create_topics'],
+        'forum_tables' => ['forum' => ['chatom_forum_topics'], 'core' => ['chatom_forum_channels']],
+        'forum_core_channel_rows' => 1,
+        'forum_content' => lifecycleForumContent(),
+        'registry' => [['space' => 'forum', 'component' => 'core', 'migration' => 'core-step', 'tables' => ['channels']]],
+        'topic_present' => true,
+    ]);
+    $retained = array_merge($installed, [
+        'forum_class' => false,
+        'forum_schema_state' => 'unregistered',
+    ]);
+
+    return [
+        'core-only' => $core,
+        'forum-installed' => $installed,
+        'cache-parity' => $installed,
+        'disabled-retain' => $retained,
+        'code-removed' => array_merge($retained, [
+            'schema_warning' => 'SCHEMA_COMPONENT_UNREGISTERED: package not registered',
+            'stale_route_cache' => 'chatom.forum.topics.index',
+            'active_route_names' => ['chatom.messages.index'],
+        ]),
+        'reinstalled' => array_merge($installed, ['migrate_output' => 'Nothing to migrate.']),
+        'uninstall-component' => array_merge($installed, [
+            'forum_owned_tables_present' => false,
+            'forum_core_tables_present' => true,
+            'dependent_uninstall_failed' => true,
+            'dependent_registry_unchanged' => true,
+        ]),
+        'core-after-removal' => $core,
+        'fresh-reinstall' => array_merge($installed, [
+            'topic_present' => false,
+            'forum_owned_tables_present' => true,
+            'forum_core_tables_present' => true,
+        ]),
+    ];
+}
+
 test('proves forum lifecycle tooling from the packed archive without a monorepo source fallback', function (): void {
     $directory = sys_get_temp_dir().'/chatom-lifecycle-tooling-'.bin2hex(random_bytes(4));
     mkdir($directory);
@@ -128,37 +176,27 @@ test('installs archives from the artifact repository and refuses a workspace pat
 });
 
 test('keeps default-space core data while forum is installed disabled removed and reinstalled', function (): void {
-    $core = consumerLifecycleEvaluate('core-only', lifecycleCoreObservation(), []);
-    $installed = consumerLifecycleEvaluate('forum-installed', array_merge(lifecycleCoreObservation(), [
-        'forum_class' => true,
-        'topic_slug' => 'lifecycle-topic',
-        'forum_space' => 'forum',
-        'definitions_digest' => str_repeat('d', 64),
-        'route_contract_sha256' => str_repeat('e', 64),
-        'journal' => ['2026_10_01_000405_create_topics'],
-        'forum_tables' => ['forum' => ['chatom_forum_topics'], 'core' => ['chatom_forum_channels']],
-        'forum_core_channel_rows' => 1,
-        'forum_content' => lifecycleForumContent(),
-        'registry' => [['space' => 'forum', 'component' => 'core', 'migration' => 'core-step', 'tables' => ['channels']]],
-    ]), $core['state']);
-
-    expect($installed['ok'])->toBeTrue()
-        ->and($installed['problems'])->toBe([]);
+    $state = [];
+    foreach (lifecycleSequenceObservations() as $stage => $observation) {
+        $result = consumerLifecycleEvaluate($stage, $observation, $state);
+        expect($result['problems'])->toBe([], $stage)
+            ->and($result['ok'])->toBeTrue($stage)
+            ->and($result['state']['core'])->toBe(consumerLifecycleCoreSnapshot(lifecycleCoreObservation()));
+        $state = $result['state'];
+    }
 });
 
 test('rejects a lifecycle record that loses default-space core data', function (): void {
-    $core = consumerLifecycleEvaluate('core-only', lifecycleCoreObservation(), []);
-    $drifted = lifecycleCoreObservation();
-    $drifted['core_body_sha256'] = str_repeat('f', 64);
-    $drifted['forum_class'] = true;
-    $drifted['topic_slug'] = 'lifecycle-topic';
-    $drifted['forum_core_channel_rows'] = 1;
-    $result = consumerLifecycleEvaluate('forum-installed', array_merge($drifted, [
-        'forum_core_channel_rows' => 1,
-    ]), $core['state']);
-
-    expect($result['ok'])->toBeFalse()
-        ->and(implode("\n", $result['problems']))->toContain('default-space core body_sha256 changed');
+    $state = [];
+    foreach (lifecycleSequenceObservations() as $stage => $observation) {
+        if ($stage !== 'core-only') {
+            $drifted = array_replace($observation, ['core_body_sha256' => hash('sha256', 'lost core data')]);
+            $result = consumerLifecycleEvaluate($stage, $drifted, $state);
+            expect($result['ok'])->toBeFalse($stage)
+                ->and($result['problems'])->toContain('default-space core body_sha256 changed');
+        }
+        $state = consumerLifecycleEvaluate($stage, $observation, $state)['state'];
+    }
 });
 
 test('reports a disabled forum plugin as unregistered from the graph while its rows stay', function (): void {

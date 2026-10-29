@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Tests\Fixtures\Architecture\TestPlacement;
 use ChatomTooling\Quality\ZoneMap;
 use Symfony\Component\Process\Process;
 
@@ -13,6 +14,14 @@ use Symfony\Component\Process\Process;
  */
 
 require_once dirname(__DIR__, 2).'/scripts/quality/ZoneMap.php';
+require_once dirname(__DIR__).'/Fixtures/Architecture/TestPlacement.php';
+
+it('keeps package behavior in own suites and explains every retained root zone', function (): void {
+    $root = dirname(__DIR__, 2);
+    $reasons = json_decode((string) file_get_contents($root.'/tests/Fixtures/Architecture/root-test-reasons.json'), true, flags: JSON_THROW_ON_ERROR);
+
+    expect(TestPlacement::errors($root, ZoneMap::load($root), $reasons))->toBe([]);
+});
 
 /** @return list<string> */
 function zoneMapPhpFiles(string $root, string $directory): array

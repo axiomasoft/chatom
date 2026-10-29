@@ -1,0 +1,17 @@
+{
+    "testkit-root": "Exercise disposable consumer, database and archive harnesses from the workspace that supplies the package set; isolated testkit behavior also has its own suite.",
+    "unit": "Retain workspace configuration, schema and operation regression coverage with the root autoloader and all first-party contributions available.",
+    "feature": "Exercise the composed host application and its Testbench helpers; package-only behavior also runs under each owning package's bootstrap.",
+    "integration": "Verify interactions between core operations, feature providers, HTTP contributions, hydration and shared lifecycle boundaries in one host.",
+    "schema": "Verify compiled ownership, identity and migrations with multiple first-party schema components installed in the same host.",
+    "relocation": "Verify extraction and absent-package boundaries against the workspace's complete set of first-party manifests and providers.",
+    "security": "Verify authorization and threat coverage at the composed PHP and HTTP entrypoints, including feature operations and routes.",
+    "bench": "Verify the workspace measurement harness and its cross-package fixtures; these are tooling tests rather than isolated package runtime tests.",
+    "quality": "Verify workspace quality scripts and release tooling against multiple package manifests and inventories.",
+    "regression": "Compare the composed application with the preserved baseline through the separate baseline runner.",
+    "performance": "Measure the composed core and feature query, payload and lifecycle budgets under one controlled host.",
+    "golden": "Compare shared schema and wire contracts of the composed host with the checked artifacts.",
+    "consumers": "Verify external consumer examples, documentation and tenancy recipes against the public surfaces of the installed package set.",
+    "arch": "Enforce repository-wide dependency, ownership, public API and release contracts across all packages.",
+    "composition-packages": "Repeat retained package regressions in the root host where optional first-party providers and contributions coexist; isolated own-vendor suites remain separate required evidence."
+}

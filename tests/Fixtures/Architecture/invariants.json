@@ -130,7 +130,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "20f3bbf920ed1091e8b757672af83ec1cf6673c67f93db2b0d6e03c347fd6ad3",
+    "digest": "43dfdcf98085b1b220d026ddaf8452516fd8d3b430fb7bd07154d6bf5bfdd690",
     "invariants": [
         {
             "implementation_owners": ["P1.1"],
@@ -1397,13 +1397,13 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/ZonesMapTest.php"
+                    "tests/Arch/ZonesMapTest.php::keeps package behavior in own suites and explains every retained root zone"
                 ],
                 "negative": [
-                    "tests/Arch/SplitMapTest.php"
+                    "tests/Arch/SplitMapTest.php::rejects root fallback empty package suites and unexplained composition coverage"
                 ]
             },
-            "status_reason": "P5.4 leaves the composition-root proof with P6.2, the final owner.",
+            "status_reason": "P6.2 adds own-suite isolation and explicit root-zone reasons with rejected root/sibling fallback, empty-suite and absent-reason controls. Final full root/package receipts on the frozen source SHA remain required; focused proof alone does not qualify.",
             "remaining_owners": [
                 "P6.2"
             ]
@@ -1429,10 +1429,12 @@
                     "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::keeps default-space core data while forum is installed disabled removed and reinstalled"
                 ],
                 "negative": [
-                    "scripts/test-consumer-install.sh::refusing workspace source fallback"
+                    "scripts/test-consumer-install.sh::refusing workspace source fallback",
+                    "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::rejects a lifecycle install that falls back to workspace package sources",
+                    "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::rejects a lifecycle record that loses default-space core data"
                 ]
             },
-            "status_reason": "P5.4 adds the packed lifecycle harness. P6.2 remains the final proof owner, so the row stays planned.",
+            "status_reason": "P6.2 extends the canonical harness case through all nine lifecycle stages and rejects core data loss at each transition. These local rule controls do not substitute for actual packed SQLite/PostgreSQL/MySQL receipts on the qualified SHA; the row remains planned until those required runs.",
             "remaining_owners": [
                 "P6.2"
             ]
