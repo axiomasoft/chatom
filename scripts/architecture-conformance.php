@@ -227,6 +227,10 @@ function conformanceProofFindings(array $receipt, array $row, string $root): arr
     }
     $output = conformanceArtifact($root, $run['output'] ?? null);
     $proof = $receipt['proof_ref'] ?? null;
+    $report = $output === null ? null : json_decode($output, true);
+    $cases = is_array($report) ? ($report['cases'] ?? []) : [];
+    $matches = array_values(array_filter((array) $cases, static fn (mixed $case): bool => is_array($case) && ($case['proof_ref'] ?? null) === $proof));
+    $actual = count($matches) === 1 ? $matches[0] : [];
     $parsed = conformanceRef($proof);
     $fixture = $run['fixture'] ?? null;
     $testBytes = $parsed === null ? null : conformanceSourceBytes($root, $parsed[0], $receipt['source_sha'] ?? null);
@@ -255,7 +259,7 @@ function conformanceProofFindings(array $receipt, array $row, string $root): arr
     }
 
     if (($receipt['kind'] ?? null) === 'negative' && (! is_string($run['diagnostic'] ?? null) || trim($run['diagnostic']) === ''
-        || $output === null || ! str_contains($output, $run['diagnostic']) || ($run['invalid_rejected'] ?? null) !== true
+        || $output === null || ($actual['diagnostic'] ?? null) !== $run['diagnostic'] || ($run['invalid_rejected'] ?? null) !== true
         || preg_match('~(?:class .*not found|failed opening required)~i', $output) === 1)) {
         conformanceAdd($errors, 'NEGATIVE_NOT_PROVEN', $subject, 'the invalid control was not rejected for its expected diagnostic.');
     }
@@ -263,10 +267,6 @@ function conformanceProofFindings(array $receipt, array $row, string $root): arr
     // The manifest is a source input, frozen before the run. Expectations cannot be invented in a receipt.
     $control = $fixtureBytes === null ? null : json_decode($fixtureBytes, true);
     $expectedCase = $control['cases'][$proof ?? ''] ?? null;
-    $report = $output === null ? null : json_decode($output, true);
-    $cases = is_array($report) ? ($report['cases'] ?? []) : [];
-    $matches = array_values(array_filter((array) $cases, static fn (mixed $case): bool => is_array($case) && ($case['proof_ref'] ?? null) === $proof));
-    $actual = count($matches) === 1 ? $matches[0] : [];
     $expectedAssertions = $expectedCase['assertions'] ?? [];
     $actualAssertions = $actual['assertions'] ?? [];
 

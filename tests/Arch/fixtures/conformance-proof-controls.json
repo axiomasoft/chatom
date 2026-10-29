@@ -7,7 +7,10 @@
             "input": {
                 "document": "```php\nuse Chatom\\Operations\\Contracts\\Operations;\nfinal class AwardController { public function __construct(private Operations $operations) {} }\n$writer = resolve(\\Chatom\\Outbox\\DeliveryWriter::class);\n```\n[writer](../../packages/core/src/Outbox/DeliveryWriter.php)\n`Acme\\ChatomBadge\\Operations\\AwardBadgeCommand`",
                 "path": "docs/advanced/example.md",
-                "public_types": ["Chatom\\Operations\\Contracts\\Operations", "Chatom\\Outbox\\DeliveryWriter"]
+                "public_types": [
+                    "Chatom\\Operations\\Contracts\\Operations",
+                    "Chatom\\Outbox\\DeliveryWriter"
+                ]
             },
             "outcome": "accepted",
             "diagnostic": "",
@@ -28,9 +31,667 @@
             "outcome": "rejected",
             "diagnostic": "DOC_UNCLASSIFIED_TYPE",
             "assertions": {
-                "findings": ["DOC_UNCLASSIFIED_TYPE guide.md:1 Chatom\\Events\\ImaginaryWriter"],
+                "findings": [
+                    "DOC_UNCLASSIFIED_TYPE guide.md:1 Chatom\\Events\\ImaginaryWriter"
+                ],
                 "outcome": "rejected",
                 "diagnostic": "DOC_UNCLASSIFIED_TYPE"
+            }
+        },
+        "tests/Arch/DocumentationBoundaryTest.php::documentation boundary accepts multiline classified API SPI grouped imports": {
+            "kind": "positive",
+            "detector_version": "documentation-boundary/v1",
+            "input": {
+                "document": "```php\nuse Chatom\\Operations\\Contracts\\{\n    Operations,\n    ReceiptPolicy as BadgeReceipts,\n};\n```",
+                "path": "docs/advanced/example.md",
+                "public_types": [
+                    "Chatom\\Operations\\Contracts\\Operations",
+                    "Chatom\\Operations\\Contracts\\ReceiptPolicy"
+                ]
+            },
+            "outcome": "accepted",
+            "diagnostic": "",
+            "assertions": {
+                "findings": [],
+                "outcome": "accepted",
+                "diagnostic": ""
+            }
+        },
+        "tests/Arch/DocumentationBoundaryTest.php::documentation boundary rejects multiline core and sibling Internal grouped imports at their source line": {
+            "kind": "negative",
+            "detector_version": "documentation-boundary/v1",
+            "input": {
+                "examples": {
+                    "core Internal": {
+                        "document": "Introduction\n```php\nuse Chatom\\Messages\\{\n    Internal\\Reads\\SqlMessageListing as Hidden,\n};\n```",
+                        "path": "packages/poll/docs/guide.md",
+                        "public_types": []
+                    },
+                    "sibling Internal": {
+                        "document": "Introduction\n```php\nuse Chatom\\Forum\\{\n    Internal\\Services\\ForumReads as Hidden,\n};\n```",
+                        "path": "packages/poll/docs/guide.md",
+                        "public_types": []
+                    }
+                }
+            },
+            "outcome": "rejected",
+            "diagnostic": "DOC_INTERNAL_TYPE packages/poll/docs/guide.md:4 Chatom\\Messages\\Internal\\Reads\\SqlMessageListing\nDOC_INTERNAL_TYPE packages/poll/docs/guide.md:4 Chatom\\Forum\\Internal\\Services\\ForumReads",
+            "assertions": {
+                "findings": {
+                    "core Internal": [
+                        "DOC_INTERNAL_TYPE packages/poll/docs/guide.md:4 Chatom\\Messages\\Internal\\Reads\\SqlMessageListing"
+                    ],
+                    "sibling Internal": [
+                        "DOC_INTERNAL_TYPE packages/poll/docs/guide.md:4 Chatom\\Forum\\Internal\\Services\\ForumReads"
+                    ]
+                },
+                "outcome": "rejected",
+                "diagnostic": "DOC_INTERNAL_TYPE packages/poll/docs/guide.md:4 Chatom\\Messages\\Internal\\Reads\\SqlMessageListing\nDOC_INTERNAL_TYPE packages/poll/docs/guide.md:4 Chatom\\Forum\\Internal\\Services\\ForumReads"
+            }
+        },
+        "tests/Arch/DocumentationBoundaryTest.php::documentation boundary rejects core and sibling Internal FQCN imports and source links": {
+            "kind": "negative",
+            "detector_version": "documentation-boundary/v1",
+            "input": {
+                "examples": {
+                    "core import": {
+                        "document": "```php\nuse Chatom\\Messages\\Internal\\Reads\\SqlMessageListing;\n```",
+                        "path": "packages/poll/docs/guide.md",
+                        "public_types": []
+                    },
+                    "sibling type": {
+                        "document": "`\\Chatom\\Forum\\Internal\\Services\\ForumReads::class`",
+                        "path": "packages/poll/docs/guide.md",
+                        "public_types": []
+                    },
+                    "grouped import": {
+                        "document": "```php\nuse Chatom\\Messages\\{Internal\\Service as Hidden, Data\\MessageId};\n```",
+                        "path": "packages/poll/docs/guide.md",
+                        "public_types": []
+                    },
+                    "core link": {
+                        "document": "[helper](../../core/src/Messages/Internal/Reads/SqlMessageListing.php#L10)",
+                        "path": "packages/poll/docs/guide.md",
+                        "public_types": []
+                    },
+                    "sibling link": {
+                        "document": "[sibling](../../forum/src/Internal/Services/ForumReads.php)",
+                        "path": "packages/poll/docs/guide.md",
+                        "public_types": []
+                    },
+                    "inheritance": {
+                        "document": "```php\nclass Example extends \\Chatom\\Messages\\Internal\\Service {}",
+                        "path": "packages/poll/docs/guide.md",
+                        "public_types": []
+                    }
+                }
+            },
+            "outcome": "rejected",
+            "diagnostic": "DOC_INTERNAL_TYPE packages/poll/docs/guide.md:2 Chatom\\Messages\\Internal\\Reads\\SqlMessageListing\nDOC_INTERNAL_TYPE packages/poll/docs/guide.md:1 Chatom\\Forum\\Internal\\Services\\ForumReads\nDOC_INTERNAL_TYPE packages/poll/docs/guide.md:2 Chatom\\Messages\\Internal\\Service\nDOC_UNCLASSIFIED_TYPE packages/poll/docs/guide.md:2 Chatom\\Messages\\Data\\MessageId\nDOC_INTERNAL_LINK packages/poll/docs/guide.md:1 ../../core/src/Messages/Internal/Reads/SqlMessageListing.php#L10\nDOC_INTERNAL_LINK packages/poll/docs/guide.md:1 ../../forum/src/Internal/Services/ForumReads.php\nDOC_INTERNAL_TYPE packages/poll/docs/guide.md:2 Chatom\\Messages\\Internal\\Service",
+            "assertions": {
+                "findings": {
+                    "core import": [
+                        "DOC_INTERNAL_TYPE packages/poll/docs/guide.md:2 Chatom\\Messages\\Internal\\Reads\\SqlMessageListing"
+                    ],
+                    "sibling type": [
+                        "DOC_INTERNAL_TYPE packages/poll/docs/guide.md:1 Chatom\\Forum\\Internal\\Services\\ForumReads"
+                    ],
+                    "grouped import": [
+                        "DOC_INTERNAL_TYPE packages/poll/docs/guide.md:2 Chatom\\Messages\\Internal\\Service",
+                        "DOC_UNCLASSIFIED_TYPE packages/poll/docs/guide.md:2 Chatom\\Messages\\Data\\MessageId"
+                    ],
+                    "core link": [
+                        "DOC_INTERNAL_LINK packages/poll/docs/guide.md:1 ../../core/src/Messages/Internal/Reads/SqlMessageListing.php#L10"
+                    ],
+                    "sibling link": [
+                        "DOC_INTERNAL_LINK packages/poll/docs/guide.md:1 ../../forum/src/Internal/Services/ForumReads.php"
+                    ],
+                    "inheritance": [
+                        "DOC_INTERNAL_TYPE packages/poll/docs/guide.md:2 Chatom\\Messages\\Internal\\Service"
+                    ]
+                },
+                "outcome": "rejected",
+                "diagnostic": "DOC_INTERNAL_TYPE packages/poll/docs/guide.md:2 Chatom\\Messages\\Internal\\Reads\\SqlMessageListing\nDOC_INTERNAL_TYPE packages/poll/docs/guide.md:1 Chatom\\Forum\\Internal\\Services\\ForumReads\nDOC_INTERNAL_TYPE packages/poll/docs/guide.md:2 Chatom\\Messages\\Internal\\Service\nDOC_UNCLASSIFIED_TYPE packages/poll/docs/guide.md:2 Chatom\\Messages\\Data\\MessageId\nDOC_INTERNAL_LINK packages/poll/docs/guide.md:1 ../../core/src/Messages/Internal/Reads/SqlMessageListing.php#L10\nDOC_INTERNAL_LINK packages/poll/docs/guide.md:1 ../../forum/src/Internal/Services/ForumReads.php\nDOC_INTERNAL_TYPE packages/poll/docs/guide.md:2 Chatom\\Messages\\Internal\\Service"
+            }
+        },
+        "tests/Arch/DocumentationBoundaryTest.php::package docs and author guides use classified extension boundaries": {
+            "kind": "positive",
+            "detector_version": "documentation-repository/v1",
+            "input": {
+                "root": "."
+            },
+            "outcome": "accepted",
+            "diagnostic": "",
+            "assertions": {
+                "findings": [],
+                "outcome": "accepted",
+                "diagnostic": ""
+            }
+        },
+        "tests/Unit/Operations/UnconditionalPersistTest.php::executes the sole writer after typed graph composition and cache roundtrip for nonmatching filters": {
+            "kind": "positive",
+            "detector_version": "unconditional-persist/v1",
+            "input": {
+                "modes": {
+                    "cold": false,
+                    "cached": true
+                }
+            },
+            "outcome": "accepted",
+            "diagnostic": "",
+            "assertions": {
+                "cold": [
+                    "authorize",
+                    "reauthorize",
+                    "persist"
+                ],
+                "cached": [
+                    "authorize",
+                    "reauthorize",
+                    "persist"
+                ],
+                "outcome": "accepted",
+                "diagnostic": ""
+            }
+        },
+        "tests/Unit/Operations/UnconditionalPersistTest.php::normalizes in Prepare and Validate while retaining identity and exact-class write-once facts": {
+            "kind": "positive",
+            "detector_version": "unconditional-persist/v1",
+            "input": {},
+            "outcome": "accepted",
+            "diagnostic": "",
+            "assertions": {
+                "body": "raw",
+                "resource_identity": true,
+                "replay_identity": true,
+                "outcome": "accepted",
+                "diagnostic": ""
+            }
+        },
+        "tests/Unit/Operations/UnconditionalPersistTest.php::preserves unconditional owner Authorize Reauthorize and sole Persist without constructing handlers": {
+            "kind": "positive",
+            "detector_version": "unconditional-persist/v1",
+            "input": {
+                "modes": {
+                    "core": false,
+                    "plugin": true
+                }
+            },
+            "outcome": "accepted",
+            "diagnostic": "",
+            "assertions": {
+                "core": {
+                    "authorize": "core.authorize",
+                    "reauthorize": "core.reauthorize",
+                    "writers": 1,
+                    "persist": "core.persist",
+                    "requires": null,
+                    "spaces": [],
+                    "channel_types": []
+                },
+                "plugin": {
+                    "authorize": "probe.authorize",
+                    "reauthorize": "probe.reauthorize",
+                    "writers": 1,
+                    "persist": "probe.persist",
+                    "requires": null,
+                    "spaces": [],
+                    "channel_types": []
+                },
+                "outcome": "accepted",
+                "diagnostic": ""
+            }
+        },
+        "tests/Unit/Operations/UnconditionalPersistTest.php::rejects every conditional sole Persist even with a known capability": {
+            "kind": "negative",
+            "detector_version": "unconditional-persist/v1",
+            "input": {
+                "modes": {
+                    "core": false,
+                    "plugin": true
+                },
+                "filters": [
+                    "requires",
+                    "spaces",
+                    "channelTypes"
+                ]
+            },
+            "outcome": "rejected",
+            "diagnostic": "Invalid operation pipeline (1 problem):\n - core.persist: phase [persist] must be unconditional; requires, spaces and channelTypes are forbidden\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline\nInvalid operation pipeline (2 problems):\n - probe.persist: phase [persist] must be unconditional; requires, spaces and channelTypes are forbidden\n - probe.write: a plugin operation needs exactly one [persist] stage of its plugin, has 0\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline",
+            "assertions": {
+                "core/requires": {
+                    "class": "Chatom\\Operations\\Exceptions\\InvalidPipelineException",
+                    "message": "Invalid operation pipeline (1 problem):\n - core.persist: phase [persist] must be unconditional; requires, spaces and channelTypes are forbidden\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline"
+                },
+                "core/spaces": {
+                    "class": "Chatom\\Operations\\Exceptions\\InvalidPipelineException",
+                    "message": "Invalid operation pipeline (1 problem):\n - core.persist: phase [persist] must be unconditional; requires, spaces and channelTypes are forbidden\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline"
+                },
+                "core/channelTypes": {
+                    "class": "Chatom\\Operations\\Exceptions\\InvalidPipelineException",
+                    "message": "Invalid operation pipeline (1 problem):\n - core.persist: phase [persist] must be unconditional; requires, spaces and channelTypes are forbidden\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline"
+                },
+                "plugin/requires": {
+                    "class": "Chatom\\Operations\\Exceptions\\InvalidPipelineException",
+                    "message": "Invalid operation pipeline (2 problems):\n - probe.persist: phase [persist] must be unconditional; requires, spaces and channelTypes are forbidden\n - probe.write: a plugin operation needs exactly one [persist] stage of its plugin, has 0\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline"
+                },
+                "plugin/spaces": {
+                    "class": "Chatom\\Operations\\Exceptions\\InvalidPipelineException",
+                    "message": "Invalid operation pipeline (2 problems):\n - probe.persist: phase [persist] must be unconditional; requires, spaces and channelTypes are forbidden\n - probe.write: a plugin operation needs exactly one [persist] stage of its plugin, has 0\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline"
+                },
+                "plugin/channelTypes": {
+                    "class": "Chatom\\Operations\\Exceptions\\InvalidPipelineException",
+                    "message": "Invalid operation pipeline (2 problems):\n - probe.persist: phase [persist] must be unconditional; requires, spaces and channelTypes are forbidden\n - probe.write: a plugin operation needs exactly one [persist] stage of its plugin, has 0\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline"
+                },
+                "outcome": "rejected",
+                "diagnostic": "Invalid operation pipeline (1 problem):\n - core.persist: phase [persist] must be unconditional; requires, spaces and channelTypes are forbidden\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline\nInvalid operation pipeline (2 problems):\n - probe.persist: phase [persist] must be unconditional; requires, spaces and channelTypes are forbidden\n - probe.write: a plugin operation needs exactly one [persist] stage of its plugin, has 0\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline"
+            }
+        },
+        "tests/Unit/Operations/UnconditionalPersistTest.php::rejects zero or two owner writers": {
+            "kind": "negative",
+            "detector_version": "unconditional-persist/v1",
+            "input": {
+                "modes": {
+                    "core": false,
+                    "plugin": true
+                },
+                "counts": [
+                    0,
+                    2
+                ]
+            },
+            "outcome": "rejected",
+            "diagnostic": "Invalid operation pipeline (1 problem):\n - probe.write: needs exactly one core Persist stage, has 0\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline\nInvalid operation pipeline (1 problem):\n - probe.write: needs exactly one core Persist stage, has 2\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline\nInvalid operation pipeline (1 problem):\n - probe.write: a plugin operation needs exactly one [persist] stage of its plugin, has 0\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline\nInvalid operation pipeline (1 problem):\n - probe.write: a plugin operation needs exactly one [persist] stage of its plugin, has 2\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline",
+            "assertions": {
+                "core/0": {
+                    "class": "Chatom\\Operations\\Exceptions\\InvalidPipelineException",
+                    "message": "Invalid operation pipeline (1 problem):\n - probe.write: needs exactly one core Persist stage, has 0\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline"
+                },
+                "core/2": {
+                    "class": "Chatom\\Operations\\Exceptions\\InvalidPipelineException",
+                    "message": "Invalid operation pipeline (1 problem):\n - probe.write: needs exactly one core Persist stage, has 2\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline"
+                },
+                "plugin/0": {
+                    "class": "Chatom\\Operations\\Exceptions\\InvalidPipelineException",
+                    "message": "Invalid operation pipeline (1 problem):\n - probe.write: a plugin operation needs exactly one [persist] stage of its plugin, has 0\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline"
+                },
+                "plugin/2": {
+                    "class": "Chatom\\Operations\\Exceptions\\InvalidPipelineException",
+                    "message": "Invalid operation pipeline (1 problem):\n - probe.write: a plugin operation needs exactly one [persist] stage of its plugin, has 2\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline"
+                },
+                "outcome": "rejected",
+                "diagnostic": "Invalid operation pipeline (1 problem):\n - probe.write: needs exactly one core Persist stage, has 0\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline\nInvalid operation pipeline (1 problem):\n - probe.write: needs exactly one core Persist stage, has 2\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline\nInvalid operation pipeline (1 problem):\n - probe.write: a plugin operation needs exactly one [persist] stage of its plugin, has 0\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline\nInvalid operation pipeline (1 problem):\n - probe.write: a plugin operation needs exactly one [persist] stage of its plugin, has 2\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline"
+            }
+        },
+        "tests/Unit/Operations/UnconditionalPersistTest.php::rejects a sole foreign Persist despite valid owner authorization": {
+            "kind": "negative",
+            "detector_version": "unconditional-persist/v1",
+            "input": {},
+            "outcome": "rejected",
+            "diagnostic": "Invalid operation pipeline (2 problems):\n - probe.persist: phase [persist] holds only the core write; write derived rows in [project]\n - probe.write: a plugin operation needs exactly one [persist] stage of its plugin, has 0\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline",
+            "assertions": {
+                "foreign": {
+                    "class": "Chatom\\Operations\\Exceptions\\InvalidPipelineException",
+                    "message": "Invalid operation pipeline (2 problems):\n - probe.persist: phase [persist] holds only the core write; write derived rows in [project]\n - probe.write: a plugin operation needs exactly one [persist] stage of its plugin, has 0\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline"
+                },
+                "outcome": "rejected",
+                "diagnostic": "Invalid operation pipeline (2 problems):\n - probe.persist: phase [persist] holds only the core write; write derived rows in [project]\n - probe.write: a plugin operation needs exactly one [persist] stage of its plugin, has 0\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline"
+            }
+        },
+        "tests/Unit/Operations/UnconditionalPersistTest.php::rejects foreign Persist added to a core or plugin owner writer": {
+            "kind": "negative",
+            "detector_version": "unconditional-persist/v1",
+            "input": {
+                "modes": {
+                    "core": false,
+                    "plugin": true
+                }
+            },
+            "outcome": "rejected",
+            "diagnostic": "Invalid operation pipeline (1 problem):\n - foreign.persist: phase [persist] holds only the core write; write derived rows in [project]\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline",
+            "assertions": {
+                "core": {
+                    "class": "Chatom\\Operations\\Exceptions\\InvalidPipelineException",
+                    "message": "Invalid operation pipeline (1 problem):\n - foreign.persist: phase [persist] holds only the core write; write derived rows in [project]\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline"
+                },
+                "plugin": {
+                    "class": "Chatom\\Operations\\Exceptions\\InvalidPipelineException",
+                    "message": "Invalid operation pipeline (1 problem):\n - foreign.persist: phase [persist] holds only the core write; write derived rows in [project]\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline"
+                },
+                "outcome": "rejected",
+                "diagnostic": "Invalid operation pipeline (1 problem):\n - foreign.persist: phase [persist] holds only the core write; write derived rows in [project]\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline"
+            }
+        },
+        "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR": {
+            "kind": "negative",
+            "detector_version": "registry-structure/v1",
+            "input": {
+                "invariant": "Q31",
+                "missing_answer": "**Q31 unanswered**"
+            },
+            "outcome": "rejected",
+            "diagnostic": "ADR_ANCHOR_MISSING",
+            "assertions": {
+                "findings": [
+                    [
+                        "ADR_ANCHOR_MISSING",
+                        "Q31"
+                    ]
+                ],
+                "migration_pending": 0,
+                "outcome": "rejected",
+                "diagnostic": "ADR_ANCHOR_MISSING"
+            }
+        },
+        "tests/Arch/ArchitectureConformanceTest.php::negative selected contract refuses missing question answers unowned proofs and weakened dispositions": {
+            "kind": "negative",
+            "detector_version": "registry-structure/v1",
+            "input": {
+                "mutations": [
+                    "missing answer",
+                    "unfinished owner",
+                    "open disposition",
+                    "missing negative proof"
+                ]
+            },
+            "outcome": "rejected",
+            "diagnostic": "PROOF_MISSING\nFALSE_COMPLETE\nDISPOSITION_OPEN\nADR_ANCHOR_MISSING",
+            "assertions": {
+                "exit_code": 1,
+                "codes": [
+                    "PROOF_MISSING",
+                    "FALSE_COMPLETE",
+                    "DISPOSITION_OPEN",
+                    "ADR_ANCHOR_MISSING"
+                ],
+                "ratchet_codes": [
+                    "RATCHET_WIDENED"
+                ],
+                "outcome": "rejected",
+                "diagnostic": "PROOF_MISSING\nFALSE_COMPLETE\nDISPOSITION_OPEN\nADR_ANCHOR_MISSING"
+            }
+        },
+        "tests/Arch/ArchitectureConformanceTest.php::the real registry is cross-checked: every row has an owner, both proofs, a disposition and an ADR answer": {
+            "kind": "positive",
+            "detector_version": "registry-structure/v1",
+            "input": {
+                "registry": "tests/Fixtures/Architecture/invariants.json"
+            },
+            "outcome": "accepted",
+            "diagnostic": "",
+            "assertions": {
+                "rows": 138,
+                "findings": [],
+                "migration_pending": 0,
+                "outcome": "accepted",
+                "diagnostic": ""
+            }
+        },
+        "tests/Arch/ArchitectureConformanceTest.php::canonical core manifest retains Composer identity without a replacement package": {
+            "kind": "positive",
+            "detector_version": "distribution-identity/v1",
+            "input": {
+                "sources": "live Composer, npm and split manifests"
+            },
+            "replaces": [
+                "packages/core/composer.json"
+            ],
+            "guarantee": "Core retains axiomasoft/chatom, Chatom PSR-4, axiomasoft GitHub links and no Composer replacement.",
+            "outcome": "accepted",
+            "diagnostic": "",
+            "assertions": {
+                "findings": [],
+                "outcome": "accepted",
+                "diagnostic": ""
+            }
+        },
+        "tests/Arch/ArchitectureConformanceTest.php::canonical distribution retains vendor npm scope PHP namespaces and GitHub identities": {
+            "kind": "positive",
+            "detector_version": "distribution-identity/v1",
+            "input": {
+                "sources": "live Composer, npm and split manifests"
+            },
+            "replaces": [
+                "docs/architecture/adr/0011-core-conformance-contract.md::### Identity",
+                "docs/architecture/adr/0011-core-conformance-contract.md::**Q1–Q4**"
+            ],
+            "guarantee": "Every shipped distribution retains its vendor, npm scope, PHP namespace and GitHub split repository; core has no replacement package.",
+            "outcome": "accepted",
+            "diagnostic": "",
+            "assertions": {
+                "findings": [],
+                "outcome": "accepted",
+                "diagnostic": ""
+            }
+        },
+        "tests/Arch/ArchitectureConformanceTest.php::canonical distribution rejects renames replacement packages and foreign repository identities": {
+            "kind": "negative",
+            "detector_version": "distribution-identity/v1",
+            "input": {
+                "overrides": {
+                    "composer rename": {
+                        "packages/core/composer.json": {
+                            "name": "renamed/chatom"
+                        }
+                    },
+                    "PHP rename": {
+                        "packages/core/composer.json": {
+                            "autoload": {
+                                "psr-4": {
+                                    "Renamed\\": "src/"
+                                }
+                            }
+                        }
+                    },
+                    "replacement": {
+                        "packages/core/composer.json": {
+                            "replace": {
+                                "legacy/chatom": "self.version"
+                            }
+                        }
+                    },
+                    "GitHub organisation": {
+                        "packages/core/composer.json": {
+                            "homepage": "https://github.com/renamed/chatom"
+                        }
+                    },
+                    "npm scope": {
+                        "packages/core/package.json": {
+                            "name": "@renamed/chatom"
+                        }
+                    },
+                    "sibling vendor": {
+                        "packages/attachments/composer.json": {
+                            "name": "renamed/chatom-attachments"
+                        }
+                    },
+                    "split repository": {
+                        "split.json": {
+                            "packages/forum": {
+                                "repo": "renamed/chatom-forum",
+                                "name": "axiomasoft/chatom-forum"
+                            }
+                        }
+                    }
+                }
+            },
+            "outcome": "rejected",
+            "diagnostic": "IDENTITY_COMPOSER_NAME packages/core/composer.json\nIDENTITY_PHP_NAMESPACE packages/core/composer.json\nIDENTITY_REPLACEMENT packages/core/composer.json\nIDENTITY_GITHUB_ORGANISATION packages/core/composer.json\nIDENTITY_NPM_SCOPE packages/core/package.json\nIDENTITY_COMPOSER_NAME packages/attachments/composer.json\nIDENTITY_SPLIT_REPOSITORY packages/forum",
+            "assertions": {
+                "composer rename": [
+                    "IDENTITY_COMPOSER_NAME packages/core/composer.json"
+                ],
+                "PHP rename": [
+                    "IDENTITY_PHP_NAMESPACE packages/core/composer.json"
+                ],
+                "replacement": [
+                    "IDENTITY_REPLACEMENT packages/core/composer.json"
+                ],
+                "GitHub organisation": [
+                    "IDENTITY_GITHUB_ORGANISATION packages/core/composer.json"
+                ],
+                "npm scope": [
+                    "IDENTITY_NPM_SCOPE packages/core/package.json"
+                ],
+                "sibling vendor": [
+                    "IDENTITY_COMPOSER_NAME packages/attachments/composer.json"
+                ],
+                "split repository": [
+                    "IDENTITY_SPLIT_REPOSITORY packages/forum"
+                ],
+                "outcome": "rejected",
+                "diagnostic": "IDENTITY_COMPOSER_NAME packages/core/composer.json\nIDENTITY_PHP_NAMESPACE packages/core/composer.json\nIDENTITY_REPLACEMENT packages/core/composer.json\nIDENTITY_GITHUB_ORGANISATION packages/core/composer.json\nIDENTITY_NPM_SCOPE packages/core/package.json\nIDENTITY_COMPOSER_NAME packages/attachments/composer.json\nIDENTITY_SPLIT_REPOSITORY packages/forum"
+            }
+        },
+        "tests/Arch/FrozenIdentitiesTest.php::keeps every frozen identity identical to the code": {
+            "kind": "positive",
+            "detector_version": "frozen-identities/v1",
+            "input": {
+                "fixtures": "tests/Fixtures/Identities",
+                "sources": "live owning package sources"
+            },
+            "outcome": "accepted",
+            "diagnostic": "",
+            "assertions": {
+                "sections": [
+                    "commands",
+                    "config",
+                    "errors",
+                    "events",
+                    "morph-sources",
+                    "npm",
+                    "persisted",
+                    "resources",
+                    "routes"
+                ],
+                "extracted_sections": [
+                    "commands",
+                    "config",
+                    "errors",
+                    "events",
+                    "morph-sources",
+                    "npm",
+                    "persisted",
+                    "resources",
+                    "routes"
+                ],
+                "findings": [],
+                "outcome": "accepted",
+                "diagnostic": ""
+            }
+        },
+        "tests/Arch/FrozenIdentitiesTest.php::keeps first-party row writers and schema free of deployment identities": {
+            "kind": "positive",
+            "detector_version": "stored-identities/v1",
+            "input": {
+                "fixtures": "tests/Fixtures/Identities",
+                "sources": "live owning package sources"
+            },
+            "outcome": "accepted",
+            "diagnostic": "",
+            "assertions": {
+                "findings": [],
+                "outcome": "accepted",
+                "diagnostic": ""
+            }
+        },
+        "tests/Arch/FrozenIdentitiesTest.php::reports a mutated fixture as a divergence": {
+            "kind": "negative",
+            "detector_version": "frozen-identities/v1",
+            "input": {
+                "fixtures": "tests/Fixtures/Identities",
+                "sources": "live owning package sources"
+            },
+            "outcome": "rejected",
+            "diagnostic": "commands.commands: frozen chatom:schema:synchronize is missing from code\ncommands.commands: chatom:schema:sync is in code but not classified in the fixture\nroutes.routes: frozen chatom.channels.index is \"GET rooms\" in the fixture, \"GET channels\" in code\nresources.node_slugs: chatom.poll is in code but not classified in the fixture\nconfig.keys: unfrozen chatom-webhooks.removed is missing from code (record its phase change in the fixture)",
+            "assertions": {
+                "unchanged_commands": [],
+                "renamed_command": [
+                    "commands.commands: frozen chatom:schema:synchronize is missing from code",
+                    "commands.commands: chatom:schema:sync is in code but not classified in the fixture"
+                ],
+                "changed_route": [
+                    "routes.routes: frozen chatom.channels.index is \"GET rooms\" in the fixture, \"GET channels\" in code"
+                ],
+                "dropped_node": [
+                    "resources.node_slugs: chatom.poll is in code but not classified in the fixture"
+                ],
+                "stale_config": [
+                    "config.keys: unfrozen chatom-webhooks.removed is missing from code (record its phase change in the fixture)"
+                ],
+                "outcome": "rejected",
+                "diagnostic": "commands.commands: frozen chatom:schema:synchronize is missing from code\ncommands.commands: chatom:schema:sync is in code but not classified in the fixture\nroutes.routes: frozen chatom.channels.index is \"GET rooms\" in the fixture, \"GET channels\" in code\nresources.node_slugs: chatom.poll is in code but not classified in the fixture\nconfig.keys: unfrozen chatom-webhooks.removed is missing from code (record its phase change in the fixture)"
+            }
+        },
+        "tests/Arch/FrozenIdentitiesTest.php::accepts protocol aliases in the actual Poll writer and rejects FQCN package and deployment pointers": {
+            "kind": "positive",
+            "detector_version": "stored-identities/v1",
+            "input": {
+                "writer": "packages/poll/src/Internal/Persistence/PollStateStore.php",
+                "valid_aliases": [
+                    "chatom.poll",
+                    "user",
+                    "core"
+                ],
+                "invalid_pointers": [
+                    "PHP class constant",
+                    "PHP FQCN",
+                    "Composer package",
+                    "deployment identifier"
+                ]
+            },
+            "outcome": "accepted",
+            "diagnostic": "",
+            "assertions": {
+                "injection_sites": 1,
+                "valid_0": [],
+                "valid_1": [],
+                "valid_2": [],
+                "invalid_0": [
+                    "packages/poll/src/Internal/Persistence/PollStateStore.php:55 non-protocol stored source_type"
+                ],
+                "invalid_1": [
+                    "packages/poll/src/Internal/Persistence/PollStateStore.php:55 non-protocol stored source_type"
+                ],
+                "invalid_2": [
+                    "packages/poll/src/Internal/Persistence/PollStateStore.php:55 non-protocol stored source_type"
+                ],
+                "invalid_3": [
+                    "packages/poll/src/Internal/Persistence/PollStateStore.php:55 non-protocol stored source_type"
+                ],
+                "outcome": "accepted",
+                "diagnostic": ""
+            }
+        },
+        "tests/Arch/FrozenIdentitiesTest.php::detects deployment columns and class defaults in an actual first-party schema step": {
+            "kind": "negative",
+            "detector_version": "stored-identities/v1",
+            "input": {
+                "schema_step": "packages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php",
+                "invalid_defaults": [
+                    "PHP class constant"
+                ],
+                "invalid_columns": [
+                    "package_name",
+                    "deployment_id"
+                ]
+            },
+            "outcome": "rejected",
+            "diagnostic": "packages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php:25 non-protocol schema default source_type\npackages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php:25 deployment identity column package_name\npackages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php:25 deployment identity column deployment_id",
+            "assertions": {
+                "injection_sites": 1,
+                "valid_alias": [],
+                "invalid_0": [
+                    "packages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php:25 non-protocol schema default source_type"
+                ],
+                "invalid_1": [
+                    "packages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php:25 deployment identity column package_name"
+                ],
+                "invalid_2": [
+                    "packages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php:25 deployment identity column deployment_id"
+                ],
+                "outcome": "rejected",
+                "diagnostic": "packages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php:25 non-protocol schema default source_type\npackages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php:25 deployment identity column package_name\npackages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php:25 deployment identity column deployment_id"
             }
         }
     }

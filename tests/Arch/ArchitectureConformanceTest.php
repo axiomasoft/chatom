@@ -6,8 +6,42 @@ use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Data\DeliveryDefinition;
 use Chatom\Plugins\PluginRegistrar;
+use Chatom\Tests\Arch\Support\ConformanceIdentityControl;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 
 require_once __DIR__.'/../Fixtures/Architecture/ConformanceWorkspace.php';
+require_once __DIR__.'/Support/ConformanceProofControl.php';
+require_once __DIR__.'/Support/ConformanceIdentityControl.php';
+
+test('canonical core manifest retains Composer identity without a replacement package', function (): void {
+    $sources = ConformanceIdentityControl::sources(dirname(__DIR__, 2));
+    $findings = ConformanceIdentityControl::core($sources);
+    ConformanceProofControl::verify('tests/Arch/ArchitectureConformanceTest.php::canonical core manifest retains Composer identity without a replacement package',
+        ConformanceIdentityControl::VERSION, ['findings' => $findings, 'outcome' => $findings === [] ? 'accepted' : 'rejected', 'diagnostic' => $findings[0] ?? '']);
+});
+
+test('canonical distribution retains vendor npm scope PHP namespaces and GitHub identities', function (): void {
+    $sources = ConformanceIdentityControl::sources(dirname(__DIR__, 2));
+    $findings = ConformanceIdentityControl::distribution($sources);
+    ConformanceProofControl::verify('tests/Arch/ArchitectureConformanceTest.php::canonical distribution retains vendor npm scope PHP namespaces and GitHub identities',
+        ConformanceIdentityControl::VERSION, ['findings' => $findings, 'outcome' => $findings === [] ? 'accepted' : 'rejected', 'diagnostic' => $findings[0] ?? '']);
+});
+
+test('canonical distribution rejects renames replacement packages and foreign repository identities', function (): void {
+    $proof = 'tests/Arch/ArchitectureConformanceTest.php::canonical distribution rejects renames replacement packages and foreign repository identities';
+    $sources = ConformanceIdentityControl::sources(dirname(__DIR__, 2));
+    $observations = [];
+    foreach (ConformanceProofControl::control($proof)['input']['overrides'] as $name => $overrides) {
+        $mutated = $sources;
+        foreach ($overrides as $path => $fields) {
+            $mutated[$path] = array_replace($mutated[$path], $fields);
+        }
+        $observations[$name] = ConformanceIdentityControl::distribution($mutated);
+    }
+    $flat = array_merge(...array_values($observations));
+    ConformanceProofControl::verify($proof, ConformanceIdentityControl::VERSION, [...$observations,
+        'outcome' => $flat === [] ? 'accepted' : 'rejected', 'diagnostic' => implode("\n", $flat)]);
+});
 
 test('positive selected contract keeps the base chat domain and typed availability separate from implementations', function (): void {
     $root = dirname(__DIR__, 2);
@@ -53,8 +87,10 @@ test('negative selected contract refuses missing question answers unowned proofs
     unset($row);
     conformanceTestWriteRegistry($directory, $registry);
     [$exit, , $codes] = conformanceTestRun($directory, ['--check']);
-    expect($exit)->toBe(1)->and($codes)->toContain('ADR_ANCHOR_MISSING', 'FALSE_COMPLETE', 'DISPOSITION_OPEN', 'PROOF_MISSING')
-        ->and(conformanceRatchetFindings(CONFORMANCE_PACKAGE_GRAPH_BASELINE, [['source_file' => 'unapproved.php', 'occurrences' => 1]])[0][0])->toBe('RATCHET_WIDENED');
+    $ratchet = conformanceRatchetFindings(CONFORMANCE_PACKAGE_GRAPH_BASELINE, [['source_file' => 'unapproved.php', 'occurrences' => 1]]);
+    ConformanceProofControl::verify('tests/Arch/ArchitectureConformanceTest.php::negative selected contract refuses missing question answers unowned proofs and weakened dispositions',
+        'registry-structure/v1', ['exit_code' => $exit, 'codes' => $codes, 'ratchet_codes' => array_column($ratchet, 0),
+            'outcome' => $exit === 1 && $ratchet !== [] ? 'rejected' : 'accepted', 'diagnostic' => implode("\n", $codes)]);
 });
 
 test('the real registry holds exactly T01-T56, A1-A25 and Q1-Q57', function (): void {
@@ -95,20 +131,10 @@ test('the real registry records completed P2 obligations with zero migration deb
 
 test('the real registry is cross-checked: every row has an owner, both proofs, a disposition and an ADR answer', function (): void {
     $registry = conformanceTestRealRegistry();
-
-    foreach ($registry['invariants'] as $row) {
-        expect($registry['owners'])->toHaveKey($row['owner'])
-            ->and($row['proof']['positive'])->not->toBeEmpty()
-            ->and($row['proof']['negative'])->not->toBeEmpty()
-            ->and($row['disposition'])->toBeIn(CONFORMANCE_DISPOSITIONS)
-            ->and($row['sources'])->not->toBeEmpty();
-    }
-
-    $adr = (string) file_get_contents(dirname(__DIR__, 2).'/'.$registry['adr']);
-
-    foreach (array_filter($registry['invariants'], static fn (array $row): bool => $row['kind'] === 'Q') as $row) {
-        expect($adr)->toContain($row['answer_anchor']);
-    }
+    [$findings, $pending] = conformanceCheckRegistry($registry, dirname(__DIR__, 2));
+    ConformanceProofControl::verify('tests/Arch/ArchitectureConformanceTest.php::the real registry is cross-checked: every row has an owner, both proofs, a disposition and an ADR answer',
+        'registry-structure/v1', ['rows' => count($registry['invariants']), 'findings' => $findings,
+            'migration_pending' => $pending, 'outcome' => $findings === [] ? 'accepted' : 'rejected', 'diagnostic' => $findings[0][0] ?? '']);
 });
 
 test('the real baseline and write inventory are consistent with the registry', function (): void {
@@ -175,14 +201,17 @@ test('rejects a removed invariant row at every level', function (): void {
 });
 
 test('rejects a Q answer missing from the ADR', function (): void {
+    $proof = 'tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR';
+    $input = ConformanceProofControl::control($proof)['input'];
     $directory = conformanceTestWorkspace();
     $registry = conformanceTestRegistryOf($directory);
-    $registry['invariants'] = array_map(static fn (array $row): array => $row['id'] === 'Q31' ? [...$row, 'answer_anchor' => '**Q31 unanswered**'] : $row, $registry['invariants']);
+    $registry['invariants'] = array_map(static fn (array $row): array => $row['id'] === $input['invariant'] ? [...$row, 'answer_anchor' => $input['missing_answer']] : $row, $registry['invariants']);
     conformanceTestWriteRegistry($directory, $registry);
 
-    [$code, $report, $codes] = conformanceTestRun($directory, ['--check']);
-
-    expect($code)->toBe(1)->and($codes)->toBe(['ADR_ANCHOR_MISSING'])->and($report)->toContain('Q31');
+    [$findings, $pending] = conformanceCheckRegistry(conformanceTestRegistryOf($directory), $directory);
+    ConformanceProofControl::verify($proof,
+        'registry-structure/v1', ['findings' => array_map(static fn (array $finding): array => array_slice($finding, 0, 2), $findings),
+            'migration_pending' => $pending, 'outcome' => $findings === [] ? 'accepted' : 'rejected', 'diagnostic' => $findings[0][0] ?? '']);
 });
 
 test('rejects stale and missing proof, sources, owners and dispositions', function (string $case, string $expected): void {

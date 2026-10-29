@@ -1,9 +1,12 @@
 <?php
 
 declare(strict_types=1);
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
+use PHPUnit\Framework\ExpectationFailedException;
 
 require_once __DIR__.'/../Fixtures/Architecture/ConformanceWorkspace.php';
 require_once dirname(__DIR__, 2).'/scripts/collect-conformance-proofs.php';
+require_once __DIR__.'/Support/ConformanceProofControl.php';
 
 function correctionTestReview(string $directory, array $bundle): array
 {
@@ -486,9 +489,11 @@ test('production proof inventory accounts for every canonical binding without tu
             }
         }
     }
-    expect($exit)->toBe(0)->and($result['receipts'])->toBe([])->and($result['required_bindings'])->toBe(522)
+    $controls = conformanceReadJson($root.'/'.CONFORMANCE_PROOF_CONTROLS)['cases'];
+    $ready = count(array_filter($expected, static fn (array $binding): bool => isset($controls[$binding[2]])));
+    expect($exit)->toBe(0)->and($result['receipts'])->toBe([])->and($result['required_bindings'])->toBe(527)
         ->and(array_map(static fn (array $binding): array => [$binding['invariant'], $binding['kind'], $binding['proof_ref']], $result['unproven']))->toBe($expected)
-        ->and(array_count_values(array_column($result['unproven'], 'reason'))['CONTROL_READY_NOT_RUN'])->toBe(2)
+        ->and(array_count_values(array_column($result['unproven'], 'reason'))['CONTROL_READY_NOT_RUN'])->toBe($ready)
         ->and(array_column($result['unproven'], 'reason'))->toContain('NON_RUNNER_REFERENCE', 'EXPLICIT_SELECTOR_REQUIRED', 'CONTROL_MISSING');
 });
 
@@ -607,4 +612,41 @@ test('production proof fixture cleanup unlinks shared dependencies without trave
     conformanceTestRemove($directory.'/dependency');
     expect(is_link($directory.'/dependency'))->toBeFalse()
         ->and(file_get_contents($directory.'/retained/source.txt'))->toBe('retained dependency');
+});
+
+test('production proof collector preserves multiline diagnostics from executed detector inputs', function (): void {
+    $directory = conformanceTestCollectorWorkspace();
+    $proof = 'tests/Arch/DocumentationBoundaryTest.php::documentation boundary rejects multiline core and sibling Internal grouped imports at their source line';
+    $registry = conformanceReadJson($directory.'/'.CONFORMANCE_REGISTRY);
+    $registry['invariants'][0]['proof']['negative'] = [$proof];
+    $registry['digest'] = conformanceRegistryDigest($registry);
+    file_put_contents($directory.'/'.CONFORMANCE_REGISTRY, json_encode($registry, JSON_THROW_ON_ERROR));
+    conformanceTestCommit($directory);
+    [$exit, $result] = conformanceProofCollection($directory, $registry, [$proof], 'artifacts/architecture/multiline');
+    expect($exit)->toBe(0)->and($result['failures'])->toBe([])->and($result['receipts'])->toHaveCount(1);
+    $run = json_decode(conformanceArtifact($directory, $result['receipts'][0]['raw']), true, flags: JSON_THROW_ON_ERROR);
+    $control = conformanceReadJson($directory.'/'.CONFORMANCE_PROOF_CONTROLS)['cases'][$proof];
+    expect($run['diagnostic'])->toBe($control['diagnostic'])->toContain("\n")
+        ->and(str_contains(conformanceArtifact($directory, $run['output']), $run['diagnostic']))->toBeFalse()
+        ->and($run['assertions'])->toBe(count($control['assertions']))
+        ->and(conformanceProofFindings($result['receipts'][0], $registry['invariants'][0], $directory))->toBe([]);
+});
+
+test('proof producer refuses missing observations extra observations and an unbound detector version', function (): void {
+    $proof = 'tests/Arch/DocumentationBoundaryTest.php::documentation boundary accepts classified API SPI and package owned examples';
+    $valid = ['findings' => [], 'outcome' => 'accepted', 'diagnostic' => ''];
+    foreach ([
+        ['documentation-boundary/v1', ['outcome' => 'accepted', 'diagnostic' => '']],
+        ['documentation-boundary/v1', [...$valid, 'invented' => true]],
+        ['invented/v1', $valid],
+    ] as [$version, $observations]) {
+        expect(fn () => ConformanceProofControl::verify($proof, $version, $observations))
+            ->toThrow(RuntimeException::class, 'Unbound detector observations');
+    }
+});
+
+test('proof producer does not label a successful invalid input as a rejection', function (): void {
+    $proof = 'tests/Unit/Operations/UnconditionalPersistTest.php::rejects a sole foreign Persist despite valid owner authorization';
+    expect(fn () => ConformanceProofControl::rejections($proof, 'unconditional-persist/v1',
+        ['foreign' => static fn (): int => 42]))->toThrow(ExpectationFailedException::class);
 });

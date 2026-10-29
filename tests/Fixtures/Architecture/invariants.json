@@ -130,7 +130,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "b8d1e13add2783c703b2a4e9121558a4ffd4274d6b66090449412feba990d7a6",
+    "digest": "16b872d5deba97d46ec28ca46246f14784c3016682d276a7eefb0ca789c7b14b",
     "invariants": [
         {
             "implementation_owners": ["P1.1"],
@@ -151,10 +151,11 @@
             ],
             "proof": {
                 "positive": [
-                    "docs/architecture/adr/0011-core-conformance-contract.md::### Identity",
-                    "packages/core/composer.json"
+                    "tests/Arch/ArchitectureConformanceTest.php::canonical distribution retains vendor npm scope PHP namespaces and GitHub identities",
+                    "tests/Arch/ArchitectureConformanceTest.php::canonical core manifest retains Composer identity without a replacement package"
                 ],
                 "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::canonical distribution rejects renames replacement packages and foreign repository identities",
                     "tests/Arch/ArchitectureConformanceTest.php::rejects a removed invariant row"
                 ]
             }
@@ -2569,10 +2570,11 @@
             ],
             "proof": {
                 "positive": [
-                    "docs/architecture/adr/0011-core-conformance-contract.md::**Q1–Q4**",
-                    "packages/core/composer.json"
+                    "tests/Arch/ArchitectureConformanceTest.php::canonical distribution retains vendor npm scope PHP namespaces and GitHub identities",
+                    "tests/Arch/ArchitectureConformanceTest.php::canonical core manifest retains Composer identity without a replacement package"
                 ],
                 "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::canonical distribution rejects renames replacement packages and foreign repository identities",
                     "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
                 ]
             },
@@ -2598,10 +2600,11 @@
             ],
             "proof": {
                 "positive": [
-                    "docs/architecture/adr/0011-core-conformance-contract.md::**Q1–Q4**",
-                    "packages/core/composer.json"
+                    "tests/Arch/ArchitectureConformanceTest.php::canonical distribution retains vendor npm scope PHP namespaces and GitHub identities",
+                    "tests/Arch/ArchitectureConformanceTest.php::canonical core manifest retains Composer identity without a replacement package"
                 ],
                 "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::canonical distribution rejects renames replacement packages and foreign repository identities",
                     "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
                 ]
             },
@@ -2627,10 +2630,11 @@
             ],
             "proof": {
                 "positive": [
-                    "docs/architecture/adr/0011-core-conformance-contract.md::**Q1–Q4**",
-                    "packages/core/composer.json"
+                    "tests/Arch/ArchitectureConformanceTest.php::canonical distribution retains vendor npm scope PHP namespaces and GitHub identities",
+                    "tests/Arch/ArchitectureConformanceTest.php::canonical core manifest retains Composer identity without a replacement package"
                 ],
                 "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::canonical distribution rejects renames replacement packages and foreign repository identities",
                     "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
                 ]
             },
@@ -2656,10 +2660,11 @@
             ],
             "proof": {
                 "positive": [
-                    "docs/architecture/adr/0011-core-conformance-contract.md::**Q1–Q4**",
-                    "packages/core/composer.json"
+                    "tests/Arch/ArchitectureConformanceTest.php::canonical distribution retains vendor npm scope PHP namespaces and GitHub identities",
+                    "tests/Arch/ArchitectureConformanceTest.php::canonical core manifest retains Composer identity without a replacement package"
                 ],
                 "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::canonical distribution rejects renames replacement packages and foreign repository identities",
                     "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
                 ]
             },

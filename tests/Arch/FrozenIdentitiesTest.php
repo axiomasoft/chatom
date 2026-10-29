@@ -2,12 +2,16 @@
 
 declare(strict_types=1);
 
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
+use Chatom\Tests\Arch\Support\FrozenIdentityTestCase;
 use Chatom\Tests\Arch\Support\IdentityExtractor;
 use Chatom\Tests\Arch\Support\OwnersCatalogue;
 use Chatom\Tests\Arch\Support\StoredIdentities;
-use Chatom\Tests\TestCase;
 
-uses(TestCase::class);
+uses(FrozenIdentityTestCase::class);
+
+require_once dirname(__DIR__, 2).'/scripts/architecture-conformance.php';
+require_once __DIR__.'/Support/ConformanceProofControl.php';
 
 /**
  * tests/Fixtures/Identities freezes the identities a release must not change: commands, config keys, publish tags,
@@ -24,8 +28,6 @@ it('keeps every frozen identity identical to the code', function (): void {
     $expected = array_keys($extracted);
     sort($expected);
 
-    expect($sections)->toBe($expected);
-
     $problems = [];
     foreach ($files as $file) {
         $section = basename($file, '.json');
@@ -33,7 +35,9 @@ it('keeps every frozen identity identical to the code', function (): void {
         $problems = [...$problems, ...IdentityExtractor::diff($section, $fixture, $extracted[$section])];
     }
 
-    expect($problems)->toBe([]);
+    ConformanceProofControl::verify('tests/Arch/FrozenIdentitiesTest.php::keeps every frozen identity identical to the code',
+        'frozen-identities/v1', ['sections' => $sections, 'extracted_sections' => $expected, 'findings' => $problems,
+            'outcome' => $problems === [] && $sections === $expected ? 'accepted' : 'rejected', 'diagnostic' => implode("\n", $problems)]);
 });
 
 it('reports a mutated fixture as a divergence', function (): void {
@@ -41,34 +45,28 @@ it('reports a mutated fixture as a divergence', function (): void {
     $extracted = (new IdentityExtractor($this->app, $root))->extract();
     $load = static fn (string $section): array => json_decode((string) file_get_contents($root."/tests/Fixtures/Identities/{$section}.json"), true, flags: JSON_THROW_ON_ERROR);
 
-    expect(IdentityExtractor::diff('commands', $load('commands'), $extracted['commands']))->toBe([]);
+    $observations = ['unchanged_commands' => IdentityExtractor::diff('commands', $load('commands'), $extracted['commands'])];
 
     $renamed = $load('commands');
     $options = $renamed['vocabularies']['commands']['frozen']['chatom:schema:sync'];
     unset($renamed['vocabularies']['commands']['frozen']['chatom:schema:sync']);
     $renamed['vocabularies']['commands']['frozen']['chatom:schema:synchronize'] = $options;
-    expect(IdentityExtractor::diff('commands', $renamed, $extracted['commands']))->toBe([
-        'commands.commands: frozen chatom:schema:synchronize is missing from code',
-        'commands.commands: chatom:schema:sync is in code but not classified in the fixture',
-    ]);
+    $observations['renamed_command'] = IdentityExtractor::diff('commands', $renamed, $extracted['commands']);
 
     $changed = $load('routes');
     $changed['vocabularies']['routes']['frozen']['chatom.channels.index'] = 'GET rooms';
-    expect(IdentityExtractor::diff('routes', $changed, $extracted['routes']))->toBe([
-        'routes.routes: frozen chatom.channels.index is "GET rooms" in the fixture, "GET channels" in code',
-    ]);
+    $observations['changed_route'] = IdentityExtractor::diff('routes', $changed, $extracted['routes']);
 
     $dropped = $load('resources');
     $dropped['vocabularies']['node_slugs']['frozen'] = array_values(array_diff($dropped['vocabularies']['node_slugs']['frozen'], ['chatom.poll']));
-    expect(IdentityExtractor::diff('resources', $dropped, $extracted['resources']))->toBe([
-        'resources.node_slugs: chatom.poll is in code but not classified in the fixture',
-    ]);
+    $observations['dropped_node'] = IdentityExtractor::diff('resources', $dropped, $extracted['resources']);
 
     $stale = $load('config');
     $stale['vocabularies']['keys']['unfrozen']['chatom-webhooks.removed'] = 'retired P2';
-    expect(IdentityExtractor::diff('config', $stale, $extracted['config']))->toBe([
-        'config.keys: unfrozen chatom-webhooks.removed is missing from code (record its phase change in the fixture)',
-    ]);
+    $observations['stale_config'] = IdentityExtractor::diff('config', $stale, $extracted['config']);
+    $findings = array_merge(...array_values(array_diff_key($observations, ['unchanged_commands' => true])));
+    ConformanceProofControl::verify('tests/Arch/FrozenIdentitiesTest.php::reports a mutated fixture as a divergence',
+        'frozen-identities/v1', [...$observations, 'outcome' => $findings === [] ? 'accepted' : 'rejected', 'diagnostic' => implode("\n", $findings)]);
 });
 
 it('keeps first-party code from writing a class name into a type pointer', function (): void {
@@ -104,7 +102,9 @@ it('keeps first-party row writers and schema free of deployment identities', fun
             $sources[substr($file, strlen(dirname(__DIR__, 2)) + 1)] = (string) file_get_contents($file);
         }
     }
-    expect(StoredIdentities::errors($sources))->toBe([]);
+    $findings = StoredIdentities::errors($sources);
+    ConformanceProofControl::verify('tests/Arch/FrozenIdentitiesTest.php::keeps first-party row writers and schema free of deployment identities',
+        'stored-identities/v1', ['findings' => $findings, 'outcome' => $findings === [] ? 'accepted' : 'rejected', 'diagnostic' => implode("\n", $findings)]);
 });
 
 it('accepts protocol aliases in the actual Poll writer and rejects FQCN package and deployment pointers', function (): void {
@@ -112,23 +112,29 @@ it('accepts protocol aliases in the actual Poll writer and rejects FQCN package 
     $file = 'packages/poll/src/Internal/Persistence/PollStateStore.php';
     $source = (string) file_get_contents($root.'/'.$file);
     $original = "'source_type' => \$type === '' ? null : \$type";
-    expect(substr_count($source, $original))->toBe(1);
-    foreach (["'chatom.poll'", "'user'", "'core'"] as $valid) {
-        expect(StoredIdentities::errors([$file => str_replace($original, "'source_type' => ".$valid, $source)]))->toBe([]);
+    $observations = ['injection_sites' => substr_count($source, $original)];
+    foreach (["'chatom.poll'", "'user'", "'core'"] as $index => $valid) {
+        $observations['valid_'.$index] = StoredIdentities::errors([$file => str_replace($original, "'source_type' => ".$valid, $source)]);
     }
-    foreach (['PollExtension::class', "'Chatom\\\\Poll\\\\Models\\\\Internal\\\\PollExtension'", "'axiomasoft/chatom-poll'", "'release/2026-10-28'"] as $invalid) {
-        $errors = StoredIdentities::errors([$file => str_replace($original, "'source_type' => ".$invalid, $source)]);
-        expect($errors)->toHaveCount(1)->and($errors[0])->toContain($file.':')->toContain('non-protocol stored source_type');
+    foreach (['PollExtension::class', "'Chatom\\\\Poll\\\\Models\\\\Internal\\\\PollExtension'", "'axiomasoft/chatom-poll'", "'release/2026-10-28'"] as $index => $invalid) {
+        $observations['invalid_'.$index] = StoredIdentities::errors([$file => str_replace($original, "'source_type' => ".$invalid, $source)]);
     }
+    $validFindings = [...$observations['valid_0'], ...$observations['valid_1'], ...$observations['valid_2']];
+    ConformanceProofControl::verify('tests/Arch/FrozenIdentitiesTest.php::accepts protocol aliases in the actual Poll writer and rejects FQCN package and deployment pointers',
+        'stored-identities/v1', [...$observations, 'outcome' => $validFindings === [] ? 'accepted' : 'rejected', 'diagnostic' => implode("\n", $validFindings)]);
 });
 
 it('detects deployment columns and class defaults in an actual first-party schema step', function (): void {
     $file = 'packages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php';
     $source = (string) file_get_contents(dirname(__DIR__, 2).'/'.$file);
     $original = "\$table->string('source_type', 64)->nullable();";
-    expect(substr_count($source, $original))->toBe(1);
-    expect(StoredIdentities::errors([$file => str_replace($original, "\$table->string('source_type', 64)->default('chatom.poll');", $source)]))->toBe([]);
-    foreach (["\$table->string('source_type', 64)->default(PollExtension::class);", "\$table->string('package_name', 64);", "\$table->string('deployment_id', 64);"] as $invalid) {
-        expect(StoredIdentities::errors([$file => str_replace($original, $invalid, $source)]))->toHaveCount(1);
+    $observations = ['injection_sites' => substr_count($source, $original),
+        'valid_alias' => StoredIdentities::errors([$file => str_replace($original, "\$table->string('source_type', 64)->default('chatom.poll');", $source)])];
+    $findings = [];
+    foreach (["\$table->string('source_type', 64)->default(PollExtension::class);", "\$table->string('package_name', 64);", "\$table->string('deployment_id', 64);"] as $index => $invalid) {
+        $observations['invalid_'.$index] = StoredIdentities::errors([$file => str_replace($original, $invalid, $source)]);
+        array_push($findings, ...$observations['invalid_'.$index]);
     }
+    ConformanceProofControl::verify('tests/Arch/FrozenIdentitiesTest.php::detects deployment columns and class defaults in an actual first-party schema step',
+        'stored-identities/v1', [...$observations, 'outcome' => $findings === [] ? 'accepted' : 'rejected', 'diagnostic' => implode("\n", $findings)]);
 });

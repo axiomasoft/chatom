@@ -28,6 +28,7 @@ use Chatom\Plugins\Internal\PluginGraphCompiler;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Fixtures\Operations\NormalizedHandleCommand;
 use Chatom\Tests\Unit\Operations\Pipeline\Support\FakeDb;
 use Chatom\Tests\Unit\Plugins\Identity\Handler;
@@ -38,44 +39,51 @@ use Chatom\Tests\Unit\Plugins\Identity\WriteCommand;
 require_once dirname(__DIR__).'/Plugins/Support/plugins.php';
 require_once dirname(__DIR__).'/Plugins/Support/identities.php';
 require_once __DIR__.'/Pipeline/Support/fixtures.php';
+require_once dirname(__DIR__, 3).'/scripts/architecture-conformance.php';
+require_once dirname(__DIR__, 2).'/Arch/Support/ConformanceProofControl.php';
 
-it('executes the sole writer after typed graph composition and cache roundtrip for nonmatching filters', function (bool $cached): void {
-    $plugin = OwnerPlugin::define(new PluginManifest('fixture.identity'), static function (PluginRegistrar $r): void {
-        \Chatom\Tests\Unit\Plugins\Identity\registerOperation($r);
-        $r->healthCheckDefinition(new HealthCheckDefinition('fixture.health', Handler::class));
-    });
-    $graph = (new PluginGraphCompiler)->compile([$plugin]);
-    $codec = new DefinitionsCodec;
+it('executes the sole writer after typed graph composition and cache roundtrip for nonmatching filters', function (): void {
+    $proof = 'tests/Unit/Operations/UnconditionalPersistTest.php::executes the sole writer after typed graph composition and cache roundtrip for nonmatching filters';
+    $observations = [];
+    foreach (ConformanceProofControl::control($proof)['input']['modes'] as $mode => $cached) {
+        $plugin = OwnerPlugin::define(new PluginManifest('fixture.identity'), static function (PluginRegistrar $r): void {
+            \Chatom\Tests\Unit\Plugins\Identity\registerOperation($r);
+            $r->healthCheckDefinition(new HealthCheckDefinition('fixture.health', Handler::class));
+        });
+        $graph = (new PluginGraphCompiler)->compile([$plugin]);
+        $codec = new DefinitionsCodec;
 
-    if ($cached) {
-        $graph = $codec->decode($codec->encode($graph));
-    }
-    $pipelines = (new PipelineCompiler)->compile([OperationChain::forPlugin('identity.write', 'fixture.identity', null)], $graph->stages, [], stageOwners: $graph->stageOwners);
-    $resolver = new class implements StageResolver
-    {
-        public function make(string $class): object
+        if ($cached) {
+            $graph = $codec->decode($codec->encode($graph));
+        }
+        $pipelines = (new PipelineCompiler)->compile([OperationChain::forPlugin('identity.write', 'fixture.identity', null)], $graph->stages, [], stageOwners: $graph->stageOwners);
+        $resolver = new class implements StageResolver
         {
-            return $class === RuntimeStage::class ? new $class : new class implements Stage
+            public function make(string $class): object
             {
-                public function handle(OperationContext $context): void {}
-            };
-        }
-    };
-    $observer = new class implements OperationObserver
-    {
-        public function completed(OperationContext $context): void {}
-
-        public function afterCommitFailed(OperationContext $context, string $stage, Throwable $exception): void
+                return $class === RuntimeStage::class ? new $class : new class implements Stage
+                {
+                    public function handle(OperationContext $context): void {}
+                };
+            }
+        };
+        $observer = new class implements OperationObserver
         {
-            throw $exception;
-        }
-    };
-    $runner = new OperationRunner($pipelines, $resolver, new FakeDb, null, $observer, new RejectionReasons([]), static fn (Closure $work): mixed => $work());
-    RuntimeStage::$forbidden = false;
-    RuntimeStage::$phases = [];
-    \Chatom\Tests\Unit\Operations\Pipeline\Support\trace(fn () => $runner->run(new OperationStart('identity.write', 'typed-composition', SpaceId::from('different-space'), 'main', ActorRef::of('user', 'reader'), ActorKind::Human, new WriteCommand, channelType: 'different-channel', capabilities: [])));
-    expect(RuntimeStage::$phases)->toBe([Phase::Authorize, Phase::Reauthorize, Phase::Persist]);
-})->with([false, true]);
+            public function completed(OperationContext $context): void {}
+
+            public function afterCommitFailed(OperationContext $context, string $stage, Throwable $exception): void
+            {
+                throw $exception;
+            }
+        };
+        $runner = new OperationRunner($pipelines, $resolver, new FakeDb, null, $observer, new RejectionReasons([]), static fn (Closure $work): mixed => $work());
+        RuntimeStage::$forbidden = false;
+        RuntimeStage::$phases = [];
+        \Chatom\Tests\Unit\Operations\Pipeline\Support\trace(fn () => $runner->run(new OperationStart('identity.write', 'typed-composition', SpaceId::from('different-space'), 'main', ActorRef::of('user', 'reader'), ActorKind::Human, new WriteCommand, channelType: 'different-channel', capabilities: [])));
+        $observations[$mode] = array_map(static fn (Phase $phase): string => $phase->value, RuntimeStage::$phases);
+    }
+    ConformanceProofControl::verify($proof, 'unconditional-persist/v1', [...$observations, 'outcome' => 'accepted', 'diagnostic' => '']);
+});
 
 /** A pure compiler probe must never construct or run a handler. */
 final class UnconditionalPersistProbe implements Stage
@@ -117,7 +125,10 @@ it('normalizes in Prepare and Validate while retaining identity and exact-class 
     $context->put($first);
     $second = new ReceiptReplay(ReceiptCode::Replayed, 'message', 'one');
     $context->put($second);
-    expect($context->command()->body)->toBe('raw')->and($context->get($first::class))->toBe($first)->and($context->get($second::class))->toBe($second);
+    ConformanceProofControl::verify('tests/Unit/Operations/UnconditionalPersistTest.php::normalizes in Prepare and Validate while retaining identity and exact-class write-once facts',
+        'unconditional-persist/v1', ['body' => $context->command()->body,
+            'resource_identity' => $context->get($first::class) === $first, 'replay_identity' => $context->get($second::class) === $second,
+            'outcome' => 'accepted', 'diagnostic' => '']);
 });
 
 /**
@@ -136,67 +147,82 @@ function compileUnconditionalPersist(array $stages, bool $plugin, array $owners 
     );
 }
 
-it('preserves unconditional owner Authorize Reauthorize and sole Persist without constructing handlers', function (bool $plugin): void {
-    $pipeline = compileUnconditionalPersist(unconditionalPersistStages($plugin), $plugin)->get('probe.write');
-    $prefix = $plugin ? 'probe' : 'core';
-
-    expect($pipeline->phase(Phase::Authorize)[0]->id)->toBe($prefix.'.authorize')
-        ->and($pipeline->phase(Phase::Reauthorize)[0]->id)->toBe($prefix.'.reauthorize')
-        ->and($pipeline->phase(Phase::Persist))->toHaveCount(1)
-        ->and($pipeline->phase(Phase::Persist)[0]->id)->toBe($prefix.'.persist')
-        ->and($pipeline->phase(Phase::Persist)[0]->requires)->toBeNull()
-        ->and($pipeline->phase(Phase::Persist)[0]->spaces)->toBe([])
-        ->and($pipeline->phase(Phase::Persist)[0]->channelTypes)->toBe([]);
-})->with(['core' => false, 'plugin' => true]);
-
-it('rejects every conditional sole Persist even with a known capability', function (bool $plugin, string $filter): void {
-    $stages = unconditionalPersistStages($plugin);
-    $stages[2] = match ($filter) {
-        'requires' => $stages[2]->requires('probe-capability'),
-        'spaces' => $stages[2]->onlyFor(space: 'site-a'),
-        'channelTypes' => $stages[2]->onlyFor(channelType: 'forum_topic'),
-    };
-
-    expect(fn () => compileUnconditionalPersist($stages, $plugin))->toThrow(
-        InvalidPipelineException::class,
-        $stages[2]->id.': phase [persist] must be unconditional; requires, spaces and channelTypes are forbidden',
-    );
-})->with(['core' => false, 'plugin' => true])->with(['requires', 'spaces', 'channelTypes']);
-
-it('rejects zero or two owner writers', function (bool $plugin, int $count): void {
-    $stages = unconditionalPersistStages($plugin);
-
-    if ($count === 0) {
-        array_pop($stages);
-    } else {
-        $stages[] = StageDefinition::make(($plugin ? 'probe' : 'core').'.second-persist')->for('probe.write')
-            ->in(Phase::Persist)->effects(Effects::Db)->handledBy(UnconditionalPersistProbe::class);
+it('preserves unconditional owner Authorize Reauthorize and sole Persist without constructing handlers', function (): void {
+    $proof = 'tests/Unit/Operations/UnconditionalPersistTest.php::preserves unconditional owner Authorize Reauthorize and sole Persist without constructing handlers';
+    $observations = [];
+    foreach (ConformanceProofControl::control($proof)['input']['modes'] as $mode => $plugin) {
+        $pipeline = compileUnconditionalPersist(unconditionalPersistStages($plugin), $plugin)->get('probe.write');
+        $persist = $pipeline->phase(Phase::Persist);
+        $observations[$mode] = ['authorize' => $pipeline->phase(Phase::Authorize)[0]->id,
+            'reauthorize' => $pipeline->phase(Phase::Reauthorize)[0]->id, 'writers' => count($persist),
+            'persist' => $persist[0]->id, 'requires' => $persist[0]->requires,
+            'spaces' => $persist[0]->spaces, 'channel_types' => $persist[0]->channelTypes];
     }
-
-    $message = $plugin
-        ? "probe.write: a plugin operation needs exactly one [persist] stage of its plugin, has {$count}"
-        : "probe.write: needs exactly one core Persist stage, has {$count}";
-    expect(fn () => compileUnconditionalPersist($stages, $plugin))->toThrow(InvalidPipelineException::class, $message);
-})->with(['core' => false, 'plugin' => true])->with([0, 2]);
-
-it('rejects a sole foreign Persist despite valid owner authorization', function (): void {
-    expect(fn () => compileUnconditionalPersist(unconditionalPersistStages(true), true, ['probe.persist' => 'test.foreign']))
-        ->toThrow(InvalidPipelineException::class, 'probe.persist: phase [persist] holds only the core write');
+    ConformanceProofControl::verify($proof, 'unconditional-persist/v1', [...$observations, 'outcome' => 'accepted', 'diagnostic' => '']);
 });
 
-it('rejects foreign Persist added to a core or plugin owner writer', function (bool $plugin): void {
-    $foreign = StageDefinition::make('foreign.persist')->for('probe.write')->in(Phase::Persist)
-        ->effects(Effects::Db)->handledBy(UnconditionalPersistProbe::class);
-    $stages = unconditionalPersistStages($plugin);
-    $operation = $plugin ? OperationChain::forPlugin('probe.write', 'test.owner', null) : new OperationChain('probe.write', $stages);
+it('rejects every conditional sole Persist even with a known capability', function (): void {
+    $proof = 'tests/Unit/Operations/UnconditionalPersistTest.php::rejects every conditional sole Persist even with a known capability';
+    $input = ConformanceProofControl::control($proof)['input'];
+    $attempts = [];
+    foreach ($input['modes'] as $mode => $plugin) {
+        foreach ($input['filters'] as $filter) {
+            $attempts[$mode.'/'.$filter] = static function () use ($plugin, $filter): void {
+                $stages = unconditionalPersistStages($plugin);
+                $stages[2] = match ($filter) {
+                    'requires' => $stages[2]->requires('probe-capability'),
+                    'spaces' => $stages[2]->onlyFor(space: 'site-a'),
+                    'channelTypes' => $stages[2]->onlyFor(channelType: 'forum_topic'),
+                };
+                compileUnconditionalPersist($stages, $plugin);
+            };
+        }
+    }
+    ConformanceProofControl::rejections($proof, 'unconditional-persist/v1', $attempts);
+});
 
-    expect(fn () => (new PipelineCompiler)->compile(
-        [$operation],
-        [...($plugin ? $stages : []), $foreign],
-        [],
-        stageOwners: array_fill_keys(array_column($stages, 'id'), 'test.owner') + ['foreign.persist' => 'test.foreign'],
-    ))->toThrow(InvalidPipelineException::class, 'foreign.persist: phase [persist] holds only the core write');
-})->with(['core' => false, 'plugin' => true]);
+it('rejects zero or two owner writers', function (): void {
+    $proof = 'tests/Unit/Operations/UnconditionalPersistTest.php::rejects zero or two owner writers';
+    $input = ConformanceProofControl::control($proof)['input'];
+    $attempts = [];
+    foreach ($input['modes'] as $mode => $plugin) {
+        foreach ($input['counts'] as $count) {
+            $attempts[$mode.'/'.$count] = static function () use ($plugin, $count): void {
+                $stages = unconditionalPersistStages($plugin);
+
+                if ($count === 0) {
+                    array_pop($stages);
+                } else {
+                    $stages[] = StageDefinition::make(($plugin ? 'probe' : 'core').'.second-persist')->for('probe.write')
+                        ->in(Phase::Persist)->effects(Effects::Db)->handledBy(UnconditionalPersistProbe::class);
+                }
+                compileUnconditionalPersist($stages, $plugin);
+            };
+        }
+    }
+    ConformanceProofControl::rejections($proof, 'unconditional-persist/v1', $attempts);
+});
+
+it('rejects a sole foreign Persist despite valid owner authorization', function (): void {
+    ConformanceProofControl::rejections('tests/Unit/Operations/UnconditionalPersistTest.php::rejects a sole foreign Persist despite valid owner authorization',
+        'unconditional-persist/v1', ['foreign' => static fn () => compileUnconditionalPersist(unconditionalPersistStages(true), true, ['probe.persist' => 'test.foreign'])]);
+});
+
+it('rejects foreign Persist added to a core or plugin owner writer', function (): void {
+    $proof = 'tests/Unit/Operations/UnconditionalPersistTest.php::rejects foreign Persist added to a core or plugin owner writer';
+    $attempts = [];
+    foreach (ConformanceProofControl::control($proof)['input']['modes'] as $mode => $plugin) {
+        $attempts[$mode] = static function () use ($plugin): void {
+            $foreign = StageDefinition::make('foreign.persist')->for('probe.write')->in(Phase::Persist)
+                ->effects(Effects::Db)->handledBy(UnconditionalPersistProbe::class);
+            $stages = unconditionalPersistStages($plugin);
+            $operation = $plugin ? OperationChain::forPlugin('probe.write', 'test.owner', null) : new OperationChain('probe.write', $stages);
+            (new PipelineCompiler)->compile([$operation], [...($plugin ? $stages : []), $foreign], [],
+                stageOwners: array_fill_keys(array_column($stages, 'id'), 'test.owner') + ['foreign.persist' => 'test.foreign']);
+        };
+    }
+    ConformanceProofControl::rejections($proof, 'unconditional-persist/v1', $attempts);
+});
 
 it('rejects missing foreign or conditional owner authorization', function (Phase $phase, string $violation): void {
     $stages = unconditionalPersistStages(true);
