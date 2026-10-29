@@ -219,6 +219,7 @@ it('orders QRY-FORUM-FEED by rank key plus channel_id', function (): void {
     $trace = QueryProbe::capture(fn () => app(ForumTopicReadRepository::class)->list(
         sort: PerformanceDataset::forumSort(),
         limit: PerformanceDataset::PAGE,
+        viewer: ActorRef::of('user', PerformanceDataset::ACTOR),
     ));
 
     expect($trace->count())->toBeLessThanOrEqual(3)

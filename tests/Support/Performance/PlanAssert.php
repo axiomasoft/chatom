@@ -36,6 +36,10 @@ final class PlanAssert
             }
 
             DB::statement('SET LOCAL enable_seqscan = off');
+
+            if ($kind === 'order') {
+                DB::statement('SET LOCAL enable_sort = off');
+            }
             $json = (string) DB::selectOne('EXPLAIN (FORMAT JSON) '.$sql, $bindings)->{'QUERY PLAN'};
 
             if (! self::pgServes($json, $index, $kind, $leadingColumn)) {

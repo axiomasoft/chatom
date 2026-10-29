@@ -105,11 +105,11 @@ return [
     ],
     [
         'row' => 'Forum hot and top feed', 'table' => 'topics', 'index' => 'hot_key_idx', 'kind' => 'order', 'mysql' => 'skip-small: 40 topics, MySQL sorts them without the index',
-        'probe' => fn () => app(ForumTopicReadRepository::class)->list(sort: ForumFeedSort::Hot, limit: PerformanceDataset::PAGE),
+        'probe' => fn () => app(ForumTopicReadRepository::class)->list(sort: ForumFeedSort::Hot, limit: PerformanceDataset::PAGE, viewer: ActorRef::of('user', PerformanceDataset::ACTOR)),
     ],
     [
         'row' => 'Forum hot and top feed', 'table' => 'topics', 'index' => 'top_key_idx', 'kind' => 'order', 'mysql' => 'skip-small: 40 topics, MySQL sorts them without the index',
-        'probe' => fn () => app(ForumTopicReadRepository::class)->list(sort: ForumFeedSort::Top, limit: PerformanceDataset::PAGE),
+        'probe' => fn () => app(ForumTopicReadRepository::class)->list(sort: ForumFeedSort::Top, limit: PerformanceDataset::PAGE, viewer: ActorRef::of('user', PerformanceDataset::ACTOR)),
     ],
     [
         'row' => 'Forum search within a channel', 'table' => 'search_document', 'index' => 'recent_idx', 'kind' => 'filter', 'leading_column' => 'channel_id', 'mysql' => 'natural',

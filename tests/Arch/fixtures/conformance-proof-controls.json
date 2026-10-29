@@ -10708,11 +10708,11 @@
             "outcome": "accepted",
             "diagnostic": "",
             "assertions": {
-                "driver": "sqlite",
+                "supported_driver": true,
                 "child_parent_matches": true,
                 "orphan-insert": {
                     "class": "Illuminate\\Database\\QueryException",
-                    "message": "SQLSTATE[23000]: Integrity constraint violation: 19 FOREIGN KEY constraint failed (Connection: testing, Database: :memory:, SQL: insert into \"p51_fk_fixture\" (\"id\", \"channel_id\") values (f580595a-d706-967e-02e5-65f192d79da0, 45c33787-9b18-8078-59ac-aab098f41a1b))"
+                    "foreign_key_violation": true
                 },
                 "rows_after_orphan": 1,
                 "outcome": "accepted",

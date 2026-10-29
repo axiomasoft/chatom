@@ -461,6 +461,14 @@ function conformanceJUnitCases(string $root, array $reports, array $inapplicable
             $runnerId = $class.'::'.$name;
 
             if (isset($native[$scope.'|'.$class])) {
+                if (! class_exists(NamePrettifier::class)) {
+                    $autoload = $root.'/vendor/autoload.php';
+
+                    if (! is_file($autoload)) {
+                        return null;
+                    }
+                    require_once $autoload;
+                }
                 // Pest TestDox replaces PHPUnit's source path and method with human labels.
                 // Resolve those labels only against a hashed native discovery artifact, never a guessed file.
                 $matches = [];

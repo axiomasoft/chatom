@@ -130,13 +130,30 @@ it('allows a declared same-space dependency and enforces its foreign key on real
         $proofObservations['child_parent_matches'] = DB::table('p51_fk_fixture')->value('channel_id') === $channel;
         expect(DB::table('p51_fk_fixture')->value('channel_id'))->toBe($channel);
         // On PostgreSQL the failed statement is isolated so the following cleanup can still run.
-        expect(ConformanceProofControl::observeException(fn () => DB::transaction(fn () => DB::table('p51_fk_fixture')->insert([
-            'id' => fakeId('orphan-child'), 'channel_id' => fakeId('missing-parent'),
-        ])), $proofObservations, 'orphan-insert'))->toThrow(QueryException::class);
+        $violation = null;
+        expect(function () use (&$violation): void {
+            try {
+                DB::transaction(fn () => DB::table('p51_fk_fixture')->insert([
+                    'id' => fakeId('orphan-child'), 'channel_id' => fakeId('missing-parent'),
+                ]));
+            } catch (QueryException $error) {
+                $violation = $error;
+
+                throw $error;
+            }
+        })->toThrow(QueryException::class);
+        $foreignKey = match (DB::connection()->getDriverName()) {
+            'pgsql' => ($violation->errorInfo[0] ?? null) === '23503',
+            'mysql' => ($violation->errorInfo[1] ?? null) === 1452,
+            'sqlite' => str_contains($violation->errorInfo[2] ?? '', 'FOREIGN KEY constraint failed'),
+            default => false,
+        };
+        expect($foreignKey)->toBeTrue();
+        $proofObservations['orphan-insert'] = ['class' => $violation::class, 'foreign_key_violation' => $foreignKey];
         $proofObservations['rows_after_orphan'] = DB::table('p51_fk_fixture')->count();
         expect(DB::table('p51_fk_fixture')->count())->toBe(1);
         ConformanceProofControl::verify('tests/Integration/Schema/SpaceSchemaRulesTest.php::allows a declared same-space dependency and enforces its foreign key on real rows', 'schema-declared-dependency/v1', [
-            'driver' => DB::connection()->getDriverName(), ...$proofObservations, 'outcome' => 'accepted', 'diagnostic' => '',
+            'supported_driver' => in_array(DB::connection()->getDriverName(), ['sqlite', 'pgsql', 'mysql'], true), ...$proofObservations, 'outcome' => 'accepted', 'diagnostic' => '',
         ], $this->dataName() === '' ? null : $this->dataName());
     } finally {
         Schema::dropIfExists('p51_fk_fixture');
